@@ -495,7 +495,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
 
           if (entry.isIntersecting) {
             // Play this section video
-            video.play().catch(() => {});
+            video.play().catch(() => { });
             // Pause hero background video to free GPU memory
             if (heroVideo && !heroVideo.paused) {
               heroVideo.pause();
@@ -507,7 +507,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
             const saveDatePlaying = saveDateVideoRef.current && !saveDateVideoRef.current.paused;
             const galleryPlaying = galleryVideoRef.current && !galleryVideoRef.current.paused;
             if (heroVideo && !saveDatePlaying && !galleryPlaying && isInvitationOpen) {
-              heroVideo.play().catch(() => {});
+              heroVideo.play().catch(() => { });
             }
           }
         });
@@ -530,21 +530,21 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
             const target = entry.target as HTMLElement;
             // Debugging log for iOS crash tracing
             console.log("[DEBUG] Reveal animation triggered for element:", target.className, target.tagName);
-            
+
             target.classList.add("visible");
             observer.unobserve(target);
             if (target.classList.contains("event-date-number") && !target.dataset.counted) {
               const targetVal = parseInt(target.innerText) || 17;
-              let current = 1; 
-              const duration = 1200; 
-              const frameRate = 1000 / 60; 
-              const totalFrames = duration / frameRate; 
+              let current = 1;
+              const duration = 1200;
+              const frameRate = 1000 / 60;
+              const totalFrames = duration / frameRate;
               const increment = (targetVal - 1) / totalFrames;
               target.dataset.counted = "true";
               const timer = setInterval(() => {
                 current += increment;
-                if (current >= targetVal) { 
-                  target.innerText = targetVal.toString(); 
+                if (current >= targetVal) {
+                  target.innerText = targetVal.toString();
                   clearInterval(timer);
                   // Remove timer from tracking array
                   const idx = countdownIntervalsRef.current.indexOf(timer);
@@ -1005,7 +1005,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
           </div>
         </section>
 
-        <footer className="footer-section">
+        <footer className="footer-section" style={{ display: "none" }}>
           <div>
             <Image src={data.media.logo} alt="Logo" width={200} height={80} className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} />
             <h2 className="section-title" style={{ margin: "12px 0 0", fontSize: "clamp(22px, 6vw, 30px)" }}>#selaLUdiRAYakan</h2>
