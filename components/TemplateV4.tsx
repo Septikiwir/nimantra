@@ -914,21 +914,22 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
           </div>
         </section>
 
-        <section className="v4-rsvp-wishes" style={{ position: "relative" }}>
-          {/* Fix #3: Use Next.js Image instead of CSS background-image for lazy loading and optimization */}
-          {data.media.qrBannerPhoto && (
-            <Image
-              src={data.media.qrBannerPhoto}
-              alt=""
-              fill
-              sizes="100vw"
-              loading="lazy"
-              style={{ objectFit: "cover", objectPosition: "center", zIndex: 0 }}
-            />
-          )}
-          {data.media.qrBannerPhoto && (
-            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(10,10,10,0.5) 0%, rgba(10,10,10,0.5) 100%)", zIndex: 1, pointerEvents: "none" }} />
-          )}
+        <section className="v4-rsvp-wishes" style={{ position: "relative", display: "none" }}>
+          <div style={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none" }}>
+            {data.media.qrBannerPhoto && (
+              <Image
+                src={data.media.qrBannerPhoto}
+                alt=""
+                fill
+                sizes="100vw"
+                loading="lazy"
+                style={{ objectFit: "cover", objectPosition: "center" }}
+              />
+            )}
+            {data.media.qrBannerPhoto && (
+              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(10,10,10,0.5) 0%, rgba(10,10,10,0.5) 100%)" }} />
+            )}
+          </div>
           <div className="v4-rw-inner" style={{ position: "relative", zIndex: 2 }}>
             <div className="section-heading reveal reveal-up">
               <span className="section-label">Konfirmasi &amp; Harapan</span>
@@ -966,7 +967,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
               </div>
             </form>
             <div className="v4-wishes-divider" aria-hidden="true" />
-            <div className="v4-wishes-list reveal reveal-up delay-2">
+            <div className="v4-wishes-list">
               {currentWishes.map((item, idx) => {
                 const rsvpStatus = getRsvpStatus(item.name);
                 return (
