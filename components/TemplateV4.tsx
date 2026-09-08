@@ -892,7 +892,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
           </div>
         </section>
 
-        <section className="gift-section">
+        <section className="gift-section" style={{ display: 'none' }}>
           <div className="section-heading reveal"><span className="section-label">Hadiah Pernikahan</span><h2 className="section-title">Wedding Gift</h2></div>
           <p className="gift-note reveal">Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Jika ingin memberikan hadiah, Anda dapat mengirimkan secara cashless.</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%", maxWidth: 400, margin: "2rem auto 0" }}>
