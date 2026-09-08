@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
         hostname: "cgegtmdyyjxzyijoziav.supabase.co",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "moiverzptaelrnqfmsjo.supabase.co",
+        pathname: "/**",
+      },
     ],
   },
 };
