@@ -1005,7 +1005,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
           </div>
         </section>
 
-        <footer className="footer-section" style={{ position: "relative" }}>
+        <footer className="footer-section" style={{ position: "relative", display: "none" }}>
           <div>
             <Image src={data.media.logo} alt="Logo" width={200} height={80} className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} />
             <h2 className="section-title" style={{ margin: "12px 0 0", fontSize: "clamp(22px, 6vw, 30px)" }}>#selaLUdiRAYakan</h2>
