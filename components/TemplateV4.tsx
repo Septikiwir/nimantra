@@ -892,7 +892,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
           </div>
         </section>
 
-        <section className="gift-section" style={{ display: 'none' }}>
+        <section className="gift-section" style={{ position: "relative" }}>
           <div className="section-heading reveal"><span className="section-label">Hadiah Pernikahan</span><h2 className="section-title">Wedding Gift</h2></div>
           <p className="gift-note reveal">Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Jika ingin memberikan hadiah, Anda dapat mengirimkan secara cashless.</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%", maxWidth: 400, margin: "2rem auto 0" }}>
@@ -1005,7 +1005,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
           </div>
         </section>
 
-        <footer className="footer-section" style={{ display: "none" }}>
+        <footer className="footer-section" style={{ position: "relative" }}>
           <div>
             <Image src={data.media.logo} alt="Logo" width={200} height={80} className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} />
             <h2 className="section-title" style={{ margin: "12px 0 0", fontSize: "clamp(22px, 6vw, 30px)" }}>#selaLUdiRAYakan</h2>
