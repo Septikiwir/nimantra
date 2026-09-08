@@ -914,7 +914,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
           </div>
         </section>
 
-        <section className="v4-rsvp-wishes" style={{ position: "relative", display: "none" }}>
+        <section className="v4-rsvp-wishes" style={{ position: "relative" }}>
           <div style={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none" }}>
             {data.media.qrBannerPhoto && (
               <Image
