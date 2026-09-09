@@ -1005,14 +1005,15 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
           </div>
         </section>
 
-        <section className="footer" style={{ position: "relative" }}>
-          <div>
+        <section className="footer" style={{ position: "relative", margin: "60px 0" }}>
+          <div style={{ textAlign: "center" }}>
             <img
               src={data.media.logo}
               alt="Logo Couple"
               className="reveal reveal-fade"
               style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }}
             />
+            <p className="footer-byline" style={{ fontStyle: "italic" }}>#selaLUdiRAYakan</p>
             <span className="gold-line" style={{ margin: "2rem auto" }} />
             <p className="footer-note reveal reveal-up delay-1">
               Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila
@@ -1020,7 +1021,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
             </p>
           </div>
 
-          <div>
+          <div style={{ textAlign: "center" }}>
             <p className="footer-byline reveal reveal-up delay-2">Kami yang berbahagia,</p>
             <h2 className="footer-names reveal reveal-up delay-3" style={{ marginBottom: 0 }}>
               {data.couple.bride.shortName} &amp; {data.couple.groom.shortName}
