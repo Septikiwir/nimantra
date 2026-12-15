@@ -5,12 +5,22 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  {
+    rules: {
+      // Aturan React Compiler baru dan entitas JSX pada pola lama yang sudah
+      // berjalan: diturunkan ke warning agar terlihat di CI dan ditinjau
+      // bertahap, tanpa refactor berisiko pada PR baseline ini.
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/refs": "warn",
+      "react/no-unescaped-entities": "warn",
+    },
+  },
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
+    "coverage/**",
+    "public/**",
     "next-env.d.ts",
   ]),
 ]);
