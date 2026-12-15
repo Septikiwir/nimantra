@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { authHeaders } from "@/lib/client-auth";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -43,7 +44,7 @@ export default function AdminPage() {
     if (!deleteConfirm) return;
     setDeleting(true);
     try {
-      const response = await fetch(`/api/invitations/${deleteConfirm.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/invitations/${deleteConfirm.id}`, { method: "DELETE", headers: await authHeaders() });
       if (response.ok) {
         setInvitations(prev => prev.filter(inv => inv.id !== deleteConfirm.id));
         setDeleteConfirm(null);
