@@ -1007,3 +1007,32 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   }
   .admin-form-nav a { padding: 0.4rem 0.65rem; font-size: 0.75rem; }
 }
+
+/* Preview upload indicator (stage 2) */
+.admin-preview-phone { position: relative; }
+.admin-preview-uploading {
+  position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.875rem; border-radius: 9999px;
+  background: rgba(15,23,42,0.88); color: #fff;
+  font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(15,23,42,0.35); pointer-events: none;
+}
+.admin-preview-spinner {
+  width: 14px; height: 14px; border-radius: 9999px; flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff;
+  animation: admin-preview-spin 0.7s linear infinite;
+}
+@keyframes admin-preview-spin { to { transform: rotate(360deg); } }
+
+/* Live-verification fixes: scroll, preview dialog, floating button, anchor */
+.admin-body { overflow-y: visible; }
+.admin-form-section { scroll-margin-top: 11.5rem; }
+@media (max-width: 1279px) {
+  .admin-form-body { padding-bottom: 9rem; }
+  .admin-preview.admin-preview-open { background: #f1f5f9; }
+  .admin-preview-open .admin-preview-phone { max-height: calc(100dvh - 7rem); }
+  .admin-preview-open .admin-preview-screen { height: calc(100dvh - 10.5rem); min-height: 420px; }
+}
+.admin-preview-phone { background: #334155; }
+.admin-preview-screen { background: #fff; }
