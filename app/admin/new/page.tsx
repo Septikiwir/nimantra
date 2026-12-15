@@ -385,20 +385,28 @@ export default function NewInvitationPage() {
             </div>
             <div className="admin-card admin-form-section" id="form-kutipan">
               <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Kutipan & Teks</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 admin-quote-grid">
-                <div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-x-8 md:gap-y-5 admin-quote-grid">
+                <div className="md:col-span-2">
                   <label style={labelStyle}>Teks Salam</label>
                   <input type="text" className="admin-input" placeholder="mis. Assalamu'alaikum Wr. Wb." value={media.greetingText} onChange={e => setMedia({...media, greetingText: e.target.value})} />
                   
-                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Teks Pengantar Undangan</label>
+                </div>
+                <div className="md:col-span-2">
+                  <label style={labelStyle}>Teks Pengantar Undangan</label>
                   <textarea className="admin-input" style={{ minHeight: "140px" }} placeholder="mis. Dengan memohon rahmat dan ridha Allah SWT..." value={media.introText} onChange={e => setMedia({...media, introText: e.target.value})} />
 
+                </div>
+                <div className="md:col-span-2">
                   <label style={labelStyle}>Teks Kutipan</label>
                   <textarea className="admin-input" style={{ minHeight: "160px" }} value={media.quoteText || ""} onChange={e => setMedia({...media, quoteText: e.target.value})} />
-                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Sumber Kutipan</label>
+                </div>
+                <div>
+                  <label style={labelStyle}>Sumber Kutipan</label>
                   <input type="text" className="admin-input" value={media.quoteRef || ""} onChange={e => setMedia({...media, quoteRef: e.target.value})} />
                   
-                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Gambar Latar Kutipan</label>
+                </div>
+                <div>
+                  <label style={labelStyle}>Gambar Latar Kutipan</label>
                   <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
                     <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" accept="image/*" onChange={e => handleFileUpload(e, "quoteBackground", "quote")} />
                     {uploading.quoteBackground && <span style={{ fontSize: "12px", color: "var(--primary)" }}>Mengunggah...</span>}

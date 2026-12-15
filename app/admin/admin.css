@@ -794,3 +794,5 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-story-title { font-size: .8125rem; font-weight: 700; color: var(--color-admin-primary-hover); margin-bottom: .625rem; }
 .admin-quote-grid > div { min-width: 0; }
 .admin-card img, .admin-card video, .admin-card audio { max-width: 100%; }
+.admin-quote-grid { width: 100%; box-sizing: border-box; }
+.admin-quote-grid .admin-input { box-sizing: border-box; max-width: 100%; }
