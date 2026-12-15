@@ -796,3 +796,62 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-card img, .admin-card video, .admin-card audio { max-width: 100%; }
 .admin-quote-grid { width: 100%; box-sizing: border-box; }
 .admin-quote-grid .admin-input { box-sizing: border-box; max-width: 100%; }
+
+/* ── No horizontal page scrollbar ──
+   Root causes: flex/grid children default to min-width:auto, so wide
+   content (tables, filter bars, long labels) forced the whole page
+   wider than the viewport; the dashboard table also kept a 760px
+   minimum that overflowed beside the expanded sidebar. */
+.admin-body { max-width: 100%; box-sizing: border-box; }
+.admin-main-content { min-width: 0; max-width: 100%; }
+.admin-page-content { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.admin-topbar, .admin-mobile-topbar { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.admin-breadcrumb { min-width: 0; flex-wrap: wrap; }
+.admin-card, .admin-section-card, .admin-form-section,
+.admin-kpi-card, .admin-stat-card, .admin-table-container {
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+.admin-stat-grid, .admin-kpi-grid, .admin-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .admin-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .admin-two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 1200px) {
+  .admin-stat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.admin-filter-bar .admin-input:first-child { min-width: min(200px, 100%); }
+.admin-filter-select { min-width: min(160px, 100%); max-width: 100%; }
+.admin-table-wrap, .admin-table-dashboard {
+  max-width: 100%; box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+/* Table fits beside the expanded sidebar at 1144px and narrower
+   desktops instead of showing its own bottom scrollbar. */
+@media (max-width: 1280px) {
+  .admin-table-dashboard .admin-table { min-width: 0; }
+  .admin-table-dashboard th, .admin-table-dashboard td {
+    padding-left: 0.5rem; padding-right: 0.5rem;
+  }
+  .admin-table-dashboard td:first-child { min-width: 140px; max-width: 190px; }
+  .admin-table-dashboard .admin-cell-nowrap,
+  .admin-table-dashboard .admin-cell-nowrap code {
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  .admin-row-actions { gap: 0.25rem; }
+  .admin-row-actions .admin-btn-icon { width: 28px; height: 28px; }
+}
+.admin-toast { max-width: calc(100vw - 3rem); box-sizing: border-box; }
+.admin-modal-overlay { padding: 1rem; box-sizing: border-box; }
+.admin-modal { box-sizing: border-box; }
+.admin-account-menu { max-width: calc(100vw - 2rem); }
+.admin-sticky-bar, .admin-bottom-nav, .admin-bottom-sheet { box-sizing: border-box; max-width: 100%; }
+.admin-login-shell { max-width: 100%; }
+.admin-page-content img, .admin-page-content video,
+.admin-page-content audio, .admin-page-content iframe {
+  max-width: 100%;
+}
