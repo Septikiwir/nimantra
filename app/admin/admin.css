@@ -1148,3 +1148,22 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
     height: auto; flex: 1 1 auto; min-height: 320px;
   }
 }
+
+/* ── Halaman Tamu ── */
+.admin-guest-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .admin-guest-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.admin-search-wrap { position: relative; flex: 1; min-width: min(200px, 100%); }
+.admin-search-wrap .admin-input { width: 100%; box-sizing: border-box; }
+.admin-search-icon { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--color-admin-text-muted); pointer-events: none; font-size: 1.05rem; line-height: 1; }
+.admin-guest-section-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.admin-guest-section-head .admin-h2 { margin: 0; }
+.admin-guest-empty { padding: 2rem 1rem; gap: .75rem; }
+.admin-guest-avatar { width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; color: var(--color-admin-primary-hover); background: var(--color-admin-primary-50); }
+.admin-guest-modal-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+.admin-btn-danger-solid { background: #dc2626; color: #fff; border-color: #dc2626; }
+.admin-btn-danger-solid:hover { background: #b91c1c; }
+.admin-btn-danger-solid:disabled { opacity: .6; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .admin-guest-list li { flex-wrap: wrap; }
+  .admin-guest-modal-actions .admin-btn { flex: 1; min-height: 44px; }
+}
