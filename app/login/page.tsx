@@ -91,6 +91,7 @@ export default function LoginPage() {
               <input
                 id="email"
                 type="email"
+                autoComplete="email"
                 className="admin-input"
                 placeholder="admin@nimantra.id"
                 value={email}
@@ -107,6 +108,7 @@ export default function LoginPage() {
               <input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 className="admin-input"
                 placeholder="••••••••"
                 value={password}
