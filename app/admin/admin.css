@@ -720,16 +720,12 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   .admin-filter-select { width:100%; }
 }
 
-/* ── Login ──
-   .admin-body forces display:block !important (to undo the global
-   invitation body flex), which also defeated the login page's flex
-   centering and pinned the card to the top-left. This shell restores
-   true horizontal + vertical centering for the login page only. */
+/* Login shell: restores flex centering defeated by .admin-body. */
 .admin-login-shell {
   display: flex !important;
   align-items: center;
   justify-content: center !important;
-  min-height: 100dvh;
+  min-height: 100vh;
   width: 100%;
   padding: 1rem;
   box-sizing: border-box;
