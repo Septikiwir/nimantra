@@ -123,6 +123,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* ═══ Mobile Top Bar ═══ */}
       <div className="admin-mobile-topbar">
+        <button
+          type="button"
+          className="admin-mobile-menu-btn"
+          onClick={() => { setIsCollapsed(false); setMobileOpen(true); }}
+          aria-label="Buka menu"
+          aria-expanded={mobileOpen}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
         <div className="admin-logo-container" style={{ margin: 0, padding: 0 }}>
           <div className="admin-logo-box" style={{ width: 32, height: 32, fontSize: "0.875rem" }}>N</div>
           <span className="admin-logo-text" style={{ fontSize: "1rem" }}>Nimantra</span>
@@ -148,7 +159,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           )}
           <button
-            className="admin-btn-icon"
+            type="button"
+            className="admin-sidebar-close"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Tutup menu"
+          >
+            ×
+          </button>
+          <button
+            className="admin-btn-icon admin-sidebar-collapse-btn"
             onClick={() => setIsCollapsed(!isCollapsed)}
             title={isCollapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}
             aria-label={isCollapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}

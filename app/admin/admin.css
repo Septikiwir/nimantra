@@ -931,3 +931,78 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   .admin-preview { order: 2; }
   .admin-preview-screen { height: 560px; }
 }
+
+/* ── Preview on narrow screens + mobile sidebar opener ──
+   Below 1280px the realtime preview opens as a drawer from a floating
+   "Pratinjau" button (closed by default, never blocks typing); the
+   mobile topbar gains a hamburger that opens the sidebar drawer. */
+.admin-preview-toggle { display: none; }
+.admin-preview-backdrop { display: none; }
+.admin-preview-close { display: none; }
+.admin-mobile-menu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; margin-right: 0.25rem; flex-shrink: 0;
+  border: 1px solid var(--color-admin-border); border-radius: 10px;
+  background: #fff; color: var(--color-admin-text); cursor: pointer;
+}
+.admin-sidebar-close { display: none; }
+@media (max-width: 767px) {
+  .admin-sidebar-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; margin-left: auto; flex-shrink: 0;
+    border: 1px solid var(--color-admin-border); border-radius: 10px;
+    background: #fff; color: var(--color-admin-text);
+    font-size: 1.25rem; line-height: 1; cursor: pointer;
+  }
+  .admin-sidebar-collapse-btn { display: none; }
+  .admin-sidebar { transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+}
+@media (max-width: 1279px) {
+  .admin-preview-toggle {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    position: fixed; right: 1rem; bottom: 5.5rem; z-index: 46;
+    min-height: 44px; padding: 0.625rem 1rem; border: none;
+    border-radius: 9999px; cursor: pointer;
+    background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+    font-size: 0.875rem; font-weight: 700; font-family: inherit;
+    box-shadow: 0 10px 24px rgba(5,150,105,0.35);
+  }
+  .admin-preview { display: none; }
+  .admin-preview.admin-preview-open {
+    display: block; position: fixed; inset: 0; z-index: 90;
+    overflow-y: auto; padding: 1rem 1rem 2rem;
+    background: rgba(248,250,252,0.98); box-sizing: border-box;
+  }
+  .admin-preview-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 89;
+    background: rgba(15,23,42,0.35);
+  }
+  .admin-preview-open .admin-preview-head {
+    position: relative; max-width: 400px; margin: 0 auto 0.75rem;
+    padding-right: 3rem;
+  }
+  .admin-preview-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    position: absolute; right: 0; top: 0; width: 40px; height: 40px;
+    border: 1px solid var(--color-admin-border); border-radius: 10px;
+    background: #fff; color: var(--color-admin-text);
+    font-size: 1.25rem; line-height: 1; cursor: pointer;
+  }
+  .admin-preview-open .admin-preview-screen { height: min(640px, calc(100vh - 160px)); }
+}
+/* Form section nav: wrap neatly on narrow screens instead of clipping;
+   on medium screens keep horizontal scroll with a fade indicator. */
+@media (max-width: 1279px) {
+  .admin-form-nav {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    padding-right: 2.5rem;
+  }
+}
+@media (max-width: 767px) {
+  .admin-form-nav {
+    flex-wrap: wrap; overflow-x: visible; top: 3.75rem;
+    -webkit-mask-image: none; mask-image: none; padding-right: 0.5rem;
+  }
+  .admin-form-nav a { padding: 0.4rem 0.65rem; font-size: 0.75rem; }
+}

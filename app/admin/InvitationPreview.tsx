@@ -68,11 +68,27 @@ export default function InvitationPreview({
 }) {
   const data = withDefaults(content);
   const previewSlug = slug || "preview";
+  // Below 1280px the preview is not beside the form; it opens as a
+  // drawer from a floating "Pratinjau" button so it never blocks typing.
+  const [narrowOpen, setNarrowOpen] = React.useState(false);
   return (
-    <aside className="admin-preview" aria-label="Pratinjau undangan">
+    <>
+    <button
+      type="button"
+      className="admin-preview-toggle"
+      onClick={() => setNarrowOpen(true)}
+      aria-haspopup="dialog"
+      aria-expanded={narrowOpen}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Pratinjau
+    </button>
+    {narrowOpen && <div className="admin-preview-backdrop" onClick={() => setNarrowOpen(false)} />}
+    <aside className={`admin-preview${narrowOpen ? " admin-preview-open" : ""}`} aria-label="Pratinjau undangan">
       <div className="admin-preview-head">
         <strong>Pratinjau Langsung</strong>
         <span>Template {template.toUpperCase()} · berubah saat form diisi</span>
+        <button type="button" className="admin-preview-close" onClick={() => setNarrowOpen(false)} aria-label="Tutup pratinjau">×</button>
       </div>
       <div className="admin-preview-phone">
         <div className="admin-preview-screen">
@@ -88,5 +104,6 @@ export default function InvitationPreview({
         </div>
       </div>
     </aside>
+    </>
   );
 }
