@@ -781,6 +781,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-form-nav::-webkit-scrollbar { display: none; }
 .admin-form-nav a { white-space: nowrap; padding: .45rem .8rem; border-radius: 9999px; font-size: .8125rem; font-weight: 600; color: var(--color-admin-text-sub); text-decoration: none; }
 .admin-form-nav a:hover { background: var(--color-admin-primary-50); color: var(--color-admin-primary-hover); }
+.admin-form-nav a.active { background: var(--color-admin-primary-50); color: var(--color-admin-primary-hover); }
 .admin-form-section { scroll-margin-top: 9rem; min-width: 0; }
 .admin-form-body { padding-bottom: 7rem; min-width: 0; }
 @media (min-width: 768px) { .admin-form-body { padding-bottom: 2rem; } }
