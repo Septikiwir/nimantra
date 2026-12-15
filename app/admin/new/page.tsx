@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { authHeaders } from "@/lib/client-auth";
 
 export default function NewInvitationPage() {
   const router = useRouter();
@@ -65,6 +66,7 @@ export default function NewInvitationPage() {
 
       const response = await fetch('/api/upload', {
         method: 'POST',
+        headers: await authHeaders(),
         body: formData,
       });
 
@@ -120,6 +122,7 @@ export default function NewInvitationPage() {
 
         const response = await fetch('/api/upload', {
           method: 'POST',
+          headers: await authHeaders(),
           body: formData,
         });
 
@@ -167,7 +170,7 @@ export default function NewInvitationPage() {
     try {
       const response = await fetch('/api/invitations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ slug, template_version: template, content, is_active: isActive }),
       });
 

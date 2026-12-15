@@ -1,21 +1,30 @@
-import { createClient } from '@supabase/supabase-js';
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
+import {
+  requireAuthenticatedAdmin,
+  validateInvitationPayload,
+} from "@/lib/server-auth";
 
 export async function POST(request: Request) {
-  const body = await request.json();
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!supabaseUrl || !supabaseServiceKey) {
-    return NextResponse.json({ error: 'Supabase configuration missing' }, { status: 500 });
+  const auth = await requireAuthenticatedAdmin(request);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
 
-  const { data, error } = await supabase
-    .from('invitations')
-    .insert([body])
+  const validated = validateInvitationPayload(body, { partial: false });
+  if (!validated.ok) {
+    return NextResponse.json({ error: validated.error }, { status: 400 });
+  }
+
+  const { data, error } = await auth.supabase
+    .from("invitations")
+    .insert([validated.value])
     .select();
 
   if (error) {

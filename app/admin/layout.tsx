@@ -2,11 +2,15 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import "./admin.css";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [authChecked, setAuthChecked] = React.useState(false);
+  const [userEmail, setUserEmail] = React.useState("");
   const [isCollapsed, setIsCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -22,6 +26,42 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       document.body.style.minHeight = "";
     };
   }, []);
+
+  // Client-side admin guard: without a Supabase Auth session, go to /login.
+  // (Server-side enforcement via @supabase/ssr + middleware is the next step;
+  // the mutation APIs already verify the session token on the server.)
+  React.useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+      if (!session) {
+        router.replace("/login");
+        return;
+      }
+      setUserEmail(session.user.email || "");
+      setAuthChecked(true);
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        router.replace("/login");
+      } else {
+        setUserEmail(session.user.email || "");
+        setAuthChecked(true);
+      }
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [router]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.replace("/login");
+    router.refresh();
+  };
 
   const navItems = [
     { name: "Invitations", href: "/admin", icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> },
@@ -56,6 +96,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [pathname]);
 
   const sidebarWidth = isCollapsed ? "72px" : "260px";
+
+  if (!authChecked) {
+    return (
+      <div className="admin-body" style={{ display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center" }}>
+        <span className="inline-block w-8 h-8 border-2 border-emerald-600/30 border-t-emerald-600 rounded-full animate-spin" role="status" aria-label="Checking session" />
+      </div>
+    );
+  }
 
   return (
     <div className="admin-body" style={{ display: "flex", minHeight: "100vh" }}>
@@ -145,11 +193,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
               <div className="min-w-0">
                 <div className="text-[13px] font-semibold text-admin-text truncate">Administrator</div>
-                <div className="text-[11px] text-admin-text-muted truncate">admin@nimantra.id</div>
+                <div className="text-[11px] text-admin-text-muted truncate">{userEmail || "admin@nimantra.id"}</div>
               </div>
             </div>
           )}
           <button
+            onClick={handleLogout}
             className="admin-nav-link w-full text-red-500 hover:bg-red-50 hover:text-red-600"
             style={{
               justifyContent: isCollapsed ? "center" : "flex-start",
