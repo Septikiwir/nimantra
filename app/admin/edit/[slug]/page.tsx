@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { authHeaders } from "@/lib/client-auth";
+import InvitationPreview from "../../InvitationPreview";
 import { adminFetch } from "@/lib/admin-client";
 
 type PaymentCard = {
@@ -365,8 +366,18 @@ export default function EditInvitationPage() {
     </div>
   );
 
+  const previewContent = {
+    couple: {
+      bride: { shortName: bride.shortName, fullName: bride.fullName, label: bride.label, parents: { father: bride.parentsFather, mother: bride.parentsMother }, instagram: { username: bride.igUser, url: `https://instagram.com/${bride.igUser.replace("@","")}` }, photo: bride.photo },
+      groom: { shortName: groom.shortName, fullName: groom.fullName, label: groom.label, parents: { father: groom.parentsFather, mother: groom.parentsMother }, instagram: { username: groom.igUser, url: `https://instagram.com/${groom.igUser.replace("@","")}` }, photo: groom.photo }
+    },
+    event: { date: event.date, displayDate: event.displayDate, day: event.day, locationName: event.locationName, locationCity: event.locationCity, mapsUrl: event.mapsUrl, akad: { time: event.akadTime }, resepsi: { time: event.resepsiTime }, livestream: { time: event.livestreamTime, url: event.livestreamUrl } },
+    media: { music: media.music, heroVideo: media.heroVideo, logo: media.logo, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto, quote: { text: media.quoteText, ref: media.quoteRef, background: media.quoteBackground }, greetingText: media.greetingText, introText: media.introText, ogImage: media.ogImage, story: stories, gallery: gallery },
+    payment: paymentCards.map((p, i) => ({ ...p, id: String(i), isQris: !!p.isQris, isAddress: !!p.isAddress }))
+  };
+
   return (
-    <div className="w-full max-w-[1200px] mx-auto animate-fade-in">
+    <div className="admin-form-page w-full animate-fade-in">
       <header className="mb-4 md:mb-6">
         <div className="flex items-start justify-between">
           <div>
@@ -388,6 +399,8 @@ export default function EditInvitationPage() {
       </nav>
 
       {/* Main Form Content - Single Page Scroll */}
+      <div className="admin-form-layout">
+      <div className="admin-form-main">
       <div className="admin-form-body flex flex-col gap-6 md:gap-8">
         {/* Konfigurasi Section */}
         <div className="admin-card">
@@ -671,6 +684,10 @@ export default function EditInvitationPage() {
             ))}
             <button className="admin-btn admin-btn-ghost" onClick={() => setPaymentCards([...paymentCards, { bank: "", holderName: "", accountNumber: "", isQris: false, isAddress: false, address: "", images: { logo: "", logoLeft: "", qrisImage: "", chipImage: "" } }])}>+ Tambah Metode</button>
           </div>
+      </div>
+
+      </div>
+      <InvitationPreview template={template} slug={slug} content={previewContent} />
       </div>
 
       {/* Sticky Action Bar */}

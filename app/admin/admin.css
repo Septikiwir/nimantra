@@ -893,3 +893,41 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   .admin-sidebar-collapsed nav { align-items: stretch; gap: 0; }
   .admin-sidebar-account { display: none; }
 }
+
+/* ── Form + realtime preview layout ──
+   Cards fill the available content width in both sidebar states;
+   on wide screens the freed space holds a sticky phone preview. */
+.admin-form-page { max-width: none; min-width: 0; }
+.admin-form-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem; align-items: start; min-width: 0;
+}
+.admin-form-main { min-width: 0; }
+.admin-form-main .admin-card { width: 100%; }
+.admin-preview { min-width: 0; }
+.admin-preview-head {
+  display: flex; flex-direction: column; gap: 0.125rem; margin-bottom: 0.75rem;
+  font-size: 0.875rem; color: var(--color-admin-text);
+}
+.admin-preview-head span { font-size: 0.75rem; color: var(--color-admin-text-muted); }
+.admin-preview-phone {
+  width: min(400px, 100%); margin: 0 auto;
+  border: 1px solid var(--color-admin-border); border-radius: 28px;
+  background: #1a0a0f; padding: 0.5rem; box-sizing: border-box;
+  box-shadow: 0 18px 40px rgba(15,23,42,0.16);
+}
+.admin-preview-screen {
+  height: min(720px, calc(100vh - 220px)); min-height: 480px;
+  overflow-y: auto; overflow-x: hidden; border-radius: 22px;
+  transform: translateZ(0); /* contain template fixed layers */
+  scrollbar-width: thin;
+}
+.admin-preview-screen main { max-width: 100% !important; }
+@media (min-width: 1280px) {
+  .admin-form-layout { grid-template-columns: minmax(0, 1fr) 416px; }
+  .admin-preview { position: sticky; top: 5.5rem; }
+}
+@media (max-width: 1279px) {
+  .admin-preview { order: 2; }
+  .admin-preview-screen { height: 560px; }
+}
