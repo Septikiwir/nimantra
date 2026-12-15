@@ -21,8 +21,20 @@ type InvitationRow = {
   };
 };
 
+function CoupleAvatar({ photo, bride, groom, className }: { photo?: string; bride?: string; groom?: string; className: string }) {
+  const [failed, setFailed] = useState(false);
+  const initials = `${bride?.[0] || "?"}${groom?.[0] || ""}`.toUpperCase();
+  if (!photo || failed) return <div className={className} aria-hidden="true">{initials}</div>;
+  return (
+    <div className={className}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={photo} alt="" className="w-full h-full object-cover" onError={() => setFailed(true)} />
+    </div>
+  );
+}
+
 export default function AdminPage() {
-  const [invitations, setInvitations] = useState<InvitationRow[]>([]);
+  const [invitations, setUndangan] = useState<InvitationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
@@ -34,12 +46,12 @@ export default function AdminPage() {
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [loadError, setLoadError] = useState("");
 
-  const fetchInvitations = useCallback(async () => {
+  const fetchUndangan = useCallback(async () => {
     setLoading(true);
     setLoadError("");
     try {
       const { data } = await adminFetch<{ data: InvitationRow[] }>("/api/admin/invitations");
-      setInvitations(data);
+      setUndangan(data);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : "Gagal memuat daftar undangan");
     } finally {
@@ -68,14 +80,14 @@ export default function AdminPage() {
         const error = await response.json().catch(() => ({}));
         throw new Error(error.error || "Gagal mengubah status");
       }
-      setInvitations(prev => prev.map(i => i.id === inv.id ? { ...i, is_active: !i.is_active } : i));
+      setUndangan(prev => prev.map(i => i.id === inv.id ? { ...i, is_active: !i.is_active } : i));
       showToast(inv.is_active ? "Undangan dinonaktifkan" : "Undangan diaktifkan", "success");
     } catch (err) {
-      showToast("Error: " + (err instanceof Error ? err.message : String(err)), "error");
+      showToast("Kesalahan: " + (err instanceof Error ? err.message : String(err)), "error");
     }
   }
 
-  useEffect(() => { fetchInvitations(); }, [fetchInvitations]);
+  useEffect(() => { fetchUndangan(); }, [fetchUndangan]);
 
   function showToast(message: string, type: "success" | "error") {
     setToast({ message, type });
@@ -92,19 +104,19 @@ export default function AdminPage() {
     try {
       const response = await fetch(`/api/invitations/${deleteConfirm.id}`, { method: "DELETE", headers: await authHeaders() });
       if (response.ok) {
-        setInvitations(prev => prev.filter(inv => inv.id !== deleteConfirm.id));
+        setUndangan(prev => prev.filter(inv => inv.id !== deleteConfirm.id));
         setDeleteConfirm(null);
         showToast("Undangan dihapus", "success");
       } else {
         const error = await response.json();
-        showToast("Failed to delete: " + error.error, "error");
+        showToast("Gagal menghapus: " + error.error, "error");
       }
     } catch (err) {
-      showToast("Error: " + (err instanceof Error ? err.message : String(err)), "error");
+      showToast("Kesalahan: " + (err instanceof Error ? err.message : String(err)), "error");
     } finally { setDeleting(false); }
   }
 
-  const filteredInvitations = invitations.filter(inv => {
+  const filteredUndangan = invitations.filter(inv => {
     const matchesSearch = inv.slug.toLowerCase().includes(search.toLowerCase()) ||
       inv.content.couple?.bride?.shortName?.toLowerCase().includes(search.toLowerCase()) ||
       inv.content.couple?.groom?.shortName?.toLowerCase().includes(search.toLowerCase());
@@ -112,8 +124,8 @@ export default function AdminPage() {
     return matchesSearch && matchesStatus;
   });
 
-  const totalPages = Math.ceil(filteredInvitations.length / ITEMS_PER_PAGE);
-  const paginatedInvitations = filteredInvitations.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(filteredUndangan.length / ITEMS_PER_PAGE);
+  const paginatedUndangan = filteredUndangan.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   // Reset page when filters change
   useEffect(() => { setCurrentPage(1); }, [search, statusFilter]);
@@ -122,8 +134,15 @@ export default function AdminPage() {
     total: invitations.length,
     active: invitations.filter(i => i.is_active).length,
     inactive: invitations.filter(i => !i.is_active).length,
-    v1: invitations.filter(i => i.template_version === "v1").length
+    templatesUsed: new Set(invitations.map(i => i.template_version)).size,
+    templateBreakdown: ["v1", "v2", "v3", "v4"]
+      .map(v => ({ v, n: invitations.filter(i => i.template_version === v).length }))
+      .filter(x => x.n > 0)
+      .map(x => `${x.v.toUpperCase()}: ${x.n}`)
+      .join(" · ") || "Belum ada template terpakai",
   };
+  const isFiltered = search.trim() !== "" || statusFilter !== "all";
+  const clearFilters = () => { setSearch(""); setStatusFilter("all"); };
 
   return (
     <div className="animate-fade-in">
@@ -142,24 +161,27 @@ export default function AdminPage() {
       {loadError && !loading && (
         <div className="admin-alert error" role="alert">
           <span>{loadError}. Daftar undangan belum tentu kosong — ini kegagalan memuat.</span>
-          <button className="admin-btn admin-btn-ghost" onClick={fetchInvitations}>Coba Lagi</button>
+          <button className="admin-btn admin-btn-ghost" onClick={fetchUndangan}>Coba Lagi</button>
         </div>
       )}
 
       {/* KPI Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
         {[
-          { label: "Total Undangan", value: metrics.total, color: "text-blue-600", bg: "bg-blue-50", gradient: "from-blue-50 to-white" },
-          { label: "Aktif", value: metrics.active, color: "text-emerald-600", bg: "bg-emerald-50", gradient: "from-emerald-50 to-white" },
-          { label: "Nonaktif", value: metrics.inactive, color: "text-slate-600", bg: "bg-slate-50", gradient: "from-slate-50 to-white" },
-          { label: "Template V1", value: metrics.v1, color: "text-purple-600", bg: "bg-purple-50", gradient: "from-purple-50 to-white" },
-        ].map((stat, i) => (
-          <div key={i} className={`admin-card overflow-hidden relative p-4 md:p-5 border border-slate-100 bg-gradient-to-br ${stat.gradient}`}>
-            <div className={`w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl flex items-center justify-center mb-2 md:mb-3 ${stat.bg}`}>
-               <span className={`font-bold ${stat.color}`}>#</span>
+          { label: "Total Undangan", value: metrics.total, sub: "Semua undangan tersimpan", color: "text-blue-600", bg: "bg-blue-50", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg> },
+          { label: "Aktif", value: metrics.active, sub: "Bisa dibuka tamu", color: "text-emerald-600", bg: "bg-emerald-50", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> },
+          { label: "Nonaktif", value: metrics.inactive, sub: "Tidak bisa dibuka tamu", color: "text-slate-600", bg: "bg-slate-100", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg> },
+          { label: "Template Terpakai", value: metrics.templatesUsed, sub: metrics.templateBreakdown, color: "text-purple-600", bg: "bg-purple-50", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> },
+        ].map((stat) => (
+          <div key={stat.label} className="admin-card admin-stat-compact p-4 border border-slate-100">
+            <div className="flex items-center gap-3">
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${stat.bg} ${stat.color}`}>{stat.icon}</div>
+              <div className="min-w-0">
+                {loading ? <div className="admin-skeleton h-7 w-12" aria-label="Memuat statistik" /> : <div className={`text-2xl font-extrabold tracking-tight leading-none ${stat.color}`}>{stat.value}</div>}
+                <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mt-1">{stat.label}</div>
+              </div>
             </div>
-            <div className={`text-2xl md:text-4xl font-extrabold tracking-tight ${stat.color} mb-1`}>{stat.value}</div>
-            <div className="text-[10px] md:text-xs font-medium text-slate-500 uppercase tracking-wider">{stat.label}</div>
+            <div className="text-[11px] text-admin-text-muted mt-2 truncate" title={stat.sub}>{loading ? "Memuat…" : stat.sub}</div>
           </div>
         ))}
       </div>
@@ -168,25 +190,25 @@ export default function AdminPage() {
       <div className="hide-mobile flex-between mb-5">
         <div>
           <h1 className="admin-h1 flex items-center gap-2.5">
-            Invitations
+            Undangan
             <span className="inline-flex items-center justify-center h-6 min-w-[24px] px-2 rounded-full bg-admin-primary-light text-admin-primary text-xs font-bold">
-              {filteredInvitations.length}
+              {filteredUndangan.length}
             </span>
           </h1>
           <p className="admin-p">Kelola undangan, salin link, dan pantau tamu.</p>
         </div>
         <Link href="/admin/new" className="admin-btn admin-btn-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Undangan Baru
+          Buat Undangan
         </Link>
       </div>
 
       {/* Mobile Title */}
       <div className="show-mobile-block mb-4">
         <h1 className="text-lg font-bold text-admin-text flex items-center gap-2">
-          Invitations
+          Undangan
           <span className="inline-flex items-center justify-center h-5 min-w-[20px] px-1.5 rounded-full bg-admin-primary-light text-admin-primary text-[10px] font-bold">
-            {filteredInvitations.length}
+            {filteredUndangan.length}
           </span>
         </h1>
       </div>
@@ -197,7 +219,7 @@ export default function AdminPage() {
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" placeholder="Search..." className="admin-input pl-9" style={{ fontSize: "0.8125rem", height: 44 }} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input type="text" placeholder="Cari nama pasangan atau slug…" className="admin-input admin-search-input" style={{ fontSize: "0.8125rem", height: 44 }} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <button className="admin-btn-icon" style={{ width: 44, height: 44, flexShrink: 0 }} onClick={() => setFilterOpen(true)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
@@ -210,11 +232,11 @@ export default function AdminPage() {
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" placeholder="Cari nama pasangan atau slug…" className="admin-input pl-9" style={{ fontSize: "0.8125rem" }} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input type="text" placeholder="Cari nama pasangan atau slug…" className="admin-input admin-search-input" style={{ fontSize: "0.8125rem" }} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <select className="admin-input" style={{ width: "auto", minWidth: "140px" }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}>
             <option value="all">Semua Status</option>
-            <option value="active">Active</option>
+            <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
           </select>
         </div>
@@ -233,28 +255,27 @@ export default function AdminPage() {
                 <div className="admin-card-item-meta"><div className="admin-skeleton h-5 w-16 rounded-full"/><div className="admin-skeleton h-3 w-20"/></div>
               </div>
             ))
-          ) : paginatedInvitations.length === 0 ? (
+          ) : paginatedUndangan.length === 0 ? (
             <div className="admin-card-item" style={{ cursor: "default" }}>
               <div className="flex flex-col items-center text-center py-8">
                 <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mb-3">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </div>
-                <h3 className="text-sm font-semibold text-admin-text mb-1">Tidak ada undangan</h3>
-                <p className="text-xs text-admin-text-muted mb-3">Ubah pencarian/filter, atau buat undangan baru.</p>
+                <h3 className="text-sm font-semibold text-admin-text mb-1">{invitations.length === 0 ? "Belum ada undangan" : "Tidak ada hasil"}</h3>
+                <p className="text-xs text-admin-text-muted mb-3">{invitations.length === 0 ? "Buat undangan pertama untuk mulai mengelola tamu." : "Tidak ada undangan yang cocok dengan pencarian/filter saat ini."}</p>
+                {invitations.length === 0 ? (
+                  <Link href="/admin/new" className="admin-btn admin-btn-primary text-xs">Buat Undangan</Link>
+                ) : (
+                  <button className="admin-btn admin-btn-ghost text-xs" onClick={clearFilters}>Bersihkan Pencarian &amp; Filter</button>
+                )}
               </div>
             </div>
           ) : (
-            paginatedInvitations.map((inv) => (
+            paginatedUndangan.map((inv) => (
               <div key={inv.id} className="admin-card-item relative group">
                 <Link href={`/admin/edit/${inv.slug}`} className="block flex-1">
                   <div className="admin-card-item-header pr-8">
-                    <div className="admin-card-item-avatar shadow-sm overflow-hidden">
-                      {inv.content.couple?.bride?.photo ? (
-                        <img src={inv.content.couple.bride.photo} alt="Avatar" className="w-full h-full object-cover" />
-                      ) : (
-                        inv.content.couple?.bride?.shortName?.[0] || "?"
-                      )}
-                    </div>
+                    <CoupleAvatar photo={inv.content.couple?.bride?.photo} bride={inv.content.couple?.bride?.shortName} groom={inv.content.couple?.groom?.shortName} className="admin-card-item-avatar shadow-sm overflow-hidden" />
                     <div className="admin-card-item-body">
                       <div className="admin-card-item-title group-hover:text-emerald-600 transition-colors">
                         {inv.content.couple?.bride?.shortName || "—"} & {inv.content.couple?.groom?.shortName || "—"}
@@ -263,7 +284,7 @@ export default function AdminPage() {
                     </div>
                     <span className={`admin-badge ${inv.is_active ? "admin-badge-success" : "admin-badge-gray"}`} style={{ fontSize: "0.625rem", padding: "0.125rem 0.5rem" }}>
                       <span className={`admin-status-dot ${inv.is_active ? "active" : "inactive"}`}/>
-                      {inv.is_active ? "Active" : "Off"}
+                      {inv.is_active ? "Aktif" : "Nonaktif"}
                     </span>
                   </div>
                   <div className="admin-card-item-meta mt-2">
@@ -287,13 +308,13 @@ export default function AdminPage() {
                   <div className="admin-card-item-actions mt-3 pt-3 border-t border-slate-100 flex gap-2">
                     <Link href={`/${inv.slug}/${inv.template_version}`} target="_blank" className="admin-btn admin-btn-ghost flex-1 text-xs justify-center" style={{ minHeight: 36, padding: "0 0.5rem" }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                      Preview
+                      Lihat
                     </Link>
                     <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); copyLink(inv); }} className="admin-btn admin-btn-ghost flex-1 text-xs justify-center" style={{ minHeight: 36, padding: "0 0.5rem" }}>Salin Link</button>
                     <Link href={`/admin/guests/${inv.slug}`} className="admin-btn admin-btn-ghost flex-1 text-xs justify-center" style={{ minHeight: 36, padding: "0 0.5rem" }}>Tamu</Link>
                     <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDelete(inv.id, inv.slug); }} className="admin-btn flex-1 text-xs justify-center bg-red-50 text-red-600 hover:bg-red-100" style={{ minHeight: 36, padding: "0 0.5rem", border: "none" }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-                      Delete
+                      Hapus
                     </button>
                   </div>
                 )}
@@ -304,16 +325,16 @@ export default function AdminPage() {
       </div>
 
       {/* ═══ Desktop Table ═══ */}
-      <div className="admin-table-container">
+      <div className="admin-table-container admin-table-dashboard">
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Client</th>
+              <th>Klien</th>
               <th>Slug</th>
               <th>Template</th>
               <th>Status</th>
-              <th>Created</th>
-              <th style={{ textAlign: "right" }}>Actions</th>
+              <th>Dibuat</th>
+              <th style={{ textAlign: "right" }}>Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -325,60 +346,57 @@ export default function AdminPage() {
                   <td><div className="admin-skeleton h-5 w-12 rounded-full"/></td>
                   <td><div className="admin-skeleton h-5 w-16 rounded-full"/></td>
                   <td><div className="admin-skeleton h-3.5 w-20"/></td>
-                  <td><div className="flex justify-end gap-1.5"><div className="admin-skeleton w-8 h-8 rounded-lg"/><div className="admin-skeleton w-8 h-8 rounded-lg"/><div className="admin-skeleton w-8 h-8 rounded-lg"/></div></td>
+                  <td><div className="admin-row-actions"><div className="admin-skeleton w-8 h-8 rounded-lg"/><div className="admin-skeleton w-8 h-8 rounded-lg"/><div className="admin-skeleton w-8 h-8 rounded-lg"/></div></td>
                 </tr>
               ))
-            ) : paginatedInvitations.length === 0 ? (
+            ) : paginatedUndangan.length === 0 ? (
               <tr>
                 <td colSpan={6}>
                   <div className="admin-empty-state">
                     <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
                       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     </div>
-                    <h3 className="text-sm font-semibold text-admin-text mb-1">Tidak ada undangan</h3>
-                    <p className="text-xs text-admin-text-muted mb-4">Ubah pencarian/filter, atau buat undangan baru.</p>
-                    <Link href="/admin/new" className="admin-btn admin-btn-primary text-xs">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                      Buat Undangan
-                    </Link>
+                    <h3 className="text-sm font-semibold text-admin-text mb-1">{invitations.length === 0 ? "Belum ada undangan" : "Tidak ada hasil"}</h3>
+                    <p className="text-xs text-admin-text-muted mb-4">{invitations.length === 0 ? "Buat undangan pertama untuk mulai mengelola tamu." : "Tidak ada undangan yang cocok dengan pencarian/filter saat ini."}</p>
+                    {invitations.length === 0 ? (
+                      <Link href="/admin/new" className="admin-btn admin-btn-primary text-xs">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Buat Undangan
+                      </Link>
+                    ) : (
+                      <button className="admin-btn admin-btn-ghost text-xs" onClick={clearFilters}>Bersihkan Pencarian &amp; Filter</button>
+                    )}
                   </div>
                 </td>
               </tr>
             ) : (
-              paginatedInvitations.map((inv) => (
+              paginatedUndangan.map((inv) => (
                 <tr key={inv.id}>
                   <td>
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-100 to-emerald-200 flex items-center justify-center text-xs font-bold text-emerald-700 flex-shrink-0 overflow-hidden">
-                        {inv.content.couple?.bride?.photo ? (
-                          <img src={inv.content.couple.bride.photo} alt="Avatar" className="w-full h-full object-cover" />
-                        ) : (
-                          inv.content.couple?.bride?.shortName?.[0] || "?"
-                        )}
-                      </div>
+                      <CoupleAvatar photo={inv.content.couple?.bride?.photo} bride={inv.content.couple?.bride?.shortName} groom={inv.content.couple?.groom?.shortName} className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-100 to-emerald-200 flex items-center justify-center text-[11px] font-bold text-emerald-700 flex-shrink-0 overflow-hidden" />
                       <div className="min-w-0">
                         <div className="text-[13px] font-semibold text-admin-text truncate">
                           {inv.content.couple?.bride?.shortName || "—"} & {inv.content.couple?.groom?.shortName || "—"}
                         </div>
-                        <div className="text-[11px] text-admin-text-muted font-mono">{inv.id.substring(0, 8)}</div>
                       </div>
                     </div>
                   </td>
-                  <td><code className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-mono text-slate-600">/{inv.slug}</code></td>
+                  <td className="admin-cell-nowrap"><code className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-mono text-slate-600">/{inv.slug}</code></td>
                   <td><span className="admin-badge admin-badge-blue">{inv.template_version}</span></td>
                   <td>
                     <span className={`admin-badge ${inv.is_active ? "admin-badge-success" : "admin-badge-gray"}`}>
                       <span className={`admin-status-dot ${inv.is_active ? "active" : "inactive"}`}/>
-                      {inv.is_active ? "Active" : "Nonaktif"}
+                      {inv.is_active ? "Aktif" : "Nonaktif"}
                     </span>
                   </td>
-                  <td><span className="text-xs text-admin-text-muted">{new Date(inv.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}</span></td>
+                  <td className="admin-cell-nowrap"><span className="text-xs text-admin-text-muted">{new Date(inv.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}</span></td>
                   <td>
-                    <div className="flex justify-end gap-1.5">
-                      <Link href={`/${inv.slug}/${inv.template_version}`} target="_blank" className="admin-btn-icon" title="View">
+                    <div className="admin-row-actions">
+                      <Link href={`/${inv.slug}/${inv.template_version}`} target="_blank" className="admin-btn-icon" title="Lihat undangan" aria-label="Lihat undangan">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                       </Link>
-                      <Link href={`/admin/edit/${inv.slug}`} className="admin-btn-icon" title="Edit">
+                      <Link href={`/admin/edit/${inv.slug}`} className="admin-btn-icon" title="Ubah undangan" aria-label="Ubah undangan">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </Link>
                       <button onClick={() => copyLink(inv)} className="admin-btn-icon" title="Salin link undangan" aria-label="Salin link undangan">
@@ -390,7 +408,7 @@ export default function AdminPage() {
                       <button onClick={() => toggleActive(inv)} className="admin-btn-icon" title={inv.is_active ? "Nonaktifkan" : "Aktifkan"} aria-label={inv.is_active ? "Nonaktifkan undangan" : "Aktifkan undangan"}>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
                       </button>
-                      <button onClick={() => handleDelete(inv.id, inv.slug)} className="admin-btn-icon danger" title="Delete">
+                      <button onClick={() => handleDelete(inv.id, inv.slug)} className="admin-btn-icon danger" title="Hapus undangan" aria-label="Hapus undangan">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
                       </button>
                     </div>
@@ -406,7 +424,7 @@ export default function AdminPage() {
       {!loading && totalPages > 1 && (
         <div className="flex items-center justify-between mt-4 px-1">
           <span className="text-xs text-admin-text-muted">
-            {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredInvitations.length)} of {filteredInvitations.length}
+            {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredUndangan.length)} of {filteredUndangan.length}
           </span>
           <div className="flex gap-1.5">
             <button className="admin-btn-icon" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} style={{ opacity: currentPage === 1 ? 0.4 : 1, minWidth: 36, minHeight: 36 }}>
@@ -432,11 +450,11 @@ export default function AdminPage() {
                 <label className="admin-label">Status</label>
                 <select className="admin-input" style={{ height: 44 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}>
                   <option value="all">Semua Status</option>
-                  <option value="active">Active</option>
+                  <option value="active">Aktif</option>
                   <option value="inactive">Nonaktif</option>
                 </select>
               </div>
-              <button className="admin-btn admin-btn-primary w-full" style={{ minHeight: 44 }} onClick={() => setFilterOpen(false)}>Apply Filter</button>
+              <button className="admin-btn admin-btn-primary w-full" style={{ minHeight: 44 }} onClick={() => setFilterOpen(false)}>Terapkan Filter</button>
             </div>
           </div>
         </>
@@ -459,7 +477,7 @@ export default function AdminPage() {
               <div className="flex gap-3 w-full">
                 <button className="admin-btn admin-btn-ghost flex-1" style={{ minHeight: 44 }} onClick={() => setDeleteConfirm(null)} disabled={deleting}>Batal</button>
                 <button className="admin-btn flex-1" style={{ background: "#ef4444", color: "white", borderColor: "#ef4444", minHeight: 44 }} onClick={confirmDelete} disabled={deleting}>
-                  {deleting ? (<><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{ animation: "spin 0.6s linear infinite" }}/> Deleting...</>) : "Ya, Hapus"}
+                  {deleting ? (<><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{ animation: "spin 0.6s linear infinite" }}/> Menghapus…</>) : "Ya, Hapus"}
                 </button>
               </div>
             </div>

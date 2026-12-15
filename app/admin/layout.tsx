@@ -13,6 +13,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [userEmail, setUserEmail] = React.useState("");
   const [isCollapsed, setIsCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [accountOpen, setAccountOpen] = React.useState(false);
 
   React.useEffect(() => {
     document.body.style.display = "block";
@@ -86,7 +87,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (segments.length >= 1) crumbs.push({ label: "Undangan", href: "/admin" });
     if (segments.includes("new")) crumbs.push({ label: "Buat Baru", href: "/admin/new" });
     else if (segments.includes("edit")) {
-      crumbs.push({ label: "Edit", href: pathname });
+      crumbs.push({ label: "Ubah", href: pathname });
       const slug = segments[segments.length - 1];
       if (slug !== "edit") crumbs.push({ label: decodeURIComponent(slug), href: pathname });
     }
@@ -105,7 +106,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!authChecked) {
     return (
       <div className="admin-body" style={{ display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center" }}>
-        <span className="inline-block w-8 h-8 border-2 border-emerald-600/30 border-t-emerald-600 rounded-full animate-spin" role="status" aria-label="Checking session" />
+        <span className="inline-block w-8 h-8 border-2 border-emerald-600/30 border-t-emerald-600 rounded-full animate-spin" role="status" aria-label="Memeriksa sesi" />
       </div>
     );
   }
@@ -127,9 +128,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <span className="admin-logo-text" style={{ fontSize: "1rem" }}>Nimantra</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold">
-            A
-          </div>
+          <Link href="/admin/settings" aria-label="Pengaturan akun" title={userEmail || "Pengaturan akun"} className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold" style={{ marginRight: 4 }}>
+            {(userEmail?.[0] || "A").toUpperCase()}
+          </Link>
         </div>
       </div>
 
@@ -149,7 +150,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <button
             className="admin-btn-icon"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={isCollapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}
+            aria-label={isCollapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}
             style={{ border: "none" }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -174,7 +176,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   justifyContent: isCollapsed ? "center" : "flex-start",
                   padding: isCollapsed ? "0.625rem 0" : undefined,
                 }}
-                title={isCollapsed ? item.name : ""}
+                title={item.name}
                 onClick={() => setMobileOpen(false)}
               >
                 {item.icon}
@@ -182,6 +184,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Link>
             );
           })}
+          <Link href="/admin/new" className="admin-nav-link" title="Buat Undangan" style={{ justifyContent: isCollapsed ? "center" : "flex-start", padding: isCollapsed ? "0.625rem 0" : undefined }} onClick={() => setMobileOpen(false)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            {!isCollapsed && <span>Buat Undangan</span>}
+          </Link>
         </nav>
 
         {/* Bottom section */}
@@ -189,16 +195,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {!isCollapsed && (
             <div className="flex items-center gap-2.5 px-3 py-2 mb-2">
               <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                A
+                {(userEmail?.[0] || "A").toUpperCase()}
               </div>
               <div className="min-w-0">
                 <div className="text-[13px] font-semibold text-admin-text truncate">Administrator</div>
-                <div className="text-[11px] text-admin-text-muted truncate">{userEmail || "admin@nimantra.id"}</div>
+                <div className="text-[11px] text-admin-text-muted truncate" title={userEmail}>{userEmail || "admin@nimantra.id"}</div>
               </div>
             </div>
           )}
           <button
             onClick={handleLogout}
+            title="Keluar"
+            aria-label="Keluar"
             className="admin-nav-link w-full text-red-500 hover:bg-red-50 hover:text-red-600"
             style={{
               justifyContent: isCollapsed ? "center" : "flex-start",
@@ -219,7 +227,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* ═══ Main Content ═══ */}
       <div className="admin-main-content flex-1 flex flex-col min-h-screen" style={{ marginLeft: sidebarWidth, transition: "margin-left 0.3s cubic-bezier(0.4,0,0.2,1)" }}>
         {/* Desktop Top Header */}
-        <header className="admin-desktop-header h-16 bg-white border-b border-admin-border flex items-center justify-between px-8 sticky top-0 z-40">
+        <header className="admin-desktop-header h-16 bg-white border-b border-admin-border flex items-center justify-between admin-topbar sticky top-0 z-40">
           {/* Breadcrumb */}
           <div className="flex items-center gap-4">
             <div className="admin-breadcrumb">
@@ -236,14 +244,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          {/* Right side */}
-          <div className="flex items-center gap-3">
-            <div className="w-px h-6 bg-admin-border mx-1"></div>
-            <div className="flex items-center gap-2.5 cursor-pointer">
-              <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold">
-                A
-              </div>
-            </div>
+          {/* Right side: account menu */}
+          <div className="admin-topbar-account">
+            <button type="button" className="admin-topbar-avatar" onClick={() => setAccountOpen(!accountOpen)} aria-haspopup="menu" aria-expanded={accountOpen} title={userEmail || "Akun"} aria-label="Menu akun">
+              {(userEmail?.[0] || "A").toUpperCase()}
+            </button>
+            {accountOpen && (
+              <>
+                <div className="admin-account-backdrop" onClick={() => setAccountOpen(false)} />
+                <div className="admin-account-menu" role="menu">
+                  <div className="admin-account-email" title={userEmail}>{userEmail || "Administrator"}</div>
+                  <Link href="/admin/settings" role="menuitem" onClick={() => setAccountOpen(false)}>Pengaturan</Link>
+                  <button type="button" role="menuitem" onClick={handleLogout}>Keluar</button>
+                </div>
+              </>
+            )}
           </div>
         </header>
 
