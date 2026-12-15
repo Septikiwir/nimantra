@@ -1036,3 +1036,62 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 }
 .admin-preview-phone { background: #334155; }
 .admin-preview-screen { background: #fff; }
+
+/* Preview stage 3: section highlight, template compare, fullscreen */
+.admin-preview-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem;
+}
+.admin-preview-compare {
+  display: inline-flex; gap: 0.25rem; padding: 0.25rem;
+  border: 1px solid var(--color-admin-border); border-radius: 9999px; background: #fff;
+}
+.admin-preview-compare button {
+  min-width: 44px; min-height: 32px; padding: 0.25rem 0.625rem;
+  border: none; border-radius: 9999px; background: transparent; cursor: pointer;
+  font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--color-admin-text-muted);
+}
+.admin-preview-compare button.active { background: #d1fae5; color: #065f46; }
+.admin-preview-full-btn {
+  min-height: 40px; padding: 0.5rem 0.875rem; cursor: pointer;
+  border: 1px solid var(--color-admin-border); border-radius: 9999px; background: #fff;
+  font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--color-admin-text);
+}
+.admin-preview-apply { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.admin-preview-apply button {
+  min-height: 40px; padding: 0.5rem 0.875rem; border: none; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+  font: inherit; font-size: 0.8125rem; font-weight: 700;
+}
+.admin-preview-apply button.ghost {
+  background: #fff; color: var(--color-admin-text);
+  border: 1px solid var(--color-admin-border);
+}
+.admin-preview-highlight {
+  outline: 3px solid rgba(16,185,129,0.85) !important;
+  outline-offset: -3px;
+  transition: outline-color 0.3s ease;
+}
+.admin-preview.admin-preview-fullscreen {
+  display: block; position: fixed; inset: 0; z-index: 95;
+  overflow-y: auto; padding: 1rem 1rem 2rem; box-sizing: border-box;
+  background: #f1f5f9;
+}
+.admin-preview-fullscreen .admin-preview-head {
+  position: relative; max-width: 480px; margin: 0 auto 0.75rem; padding-right: 3rem;
+}
+.admin-preview-fullscreen .admin-preview-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  position: absolute; right: 0; top: 0; width: 40px; height: 40px;
+  border: 1px solid var(--color-admin-border); border-radius: 10px;
+  background: #fff; color: var(--color-admin-text);
+  font-size: 1.25rem; line-height: 1; cursor: pointer;
+}
+.admin-preview-fullscreen .admin-preview-phone {
+  width: min(440px, 100%); max-height: calc(100dvh - 9rem);
+}
+.admin-preview-fullscreen .admin-preview-screen {
+  height: calc(100dvh - 12rem); min-height: 420px;
+}
+@media (max-width: 767px) {
+  .admin-preview-fullscreen .admin-preview-screen { height: calc(100dvh - 13rem); }
+}
