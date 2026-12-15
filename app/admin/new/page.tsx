@@ -46,13 +46,14 @@ export default function NewInvitationPage() {
   const [gallery, setGallery] = useState<{ src: string; isLandscape: boolean }[]>([]);
   const [stories, setStories] = useState<{ src: string; subtitle: string }[]>([]);
   const [paymentCards, setPaymentCards] = useState<PaymentCard[]>([]);
+  const [manualDateText, setManualDateText] = useState(false);
   const [uploading, setUploading] = useState<{ [key: string]: boolean }>({});
   const [lightbox, setLightbox] = useState<{ src: string; type: "image" | "video" } | null>(null);
 
   const tabs = [
     { id: "basic", label: "Basic Info", icon: "⚙️" },
     { id: "couple", label: "The Couple", icon: "👩‍❤️‍👨" },
-    { id: "event", label: "Event Details", icon: "📅" },
+    { id: "event", label: "Detail Acara", icon: "📅" },
     { id: "media", label: "Media & Assets", icon: "🖼️" },
     { id: "gallery", label: "Gallery & Story", icon: "📸" },
     { id: "payment", label: "Payments", icon: "💳" },
@@ -62,7 +63,7 @@ export default function NewInvitationPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!slug) {
-      alert("Please enter a URL Slug in the 'Basic Info' tab before uploading media.");
+      alert("Please enter a Slug URL in the 'Basic Info' tab before uploading media.");
       return;
     }
     setUploading(prev => ({ ...prev, [field]: true }));
@@ -81,7 +82,7 @@ export default function NewInvitationPage() {
       });
 
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Upload failed');
+      if (!response.ok) throw new Error(result.error || 'Gagal mengunggah');
       
       const publicUrl = result.publicUrl;
       if (field === "bridePhoto") setBride(p => ({ ...p, photo: publicUrl }));
@@ -107,7 +108,7 @@ export default function NewInvitationPage() {
         setPaymentCards(prev => { const nc = [...prev]; nc[idx] = { ...nc[idx], images: { ...nc[idx].images, chipImage: publicUrl } }; return nc; });
       }
       else setMedia(p => ({ ...p, [field]: publicUrl }));
-    } catch (err) { alert("Upload failed: " + (err instanceof Error ? err.message : String(err))); }
+    } catch (err) { alert("Gagal mengunggah: " + (err instanceof Error ? err.message : String(err))); }
     finally { setUploading(prev => ({ ...prev, [field]: false })); }
   };
 
@@ -115,7 +116,7 @@ export default function NewInvitationPage() {
     const files = e.target.files;
     if (!files) return;
     if (!slug) {
-      alert("Please enter a URL Slug in the 'Basic Info' tab before uploading gallery photos.");
+      alert("Please enter a Slug URL in the 'Basic Info' tab before uploading gallery photos.");
       return;
     }
     setUploading(prev => ({ ...prev, gallery: true }));
@@ -137,7 +138,7 @@ export default function NewInvitationPage() {
         });
 
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Upload failed');
+        if (!response.ok) throw new Error(result.error || 'Gagal mengunggah');
         newUrls.push(result.publicUrl);
       } catch (err) { console.error(err); }
     }
@@ -147,7 +148,7 @@ export default function NewInvitationPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!slug) return alert("Slug is required");
+    if (!slug) return alert("Slug URL wajib diisi.");
     setLoading(true);
     const content = {
       couple: {
@@ -188,10 +189,10 @@ export default function NewInvitationPage() {
       setLoading(false);
 
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to create');
+        throw new Error(result.error || 'Gagal membuat undangan');
       }
 
-      alert("Successfully created via Server API!"); 
+      alert("Undangan berhasil dibuat."); 
       router.push("/admin");
     } catch (err) {
       setLoading(false);
@@ -200,6 +201,24 @@ export default function NewInvitationPage() {
     }
   };
 
+
+  const derivedDate = (() => {
+    if (!event.date) return null;
+    const d = new Date(`${event.date}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return null;
+    const day = new Intl.DateTimeFormat("id-ID", { weekday: "long" }).format(d);
+    const displayDate = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(d);
+    return { day, displayDate };
+  })();
+  const dateTextMismatch = !!derivedDate && (event.displayDate !== derivedDate.displayDate || event.day !== derivedDate.day);
+  const handleEventDate = (value: string) => {
+    const d = value ? new Date(`${value}T00:00:00`) : null;
+    if (!manualDateText && d && !Number.isNaN(d.getTime())) {
+      setEvent({ ...event, date: value,
+        day: new Intl.DateTimeFormat("id-ID", { weekday: "long" }).format(d),
+        displayDate: new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(d) });
+    } else setEvent({ ...event, date: value });
+  };
   const isVideo = (url: string) => url.toLowerCase().endsWith(".mp4") || url.toLowerCase().endsWith(".mov");
 
   const currentTabIdx = tabs.findIndex(t => t.id === activeTab);
@@ -210,36 +229,41 @@ export default function NewInvitationPage() {
       <header className="mb-4 md:mb-6">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-lg md:text-2xl font-bold text-admin-text">Create New Invitation</h1>
-            <p className="admin-p text-xs md:text-sm">Fill in the details to generate a new invitation.</p>
+            <h1 className="text-lg md:text-2xl font-bold text-admin-text">Buat Undangan Baru</h1>
+            <p className="admin-p text-xs md:text-sm">Isi detail undangan, lalu simpan. Bagian form dapat dilompat lewat navigasi di bawah.</p>
           </div>
           <div className="hidden md:flex gap-3">
-            <Link href="/admin" className="admin-btn admin-btn-ghost">Cancel</Link>
+            <Link href="/admin" className="admin-btn admin-btn-ghost">Batal</Link>
             <button onClick={handleSubmit} disabled={loading} className="admin-btn admin-btn-primary">
-              {loading ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Creating...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Save Invitation</>)}
+              {loading ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Buat Undangan</>)}
             </button>
           </div>
         </div>
       </header>
+      <nav className="admin-form-nav" aria-label="Navigasi bagian form">
+        {[["konfigurasi","Konfigurasi"],["mempelai","Mempelai"],["acara","Acara"],["aset","Aset"],["kutipan","Kutipan"],["galeri","Galeri"],["kisah","Kisah"],["pembayaran","Pembayaran"]].map(([id,label]) => (
+          <a key={id} href={`#form-${id}`}>{label}</a>
+        ))}
+      </nav>
 
       {/* Main Form Content - Single Page Scroll */}
-      <div className="flex flex-col gap-6 md:gap-8 pb-24">
-        {/* Configuration Section */}
+      <div className="admin-form-body flex flex-col gap-6 md:gap-8">
+        {/* Konfigurasi Section */}
         <div className="admin-card">
-            <div className="admin-section-header"><h2 className="admin-h2">Configuration</h2></div>
+            <div className="admin-section-header"><h2 className="admin-h2">Konfigurasi</h2></div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div className="admin-form-group">
-                <label className="admin-label">URL Slug</label>
+                <label className="admin-label">Slug URL</label>
                 <input type="text" className="admin-input" value={slug || ""} onChange={e => setSlug(e.target.value)} />
-                <span className="admin-helper">nimantra.id/<strong>{slug || '...'}</strong></span>
+                <span className="admin-helper">nimantra.vercel.app/<strong>{slug || '...'}</strong> — huruf kecil, angka, dan tanda hubung.</span>
               </div>
               <div className="admin-form-group">
                 <label className="admin-label">Template</label>
                 <select className="admin-input" value={template || "v1"} onChange={e => setTemplate(e.target.value)}>
-                  <option value="v1">Template V1 (Modern Emerald)</option>
-                  <option value="v2">Template V2 (Classic Sage)</option>
-                  <option value="v3">Template V3 (Moody Romantic)</option>
-                  <option value="v4">Template V4 (Duplikat V1)</option>
+                  <option value="v1">Template V1</option>
+                  <option value="v2">Template V2</option>
+                  <option value="v3">Template V3</option>
+                  <option value="v4">Template V4</option>
                 </select>
               </div>
             </div>
@@ -247,45 +271,45 @@ export default function NewInvitationPage() {
               <label className="admin-toggle">
                 <input type="checkbox" checked={isActive} onChange={() => setIsActive(!isActive)} />
                 <div className="admin-toggle-track"/>
-                <span className="admin-toggle-label">{isActive ? "Active — invitation is live" : "Inactive — invitation is hidden"}</span>
-              </label>
+                <span className="admin-toggle-label">{isActive ? "Aktif — undangan dapat dibuka tamu" : "Nonaktif — undangan disembunyikan dari tamu"}</span>
+              </label><p className="admin-helper" style={{marginTop:"0.5rem"}}>Aktif berarti undangan langsung dapat dibuka tamu setelah disimpan. Nonaktifkan bila masih disiapkan.</p>
             </div>
           </div>
 
         {/* The Couple Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+        <div id="form-mempelai" className="admin-form-section grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
             <div className="admin-card">
-              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>The Bride</h2>
+              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Mempelai Wanita</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-                <div><label style={labelStyle}>Full Name</label><input type="text" className="admin-input" value={bride.fullName || ""} onChange={e => setBride({...bride, fullName: e.target.value})} /></div>
-                <div><label style={labelStyle}>Short Name</label><input type="text" className="admin-input" value={bride.shortName || ""} onChange={e => setBride({...bride, shortName: e.target.value})} /></div>
-                <div><label style={labelStyle}>Label</label><input type="text" className="admin-input" value={bride.label || ""} onChange={e => setBride({...bride, label: e.target.value})} /></div>
+                <div><label style={labelStyle}>Nama Lengkap</label><input type="text" className="admin-input" value={bride.fullName || ""} onChange={e => setBride({...bride, fullName: e.target.value})} /></div>
+                <div><label style={labelStyle}>Nama Panggilan</label><input type="text" className="admin-input" value={bride.shortName || ""} onChange={e => setBride({...bride, shortName: e.target.value})} /></div>
+                <div><label style={labelStyle}>Label (mis. Putri dari)</label><input type="text" className="admin-input" placeholder="mis. Putri pertama dari" value={bride.label || ""} onChange={e => setBride({...bride, label: e.target.value})} /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-                  <div><label style={labelStyle}>Father</label><input type="text" className="admin-input" value={bride.parentsFather || ""} onChange={e => setBride({...bride, parentsFather: e.target.value})} /></div>
-                  <div><label style={labelStyle}>Mother</label><input type="text" className="admin-input" value={bride.parentsMother || ""} onChange={e => setBride({...bride, parentsMother: e.target.value})} /></div>
+                  <div><label style={labelStyle}>Ayah</label><input type="text" className="admin-input" value={bride.parentsFather || ""} onChange={e => setBride({...bride, parentsFather: e.target.value})} /></div>
+                  <div><label style={labelStyle}>Ibu</label><input type="text" className="admin-input" value={bride.parentsMother || ""} onChange={e => setBride({...bride, parentsMother: e.target.value})} /></div>
                 </div>
-                <div><label style={labelStyle}>Instagram</label><input type="text" className="admin-input" value={bride.igUser || ""} onChange={e => setBride({...bride, igUser: e.target.value})} /></div>
+                <div><label style={labelStyle}>Instagram</label><input type="text" className="admin-input" placeholder="username tanpa @" value={bride.igUser || ""} onChange={e => setBride({...bride, igUser: e.target.value})} /></div>
                 <div>
-                  <label style={labelStyle}>Photo</label>
-                  <input type="file" onChange={e => handleFileUpload(e, "bridePhoto", "couple")} />
+                  <label style={labelStyle}>Foto</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "bridePhoto", "couple")} />
                   {bride.photo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: bride.photo, type: "image" })}><img src={bride.photo} alt="Preview foto mempelai wanita" style={previewImgStyle} /></div>}
                 </div>
               </div>
             </div>
             <div className="admin-card">
-              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>The Groom</h2>
+              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Mempelai Pria</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-                <div><label style={labelStyle}>Full Name</label><input type="text" className="admin-input" value={groom.fullName || ""} onChange={e => setGroom({...groom, fullName: e.target.value})} /></div>
-                <div><label style={labelStyle}>Short Name</label><input type="text" className="admin-input" value={groom.shortName || ""} onChange={e => setGroom({...groom, shortName: e.target.value})} /></div>
-                <div><label style={labelStyle}>Label</label><input type="text" className="admin-input" value={groom.label || ""} onChange={e => setGroom({...groom, label: e.target.value})} /></div>
+                <div><label style={labelStyle}>Nama Lengkap</label><input type="text" className="admin-input" value={groom.fullName || ""} onChange={e => setGroom({...groom, fullName: e.target.value})} /></div>
+                <div><label style={labelStyle}>Nama Panggilan</label><input type="text" className="admin-input" value={groom.shortName || ""} onChange={e => setGroom({...groom, shortName: e.target.value})} /></div>
+                <div><label style={labelStyle}>Label (mis. Putri dari)</label><input type="text" className="admin-input" placeholder="mis. Putra pertama dari" value={groom.label || ""} onChange={e => setGroom({...groom, label: e.target.value})} /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-                  <div><label style={labelStyle}>Father</label><input type="text" className="admin-input" value={groom.parentsFather || ""} onChange={e => setGroom({...groom, parentsFather: e.target.value})} /></div>
-                  <div><label style={labelStyle}>Mother</label><input type="text" className="admin-input" value={groom.parentsMother || ""} onChange={e => setGroom({...groom, parentsMother: e.target.value})} /></div>
+                  <div><label style={labelStyle}>Ayah</label><input type="text" className="admin-input" value={groom.parentsFather || ""} onChange={e => setGroom({...groom, parentsFather: e.target.value})} /></div>
+                  <div><label style={labelStyle}>Ibu</label><input type="text" className="admin-input" value={groom.parentsMother || ""} onChange={e => setGroom({...groom, parentsMother: e.target.value})} /></div>
                 </div>
-                <div><label style={labelStyle}>Instagram</label><input type="text" className="admin-input" value={groom.igUser || ""} onChange={e => setGroom({...groom, igUser: e.target.value})} /></div>
+                <div><label style={labelStyle}>Instagram</label><input type="text" className="admin-input" placeholder="username tanpa @" value={groom.igUser || ""} onChange={e => setGroom({...groom, igUser: e.target.value})} /></div>
                 <div>
-                  <label style={labelStyle}>Photo</label>
-                  <input type="file" onChange={e => handleFileUpload(e, "groomPhoto", "couple")} />
+                  <label style={labelStyle}>Foto</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "groomPhoto", "couple")} />
                   {groom.photo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: groom.photo, type: "image" })}><img src={groom.photo} alt="Preview foto mempelai pria" style={previewImgStyle} /></div>}
                 </div>
               </div>
@@ -293,93 +317,96 @@ export default function NewInvitationPage() {
           </div>
 
         {/* Event Section */}
-        <div className="admin-card">
-            <h2 className="admin-h2" style={{ marginBottom: "2rem" }}>Event Details</h2>
+        <div className="admin-card admin-form-section" id="form-acara">
+            <h2 className="admin-h2" style={{ marginBottom: "2rem" }}>Detail Acara</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6">
-              <div><label style={labelStyle}>Date</label><input type="date" className="admin-input" value={event.date || ""} onChange={e => setEvent({...event, date: e.target.value})} /></div>
-              <div><label style={labelStyle}>Display Date</label><input type="text" className="admin-input" value={event.displayDate || ""} onChange={e => setEvent({...event, displayDate: e.target.value})} /></div>
-              <div><label style={labelStyle}>Day</label><input type="text" className="admin-input" value={event.day || ""} onChange={e => setEvent({...event, day: e.target.value})} /></div>
+              <div><label style={labelStyle}>Tanggal Acara</label><input type="date" className="admin-input" value={event.date || ""} onChange={e => handleEventDate(e.target.value)} /></div>
+              <div><label style={labelStyle}>Tanggal Tampil</label><input type="text" className="admin-input" value={event.displayDate || ""} readOnly={!manualDateText} onChange={e => setEvent({...event, displayDate: e.target.value})} /></div>
+              <div><label style={labelStyle}>Hari</label><input type="text" className="admin-input" value={event.day || ""} readOnly={!manualDateText} onChange={e => setEvent({...event, day: e.target.value})} /></div>
             </div>
+            <label className="admin-form-check"><input type="checkbox" checked={manualDateText} onChange={e => setManualDateText(e.target.checked)} /> Ubah tanggal tampil & hari secara manual</label>
+            <p className="admin-helper">Tanggal tampil dan hari otomatis mengikuti Tanggal Acara agar hitung mundur tidak berbeda.</p>
+            {dateTextMismatch && <p className="admin-form-warning" role="alert">Tanggal tampil/hari tidak cocok dengan Tanggal Acara{derivedDate ? ` (seharusnya ${derivedDate.day}, ${derivedDate.displayDate})` : ""}. Samakan agar hitung mundur benar.</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6">
-              <div><label style={labelStyle}>Location Name</label><input type="text" className="admin-input" value={event.locationName || ""} onChange={e => setEvent({...event, locationName: e.target.value})} /></div>
-              <div><label style={labelStyle}>Location City</label><input type="text" className="admin-input" value={event.locationCity || ""} onChange={e => setEvent({...event, locationCity: e.target.value})} /></div>
-              <div><label style={labelStyle}>Google Maps URL</label><input type="text" className="admin-input" value={event.mapsUrl || ""} onChange={e => setEvent({...event, mapsUrl: e.target.value})} /></div>
+              <div><label style={labelStyle}>Nama Lokasi</label><input type="text" className="admin-input" value={event.locationName || ""} onChange={e => setEvent({...event, locationName: e.target.value})} /></div>
+              <div><label style={labelStyle}>Alamat / Kota Lokasi</label><input type="text" className="admin-input" placeholder="mis. Jl. Merdeka No. 1, Ketapang" value={event.locationCity || ""} onChange={e => setEvent({...event, locationCity: e.target.value})} /></div>
+              <div><label style={labelStyle}>Tautan Google Maps</label><input type="text" className="admin-input" value={event.mapsUrl || ""} onChange={e => setEvent({...event, mapsUrl: e.target.value})} /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
               <div><label style={labelStyle}>Akad</label><input type="text" className="admin-input" value={event.akadTime || ""} onChange={e => setEvent({...event, akadTime: e.target.value})} /></div>
               <div><label style={labelStyle}>Resepsi</label><input type="text" className="admin-input" value={event.resepsiTime || ""} onChange={e => setEvent({...event, resepsiTime: e.target.value})} /></div>
-              <div><label style={labelStyle}>Live Stream Time</label><input type="text" className="admin-input" value={event.livestreamTime || ""} onChange={e => setEvent({...event, livestreamTime: e.target.value})} /></div>
-              <div><label style={labelStyle}>Live Stream URL</label><input type="text" className="admin-input" value={event.livestreamUrl || ""} onChange={e => setEvent({...event, livestreamUrl: e.target.value})} /></div>
+              <div><label style={labelStyle}>Waktu Siaran Langsung</label><input type="text" className="admin-input" value={event.livestreamTime || ""} onChange={e => setEvent({...event, livestreamTime: e.target.value})} /></div>
+              <div><label style={labelStyle}>Tautan Siaran Langsung</label><input type="text" className="admin-input" value={event.livestreamUrl || ""} onChange={e => setEvent({...event, livestreamUrl: e.target.value})} /></div>
             </div>
           </div>
 
         {/* Media & Assets Section */}
         <div className="flex flex-col gap-6 md:gap-8">
-            <div className="admin-card">
-              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Aset File</h2>
+            <div className="admin-card admin-form-section" id="form-aset">
+              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Berkas Aset</h2><p className="admin-helper" style={{marginBottom:"1rem"}}>Klik kotak unggah untuk memilih berkas. Gambar JPG/PNG/WebP, video MP4/WebM, audio MP3/WAV — maks. 50 MB per berkas. Pratinjau muncul setelah terunggah.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
                 <div>
-                  <label style={labelStyle}>Background Music</label>
-                  <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "music", "media")} />
+                  <label style={labelStyle}>Musik Latar</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "music", "media")} />
                   {media.music && <div style={{ marginTop: 10 }}><audio src={media.music} controls style={{ width: "100%", height: 32 }} /></div>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Hero Asset</label>
-                  <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "heroVideo", "media")} />
+                  <label style={labelStyle}>Media Utama (Hero)</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "heroVideo", "media")} />
                   {media.heroVideo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.heroVideo, type: isVideo(media.heroVideo) ? "video" : "image" })}>{isVideo(media.heroVideo) ? <video src={media.heroVideo} style={previewImgStyle} muted loop /> : <img src={media.heroVideo} alt="Preview media hero" style={previewImgStyle} />}</div>}
                 </div>
                 <div>
                   <label style={labelStyle}>Logo</label>
-                  <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "logo", "media")} />
-                  {media.logo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.logo, type: "image" })}><img src={media.logo} alt="Preview logo pasangan" style={previewImgStyle} /></div>}
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "logo", "media")} />
+                  {media.logo && <div style={{...previewWrapperStyle, backgroundColor:"#334155", padding:8}} onClick={() => setLightbox({ src: media.logo, type: "image" })}><img src={media.logo} alt="Preview logo pasangan" style={previewImgStyle} /></div>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Opening Photo</label>
-                  <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "openingPhoto", "media")} />
+                  <label style={labelStyle}>Foto Pembuka</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "openingPhoto", "media")} />
                   {media.openingPhoto && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.openingPhoto, type: "image" })}><img src={media.openingPhoto} alt="Preview foto pembuka" style={previewImgStyle} /></div>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Gallery Video</label>
-                  <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "galleryVideo", "media")} />
+                  <label style={labelStyle}>Video Galeri</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "galleryVideo", "media")} />
                   {media.galleryVideo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.galleryVideo, type: "video" })}><video src={media.galleryVideo} style={previewImgStyle} muted loop /></div>}
                 </div>
                 <div>
-                  <label style={labelStyle}>QR Banner</label>
-                  <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "qrBannerPhoto", "media")} />
+                  <label style={labelStyle}>Banner QR</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "qrBannerPhoto", "media")} />
                   {media.qrBannerPhoto && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.qrBannerPhoto, type: "image" })}><img src={media.qrBannerPhoto} alt="Preview foto banner QR" style={previewImgStyle} /></div>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Link Preview (Social Media)</label>
-                  <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "ogImage", "media")} />
+                  <label style={labelStyle}>Gambar Pratinjau Tautan</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "ogImage", "media")} />
                   {media.ogImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.ogImage, type: "image" })}><img src={media.ogImage} alt="Preview gambar Open Graph" style={previewImgStyle} /></div>}
-                  <span className="admin-helper">This image will appear when the link is shared on WhatsApp/IG.</span>
+                  <span className="admin-helper">Gambar ini tampil saat tautan dibagikan ke WhatsApp/Instagram.</span>
                 </div>
               </div>
             </div>
-            <div className="admin-card">
-              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Quotes & Other</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+            <div className="admin-card admin-form-section" id="form-kutipan">
+              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Kutipan & Teks</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 admin-quote-grid">
                 <div>
-                  <label style={labelStyle}>Greeting Text</label>
-                  <input type="text" className="admin-input" placeholder="e.g. Assalamu'alaikum Wr. Wb." value={media.greetingText} onChange={e => setMedia({...media, greetingText: e.target.value})} />
+                  <label style={labelStyle}>Teks Salam</label>
+                  <input type="text" className="admin-input" placeholder="mis. Assalamu'alaikum Wr. Wb." value={media.greetingText} onChange={e => setMedia({...media, greetingText: e.target.value})} />
                   
-                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Intro / Invitation Text</label>
-                  <textarea className="admin-input" style={{ minHeight: "80px" }} placeholder="e.g. Dengan memohon Rahmat..." value={media.introText} onChange={e => setMedia({...media, introText: e.target.value})} />
+                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Teks Pengantar Undangan</label>
+                  <textarea className="admin-input" style={{ minHeight: "140px" }} placeholder="mis. Dengan memohon rahmat dan ridha Allah SWT..." value={media.introText} onChange={e => setMedia({...media, introText: e.target.value})} />
 
-                  <label style={labelStyle}>Quote Text</label>
-                  <textarea className="admin-input" style={{ minHeight: "100px" }} value={media.quoteText || ""} onChange={e => setMedia({...media, quoteText: e.target.value})} />
-                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Quote Ref</label>
+                  <label style={labelStyle}>Teks Kutipan</label>
+                  <textarea className="admin-input" style={{ minHeight: "160px" }} value={media.quoteText || ""} onChange={e => setMedia({...media, quoteText: e.target.value})} />
+                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Sumber Kutipan</label>
                   <input type="text" className="admin-input" value={media.quoteRef || ""} onChange={e => setMedia({...media, quoteRef: e.target.value})} />
                   
-                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Quote Background Image</label>
+                  <label style={{ ...labelStyle, marginTop: "1rem" }}>Gambar Latar Kutipan</label>
                   <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-                    <input type="file" accept="image/*" onChange={e => handleFileUpload(e, "quoteBackground", "quote")} />
-                    {uploading.quoteBackground && <span style={{ fontSize: "12px", color: "var(--primary)" }}>Uploading...</span>}
-                    {media.quoteBackground && <span style={{ fontSize: "12px", color: "green" }}>✓ Uploaded</span>}
+                    <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" accept="image/*" onChange={e => handleFileUpload(e, "quoteBackground", "quote")} />
+                    {uploading.quoteBackground && <span style={{ fontSize: "12px", color: "var(--primary)" }}>Mengunggah...</span>}
+                    {media.quoteBackground && <span style={{ fontSize: "12px", color: "green" }}>✓ Terunggah</span>}
                   </div>
                   {media.quoteBackground && (
                     <div style={{ marginTop: "0.5rem" }}>
-                      <img src={media.quoteBackground} alt="Quote Bg" style={{ width: "100px", height: "auto", borderRadius: "8px", border: "1px solid #ddd" }} />
+                      <img src={media.quoteBackground} alt="Pratinjau latar kutipan" style={{ width: "100px", height: "auto", borderRadius: "8px", border: "1px solid #ddd" }} />
                     </div>
                   )}
                 </div>
@@ -389,16 +416,16 @@ export default function NewInvitationPage() {
 
         {/* Gallery & Stories Section */}
         <div className="flex flex-col gap-6 md:gap-8">
-            <div className="admin-card">
-              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Gallery</h2>
+            <div className="admin-card admin-form-section" id="form-galeri">
+              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Galeri</h2><p className="admin-helper" style={{marginBottom:"1rem"}}>Pilih beberapa foto sekaligus (JPG/PNG/WebP, maks. 50 MB per berkas).</p>
               <input type="file" multiple className="admin-input" onChange={handleMultipleUpload} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: "1rem", marginTop: "1.5rem" }}>
                 {gallery.map((item, idx) => (
                   <div key={idx} style={{ position: "relative", borderRadius: "12px", overflow: "hidden", border: "1px solid #eee", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", backgroundColor: "white", padding: "8px" }}>
-                    <div style={{ fontSize: "10px", fontWeight: "bold", marginBottom: "6px", color: "var(--admin-primary)" }}>Photo #{idx + 1}</div>
+                    <div style={{ fontSize: "10px", fontWeight: "bold", marginBottom: "6px", color: "var(--admin-primary)" }}>Foto #{idx + 1}</div>
                     <div style={{ position: "relative", aspectRatio: "1/1", borderRadius: "8px", overflow: "hidden", marginBottom: "8px" }}>
                       <img src={item.src} alt={`Preview foto galeri ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "zoom-in" }} onClick={() => setLightbox({ src: item.src, type: "image" })} />
-                      <button onClick={() => setGallery(prev => prev.filter((_, i) => i !== idx))} style={removeBtnStyle}>×</button>
+                      <button type="button" aria-label={`Hapus foto galeri ${idx + 1}`} title="Hapus foto" onClick={() => setGallery(prev => prev.filter((_, i) => i !== idx))} style={removeBtnStyle}>×</button>
                     </div>
                     <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", cursor: "pointer", color: "#64748b" }}>
                       <input 
@@ -410,28 +437,28 @@ export default function NewInvitationPage() {
                           setGallery(ng);
                         }} 
                       />
-                      Landscape?
+                      Format lanskap
                     </label>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="admin-card">
-              <h2 className="admin-h2" style={{ marginTop: "1rem", marginBottom: "1rem" }}>Love Story</h2>
-              <button className="admin-btn admin-btn-ghost" onClick={() => setStories([...stories, { src: "", subtitle: "" }])}>+ Add Story Item</button>
+            <div className="admin-card admin-form-section" id="form-kisah">
+              <h2 className="admin-h2" style={{ marginTop: "1rem", marginBottom: "1rem" }}>Kisah Cinta</h2>
+              <button className="admin-btn admin-btn-ghost" onClick={() => setStories([...stories, { src: "", subtitle: "" }])}>+ Tambah Kisah</button>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginTop: "1.5rem" }}>
                 {stories.map((s, i) => (
                   <div key={i} className="grid grid-cols-1 md:grid-cols-[140px_1fr_40px] gap-4 md:gap-6" style={{ border: "1px solid #eee", padding: "1rem", borderRadius: "16px", backgroundColor: "#f9fafb" }}>
                     <div>
-                      <label style={labelStyle}>Photo</label>
-                      <input type="file" onChange={e => handleFileUpload(e, `storyPhoto_${i}`, "story")} style={{ fontSize: "11px", marginBottom: 8 }} />
+                      <div className="admin-story-title">Kisah {i + 1}</div><label style={labelStyle}>Foto</label>
+                      <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `storyPhoto_${i}`, "story")} style={{ fontSize: "11px", marginBottom: 8 }} />
                       {s.src && <div style={{ ...previewWrapperStyle, width: "100%", height: 100, cursor: "zoom-in" }} onClick={() => setLightbox({ src: s.src, type: "image" })}><img src={s.src} alt={`Preview foto love story ${i + 1}`} style={previewImgStyle} /></div>}
                     </div>
                     <div>
-                      <label style={labelStyle}>Description</label>
-                      <textarea placeholder="Subtitle" className="admin-input" style={{ minHeight: "80px" }} value={s.subtitle || ""} onChange={e => { const ns = [...stories]; ns[i].subtitle = e.target.value; setStories(ns); }} />
+                      <label style={labelStyle}>Cerita</label>
+                      <textarea placeholder="Ceritakan momen ini..." className="admin-input" style={{ minHeight: "80px" }} value={s.subtitle || ""} onChange={e => { const ns = [...stories]; ns[i].subtitle = e.target.value; setStories(ns); }} />
                     </div>
-                    <button onClick={() => setStories(stories.filter((_, idx) => idx !== i))} style={{ border: "none", background: "none", color: "red", cursor: "pointer", paddingTop: "2.5rem" }}>🗑️</button>
+                    <button type="button" className="admin-delete-btn" onClick={() => setStories(stories.filter((_, idx) => idx !== i))}>Hapus Kisah</button>
                   </div>
                 ))}
               </div>
@@ -439,71 +466,71 @@ export default function NewInvitationPage() {
           </div>
 
         {/* Payment Section */}
-        <div className="admin-card">
-            <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Payments</h2>
+        <div className="admin-card admin-form-section" id="form-pembayaran">
+            <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Pembayaran / Amplop Digital</h2>
             {paymentCards.map((p, i) => (
-              <div key={i} style={{ border: "1px solid #eee", padding: 15, marginBottom: 15, borderRadius: 12 }}>
+              <div key={i} style={{ border: "1px solid #eee", padding: 15, marginBottom: 15, borderRadius: 12 }}><div className="admin-story-title">Metode {i + 1}</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                  <div><label style={labelStyle}>Bank / Title</label><input type="text" className="admin-input" value={p.bank || ""} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], bank: e.target.value }; return nc; }); }} /></div>
-                  <div><label style={labelStyle}>Holder Name</label><input type="text" className="admin-input" value={p.holderName || ""} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], holderName: e.target.value }; return nc; }); }} /></div>
-                  {!p.isAddress && <div><label style={labelStyle}>Account Number</label><input type="text" className="admin-input" value={p.accountNumber || ""} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], accountNumber: e.target.value }; return nc; }); }} /></div>}
+                  <div><label style={labelStyle}>Bank / Judul</label><input type="text" className="admin-input" value={p.bank || ""} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], bank: e.target.value }; return nc; }); }} /></div>
+                  <div><label style={labelStyle}>Nama Pemilik</label><input type="text" className="admin-input" value={p.holderName || ""} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], holderName: e.target.value }; return nc; }); }} /></div>
+                  {!p.isAddress && <div><label style={labelStyle}>Nomor Rekening</label><input type="text" className="admin-input" value={p.accountNumber || ""} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], accountNumber: e.target.value }; return nc; }); }} /></div>}
                 </div>
                 {p.isAddress && (
                    <div style={{ marginTop: 10 }}>
-                     <label style={labelStyle}>Shipping Address</label>
+                     <label style={labelStyle}>Alamat Pengiriman Kado</label>
                      <textarea className="admin-input" style={{ minHeight: "60px" }} value={p.address || ""} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], address: e.target.value }; return nc; }); }} />
                    </div>
                 )}
                 <div style={{ display: "flex", gap: 20, marginTop: 15 }}>
-                   <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}><input type="checkbox" checked={!!p.isQris} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], isQris: e.target.checked, isAddress: e.target.checked ? false : nc[i].isAddress }; return nc; }); }} /> Is QRIS</label>
-                   <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}><input type="checkbox" checked={!!p.isAddress} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], isAddress: e.target.checked, isQris: e.target.checked ? false : nc[i].isQris }; return nc; }); }} /> Is Address (Gift)</label>
+                   <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}><input type="checkbox" checked={!!p.isQris} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], isQris: e.target.checked, isAddress: e.target.checked ? false : nc[i].isAddress }; return nc; }); }} /> Metode QRIS</label>
+                   <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}><input type="checkbox" checked={!!p.isAddress} onChange={e => { setPaymentCards(prev => { const nc = [...prev]; nc[i] = { ...nc[i], isAddress: e.target.checked, isQris: e.target.checked ? false : nc[i].isQris }; return nc; }); }} /> Alamat Kado</label>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 15, marginTop: 15 }}>
                    {!p.isAddress && (
                      <div>
-                       <label style={labelStyle}>Logo Right (Bank)</label>
-                       <input type="file" onChange={e => handleFileUpload(e, `paymentLogo_${i}`, "payment")} />
-                       {p.images?.logo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.logo, type: "image" })}><img src={p.images.logo} alt="Preview logo bank" style={previewImgStyle} /></div>}
+                       <label style={labelStyle}>Logo Bank</label>
+                       <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `paymentLogo_${i}`, "payment")} />
+                       {p.images?.logo && <div style={{...previewWrapperStyle, backgroundColor:"#334155", padding:8}} onClick={() => setLightbox({ src: p.images.logo, type: "image" })}><img src={p.images.logo} alt="Preview logo bank" style={previewImgStyle} /></div>}
                      </div>
                    )}
                    {p.isQris && (
                      <>
                        <div>
-                         <label style={labelStyle}>Logo Left (QRIS Branding)</label>
-                         <input type="file" onChange={e => handleFileUpload(e, `paymentLogoLeft_${i}`, "payment")} />
-                         {p.images?.logoLeft && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.logoLeft, type: "image" })}><img src={p.images.logoLeft} alt="Preview logo QRIS" style={previewImgStyle} /></div>}
+                         <label style={labelStyle}>Logo QRIS</label>
+                         <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `paymentLogoLeft_${i}`, "payment")} />
+                         {p.images?.logoLeft && <div style={{...previewWrapperStyle, backgroundColor:"#334155", padding:8}} onClick={() => setLightbox({ src: p.images.logoLeft, type: "image" })}><img src={p.images.logoLeft} alt="Preview logo QRIS" style={previewImgStyle} /></div>}
                        </div>
                        <div>
-                         <label style={labelStyle}>QR Code Image</label>
-                         <input type="file" onChange={e => handleFileUpload(e, `paymentQris_${i}`, "payment")} />
+                         <label style={labelStyle}>Gambar Kode QRIS</label>
+                         <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `paymentQris_${i}`, "payment")} />
                          {p.images?.qrisImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.qrisImage, type: "image" })}><img src={p.images.qrisImage} alt="Preview kode QRIS" style={previewImgStyle} /></div>}
                        </div>
                      </>
                    )}
                    {!p.isAddress && (
                      <div>
-                       <label style={labelStyle}>Card Chip Image</label>
-                       <input type="file" onChange={e => handleFileUpload(e, `paymentChip_${i}`, "payment")} />
+                       <label style={labelStyle}>Gambar Chip Kartu</label>
+                       <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `paymentChip_${i}`, "payment")} />
                        {p.images?.chipImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.chipImage, type: "image" })}><img src={p.images.chipImage} alt="Preview chip kartu" style={previewImgStyle} /></div>}
                      </div>
                    )}
                 </div>
                 <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 15 }}>
-                  <button onClick={() => setPaymentCards(paymentCards.filter((_, idx) => idx !== i))} style={{ color: "red", border: "none", background: "none", cursor: "pointer", fontWeight: 600 }}>Delete Method</button>
+                  <button type="button" className="admin-delete-btn" onClick={() => setPaymentCards(paymentCards.filter((_, idx) => idx !== i))}>Hapus Metode</button>
                 </div>
               </div>
             ))}
-            <button className="admin-btn admin-btn-ghost" onClick={() => setPaymentCards([...paymentCards, { bank: "", holderName: "", accountNumber: "", isQris: false, isAddress: false, address: "", images: { logo: "", logoLeft: "", qrisImage: "", chipImage: "" } }])}>+ Add Method</button>
+            <button className="admin-btn admin-btn-ghost" onClick={() => setPaymentCards([...paymentCards, { bank: "", holderName: "", accountNumber: "", isQris: false, isAddress: false, address: "", images: { logo: "", logoLeft: "", qrisImage: "", chipImage: "" } }])}>+ Tambah Metode</button>
           </div>
       </div>
 
       {/* Sticky Action Bar */}
       <div className="admin-sticky-bar">
          <Link href="/admin" className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }}>
-           Cancel
+           Batal
          </Link>
          <button type="button" onClick={handleSubmit} disabled={loading} className="admin-btn admin-btn-primary" style={{ minHeight: 44, width: "100%", maxWidth: "300px" }}>
-            {loading ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Creating...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Create Invitation</>)}
+            {loading ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Buat Undangan</>)}
          </button>
       </div>
 
