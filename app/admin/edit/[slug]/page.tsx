@@ -6,6 +6,16 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/client-auth";
 
+type PaymentCard = {
+  bank: string;
+  holderName: string;
+  accountNumber: string;
+  isQris: boolean;
+  isAddress: boolean;
+  address: string;
+  images: { logo: string; logoLeft: string; qrisImage: string; chipImage: string };
+};
+
 export default function EditInvitationPage() {
   const router = useRouter();
   const params = useParams();
@@ -40,7 +50,7 @@ export default function EditInvitationPage() {
 
   const [gallery, setGallery] = useState<{ src: string; isLandscape: boolean }[]>([]);
   const [stories, setStories] = useState<{ src: string; subtitle: string }[]>([]);
-  const [paymentCards, setPaymentCards] = useState<any[]>([]);
+  const [paymentCards, setPaymentCards] = useState<PaymentCard[]>([]);
   const [uploading, setUploading] = useState<{ [key: string]: boolean }>({});
   const [lightbox, setLightbox] = useState<{ src: string; type: "image" | "video" } | null>(null);
 
@@ -123,10 +133,10 @@ export default function EditInvitationPage() {
         ogImage: m.ogImage || ""
       });
 
-      setGallery((m.gallery || []).map((img: any) => typeof img === 'string' ? { src: img, isLandscape: false } : img));
+      setGallery((m.gallery || []).map((img: string | { src: string; isLandscape: boolean }) => typeof img === 'string' ? { src: img, isLandscape: false } : img));
       setStories(m.story || []);
       
-      const pCards = (c.payment || []).map((p: any) => ({
+      const pCards = ((c.payment || []) as Partial<PaymentCard>[]).map((p) => ({
         bank: p.bank || "",
         holderName: p.holderName || "",
         accountNumber: p.accountNumber || "",
@@ -196,7 +206,7 @@ export default function EditInvitationPage() {
         setPaymentCards(prev => { const nc = [...prev]; nc[idx] = { ...nc[idx], images: { ...nc[idx].images, chipImage: publicUrl } }; return nc; });
       }
       else setMedia(p => ({ ...p, [field]: publicUrl }));
-    } catch (err: any) { alert("Upload failed: " + err.message); }
+    } catch (err) { alert("Upload failed: " + (err instanceof Error ? err.message : String(err))); }
     finally { setUploading(prev => ({ ...prev, [field]: false })); }
   };
 
@@ -288,10 +298,10 @@ export default function EditInvitationPage() {
 
       alert("Successfully updated via Server API!"); 
       router.push("/admin");
-    } catch (err: any) {
+    } catch (err) {
       setSaving(false);
       console.error("API Error:", err);
-      alert("Error: " + err.message);
+      alert("Error: " + (err instanceof Error ? err.message : String(err)));
     }
   };
 

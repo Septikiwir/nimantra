@@ -1,6 +1,6 @@
 import { Metadata, ResolvingMetadata } from "next";
 import { supabase } from "@/lib/supabase";
-import TemplateV1 from "@/components/TemplateV1";
+import TemplateV1, { type InvitationData } from "@/components/TemplateV1";
 import TemplateV2 from "@/components/TemplateV2";
 import TemplateV3 from "@/components/TemplateV3";
 import TemplateV4 from "@/components/TemplateV4";
@@ -74,13 +74,13 @@ export default async function InvitationPage({
   // 3. Render template berdasarkan parameter [template] di URL
   switch (template) {
     case "v1":
-      return <TemplateV1 data={invitation.content as any} slug={slug} />;
+      return <TemplateV1 data={invitation.content as InvitationData} slug={slug} />;
     case "v2":
-      return <TemplateV2 data={invitation.content as any} slug={slug} />;
+      return <TemplateV2 data={invitation.content as InvitationData} slug={slug} />;
     case "v3":
-      return <TemplateV3 data={invitation.content as any} slug={slug} />;
+      return <TemplateV3 data={invitation.content as InvitationData} slug={slug} />;
     case "v4":
-      return <TemplateV4 data={invitation.content as any} slug={slug} />;
+      return <TemplateV4 data={invitation.content as InvitationData} slug={slug} />;
     default:
       return (
         <div style={{ padding: "50px", textAlign: "center", fontFamily: "sans-serif" }}>
