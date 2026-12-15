@@ -152,16 +152,35 @@ function withDefaults(content: PreviewContent): InvitationData {
   };
 }
 
+const SECTION_SELECTORS: Record<string, string[]> = {
+  konfigurasi: [".opening-screen", "#hero", "#v3-hero", ".hero"],
+  mempelai: ["#couple", "#v3-couple", ".intro-section"],
+  acara: ["#events", "#v3-events", ".event-section"],
+  aset: [".opening-screen", "#hero", "#v3-hero", ".hero", "#collage", "#v3-gallery", ".gallery-section"],
+  kutipan: ["#quote-banner", "#v3-quote", ".quote-section"],
+  galeri: ["#moment", "#v3-gallery", "#v3-moments", ".gallery-section"],
+  kisah: ["#story", "#v3-story", ".story-section"],
+  pembayaran: ["#gift", "#v3-gift", ".gift-section"],
+};
+const SECTION_LABELS: Record<string, string> = {
+  konfigurasi: "Konfigurasi", mempelai: "Mempelai", acara: "Acara", aset: "Aset",
+  kutipan: "Kutipan", galeri: "Galeri", kisah: "Kisah", pembayaran: "Pembayaran",
+};
+
 export default function InvitationPreview({
   template,
   slug,
   content,
   uploading = false,
+  activeSection = "konfigurasi",
+  onApplyTemplate,
 }: {
   template: string;
   slug: string;
   content: PreviewContent;
   uploading?: boolean;
+  activeSection?: string;
+  onApplyTemplate?: (template: string) => void;
 }) {
   const data = withDefaults(content);
   // Never hand the real slug to a template in preview: guest data must
@@ -171,6 +190,41 @@ export default function InvitationPreview({
   // Below 1280px the preview is not beside the form; it opens as a
   // drawer from a floating "Pratinjau" button so it never blocks typing.
   const [narrowOpen, setNarrowOpen] = React.useState(false);
+  const [compareTemplate, setCompareTemplate] = React.useState<string | null>(null);
+  const [fullscreen, setFullscreen] = React.useState(false);
+  const screenRef = React.useRef<HTMLDivElement>(null);
+  const shownTemplate = compareTemplate || template;
+  const comparing = compareTemplate !== null && compareTemplate !== template;
+
+  React.useEffect(() => { setCompareTemplate(null); }, [template]);
+  React.useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFullscreen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen]);
+
+  // Scroll the preview (never the page) to the form section being edited
+  // and outline it briefly. Templates do not share section markers:
+  // V2/V3 expose ids, V1/V4 only section classes, so we try both.
+  React.useEffect(() => {
+    const screen = screenRef.current;
+    if (!screen) return;
+    const selectors = SECTION_SELECTORS[activeSection] || [];
+    let target: HTMLElement | null = null;
+    for (const sel of selectors) {
+      target = screen.querySelector<HTMLElement>(sel);
+      if (target) break;
+    }
+    if (!target) return;
+    const timer = window.setTimeout(() => {
+      const top = target!.getBoundingClientRect().top - screen.getBoundingClientRect().top + screen.scrollTop;
+      screen.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
+      target!.classList.add("admin-preview-highlight");
+      window.setTimeout(() => target!.classList.remove("admin-preview-highlight"), 1600);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [activeSection, shownTemplate, narrowOpen, fullscreen]);
   return (
     <>
     <button
@@ -184,19 +238,53 @@ export default function InvitationPreview({
       Pratinjau
     </button>
     {narrowOpen && <div className="admin-preview-backdrop" onClick={() => setNarrowOpen(false)} />}
-    <aside className={`admin-preview${narrowOpen ? " admin-preview-open" : ""}`} aria-label="Pratinjau undangan">
+    <aside className={`admin-preview${narrowOpen ? " admin-preview-open" : ""}${fullscreen ? " admin-preview-fullscreen" : ""}`} aria-label="Pratinjau undangan">
       <div className="admin-preview-head">
         <strong>Pratinjau Langsung</strong>
-        <span>Template {template.toUpperCase()} · berubah saat form diisi · contoh tidak disimpan</span>
-        <button type="button" className="admin-preview-close" onClick={() => setNarrowOpen(false)} aria-label="Tutup pratinjau">×</button>
+        <span>
+          {comparing
+            ? `Membandingkan Template ${shownTemplate.toUpperCase()} · pilihan form tetap Template ${template.toUpperCase()}`
+            : `Template ${template.toUpperCase()} · berubah saat form diisi · contoh tidak disimpan`}
+          {SECTION_LABELS[activeSection] ? ` · bagian ${SECTION_LABELS[activeSection]}` : ""}
+        </span>
+        <div className="admin-preview-controls">
+          <div className="admin-preview-compare" role="group" aria-label="Bandingkan template">
+            {["v1", "v2", "v3", "v4"].map((v) => (
+              <button
+                key={v}
+                type="button"
+                className={shownTemplate === v ? "active" : undefined}
+                aria-pressed={shownTemplate === v}
+                title={v === template ? `Template ${v.toUpperCase()} (pilihan form)` : `Lihat Template ${v.toUpperCase()} tanpa mengubah form`}
+                onClick={() => setCompareTemplate(v === template ? null : v)}
+              >
+                {v.toUpperCase()}{v === template ? " •" : ""}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="admin-preview-full-btn" onClick={() => setFullscreen((f) => !f)} aria-pressed={fullscreen}>
+            {fullscreen ? "Keluar Layar Penuh" : "Layar Penuh"}
+          </button>
+        </div>
+        {comparing && (
+          <div className="admin-preview-apply">
+            <button type="button" onClick={() => { onApplyTemplate?.(shownTemplate); setCompareTemplate(null); }}>
+              Terapkan Template {shownTemplate.toUpperCase()} ke form
+            </button>
+            <button type="button" className="ghost" onClick={() => setCompareTemplate(null)}>
+              Kembali ke pilihan form
+            </button>
+          </div>
+        )}
+        <button type="button" className="admin-preview-close" onClick={() => { setFullscreen(false); setNarrowOpen(false); }} aria-label="Tutup pratinjau">×</button>
       </div>
       <div className="admin-preview-phone">
-        <div className="admin-preview-screen">
-          {template === "v2" ? (
+        <div className="admin-preview-screen" ref={screenRef}>
+          {shownTemplate === "v2" ? (
             <TemplateV2 data={data} slug={previewSlug} preview />
-          ) : template === "v3" ? (
+          ) : shownTemplate === "v3" ? (
             <TemplateV3 data={data} slug={previewSlug} preview />
-          ) : template === "v4" ? (
+          ) : shownTemplate === "v4" ? (
             <TemplateV4 data={data} slug={previewSlug} preview />
           ) : (
             <TemplateV1 data={data} slug={previewSlug} preview />
