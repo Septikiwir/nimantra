@@ -1095,3 +1095,56 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 @media (max-width: 767px) {
   .admin-preview-fullscreen .admin-preview-screen { height: calc(100dvh - 13rem); }
 }
+
+/* Preview render fix: templates are built for a full guest viewport.
+   Inside the phone frame their fixed cover, 100vh sections and
+   scroll-reveal opacity left the preview blank/black. Contain them
+   to the frame so cover + every section render and scroll inside. */
+.admin-preview-screen { position: relative; }
+.admin-preview-screen .opening-screen {
+  position: relative; inset: auto; z-index: 1;
+  height: 100%; min-height: 520px;
+}
+.admin-preview-screen .opening-screen.closed {
+  display: none;
+}
+.admin-preview-screen .opening-screen::after { position: absolute; }
+.admin-preview-screen .opening-screen .screen {
+  min-height: 100%; height: 100%; max-width: 100%;
+}
+.admin-preview-screen .fixed-bg-video {
+  position: absolute; inset: 0 0 auto 0; width: 100%; height: 640px;
+}
+.admin-preview-screen main { position: relative; }
+.admin-preview-screen .hero,
+.admin-preview-screen #hero,
+.admin-preview-screen #v3-hero { min-height: 560px; }
+.admin-preview-screen .footer-section { min-height: 0; }
+.admin-preview-screen .reveal {
+  opacity: 1 !important; transform: none !important;
+}
+.admin-preview-screen .music-fab,
+.admin-preview-screen .v2-theme .floating-btn,
+.admin-preview-screen .v3-floating-controls,
+.admin-preview-screen .custom-toast,
+.admin-preview-screen .v2-theme .toast,
+.admin-preview-screen .v3-toast,
+.admin-preview-screen .lightbox { position: absolute; }
+
+/* Sticky preview must fit between topbar/section nav and the save bar:
+   cap its height and let the phone screen shrink instead of sliding
+   under the sticky Batal/Simpan bar or the pill nav. */
+@media (min-width: 1280px) {
+  .admin-preview {
+    top: 8.5rem;
+    max-height: calc(100dvh - 8.5rem - 6rem);
+    display: flex; flex-direction: column;
+  }
+  .admin-preview-phone {
+    display: flex; flex-direction: column; min-height: 0;
+    max-height: 100%;
+  }
+  .admin-preview-screen {
+    height: auto; flex: 1 1 auto; min-height: 320px;
+  }
+}
