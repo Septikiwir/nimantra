@@ -204,6 +204,32 @@ export default function EditInvitationPage() {
 
   useEffect(() => { if (targetSlug) fetchInvitation(); }, [fetchInvitation, targetSlug]);
 
+  const applyUploadedUrl = (field: string, url: string) => {
+      if (field === "bridePhoto") setBride(p => ({ ...p, photo: url }));
+      else if (field === "groomPhoto") setGroom(p => ({ ...p, photo: url }));
+      else if (field.startsWith("storyPhoto_")) {
+        const idx = parseInt(field.split("_")[1]);
+        setStories(prev => { const ns = [...prev]; if (ns[idx]) ns[idx] = { ...ns[idx], src: url }; return ns; });
+      }
+      else if (field.startsWith("paymentLogoLeft_")) {
+        const idx = parseInt(field.split("_")[1]);
+        setPaymentCards(prev => { const nc = [...prev]; if (nc[idx]) nc[idx] = { ...nc[idx], images: { ...nc[idx].images, logoLeft: url } }; return nc; });
+      }
+      else if (field.startsWith("paymentLogo_")) {
+        const idx = parseInt(field.split("_")[1]);
+        setPaymentCards(prev => { const nc = [...prev]; if (nc[idx]) nc[idx] = { ...nc[idx], images: { ...nc[idx].images, logo: url } }; return nc; });
+      }
+      else if (field.startsWith("paymentQris_")) {
+        const idx = parseInt(field.split("_")[1]);
+        setPaymentCards(prev => { const nc = [...prev]; if (nc[idx]) nc[idx] = { ...nc[idx], images: { ...nc[idx].images, qrisImage: url } }; return nc; });
+      }
+      else if (field.startsWith("paymentChip_")) {
+        const idx = parseInt(field.split("_")[1]);
+        setPaymentCards(prev => { const nc = [...prev]; if (nc[idx]) nc[idx] = { ...nc[idx], images: { ...nc[idx].images, chipImage: url } }; return nc; });
+      }
+      else setMedia(p => ({ ...p, [field]: url }));
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: string, folder: string) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -212,6 +238,8 @@ export default function EditInvitationPage() {
        return;
     }
     setUploading(prev => ({ ...prev, [field]: true }));
+    const localPreviewUrl = URL.createObjectURL(file);
+    applyUploadedUrl(field, localPreviewUrl);
     const fileExt = file.name.split('.').pop();
     const fileName = `${field}_${Math.random().toString(36).substring(2)}.${fileExt}`;
     const filePath = `${slug}/${folder}/${fileName}`;
@@ -230,29 +258,8 @@ export default function EditInvitationPage() {
       if (!response.ok) throw new Error(result.error || 'Gagal mengunggah');
       
       const publicUrl = result.publicUrl;
-      if (field === "bridePhoto") setBride(p => ({ ...p, photo: publicUrl }));
-      else if (field === "groomPhoto") setGroom(p => ({ ...p, photo: publicUrl }));
-      else if (field.startsWith("storyPhoto_")) {
-        const idx = parseInt(field.split("_")[1]);
-        setStories(prev => { const ns = [...prev]; ns[idx] = { ...ns[idx], src: publicUrl }; return ns; });
-      }
-      else if (field.startsWith("paymentLogo_")) {
-        const idx = parseInt(field.split("_")[1]);
-        setPaymentCards(prev => { const nc = [...prev]; nc[idx] = { ...nc[idx], images: { ...nc[idx].images, logo: publicUrl } }; return nc; });
-      }
-      else if (field.startsWith("paymentLogoLeft_")) {
-        const idx = parseInt(field.split("_")[1]);
-        setPaymentCards(prev => { const nc = [...prev]; nc[idx] = { ...nc[idx], images: { ...nc[idx].images, logoLeft: publicUrl } }; return nc; });
-      }
-      else if (field.startsWith("paymentQris_")) {
-        const idx = parseInt(field.split("_")[1]);
-        setPaymentCards(prev => { const nc = [...prev]; nc[idx] = { ...nc[idx], images: { ...nc[idx].images, qrisImage: publicUrl } }; return nc; });
-      }
-      else if (field.startsWith("paymentChip_")) {
-        const idx = parseInt(field.split("_")[1]);
-        setPaymentCards(prev => { const nc = [...prev]; nc[idx] = { ...nc[idx], images: { ...nc[idx].images, chipImage: publicUrl } }; return nc; });
-      }
-      else setMedia(p => ({ ...p, [field]: publicUrl }));
+      applyUploadedUrl(field, publicUrl);
+      URL.revokeObjectURL(localPreviewUrl);
     } catch (err) { alert("Gagal mengunggah: " + (err instanceof Error ? err.message : String(err))); }
     finally { setUploading(prev => ({ ...prev, [field]: false })); }
   };
@@ -265,6 +272,8 @@ export default function EditInvitationPage() {
        return;
     }
     setUploading(prev => ({ ...prev, gallery: true }));
+    const localUrls = Array.from(files).map(f => URL.createObjectURL(f));
+    setGallery(prev => [...prev, ...localUrls.map(src => ({ src, isLandscape: false }))]);
     const newUrls: string[] = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
@@ -287,7 +296,8 @@ export default function EditInvitationPage() {
         newUrls.push(result.publicUrl);
       } catch (err) { console.error(err); }
     }
-    setGallery(prev => [...prev, ...newUrls.map(src => ({ src, isLandscape: false }))]);
+    setGallery(prev => { const kept = prev.filter(g => !localUrls.includes(g.src)); return [...kept, ...newUrls.map(src => ({ src, isLandscape: false }))]; });
+    localUrls.forEach(u => URL.revokeObjectURL(u));
     setUploading(prev => ({ ...prev, gallery: false }));
   };
 
@@ -402,7 +412,7 @@ export default function EditInvitationPage() {
           </div>
           <div className="hidden md:flex gap-3">
             <a href={`/${slug}/${template}`} target="_blank" rel="noreferrer" className="admin-btn admin-btn-ghost">Lihat Undangan</a><Link href="/admin" className="admin-btn admin-btn-ghost">Batal</Link>
-            <button onClick={handleSubmit} disabled={saving} className="admin-btn admin-btn-primary">
+            <button onClick={handleSubmit} disabled={saving || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary">
               {saving ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Simpan Perubahan</>)}
             </button>
           </div>
@@ -703,7 +713,7 @@ export default function EditInvitationPage() {
       </div>
 
       </div>
-      <InvitationPreview template={template} slug={slug} content={previewContent} />
+      <InvitationPreview template={template} slug={slug} content={previewContent} uploading={Object.values(uploading).some(Boolean)} />
       </div>
 
       {/* Sticky Action Bar */}
@@ -711,7 +721,7 @@ export default function EditInvitationPage() {
          <Link href="/admin" className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }}>
            Batal
          </Link>
-         <button type="button" onClick={handleSubmit} disabled={saving} className="admin-btn admin-btn-primary" style={{ minHeight: 44, width: "100%", maxWidth: "300px" }}>
+         <button type="button" onClick={handleSubmit} disabled={saving || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary" style={{ minHeight: 44, width: "100%", maxWidth: "300px" }}>
             {saving ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Simpan Perubahan</>)}
          </button>
       </div>

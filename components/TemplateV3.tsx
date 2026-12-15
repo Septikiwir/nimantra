@@ -144,7 +144,7 @@ const OrnamentDivider = () => (
 
 // --- MAIN TEMPLATE COMPONENT ---
 
-export default function TemplateV3({ data, slug }: { data: InvitationData; slug: string }) {
+export default function TemplateV3({ data, slug, preview = false }: { data: InvitationData; slug: string; preview?: boolean }) {
   const weddingDate = useMemo(() => new Date(data.event.date), [data.event.date]);
   const audioSrc = useMemo(() => data.media.music.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29"), [data.media.music]);
 
@@ -200,18 +200,20 @@ export default function TemplateV3({ data, slug }: { data: InvitationData; slug:
   }, []);
 
   const fetchWishes = useCallback(async () => {
+    if (preview) { setWishes([{ id: "preview-1", name: "Tamu Contoh", message: "Selamat! Semoga lancar sampai hari bahagia.", created_at: new Date().toISOString() }, { id: "preview-2", name: "Keluarga Contoh", message: "Turut berbahagia untuk kedua mempelai.", created_at: new Date().toISOString() }]); return; }
     const { data: list, error } = await supabase.from("wishes").select("*").eq("invitation_slug", slug).order("created_at", { ascending: false });
     if (!error && list) setWishes(list);
   }, [slug]);
 
   const fetchRSVPStats = useCallback(async () => {
+    if (preview) { setRsvpStats({ hadir: 12, tidakHadir: 3 }); return; }
     const { data: list, error } = await supabase.from("rsvp").select("attendance").eq("invitation_slug", slug);
     if (!error && list) {
       const hadir = list.filter((r) => r.attendance === "Hadir").length;
       const tidakHadir = list.filter((r) => r.attendance === "Tidak Hadir").length;
       setRsvpStats({ hadir, tidakHadir });
     }
-  }, [slug]);
+  }, [slug, preview]);
 
   useEffect(() => {
     fetchWishes();
@@ -290,7 +292,7 @@ export default function TemplateV3({ data, slug }: { data: InvitationData; slug:
   };
 
   const handleRSVPSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault(); if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.", "error");
     if (!rsvpName || !rsvpStatus) return showToast("Mohon isi nama dan kehadiran.");
     setIsSubmittingRSVP(true);
     const { error } = await submitGuestRsvp({ name: rsvpName, attendance: rsvpStatus, slug }, e);
@@ -304,7 +306,7 @@ export default function TemplateV3({ data, slug }: { data: InvitationData; slug:
   };
 
   const handleWishesSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault(); if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.", "error");
     if (!wishName || !wishText) return showToast("Mohon isi nama dan ucapan.");
     setIsSubmittingWishes(true);
     const { error } = await submitGuestWish({ name: wishName, message: wishText, slug }, e);
