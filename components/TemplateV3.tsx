@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
@@ -292,7 +293,7 @@ export default function TemplateV3({ data, slug }: { data: InvitationData; slug:
     e.preventDefault();
     if (!rsvpName || !rsvpStatus) return showToast("Mohon isi nama dan kehadiran.");
     setIsSubmittingRSVP(true);
-    const { error } = await supabase.from("rsvp").insert([{ name: rsvpName, attendance: rsvpStatus, invitation_slug: slug }]);
+    const { error } = await submitGuestRsvp({ name: rsvpName, attendance: rsvpStatus, slug }, e);
     setIsSubmittingRSVP(false);
     if (error) showToast("Gagal mengirim RSVP.");
     else {
@@ -306,7 +307,7 @@ export default function TemplateV3({ data, slug }: { data: InvitationData; slug:
     e.preventDefault();
     if (!wishName || !wishText) return showToast("Mohon isi nama dan ucapan.");
     setIsSubmittingWishes(true);
-    const { error } = await supabase.from("wishes").insert([{ name: wishName, message: wishText, invitation_slug: slug }]);
+    const { error } = await submitGuestWish({ name: wishName, message: wishText, slug }, e);
     setIsSubmittingWishes(false);
     if (error) showToast("Gagal mengirim ucapan.");
     else {
@@ -657,7 +658,7 @@ export default function TemplateV3({ data, slug }: { data: InvitationData; slug:
               <p className="v3-rsvp-subtitle">Mohon konfirmasi kehadiran Anda melalui form di bawah ini</p>
             </div>
 
-            <form onSubmit={handleRSVPSubmit} className="v3-rsvp-form">
+            <form onSubmit={handleRSVPSubmit} className="v3-rsvp-form"><input type="text" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
               <input
                 type="text"
                 placeholder="Nama Lengkap"
@@ -753,7 +754,7 @@ export default function TemplateV3({ data, slug }: { data: InvitationData; slug:
           <p className="v3-wishes-sub">Berikan doa restu Anda untuk kebahagiaan kami</p>
 
           <div className="v3-wish-box">
-            <form onSubmit={handleWishesSubmit} className="v3-wish-form">
+            <form onSubmit={handleWishesSubmit} className="v3-wish-form"><input type="text" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
               <input
                 type="text"
                 placeholder="Nama Anda"

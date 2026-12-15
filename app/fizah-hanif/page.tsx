@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -580,7 +581,7 @@ export default function Home() {
     e.preventDefault();
     if (!rsvpName || !rsvpStatus) return showToast("Mohon isi nama dan status kehadiran.", "error");
     setIsSubmittingRSVP(true);
-    const { error } = await supabase.from("rsvp").insert([{ name: rsvpName, attendance: rsvpStatus }]);
+    const { error } = await submitGuestRsvp({ name: rsvpName, attendance: rsvpStatus, slug: "fizah-hanif" }, e);
     setIsSubmittingRSVP(false);
     if (error) {
       showToast("Gagal mengirim RSVP.", "error");
@@ -596,7 +597,7 @@ export default function Home() {
     e.preventDefault();
     if (!wishName || !wishText) return showToast("Mohon isi nama dan ucapan.", "error");
     setIsSubmittingWishes(true);
-    const { error } = await supabase.from("wishes").insert([{ name: wishName, message: wishText }]);
+    const { error } = await submitGuestWish({ name: wishName, message: wishText, slug: "fizah-hanif" }, e);
     setIsSubmittingWishes(false);
     if (error) {
       showToast("Gagal mengirim ucapan.", "error");
@@ -1499,7 +1500,7 @@ export default function Home() {
               </div>
             </div>
 
-            <form className="wishes-form reveal reveal-up delay-2" onSubmit={handleRSVPSubmit}>
+            <form className="wishes-form reveal reveal-up delay-2" onSubmit={handleRSVPSubmit}><input type="text" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
               <input
                 type="text"
                 placeholder="Nama Anda"
@@ -1537,7 +1538,7 @@ export default function Home() {
               <p className="wishes-subtitle">Berikan ucapan &amp; doa untuk kedua mempelai</p>
             </div>
 
-            <form className="wishes-form reveal reveal-up delay-1" onSubmit={handleWishesSubmit}>
+            <form className="wishes-form reveal reveal-up delay-1" onSubmit={handleWishesSubmit}><input type="text" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
               <input
                 type="text"
                 placeholder="Nama Anda"

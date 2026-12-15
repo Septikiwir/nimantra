@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -500,14 +501,14 @@ export default function TemplateV1({ data, slug }: { data: InvitationData; slug:
 
   const handleRSVPSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); if (!rsvpName || !rsvpStatus) return showToast("Mohon isi nama dan status kehadiran.", "error");
-    setIsSubmittingRSVP(true); const { error } = await supabase.from("rsvp").insert([{ name: rsvpName, attendance: rsvpStatus, invitation_slug: slug }]);
+    setIsSubmittingRSVP(true); const { error } = await submitGuestRsvp({ name: rsvpName, attendance: rsvpStatus, slug }, e);
     setIsSubmittingRSVP(false); if (error) { showToast("Gagal mengirim RSVP.", "error"); }
     else { setRsvpName(""); setRsvpStatus(""); fetchRSVPStats(); showToast("Terima kasih atas konfirmasinya!"); }
   };
 
   const handleWishesSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); if (!wishName || !wishText) return showToast("Mohon isi nama dan ucapan.", "error");
-    setIsSubmittingWishes(true); const { error } = await supabase.from("wishes").insert([{ name: wishName, message: wishText, invitation_slug: slug }]);
+    setIsSubmittingWishes(true); const { error } = await submitGuestWish({ name: wishName, message: wishText, slug }, e);
     setIsSubmittingWishes(false); if (error) { showToast("Gagal mengirim ucapan.", "error"); }
     else { setWishName(""); setWishText(""); fetchWishes(); showToast("Ucapan berhasil dikirim!"); setCurrentPage(1); }
   };
@@ -785,7 +786,7 @@ export default function TemplateV1({ data, slug }: { data: InvitationData; slug:
           <div className="wishes-inner">
             <div className="wishes-heading reveal reveal-up"><h2 className="wishes-title">RSVP</h2><p className="wishes-subtitle">Konfirmasi Kehadiran</p></div>
             <div className="rsvp-stats reveal reveal-up delay-1"><div className="rsvp-stat rsvp-hadir"><span className="rsvp-number">{rsvpStats.hadir}</span><span className="rsvp-label">Hadir</span></div><div className="rsvp-stat rsvp-tidak"><span className="rsvp-number">{rsvpStats.tidakHadir}</span><span className="rsvp-label">Tidak Hadir</span></div></div>
-            <form className="wishes-form reveal reveal-up delay-2" onSubmit={handleRSVPSubmit}>
+            <form className="wishes-form reveal reveal-up delay-2" onSubmit={handleRSVPSubmit}><input type="text" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
               <input type="text" placeholder="Nama Anda" value={rsvpName} onChange={(e) => setRsvpName(e.target.value)} />
               <select value={rsvpStatus} onChange={(e) => setRsvpStatus(e.target.value)}><option value="" disabled>— Konfirmasi Kehadiran —</option><option value="Hadir">Hadir</option><option value="Tidak Hadir">Tidak Hadir</option></select>
               <button type="submit" className="btn-gold" disabled={isSubmittingRSVP}>{isSubmittingRSVP ? "Mengirim..." : "Konfirmasi"}</button>
@@ -796,7 +797,7 @@ export default function TemplateV1({ data, slug }: { data: InvitationData; slug:
         <section className="wishes-section">
           <div className="wishes-inner">
             <div className="wishes-heading reveal reveal-up"><h2 className="wishes-title">Wishes</h2><p className="wishes-subtitle">Berikan ucapan & doa untuk kedua mempelai</p></div>
-            <form className="wishes-form reveal reveal-up delay-1" onSubmit={handleWishesSubmit}>
+            <form className="wishes-form reveal reveal-up delay-1" onSubmit={handleWishesSubmit}><input type="text" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
               <input type="text" placeholder="Nama Anda" value={wishName} onChange={(e) => setWishName(e.target.value)} />
               <textarea rows={3} placeholder="Tuliskan ucapan & doa Anda…" value={wishText} onChange={(e) => setWishText(e.target.value)} />
               <button type="submit" className="btn-gold" disabled={isSubmittingWishes}>{isSubmittingWishes ? "Mengirim..." : "Kirim Ucapan"}</button>
