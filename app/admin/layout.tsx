@@ -136,11 +136,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* ═══ Desktop Sidebar ═══ */}
       <aside 
-        className={`admin-sidebar ${mobileOpen ? "open" : ""}`} 
+        className={`admin-sidebar ${mobileOpen ? "open" : ""} ${isCollapsed ? "admin-sidebar-collapsed" : ""}`} 
         style={{ width: sidebarWidth }}
       >
         {/* Logo */}
-        <div className="flex items-center justify-between mb-6 px-2">
+        <div className="admin-sidebar-head flex items-center justify-between mb-6 px-2">
           {!isCollapsed && (
             <div className="admin-logo-container" style={{ margin: 0, padding: 0 }}>
               <div className="admin-logo-box">N</div>
@@ -177,6 +177,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   padding: isCollapsed ? "0.625rem 0" : undefined,
                 }}
                 title={item.name}
+                aria-label={item.name}
                 onClick={() => setMobileOpen(false)}
               >
                 {item.icon}
@@ -184,7 +185,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Link>
             );
           })}
-          <Link href="/admin/new" className="admin-nav-link" title="Buat Undangan" style={{ justifyContent: isCollapsed ? "center" : "flex-start", padding: isCollapsed ? "0.625rem 0" : undefined }} onClick={() => setMobileOpen(false)}>
+          <Link href="/admin/new" className="admin-nav-link" title="Buat Undangan" aria-label="Buat Undangan" style={{ justifyContent: isCollapsed ? "center" : "flex-start", padding: isCollapsed ? "0.625rem 0" : undefined }} onClick={() => setMobileOpen(false)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             {!isCollapsed && <span>Buat Undangan</span>}
           </Link>
@@ -202,6 +203,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <div className="text-[11px] text-admin-text-muted truncate" title={userEmail}>{userEmail || "admin@nimantra.id"}</div>
               </div>
             </div>
+          )}
+          {isCollapsed && (
+            <Link href="/admin/settings" className="admin-sidebar-account" title={userEmail || "Pengaturan akun"} aria-label="Pengaturan akun">
+              {(userEmail?.[0] || "A").toUpperCase()}
+            </Link>
           )}
           <button
             onClick={handleLogout}
