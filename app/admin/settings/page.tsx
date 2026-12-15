@@ -1,54 +1,77 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 
 export default function SettingsPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [lastSignIn, setLastSignIn] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setEmail(data.user?.email || "");
+      setLastSignIn(data.user?.last_sign_in_at || "");
+    });
+  }, []);
+
+  async function changePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setNotice(null);
+    if (password.length < 8) { setNotice({ type: "error", text: "Password baru minimal 8 karakter." }); return; }
+    if (password !== confirm) { setNotice({ type: "error", text: "Konfirmasi password tidak sama." }); return; }
+    setSaving(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setSaving(false);
+    if (error) setNotice({ type: "error", text: `Gagal mengganti password: ${error.message}` });
+    else { setPassword(""); setConfirm(""); setNotice({ type: "success", text: "Password berhasil diganti." }); }
+  }
+
+  async function logout() {
+    await supabase.auth.signOut();
+    router.replace("/login");
+    router.refresh();
+  }
+
   return (
-    <div style={{ maxWidth: "800px" }}>
-      <header style={{ marginBottom: "2.5rem" }}>
-        <h1 className="admin-h1">Settings</h1>
-        <p className="admin-p">Manage your application configurations and preferences.</p>
+    <div className="animate-fade-in" style={{ maxWidth: 760 }}>
+      <header className="admin-page-head">
+        <div>
+          <h1 className="admin-h1">Pengaturan</h1>
+          <p className="admin-p">Akun admin yang sedang login dan keamanan sesi.</p>
+        </div>
       </header>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
-        <section className="admin-card">
-          <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>General Settings</h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-            <div>
-              <label style={labelStyle}>Application Name</label>
-              <input type="text" className="admin-input" defaultValue="Nimantra Wedding" />
-            </div>
-            <div>
-              <label style={labelStyle}>Admin Email</label>
-              <input type="email" className="admin-input" defaultValue="admin@nimantra.id" />
-            </div>
-          </div>
-        </section>
+      {notice && <div className={`admin-alert ${notice.type}`} role="status">{notice.text}</div>}
 
-        <section className="admin-card">
-          <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Security</h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-            <button className="admin-btn admin-btn-ghost" style={{ justifyContent: "flex-start" }}>
-              Change Password
-            </button>
-            <button className="admin-btn admin-btn-ghost" style={{ justifyContent: "flex-start" }}>
-              Two-Factor Authentication
-            </button>
-          </div>
-        </section>
+      <section className="admin-card admin-section-card">
+        <h2 className="admin-h2">Akun Login</h2>
+        <dl className="admin-dl">
+          <div><dt>Email</dt><dd>{email || "Memuat…"}</dd></div>
+          <div><dt>Login Terakhir</dt><dd>{lastSignIn ? new Date(lastSignIn).toLocaleString("id-ID") : "—"}</dd></div>
+          <div><dt>Peran</dt><dd>Administrator Nimantra</dd></div>
+        </dl>
+        <button className="admin-btn admin-btn-ghost" onClick={logout}>Keluar dari Admin</button>
+      </section>
 
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <button className="admin-btn admin-btn-primary">Save Settings</button>
-        </div>
-      </div>
+      <section className="admin-card admin-section-card">
+        <h2 className="admin-h2">Ganti Password</h2>
+        <p className="admin-p" style={{ marginBottom: "1rem" }}>Password diganti langsung melalui Supabase Auth untuk akun di atas.</p>
+        <form onSubmit={changePassword} className="admin-form-stack">
+          <label className="admin-field"><span>Password Baru</span>
+            <input type="password" className="admin-input" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </label>
+          <label className="admin-field"><span>Ulangi Password Baru</span>
+            <input type="password" className="admin-input" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+          </label>
+          <div><button className="admin-btn admin-btn-primary" disabled={saving}>{saving ? "Menyimpan…" : "Simpan Password"}</button></div>
+        </form>
+      </section>
     </div>
   );
 }
-
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  fontSize: "0.8125rem",
-  fontWeight: 600,
-  color: "var(--admin-text-sub)",
-  marginBottom: "0.5rem"
-};

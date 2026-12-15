@@ -1,0 +1,69 @@
+import { NextResponse } from "next/server";
+import { requireAuthenticatedAdmin } from "@/lib/server-auth";
+
+type InvitationRow = {
+  id: string; slug: string; template_version: string; is_active: boolean;
+  created_at: string;
+  content?: { couple?: { bride?: { shortName?: string }; groom?: { shortName?: string } } } | null;
+};
+type RsvpRow = { invitation_slug?: string | null; attendance?: string; created_at?: string };
+type WishRow = { invitation_slug?: string | null; created_at?: string };
+
+/** Real analytics from invitations/rsvp/wishes — no dummy numbers. */
+export async function GET(request: Request) {
+  const auth = await requireAuthenticatedAdmin(request);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
+  const [inv, rsvp, wishes] = await Promise.all([
+    auth.supabase.from("invitations")
+      .select("id, slug, template_version, is_active, created_at, content")
+      .order("created_at", { ascending: false }),
+    auth.supabase.from("rsvp").select("invitation_slug, attendance, created_at")
+      .order("created_at", { ascending: false }).limit(2000),
+    auth.supabase.from("wishes").select("invitation_slug, created_at")
+      .order("created_at", { ascending: false }).limit(2000),
+  ]);
+
+  const failed = [inv, rsvp, wishes].find((r) => r.error);
+  if (failed?.error) {
+    console.error("[admin/analytics] failed:", failed.error.message);
+    return NextResponse.json({ error: "Gagal memuat analitik" }, { status: 500 });
+  }
+
+  const invitations = (inv.data ?? []) as InvitationRow[];
+  const rsvps = (rsvp.data ?? []) as RsvpRow[];
+  const wishRows = (wishes.data ?? []) as WishRow[];
+  const bySlug = new Map(invitations.map((i) => [i.slug, {
+    slug: i.slug,
+    template: i.template_version,
+    isActive: i.is_active,
+    couple: [i.content?.couple?.bride?.shortName, i.content?.couple?.groom?.shortName]
+      .filter(Boolean).join(" & ") || i.slug,
+    hadir: 0, tidakHadir: 0, wishes: 0,
+  }]));
+  for (const r of rsvps) {
+    const row = r.invitation_slug ? bySlug.get(r.invitation_slug) : undefined;
+    if (!row) continue;
+    if (r.attendance === "Hadir") row.hadir += 1;
+    else if (r.attendance === "Tidak Hadir") row.tidakHadir += 1;
+  }
+  for (const w of wishRows) {
+    const row = w.invitation_slug ? bySlug.get(w.invitation_slug) : undefined;
+    if (row) row.wishes += 1;
+  }
+
+  return NextResponse.json({
+    totals: {
+      invitations: invitations.length,
+      active: invitations.filter((i) => i.is_active).length,
+      inactive: invitations.filter((i) => !i.is_active).length,
+      rsvp: rsvps.length,
+      hadir: rsvps.filter((r) => r.attendance === "Hadir").length,
+      tidakHadir: rsvps.filter((r) => r.attendance === "Tidak Hadir").length,
+      wishes: wishRows.length,
+    },
+    perInvitation: [...bySlug.values()].sort(
+      (a, b) => b.hadir + b.tidakHadir + b.wishes - (a.hadir + a.tidakHadir + a.wishes)
+    ),
+  });
+}

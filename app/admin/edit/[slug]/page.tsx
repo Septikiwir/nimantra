@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/client-auth";
+import { adminFetch } from "@/lib/admin-client";
 
 type PaymentCard = {
   bank: string;
@@ -14,6 +14,30 @@ type PaymentCard = {
   isAddress: boolean;
   address: string;
   images: { logo: string; logoLeft: string; qrisImage: string; chipImage: string };
+};
+
+type PersonContent = {
+  shortName?: string; fullName?: string; label?: string; photo?: string;
+  parents?: { father?: string; mother?: string };
+  instagram?: { username?: string };
+};
+type InvitationContent = {
+  couple?: { bride?: PersonContent; groom?: PersonContent };
+  event?: {
+    date?: string; displayDate?: string; day?: string; locationName?: string;
+    locationCity?: string; mapsUrl?: string;
+    akad?: { time?: string }; resepsi?: { time?: string };
+    livestream?: { time?: string; url?: string };
+  };
+  media?: {
+    music?: string; heroVideo?: string; logo?: string; galleryVideo?: string;
+    openingPhoto?: string; qrBannerPhoto?: string;
+    quote?: { text?: string; ref?: string; background?: string };
+    greetingText?: string; introText?: string; ogImage?: string;
+    gallery?: (string | { src: string; isLandscape: boolean })[];
+    story?: { src: string; subtitle: string }[];
+  };
+  payment?: Partial<PaymentCard>[];
 };
 
 export default function EditInvitationPage() {
@@ -66,12 +90,17 @@ export default function EditInvitationPage() {
   const fetchInvitation = useCallback(async () => {
     setLoading(true);
     const decodedSlug = decodeURIComponent(targetSlug);
-    const { data, error } = await supabase.from("invitations").select("*").eq("slug", decodedSlug).single();
-    
-    if (error) { 
-      alert("Error fetching invitation: " + error.message); 
-      router.push("/admin"); 
-      return; 
+    let data: Record<string, unknown> & { id: string; slug?: string; template_version?: string; is_active?: boolean; content?: InvitationContent };
+    try {
+      ({ data } = await adminFetch<{ data: typeof data }>(
+        `/api/admin/invitations/${encodeURIComponent(decodedSlug)}`
+      ));
+    } catch (err) {
+      alert("Gagal memuat undangan: " + (err instanceof Error ? err.message : String(err)));
+      router.push("/admin");
+      return;
+    } finally {
+      setLoading(false);
     }
     
     if (data) {
