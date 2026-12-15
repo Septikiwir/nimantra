@@ -17,12 +17,21 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { slug } = await params;
 
-  // Fetch data for metadata
-  const { data: inv } = await supabase
+  // Fetch data for metadata. maybeSingle(): a missing/inactive row is
+  // data=null without an error, while a failed query (wrong API key,
+  // RLS, network) comes back as an error and must not look like a 404.
+  const { data: inv, error } = await supabase
     .from("invitations")
     .select("*")
     .eq("slug", slug)
-    .single();
+    .maybeSingle();
+
+  if (error) {
+    console.error(
+      `[invitation] metadata lookup failed slug=${slug} code=${error.code ?? "unknown"} message=${error.message}`
+    );
+    return { title: "Undangan Pernikahan Digital" };
+  }
 
   if (!inv) return { title: "Undangan Tidak Ditemukan" };
 
@@ -58,16 +67,33 @@ export default async function InvitationPage({
 }: Props) {
   const { slug, template } = await params;
 
-  // 1. Fetch data dari Supabase
+  // 1. Fetch data dari Supabase (anon/publishable client; RLS only
+  // exposes active invitations, so an inactive slug reads as missing).
+  // maybeSingle() separates "no such invitation" (data=null, no error)
+  // from a genuinely failed query (error set).
   const { data: invitation, error } = await supabase
     .from("invitations")
     .select("*")
     .eq("slug", slug)
-    .single();
+    .maybeSingle();
 
-  // 2. Error handling
-  if (error || !invitation) {
-    console.error("Error fetching invitation:", error);
+  // 2a. Query database gagal (API key salah, RLS, jaringan): jangan
+  // menyamar jadi 404. Catat alasannya di log server dan tampilkan
+  // halaman gangguan yang jelas ke tamu.
+  if (error) {
+    console.error(
+      `[invitation] lookup failed slug=${slug} code=${error.code ?? "unknown"} message=${error.message}`
+    );
+    return (
+      <div style={{ padding: "50px", textAlign: "center", fontFamily: "sans-serif" }}>
+        <h1>Undangan Sedang Tidak Dapat Dimuat</h1>
+        <p>Terjadi gangguan saat mengambil data undangan. Silakan coba lagi beberapa saat lagi.</p>
+      </div>
+    );
+  }
+
+  // 2b. Undangan memang tidak ada atau tidak aktif: 404 yang sah.
+  if (!invitation) {
     return notFound();
   }
 
