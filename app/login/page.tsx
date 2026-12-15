@@ -5,57 +5,39 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import "../admin/admin.css";
 
+function friendlyAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("invalid login credentials")) return "Email atau kata sandi salah.";
+  if (m.includes("email not confirmed")) return "Email belum dikonfirmasi. Periksa kotak masuk email Anda.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.";
+  return message;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    // Check if already logged in
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        router.push("/admin");
-      }
+      if (session) router.push("/admin");
     };
     checkUser();
   }, [router]);
-
-  const handleForgotPassword = async () => {
-    setError("");
-    setMessage("");
-    if (!email) {
-      setError("Isi alamat email terlebih dahulu untuk menerima tautan reset password.");
-      return;
-    }
-    setLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/login`,
-    });
-    setLoading(false);
-    if (error) {
-      setError(error.message);
-    } else {
-      setMessage("Tautan reset password sudah dikirim ke email. Buka tautannya, lalu ganti password di menu Pengaturan.");
-    }
-  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-    setMessage("");
-
     const { error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
-
     if (error) {
-      setError(error.message);
+      setError(friendlyAuthError(error.message));
       setLoading(false);
     } else {
       router.push("/admin");
@@ -74,15 +56,10 @@ export default function LoginPage() {
         </div>
 
         <div className="admin-card">
-          <form onSubmit={handleLogin} className="space-y-5">
+          <form onSubmit={handleLogin} className="admin-login-form">
             {error && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-red-600 text-sm font-medium">
+              <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-red-600 text-sm font-medium" role="alert">
                 {error}
-              </div>
-            )}
-            {message && (
-              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 text-sm font-medium">
-                {message}
               </div>
             )}
 
@@ -101,10 +78,7 @@ export default function LoginPage() {
             </div>
 
             <div className="admin-form-group">
-              <div className="flex items-center justify-between">
-                <label className="admin-label" htmlFor="password">Kata Sandi</label>
-                <button type="button" onClick={handleForgotPassword} disabled={loading} className="text-xs text-emerald-600 hover:underline font-medium disabled:opacity-50">Lupa kata sandi?</button>
-              </div>
+              <label className="admin-label" htmlFor="password">Kata Sandi</label>
               <input
                 id="password"
                 type="password"
@@ -119,7 +93,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="admin-btn admin-btn-primary w-full h-11"
+              className="admin-btn admin-btn-primary w-full h-11 admin-login-submit"
               disabled={loading}
             >
               {loading ? (
