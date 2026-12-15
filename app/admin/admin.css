@@ -796,3 +796,138 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-card img, .admin-card video, .admin-card audio { max-width: 100%; }
 .admin-quote-grid { width: 100%; box-sizing: border-box; }
 .admin-quote-grid .admin-input { box-sizing: border-box; max-width: 100%; }
+
+/* ── No horizontal page scrollbar ──
+   Root causes: flex/grid children default to min-width:auto, so wide
+   content (tables, filter bars, long labels) forced the whole page
+   wider than the viewport; the dashboard table also kept a 760px
+   minimum that overflowed beside the expanded sidebar. */
+.admin-body { max-width: 100%; box-sizing: border-box; }
+.admin-main-content { min-width: 0; max-width: 100%; }
+.admin-page-content { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.admin-topbar, .admin-mobile-topbar { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.admin-breadcrumb { min-width: 0; flex-wrap: wrap; }
+.admin-card, .admin-section-card, .admin-form-section,
+.admin-kpi-card, .admin-stat-card, .admin-table-container {
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+.admin-stat-grid, .admin-kpi-grid, .admin-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .admin-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .admin-two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 1200px) {
+  .admin-stat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.admin-filter-bar .admin-input:first-child { min-width: min(200px, 100%); }
+.admin-filter-select { min-width: min(160px, 100%); max-width: 100%; }
+.admin-table-wrap, .admin-table-dashboard {
+  max-width: 100%; box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+/* Table fits beside the expanded sidebar at 1144px and narrower
+   desktops instead of showing its own bottom scrollbar. */
+@media (max-width: 1280px) {
+  .admin-table-dashboard .admin-table { min-width: 0; }
+  .admin-table-dashboard th, .admin-table-dashboard td {
+    padding-left: 0.5rem; padding-right: 0.5rem;
+  }
+  .admin-table-dashboard td:first-child { min-width: 140px; max-width: 190px; }
+  .admin-table-dashboard .admin-cell-nowrap,
+  .admin-table-dashboard .admin-cell-nowrap code {
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  .admin-row-actions { gap: 0.25rem; }
+  .admin-row-actions .admin-btn-icon { width: 28px; height: 28px; }
+}
+.admin-toast { max-width: calc(100vw - 3rem); box-sizing: border-box; }
+.admin-modal-overlay { padding: 1rem; box-sizing: border-box; }
+.admin-modal { box-sizing: border-box; }
+.admin-account-menu { max-width: calc(100vw - 2rem); }
+.admin-sticky-bar, .admin-bottom-nav, .admin-bottom-sheet { box-sizing: border-box; max-width: 100%; }
+.admin-login-shell { max-width: 100%; }
+.admin-page-content img, .admin-page-content video,
+.admin-page-content audio, .admin-page-content iframe {
+  max-width: 100%;
+}
+
+/* ── Collapsed sidebar rail ── */
+.admin-sidebar-collapsed { padding-left: 0.5rem; padding-right: 0.5rem; }
+.admin-sidebar-collapsed .admin-sidebar-head {
+  justify-content: center; padding-left: 0; padding-right: 0; margin-bottom: 1rem;
+}
+.admin-sidebar-collapsed .admin-sidebar-head .admin-btn-icon {
+  width: 44px; height: 44px; margin: 0 auto;
+}
+.admin-sidebar-collapsed nav {
+  display: flex; flex-direction: column; align-items: center; gap: 0.375rem;
+}
+.admin-sidebar-collapsed .admin-nav-link {
+  width: 44px; height: 44px; min-height: 44px;
+  margin: 0 auto; padding: 0 !important;
+  justify-content: center; border-radius: 12px;
+}
+.admin-sidebar-collapsed .admin-nav-link svg { width: 20px; height: 20px; }
+.admin-sidebar-collapsed .admin-nav-link.active {
+  background: var(--color-admin-primary-light);
+  box-shadow: inset 0 0 0 1px rgba(16,185,129,0.35);
+}
+.admin-sidebar-account {
+  width: 36px; height: 36px; margin: 0 auto 0.5rem;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #34d399, #059669);
+  color: #fff; font-size: 0.8125rem; font-weight: 700; text-decoration: none;
+}
+@media (max-width: 767px) {
+  /* Mobile drawer always shows labels, even if desktop was collapsed. */
+  .admin-sidebar-collapsed { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .admin-sidebar-collapsed .admin-nav-link {
+    width: auto; height: auto; margin: 0 0 2px;
+    padding: 0.625rem 0.875rem !important; justify-content: flex-start;
+  }
+  .admin-sidebar-collapsed nav { align-items: stretch; gap: 0; }
+  .admin-sidebar-account { display: none; }
+}
+
+/* ── Form + realtime preview layout ──
+   Cards fill the available content width in both sidebar states;
+   on wide screens the freed space holds a sticky phone preview. */
+.admin-form-page { max-width: none; min-width: 0; }
+.admin-form-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem; align-items: start; min-width: 0;
+}
+.admin-form-main { min-width: 0; }
+.admin-form-main .admin-card { width: 100%; }
+.admin-preview { min-width: 0; }
+.admin-preview-head {
+  display: flex; flex-direction: column; gap: 0.125rem; margin-bottom: 0.75rem;
+  font-size: 0.875rem; color: var(--color-admin-text);
+}
+.admin-preview-head span { font-size: 0.75rem; color: var(--color-admin-text-muted); }
+.admin-preview-phone {
+  width: min(400px, 100%); margin: 0 auto;
+  border: 1px solid var(--color-admin-border); border-radius: 28px;
+  background: #1a0a0f; padding: 0.5rem; box-sizing: border-box;
+  box-shadow: 0 18px 40px rgba(15,23,42,0.16);
+}
+.admin-preview-screen {
+  height: min(720px, calc(100vh - 220px)); min-height: 480px;
+  overflow-y: auto; overflow-x: hidden; border-radius: 22px;
+  transform: translateZ(0); /* contain template fixed layers */
+  scrollbar-width: thin;
+}
+.admin-preview-screen main { max-width: 100% !important; }
+@media (min-width: 1280px) {
+  .admin-form-layout { grid-template-columns: minmax(0, 1fr) 416px; }
+  .admin-preview { position: sticky; top: 5.5rem; }
+}
+@media (max-width: 1279px) {
+  .admin-preview { order: 2; }
+  .admin-preview-screen { height: 560px; }
+}
