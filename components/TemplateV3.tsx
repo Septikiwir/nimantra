@@ -3,7 +3,7 @@
 import { supabase } from "@/lib/supabase";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
 import { FloralCornerAccents, FloralPhotoSprayLeft, FloralPhotoSprayRight, FloralDivider, FloralHeaderAccent, FloralQuoteAccents, FloralQuoteWreath } from "@/components/FloralAccents";
@@ -87,7 +87,7 @@ type Wish = {
 };
 
 // --- ANIMATION VARIANTS ---
-const fadeUp: any = {
+const fadeUp: Variants = {
   hidden: { opacity: 0, y: 40 },
   visible: {
     opacity: 1,
@@ -96,7 +96,7 @@ const fadeUp: any = {
   }
 };
 
-const fadeScale: any = {
+const fadeScale: Variants = {
   hidden: { opacity: 0, scale: 0.92 },
   visible: {
     opacity: 1,
@@ -105,7 +105,7 @@ const fadeScale: any = {
   }
 };
 
-const stagger: any = {
+const stagger: Variants = {
   visible: {
     transition: { staggerChildren: 0.15 }
   }

@@ -1,14 +1,28 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/client-auth";
 
 const ITEMS_PER_PAGE = 8;
 
+type InvitationRow = {
+  id: string;
+  slug: string;
+  template_version: string;
+  is_active: boolean;
+  created_at: string;
+  content: {
+    couple?: {
+      bride?: { shortName?: string; photo?: string };
+      groom?: { shortName?: string; photo?: string };
+    };
+  };
+};
+
 export default function AdminPage() {
-  const [invitations, setInvitations] = useState<any[]>([]);
+  const [invitations, setInvitations] = useState<InvitationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
@@ -19,17 +33,17 @@ export default function AdminPage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
 
-  useEffect(() => { fetchInvitations(); }, []);
-
-  async function fetchInvitations() {
+  const fetchInvitations = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("invitations")
       .select("*")
       .order("created_at", { ascending: false });
-    if (!error && data) setInvitations(data);
+    if (!error && data) setInvitations(data as InvitationRow[]);
     setLoading(false);
-  }
+  }, []);
+
+  useEffect(() => { fetchInvitations(); }, [fetchInvitations]);
 
   function showToast(message: string, type: "success" | "error") {
     setToast({ message, type });
@@ -53,8 +67,8 @@ export default function AdminPage() {
         const error = await response.json();
         showToast("Failed to delete: " + error.error, "error");
       }
-    } catch (err: any) {
-      showToast("Error: " + err.message, "error");
+    } catch (err) {
+      showToast("Error: " + (err instanceof Error ? err.message : String(err)), "error");
     } finally { setDeleting(false); }
   }
 
@@ -159,7 +173,7 @@ export default function AdminPage() {
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" placeholder="Search by name or slug..." className="admin-input pl-9" style={{ fontSize: "0.8125rem" }} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <select className="admin-input" style={{ width: "auto", minWidth: "140px" }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)}>
+          <select className="admin-input" style={{ width: "auto", minWidth: "140px" }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}>
             <option value="all">All Status</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
@@ -366,7 +380,7 @@ export default function AdminPage() {
             <div className="space-y-4">
               <div className="admin-form-group">
                 <label className="admin-label">Status</label>
-                <select className="admin-input" style={{ height: 44 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)}>
+                <select className="admin-input" style={{ height: 44 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}>
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>

@@ -3,7 +3,7 @@
 import { supabase } from "@/lib/supabase";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
 
@@ -88,7 +88,7 @@ type Wish = {
 
 // --- ANIMATION VARIANTS ------------------------------------------------------
 
-const fi: any = {
+const fi: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
@@ -97,7 +97,7 @@ const fi: any = {
   }
 };
 
-const fs: any = {
+const fs: Variants = {
   hidden: { opacity: 0, scale: 0.95 },
   visible: {
     opacity: 1,

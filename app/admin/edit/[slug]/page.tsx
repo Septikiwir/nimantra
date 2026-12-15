@@ -1,10 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/client-auth";
+
+type PaymentCard = {
+  bank: string;
+  holderName: string;
+  accountNumber: string;
+  isQris: boolean;
+  isAddress: boolean;
+  address: string;
+  images: { logo: string; logoLeft: string; qrisImage: string; chipImage: string };
+};
 
 export default function EditInvitationPage() {
   const router = useRouter();
@@ -40,7 +50,7 @@ export default function EditInvitationPage() {
 
   const [gallery, setGallery] = useState<{ src: string; isLandscape: boolean }[]>([]);
   const [stories, setStories] = useState<{ src: string; subtitle: string }[]>([]);
-  const [paymentCards, setPaymentCards] = useState<any[]>([]);
+  const [paymentCards, setPaymentCards] = useState<PaymentCard[]>([]);
   const [uploading, setUploading] = useState<{ [key: string]: boolean }>({});
   const [lightbox, setLightbox] = useState<{ src: string; type: "image" | "video" } | null>(null);
 
@@ -53,9 +63,7 @@ export default function EditInvitationPage() {
     { id: "payment", label: "Payments", icon: "💳" },
   ];
 
-  useEffect(() => { if (targetSlug) fetchInvitation(); }, [targetSlug]);
-
-  async function fetchInvitation() {
+  const fetchInvitation = useCallback(async () => {
     setLoading(true);
     const decodedSlug = decodeURIComponent(targetSlug);
     const { data, error } = await supabase.from("invitations").select("*").eq("slug", decodedSlug).single();
@@ -125,10 +133,10 @@ export default function EditInvitationPage() {
         ogImage: m.ogImage || ""
       });
 
-      setGallery((m.gallery || []).map((img: any) => typeof img === 'string' ? { src: img, isLandscape: false } : img));
+      setGallery((m.gallery || []).map((img: string | { src: string; isLandscape: boolean }) => typeof img === 'string' ? { src: img, isLandscape: false } : img));
       setStories(m.story || []);
       
-      const pCards = (c.payment || []).map((p: any) => ({
+      const pCards = ((c.payment || []) as Partial<PaymentCard>[]).map((p) => ({
         bank: p.bank || "",
         holderName: p.holderName || "",
         accountNumber: p.accountNumber || "",
@@ -145,7 +153,9 @@ export default function EditInvitationPage() {
       setPaymentCards(pCards);
     }
     setLoading(false);
-  }
+  }, [router, targetSlug]);
+
+  useEffect(() => { if (targetSlug) fetchInvitation(); }, [fetchInvitation, targetSlug]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field: string, folder: string) => {
     const file = e.target.files?.[0];
@@ -196,7 +206,7 @@ export default function EditInvitationPage() {
         setPaymentCards(prev => { const nc = [...prev]; nc[idx] = { ...nc[idx], images: { ...nc[idx].images, chipImage: publicUrl } }; return nc; });
       }
       else setMedia(p => ({ ...p, [field]: publicUrl }));
-    } catch (err: any) { alert("Upload failed: " + err.message); }
+    } catch (err) { alert("Upload failed: " + (err instanceof Error ? err.message : String(err))); }
     finally { setUploading(prev => ({ ...prev, [field]: false })); }
   };
 
@@ -288,10 +298,10 @@ export default function EditInvitationPage() {
 
       alert("Successfully updated via Server API!"); 
       router.push("/admin");
-    } catch (err: any) {
+    } catch (err) {
       setSaving(false);
       console.error("API Error:", err);
-      alert("Error: " + err.message);
+      alert("Error: " + (err instanceof Error ? err.message : String(err)));
     }
   };
 
@@ -370,7 +380,7 @@ export default function EditInvitationPage() {
                 <div>
                   <label style={labelStyle}>Photo</label>
                   <input type="file" onChange={e => handleFileUpload(e, "bridePhoto", "couple")} />
-                  {bride.photo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: bride.photo, type: "image" })}><img src={bride.photo} style={previewImgStyle} /></div>}
+                  {bride.photo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: bride.photo, type: "image" })}><img src={bride.photo} alt="Preview foto mempelai wanita" style={previewImgStyle} /></div>}
                 </div>
               </div>
             </div>
@@ -388,7 +398,7 @@ export default function EditInvitationPage() {
                 <div>
                   <label style={labelStyle}>Photo</label>
                   <input type="file" onChange={e => handleFileUpload(e, "groomPhoto", "couple")} />
-                  {groom.photo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: groom.photo, type: "image" })}><img src={groom.photo} style={previewImgStyle} /></div>}
+                  {groom.photo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: groom.photo, type: "image" })}><img src={groom.photo} alt="Preview foto mempelai pria" style={previewImgStyle} /></div>}
                 </div>
               </div>
             </div>
@@ -428,17 +438,17 @@ export default function EditInvitationPage() {
                 <div>
                   <label style={labelStyle}>Hero Asset</label>
                   <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "heroVideo", "media")} />
-                  {media.heroVideo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.heroVideo, type: isVideo(media.heroVideo) ? "video" : "image" })}>{isVideo(media.heroVideo) ? <video src={media.heroVideo} style={previewImgStyle} muted loop /> : <img src={media.heroVideo} style={previewImgStyle} />}</div>}
+                  {media.heroVideo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.heroVideo, type: isVideo(media.heroVideo) ? "video" : "image" })}>{isVideo(media.heroVideo) ? <video src={media.heroVideo} style={previewImgStyle} muted loop /> : <img src={media.heroVideo} alt="Preview media hero" style={previewImgStyle} />}</div>}
                 </div>
                 <div>
                   <label style={labelStyle}>Logo</label>
                   <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "logo", "media")} />
-                  {media.logo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.logo, type: "image" })}><img src={media.logo} style={previewImgStyle} /></div>}
+                  {media.logo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.logo, type: "image" })}><img src={media.logo} alt="Preview logo pasangan" style={previewImgStyle} /></div>}
                 </div>
                 <div>
                   <label style={labelStyle}>Opening Photo</label>
                   <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "openingPhoto", "media")} />
-                  {media.openingPhoto && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.openingPhoto, type: "image" })}><img src={media.openingPhoto} style={previewImgStyle} /></div>}
+                  {media.openingPhoto && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.openingPhoto, type: "image" })}><img src={media.openingPhoto} alt="Preview foto pembuka" style={previewImgStyle} /></div>}
                 </div>
                 <div>
                   <label style={labelStyle}>Gallery Video</label>
@@ -448,12 +458,12 @@ export default function EditInvitationPage() {
                 <div>
                   <label style={labelStyle}>QR Banner</label>
                   <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "qrBannerPhoto", "media")} />
-                  {media.qrBannerPhoto && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.qrBannerPhoto, type: "image" })}><img src={media.qrBannerPhoto} style={previewImgStyle} /></div>}
+                  {media.qrBannerPhoto && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.qrBannerPhoto, type: "image" })}><img src={media.qrBannerPhoto} alt="Preview foto banner QR" style={previewImgStyle} /></div>}
                 </div>
                 <div>
                   <label style={labelStyle}>Link Preview (Social Media)</label>
                   <input type="file" className="admin-input" onChange={e => handleFileUpload(e, "ogImage", "media")} />
-                  {media.ogImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.ogImage, type: "image" })}><img src={media.ogImage} style={previewImgStyle} /></div>}
+                  {media.ogImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.ogImage, type: "image" })}><img src={media.ogImage} alt="Preview gambar Open Graph" style={previewImgStyle} /></div>}
                   <span className="admin-helper">This image will appear when the link is shared on WhatsApp/IG.</span>
                 </div>
               </div>
@@ -499,7 +509,7 @@ export default function EditInvitationPage() {
                   <div key={idx} style={{ position: "relative", borderRadius: "12px", overflow: "hidden", border: "1px solid #eee", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", backgroundColor: "white", padding: "8px" }}>
                     <div style={{ fontSize: "10px", fontWeight: "bold", marginBottom: "6px", color: "var(--admin-primary)" }}>Photo #{idx + 1}</div>
                     <div style={{ position: "relative", aspectRatio: "1/1", borderRadius: "8px", overflow: "hidden", marginBottom: "8px" }}>
-                      <img src={item.src} style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "zoom-in" }} onClick={() => setLightbox({ src: item.src, type: "image" })} />
+                      <img src={item.src} alt={`Preview foto galeri ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "zoom-in" }} onClick={() => setLightbox({ src: item.src, type: "image" })} />
                       <button onClick={() => setGallery(prev => prev.filter((_, i) => i !== idx))} style={removeBtnStyle}>×</button>
                     </div>
                     <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", cursor: "pointer", color: "#64748b" }}>
@@ -527,7 +537,7 @@ export default function EditInvitationPage() {
                     <div>
                       <label style={labelStyle}>Photo</label>
                       <input type="file" onChange={e => handleFileUpload(e, `storyPhoto_${i}`, "story")} style={{ fontSize: "11px", marginBottom: 8 }} />
-                      {s.src && <div style={{ ...previewWrapperStyle, width: "100%", height: 100, cursor: "zoom-in" }} onClick={() => setLightbox({ src: s.src, type: "image" })}><img src={s.src} style={previewImgStyle} /></div>}
+                      {s.src && <div style={{ ...previewWrapperStyle, width: "100%", height: 100, cursor: "zoom-in" }} onClick={() => setLightbox({ src: s.src, type: "image" })}><img src={s.src} alt={`Preview foto love story ${i + 1}`} style={previewImgStyle} /></div>}
                     </div>
                     <div>
                       <label style={labelStyle}>Description</label>
@@ -565,7 +575,7 @@ export default function EditInvitationPage() {
                      <div>
                        <label style={labelStyle}>Logo Right (Bank)</label>
                        <input type="file" onChange={e => handleFileUpload(e, `paymentLogo_${i}`, "payment")} />
-                       {p.images?.logo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.logo, type: "image" })}><img src={p.images.logo} style={previewImgStyle} /></div>}
+                       {p.images?.logo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.logo, type: "image" })}><img src={p.images.logo} alt="Preview logo bank" style={previewImgStyle} /></div>}
                      </div>
                    )}
                    {p.isQris && (
@@ -573,12 +583,12 @@ export default function EditInvitationPage() {
                        <div>
                          <label style={labelStyle}>Logo Left (QRIS Branding)</label>
                          <input type="file" onChange={e => handleFileUpload(e, `paymentLogoLeft_${i}`, "payment")} />
-                         {p.images?.logoLeft && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.logoLeft, type: "image" })}><img src={p.images.logoLeft} style={previewImgStyle} /></div>}
+                         {p.images?.logoLeft && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.logoLeft, type: "image" })}><img src={p.images.logoLeft} alt="Preview logo QRIS" style={previewImgStyle} /></div>}
                        </div>
                        <div>
                          <label style={labelStyle}>QR Code Image</label>
                          <input type="file" onChange={e => handleFileUpload(e, `paymentQris_${i}`, "payment")} />
-                         {p.images?.qrisImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.qrisImage, type: "image" })}><img src={p.images.qrisImage} style={previewImgStyle} /></div>}
+                         {p.images?.qrisImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.qrisImage, type: "image" })}><img src={p.images.qrisImage} alt="Preview kode QRIS" style={previewImgStyle} /></div>}
                        </div>
                      </>
                    )}
@@ -586,7 +596,7 @@ export default function EditInvitationPage() {
                      <div>
                        <label style={labelStyle}>Card Chip Image</label>
                        <input type="file" onChange={e => handleFileUpload(e, `paymentChip_${i}`, "payment")} />
-                       {p.images?.chipImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.chipImage, type: "image" })}><img src={p.images.chipImage} style={previewImgStyle} /></div>}
+                       {p.images?.chipImage && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: p.images.chipImage, type: "image" })}><img src={p.images.chipImage} alt="Preview chip kartu" style={previewImgStyle} /></div>}
                      </div>
                    )}
                 </div>
@@ -615,7 +625,7 @@ export default function EditInvitationPage() {
           <button style={lightboxCloseStyle} onClick={() => setLightbox(null)}>×</button>
           <div style={lightboxContentStyle} onClick={e => e.stopPropagation()}>
             {lightbox.type === "image" ? (
-              <img src={lightbox.src} style={{ maxWidth: "100%", maxHeight: "90vh", borderRadius: 12 }} />
+              <img src={lightbox.src} alt="Preview gambar ukuran penuh" style={{ maxWidth: "100%", maxHeight: "90vh", borderRadius: 12 }} />
             ) : (
               <video src={lightbox.src} controls autoPlay style={{ maxWidth: "100%", maxHeight: "90vh", borderRadius: 12 }} />
             )}
