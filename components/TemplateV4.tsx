@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "@/lib/supabase";
+import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -600,14 +601,14 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
 
   const handleRSVPSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); if (!rsvpName || !rsvpStatus) return showToast("Mohon isi nama dan status kehadiran.", "error");
-    setIsSubmittingRSVP(true); const { error } = await supabase.from("rsvp").insert([{ name: rsvpName, attendance: rsvpStatus, invitation_slug: slug }]);
+    setIsSubmittingRSVP(true); const { error } = await submitGuestRsvp({ name: rsvpName, attendance: rsvpStatus, slug }, e);
     setIsSubmittingRSVP(false); if (error) { showToast("Gagal mengirim RSVP.", "error"); }
     else { setRsvpName(""); setRsvpStatus(""); fetchRSVPStats(); showToast("Terima kasih atas konfirmasinya!"); }
   };
 
   const handleWishesSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); if (!wishName || !wishText) return showToast("Mohon isi nama dan ucapan.", "error");
-    setIsSubmittingWishes(true); const { error } = await supabase.from("wishes").insert([{ name: wishName, message: wishText, invitation_slug: slug }]);
+    setIsSubmittingWishes(true); const { error } = await submitGuestWish({ name: wishName, message: wishText, slug }, e);
     setIsSubmittingWishes(false); if (error) { showToast("Gagal mengirim ucapan.", "error"); }
     else { setWishName(""); setWishText(""); fetchWishes(); showToast("Ucapan berhasil dikirim!"); setCurrentPage(1); }
   };
@@ -617,10 +618,10 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
     if (!rsvpName) return showToast("Mohon isi nama Anda.", "error");
     if (!rsvpStatus) return showToast("Mohon pilih konfirmasi kehadiran.", "error");
     setIsSubmittingRSVP(true);
-    const { error: rsvpError } = await supabase.from("rsvp").insert([{ name: rsvpName, attendance: rsvpStatus, invitation_slug: slug }]);
+    const { error: rsvpError } = await submitGuestRsvp({ name: rsvpName, attendance: rsvpStatus, slug }, e);
     if (rsvpError) { setIsSubmittingRSVP(false); return showToast("Gagal mengirim konfirmasi.", "error"); }
     if (wishText.trim()) {
-      const { error: wishError } = await supabase.from("wishes").insert([{ name: rsvpName, message: wishText, invitation_slug: slug }]);
+      const { error: wishError } = await submitGuestWish({ name: rsvpName, message: wishText, slug }, e);
       if (wishError) { showToast("Konfirmasi terkirim, tapi ucapan gagal dikirim.", "error"); }
     }
     setIsSubmittingRSVP(false);
@@ -936,7 +937,7 @@ export default function TemplateV4({ data, slug }: { data: InvitationData; slug:
               <h2 className="section-title">RSVP &amp; Wishes</h2>
             </div>
             <p className="v4-rw-intro reveal reveal-up">Bagi tamu undangan yang akan hadir di acara pernikahan kami, silakan kirimkan konfirmasi kehadiran dengan mengisi form berikut:</p>
-            <form className="v4-rw-form reveal reveal-up delay-1" onSubmit={handleCombinedSubmit}>
+            <form className="v4-rw-form reveal reveal-up delay-1" onSubmit={handleCombinedSubmit}><input type="text" name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
               <label className="v4-rw-label">Nama</label>
               <div className="v4-name-input-wrap">
                 <input type="text" className="v4-rw-input" value={rsvpName} onChange={(e) => setRsvpName(e.target.value)} />
