@@ -53,7 +53,16 @@ function isRateLimited(key: string): boolean {
 function getServiceClient(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return null;
+  if (!url || !serviceKey) {
+    const missing = [
+      ...(!url ? ["NEXT_PUBLIC_SUPABASE_URL"] : []),
+      ...(!serviceKey ? ["SUPABASE_SERVICE_ROLE_KEY"] : []),
+    ];
+    console.error(
+      `[guest-submissions] Supabase configuration missing: ${missing.join(", ")} not set`
+    );
+    return null;
+  }
   return createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -127,6 +136,9 @@ async function assertInvitationActive(
     .eq("is_active", true)
     .maybeSingle();
   if (error) {
+    console.error(
+      `[guest-submissions] invitations lookup failed slug=${slug} code=${error.code ?? "unknown"} message=${error.message}`
+    );
     return NextResponse.json({ error: "Failed to verify invitation" }, { status: 500 });
   }
   if (!data) {
@@ -136,9 +148,10 @@ async function assertInvitationActive(
 }
 
 function rowFor(slug: string, fields: Record<string, unknown>) {
-  // Legacy page reads rows without a slug filter and historically inserted
-  // without one; keep that row shape so its display is unchanged.
-  return slug === LEGACY_SLUG ? fields : { ...fields, invitation_slug: slug };
+  // Always store the slug explicitly, including the legacy page: its
+  // display reads without a slug filter, so this does not change what it
+  // shows, and it avoids failing if invitation_slug is NOT NULL.
+  return { ...fields, invitation_slug: slug };
 }
 
 export async function handleGuestRsvp(request: Request): Promise<NextResponse> {
@@ -202,6 +215,9 @@ export async function handleGuestRsvp(request: Request): Promise<NextResponse> {
     .from("rsvp")
     .insert([rowFor(common.slug, { name: common.name, attendance: input.attendance })]);
   if (error) {
+    console.error(
+      `[guest-submissions] rsvp insert failed slug=${common.slug} code=${error.code ?? "unknown"} message=${error.message}`
+    );
     return NextResponse.json({ error: "Failed to save RSVP" }, { status: 500 });
   }
   return NextResponse.json({ ok: true }, { status: 201 });
@@ -248,6 +264,9 @@ export async function handleGuestWish(request: Request): Promise<NextResponse> {
     .from("wishes")
     .insert([rowFor(common.slug, { name: common.name, message })]);
   if (error) {
+    console.error(
+      `[guest-submissions] wishes insert failed slug=${common.slug} code=${error.code ?? "unknown"} message=${error.message}`
+    );
     return NextResponse.json({ error: "Failed to save wish" }, { status: 500 });
   }
   return NextResponse.json({ ok: true }, { status: 201 });
