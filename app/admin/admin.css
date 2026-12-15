@@ -719,3 +719,20 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   .admin-alert { flex-direction:column; align-items:stretch; }
   .admin-filter-select { width:100%; }
 }
+
+/* Login shell: restores flex centering defeated by .admin-body. */
+.admin-login-shell {
+  display: flex !important;
+  align-items: center;
+  justify-content: center !important;
+  min-height: 100vh;
+  width: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+  background-color: var(--color-admin-bg);
+}
+.admin-login-card-wrap {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+}
