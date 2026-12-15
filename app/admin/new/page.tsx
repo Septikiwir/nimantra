@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -19,6 +19,22 @@ type PaymentCard = {
 
 export default function NewInvitationPage() {
   const router = useRouter();
+  const [activeSection, setActiveSection] = useState("konfigurasi");
+  useEffect(() => {
+    const ids = ["konfigurasi","mempelai","acara","aset","kutipan","galeri","kisah","pembayaran"];
+    const onScroll = () => {
+      let current = "konfigurasi";
+      for (const id of ids) { const el = document.getElementById(`form-${id}`); if (el && el.getBoundingClientRect().top <= 180) current = id; }
+      setActiveSection(current);
+    };
+    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const goToSection = (e: React.MouseEvent, id: string) => {
+    e.preventDefault(); setActiveSection(id);
+    document.getElementById(`form-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", `#form-${id}`);
+  };
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("basic");
   
@@ -253,7 +269,7 @@ export default function NewInvitationPage() {
       </header>
       <nav className="admin-form-nav" aria-label="Navigasi bagian form">
         {[["konfigurasi","Konfigurasi"],["mempelai","Mempelai"],["acara","Acara"],["aset","Aset"],["kutipan","Kutipan"],["galeri","Galeri"],["kisah","Kisah"],["pembayaran","Pembayaran"]].map(([id,label]) => (
-          <a key={id} href={`#form-${id}`}>{label}</a>
+          <a key={id} href={`#form-${id}`} onClick={(e) => goToSection(e, id)} className={activeSection === id ? "active" : undefined} aria-current={activeSection === id ? "true" : undefined}>{label}</a>
         ))}
       </nav>
 
@@ -262,7 +278,7 @@ export default function NewInvitationPage() {
       <div className="admin-form-main">
       <div className="admin-form-body flex flex-col gap-6 md:gap-8">
         {/* Konfigurasi Section */}
-        <div className="admin-card">
+        <div className="admin-card admin-form-section" id="form-konfigurasi">
             <div className="admin-section-header"><h2 className="admin-h2">Konfigurasi</h2></div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div className="admin-form-group">
