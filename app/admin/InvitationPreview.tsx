@@ -62,7 +62,14 @@ function withDefaults(content: PreviewContent): InvitationData {
   });
 
   const fallbackDate = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
-  const date = c.event?.date || fallbackDate;
+  // Countdown must follow the form event date. Older invitations can
+  // have a stale stored date while displayDate already shows the real
+  // future date; in preview only, prefer a parseable future displayDate.
+  const months: Record<string, number> = { januari:0,februari:1,maret:2,april:3,mei:4,juni:5,juli:6,agustus:7,september:8,oktober:9,november:10,desember:11 };
+  const m = (c.event?.displayDate || "").toLowerCase().match(/(\d{1,2})\s+(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\s+(\d{4})/);
+  const displayIso = m ? `${m[3]}-${String(months[m[2]] + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}` : "";
+  const stored = c.event?.date || "";
+  const date = stored && new Date(`${stored}T00:00:00`).getTime() > Date.now() ? stored : displayIso || stored || fallbackDate;
   const derived = formatIndonesianDate(date);
 
   const gallery =

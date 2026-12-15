@@ -254,6 +254,7 @@ export default function TemplateV2({ data, slug, preview = false }: { data: Invi
   }, [weddingDate]);
 
   useEffect(() => {
+    if (preview) return;
     if (isInvitationOpen) {
       const elements = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
       const observer = new IntersectionObserver((entries) => {
@@ -276,7 +277,7 @@ export default function TemplateV2({ data, slug, preview = false }: { data: Invi
   };
 
   const handleRSVPSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.", "error");
+    e.preventDefault(); if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.");
     if (!rsvpName || !rsvpStatus) return showToast("Mohon isi nama dan kehadiran.");
     setIsSubmittingRSVP(true);
     const { error } = await submitGuestRsvp({ name: rsvpName, attendance: rsvpStatus, slug }, e);
@@ -290,7 +291,7 @@ export default function TemplateV2({ data, slug, preview = false }: { data: Invi
   };
 
   const handleWishesSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.", "error");
+    e.preventDefault(); if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.");
     if (!wishName || !wishText) return showToast("Mohon isi nama dan ucapan.");
     setIsSubmittingWishes(true);
     const { error } = await submitGuestWish({ name: wishName, message: wishText, slug }, e);

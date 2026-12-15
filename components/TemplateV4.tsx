@@ -572,6 +572,7 @@ export default function TemplateV4({ data, slug, preview = false }: { data: Invi
   }, [isInvitationOpen]);
 
   useEffect(() => {
+    if (preview) return;
     if (isInvitationOpen) {
       document.body.style.overflow = "";
       return;

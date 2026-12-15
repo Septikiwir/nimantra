@@ -471,6 +471,7 @@ export default function TemplateV1({ data, slug, preview = false }: { data: Invi
   }, [isInvitationOpen]);
 
   useEffect(() => {
+    if (preview) return;
     if (isInvitationOpen) {
       document.body.style.overflow = "";
       return;
@@ -480,9 +481,10 @@ export default function TemplateV1({ data, slug, preview = false }: { data: Invi
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [isInvitationOpen]);
+  }, [isInvitationOpen, preview]);
 
   useEffect(() => {
+    if (preview) return;
     if (typeof window !== "undefined") {
       if ("scrollRestoration" in window.history) {
         window.history.scrollRestoration = "manual";

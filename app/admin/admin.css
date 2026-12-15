@@ -1024,3 +1024,15 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   animation: admin-preview-spin 0.7s linear infinite;
 }
 @keyframes admin-preview-spin { to { transform: rotate(360deg); } }
+
+/* Live-verification fixes: scroll, preview dialog, floating button, anchor */
+.admin-body { overflow-y: visible; }
+.admin-form-section { scroll-margin-top: 11.5rem; }
+@media (max-width: 1279px) {
+  .admin-form-body { padding-bottom: 9rem; }
+  .admin-preview.admin-preview-open { background: #f1f5f9; }
+  .admin-preview-open .admin-preview-phone { max-height: calc(100dvh - 7rem); }
+  .admin-preview-open .admin-preview-screen { height: calc(100dvh - 10.5rem); min-height: 420px; }
+}
+.admin-preview-phone { background: #334155; }
+.admin-preview-screen { background: #fff; }
