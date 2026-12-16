@@ -686,9 +686,30 @@ export default function TemplateV2({ data, slug, preview = false }: { data: Invi
 
           <div className="gift-cards">
             {data.payment.map((p, idx) => {
-              const isAddress = p.bank.toLowerCase().includes("alamat") || p.bank.toLowerCase().includes("shipping");
+              const isAddress = p.isAddress ?? (p.bank.toLowerCase().includes("alamat") || p.bank.toLowerCase().includes("shipping"));
+              const isQris = p.isQris ?? p.bank.toLowerCase().includes("qris");
+              const qrisImage = p.images?.qrisImage;
 
-              if (isAddress) {
+if (isQris) {
+                return (
+                  <motion.div key={idx} variants={fi} className="gift-card" style={{ flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+                    <span className="gift-bank">{p.bank || "QRIS"}</span>
+                    {qrisImage ? (
+                      <img src={qrisImage} alt="Kode QRIS" style={{ width: "220px", maxWidth: "100%", height: "auto", borderRadius: "12px", margin: "12px auto" }} />
+                    ) : (
+                      <p className="gift-holder">Gambar QRIS belum tersedia.</p>
+                    )}
+                    <span className="gift-holder">a.n {p.holderName}</span>
+                    {qrisImage && (
+                      <a href={qrisImage} download target="_blank" rel="noopener noreferrer" className="btn btn-outline-sage mt-6 py-2 px-6 text-[11px]">
+                        Unduh QRIS
+                      </a>
+                    )}
+                  </motion.div>
+                );
+              }
+
+                            if (isAddress) {
                 return (
                   <motion.div key={idx} variants={fi} className="gift-address-card">
                     <p className="label">Atau kirim hadiah fisik ke:</p>

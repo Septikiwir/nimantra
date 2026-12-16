@@ -854,7 +854,7 @@ export default function TemplateV4({ data, slug, preview = false }: { data: Invi
           <div className="section-heading reveal reveal-up"><span className="section-label">Our Special Day</span><h2 className="section-title">Save the Date</h2></div>
           <div className="gallery-video-wrap reveal reveal-scale" style={{ aspectRatio: "1 / 1", width: "100%", maxWidth: "430px", margin: "0 auto 1.5rem", borderRadius: "12px", border: "1px solid rgba(255, 255, 255, 0.15)", boxShadow: "0 10px 30px rgba(0,0,0,0.3)", position: "relative", overflow: "hidden" }}>
             <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "3px", background: "linear-gradient(to right, transparent, var(--v4-blue), transparent)", zIndex: 20, pointerEvents: "none" }} />
-            <video ref={saveDateVideoRef} src="/Compress%20MP4%20Video%20Files%20Online%20Free%20_%20Mp4Compress%282%29.mp4" className="gallery-video" style={{ transform: "scale(1.2) translateX(5%) translateY(-7%)" }} muted loop playsInline preload="metadata" />
+            {data.media.galleryVideo ? (<video ref={saveDateVideoRef} src={data.media.galleryVideo} className="gallery-video" muted loop playsInline preload="metadata" />) : null}
             <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "3px", background: "linear-gradient(to right, transparent, var(--v4-blue), transparent)", zIndex: 20, pointerEvents: "none" }} />
 
             {/* Tombol Save the Date Melayang di Dalam Kotak Video */}
@@ -1017,7 +1017,7 @@ export default function TemplateV4({ data, slug, preview = false }: { data: Invi
               className="reveal reveal-fade"
               style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }}
             />
-            <p className="footer-byline" style={{ fontStyle: "italic" }}>#selaLUdiRAYakan</p>
+            <p className="footer-byline" style={{ fontStyle: "italic" }}>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</p>
             <span className="gold-line" style={{ margin: "2rem auto" }} />
             <p className="footer-note reveal reveal-up delay-1">
               Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila
@@ -1057,7 +1057,7 @@ export default function TemplateV4({ data, slug, preview = false }: { data: Invi
         <footer className="footer-section" style={{ position: "relative", display: "none" }}>
           <div>
             <Image src={data.media.logo} alt="Logo" width={200} height={80} className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} />
-            <h2 className="section-title" style={{ margin: "12px 0 0", fontSize: "clamp(22px, 6vw, 30px)" }}>#selaLUdiRAYakan</h2>
+            <h2 className="section-title" style={{ margin: "12px 0 0", fontSize: "clamp(22px, 6vw, 30px)" }}>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</h2>
             <span className="gold-line" style={{ margin: "2rem auto" }} />
             <p className="footer-note reveal reveal-up delay-1">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
           </div>
