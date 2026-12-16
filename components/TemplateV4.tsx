@@ -482,9 +482,9 @@ export default function TemplateV4({ data, slug, preview = false }: { data: Invi
 
   useEffect(() => {
     const video = heroVideoRef.current; if (!video) return;
-    if (isInvitationOpen) { video.play().catch(() => { }); }
+    if (isInvitationOpen || preview) { video.play().catch(() => { }); }
     else { video.pause(); video.currentTime = 0; }
-  }, [isInvitationOpen]);
+  }, [isInvitationOpen, preview]);
 
   // IntersectionObserver for save-date and gallery videos
   // Fix #2: Pause hero video when a section video is playing to prevent
@@ -759,7 +759,7 @@ export default function TemplateV4({ data, slug, preview = false }: { data: Invi
 
       <main>
         <div className="fixed-bg-video">
-          <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload="auto" />
+          <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} autoPlay={preview} muted loop playsInline preload="auto" />
           <div className="fixed-overlay" />
         </div>
 
