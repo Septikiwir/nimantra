@@ -158,10 +158,9 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               {content.templates.map((tpl, i) => (
                 <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
                   <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
-                    {tpl.badge && <span className={styles.templateBadge}>{tpl.badge}</span>}
+                    {tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" && <span className={styles.templateBadge}>{tpl.badge}</span>}
                     <span className={styles.templateVersion}>Template {tpl.version.toUpperCase()}</span>
                     <CatalogPreview version={tpl.version} />
-                    <span className={styles.catalogStaticChip}>Pratinjau statis</span>
                   </div>
                   <div className={styles.templateBody}>
                     <h3>{tpl.name}</h3>

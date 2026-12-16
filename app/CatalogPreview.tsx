@@ -30,23 +30,110 @@ const TemplateV4 = dynamic(() => import("@/components/TemplateV4"), { ssr: false
 const STAGE_W = 390;
 const STAGE_H = 640;
 
-const photo = (label: string, from: string, to: string) =>
-  "data:image/svg+xml;utf8," +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">` +
-      `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
-      `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>` +
-      `<rect width="800" height="1000" fill="url(#g)"/>` +
-      `<circle cx="400" cy="400" r="150" fill="rgba(255,255,255,0.28)"/>` +
-      `<circle cx="400" cy="370" r="72" fill="rgba(255,255,255,0.5)"/>` +
-      `<path d="M250 620c30-110 90-160 150-160s120 50 150 160z" fill="rgba(255,255,255,0.42)"/>` +
-      `<text x="400" y="730" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="46" fill="rgba(255,255,255,0.95)">${label}</text>` +
-      `</svg>`
-  );
+type Palette = {
+  sky: [string, string];
+  sun: string;
+  hills: [string, string, string];
+  silhouette: string;
+  accent: string;
+};
 
-/** Dummy showcase data — no real couple, no network media. */
-function dummyData(): InvitationData {
-  const date = new Date(Date.now() + 90 * 864e5);
+/**
+ * Scenic dummy "photo" as a base64 SVG data URI. Base64 keeps the URI
+ * valid everywhere templates use it — unquoted CSS url(), next/image,
+ * and plain <img> — unlike the previous utf8 URI whose rgba(...)
+ * parentheses broke CSS url() parsing and blanked the photos.
+ * Still zero Supabase Storage media (no egress).
+ */
+const photo = (palette: Palette, seed = 0) => {
+  const sunX = 520 + (seed % 3) * 70 - 70;
+  const sunY = 250 + (seed % 2) * 60;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">` +
+    `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${palette.sky[0]}"/><stop offset="1" stop-color="${palette.sky[1]}"/></linearGradient>` +
+    `<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.45"/></linearGradient></defs>` +
+    `<rect width="800" height="1000" fill="url(#sky)"/>` +
+    `<circle cx="${sunX}" cy="${sunY}" r="92" fill="${palette.sun}" fill-opacity="0.9"/>` +
+    `<circle cx="${sunX}" cy="${sunY}" r="140" fill="${palette.sun}" fill-opacity="0.22"/>` +
+    `<path d="M0 560 C160 470 300 520 430 470 C560 420 680 480 800 430 L800 1000 L0 1000 Z" fill="${palette.hills[0]}" fill-opacity="0.55"/>` +
+    `<path d="M0 660 C180 580 340 640 500 590 C630 550 720 600 800 570 L800 1000 L0 1000 Z" fill="${palette.hills[1]}" fill-opacity="0.75"/>` +
+    `<path d="M0 790 C200 720 420 770 800 700 L800 1000 L0 1000 Z" fill="${palette.hills[2]}"/>` +
+    // Couple silhouette holding hands on the front hill.
+    `<g fill="${palette.silhouette}">` +
+    `<circle cx="352" cy="668" r="26"/><path d="M326 700 C318 770 312 830 306 892 L398 892 C392 830 386 770 378 700 C362 688 342 688 326 700 Z"/>` +
+    `<circle cx="452" cy="656" r="27"/><path d="M424 688 L480 688 L492 892 L412 892 Z"/>` +
+    `<path d="M376 724 C396 742 410 742 428 722 L436 734 C416 760 392 760 370 736 Z"/>` +
+    `</g>` +
+    // Floral sprigs in the corners.
+    `<g stroke="${palette.accent}" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.85">` +
+    `<path d="M36 964 C60 900 96 862 150 836"/><path d="M764 964 C740 900 704 862 650 836"/></g>` +
+    `<g fill="${palette.accent}" opacity="0.9">` +
+    `<circle cx="66" cy="906" r="13"/><circle cx="104" cy="872" r="10"/><circle cx="140" cy="846" r="8"/>` +
+    `<circle cx="734" cy="906" r="13"/><circle cx="696" cy="872" r="10"/><circle cx="660" cy="846" r="8"/></g>` +
+    `<rect width="800" height="1000" fill="url(#shade)"/>` +
+    `</svg>`;
+  return "data:image/svg+xml;base64," + btoa(svg);
+};
+
+type DummySpec = {
+  bride: { short: string; full: string; father: string; mother: string };
+  groom: { short: string; full: string; father: string; mother: string };
+  daysAhead: number;
+  locationName: string;
+  locationCity: string;
+  palette: Palette;
+  bank: string;
+};
+
+/** Realistic fictional showcase data, distinct per template character. */
+const DUMMIES: Record<string, DummySpec> = {
+  // Sage Romantis — light sage garden feel.
+  v1: {
+    bride: { short: "Alya", full: "Alya Prameswari, S.Pd.", father: "Bapak Hartono Wijaya", mother: "Ibu Sri Rahayu" },
+    groom: { short: "Bima", full: "Bima Aditama, S.T.", father: "Bapak Bambang Sutrisno", mother: "Ibu Dewi Lestari" },
+    daysAhead: 84,
+    locationName: "Pendopo Taman Sari",
+    locationCity: "Yogyakarta",
+    palette: { sky: ["#eef4e6", "#c9dcbc"], sun: "#f4e3b2", hills: ["#a8c3a0", "#7d9f74", "#4c6b4f"], silhouette: "#2c4630", accent: "#d9a7b0" },
+    bank: "BCA",
+  },
+  // Zamrud Klasik — emerald + cream, formal.
+  v2: {
+    bride: { short: "Nadia", full: "Nadia Zahra, S.E.", father: "Bapak Muhammad Ridwan", mother: "Ibu Fatimah Az-Zahra" },
+    groom: { short: "Rizky", full: "Rizky Ramadhan, S.Kom.", father: "Bapak H. Ahmad Fauzi", mother: "Ibu Hj. Nur Hidayah" },
+    daysAhead: 112,
+    locationName: "Gedung Graha Zamrud",
+    locationCity: "Semarang",
+    palette: { sky: ["#f6f1e2", "#d9e4cf"], sun: "#e8cf8f", hills: ["#5b8a72", "#2d6a4f", "#1b4332"], silhouette: "#10281c", accent: "#c9a96e" },
+    bank: "Mandiri",
+  },
+  // Krem Minimalis — bright cream, soft and airy.
+  v3: {
+    bride: { short: "Sekar", full: "Sekar Ayu Lestari, S.Ars.", father: "Bapak Joko Prasetyo", mother: "Ibu Ratna Sari" },
+    groom: { short: "Dimas", full: "Dimas Aryo Nugroho, S.T.", father: "Bapak Slamet Riyadi", mother: "Ibu Endang Wahyuni" },
+    daysAhead: 63,
+    locationName: "Aula Krem Atelier",
+    locationCity: "Bandung",
+    palette: { sky: ["#fdf8ee", "#f3e5cf"], sun: "#f7d9a8", hills: ["#e6d3ae", "#cbb489", "#9a7f52"], silhouette: "#5d4a2a", accent: "#b7c9a8" },
+    bank: "BNI",
+  },
+  // Emerald Premium — deep emerald evening.
+  v4: {
+    bride: { short: "Laras", full: "Larasati Maharani, S.H.", father: "Bapak Raden Mas Soedjono", mother: "Ibu Raden Ayu Kartika" },
+    groom: { short: "Fajar", full: "Fajar Nugraha, M.M.", father: "Bapak H. Bambang Hermawan", mother: "Ibu Hj. Siti Aminah" },
+    daysAhead: 140,
+    locationName: "Ballroom Emerald Palace",
+    locationCity: "Jakarta Selatan",
+    palette: { sky: ["#123527", "#0b2e1c"], sun: "#e9d8a6", hills: ["#1b4332", "#14532d", "#081f14"], silhouette: "#04120b", accent: "#c9a96e" },
+    bank: "BRI",
+  },
+};
+
+function dummyData(version: string): InvitationData {
+  const spec = DUMMIES[version] ?? DUMMIES.v1;
+  const date = new Date(Date.now() + spec.daysAhead * 864e5);
   const iso = date.toISOString().slice(0, 10);
   const day = date.toLocaleDateString("id-ID", { weekday: "long" });
   const displayDate = date.toLocaleDateString("id-ID", {
@@ -54,24 +141,28 @@ function dummyData(): InvitationData {
     month: "long",
     year: "numeric",
   });
-  const couple = photo("Alya & Bima", "#2d6a4f", "#95b8a2");
-  const bride = photo("Alya", "#40916c", "#b7d3c0");
-  const groom = photo("Bima", "#1b4332", "#5b8a72");
+  const couple = photo(spec.palette, 0);
+  const bride = photo(spec.palette, 1);
+  const groom = photo(spec.palette, 2);
+  const gallery = [0, 1, 2, 3, 4, 5].map((i) => ({
+    src: photo(spec.palette, i),
+    isLandscape: i % 2 === 1,
+  }));
   return {
     couple: {
       bride: {
-        shortName: "Alya",
-        fullName: "Alya Contoh, S.Pd.",
+        shortName: spec.bride.short,
+        fullName: spec.bride.full,
         label: "Putri dari",
-        parents: { father: "Bapak Contoh", mother: "Ibu Contoh" },
+        parents: { father: spec.bride.father, mother: spec.bride.mother },
         instagram: { username: "", url: "" },
         photo: bride,
       },
       groom: {
-        shortName: "Bima",
-        fullName: "Bima Contoh, S.T.",
+        shortName: spec.groom.short,
+        fullName: spec.groom.full,
         label: "Putra dari",
-        parents: { father: "Bapak Contoh", mother: "Ibu Contoh" },
+        parents: { father: spec.groom.father, mother: spec.groom.mother },
         instagram: { username: "", url: "" },
         photo: groom,
       },
@@ -80,8 +171,8 @@ function dummyData(): InvitationData {
       date: iso,
       displayDate,
       day,
-      locationName: "Gedung Contoh",
-      locationCity: "Kota Contoh",
+      locationName: spec.locationName,
+      locationCity: spec.locationCity,
       mapsUrl: "",
       akad: { time: "08.00 WIB - Selesai" },
       resepsi: { time: "11.00 - 13.00 WIB" },
@@ -104,21 +195,17 @@ function dummyData(): InvitationData {
         "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
       ogImage: "",
       story: [
-        { src: couple, subtitle: "Pertemuan pertama kami." },
-        { src: bride, subtitle: "Hari lamaran yang membahagiakan." },
+        { src: gallery[0].src, subtitle: "Pertemuan pertama kami di kota ini." },
+        { src: gallery[1].src, subtitle: "Hari lamaran yang membahagiakan." },
+        { src: gallery[2].src, subtitle: "Menuju hari bahagia kami." },
       ],
-      gallery: [
-        { src: couple, isLandscape: false },
-        { src: bride, isLandscape: true },
-        { src: groom, isLandscape: false },
-        { src: couple, isLandscape: false },
-      ],
+      gallery,
     },
     payment: [
       {
         id: "catalog-preview-payment",
-        bank: "Bank Contoh",
-        holderName: "Nama Penerima",
+        bank: spec.bank,
+        holderName: spec.bride.full.replace(/,.*$/, ""),
         accountNumber: "1234567890",
         isQris: false,
         isAddress: false,
@@ -133,7 +220,8 @@ export default function CatalogPreview({ version }: { version: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [scale, setScale] = useState(0.72);
-  const [data] = useState(dummyData);
+  const v = version.toLowerCase();
+  const [data] = useState(() => dummyData(v));
 
   // Mount the (heavy) template only when its card nears the viewport,
   // so the landing hero never pays for four invitation bundles.
@@ -167,7 +255,6 @@ export default function CatalogPreview({ version }: { version: string }) {
     return () => ro.disconnect();
   }, []);
 
-  const v = version.toLowerCase();
   return (
     <div className={styles.catalogPhone} ref={frameRef} aria-hidden="true">
       <div className={styles.catalogScreen}>
@@ -193,7 +280,7 @@ export default function CatalogPreview({ version }: { version: string }) {
           </div>
         ) : (
           <div className={styles.catalogSkeleton}>
-            <span className={styles.catalogSkeletonNames}>Alya &amp; Bima</span>
+            <span className={styles.catalogSkeletonNames}>{(DUMMIES[v] ?? DUMMIES.v1).bride.short} &amp; {(DUMMIES[v] ?? DUMMIES.v1).groom.short}</span>
             <span className={styles.catalogSkeletonHint}>Memuat pratinjau…</span>
           </div>
         )}

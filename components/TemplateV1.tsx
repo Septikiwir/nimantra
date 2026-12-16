@@ -696,7 +696,11 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
 
       <main inert={!isInvitationOpen}>
         <div className="fixed-bg-video">
-          <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload={preview ? "none" : "metadata"} poster={/\.(jpe?g|png|webp|avif)(\?|$)/i.test(data.media.openingPhoto || "") ? data.media.openingPhoto : undefined} />
+          {data.media.heroVideo ? (
+            <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload={preview ? "none" : "metadata"} poster={/\.(jpe?g|png|webp|avif)(\?|$)/i.test(data.media.openingPhoto || "") || (data.media.openingPhoto || "").startsWith("data:image/") ? data.media.openingPhoto : undefined} />
+          ) : data.media.openingPhoto ? (
+            <div className="hero-video" role="img" aria-label="" style={{ backgroundImage: `url("${data.media.openingPhoto}")`, backgroundSize: "cover", backgroundPosition: "center" }} />
+          ) : null}
           <div className="fixed-overlay" />
         </div>
 
