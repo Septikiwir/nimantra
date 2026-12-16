@@ -19,7 +19,7 @@
  */
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
 import { supabase } from "@/lib/supabase";
@@ -536,7 +536,7 @@ function AdatScene({ variant, compact = false }: { variant: AdatVariant; compact
 
 /** Dense geometric pattern field for the Sakinah cover (original tiling). */
 function SakinahPattern() {
-  const stars: JSX.Element[] = [];
+  const stars: ReactNode[] = [];
   for (let row = 0; row < 7; row++) {
     for (let col = 0; col < 5; col++) {
       const cx = 36 + col * 72 + (row % 2 ? 36 : 0);
