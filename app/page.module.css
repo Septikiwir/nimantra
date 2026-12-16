@@ -197,13 +197,17 @@
    inert + pointer-events:none make it a pure showcase. */
 .catalogPhone {
   position: relative; z-index: 1; width: min(272px, 88%);
-  aspect-ratio: 390 / 640; border-radius: 36px; padding: 9px;
+  box-sizing: border-box; border-radius: 36px; padding: 9px;
   background: #0d2016; box-shadow: 0 30px 56px rgba(11,46,28,.42);
   transition: transform .25s ease;
 }
 .templateCard:hover .catalogPhone { transform: translateY(-4px); }
 .catalogScreen {
-  position: relative; height: 100%; border-radius: 28px; overflow: hidden;
+  /* The screen itself carries the 390/640 stage ratio (the outer frame
+     adds its 9px bezel around it), so the scaled stage fills the screen
+     exactly with no right/bottom clipping or leftover gap. */
+  position: relative; width: 100%; aspect-ratio: 390 / 640;
+  border-radius: 28px; overflow: hidden;
   background: #1a0a0f; container-type: size;
 }
 .catalogStage {
