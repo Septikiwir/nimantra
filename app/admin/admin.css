@@ -634,6 +634,10 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   .admin-sticky-bar {
     position: sticky; bottom: 0; border-radius: 16px 16px 0 0;
     padding: 1rem 1.5rem; margin-top: 1.5rem;
+    /* Cancel the page content bottom padding so the bar sits flush
+       with the viewport bottom instead of floating above empty space
+       at the end of the page. */
+    margin-bottom: -2rem;
   }
 }
 
