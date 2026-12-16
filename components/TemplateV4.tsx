@@ -2,6 +2,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
+import { parseWeddingDate, googleCalendarUrl, withInvitationDefaults } from "@/lib/event-date";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -140,7 +141,7 @@ const StoryItem = ({ src, alt, subtitle }: { src: string; alt: string; subtitle:
   return (
     <div className="simple-story-item reveal reveal-up">
       <div className="story-image-wrap" style={{ position: "relative" }}>
-        <Image src={src} alt={alt} fill className="story-img" style={{ objectFit: "cover" }} />
+        {src && <Image src={src} alt={alt} fill className="story-img" style={{ objectFit: "cover" }} />}
       </div>
       <div className="story-content-wrap">
         <p className="story-text">{subtitle}</p>
@@ -339,8 +340,9 @@ function PaymentCard({ bank, holderName, logoUrl, isQris, qrisImage, chipImage, 
 
 // --- MAIN TEMPLATE COMPONENT -------------------------------------------------
 
-export default function TemplateV4({ data, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
-  const weddingDate = useMemo(() => new Date(data.event.date), [data.event.date]);
+export default function TemplateV4({ data: rawData, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
+  const data = withInvitationDefaults(rawData);
+  const weddingDate = useMemo(() => parseWeddingDate(data.event.date, data.event.akad.time), [data.event.date, data.event.akad.time]);
   const audioStartAt = useMemo(() => 0, [slug]);
   const audioSrc = useMemo(() => {
     // Encode spaces and special characters like parentheses
@@ -741,7 +743,7 @@ export default function TemplateV4({ data, slug, preview = false, previewOpened,
           <svg className="ornament ornament-br" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M60 60 L60 36 M60 60 L36 60" stroke="white" strokeWidth="1" /><path d="M60 60 L46 46" stroke="white" strokeWidth="0.5" /><circle cx="60" cy="60" r="2" fill="white" /></svg>
 
           <div className={`reveal reveal-fade ${isOpeningReady ? "visible" : ""}`} style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "60px 20px", display: "flex", justifyContent: "center", zIndex: 10, transitionDelay: "0.2s" }}>
-            <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", objectFit: "contain" }} />
+            {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", objectFit: "contain" }} />)}
           </div>
 
           <div className="content">
@@ -784,7 +786,7 @@ export default function TemplateV4({ data, slug, preview = false, previewOpened,
         <header className="hero">
           <div className="content">
             <div className="reveal reveal-fade delay-1">
-              <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", marginBottom: "1.5rem", objectFit: "contain" }} />
+              {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", marginBottom: "1.5rem", objectFit: "contain" }} />)}
             </div>
             <p className="wedding-of reveal reveal-up delay-2">The Wedding Of</p>
             <h1 className="names reveal reveal-up delay-3">{data.couple.bride.shortName} <span className="amp">&amp;</span> {data.couple.groom.shortName}</h1>
@@ -802,7 +804,7 @@ export default function TemplateV4({ data, slug, preview = false, previewOpened,
           </div>
 
           <div className={`reveal reveal-up delay-5 ${isInvitationOpen ? "visible" : ""}`} style={{ position: "absolute", bottom: "86px", left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 30 }}>
-            <a href={`https://www.google.com/calendar/render?action=TEMPLATE&text=The+Wedding+of+${data.couple.bride.shortName}+%26+${data.couple.groom.shortName}&dates=${data.event.date.replace(/[-:]/g, "").split(".")[0]}Z/${data.event.date.replace(/[-:]/g, "").split(".")[0]}Z`} target="_blank" rel="noopener noreferrer" className="save-date-btn" style={{ textDecoration: "none" }}>
+            <a href={googleCalendarUrl({ title: `The Wedding of ${data.couple.bride.shortName} & ${data.couple.groom.shortName}`, start: weddingDate, location: [data.event.locationName, data.event.locationCity].filter(Boolean).join(", ") })} target="_blank" rel="noopener noreferrer" className="save-date-btn" style={{ textDecoration: "none" }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 8 }}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>Save the Date
             </a>
           </div>
@@ -812,7 +814,7 @@ export default function TemplateV4({ data, slug, preview = false, previewOpened,
 
         <section className="quote-section" style={data.media.quote?.background ? { backgroundImage: `url(${data.media.quote.background})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" } : {}}>
           {data.media.quote?.background && <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1 }} />}
-          <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="430px" className="quote-flower reveal reveal-fade" style={{ objectFit: "contain", height: "auto", position: "relative", zIndex: 2 }} />
+          {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="430px" className="quote-flower reveal reveal-fade" style={{ objectFit: "contain", height: "auto", position: "relative", zIndex: 2 }} />)}
           <blockquote className="reveal reveal-up delay-1" style={{ position: "relative", zIndex: 2 }}>
             <p className="quote-text">{data.media.quote?.text || "Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan untukmu pasangan-pasangan dari jenismu sendiri..."}</p>
             <footer className="quote-ref">{data.media.quote?.ref || "QS. Ar-Rum : 21"}</footer>
@@ -877,7 +879,7 @@ export default function TemplateV4({ data, slug, preview = false, previewOpened,
 
             {/* Tombol Save the Date Melayang di Dalam Kotak Video */}
             <div style={{ position: "absolute", bottom: "20px", left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 25 }}>
-              <a href={`https://www.google.com/calendar/render?action=TEMPLATE&text=The+Wedding+of+${data.couple.bride.shortName}+%26+${data.couple.groom.shortName}&dates=${data.event.date.replace(/[-:]/g, "").split(".")[0]}Z/${data.event.date.replace(/[-:]/g, "").split(".")[0]}Z`} target="_blank" rel="noopener noreferrer" className="save-date-btn" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
+              <a href={googleCalendarUrl({ title: `The Wedding of ${data.couple.bride.shortName} & ${data.couple.groom.shortName}`, start: weddingDate, location: [data.event.locationName, data.event.locationCity].filter(Boolean).join(", ") })} target="_blank" rel="noopener noreferrer" className="save-date-btn" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 8 }}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>Save the Date
               </a>
             </div>
@@ -1029,12 +1031,12 @@ export default function TemplateV4({ data, slug, preview = false, previewOpened,
 
         <section className="footer" style={{ position: "relative", margin: "60px 0" }}>
           <div style={{ textAlign: "center" }}>
-            <img
+            {data.media.logo && (<img
               src={data.media.logo}
               alt="Logo Couple"
               className="reveal reveal-fade"
               style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }}
-            />
+            />)}
             <p className="footer-byline" style={{ fontStyle: "italic" }}>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</p>
             <span className="gold-line" style={{ margin: "2rem auto" }} />
             <p className="footer-note reveal reveal-up delay-1">
@@ -1074,7 +1076,7 @@ export default function TemplateV4({ data, slug, preview = false, previewOpened,
 
         <footer className="footer-section" style={{ position: "relative", display: "none" }}>
           <div>
-            <Image src={data.media.logo} alt="Logo" width={200} height={80} className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} />
+            {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={200} height={80} className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} />)}
             <h2 className="section-title" style={{ margin: "12px 0 0", fontSize: "clamp(22px, 6vw, 30px)" }}>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</h2>
             <span className="gold-line" style={{ margin: "2rem auto" }} />
             <p className="footer-note reveal reveal-up delay-1">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>

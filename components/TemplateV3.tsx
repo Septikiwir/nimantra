@@ -2,6 +2,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
+import { parseWeddingDate, googleCalendarUrl, withInvitationDefaults } from "@/lib/event-date";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
@@ -144,8 +145,9 @@ const OrnamentDivider = () => (
 
 // --- MAIN TEMPLATE COMPONENT ---
 
-export default function TemplateV3({ data, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
-  const weddingDate = useMemo(() => new Date(data.event.date), [data.event.date]);
+export default function TemplateV3({ data: rawData, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
+  const data = withInvitationDefaults(rawData);
+  const weddingDate = useMemo(() => parseWeddingDate(data.event.date, data.event.akad.time), [data.event.date, data.event.akad.time]);
   const audioSrc = useMemo(() => data.media.music.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29"), [data.media.music]);
 
   const hasOpeningPhoto = useMemo(() => !!data.media.openingPhoto, [data.media.openingPhoto]);
@@ -153,7 +155,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
   const hasBridePhoto = useMemo(() => !!data.couple.bride.photo, [data.couple.bride.photo]);
   const hasGroomPhoto = useMemo(() => !!data.couple.groom.photo, [data.couple.groom.photo]);
   const hasGallery = useMemo(() => !!(data.media.gallery && data.media.gallery.length > 0 && data.media.gallery[0]?.src), [data.media.gallery]);
-  const hasStoryPhoto = useMemo(() => !!(data.media.gallery?.[3]?.src || data.media.openingPhoto), [data.media.gallery, data.media.openingPhoto]);
+  const hasStoryPhoto = useMemo(() => !!(data.media.story?.[0]?.src || data.media.openingPhoto), [data.media.story, data.media.openingPhoto]);
   const hasMoments = useMemo(() => hasGallery && !!data.media.gallery?.[4]?.src, [hasGallery, data.media.gallery]);
   const hasVideo = useMemo(() => !!data.media.galleryVideo, [data.media.galleryVideo]);
   const hasStory = useMemo(() => !!(data.media.story && data.media.story.length > 0), [data.media.story]);
@@ -194,7 +196,6 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
   const [wishText, setWishText] = useState("");
   const [showQrModal, setShowQrModal] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [isVideoFinished, setIsVideoFinished] = useState(!data.media.heroVideo || !isVideo(data.media.heroVideo));
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const qrCardRef = useRef<HTMLDivElement | null>(null);
@@ -456,23 +457,21 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
 
         {/* ─── HERO SECTION ─── */}
         <section id="v3-hero" className="reveal reveal-fade" style={{ position: "relative" }}>
-          {isInvitationOpen && data.media.heroVideo && (
+          {isInvitationOpen && (data.media.heroVideo || data.media.openingPhoto) && (
             <div className="v3-hero-bg-media" style={{ position: "absolute", inset: 0, zIndex: 0 }}>
               {isVideo(data.media.heroVideo) ? (
                 <video
                   src={data.media.heroVideo}
+                  poster={data.media.openingPhoto || undefined}
                   autoPlay={!preview}
                   preload={preview ? "none" : "metadata"}
                   muted
+                  loop
                   playsInline
-                  onLoadedData={(e) => { e.currentTarget.playbackRate = 3; }}
-                  onPlay={(e) => { e.currentTarget.playbackRate = 3; }}
-                  onEnded={() => setIsVideoFinished(true)}
-                  onError={() => setIsVideoFinished(true)}
                   style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }}
                 />
               ) : (
-                <img src={data.media.heroVideo} style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }} alt="Hero Background" />
+                <img src={data.media.heroVideo || data.media.openingPhoto} style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }} alt="Hero Background" />
               )}
             </div>
           )}
@@ -484,7 +483,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
             <div className="v3-particle v3-particle-3" />
           </div>
 
-          {isVideoFinished && (
+          {isInvitationOpen && (
             <>
               <div className="v3-hero-content" style={{ zIndex: 2 }}>
                 {/* THE WEDDING OF text */}
@@ -742,7 +741,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
 
             {hasStoryPhoto && (
               <div className="v3-story-photo reveal reveal-scale">
-                <SafeImg src={data.media.gallery[3]?.src || data.media.openingPhoto || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="Story" />
+                <SafeImg src={data.media.story[0]?.src || data.media.openingPhoto || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="Story" />
               </div>
             )}
 
@@ -754,8 +753,13 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
                     {idx < data.media.story.length - 1 && <div className="v3-tl-line" />}
                   </div>
                   <div className="v3-tl-content">
-                    <span className="v3-tl-year">{item.year || "2024"}</span>
-                    <h3 className="v3-tl-heading">{item.title || "The Beginning"}</h3>
+                    {item.year && <span className="v3-tl-year">{item.year}</span>}
+                    {item.title && <h3 className="v3-tl-heading">{item.title}</h3>}
+                    {item.src && idx > 0 && (
+                      <div style={{ position: "relative", width: "100%", aspectRatio: "4 / 3", overflow: "hidden", borderRadius: "12px", marginBottom: "0.75rem" }}>
+                        <SafeImg src={item.src} alt="Kisah kami" fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} />
+                      </div>
+                    )}
                     <p className="v3-tl-body">{item.subtitle}</p>
                   </div>
                 </motion.div>
@@ -783,6 +787,9 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
                 <span className="v3-cd-unit">{item.unit}</span>
               </div>
             ))}
+          </div>
+          <div style={{ textAlign: "center", marginTop: "1.5rem" }}>
+            <a href={googleCalendarUrl({ title: `The Wedding of ${data.couple.bride.shortName} & ${data.couple.groom.shortName}`, start: weddingDate, location: [data.event.locationName, data.event.locationCity].filter(Boolean).join(", ") })} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", padding: "0.65rem 1.4rem", borderRadius: "999px", border: "1px solid currentColor", textDecoration: "none", fontSize: "0.85rem", letterSpacing: "0.08em" }}>Save the Date</a>
           </div>
         </section>
 

@@ -2,6 +2,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
+import { parseWeddingDate, googleCalendarUrl, withInvitationDefaults } from "@/lib/event-date";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
@@ -131,13 +132,14 @@ const Divider = () => (
 
 // --- MAIN TEMPLATE COMPONENT -------------------------------------------------
 
-export default function TemplateV2({ data, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
-  const weddingDate = useMemo(() => new Date(data.event.date), [data.event.date]);
+export default function TemplateV2({ data: rawData, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
+  const data = withInvitationDefaults(rawData);
+  const weddingDate = useMemo(() => parseWeddingDate(data.event.date, data.event.akad.time), [data.event.date, data.event.akad.time]);
   const audioSrc = useMemo(() => data.media.music.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29"), [data.media.music]);
 
   const hasOpeningPhoto = useMemo(() => !!data.media.openingPhoto, [data.media.openingPhoto]);
   const hasGallery = useMemo(() => !!(data.media.gallery && data.media.gallery.length > 0 && data.media.gallery[0]?.src), [data.media.gallery]);
-  const hasStoryPhoto = useMemo(() => !!(data.media.gallery?.[3]?.src || data.media.openingPhoto), [data.media.gallery, data.media.openingPhoto]);
+  const hasStoryPhoto = useMemo(() => !!(data.media.story?.[0]?.src || data.media.openingPhoto), [data.media.story, data.media.openingPhoto]);
   const hasMoments = useMemo(() => hasGallery && !!data.media.gallery?.[4]?.src, [hasGallery, data.media.gallery]);
   const hasVideo = useMemo(() => !!data.media.galleryVideo, [data.media.galleryVideo]);
   const hasStory = useMemo(() => !!(data.media.story && data.media.story.length > 0), [data.media.story]);
@@ -381,7 +383,7 @@ export default function TemplateV2({ data, slug, preview = false, previewOpened,
           <svg className="ornament ornament-br" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M60 60 L60 36 M60 60 L36 60" stroke="white" strokeWidth="1" /><path d="M60 60 L46 46" stroke="white" strokeWidth="0.5" /><circle cx="60" cy="60" r="2" fill="white" /></svg>
 
           <div className={`reveal reveal-fade ${isOpeningReady ? "visible" : ""}`} style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "60px 20px", display: "flex", justifyContent: "center", zIndex: 10, transitionDelay: "0.2s" }}>
-            <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", objectFit: "contain" }} />
+            {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", objectFit: "contain" }} />)}
           </div>
 
           <div className="content">
@@ -648,7 +650,7 @@ export default function TemplateV2({ data, slug, preview = false, previewOpened,
 
             {hasStoryPhoto && (
               <div className="story-main-arch arch reveal reveal-scale">
-                <Image src={data.media.gallery[3]?.src || data.media.openingPhoto || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="Story" />
+                <Image src={data.media.story[0]?.src || data.media.openingPhoto || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="Story" />
               </div>
             )}
 
@@ -656,8 +658,13 @@ export default function TemplateV2({ data, slug, preview = false, previewOpened,
               {data.media.story.map((item, idx) => (
                 <motion.div key={idx} variants={fi} className="tl-item">
                   <div className="tl-content">
-                    <span className="tl-year">{item.year || "2024"}</span>
-                    <h3 className="tl-heading">{item.title || "The Beginning"}</h3>
+                    {item.year && <span className="tl-year">{item.year}</span>}
+                    {item.title && <h3 className="tl-heading">{item.title}</h3>}
+                    {item.src && idx > 0 && (
+                      <div className="arch" style={{ position: "relative", width: "100%", aspectRatio: "4 / 3", overflow: "hidden", marginBottom: "0.75rem" }}>
+                        <Image src={item.src} alt="Kisah kami" fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} />
+                      </div>
+                    )}
                     <p className="tl-body">{item.subtitle}</p>
                   </div>
                   <div className="tl-dot" />
@@ -866,6 +873,9 @@ if (isQris) {
               <span className="cd-num">{countdown.secs}</span>
               <span className="cd-unit">Secs</span>
             </div>
+          </div>
+          <div style={{ textAlign: "center", marginTop: "1.5rem" }}>
+            <a href={googleCalendarUrl({ title: `The Wedding of ${data.couple.bride.shortName} & ${data.couple.groom.shortName}`, start: weddingDate, location: [data.event.locationName, data.event.locationCity].filter(Boolean).join(", ") })} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", padding: "0.65rem 1.4rem", borderRadius: "999px", border: "1px solid currentColor", textDecoration: "none", fontSize: "0.85rem", letterSpacing: "0.08em" }}>Save the Date</a>
           </div>
         </section>
 
