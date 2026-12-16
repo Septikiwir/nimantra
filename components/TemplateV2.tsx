@@ -131,7 +131,7 @@ const Divider = () => (
 
 // --- MAIN TEMPLATE COMPONENT -------------------------------------------------
 
-export default function TemplateV2({ data, slug, preview = false }: { data: InvitationData; slug: string; preview?: boolean }) {
+export default function TemplateV2({ data, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
   const weddingDate = useMemo(() => new Date(data.event.date), [data.event.date]);
   const audioSrc = useMemo(() => data.media.music.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29"), [data.media.music]);
 
@@ -144,6 +144,23 @@ export default function TemplateV2({ data, slug, preview = false }: { data: Invi
 
   const [isInvitationOpen, setIsInvitationOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  // Admin preview controls the cover so it can return to the opening
+  // page; guest behaviour is untouched (prop is undefined there).
+  useEffect(() => {
+    if (preview && previewOpened !== undefined) setIsInvitationOpen(previewOpened);
+  }, [preview, previewOpened]);
+  const openInvitation = () => {
+    if (preview) {
+      // Never scroll the admin page or start music from the preview.
+      setIsPlaying(false);
+      setIsInvitationOpen(true);
+      onPreviewOpenedChange?.(true);
+      return;
+    }
+    window.scrollTo(0, 0);
+    setIsInvitationOpen(true);
+    setIsPlaying(true);
+  };
   const [isOpeningReady, setIsOpeningReady] = useState(false);
   const [guestName, setGuestName] = useState("Tamu Undangan");
   const [hasToken, setHasToken] = useState(false);
@@ -166,6 +183,7 @@ export default function TemplateV2({ data, slug, preview = false }: { data: Invi
 
   // Initialize data
   useEffect(() => {
+    if (preview) return; // cover always addresses "Tamu Undangan" in admin preview
     const sp = new URLSearchParams(window.location.search);
     const raw = sp.get("to") ?? sp.get("tamu") ?? sp.get("guest") ?? sp.get("nama");
     const cleaned = (raw ?? "").replace(/\s+/g, " ").trim();
@@ -356,7 +374,7 @@ export default function TemplateV2({ data, slug, preview = false }: { data: Invi
             <p className={`tamu reveal reveal-up ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "1.2s" }}>{guestName}</p>
             <p className={`note reveal reveal-fade ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "1.4s" }}>*Mohon maaf jika ada kesalahan dalam penulisan nama / gelar.</p>
             <div className={`reveal reveal-up ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "1.6s" }}>
-              <button className="btn" type="button" onClick={() => { window.scrollTo(0, 0); setIsInvitationOpen(true); setIsPlaying(true); }}>
+              <button className="btn" type="button" onClick={openInvitation}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ width: 18, height: 18, marginRight: 8 }}>
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                   <polyline points="22,6 12,13 2,6" />

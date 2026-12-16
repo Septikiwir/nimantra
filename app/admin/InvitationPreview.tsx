@@ -189,8 +189,21 @@ export default function InvitationPreview({
   // drawer from a floating "Pratinjau" button so it never blocks typing.
   const [narrowOpen, setNarrowOpen] = React.useState(false);
   const [fullscreen, setFullscreen] = React.useState(false);
+  // Preview always starts on the opening/cover page, like a guest.
+  // The operator clicks "Buka Undangan" inside the frame to see the
+  // contents and can return to the cover from the preview controls.
+  const [opened, setOpened] = React.useState(false);
+  const justOpenedRef = React.useRef(false);
+  const handleOpenedChange = (next: boolean) => {
+    // Opening from the cover lands at the top of the invitation,
+    // not wherever the form section highlight would jump to.
+    justOpenedRef.current = next;
+    setOpened(next);
+  };
   const screenRef = React.useRef<HTMLDivElement>(null);
   const shownTemplate = template;
+
+  React.useEffect(() => { setOpened(false); }, [template]);
 
   React.useEffect(() => {
     if (!fullscreen) return;
@@ -205,6 +218,13 @@ export default function InvitationPreview({
   React.useEffect(() => {
     const screen = screenRef.current;
     if (!screen) return;
+    if (!opened || justOpenedRef.current) {
+      // Cover first: never auto-scroll past the opening page just
+      // because a form section is active; opening lands at the top.
+      justOpenedRef.current = false;
+      screen.scrollTo({ top: 0 });
+      return;
+    }
     const selectors = SECTION_SELECTORS[activeSection] || [];
     let target: HTMLElement | null = null;
     for (const sel of selectors) {
@@ -219,13 +239,13 @@ export default function InvitationPreview({
       window.setTimeout(() => target!.classList.remove("admin-preview-highlight"), 1600);
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [activeSection, shownTemplate, narrowOpen, fullscreen]);
+  }, [activeSection, shownTemplate, narrowOpen, fullscreen, opened]);
   return (
     <>
     <button
       type="button"
       className="admin-preview-toggle"
-      onClick={() => setNarrowOpen(true)}
+      onClick={() => { setOpened(false); setNarrowOpen(true); }}
       aria-haspopup="dialog"
       aria-expanded={narrowOpen}
     >
@@ -241,6 +261,11 @@ export default function InvitationPreview({
           {SECTION_LABELS[activeSection] ? ` · bagian ${SECTION_LABELS[activeSection]}` : ""}
         </span>
         <div className="admin-preview-controls">
+          {opened && (
+            <button type="button" className="admin-preview-full-btn" onClick={() => setOpened(false)}>
+              Kembali ke Sampul
+            </button>
+          )}
           <button type="button" className="admin-preview-full-btn" onClick={() => setFullscreen((f) => !f)} aria-pressed={fullscreen}>
             {fullscreen ? "Keluar Layar Penuh" : "Layar Penuh"}
           </button>
@@ -248,15 +273,15 @@ export default function InvitationPreview({
         <button type="button" className="admin-preview-close" onClick={() => { setFullscreen(false); setNarrowOpen(false); }} aria-label="Tutup pratinjau">×</button>
       </div>
       <div className="admin-preview-phone">
-        <div className="admin-preview-screen" ref={screenRef}>
+        <div className="admin-preview-screen" ref={screenRef} data-opened={opened ? "true" : "false"}>
           {shownTemplate === "v2" ? (
-            <TemplateV2 data={data} slug={previewSlug} preview />
+            <TemplateV2 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "v3" ? (
-            <TemplateV3 data={data} slug={previewSlug} preview />
+            <TemplateV3 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "v4" ? (
-            <TemplateV4 data={data} slug={previewSlug} preview />
+            <TemplateV4 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : (
-            <TemplateV1 data={data} slug={previewSlug} preview />
+            <TemplateV1 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           )}
         </div>
         {uploading && (
