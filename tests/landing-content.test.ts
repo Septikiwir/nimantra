@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  DEFAULT_LANDING_CONTENT,
+  normalizeLandingContent,
+} from "../lib/landing-content.ts";
+
+test("dummy defaults carry no invented claims", () => {
+  const text = JSON.stringify(DEFAULT_LANDING_CONTENT).toLowerCase();
+  assert.equal(text.includes("4.000"), false);
+  assert.equal(text.includes("4000"), false);
+  assert.equal(text.includes("nimara"), false);
+  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 4);
+  assert.deepEqual(
+    DEFAULT_LANDING_CONTENT.templates.map((t) => t.version),
+    ["v1", "v2", "v3", "v4"]
+  );
+});
+
+test("normalize falls back to dummy for malformed input", () => {
+  assert.deepEqual(normalizeLandingContent(null), DEFAULT_LANDING_CONTENT);
+  assert.deepEqual(normalizeLandingContent("x"), DEFAULT_LANDING_CONTENT);
+  const partial = normalizeLandingContent({ hero: { title: "Judul baru" } });
+  assert.equal(partial.hero.title, "Judul baru");
+  assert.equal(partial.hero.subtitle, DEFAULT_LANDING_CONTENT.hero.subtitle);
+});
+
+test("normalize sanitizes urls and whatsapp", () => {
+  const content = normalizeLandingContent({
+    contact: {
+      whatsapp: "+62 812-3456-7890",
+      instagram: "javascript:alert(1)",
+      tiktok: "https://tiktok.com/@nimantra",
+    },
+    templates: [{ version: "v9", name: "X", demoUrl: "//evil.example" }],
+  });
+  assert.equal(content.contact.whatsapp, "6281234567890");
+  assert.equal(content.contact.instagram, "");
+  assert.equal(content.contact.tiktok, "https://tiktok.com/@nimantra");
+  assert.equal(content.templates[0].version, "v1");
+  assert.equal(content.templates[0].demoUrl, DEFAULT_LANDING_CONTENT.templates[0].demoUrl);
+});

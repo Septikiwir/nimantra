@@ -1,0 +1,390 @@
+/**
+ * Landing page content model + dummy defaults + validation.
+ *
+ * The landing page renders DEFAULT_LANDING_CONTENT until the admin saves real
+ * content through the CMS (/admin/landing), which stores one JSON document in
+ * the `landing_content` table. Every default below is clearly-marked dummy
+ * data: no invented claims, ratings, or customer counts. Replace it in the
+ * CMS before promoting the page.
+ */
+
+export type LandingTemplate = {
+  version: string;
+  name: string;
+  character: string;
+  badge: string;
+  demoUrl: string;
+};
+
+export type LandingPackage = {
+  name: string;
+  price: string;
+  period: string;
+  description: string;
+  features: string[];
+  highlighted: boolean;
+};
+
+export type LandingTestimonial = {
+  name: string;
+  detail: string;
+  quote: string;
+};
+
+export type LandingFaq = {
+  question: string;
+  answer: string;
+};
+
+export type LandingStep = {
+  title: string;
+  description: string;
+};
+
+export type LandingFeature = {
+  title: string;
+  description: string;
+};
+
+export type LandingContent = {
+  hero: {
+    badge: string;
+    title: string;
+    titleAccent: string;
+    subtitle: string;
+    coupleNames: string;
+    eventLine: string;
+  };
+  templates: LandingTemplate[];
+  features: LandingFeature[];
+  packages: LandingPackage[];
+  steps: LandingStep[];
+  testimonials: LandingTestimonial[];
+  faqs: LandingFaq[];
+  contact: {
+    whatsapp: string;
+    email: string;
+    instagram: string;
+    tiktok: string;
+    address: string;
+    hours: string;
+  };
+  cta: {
+    title: string;
+    subtitle: string;
+  };
+};
+
+export const DEFAULT_LANDING_CONTENT: LandingContent = {
+  hero: {
+    badge: "Undangan digital pernikahan",
+    title: "Undangan pernikahan digital yang terasa seperti",
+    titleAccent: "undangan sungguhan.",
+    subtitle:
+      "Pilih desain, kirim data lewat WhatsApp, kami buatkan sampai siap dibagikan — lengkap dengan RSVP, ucapan, dan amplop digital.",
+    coupleNames: "Alya & Bima",
+    eventLine: "Contoh tampilan — nama & tanggal dummy",
+  },
+  templates: [
+    {
+      version: "v1",
+      name: "Sage Romantis",
+      character: "Foto besar dan nuansa lembut untuk kesan hangat dan personal.",
+      badge: "",
+      demoUrl: "/raymond-lusi/v1",
+    },
+    {
+      version: "v2",
+      name: "Zamrud Klasik",
+      character: "Tata letak klasik yang rapi dengan aksen hijau dalam.",
+      badge: "",
+      demoUrl: "/raymond-lusi/v2",
+    },
+    {
+      version: "v3",
+      name: "Krem Minimalis",
+      character: "Bersih dan ringan, fokus pada nama dan detail acara.",
+      badge: "",
+      demoUrl: "/raymond-lusi/v3",
+    },
+    {
+      version: "v4",
+      name: "Emerald Premium",
+      character: "Video latar dan tipografi besar untuk nuansa mewah yang tenang.",
+      badge: "Contoh",
+      demoUrl: "/raymond-lusi/v4",
+    },
+  ],
+  features: [
+    {
+      title: "Tahu siapa yang datang",
+      description:
+        "Tamu mengisi RSVP langsung dari undangan, dan kamu bisa memantau daftar kehadiran dari halaman admin.",
+    },
+    {
+      title: "Ucapan yang terkumpul rapi",
+      description:
+        "Doa dan ucapan dari tamu tampil di undangan dan tersimpan, tidak tenggelam di chat.",
+    },
+    {
+      title: "Amplop digital",
+      description:
+        "Tamu bisa mengirim tanda kasih lewat transfer atau QRIS tanpa harus bertanya nomor rekening.",
+    },
+    {
+      title: "Galeri foto & video",
+      description:
+        "Ceritakan perjalanan kalian lewat foto, kisah cinta, dan video latar yang sinematik.",
+    },
+    {
+      title: "Peta & kalender",
+      description:
+        "Tombol petunjuk arah dan simpan ke kalender membantu tamu datang tepat waktu.",
+    },
+    {
+      title: "Satu tautan untuk semua tamu",
+      description:
+        "Bagikan satu tautan lewat WhatsApp atau media sosial, lengkap dengan nama tamu bila diinginkan.",
+    },
+  ],
+  packages: [
+    {
+      name: "Paket Contoh A",
+      price: "Rp 000.000",
+      period: "harga dummy",
+      description: "Ganti nama, harga, dan isi paket ini di CMS admin.",
+      features: ["1 template pilihan", "RSVP & ucapan", "Masa aktif: isi di CMS"],
+      highlighted: false,
+    },
+    {
+      name: "Paket Contoh B",
+      price: "Rp 000.000",
+      period: "harga dummy",
+      description: "Paket unggulan contoh — sesuaikan dengan penawaran aslimu.",
+      features: [
+        "Semua fitur Paket A",
+        "Amplop digital QRIS",
+        "Galeri foto & video",
+        "Revisi: isi di CMS",
+      ],
+      highlighted: true,
+    },
+    {
+      name: "Paket Contoh C",
+      price: "Rp 000.000",
+      period: "harga dummy",
+      description: "Paket tertinggi contoh — hapus bila hanya ada dua paket.",
+      features: ["Semua fitur Paket B", "Prioritas pengerjaan", "Masa aktif: isi di CMS"],
+      highlighted: false,
+    },
+  ],
+  steps: [
+    {
+      title: "Pilih template",
+      description: "Lihat demo tiap desain, lalu tentukan yang paling cocok dengan tema acaramu.",
+    },
+    {
+      title: "Chat & kirim data",
+      description:
+        "Hubungi kami lewat WhatsApp dan kirim nama, tanggal, lokasi, serta foto yang ingin ditampilkan.",
+    },
+    {
+      title: "Kami buatkan",
+      description: "Undangan dibuatkan untukmu dan pratinjaunya dikirim untuk kamu periksa.",
+    },
+    {
+      title: "Revisi & bagikan",
+      description: "Minta perbaikan bila ada yang kurang pas, lalu tautan siap dibagikan ke tamu.",
+    },
+  ],
+  testimonials: [
+    {
+      name: "Nama Pasangan (contoh)",
+      detail: "Kota — testimoni dummy",
+      quote:
+        "Ini testimoni contoh. Ganti dengan testimoni asli yang sudah mendapat izin tampil lewat CMS admin.",
+    },
+    {
+      name: "Nama Pasangan (contoh)",
+      detail: "Kota — testimoni dummy",
+      quote:
+        "Ini testimoni contoh. Ganti dengan testimoni asli yang sudah mendapat izin tampil lewat CMS admin.",
+    },
+    {
+      name: "Nama Pasangan (contoh)",
+      detail: "Kota — testimoni dummy",
+      quote:
+        "Ini testimoni contoh. Ganti dengan testimoni asli yang sudah mendapat izin tampil lewat CMS admin.",
+    },
+  ],
+  faqs: [
+    {
+      question: "Berapa lama undangan saya aktif?",
+      answer: "Isi jawaban masa aktif yang sebenarnya di CMS admin.",
+    },
+    {
+      question: "Bisakah saya meminta revisi?",
+      answer: "Isi ketentuan revisi yang sebenarnya di CMS admin.",
+    },
+    {
+      question: "Data apa saja yang perlu saya siapkan?",
+      answer:
+        "Nama kedua mempelai, tanggal dan lokasi acara, foto pilihan, serta nomor rekening atau QRIS bila ingin memakai amplop digital.",
+    },
+    {
+      question: "Bagaimana tamu membuka undangannya?",
+      answer:
+        "Tamu cukup mengetuk tautan yang kamu bagikan; undangan terbuka di browser ponsel tanpa perlu memasang aplikasi.",
+    },
+    {
+      question: "Bagaimana cara pembayarannya?",
+      answer: "Isi metode pembayaran yang sebenarnya di CMS admin.",
+    },
+  ],
+  contact: {
+    whatsapp: "",
+    email: "",
+    instagram: "",
+    tiktok: "",
+    address: "",
+    hours: "",
+  },
+  cta: {
+    title: "Hari bahagiamu pantas diumumkan dengan indah.",
+    subtitle: "Ceritakan kebutuhanmu lewat WhatsApp, kami bantu pilihkan desain yang tepat.",
+  },
+};
+
+const MAX_TEXT = 600;
+const MAX_LONG_TEXT = 2000;
+
+function cleanText(value: unknown, fallback: string, max = MAX_TEXT): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim().slice(0, max);
+  return trimmed;
+}
+
+function cleanUrl(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim().slice(0, 500);
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "https:" || url.protocol === "http:") return trimmed;
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function cleanList<T>(
+  value: unknown,
+  fallback: T[],
+  max: number,
+  map: (item: Record<string, unknown>, index: number) => T
+): T[] {
+  if (!Array.isArray(value)) return fallback;
+  const items = value.slice(0, max).map((item, index) => map(asRecord(item), index));
+  return items.length > 0 ? items : fallback;
+}
+
+/**
+ * Merge untrusted stored/submitted content over the dummy defaults, dropping
+ * anything malformed. Used for both CMS saves and landing reads so a partial
+ * or outdated document can never break the page.
+ */
+export function normalizeLandingContent(input: unknown): LandingContent {
+  const root = asRecord(input);
+  const d = DEFAULT_LANDING_CONTENT;
+  const hero = asRecord(root.hero);
+  const contact = asRecord(root.contact);
+  const cta = asRecord(root.cta);
+
+  return {
+    hero: {
+      badge: cleanText(hero.badge, d.hero.badge, 120),
+      title: cleanText(hero.title, d.hero.title, 200),
+      titleAccent: cleanText(hero.titleAccent, d.hero.titleAccent, 200),
+      subtitle: cleanText(hero.subtitle, d.hero.subtitle, MAX_LONG_TEXT),
+      coupleNames: cleanText(hero.coupleNames, d.hero.coupleNames, 120),
+      eventLine: cleanText(hero.eventLine, d.hero.eventLine, 200),
+    },
+    templates: cleanList(root.templates, d.templates, 8, (item, index) => {
+      const fallback = d.templates[index] ?? d.templates[0];
+      const version = cleanText(item.version, fallback.version, 10).toLowerCase();
+      return {
+        version: ["v1", "v2", "v3", "v4"].includes(version) ? version : fallback.version,
+        name: cleanText(item.name, fallback.name, 120),
+        character: cleanText(item.character, fallback.character, MAX_LONG_TEXT),
+        badge: cleanText(item.badge, "", 40),
+        demoUrl: cleanUrl(item.demoUrl, fallback.demoUrl),
+      };
+    }),
+    features: cleanList(root.features, d.features, 9, (item, index) => {
+      const fallback = d.features[index] ?? d.features[0];
+      return {
+        title: cleanText(item.title, fallback.title, 160),
+        description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
+      };
+    }),
+    packages: cleanList(root.packages, d.packages, 4, (item, index) => {
+      const fallback = d.packages[index] ?? d.packages[0];
+      const features = Array.isArray(item.features)
+        ? item.features
+            .filter((f): f is string => typeof f === "string")
+            .map((f) => f.trim().slice(0, 200))
+            .filter(Boolean)
+            .slice(0, 12)
+        : fallback.features;
+      return {
+        name: cleanText(item.name, fallback.name, 120),
+        price: cleanText(item.price, fallback.price, 60),
+        period: cleanText(item.period, fallback.period, 80),
+        description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
+        features: features.length > 0 ? features : fallback.features,
+        highlighted: item.highlighted === true,
+      };
+    }),
+    steps: cleanList(root.steps, d.steps, 6, (item, index) => {
+      const fallback = d.steps[index] ?? d.steps[0];
+      return {
+        title: cleanText(item.title, fallback.title, 160),
+        description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
+      };
+    }),
+    testimonials: cleanList(root.testimonials, d.testimonials, 9, (item, index) => {
+      const fallback = d.testimonials[index] ?? d.testimonials[0];
+      return {
+        name: cleanText(item.name, fallback.name, 120),
+        detail: cleanText(item.detail, fallback.detail, 160),
+        quote: cleanText(item.quote, fallback.quote, MAX_LONG_TEXT),
+      };
+    }),
+    faqs: cleanList(root.faqs, d.faqs, 12, (item, index) => {
+      const fallback = d.faqs[index] ?? d.faqs[0];
+      return {
+        question: cleanText(item.question, fallback.question, 300),
+        answer: cleanText(item.answer, fallback.answer, MAX_LONG_TEXT),
+      };
+    }),
+    contact: {
+      whatsapp: cleanText(contact.whatsapp, "", 30).replace(/[^0-9]/g, ""),
+      email: cleanText(contact.email, "", 160),
+      instagram: cleanUrl(contact.instagram, ""),
+      tiktok: cleanUrl(contact.tiktok, ""),
+      address: cleanText(contact.address, "", 300),
+      hours: cleanText(contact.hours, "", 160),
+    },
+    cta: {
+      title: cleanText(cta.title, d.cta.title, 240),
+      subtitle: cleanText(cta.subtitle, d.cta.subtitle, MAX_LONG_TEXT),
+    },
+  };
+}
