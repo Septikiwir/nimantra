@@ -528,6 +528,7 @@ function dummyData(version: string): InvitationData {
 
 export default function CatalogPreview({ version }: { version: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [scale, setScale] = useState(0.72);
   const v = version.toLowerCase();
@@ -555,7 +556,11 @@ export default function CatalogPreview({ version }: { version: string }) {
   // that width and scale the stage to the card so typography keeps
   // phone proportions at every breakpoint.
   useEffect(() => {
-    const el = frameRef.current;
+    // Measure the inner screen, not the outer phone frame: the frame's
+    // 9px bezel padding on each side is not part of the visible screen,
+    // so scaling to the frame width pushed the stage 18px too wide,
+    // shifting content right and clipping the countdown.
+    const el = screenRef.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
       setScale(el.clientWidth / STAGE_W);
@@ -567,7 +572,7 @@ export default function CatalogPreview({ version }: { version: string }) {
 
   return (
     <div className={styles.catalogPhone} ref={frameRef} aria-hidden="true">
-      <div className={styles.catalogScreen}>
+      <div className={styles.catalogScreen} ref={screenRef}>
         {visible ? (
           <div
             className={styles.catalogStage}
