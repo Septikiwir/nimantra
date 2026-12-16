@@ -22,6 +22,12 @@ const TemplateSongketMinang = dynamic(() => import("@/components/templates/AdatT
 const TemplateKambojaBali = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateKambojaBali));
 const TemplateUlosDanau = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateUlosDanau));
 const TemplatePucukMelayu = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplatePucukMelayu));
+const TemplateMihrabZamrud = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateMihrabZamrud));
+const TemplateHongEmas = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateHongEmas));
+const TemplateSuratSepia = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateSuratSepia));
+const TemplateKapelPutih = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateKapelPutih));
+const TemplateAnginSamudra = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateAnginSamudra));
+const TemplateIlustrasiBerdua = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateIlustrasiBerdua));
 
 // generateMetadata and the page share one query per request instead of
 // fetching the same invitation twice. Only the content column is needed.
@@ -147,6 +153,18 @@ export default async function InvitationPage({
       return <TemplateUlosDanau data={invitation.content as InvitationData} slug={slug} />;
     case "pucuk-melayu":
       return <TemplatePucukMelayu data={invitation.content as InvitationData} slug={slug} />;
+    case "mihrab-zamrud":
+      return <TemplateMihrabZamrud data={invitation.content as InvitationData} slug={slug} />;
+    case "hong-emas":
+      return <TemplateHongEmas data={invitation.content as InvitationData} slug={slug} />;
+    case "surat-sepia":
+      return <TemplateSuratSepia data={invitation.content as InvitationData} slug={slug} />;
+    case "kapel-putih":
+      return <TemplateKapelPutih data={invitation.content as InvitationData} slug={slug} />;
+    case "angin-samudra":
+      return <TemplateAnginSamudra data={invitation.content as InvitationData} slug={slug} />;
+    case "ilustrasi-berdua":
+      return <TemplateIlustrasiBerdua data={invitation.content as InvitationData} slug={slug} />;
     default:
       return notFound();
   }

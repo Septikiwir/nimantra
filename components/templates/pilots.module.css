@@ -748,3 +748,91 @@
 .giftCard { position: relative; margin-top: 14px; }
 .giftSeal { position: absolute; top: -18px; right: 16px; line-height: 0; }
 .giftSeal .iconic { filter: drop-shadow(0 6px 10px rgba(30, 22, 12, 0.22)); }
+
+/* ── Batch Mihrab/Hong/Sepia/Kapel/Samudra/Ilustrasi ─────────────
+   Six original scene variants on the same engine. Tokens + a few
+   composition differences only; every rule stays scoped under .root
+   variant classes, so V1–V4 and the adat batch are untouched. */
+.mihrab {
+  --ink: #173528; --muted: #5d7268; --accent: #14532d; --gold: #c9a45c;
+  --paper: #f8f3e7; --card: #fffdf5; --line: rgba(20, 83, 45, 0.2);
+}
+.mihrab .personPhoto { border-radius: 999px 999px 14px 14px; }
+.mihrab .eventCard { border-radius: 999px 999px 20px 20px; padding-top: 40px; }
+.mihrab .countCell { border-radius: 999px 999px 14px 14px; padding-top: 18px; }
+
+.hong {
+  --ink: #2b1714; --muted: #7d5f52; --accent: #a31621; --gold: #d4af37;
+  --paper: #fff6e5; --card: #fffaf0; --line: rgba(163, 22, 33, 0.22);
+}
+.hong .cover { background: #7d101b; color: #fff6e5; }
+.hong .cover .muted, .hong .cover .finePrint { color: #f3ddba; }
+.hong .cover .eyebrow { color: var(--gold); }
+.hong .cover .primaryBtn { background: var(--gold); color: #5d0a12; }
+.hong .cover .dividerLine { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.hong .cover .iconic { color: var(--gold); }
+.hong .cover .scene { color: #f0d48a; }
+.hong .personPhoto { border-radius: 999px; aspect-ratio: 1; width: 150px; outline: 2px solid var(--gold); outline-offset: 5px; }
+.hong .eventCard, .hong .giftCard { border: 3px double var(--gold); }
+.hong .countCell { border-radius: 999px; width: 68px; height: 68px; justify-content: center; padding: 0; }
+
+.sepia {
+  --ink: #4a3428; --muted: #7d6753; --accent: #7a3b3b; --gold: #a98a54;
+  --paper: #e8dcc4; --card: #f7efdb; --line: rgba(74, 52, 40, 0.24);
+}
+.sepia .personPhoto { border-radius: 6px; filter: sepia(0.45); outline: 2px dashed var(--gold); outline-offset: 5px; }
+.sepia .eventCard, .sepia .giftCard, .sepia .calendarCard { border: 2px dashed var(--gold); }
+.sepia .primaryBtn, .sepia .outlineBtn { border-radius: 6px; }
+.sepia .coverNames { font-style: italic; }
+
+.kapel {
+  --ink: #2e3a47; --muted: #65758a; --accent: #7c8da6; --gold: #cbb27a;
+  --paper: #fbf8f1; --card: #ffffff; --line: rgba(124, 141, 166, 0.24);
+}
+.kapel .personPhoto { border-radius: 999px 999px 14px 14px; outline: 1px solid var(--gold); outline-offset: 6px; }
+.kapel .eventCard { border-radius: 999px 999px 20px 20px; padding-top: 40px; }
+.kapel .coverPhotoArch { max-width: 280px; outline: 1px solid var(--gold); outline-offset: 8px; }
+
+.samudra {
+  --ink: #173a47; --muted: #5b7480; --accent: #1f5f73; --gold: #e39a7b;
+  --paper: #fbffff; --card: #ffffff; --line: rgba(31, 95, 115, 0.2);
+}
+.samudra .personPhoto { border-radius: 999px; aspect-ratio: 1; width: 150px; }
+.samudra .countCell { border-radius: 999px; width: 68px; height: 68px; justify-content: center; padding: 0; }
+.samudra .eventCard { border-top: 6px solid var(--accent); border-radius: 18px; }
+.samudra .coverNames { font-style: italic; }
+
+.ilustrasi {
+  --ink: #263238; --muted: #64727a; --accent: #4e7a5a; --gold: #e8836b;
+  --paper: #fff6e9; --card: #fffdf7; --line: rgba(38, 50, 56, 0.18);
+}
+.ilustrasi .coverNames, .ilustrasi .heroNames, .ilustrasi .sectionTitle {
+  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  font-weight: 800; letter-spacing: -0.01em;
+}
+.ilustrasi .eventCard { border-radius: 26px 10px 26px 10px; transform: rotate(-0.6deg); }
+.ilustrasi .giftCard { border-radius: 10px 26px 10px 26px; }
+.ilustrasi .countCell { border-radius: 18px 6px 18px 6px; }
+.ilustrasi .primaryBtn { background: var(--gold); color: #fffdf7; border-radius: 999px; }
+.ilustrasi .calendarCard { border-radius: 26px 10px 26px 10px; }
+
+/* Sutra (Hong Emas): satin sheen sweeping the cover, soft body glow. */
+.root.matSatin {
+  background-image:
+    radial-gradient(110% 60% at 50% 0%, rgba(255, 240, 210, 0.8), transparent 58%),
+    var(--noise);
+}
+.root.matSatin .cover {
+  background-image:
+    linear-gradient(118deg, rgba(255, 214, 150, 0.2), transparent 36%, rgba(60, 4, 10, 0.34) 82%),
+    radial-gradient(90% 55% at 50% 14%, rgba(255, 205, 150, 0.2), transparent 62%),
+    var(--noise);
+}
+/* Kanvas (Ilustrasi Berdua): woven canvas cross-hatch. */
+.root.matCanvas, .root.matCanvas .cover {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(78, 122, 90, 0.05) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, rgba(232, 131, 107, 0.045) 0 1px, transparent 1px 7px),
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 240, 0.75), transparent 60%),
+    var(--noise);
+}

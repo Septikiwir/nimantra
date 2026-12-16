@@ -10,10 +10,10 @@ test("dummy defaults carry no invented claims", () => {
   assert.equal(text.includes("4.000"), false);
   assert.equal(text.includes("4000"), false);
   assert.equal(text.includes("nimara"), false);
-  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 12);
+  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 18);
   assert.deepEqual(
     DEFAULT_LANDING_CONTENT.templates.map((t) => t.version),
-    ["v1", "v2", "v3", "v4", "editorial-gading", "monogram-sakinah", "sogan-keraton", "priangan-teduh", "songket-minang", "kamboja-bali", "ulos-danau", "pucuk-melayu"]
+    ["v1", "v2", "v3", "v4", "editorial-gading", "monogram-sakinah", "sogan-keraton", "priangan-teduh", "songket-minang", "kamboja-bali", "ulos-danau", "pucuk-melayu", "mihrab-zamrud", "hong-emas", "surat-sepia", "kapel-putih", "angin-samudra", "ilustrasi-berdua"]
   );
 });
 

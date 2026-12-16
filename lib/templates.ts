@@ -51,7 +51,7 @@ export interface TemplateCapabilities {
 
 
 /** Surface material a template is "printed" on (Tahap A visual upgrade). */
-export type TemplateMaterial = "kertas-krem" | "perkamen" | "velvet" | "damask" | "marmer";
+export type TemplateMaterial = "kertas-krem" | "perkamen" | "velvet" | "damask" | "marmer" | "sutra" | "kanvas";
 
 /** Thematic section headings: [eyebrow, title] pairs, written per template. */
 export interface TemplateSectionTitles {
@@ -295,6 +295,111 @@ export const TEMPLATES: TemplateMeta[] = [
       iconicObject: "Medali pucuk rebung",
       scene: "Pucuk rebung dan sungai tenang di atas damask zamrud samar.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati Bersanding"], events: ["Waktu & Tempat", "Rangkaian Majelis"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Arus Menuju Bersanding"], gallery: ["Galeri", "Potret Bersanding"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
+    },
+  },
+  {
+    id: "mihrab-zamrud",
+    displayName: "Mihrab Zamrud",
+    category: "Islami & Syar'i",
+    family: "heritage",
+    photoRequirement: "optional",
+    character:
+      "Islami modern: lengkung mihrab zamrud, lentera gantung, pola bintang delapan garis tipis.",
+    capabilities: FULL,
+    visual: {
+      material: "damask",
+      iconicObject: "Lentera mihrab zamrud",
+      scene: "Lengkung mihrab berlapis dengan lentera gantung dan kubah di atas damask zamrud samar.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Ridha-Nya"], events: ["Waktu & Tempat", "Akad dan Walimah"], calendar: ["Penanda Tanggal", "Hari Akad yang Dinanti"], story: ["Kisah Kami", "Jalan Menuju Akad"], gallery: ["Galeri", "Momen Penuh Syukur"], gift: ["Amplop Digital", "Hadiah dan Doa"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
+    },
+  },
+  {
+    id: "hong-emas",
+    displayName: "Hong Emas",
+    category: "Adat",
+    family: "heritage",
+    photoRequirement: "optional",
+    character:
+      "Tionghoa kontemporer: merah keberuntungan dan emas, medali ganda, awan garis, lampion.",
+    capabilities: FULL,
+    visual: {
+      material: "sutra",
+      iconicObject: "Medali ganda awan emas",
+      scene: "Lampion merah-emas dan awan berarak di atas sutra merah dengan medali ganda.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Keberuntungan"], events: ["Waktu & Tempat", "Rangkaian Perayaan"], calendar: ["Penanda Tanggal", "Hari Penuh Berkah"], story: ["Kisah Kami", "Benang Merah yang Mempertemukan"], gallery: ["Galeri", "Momen Kemerahan Bahagia"], gift: ["Amplop Digital", "Hongbao Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Berkat Terbaik"] },
+    },
+  },
+  {
+    id: "surat-sepia",
+    displayName: "Surat Sepia",
+    category: "Vintage",
+    family: "editorial",
+    photoRequirement: "optional",
+    character:
+      "Vintage surat cinta: kertas sepia, perangko, cap pos, dan segel lilin burgundy.",
+    capabilities: FULL,
+    visual: {
+      material: "perkamen",
+      iconicObject: "Segel lilin surat",
+      scene: "Amplop sepia bersegel lilin dengan perangko dan cap pos di atas perkamen tua.",
+      sectionTitles: { couple: ["Mempelai", "Pengirim dan Penerima Hati"], events: ["Waktu & Tempat", "Jadwal Pengiriman Bahagia"], calendar: ["Penanda Tanggal", "Tanggal di Cap Pos"], story: ["Kisah Kami", "Kartu Pos demi Kartu Pos"], gallery: ["Galeri", "Album Perangko Kenangan"], gift: ["Amplop Digital", "Kirim Tanda Kasih"], rsvp: ["RSVP", "Balas Surat Ini"], wishes: ["Ucapan & Doa", "Tulis di Kartu Ucapan"] },
+    },
+  },
+  {
+    id: "kapel-putih",
+    displayName: "Kapel Putih",
+    category: "Pemberkatan",
+    family: "cinematic",
+    photoRequirement: "required",
+    character:
+      "Pemberkatan terang: jendela kapel lengkung, kaca patri lembut, bunga putih, emas pucat.",
+    capabilities: FULL,
+    visual: {
+      material: "marmer",
+      iconicObject: "Jendela kapel putih",
+      scene: "Jendela kapel lengkung berkaca patri lembut disinari cahaya di atas marmer putih.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Kasih"], events: ["Waktu & Tempat", "Pemberkatan dan Resepsi"], calendar: ["Penanda Tanggal", "Hari Pemberkatan"], story: ["Kisah Kami", "Perjalanan dalam Kasih"], gallery: ["Galeri", "Momen Penuh Cahaya"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Berkat"] },
+    },
+  },
+  {
+    id: "angin-samudra",
+    displayName: "Angin Samudra",
+    category: "Nature",
+    family: "cinematic",
+    photoRequirement: "required",
+    character:
+      "Pantai modern: ombak berlapis, matahari lingkaran, perahu layar, pasir dan koral lembut.",
+    capabilities: FULL,
+    visual: {
+      material: "kertas-krem",
+      iconicObject: "Kompas angin samudra",
+      scene: "Ombak berlapis dan perahu layar menuju matahari di atas kertas pasir.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati Seirama Ombak"], events: ["Waktu & Tempat", "Berlayar Menuju Hari Bahagia"], calendar: ["Penanda Tanggal", "Hari Berangkat Berlayar"], story: ["Kisah Kami", "Arus yang Mempertemukan"], gallery: ["Galeri", "Kartu Pos dari Pantai"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan pada Angin Laut"] },
+    },
+  },
+  {
+    id: "ilustrasi-berdua",
+    displayName: "Ilustrasi Berdua",
+    category: "Tanpa Foto",
+    family: "illustrated",
+    photoRequirement: "none",
+    character:
+      "Playful tanpa foto: ilustrasi pasangan orisinal, stiker warna, kartu bertumpuk yang ramah.",
+    capabilities: {
+      heroVideo: false,
+      galleryVideo: false,
+      greeting: true,
+      livestream: true,
+      gallery: true,
+      story: true,
+      couplePhotos: false,
+      paymentLogos: true,
+    },
+    visual: {
+      material: "kanvas",
+      iconicObject: "Dua balon hati",
+      scene: "Ilustrasi pasangan bergandengan dengan balon hati dan stiker di atas kanvas krem.",
+      sectionTitles: { couple: ["Mempelai", "Dua Tokoh Utama Cerita Ini"], events: ["Waktu & Tempat", "Jadwal Petualangan Kami"], calendar: ["Penanda Tanggal", "Lingkari di Kalender"], story: ["Kisah Kami", "Komik Pendek Kami"], gallery: ["Galeri", "Panel Ilustrasi Kami"], gift: ["Amplop Digital", "Kirim Tanda Kasih"], rsvp: ["RSVP", "Ikut Main di Hari Kami?"], wishes: ["Ucapan & Doa", "Tulis di Papan Ucapan"] },
     },
   },
 ];
