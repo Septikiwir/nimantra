@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     default: "Nimantra – Undangan Pernikahan Digital Premium",
     template: "%s | Nimantra"
   },
-  description: "Abadikan momen terindah dengan undangan digital elegan. Desain premium, pengerjaan cepat, dan revisi tanpa batas hingga hari H.",
+  description: "Abadikan momen terindah dengan undangan digital elegan. Desain premium dengan RSVP, ucapan, dan amplop digital.",
   icons: {
     icon: "/Nimantra S - White.png",
     shortcut: "/Nimantra S - White.png",

@@ -1,0 +1,358 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import type { LandingContent } from "@/lib/landing-content";
+import styles from "./page.module.css";
+
+const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
+
+const TEMPLATE_GRADIENTS = [styles.tplA, styles.tplB, styles.tplC, styles.tplD];
+
+function Icon({ path }: { path: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
+const FEATURE_ICONS = [
+  "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+  "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  "M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z",
+  "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  "M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+];
+
+export default function LandingClient({ content }: { content: LandingContent }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
+  const waHref = (message?: string) =>
+    whatsapp
+      ? `https://wa.me/${whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`
+      : "#cara-pesan";
+  const waTarget = whatsapp ? "_blank" : undefined;
+  const waRel = whatsapp ? "noopener noreferrer" : undefined;
+
+  const navLinks = [
+    { href: "#katalog", label: "Katalog" },
+    { href: "#fitur", label: "Fitur" },
+    { href: "#harga", label: "Harga" },
+    { href: "#cara-pesan", label: "Cara Pesan" },
+    { href: "#faq", label: "FAQ" },
+  ];
+
+  return (
+    <div className={styles.root}>
+      <header className={`${styles.nav} ${scrolled ? styles.navScrolled : ""}`}>
+        <div className={styles.navInner}>
+          <a href="#" className={styles.logo} aria-label="Nimantra — ke atas">
+            <Image src="/Nimantra S - Gold.png" alt="Nimantra" width={132} height={38} priority className={styles.logoImg} />
+          </a>
+          <nav className={styles.navLinks} aria-label="Navigasi utama">
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href}>{link.label}</a>
+            ))}
+          </nav>
+          <div className={styles.navActions}>
+            <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel} className={styles.btnPrimary}>
+              Pesan via WhatsApp
+            </a>
+            <button
+              type="button"
+              className={styles.burger}
+              aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span /><span /><span />
+            </button>
+          </div>
+        </div>
+        {menuOpen && (
+          <nav className={styles.mobileMenu} aria-label="Menu seluler">
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>
+            ))}
+            <a href={waHref()} target={waTarget} rel={waRel} className={styles.btnPrimary} onClick={() => setMenuOpen(false)}>
+              Pesan via WhatsApp
+            </a>
+          </nav>
+        )}
+      </header>
+
+      <main>
+        {/* ─── Hero ─── */}
+        <section className={styles.hero}>
+          <div className={styles.heroInner}>
+            <div className={styles.heroCopy}>
+              <p className={styles.badge}>{content.hero.badge}</p>
+              <h1 className={styles.heroTitle}>
+                {content.hero.title} <em>{content.hero.titleAccent}</em>
+              </h1>
+              <p className={styles.heroSub}>{content.hero.subtitle}</p>
+              <div className={styles.heroCtas}>
+                <a href="#katalog" className={styles.btnPrimary}>Lihat Katalog</a>
+                <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel} className={styles.btnOutline}>
+                  Chat WhatsApp
+                </a>
+              </div>
+              <ul className={styles.heroFacts}>
+                <li>RSVP &amp; ucapan</li>
+                <li>Amplop digital QRIS</li>
+                <li>Dibuatkan sampai jadi</li>
+              </ul>
+            </div>
+            <div className={styles.phoneWrap} aria-hidden="true">
+              <div className={styles.phone}>
+                <div className={styles.phoneScreen}>
+                  <p className={styles.phoneEyebrow}>The Wedding of</p>
+                  <p className={styles.phoneNames}>{content.hero.coupleNames}</p>
+                  <span className={styles.phoneRule} />
+                  <p className={styles.phoneEvent}>{content.hero.eventLine}</p>
+                  <span className={styles.phoneBtn}>Buka Undangan</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Katalog ─── */}
+        <section id="katalog" className={styles.section}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>Katalog</p>
+            <h2 className={styles.sectionTitle}>Empat desain, semuanya bisa kamu lihat langsung.</h2>
+            <p className={styles.sectionSub}>
+              Setiap kartu adalah template yang benar-benar kami buat. Buka demonya, rasakan tampilannya di ponselmu.
+            </p>
+            <div className={styles.templateGrid}>
+              {content.templates.map((tpl, i) => (
+                <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
+                  <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
+                    {tpl.badge && <span className={styles.templateBadge}>{tpl.badge}</span>}
+                    <span className={styles.templateMono}>{tpl.name.slice(0, 1)}</span>
+                    <span className={styles.templateVersion}>Template {tpl.version.toUpperCase()}</span>
+                  </div>
+                  <div className={styles.templateBody}>
+                    <h3>{tpl.name}</h3>
+                    <p>{tpl.character}</p>
+                    <div className={styles.templateActions}>
+                      {tpl.demoUrl && (
+                        <a href={tpl.demoUrl} target="_blank" rel="noopener noreferrer" className={styles.btnOutlineSmall}>
+                          Lihat Demo
+                        </a>
+                      )}
+                      <a
+                        href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name} (${tpl.version.toUpperCase()}). Boleh minta info lebih lanjut?`)}
+                        target={waTarget}
+                        rel={waRel}
+                        className={styles.btnPrimarySmall}
+                      >
+                        Pesan Template Ini
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Fitur ─── */}
+        <section id="fitur" className={`${styles.section} ${styles.sectionSage}`}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>Fitur</p>
+            <h2 className={styles.sectionTitle}>Semua yang tamu dan kamu butuhkan, dalam satu tautan.</h2>
+            <div className={styles.bento}>
+              {content.features.map((feature, i) => (
+                <article key={i} className={`${styles.featureCard} ${i === 0 ? styles.featureWide : ""}`}>
+                  <span className={styles.featureIcon}>
+                    <Icon path={FEATURE_ICONS[i % FEATURE_ICONS.length]} />
+                  </span>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Harga ─── */}
+        <section id="harga" className={styles.section}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>Harga</p>
+            <h2 className={styles.sectionTitle}>Satu harga, tanpa biaya tersembunyi.</h2>
+            <p className={styles.sectionSub}>Data paket di bawah ini masih contoh dan akan diganti harga asli.</p>
+            <div className={styles.packageGrid}>
+              {content.packages.map((pkg, i) => (
+                <article key={i} className={`${styles.packageCard} ${pkg.highlighted ? styles.packageHot : ""}`}>
+                  {pkg.highlighted && <span className={styles.packageBadge}>Paling dipilih</span>}
+                  <h3>{pkg.name}</h3>
+                  <p className={styles.packagePrice}>{pkg.price}</p>
+                  {pkg.period && <p className={styles.packagePeriod}>{pkg.period}</p>}
+                  <p className={styles.packageDesc}>{pkg.description}</p>
+                  <ul className={styles.packageList}>
+                    {pkg.features.map((f, j) => (
+                      <li key={j}>{f}</li>
+                    ))}
+                  </ul>
+                  <a
+                    href={waHref(`Halo Nimantra, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)}
+                    target={waTarget}
+                    rel={waRel}
+                    className={pkg.highlighted ? styles.btnPrimary : styles.btnOutline}
+                  >
+                    Pesan Paket Ini
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Cara pesan ─── */}
+        <section id="cara-pesan" className={`${styles.section} ${styles.sectionSage}`}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>Cara Pesan</p>
+            <h2 className={styles.sectionTitle}>Kamu tidak perlu bisa desain.</h2>
+            <ol className={styles.steps}>
+              {content.steps.map((step, i) => (
+                <li key={i} className={styles.step}>
+                  <span className={styles.stepNum}>{i + 1}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ─── Testimoni ─── */}
+        <section id="testimoni" className={styles.section}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>Testimoni</p>
+            <h2 className={styles.sectionTitle}>Kata mereka yang sudah memakai.</h2>
+            <p className={styles.sectionSub}>Testimoni di bawah ini masih contoh dan akan diganti testimoni asli.</p>
+            <div className={styles.testimonialGrid}>
+              {content.testimonials.map((t, i) => (
+                <figure key={i} className={styles.testimonialCard}>
+                  <blockquote>{t.quote}</blockquote>
+                  <figcaption>
+                    <strong>{t.name}</strong>
+                    {t.detail && <span>{t.detail}</span>}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── FAQ ─── */}
+        <section id="faq" className={`${styles.section} ${styles.sectionSage}`}>
+          <div className={styles.containerNarrow}>
+            <p className={styles.eyebrow}>FAQ</p>
+            <h2 className={styles.sectionTitle}>Sering ditanyakan.</h2>
+            <div className={styles.faqList}>
+              {content.faqs.map((faq, i) => {
+                const open = openFaq === i;
+                return (
+                  <div key={i} className={styles.faqItem}>
+                    <button
+                      type="button"
+                      className={styles.faqBtn}
+                      aria-expanded={open}
+                      onClick={() => setOpenFaq(open ? null : i)}
+                    >
+                      <span>{faq.question}</span>
+                      <span className={`${styles.faqChevron} ${open ? styles.faqChevronOpen : ""}`} aria-hidden="true">▾</span>
+                    </button>
+                    {open && <p className={styles.faqAnswer}>{faq.answer}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── CTA ─── */}
+        <section className={styles.section}>
+          <div className={styles.container}>
+            <div className={styles.ctaPanel}>
+              <h2>{content.cta.title}</h2>
+              <p>{content.cta.subtitle}</p>
+              <a href={waHref("Halo Nimantra, saya ingin membuat undangan digital.")} target={waTarget} rel={waRel} className={styles.btnCream}>
+                Chat WhatsApp
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer id="kontak" className={styles.footer}>
+        <div className={styles.container}>
+          <div className={styles.footerGrid}>
+            <div>
+              <Image src="/Nimantra S - Gold.png" alt="Nimantra" width={132} height={38} className={styles.logoImg} />
+              <p className={styles.footerTag}>Undangan pernikahan digital, dibuatkan sampai siap dibagikan.</p>
+            </div>
+            <nav aria-label="Tautan footer">
+              <h3>Jelajahi</h3>
+              {navLinks.map((link) => (
+                <a key={link.href} href={link.href}>{link.label}</a>
+              ))}
+            </nav>
+            <div>
+              <h3>Kontak</h3>
+              {whatsapp && (
+                <a href={waHref()} target="_blank" rel="noopener noreferrer">WhatsApp +{whatsapp}</a>
+              )}
+              {content.contact.email && <a href={`mailto:${content.contact.email}`}>{content.contact.email}</a>}
+              {content.contact.instagram && (
+                <a href={content.contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+              )}
+              {content.contact.tiktok && (
+                <a href={content.contact.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>
+              )}
+              {content.contact.address && <p>{content.contact.address}</p>}
+              {content.contact.hours && <p>{content.contact.hours}</p>}
+              {!whatsapp && !content.contact.email && <p>Kontak akan segera ditampilkan di sini.</p>}
+            </div>
+          </div>
+          <p className={styles.copyright}>© {new Date().getFullYear()} Nimantra. Seluruh hak cipta dilindungi.</p>
+        </div>
+      </footer>
+
+      {whatsapp && (
+        <a href={waHref()} target="_blank" rel="noopener noreferrer" className={styles.waFloat} aria-label="Chat WhatsApp">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413" />
+          </svg>
+        </a>
+      )}
+    </div>
+  );
+}
