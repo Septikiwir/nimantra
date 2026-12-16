@@ -43,9 +43,9 @@
   outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px;
 }
 
-.container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.container { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
 .containerNarrow { max-width: 800px; margin: 0 auto; padding: 0 24px; }
-.section { padding: 112px 0; }
+.section { padding: 120px 0; }
 .sectionSage { background: var(--sage-pale); }
 .eyebrow {
   display: table; margin: 0 auto 18px; padding: 7px 16px; border-radius: 999px;
@@ -174,27 +174,104 @@
 .chipC { left: max(4%, calc(50% - 400px)); bottom: 14%; }
 
 /* Katalog */
-.templateGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.templateGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 .templateCard {
-  background: #fff; border: 1px solid var(--line); border-radius: 30px; overflow: hidden;
-  display: flex; flex-direction: column; transition: transform .18s ease, box-shadow .18s ease;
+  background: #fff; border: 1px solid var(--line); border-radius: 32px; overflow: hidden;
+  display: flex; flex-direction: column; transition: transform .2s ease, box-shadow .2s ease;
+  box-shadow: 0 1px 2px rgba(20,38,27,.05), 0 12px 32px rgba(20,38,27,.06);
 }
 .templateCard:hover { transform: translateY(-5px); box-shadow: 0 28px 52px rgba(20,38,27,.14); }
 .templateArt {
-  aspect-ratio: 4 / 3.4; position: relative; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 8px; color: var(--cream); margin: 10px;
-  border-radius: 22px;
+  position: relative; display: flex; flex-direction: column;
+  align-items: center; color: var(--cream); margin: 10px;
+  border-radius: 22px; padding: 44px 14px 18px; overflow: hidden;
 }
+.templateArt::before {
+  /* soft SaaS-gallery glow behind the phone, pola Saaspo/WebInspoo */
+  content: ""; position: absolute; inset: auto -30% -55% -30%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255,255,255,.28), transparent 65%);
+  pointer-events: none;
+}
+/* Live-but-static catalog preview: real template in a phone frame.
+   The stage is rendered at phone width (390px) and scaled by JS;
+   inert + pointer-events:none make it a pure showcase. */
+.catalogPhone {
+  position: relative; z-index: 1; width: min(272px, 88%);
+  aspect-ratio: 390 / 640; border-radius: 36px; padding: 9px;
+  background: #0d2016; box-shadow: 0 30px 56px rgba(11,46,28,.42);
+  transition: transform .25s ease;
+}
+.templateCard:hover .catalogPhone { transform: translateY(-4px); }
+.catalogScreen {
+  position: relative; height: 100%; border-radius: 28px; overflow: hidden;
+  background: #1a0a0f; container-type: size;
+}
+.catalogStage {
+  position: absolute; top: 0; left: 0; transform-origin: top left;
+  pointer-events: none; user-select: none; overflow: hidden;
+}
+.catalogSkeleton {
+  height: 100%; display: flex; flex-direction: column; gap: 10px;
+  align-items: center; justify-content: center; text-align: center; padding: 24px;
+  background: linear-gradient(165deg, #1b4332, #0b2e1c); color: var(--cream);
+}
+.catalogSkeletonNames {
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-style: italic; font-size: 34px; line-height: 1.15;
+}
+.catalogSkeletonHint { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); }
+.catalogStaticChip {
+  position: relative; z-index: 1; margin-top: 16px;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
+  color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; padding: 5px 12px; border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+/* Contain template fixed/100vh layers inside the catalog phone,
+   mirroring the admin preview containment. Scoped to .catalogScreen
+   so guest invitations and admin are untouched. */
+.catalogScreen :global(.opening-screen) {
+  position: absolute; inset: 0; z-index: 1; height: 100%; min-height: 0;
+}
+.catalogScreen :global(.opening-screen.closed) { display: none; }
+.catalogScreen :global(.opening-screen::after) { position: absolute; }
+.catalogScreen :global(.opening-screen .screen) { min-height: 100%; height: 100%; max-width: 100%; }
+.catalogScreen :global(.fixed-bg-video) {
+  position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%;
+  pointer-events: none; overflow: hidden;
+}
+.catalogScreen :global(.fixed-bg-video .hero-video) {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+}
+.catalogScreen :global(main) { position: relative; width: 390px; max-width: 390px; }
+.catalogScreen :global(main > *:not(.fixed-bg-video)) { position: relative; z-index: 1; }
+.catalogScreen :global(.hero),
+.catalogScreen :global(#hero),
+.catalogScreen :global(#v3-hero) { min-height: 640px; }
+.catalogScreen :global(.reveal) { opacity: 1 !important; transform: none !important; }
+.catalogScreen :global(.music-fab),
+.catalogScreen :global(.v2-theme .floating-btn),
+.catalogScreen :global(.v3-floating-controls),
+.catalogScreen :global(.custom-toast),
+.catalogScreen :global(.v2-theme .toast),
+.catalogScreen :global(.v3-toast),
+.catalogScreen :global(.lightbox),
+.catalogScreen :global(.bottom-nav),
+.catalogScreen :global(.floating-nav) { display: none !important; }
 .tplA { background: linear-gradient(155deg, #7ba17c, #2d6a4f); }
 .tplB { background: linear-gradient(155deg, #1b4332, #081c10); }
 .tplC { background: linear-gradient(155deg, #e9e2cf, #b7a97e); color: #3d341f; }
 .tplD { background: linear-gradient(155deg, #14532d, #40916c); }
 .templateBadge {
-  position: absolute; top: 14px; left: 14px; background: rgba(255,255,255,.92); color: var(--emerald-deep);
+  position: absolute; top: 14px; left: 14px; z-index: 2; background: rgba(255,255,255,.92); color: var(--emerald-deep);
   font-size: 11.5px; font-weight: 800; padding: 6px 13px; border-radius: 999px;
 }
-.templateMono { font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 68px; line-height: 1; font-style: italic; }
-.templateVersion { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; opacity: .85; }
+.templateVersion {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  background: rgba(11,46,28,.55); color: #fff; backdrop-filter: blur(6px);
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 6px 12px; border-radius: 999px;
+}
 .templateBody { padding: 14px 24px 26px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .templateBody h3 { font-size: 21px; margin: 0; color: var(--ink); }
 .templateBody p { color: var(--ink-soft); font-size: 14.5px; line-height: 1.65; margin: 0 0 16px; flex: 1; }
