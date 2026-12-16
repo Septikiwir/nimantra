@@ -19,13 +19,14 @@
  */
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
 import { supabase } from "@/lib/supabase";
 import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
 import { googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/lib/event-date";
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
+import { getTemplateMeta, type TemplateSectionTitles } from "@/lib/templates";
 import styles from "./pilots.module.css";
 
 export type AdatVariant =
@@ -192,6 +193,470 @@ function AdatOrnament({ variant }: { variant: AdatVariant }) {
   }
 }
 
+/**
+ * Tahap A visual layer: one scene, one iconic object, one material per
+ * template. All artwork below is original SVG geometry drawn for Nimantra
+ * (layered landscapes, medallions, seals) — no reference assets or text.
+ * Motion is CSS-only, disabled in preview/catalog and under
+ * prefers-reduced-motion (see pilots.module.css).
+ */
+
+/** Binding object repeated on cover, section dividers, and gift cards. */
+function IconicObject({
+  variant,
+  initialsText,
+  size = "md",
+}: {
+  variant: EngineVariant;
+  initialsText?: string;
+  size?: "sm" | "md" | "lg";
+}) {
+  const cls = `${styles.iconic} ${size === "sm" ? styles.iconicSm : size === "lg" ? styles.iconicLg : ""}`;
+  const center = initialsText ? (
+    <text x="50" y="56" textAnchor="middle" className={styles.iconicText}>
+      {initialsText}
+    </text>
+  ) : null;
+  switch (variant) {
+    case "editorial-gading":
+      // Paper seal: scalloped disc with a ribbon tail.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M38 72 L30 96 L44 88 L50 98 L56 88 L70 96 L62 72" fill="var(--gold)" opacity="0.85" />
+          <circle cx="50" cy="46" r="34" fill="var(--accent)" />
+          <circle cx="50" cy="46" r="34" stroke="var(--gold)" strokeWidth="2" strokeDasharray="3 5" />
+          <circle cx="50" cy="46" r="26" stroke="var(--paper)" strokeWidth="1" opacity="0.7" />
+          {center ? (
+            <text x="50" y="52" textAnchor="middle" className={`${styles.iconicText} ${styles.iconicTextLight}`}>
+              {initialsText}
+            </text>
+          ) : (
+            <path d="M50 30 l4 12 12 0 -10 8 4 12 -10 -7 -10 7 4 -12 -10 -8 12 0 Z" fill="var(--paper)" />
+          )}
+        </svg>
+      );
+    case "monogram-sakinah":
+      // Geometric medallion: eight-point star inside concentric rings.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" stroke="var(--gold)" strokeWidth="1.6" />
+          <circle cx="50" cy="50" r="39" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+          {[0, 45].map((deg) => (
+            <rect key={deg} x="24" y="24" width="52" height="52" stroke="currentColor" strokeWidth="1.2" opacity="0.8" transform={`rotate(${deg} 50 50)`} />
+          ))}
+          <circle cx="50" cy="50" r="21" fill="var(--card)" stroke="var(--gold)" strokeWidth="1.2" />
+          {center}
+        </svg>
+      );
+    case "sogan-keraton":
+      // Kawung medallion: four overlapping petals around a seed dot.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" stroke="var(--gold)" strokeWidth="1.4" />
+          <g stroke="currentColor" strokeWidth="2">
+            <circle cx="36" cy="50" r="17" />
+            <circle cx="64" cy="50" r="17" />
+            <circle cx="50" cy="36" r="17" />
+            <circle cx="50" cy="64" r="17" />
+          </g>
+          <circle cx="50" cy="50" r="5" fill="var(--gold)" />
+        </svg>
+      );
+    case "priangan-teduh":
+      // Woven leaf knot: two crossing leaves over a diamond weave.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M50 12 C66 30 66 52 50 74 C34 52 34 30 50 12 Z" stroke="currentColor" strokeWidth="2" />
+          <path d="M20 34 C38 36 52 48 58 68 C40 66 26 54 20 34 Z" stroke="currentColor" strokeWidth="1.6" opacity="0.65" />
+          <path d="M80 34 C62 36 48 48 42 68 C60 66 74 54 80 34 Z" stroke="currentColor" strokeWidth="1.6" opacity="0.65" />
+          <path d="M50 74 V92 M38 84 h24" stroke="var(--gold)" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="50" cy="46" r="4" fill="var(--gold)" />
+        </svg>
+      );
+    case "songket-minang":
+      // Songket brooch: gold diamond lattice with a marun heart stone.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M50 6 L88 50 L50 94 L12 50 Z" stroke="var(--gold)" strokeWidth="2.4" />
+          <path d="M50 20 L74 50 L50 80 L26 50 Z" stroke="currentColor" strokeWidth="1.4" opacity="0.75" />
+          <path d="M50 34 L62 50 L50 66 L38 50 Z" fill="var(--accent)" />
+          <circle cx="50" cy="50" r="4.5" fill="var(--gold)" />
+          {[50, 12, 88].map((cx, i) => (
+            <circle key={cx} cx={cx} cy={i === 0 ? 6 : 50} r="3" fill="var(--gold)" />
+          ))}
+          <circle cx="50" cy="94" r="3" fill="var(--gold)" />
+        </svg>
+      );
+    case "kamboja-bali":
+      // Frangipani blossom, five petals around a gold heart.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <g transform="translate(50 50)">
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <path
+                key={deg}
+                d="M0 -6 C14 -16 15 -34 4 -44 C-8 -36 -9 -16 0 -6 Z"
+                fill="var(--card)"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                transform={`rotate(${deg})`}
+              />
+            ))}
+            <circle r="7" fill="var(--gold)" />
+          </g>
+        </svg>
+      );
+    case "ulos-danau":
+      // Weave knot: interlaced stripes tied over a lake wave.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <rect x="14" y="18" width="72" height="9" fill="currentColor" />
+          <rect x="14" y="31" width="72" height="4" fill="var(--gold)" />
+          <path d="M14 52 q9 -9 18 0 t18 0 t18 0 t18 0" stroke="var(--gold)" strokeWidth="3" fill="none" />
+          <rect x="14" y="65" width="72" height="4" fill="var(--gold)" />
+          <rect x="14" y="73" width="72" height="9" fill="currentColor" />
+          <path d="M50 12 v76" stroke="var(--paper)" strokeWidth="3" opacity="0.55" />
+        </svg>
+      );
+    case "pucuk-melayu":
+      // Pucuk rebung medallion: nested shoots inside a ring.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" stroke="var(--gold)" strokeWidth="1.4" />
+          <g stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
+            <path d="M24 78 L50 22 L76 78" />
+            <path d="M36 78 L50 42 L64 78" opacity="0.65" />
+            <path d="M45 78 L50 60 L55 78" opacity="0.45" />
+          </g>
+          <path d="M20 82 H80" stroke="var(--gold)" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
+/** Line — iconic object — line divider used between sections. */
+function SectionDivider({ variant, initialsText }: { variant: EngineVariant; initialsText?: string }) {
+  return (
+    <div className={styles.divider} aria-hidden="true">
+      <span className={styles.dividerLine} />
+      <IconicObject variant={variant} initialsText={initialsText} size="sm" />
+      <span className={styles.dividerLine} />
+    </div>
+  );
+}
+
+/**
+ * Layered original landscape per adat variant (back / middle / front).
+ * Layers drift very slowly on the live guest surface only; preview and
+ * catalog stay still, and prefers-reduced-motion disables the drift.
+ */
+function AdatScene({ variant, compact = false }: { variant: AdatVariant; compact?: boolean }) {
+  const cls = `${styles.scene} ${compact ? styles.sceneCompact : ""}`;
+  const back = styles.sceneBack;
+  const mid = styles.sceneMid;
+  const front = styles.sceneFront;
+  switch (variant) {
+    case "sogan-keraton":
+      // Gunungan silhouette behind terraced sawah.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="180" cy="58" r="30" fill="var(--gold)" opacity="0.75" />
+            <path d="M180 18 C196 58 214 96 238 150 L122 150 C146 96 164 58 180 18 Z" fill="currentColor" opacity="0.34" />
+            <path d="M180 44 C190 74 202 104 216 142 L144 142 C158 104 170 74 180 44 Z" fill="currentColor" opacity="0.3" />
+          </g>
+          <g className={mid}>
+            <path d="M0 138 C60 118 120 132 180 124 C240 116 300 130 360 120 L360 210 L0 210 Z" fill="currentColor" opacity="0.42" />
+            {[36, 324].map((x) => (
+              <g key={x} stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.75">
+                <path d={`M${x} 150 C${x + 2} 118 ${x - 2} 100 ${x - 6} 84`} />
+                <path d={`M${x - 6} 84 C${x - 24} 70 ${x - 34} 72 ${x - 42} 80 M${x - 6} 84 C${x - 2} 64 ${x + 8} 58 ${x + 18} 62 M${x - 6} 84 C${x + 12} 72 ${x + 24} 76 ${x + 30} 86`} fill="none" />
+              </g>
+            ))}
+          </g>
+          <g className={front}>
+            <path d="M0 168 C70 152 140 166 210 158 C270 151 320 162 360 156 L360 210 L0 210 Z" fill="currentColor" opacity="0.66" />
+            {[176, 190, 204].map((y, i) => (
+              <path key={y} d={`M${-10 + i * 18} ${y} C80 ${y - 12} 170 ${y + 2} 260 ${y - 6} C310 ${y - 11} 340 ${y - 4} 370 ${y - 8}`} stroke="var(--paper)" strokeWidth="2" opacity="0.55" fill="none" />
+            ))}
+          </g>
+        </svg>
+      );
+    case "priangan-teduh":
+      // Misty Priangan ridges over tea-hill terraces and pines.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="288" cy="44" r="24" fill="var(--gold)" opacity="0.8" />
+            <path d="M0 118 L72 52 L128 96 L196 38 L262 92 L318 56 L360 88 L360 210 L0 210 Z" fill="currentColor" opacity="0.3" />
+            <path d="M0 104 C80 92 160 106 240 96 C300 89 340 98 360 94 L360 116 C280 128 90 128 0 118 Z" fill="var(--paper)" opacity="0.55" />
+          </g>
+          <g className={mid}>
+            <path d="M0 146 C64 116 128 134 192 122 C256 110 312 128 360 118 L360 210 L0 210 Z" fill="currentColor" opacity="0.48" />
+            {[52, 92, 272, 312].map((x) => (
+              <g key={x} fill="currentColor" opacity="0.85">
+                <path d={`M${x} 96 l13 26 h-8 l11 20 h-32 l11 -20 h-8 Z`} />
+                <rect x={x - 2} y="140" width="4" height="14" />
+              </g>
+            ))}
+          </g>
+          <g className={front}>
+            <path d="M0 176 C80 156 170 172 250 162 C300 156 336 164 360 160 L360 210 L0 210 Z" fill="currentColor" opacity="0.72" />
+            {[184, 196].map((y) => (
+              <path key={y} d={`M0 ${y} C90 ${y - 10} 190 ${y + 2} 280 ${y - 6} C320 ${y - 9} 345 ${y - 4} 360 ${y - 6}`} stroke="var(--paper)" strokeWidth="2" opacity="0.5" fill="none" />
+            ))}
+          </g>
+        </svg>
+      );
+    case "songket-minang":
+      // Rumah gadang: stacked gonjong roofs, raised body, front stairs.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="180" cy="40" r="22" fill="var(--gold)" opacity="0.85" />
+            <path d="M0 150 C70 124 140 140 210 130 C280 120 330 134 360 128 L360 210 L0 210 Z" fill="currentColor" opacity="0.3" />
+          </g>
+          <g className={mid}>
+            <path d="M28 96 C58 92 70 58 84 34 C96 56 106 78 132 84 L228 84 C254 78 264 56 276 34 C290 58 302 92 332 96 C300 104 262 104 228 100 L132 100 C98 104 60 104 28 96 Z" fill="currentColor" opacity="0.9" />
+            <path d="M104 84 C122 80 130 56 140 40 C150 58 158 72 176 76 L184 76 C202 72 210 58 220 40 C230 56 238 80 256 84 C228 90 132 90 104 84 Z" fill="var(--gold)" opacity="0.9" />
+            <rect x="66" y="100" width="228" height="52" fill="currentColor" opacity="0.72" />
+            {[92, 132, 172, 212, 252].map((x) => (
+              <rect key={x} x={x} y="112" width="18" height="26" fill="var(--paper)" opacity="0.85" />
+            ))}
+            {[78, 118, 158, 198, 238, 278].map((x) => (
+              <rect key={x} x={x} y="152" width="6" height="30" fill="currentColor" opacity="0.8" />
+            ))}
+          </g>
+          <g className={front}>
+            <path d="M158 182 h44 l10 28 h-64 Z" fill="currentColor" opacity="0.85" />
+            {[45, 95, 145, 215, 265, 315].map((cx) => (
+              <path key={cx} d={`M${cx} 188 l9 8 -9 8 -9 -8 Z`} fill="var(--gold)" opacity="0.9" />
+            ))}
+            <rect x="0" y="204" width="360" height="6" fill="currentColor" opacity="0.6" />
+          </g>
+        </svg>
+      );
+    case "kamboja-bali":
+      // Split gate with a sunlit path and frangipani branches.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="180" cy="86" r="34" fill="var(--gold)" opacity="0.65" />
+            <path d="M0 158 C70 138 130 150 180 144 C230 138 300 150 360 140 L360 210 L0 210 Z" fill="currentColor" opacity="0.32" />
+          </g>
+          <g className={mid} fill="currentColor">
+            <path d="M96 196 V150 h14 v-18 h12 v-18 h12 v-18 h14 v-30 l18 14 v116 Z" opacity="0.88" />
+            <path d="M264 196 V150 h-14 v-18 h-12 v-18 h-12 v-18 h-14 v-30 l-18 14 v116 Z" opacity="0.88" />
+            <path d="M158 210 L172 156 h16 L202 210 Z" fill="var(--paper)" opacity="0.8" />
+          </g>
+          <g className={front}>
+            {[30, 330].map((x, side) => (
+              <g key={x}>
+                <path d={`M${x} 210 C${x + (side ? -8 : 8)} 160 ${x + (side ? -20 : 20)} 120 ${x + (side ? -34 : 34)} 92`} stroke="currentColor" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.8" />
+                {[[0, 0], [26, -22], [-16, -34]].map(([dx, dy], i) => (
+                  <g key={i} transform={`translate(${x + (side ? -34 - dx : 34 + dx)} ${92 + dy})`} fill="var(--card)" stroke="currentColor" strokeWidth="1.4">
+                    {[0, 72, 144, 216, 288].map((deg) => (
+                      <ellipse key={deg} cx="0" cy="-8" rx="4.6" ry="9" transform={`rotate(${deg})`} />
+                    ))}
+                    <circle r="3" fill="var(--gold)" stroke="none" />
+                  </g>
+                ))}
+              </g>
+            ))}
+            <path d="M0 198 C90 188 270 188 360 198 L360 210 L0 210 Z" fill="currentColor" opacity="0.55" />
+          </g>
+        </svg>
+      );
+    case "ulos-danau":
+      // Lake waves, island hill, and a small boat under weave stripes.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="70" cy="42" r="22" fill="var(--gold)" opacity="0.75" />
+            <path d="M0 116 L84 58 L150 104 L228 48 L300 100 L360 66 L360 210 L0 210 Z" fill="currentColor" opacity="0.3" />
+            <path d="M118 132 C150 100 212 100 244 132 Z" fill="currentColor" opacity="0.45" />
+          </g>
+          <g className={mid}>
+            <path d="M0 138 C60 126 120 140 180 132 C240 124 300 138 360 130 L360 210 L0 210 Z" fill="var(--gold)" opacity="0.55" />
+            <g transform="translate(238 140)">
+              <path d="M-34 14 C-18 24 22 24 38 12 L28 26 L-22 26 Z" fill="currentColor" />
+              <path d="M2 12 V-22 L24 10 Z" fill="var(--card)" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M-2 12 V-14 L-18 10 Z" fill="currentColor" opacity="0.7" />
+            </g>
+          </g>
+          <g className={front}>
+            {[158, 174, 190].map((y, i) => (
+              <path key={y} d={`M${-16 + i * 12} ${y} q18 -11 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0`} stroke="currentColor" strokeWidth="3" fill="none" opacity={0.75 - i * 0.16} />
+            ))}
+            <rect x="0" y="200" width="360" height="5" fill="currentColor" opacity="0.85" />
+            <rect x="0" y="207" width="360" height="3" fill="var(--gold)" />
+          </g>
+        </svg>
+      );
+    case "pucuk-melayu":
+      // River bend, stilt house, and pucuk rebung clusters.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="306" cy="40" r="22" fill="var(--gold)" opacity="0.8" />
+            <path d="M0 128 C70 104 140 120 210 110 C280 100 330 114 360 108 L360 210 L0 210 Z" fill="currentColor" opacity="0.3" />
+          </g>
+          <g className={mid}>
+            <g transform="translate(196 62)">
+              <path d="M-52 34 C-30 26 -18 6 -8 -8 C0 6 10 20 30 26 L74 26 C92 20 100 6 108 -8 C118 8 128 24 146 32 C112 42 -18 44 -52 34 Z" fill="currentColor" opacity="0.9" />
+              <rect x="-30" y="38" width="150" height="40" fill="currentColor" opacity="0.7" />
+              {[ -12, 28, 68 ].map((x) => (
+                <rect key={x} x={x} y="48" width="20" height="20" fill="var(--paper)" opacity="0.9" />
+              ))}
+              {[-22, 18, 58, 98].map((x) => (
+                <rect key={x} x={x} y="78" width="6" height="30" fill="currentColor" opacity="0.85" />
+              ))}
+            </g>
+            {[44, 84].map((cx) => (
+              <g key={cx} stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" fill="none" opacity="0.9">
+                <path d={`M${cx - 26} 168 L${cx} 96 L${cx + 26} 168`} />
+                <path d={`M${cx - 15} 168 L${cx} 120 L${cx + 15} 168`} opacity="0.65" />
+              </g>
+            ))}
+          </g>
+          <g className={front}>
+            <path d="M0 182 C70 164 120 196 190 186 C260 176 310 192 360 184 L360 210 L0 210 Z" fill="var(--gold)" opacity="0.5" />
+            <path d="M-8 196 C70 182 140 204 220 194 C290 186 330 198 368 192" stroke="currentColor" strokeWidth="3" fill="none" opacity="0.7" />
+            {[316, 344].map((cx) => (
+              <g key={cx} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" fill="none">
+                <path d={`M${cx - 18} 196 L${cx} 142 L${cx + 18} 196`} />
+                <path d={`M${cx - 9} 196 L${cx} 162 L${cx + 9} 196`} opacity="0.6" />
+              </g>
+            ))}
+          </g>
+        </svg>
+      );
+  }
+}
+
+/** Dense geometric pattern field for the Sakinah cover (original tiling). */
+function SakinahPattern() {
+  const stars: ReactNode[] = [];
+  for (let row = 0; row < 7; row++) {
+    for (let col = 0; col < 5; col++) {
+      const cx = 36 + col * 72 + (row % 2 ? 36 : 0);
+      const cy = 36 + row * 72;
+      stars.push(
+        <g key={`${row}-${col}`} transform={`translate(${cx} ${cy})`} opacity="0.5">
+          <rect x="-17" y="-17" width="34" height="34" />
+          <rect x="-17" y="-17" width="34" height="34" transform="rotate(45)" />
+          <circle r="3.4" fill="currentColor" stroke="none" />
+        </g>
+      );
+    }
+  }
+  return (
+    <svg className={styles.sakinahPattern} viewBox="0 0 360 520" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      {stars}
+    </svg>
+  );
+}
+
+const MONTHS_ID = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+
+/** Parse "YYYY-MM-DD" without timezone drift; null when unusable. */
+function parseDateParts(value: string): { year: number; month: number; day: number } | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  if (month < 0 || month > 11 || day < 1 || day > 31) return null;
+  return { year, month, day };
+}
+
+/**
+ * Mini calendar of the event month with the wedding day marked by the
+ * template's iconic object, plus the dress-code palette when the operator
+ * filled data.dressCode (hidden entirely when empty).
+ */
+function CalendarDressCode({
+  variant,
+  data,
+  titles,
+}: {
+  variant: EngineVariant;
+  data: InvitationData;
+  titles: [string, string];
+}) {
+  const parts = parseDateParts(data.event.date);
+  const colors = (data.dressCode?.colors ?? []).filter((c) =>
+    /^#[0-9a-fA-F]{3,8}$/.test(c.trim())
+  );
+  const note = data.dressCode?.note?.trim() || "";
+  if (!parts && colors.length === 0 && !note) return null;
+
+  let cells: (number | null)[] = [];
+  if (parts) {
+    const firstWeekday = (new Date(parts.year, parts.month, 1).getDay() + 6) % 7; // Monday first
+    const daysInMonth = new Date(parts.year, parts.month + 1, 0).getDate();
+    cells = [
+      ...Array.from({ length: firstWeekday }, () => null),
+      ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+    ];
+  }
+
+  return (
+    <section className={styles.section}>
+      <SectionDivider variant={variant} />
+      <p className={styles.eyebrow}>{titles[0]}</p>
+      <h2 className={styles.sectionTitle}>{titles[1]}</h2>
+      {parts && (
+        <div
+          className={styles.calendarCard}
+          data-reveal
+          role="img"
+          aria-label={`Kalender ${MONTHS_ID[parts.month]} ${parts.year}, hari acara tanggal ${parts.day}`}
+        >
+          <p className={styles.calendarMonth}>
+            {MONTHS_ID[parts.month]} <span>{parts.year}</span>
+          </p>
+          <div className={styles.calendarGrid} aria-hidden="true">
+            {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => (
+              <span key={d} className={styles.calendarHead}>{d}</span>
+            ))}
+            {cells.map((day, i) =>
+              day === null ? (
+                <span key={`blank-${i}`} />
+              ) : (
+                <span key={day} className={`${styles.calendarDay} ${day === parts.day ? styles.calendarDayMark : ""}`}>
+                  {day}
+                  {day === parts.day && <IconicObject variant={variant} size="sm" />}
+                </span>
+              )
+            )}
+          </div>
+          <p className={styles.muted}>
+            {data.event.day} · {data.event.displayDate}
+          </p>
+        </div>
+      )}
+      {(colors.length > 0 || note) && (
+        <div className={styles.dressCard} data-reveal>
+          <p className={styles.eyebrow}>Dress Code</p>
+          {colors.length > 0 && (
+            <div className={styles.swatchRow} aria-label={`Palet warna dress code: ${colors.join(", ")}`}>
+              {colors.map((color) => (
+                <span key={color} className={styles.swatch} style={{ backgroundColor: color }} title={color} />
+              ))}
+            </div>
+          )}
+          {note && <p className={styles.muted}>{note}</p>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+
 type Wish = { id: string; name: string; message: string; created_at: string };
 
 const PREVIEW_WISHES: Wish[] = [
@@ -247,6 +712,25 @@ export default function InvitationEngine({
   const data = useMemo(() => withInvitationDefaults(rawData), [rawData]);
   const sakinah = variant === "monogram-sakinah";
   const adat = isAdat(variant) ? ADAT_THEMES[variant] : null;
+  const visual = getTemplateMeta(variant)?.visual;
+  const titles: TemplateSectionTitles = visual?.sectionTitles ?? {
+    couple: ["Mempelai", "Dua Hati yang Berbahagia"],
+    events: ["Waktu & Tempat", "Rangkaian Acara"],
+    calendar: ["Penanda Tanggal", "Hari yang Dinanti"],
+    story: ["Kisah Kami", "Perjalanan Menuju Hari Bahagia"],
+    gallery: ["Galeri", "Momen Kami"],
+    gift: ["Amplop Digital", "Tanda Kasih"],
+    rsvp: ["RSVP", "Konfirmasi Kehadiran"],
+    wishes: ["Ucapan & Doa", "Kirim Ucapan"],
+  };
+  const materialClass =
+    visual?.material === "marmer" ? styles.matMarble
+    : visual?.material === "perkamen" ? styles.matParchment
+    : visual?.material === "velvet" ? styles.matVelvet
+    : visual?.material === "damask" ? styles.matDamask
+    : styles.matPaper;
+  const dateParts = parseDateParts(data.event.date);
+  const monogramText = initials(data.couple.bride.shortName, data.couple.groom.shortName);
   const rootRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
@@ -545,6 +1029,9 @@ export default function InvitationEngine({
     const qrisImage = pay.images?.qrisImage || "";
     return (
       <article className={styles.giftCard} key={pay.id || index} data-reveal>
+        <span className={styles.giftSeal} aria-hidden="true">
+          <IconicObject variant={variant} initialsText={monogramText} size="sm" />
+        </span>
         {!sakinah && pay.images?.logo && (
           <Image src={pay.images.logo} alt={`Logo ${pay.bank}`} width={0} height={0} sizes="120px" style={{ height: 36, width: "auto", objectFit: "contain" }} />
         )}
@@ -585,7 +1072,7 @@ export default function InvitationEngine({
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${sakinah ? styles.sakinah : adat ? styles[adat.className] : styles.editorial}`}
+      className={`${styles.root} ${materialClass} ${sakinah ? styles.sakinah : adat ? styles[adat.className] : styles.editorial}`}
       data-nimantra-template={variant}
       data-preview={preview ? "true" : "false"}
       data-opened={opened ? "true" : "false"}
@@ -597,42 +1084,71 @@ export default function InvitationEngine({
       {/* ── Sampul ─────────────────────────────────────────────── */}
       <section className={`${styles.cover} ${opened ? styles.coverClosed : ""}`} inert={opened} aria-hidden={opened}>
         {sakinah ? (
-          <div className={styles.coverInner}>
+          <div className={`${styles.coverInner} ${styles.sakinahCover}`}>
+            <SakinahPattern />
             <svg className={styles.archOrnament} viewBox="0 0 200 260" fill="none" aria-hidden="true">
               <path d="M20 250 V110 C20 55 60 25 100 10 C140 25 180 55 180 110 V250" stroke="currentColor" strokeWidth="1.5" />
               <path d="M38 250 V116 C38 68 70 42 100 30 C130 42 162 68 162 116 V250" stroke="currentColor" strokeWidth="1" opacity="0.55" />
-              <path d="M100 58 l10 18 -10 18 -10 -18 Z" stroke="currentColor" strokeWidth="1" />
             </svg>
             <p className={styles.eyebrow}>Walimatul &apos;Urs</p>
-            <div className={styles.coverMonogram} aria-hidden="true">{initials(bride.shortName, groom.shortName)}</div>
+            <IconicObject variant={variant} initialsText={monogramText} size="lg" />
             <h1 className={styles.coverNames}>{bride.shortName} &amp; {groom.shortName}</h1>
             <p className={styles.muted}>{data.event.day} · {data.event.displayDate}</p>
           </div>
         ) : adat ? (
           <div className={styles.coverInner}>
-            <AdatOrnament variant={variant as AdatVariant} />
             <p className={styles.eyebrow}>{adat.coverEyebrow}</p>
-            {openingPhoto ? (
-              <div className={`${styles.coverPhoto} ${styles.coverPhotoArch}`}>
-                <Image src={openingPhoto} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} priority />
-              </div>
-            ) : (
-              <div className={styles.coverMonogram} aria-hidden="true">{initials(bride.shortName, groom.shortName)}</div>
-            )}
+            <div className={styles.sceneWrap}>
+              <AdatScene variant={variant as AdatVariant} />
+              {openingPhoto ? (
+                <div className={`${styles.coverPhoto} ${styles.coverPhotoArch} ${styles.scenePhoto}`}>
+                  <Image src={openingPhoto} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} priority />
+                </div>
+              ) : (
+                <div className={styles.sceneSeal}>
+                  <IconicObject variant={variant} initialsText={monogramText} size="lg" />
+                </div>
+              )}
+            </div>
             <h1 className={styles.coverNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h1>
             <p className={styles.muted}>{data.event.day} · {data.event.displayDate}</p>
-            <AdatOrnament variant={variant as AdatVariant} />
+            <SectionDivider variant={variant} initialsText={monogramText} />
           </div>
         ) : (
-          <div className={styles.coverInner}>
-            <div className={styles.coverRule}><span>The Wedding Of</span><span>{data.event.displayDate}</span></div>
-            {openingPhoto && (
-              <div className={styles.coverPhoto}>
-                <Image src={openingPhoto} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} priority />
+          <div className={`${styles.coverInner} ${styles.editorialCover}`}>
+            <div className={styles.coverRule}>
+              <span>The Wedding Of</span>
+              <span>Edisi Hari Bahagia</span>
+              <span>{data.event.displayDate}</span>
+            </div>
+            <div className={styles.editorialGrid}>
+              {dateParts && (
+                <div className={styles.editorialDate} aria-hidden="true">
+                  <strong>{String(dateParts.day).padStart(2, "0")}</strong>
+                  <span>{MONTHS_ID[dateParts.month]} {dateParts.year}</span>
+                </div>
+              )}
+              {openingPhoto ? (
+                <div className={`${styles.coverPhoto} ${styles.editorialPhoto}`}>
+                  <Image src={openingPhoto} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} priority />
+                </div>
+              ) : (
+                <div className={styles.editorialSeal}>
+                  <IconicObject variant={variant} initialsText={monogramText} size="lg" />
+                </div>
+              )}
+              <div className={styles.editorialSide} aria-hidden="true">
+                <span>{data.event.day}</span>
+                <span className={styles.barcode} />
               </div>
-            )}
-            <h1 className={styles.coverNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h1>
-            <p className={styles.muted}>{data.event.locationCity}</p>
+            </div>
+            <h1 className={`${styles.coverNames} ${styles.editorialNames}`}>
+              {bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}
+            </h1>
+            <div className={styles.editorialFoot}>
+              <p className={styles.muted}>{data.event.locationCity}</p>
+              <IconicObject variant={variant} initialsText={monogramText} size="sm" />
+            </div>
           </div>
         )}
         <div className={styles.coverGuest}>
@@ -656,13 +1172,17 @@ export default function InvitationEngine({
           {sakinah ? (
             <>
               <p className={styles.eyebrow}>Bismillahirrahmanirrahim</p>
-              <div className={styles.coverMonogram} aria-hidden="true">{initials(bride.shortName, groom.shortName)}</div>
+              <IconicObject variant={variant} initialsText={monogramText} size="lg" />
               <h2 className={styles.heroNames}>{bride.shortName} &amp; {groom.shortName}</h2>
               <p className={styles.muted}>{data.event.day} · {data.event.displayDate} · {data.event.locationCity}</p>
             </>
           ) : (
             <>
-              {adat && <AdatOrnament variant={variant as AdatVariant} />}
+              {adat && (
+                <div className={styles.sceneWrap}>
+                  <AdatScene variant={variant as AdatVariant} compact />
+                </div>
+              )}
               <p className={styles.eyebrow}>{adat ? adat.coverEyebrow : "The Wedding Of"}</p>
               <h2 className={styles.heroNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h2>
               {heroMedia && (
@@ -710,6 +1230,9 @@ export default function InvitationEngine({
         </section>
 
         <section className={styles.section}>
+          <SectionDivider variant={variant} initialsText={monogramText} />
+          <p className={styles.eyebrow}>{titles.couple[0]}</p>
+          <h2 className={styles.sectionTitle}>{titles.couple[1]}</h2>
           <p className={styles.greeting}>{greeting}</p>
           <p className={styles.muted}>{intro}</p>
           <div className={styles.personGrid}>
@@ -720,8 +1243,9 @@ export default function InvitationEngine({
         </section>
 
         <section className={styles.section}>
-          <p className={styles.eyebrow}>Waktu &amp; Tempat</p>
-          <h2 className={styles.sectionTitle}>Rangkaian Acara</h2>
+          <SectionDivider variant={variant} initialsText={monogramText} />
+          <p className={styles.eyebrow}>{titles.events[0]}</p>
+          <h2 className={styles.sectionTitle}>{titles.events[1]}</h2>
           <div className={styles.eventGrid}>
             {eventCard(adat ? adat.eventTitles[0] : sakinah ? "Akad Nikah" : "Akad", data.event.akad.time)}
             {eventCard(adat ? adat.eventTitles[1] : sakinah ? "Walimah / Resepsi" : "Resepsi", data.event.resepsi.time)}
@@ -737,10 +1261,13 @@ export default function InvitationEngine({
           )}
         </section>
 
+        <CalendarDressCode variant={variant} data={data} titles={titles.calendar} />
+
         {data.media.story.length > 0 && (
           <section className={styles.section}>
-            <p className={styles.eyebrow}>Kisah Kami</p>
-            <h2 className={styles.sectionTitle}>Perjalanan Menuju Hari Bahagia</h2>
+            <SectionDivider variant={variant} initialsText={monogramText} />
+            <p className={styles.eyebrow}>{titles.story[0]}</p>
+            <h2 className={styles.sectionTitle}>{titles.story[1]}</h2>
             <div className={styles.storyList}>
               {data.media.story.map((item, i) => (
                 <article className={styles.storyCard} key={i} data-reveal>
@@ -760,8 +1287,9 @@ export default function InvitationEngine({
 
         {!sakinah && (data.media.gallery.length > 0 || data.media.galleryVideo) && (
           <section className={styles.section}>
-            <p className={styles.eyebrow}>Galeri</p>
-            <h2 className={styles.sectionTitle}>Momen Kami</h2>
+            <SectionDivider variant={variant} initialsText={monogramText} />
+            <p className={styles.eyebrow}>{titles.gallery[0]}</p>
+            <h2 className={styles.sectionTitle}>{titles.gallery[1]}</h2>
             {data.media.galleryVideo && (
               <video
                 src={data.media.galleryVideo}
@@ -790,8 +1318,9 @@ export default function InvitationEngine({
 
         {data.payment.length > 0 && (
           <section className={styles.section}>
-            <p className={styles.eyebrow}>Amplop Digital</p>
-            <h2 className={styles.sectionTitle}>Tanda Kasih</h2>
+            <IconicObject variant={variant} initialsText={monogramText} size="lg" />
+            <p className={styles.eyebrow}>{titles.gift[0]}</p>
+            <h2 className={styles.sectionTitle}>{titles.gift[1]}</h2>
             <p className={styles.muted}>
               Doa restu Anda adalah hadiah terindah. Bila berkenan memberi tanda kasih, tersedia
               pilihan berikut.
@@ -801,8 +1330,9 @@ export default function InvitationEngine({
         )}
 
         <section className={styles.section}>
-          <p className={styles.eyebrow}>RSVP</p>
-          <h2 className={styles.sectionTitle}>Konfirmasi Kehadiran</h2>
+          <SectionDivider variant={variant} initialsText={monogramText} />
+          <p className={styles.eyebrow}>{titles.rsvp[0]}</p>
+          <h2 className={styles.sectionTitle}>{titles.rsvp[1]}</h2>
           <p className={styles.muted}>{stats.hadir} tamu hadir · {stats.tidak} berhalangan</p>
           <form className={styles.form} onSubmit={submitRsvp}>
             <label>
@@ -831,8 +1361,9 @@ export default function InvitationEngine({
         </section>
 
         <section className={styles.section}>
-          <p className={styles.eyebrow}>Ucapan &amp; Doa</p>
-          <h2 className={styles.sectionTitle}>Kirim Ucapan</h2>
+          <SectionDivider variant={variant} initialsText={monogramText} />
+          <p className={styles.eyebrow}>{titles.wishes[0]}</p>
+          <h2 className={styles.sectionTitle}>{titles.wishes[1]}</h2>
           <form className={styles.form} onSubmit={submitWish}>
             <label>
               Nama
@@ -864,6 +1395,7 @@ export default function InvitationEngine({
         </section>
 
         <footer className={styles.closing}>
+          <SectionDivider variant={variant} initialsText={monogramText} />
           {adat && <AdatOrnament variant={variant as AdatVariant} />}
           <p className={styles.muted}>
             Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i

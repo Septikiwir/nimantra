@@ -2,8 +2,9 @@
 
 /**
  * Monogram Sakinah — syar'i no-photo pilot on the shared registry engine.
- * Character: ivory, deep sakinah green, sand gold; monogram + arch ornament
- * and typography carry the design, couple/gallery photos are never shown.
+ * Character: parchment, deep sakinah green, sand gold; a geometric
+ * monogram medallion over a dense original pattern field carries the
+ * design, couple/gallery photos are never shown.
  * Behaviour: InvitationEngine.
  */
 import InvitationEngine from "@/components/templates/InvitationEngine";

@@ -2,8 +2,9 @@
 
 /**
  * Editorial Gading — modern editorial pilot on the shared registry engine.
- * Character: ivory paper, hairline rules, magazine cover, big date,
- * asymmetric-feeling editorial gallery. Behaviour: InvitationEngine.
+ * Character: marbled ivory, magazine cover with a giant date numeral
+ * breaking an asymmetric grid, paper-seal binding object, editorial
+ * gallery. Behaviour: InvitationEngine.
  */
 import InvitationEngine from "@/components/templates/InvitationEngine";
 import type { TemplateProps } from "@/lib/invitation-data";

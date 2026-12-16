@@ -543,3 +543,208 @@
 .pucuk .personPhoto { border-radius: 999px 999px 14px 14px; }
 .pucuk .eventCard { border-radius: 999px 999px 20px 20px; padding-top: 38px; }
 .pucuk .coverMonogram { border-color: var(--gold); }
+
+/* ── Tahap A: material layer ─────────────────────────────────────
+   One material per template (registry visual.material). Pure CSS
+   gradients + a tiny inline SVG noise tile; no external files, every
+   rule scoped under .root. The noise tile is shared via --noise. */
+.root {
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+/* Kertas krem: warm paper grain with a soft centre glow. */
+.root.matPaper, .root.matPaper .cover {
+  background-image:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 240, 0.75), transparent 60%),
+    var(--noise);
+}
+/* Perkamen: aged edges, blotches, heavier grain. */
+.root.matParchment, .root.matParchment .cover {
+  background-image:
+    radial-gradient(90% 60% at 18% 12%, rgba(193, 154, 73, 0.16), transparent 55%),
+    radial-gradient(80% 55% at 85% 78%, rgba(140, 100, 55, 0.14), transparent 55%),
+    radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(120, 84, 44, 0.18) 100%),
+    var(--noise);
+}
+/* Marmer gading: pale stone with thin wandering veins. */
+.root.matMarble, .root.matMarble .cover {
+  background-image:
+    linear-gradient(112deg, transparent 42%, rgba(120, 118, 105, 0.14) 42.4%, transparent 43.2%),
+    linear-gradient(64deg, transparent 68%, rgba(150, 138, 110, 0.12) 68.5%, transparent 69.4%),
+    linear-gradient(158deg, transparent 24%, rgba(120, 118, 105, 0.1) 24.5%, transparent 25.4%),
+    radial-gradient(100% 60% at 80% 0%, rgba(255, 255, 255, 0.8), transparent 55%),
+    var(--noise);
+}
+/* Damask samar: tone-on-tone diamond lattice over paper. */
+.root.matDamask, .root.matDamask .cover {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(90, 80, 50, 0.05) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, rgba(90, 80, 50, 0.05) 0 1px, transparent 1px 26px),
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 240, 0.7), transparent 60%),
+    var(--noise);
+}
+/* Velvet: body stays parchment-damask; the cover becomes deep velvet
+   with a diagonal sheen (Songket Minang). */
+.root.matVelvet {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(110, 20, 35, 0.045) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, rgba(110, 20, 35, 0.045) 0 1px, transparent 1px 26px),
+    var(--noise);
+}
+.root.matVelvet .cover {
+  background-image:
+    linear-gradient(115deg, rgba(255, 215, 160, 0.14), transparent 38%, rgba(0, 0, 0, 0.28) 78%),
+    radial-gradient(90% 55% at 50% 18%, rgba(255, 205, 150, 0.16), transparent 60%),
+    var(--noise);
+}
+/* Cards pick up the same grain so sections feel printed, not flat. */
+.root .personCard, .root .eventCard, .root .liveCard, .root .storyCard,
+.root .giftCard, .root .wishCard, .root .countCell {
+  background-image: var(--noise);
+}
+
+/* ── Tahap A: iconic object + divider ──────────────────────────── */
+.iconic { width: 64px; height: 64px; color: var(--accent); flex: 0 0 auto; }
+.iconicSm { width: 34px; height: 34px; }
+.iconicLg { width: 118px; height: 118px; }
+.iconicText {
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: 17px; fill: var(--accent); letter-spacing: 0.02em;
+}
+.iconicTextLight { fill: var(--paper); }
+.divider {
+  width: 100%; max-width: 320px;
+  display: flex; align-items: center; gap: 14px;
+}
+.dividerLine {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.songket .cover .dividerLine { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.songket .cover .iconic { color: var(--gold); }
+
+/* ── Tahap A: layered adat scene ───────────────────────────────── */
+.sceneWrap { width: 100%; position: relative; }
+.scene { width: 100%; height: auto; display: block; color: var(--accent); }
+.sceneCompact { max-height: 150px; }
+.songket .cover .scene { color: #e8cf9a; }
+.scenePhoto {
+  position: absolute; left: 50%; bottom: -34px;
+  transform: translateX(-50%);
+  width: 168px; max-height: none; aspect-ratio: 3 / 4;
+  border: 3px solid var(--card);
+  box-shadow: 0 16px 34px rgba(30, 22, 12, 0.28);
+}
+.sceneWrap:has(.scenePhoto) { margin-bottom: 44px; }
+.sceneSeal {
+  position: absolute; left: 50%; bottom: -30px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 18px rgba(30, 22, 12, 0.25));
+}
+.sceneWrap:has(.sceneSeal) { margin-bottom: 40px; }
+/* Gentle parallax drift on the live guest surface only. */
+.root[data-preview="false"] .sceneBack { animation: nimantra-drift 14s ease-in-out infinite alternate; }
+.root[data-preview="false"] .sceneMid { animation: nimantra-drift 11s ease-in-out infinite alternate-reverse; }
+.root[data-preview="false"] .sceneFront { animation: nimantra-drift 8s ease-in-out infinite alternate; }
+@keyframes nimantra-drift {
+  from { transform: translateX(-5px); }
+  to { transform: translateX(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root .sceneBack, .root .sceneMid, .root .sceneFront { animation: none; }
+}
+
+/* ── Tahap A: Editorial Gading magazine cover ──────────────────── */
+.editorialCover { align-items: stretch; text-align: left; }
+.editorialGrid { position: relative; width: 100%; margin-top: 6px; }
+.editorialPhoto {
+  width: 74%; margin-left: auto; aspect-ratio: 4 / 5; max-height: 44dvh;
+  border-radius: 4px;
+  box-shadow: 0 22px 44px rgba(32, 36, 31, 0.22);
+}
+.editorialDate {
+  position: absolute; left: -4px; top: -18px; z-index: 2;
+  display: flex; flex-direction: column; line-height: 0.9;
+  color: var(--accent); pointer-events: none;
+}
+.editorialDate strong {
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: clamp(104px, 34vw, 148px); font-weight: 600;
+  text-shadow: 0 2px 0 var(--paper);
+}
+.editorialDate span {
+  font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--gold); margin-left: 8px;
+}
+.editorialSide {
+  position: absolute; left: 2px; bottom: 6px;
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+  font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted);
+}
+.barcode {
+  width: 64px; height: 26px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 10px);
+  opacity: 0.75;
+}
+.editorialSeal { display: flex; justify-content: flex-end; padding: 34px 12px 10px 0; }
+.editorialNames { text-align: left; margin-top: 4px; }
+.editorialFoot {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  border-top: 1px solid var(--line); padding-top: 12px;
+}
+
+/* ── Tahap A: Monogram Sakinah medallion cover ─────────────────── */
+.sakinahCover { position: relative; isolation: isolate; padding: 18px 6px 8px; }
+.sakinahPattern {
+  position: absolute; inset: -30px -28px auto; height: calc(100% + 60px);
+  width: calc(100% + 56px); color: var(--accent); opacity: 0.13;
+  pointer-events: none; z-index: -1;
+}
+.sakinah .iconic { color: var(--accent); }
+
+/* ── Tahap A: mini calendar + dress code ───────────────────────── */
+.calendarCard, .dressCard {
+  width: 100%; padding: 24px 20px;
+  border: 1px solid var(--line); border-radius: 20px;
+  background-color: var(--card); background-image: var(--noise);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.sogan .calendarCard, .songket .calendarCard { border: 3px double var(--gold); }
+.calendarMonth {
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: 28px; margin: 0;
+}
+.calendarMonth span { color: var(--gold); }
+.calendarGrid {
+  width: 100%; max-width: 320px;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+}
+.calendarHead {
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--muted); padding: 4px 0;
+}
+.calendarDay {
+  position: relative; aspect-ratio: 1;
+  display: grid; place-items: center;
+  font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted);
+  border-radius: 999px;
+}
+.calendarDayMark {
+  background: var(--accent); color: var(--paper);
+  font-weight: 700; box-shadow: 0 8px 18px rgba(30, 22, 12, 0.25);
+}
+.calendarDayMark .iconic {
+  position: absolute; top: -14px; right: -10px;
+  width: 26px; height: 26px; transform: rotate(14deg);
+  filter: drop-shadow(0 4px 6px rgba(30, 22, 12, 0.3));
+}
+.swatchRow { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.swatch {
+  width: 46px; height: 46px; border-radius: 999px;
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 16px rgba(30, 22, 12, 0.18);
+}
+
+/* ── Tahap A: gift seal ────────────────────────────────────────── */
+.giftCard { position: relative; margin-top: 14px; }
+.giftSeal { position: absolute; top: -18px; right: 16px; line-height: 0; }
+.giftSeal .iconic { filter: drop-shadow(0 6px 10px rgba(30, 22, 12, 0.22)); }
