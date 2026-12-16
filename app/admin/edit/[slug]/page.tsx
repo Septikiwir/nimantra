@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { authHeaders } from "@/lib/client-auth";
+import { FormSection, AdvancedFields, RequiredMark } from "../../FormAccordion";
 import InvitationPreview from "../../InvitationPreview";
 import { adminFetch } from "@/lib/admin-client";
 
@@ -44,6 +45,8 @@ type InvitationContent = {
 export default function EditInvitationPage() {
   const router = useRouter();
   const [activeSection, setActiveSection] = useState("konfigurasi");
+  const [openSections, setOpenSections] = useState<string[]>(["konfigurasi"]);
+  const toggleSection = (id: string) => setOpenSections(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   useEffect(() => {
     const ids = ["konfigurasi","mempelai","acara","aset","kutipan","galeri","kisah","pembayaran"];
     const onScroll = () => {
@@ -56,7 +59,8 @@ export default function EditInvitationPage() {
   }, []);
   const goToSection = (e: React.MouseEvent, id: string) => {
     e.preventDefault(); setActiveSection(id);
-    document.getElementById(`form-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setOpenSections(prev => prev.includes(id) ? prev : [...prev, id]);
+    requestAnimationFrame(() => document.getElementById(`form-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
     history.replaceState(null, "", `#form-${id}`);
   };
   const params = useParams();
@@ -392,6 +396,24 @@ export default function EditInvitationPage() {
     </div>
   );
 
+
+  const requiredBySection: Record<string, number> = {
+    konfigurasi: slug.trim() ? 0 : 1,
+    mempelai: [bride.fullName, bride.shortName, groom.fullName, groom.shortName].filter(v => !v.trim()).length,
+    acara: [event.date, event.locationName].filter(v => !v.trim()).length,
+  };
+  const requiredMissing = Object.values(requiredBySection).reduce((a, b) => a + b, 0);
+  const sectionSummary: Record<string, string> = {
+    konfigurasi: `${slug || "slug belum diisi"} · Template ${template.toUpperCase()} · ${isActive ? "Aktif" : "Nonaktif"}`,
+    mempelai: [bride.shortName || bride.fullName, groom.shortName || groom.fullName].filter(Boolean).join(" & ") || "Nama mempelai belum diisi",
+    acara: event.displayDate ? `${event.displayDate}${event.locationName ? ` · ${event.locationName}` : ""}` : "Tanggal acara belum diisi",
+    aset: `${[media.music, media.heroVideo, media.logo, media.openingPhoto, media.galleryVideo, media.qrBannerPhoto, media.ogImage].filter(Boolean).length} dari 7 aset terisi`,
+    kutipan: media.quoteText ? "Kutipan terisi" : "Kutipan belum diisi",
+    galeri: `${gallery.length} foto`,
+    kisah: `${stories.length} kisah`,
+    pembayaran: `${paymentCards.length} metode`,
+  };
+  const sectionProps = (id: string) => ({ id, summary: sectionSummary[id], missing: requiredBySection[id] || 0, open: openSections.includes(id), onToggle: toggleSection });
   const previewContent = {
     couple: {
       bride: { shortName: bride.shortName, fullName: bride.fullName, label: bride.label, parents: { father: bride.parentsFather, mother: bride.parentsMother }, instagram: { username: bride.igUser, url: `https://instagram.com/${bride.igUser.replace("@","")}` }, photo: bride.photo },
@@ -429,11 +451,10 @@ export default function EditInvitationPage() {
       <div className="admin-form-main">
       <div className="admin-form-body flex flex-col gap-6 md:gap-8">
         {/* Konfigurasi Section */}
-        <div className="admin-card admin-form-section" id="form-konfigurasi">
-            <div className="admin-section-header"><h2 className="admin-h2">Konfigurasi</h2></div>
+        <FormSection {...sectionProps("konfigurasi")} title="Konfigurasi">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div className="admin-form-group">
-                <label className="admin-label">Slug URL</label>
+                <label className="admin-label">Slug URL<RequiredMark /></label>
                 <input type="text" className="admin-input" value={slug || ""} onChange={e => setSlug(e.target.value)} />
                 <span className="admin-helper">nimantra.vercel.app/<strong>{slug || '...'}</strong></span>{slug !== decodeURIComponent(targetSlug) && <span className="admin-form-warning" role="alert">Mengubah slug akan memutus tautan undangan lama yang sudah dibagikan.</span>}
               </div>
@@ -454,21 +475,22 @@ export default function EditInvitationPage() {
                 <span className="admin-toggle-label">{isActive ? "Aktif — undangan dapat dibuka tamu" : "Nonaktif — undangan disembunyikan dari tamu"}</span>
               </label><p className="admin-helper" style={{marginTop:"0.5rem"}}>Aktif berarti undangan langsung dapat dibuka tamu setelah disimpan. Nonaktifkan bila masih disiapkan.</p>
             </div>
-          </div>
+        </FormSection>
 
         {/* The Couple Section */}
-        <div id="form-mempelai" className="admin-form-section grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+        <FormSection {...sectionProps("mempelai")} title="Mempelai">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
             <div className="admin-card">
               <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Mempelai Wanita</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-                <div><label style={labelStyle}>Nama Lengkap</label><input type="text" className="admin-input" value={bride.fullName || ""} onChange={e => setBride({...bride, fullName: e.target.value})} /></div>
-                <div><label style={labelStyle}>Nama Panggilan</label><input type="text" className="admin-input" value={bride.shortName || ""} onChange={e => setBride({...bride, shortName: e.target.value})} /></div>
+                <div><label style={labelStyle}>Nama Lengkap<RequiredMark /></label><input type="text" className="admin-input" value={bride.fullName || ""} onChange={e => setBride({...bride, fullName: e.target.value})} /></div>
+                <div><label style={labelStyle}>Nama Panggilan<RequiredMark /></label><input type="text" className="admin-input" value={bride.shortName || ""} onChange={e => setBride({...bride, shortName: e.target.value})} /></div>
                 <div><label style={labelStyle}>Label (mis. Putri dari)</label><input type="text" className="admin-input" placeholder="mis. Putri pertama dari" value={bride.label || ""} onChange={e => setBride({...bride, label: e.target.value})} /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                   <div><label style={labelStyle}>Ayah</label><input type="text" className="admin-input" value={bride.parentsFather || ""} onChange={e => setBride({...bride, parentsFather: e.target.value})} /></div>
                   <div><label style={labelStyle}>Ibu</label><input type="text" className="admin-input" value={bride.parentsMother || ""} onChange={e => setBride({...bride, parentsMother: e.target.value})} /></div>
                 </div>
-                <div><label style={labelStyle}>Instagram</label><input type="text" className="admin-input" placeholder="username tanpa @" value={bride.igUser || ""} onChange={e => setBride({...bride, igUser: e.target.value})} /></div>
+                <AdvancedFields><div><label style={labelStyle}>Instagram</label><input type="text" className="admin-input" placeholder="username tanpa @" value={bride.igUser || ""} onChange={e => setBride({...bride, igUser: e.target.value})} /></div></AdvancedFields>
                 <div>
                   <label style={labelStyle}>Foto</label>
                   <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "bridePhoto", "couple")} />
@@ -479,14 +501,14 @@ export default function EditInvitationPage() {
             <div className="admin-card">
               <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Mempelai Pria</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-                <div><label style={labelStyle}>Nama Lengkap</label><input type="text" className="admin-input" value={groom.fullName || ""} onChange={e => setGroom({...groom, fullName: e.target.value})} /></div>
-                <div><label style={labelStyle}>Nama Panggilan</label><input type="text" className="admin-input" value={groom.shortName || ""} onChange={e => setGroom({...groom, shortName: e.target.value})} /></div>
+                <div><label style={labelStyle}>Nama Lengkap<RequiredMark /></label><input type="text" className="admin-input" value={groom.fullName || ""} onChange={e => setGroom({...groom, fullName: e.target.value})} /></div>
+                <div><label style={labelStyle}>Nama Panggilan<RequiredMark /></label><input type="text" className="admin-input" value={groom.shortName || ""} onChange={e => setGroom({...groom, shortName: e.target.value})} /></div>
                 <div><label style={labelStyle}>Label (mis. Putri dari)</label><input type="text" className="admin-input" placeholder="mis. Putra pertama dari" value={groom.label || ""} onChange={e => setGroom({...groom, label: e.target.value})} /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                   <div><label style={labelStyle}>Ayah</label><input type="text" className="admin-input" value={groom.parentsFather || ""} onChange={e => setGroom({...groom, parentsFather: e.target.value})} /></div>
                   <div><label style={labelStyle}>Ibu</label><input type="text" className="admin-input" value={groom.parentsMother || ""} onChange={e => setGroom({...groom, parentsMother: e.target.value})} /></div>
                 </div>
-                <div><label style={labelStyle}>Instagram</label><input type="text" className="admin-input" placeholder="username tanpa @" value={groom.igUser || ""} onChange={e => setGroom({...groom, igUser: e.target.value})} /></div>
+                <AdvancedFields><div><label style={labelStyle}>Instagram</label><input type="text" className="admin-input" placeholder="username tanpa @" value={groom.igUser || ""} onChange={e => setGroom({...groom, igUser: e.target.value})} /></div></AdvancedFields>
                 <div>
                   <label style={labelStyle}>Foto</label>
                   <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "groomPhoto", "couple")} />
@@ -494,37 +516,36 @@ export default function EditInvitationPage() {
                 </div>
               </div>
             </div>
-          </div>
+        </div>
+        </FormSection>
 
         {/* Event Section */}
-        <div className="admin-card admin-form-section" id="form-acara">
-            <h2 className="admin-h2" style={{ marginBottom: "2rem" }}>Detail Acara</h2>
+        <FormSection {...sectionProps("acara")} title="Detail Acara">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6">
-              <div><label style={labelStyle}>Tanggal Acara</label><input type="date" className="admin-input" value={event.date || ""} onChange={e => handleEventDate(e.target.value)} /></div>
+              <div><label style={labelStyle}>Tanggal Acara<RequiredMark /></label><input type="date" className="admin-input" value={event.date || ""} onChange={e => handleEventDate(e.target.value)} /></div>
               <div><label style={labelStyle}>Tanggal Tampil</label><input type="text" className="admin-input" value={event.displayDate || ""} readOnly={!manualDateText} onChange={e => setEvent({...event, displayDate: e.target.value})} /></div>
               <div><label style={labelStyle}>Hari</label><input type="text" className="admin-input" value={event.day || ""} readOnly={!manualDateText} onChange={e => setEvent({...event, day: e.target.value})} /></div>
             </div>
-            <label className="admin-form-check"><input type="checkbox" checked={manualDateText} onChange={e => setManualDateText(e.target.checked)} /> Ubah tanggal tampil & hari secara manual</label>
+            <AdvancedFields><label className="admin-form-check"><input type="checkbox" checked={manualDateText} onChange={e => setManualDateText(e.target.checked)} /> Ubah tanggal tampil & hari secara manual</label>
             <p className="admin-helper">Tanggal tampil dan hari otomatis mengikuti Tanggal Acara agar hitung mundur tidak berbeda.</p>
-            {dateTextMismatch && <p className="admin-form-warning" role="alert">Tanggal tampil/hari tidak cocok dengan Tanggal Acara{derivedDate ? ` (seharusnya ${derivedDate.day}, ${derivedDate.displayDate})` : ""}. Samakan agar hitung mundur benar.</p>}
+            {dateTextMismatch && <p className="admin-form-warning" role="alert">Tanggal tampil/hari tidak cocok dengan Tanggal Acara{derivedDate ? ` (seharusnya ${derivedDate.day}, ${derivedDate.displayDate})` : ""}. Samakan agar hitung mundur benar.</p>}</AdvancedFields>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6">
-              <div><label style={labelStyle}>Nama Lokasi</label><input type="text" className="admin-input" value={event.locationName || ""} onChange={e => setEvent({...event, locationName: e.target.value})} /></div>
+              <div><label style={labelStyle}>Nama Lokasi<RequiredMark /></label><input type="text" className="admin-input" value={event.locationName || ""} onChange={e => setEvent({...event, locationName: e.target.value})} /></div>
               <div><label style={labelStyle}>Alamat / Kota Lokasi</label><input type="text" className="admin-input" placeholder="mis. Jl. Merdeka No. 1, Ketapang" value={event.locationCity || ""} onChange={e => setEvent({...event, locationCity: e.target.value})} /></div>
               <div><label style={labelStyle}>Tautan Google Maps</label><input type="text" className="admin-input" value={event.mapsUrl || ""} onChange={e => setEvent({...event, mapsUrl: e.target.value})} /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
               <div><label style={labelStyle}>Akad</label><input type="text" className="admin-input" value={event.akadTime || ""} onChange={e => setEvent({...event, akadTime: e.target.value})} /></div>
               <div><label style={labelStyle}>Resepsi</label><input type="text" className="admin-input" value={event.resepsiTime || ""} onChange={e => setEvent({...event, resepsiTime: e.target.value})} /></div>
-              <div><label style={labelStyle}>Waktu Siaran Langsung</label><input type="text" className="admin-input" value={event.livestreamTime || ""} onChange={e => setEvent({...event, livestreamTime: e.target.value})} /></div>
-              <div><label style={labelStyle}>Tautan Siaran Langsung</label><input type="text" className="admin-input" value={event.livestreamUrl || ""} onChange={e => setEvent({...event, livestreamUrl: e.target.value})} /></div>
+              <AdvancedFields><div><label style={labelStyle}>Waktu Siaran Langsung</label><input type="text" className="admin-input" value={event.livestreamTime || ""} onChange={e => setEvent({...event, livestreamTime: e.target.value})} /></div></AdvancedFields>
+              <AdvancedFields><div><label style={labelStyle}>Tautan Siaran Langsung</label><input type="text" className="admin-input" value={event.livestreamUrl || ""} onChange={e => setEvent({...event, livestreamUrl: e.target.value})} /></div></AdvancedFields>
             </div>
-          </div>
+        </FormSection>
 
         {/* Media & Assets Section */}
         <div className="flex flex-col gap-6 md:gap-8">
-            <div className="admin-card admin-form-section" id="form-aset">
-              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Berkas Aset</h2><p className="admin-helper" style={{marginBottom:"1rem"}}>Klik kotak unggah untuk memilih berkas. Gambar JPG/PNG/WebP, video MP4/WebM, audio MP3/WAV — maks. 50 MB per berkas. Pratinjau muncul setelah terunggah.</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+            <FormSection {...sectionProps("aset")} title="Berkas Aset"><p className="admin-helper" style={{marginBottom:"1rem"}}>Klik kotak unggah untuk memilih berkas. Gambar JPG/PNG/WebP, video MP4/WebM, audio MP3/WAV — maks. 50 MB per berkas. Pratinjau muncul setelah terunggah.</p>
+              <div className="admin-asset-grid">
                 <div>
                   <label style={labelStyle}>Musik Latar</label>
                   <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "music", "media")} />
@@ -562,9 +583,8 @@ export default function EditInvitationPage() {
                   <span className="admin-helper">Gambar ini tampil saat tautan dibagikan ke WhatsApp/Instagram.</span>
                 </div>
               </div>
-            </div>
-            <div className="admin-card admin-form-section" id="form-kutipan">
-              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Kutipan & Teks</h2>
+            </FormSection>
+            <FormSection {...sectionProps("kutipan")} title="Kutipan & Teks">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-x-8 md:gap-y-5 admin-quote-grid">
                 <div className="md:col-span-2">
                   <label style={labelStyle}>Teks Salam</label>
@@ -599,13 +619,12 @@ export default function EditInvitationPage() {
                   )}
                 </div>
               </div>
-            </div>
+            </FormSection>
           </div>
 
         {/* Gallery & Stories Section */}
         <div className="flex flex-col gap-6 md:gap-8">
-            <div className="admin-card admin-form-section" id="form-galeri">
-              <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Galeri</h2><p className="admin-helper" style={{marginBottom:"1rem"}}>Pilih beberapa foto sekaligus (JPG/PNG/WebP, maks. 50 MB per berkas).</p>
+            <FormSection {...sectionProps("galeri")} title="Galeri"><p className="admin-helper" style={{marginBottom:"1rem"}}>Pilih beberapa foto sekaligus (JPG/PNG/WebP, maks. 50 MB per berkas).</p>
               <input type="file" multiple className="admin-input" onChange={handleMultipleUpload} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: "1rem", marginTop: "1.5rem" }}>
                 {gallery.map((item, idx) => (
@@ -630,9 +649,8 @@ export default function EditInvitationPage() {
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="admin-card admin-form-section" id="form-kisah">
-              <h2 className="admin-h2" style={{ marginTop: "1rem", marginBottom: "1rem" }}>Kisah Cinta</h2>
+            </FormSection>
+            <FormSection {...sectionProps("kisah")} title="Kisah Cinta">
               <button className="admin-btn admin-btn-ghost" onClick={() => setStories([...stories, { src: "", subtitle: "" }])}>+ Tambah Kisah</button>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginTop: "1.5rem" }}>
                 {stories.map((s, i) => (
@@ -650,12 +668,11 @@ export default function EditInvitationPage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </FormSection>
           </div>
 
         {/* Payment Section */}
-        <div className="admin-card admin-form-section" id="form-pembayaran">
-            <h2 className="admin-h2" style={{ marginBottom: "1.5rem" }}>Pembayaran / Amplop Digital</h2>
+        <FormSection {...sectionProps("pembayaran")} title="Pembayaran / Amplop Digital">
             {paymentCards.map((p, i) => (
               <div key={i} style={{ border: "1px solid #eee", padding: 15, marginBottom: 15, borderRadius: 12 }}><div className="admin-story-title">Metode {i + 1}</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -709,7 +726,7 @@ export default function EditInvitationPage() {
               </div>
             ))}
             <button className="admin-btn admin-btn-ghost" onClick={() => setPaymentCards([...paymentCards, { bank: "", holderName: "", accountNumber: "", isQris: false, isAddress: false, address: "", images: { logo: "", logoLeft: "", qrisImage: "", chipImage: "" } }])}>+ Tambah Metode</button>
-          </div>
+        </FormSection>
       </div>
 
       </div>
@@ -718,6 +735,7 @@ export default function EditInvitationPage() {
 
       {/* Sticky Action Bar */}
       <div className="admin-sticky-bar">
+         <span className="admin-required-summary" role="status">{requiredMissing > 0 ? `${requiredMissing} field wajib belum terisi` : "Semua field wajib terisi"}</span>
          <Link href="/admin" className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }}>
            Batal
          </Link>
