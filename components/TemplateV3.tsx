@@ -479,7 +479,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
                   style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }}
                 />
               ) : (
-                <img src={data.media.heroVideo || data.media.openingPhoto} style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }} alt="Hero Background" />
+                <img src={data.media.heroVideo || data.media.openingPhoto} style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }} alt="" aria-hidden="true" />
               )}
             </div>
           )}

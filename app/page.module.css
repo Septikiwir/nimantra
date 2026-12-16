@@ -285,9 +285,9 @@
   background: radial-gradient(520px 300px at 90% 0%, rgba(168,195,160,.35), transparent 65%),
     linear-gradient(150deg, var(--emerald-deep), var(--emerald-dark));
 }
-.featureWide h3 { color: var(--cream); font-size: 28px; }
-.featureWide p { color: var(--sage-soft); max-width: 460px; }
-.featureWide .featureIcon { background: rgba(220,232,216,.16); color: var(--sage); }
+.featureCard.featureWide h3 { color: var(--cream); font-size: 28px; }
+.featureCard.featureWide p { color: var(--sage-soft); max-width: 460px; }
+.featureCard.featureWide .featureIcon { background: rgba(220,232,216,.16); color: var(--sage); }
 .featureIcon {
   display: inline-flex; width: 52px; height: 52px; border-radius: 18px; margin-bottom: 20px;
   align-items: center; justify-content: center; background: var(--sage-pale); color: var(--emerald);
@@ -307,11 +307,11 @@
     linear-gradient(165deg, var(--emerald-deep), var(--emerald-dark));
   border: 0; box-shadow: 0 34px 64px rgba(11,46,28,.32); transform: translateY(-10px);
 }
-.packageHot h3, .packageHot .packagePrice { color: var(--cream); }
-.packageHot .packageDesc, .packageHot .packageList li { color: var(--sage-soft); }
-.packageHot .packageList li::before { color: var(--sage); }
-.packageHot .packagePeriod { color: var(--sage); }
-.packageHot .btnPrimary { background: var(--cream); color: var(--emerald-deep); box-shadow: none; }
+.packageCard.packageHot h3, .packageCard.packageHot .packagePrice { color: var(--cream); }
+.packageCard.packageHot .packageDesc, .packageCard.packageHot .packageList li { color: var(--sage-soft); }
+.packageCard.packageHot .packageList li::before { color: var(--sage); }
+.packageCard.packageHot .packagePeriod { color: var(--sage); }
+.packageCard.packageHot .btnPrimary { background: var(--cream); color: var(--emerald-deep); box-shadow: none; }
 .packageBadge {
   position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
   background: var(--gold); color: #241a02; font-size: 12px; font-weight: 800;
@@ -364,7 +364,7 @@
     linear-gradient(155deg, var(--emerald-deep), var(--emerald-dark));
   border-radius: 44px; padding: 92px 40px; text-align: center; color: var(--cream);
 }
-.ctaPanel h2 { font-size: clamp(34px, 4.8vw, 56px); line-height: 1.08; margin: 0 auto 18px; max-width: 720px; text-wrap: balance; }
+.ctaPanel h2 { color: var(--cream); font-size: clamp(34px, 4.8vw, 56px); line-height: 1.08; margin: 0 auto 18px; max-width: 720px; text-wrap: balance; }
 .ctaPanel p { color: var(--sage-soft); line-height: 1.75; font-size: 17px; max-width: 540px; margin: 0 auto 36px; }
 .footer { background: var(--emerald-dark); color: var(--sage-soft); padding: 84px 0 40px; }
 .footerGrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; margin-bottom: 56px; }
