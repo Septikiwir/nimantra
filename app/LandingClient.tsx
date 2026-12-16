@@ -128,6 +128,9 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               </ul>
             </div>
             <div className={styles.phoneWrap} aria-hidden="true">
+              <span className={`${styles.floatChip} ${styles.chipA}`}>RSVP masuk ✓</span>
+              <span className={`${styles.floatChip} ${styles.chipB}`}>Amplop digital QRIS</span>
+              <span className={`${styles.floatChip} ${styles.chipC}`}>Ucapan tamu</span>
               <div className={styles.phone}>
                 <div className={styles.phoneScreen}>
                   <p className={styles.phoneEyebrow}>The Wedding of</p>
