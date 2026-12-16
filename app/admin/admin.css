@@ -794,7 +794,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-file-input { display: block; width: 100%; max-width: 100%; box-sizing: border-box; padding: .625rem; border: 1.5px dashed var(--color-admin-border-hover); border-radius: 12px; background: #fafbfc; font-size: .8125rem; color: var(--color-admin-text-sub); cursor: pointer; }
 .admin-file-input:hover { border-color: var(--color-admin-primary); background: var(--color-admin-primary-50); }
 .admin-file-input::file-selector-button { margin-right: .75rem; padding: .45rem .8rem; border: 0; border-radius: 8px; background: var(--color-admin-primary); color: #fff; font-weight: 600; cursor: pointer; }
-.admin-delete-btn { align-self: start; padding: .5rem .8rem; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: .8125rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.admin-delete-btn { align-self: start; justify-self: end; max-width: 100%; box-sizing: border-box; min-height: 44px; padding: .5rem .8rem; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: .8125rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .admin-delete-btn:hover { background: #fee2e2; }
 .admin-story-title { font-size: .8125rem; font-weight: 700; color: var(--color-admin-primary-hover); margin-bottom: .625rem; }
 .admin-quote-grid > div { min-width: 0; }
@@ -1172,16 +1172,22 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-analytics-actions { display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
 .admin-analytics-note { font-size:.8125rem; color:var(--color-admin-text-muted); margin:.25rem 0 1rem; }
 @media (min-width:1280px){
+  /* Definite height, not just max-height: the screen uses
+     container-type:size (for the 100cqh video background), so its
+     contents contribute no intrinsic height. With only max-height
+     the flex column collapsed to the phone padding strip. A definite
+     panel height lets flex distribute real space to the screen while
+     still fitting between the pill nav and the save bar. */
   .admin-form-layout > .admin-preview{
     position:sticky; top:8.25rem; align-self:start;
-    max-height:calc(100dvh - 8.25rem - 6rem);
+    height:clamp(520px, calc(100dvh - 8.25rem - 6rem), 860px);
     display:flex; flex-direction:column; overflow:hidden;
   }
   .admin-form-layout > .admin-preview .admin-preview-phone{
     flex:1 1 auto; min-height:0; display:flex; flex-direction:column; width:min(400px,100%);
   }
   .admin-form-layout > .admin-preview .admin-preview-screen{
-    flex:1 1 auto; min-height:0; height:auto; overscroll-behavior:contain;
+    flex:1 1 auto; min-height:320px; height:auto; overscroll-behavior:contain;
   }
 }
 
