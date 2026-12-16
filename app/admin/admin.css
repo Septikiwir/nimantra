@@ -1316,3 +1316,20 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-preview-screen h3 {
   overflow-wrap: break-word;
 }
+
+/* Accordion form (Tahap 1 penyederhanaan) */
+.admin-accordion { padding: 0; overflow: hidden; }
+.admin-accordion-head { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 56px; padding: 1rem 1.25rem; background: none; border: 0; cursor: pointer; text-align: left; font: inherit; }
+.admin-accordion-head:hover { background: var(--color-admin-primary-50, #ecfdf5); }
+.admin-accordion-title { font-size: 1.05rem; font-weight: 700; color: var(--color-admin-text, #0f172a); white-space: nowrap; }
+.admin-accordion-summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8125rem; color: #64748b; }
+.admin-accordion-missing { flex-shrink: 0; padding: .2rem .55rem; border-radius: 9999px; background: #fef3c7; color: #92400e; font-size: .72rem; font-weight: 700; }
+.admin-accordion-chevron { flex-shrink: 0; color: #64748b; }
+.admin-accordion-body { padding: 0 1.25rem 1.25rem; }
+.admin-advanced { margin: .75rem 0; border: 1px dashed var(--color-admin-border, #e2e8f0); border-radius: 12px; padding: .75rem 1rem; }
+.admin-advanced summary { cursor: pointer; font-size: .8125rem; font-weight: 600; color: #475569; min-height: 32px; }
+.admin-advanced-body { margin-top: .75rem; }
+.admin-required { color: #dc2626; font-weight: 700; }
+.admin-required-summary { font-size: .8125rem; font-weight: 600; color: #475569; margin-right: auto; }
+.admin-asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+@media (max-width: 640px) { .admin-accordion-summary { display: none; } .admin-required-summary { display: none; } }
