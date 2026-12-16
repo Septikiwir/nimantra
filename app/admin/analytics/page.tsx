@@ -25,6 +25,7 @@ export default function AnalyticsPage() {
   const cards = data ? [
     { label: "Total Undangan", value: data.totals.invitations },
     { label: "Undangan Aktif", value: data.totals.active },
+    { label: "Undangan Nonaktif", value: data.totals.inactive },
     { label: "RSVP Hadir", value: data.totals.hadir },
     { label: "RSVP Tidak Hadir", value: data.totals.tidakHadir },
     { label: "Total RSVP", value: data.totals.rsvp },
@@ -67,6 +68,7 @@ export default function AnalyticsPage() {
 
           <section className="admin-card admin-section-card">
             <h2 className="admin-h2">Per Undangan</h2>
+            <p className="admin-analytics-note">Diurutkan dari aktivitas tamu terbanyak. Persentase hadir dihitung dari RSVP yang masuk.</p>
             {data.perInvitation.length === 0 ? (
               <div className="admin-empty-state">
                 <h3>Belum ada undangan</h3>
@@ -76,14 +78,15 @@ export default function AnalyticsPage() {
             ) : (
               <div className="admin-table-wrap">
                 <table className="admin-table admin-table-always">
-                  <thead><tr><th>Pasangan</th><th>Status</th><th>Hadir</th><th>Tidak Hadir</th><th>Ucapan</th><th /></tr></thead>
+                  <thead><tr><th>Pasangan</th><th>Status</th><th>Hadir</th><th>Tidak Hadir</th><th>Ucapan</th><th>Kehadiran</th><th /></tr></thead>
                   <tbody>
                     {data.perInvitation.map((row) => (
                       <tr key={row.slug}>
                         <td><div className="admin-cell-title">{row.couple}</div><div className="admin-cell-sub">/{row.slug} · {row.template}</div></td>
                         <td><span className={`admin-badge ${row.isActive ? "admin-badge-success" : "admin-badge-gray"}`}>{row.isActive ? "Aktif" : "Nonaktif"}</span></td>
-                        <td>{row.hadir}</td><td>{row.tidakHadir}</td><td>{row.wishes}</td>
-                        <td style={{ textAlign: "right" }}><Link className="admin-btn admin-btn-ghost" href={`/admin/guests/${row.slug}`}>Lihat Tamu</Link></td>
+                        <td>{row.hadir.toLocaleString("id-ID")}</td><td>{row.tidakHadir.toLocaleString("id-ID")}</td><td>{row.wishes.toLocaleString("id-ID")}</td>
+                        <td>{row.hadir + row.tidakHadir === 0 ? <span className="admin-cell-sub">Belum ada RSVP</span> : (<><div className="admin-analytics-bar" aria-label={`${Math.round((row.hadir/(row.hadir+row.tidakHadir))*100)} persen hadir`}><span className="admin-analytics-bar-hadir" style={{width:`${(row.hadir/(row.hadir+row.tidakHadir))*100}%`}} /><span className="admin-analytics-bar-tidak" style={{width:`${(row.tidakHadir/(row.hadir+row.tidakHadir))*100}%`}} /></div><div className="admin-cell-sub">{Math.round((row.hadir/(row.hadir+row.tidakHadir))*100)}% hadir</div></>)}</td>
+                        <td><div className="admin-analytics-actions"><Link className="admin-btn admin-btn-ghost" href={`/admin/guests/${row.slug}`}>Lihat Tamu</Link><Link className="admin-btn admin-btn-ghost" href={`/admin/edit/${row.slug}`}>Ubah</Link></div></td>
                       </tr>
                     ))}
                   </tbody>

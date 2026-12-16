@@ -1167,3 +1167,23 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   .admin-guest-list li { flex-wrap: wrap; }
   .admin-guest-modal-actions .admin-btn { flex: 1; min-height: 44px; }
 }
+
+/* ── Analytics polish + truly sticky preview ── */
+.admin-analytics-bar { display:flex; height:8px; border-radius:999px; overflow:hidden; background:#f1f5f9; min-width:90px; }
+.admin-analytics-bar-hadir { background:#10b981; }
+.admin-analytics-bar-tidak { background:#f59e0b; }
+.admin-analytics-actions { display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; }
+.admin-analytics-note { font-size:.8125rem; color:var(--color-admin-text-muted); margin:.25rem 0 1rem; }
+@media (min-width:1280px){
+  .admin-form-layout > .admin-preview{
+    position:sticky; top:8.25rem; align-self:start;
+    max-height:calc(100dvh - 8.25rem - 6rem);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  .admin-form-layout > .admin-preview .admin-preview-phone{
+    flex:1 1 auto; min-height:0; display:flex; flex-direction:column; width:min(400px,100%);
+  }
+  .admin-form-layout > .admin-preview .admin-preview-screen{
+    flex:1 1 auto; min-height:0; height:auto; overscroll-behavior:contain;
+  }
+}
