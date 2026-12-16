@@ -130,6 +130,48 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       badge: "Baru",
       demoUrl: "/raymond-lusi/monogram-sakinah",
     },
+    {
+      version: "sogan-keraton",
+      name: "Sogan Keraton",
+      character: "Adat Jawa klasik: cokelat sogan, krem, emas, pola kawung geometri. Foto opsional.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/sogan-keraton",
+    },
+    {
+      version: "priangan-teduh",
+      name: "Priangan Teduh",
+      character: "Adat Sunda lembut: hijau pegunungan dan bukit berlapis. Foto opsional.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/priangan-teduh",
+    },
+    {
+      version: "songket-minang",
+      name: "Songket Minang",
+      character: "Adat Minangkabau megah: marun-emas dan siluet atap gonjong. Foto opsional.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/songket-minang",
+    },
+    {
+      version: "kamboja-bali",
+      name: "Kamboja Bali",
+      character: "Bali tropis yang hormat: putih pasir, hijau daun, bunga kamboja. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/kamboja-bali",
+    },
+    {
+      version: "ulos-danau",
+      name: "Ulos Danau",
+      character: "Adat Batak kontemporer: merah ulos, garis tenun, aksen biru danau. Foto opsional.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/ulos-danau",
+    },
+    {
+      version: "pucuk-melayu",
+      name: "Pucuk Melayu",
+      character: "Adat Melayu anggun: zamrud, emas, motif pucuk rebung. Foto opsional.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/pucuk-melayu",
+    },
   ],
   features: [
     {
