@@ -6,6 +6,7 @@ import {
   DEFAULT_LANDING_CONTENT,
   type LandingContent,
 } from "@/lib/landing-content";
+import { templateLabel } from "@/lib/templates";
 
 type Notice = { type: "success" | "error"; text: string } | null;
 type LoadResult = {
@@ -249,9 +250,9 @@ export default function LandingCmsPage() {
           <Field label="Subjudul" textarea value={content.hero.subtitle} onChange={(v) => patch("hero", { ...content.hero, subtitle: v })} />
         </Section>
 
-        <Section title="Katalog Template" description="Nama jual dan tautan demo untuk template V1–V4 yang nyata.">
+        <Section title="Katalog Template" description="Nama jual dan tautan demo untuk template di registry (V1–V4 dan template baru). ID template tidak bisa diubah dari CMS.">
           {content.templates.map((tpl, i) => (
-            <ItemBox key={i} title={`Template ${tpl.version.toUpperCase()}`}>
+            <ItemBox key={i} title={templateLabel(tpl.version)}>
               <div style={grid}>
                 <Field
                   label="Nama template"

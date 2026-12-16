@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { authHeaders } from "@/lib/client-auth";
 import { adminFetch } from "@/lib/admin-client";
+import { TEMPLATES, templateLabel } from "@/lib/templates";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -135,10 +136,10 @@ export default function AdminPage() {
     active: invitations.filter(i => i.is_active).length,
     inactive: invitations.filter(i => !i.is_active).length,
     templatesUsed: new Set(invitations.map(i => i.template_version)).size,
-    templateBreakdown: ["v1", "v2", "v3", "v4"]
-      .map(v => ({ v, n: invitations.filter(i => i.template_version === v).length }))
+    templateBreakdown: TEMPLATES
+      .map(t => ({ v: t.id, n: invitations.filter(i => i.template_version === t.id).length }))
       .filter(x => x.n > 0)
-      .map(x => `${x.v.toUpperCase()}: ${x.n}`)
+      .map(x => `${templateLabel(x.v)}: ${x.n}`)
       .join(" · ") || "Belum ada template terpakai",
   };
   const isFiltered = search.trim() !== "" || statusFilter !== "all";
@@ -288,7 +289,7 @@ export default function AdminPage() {
                     </span>
                   </div>
                   <div className="admin-card-item-meta mt-2">
-                    <span className="admin-badge admin-badge-blue" style={{ fontSize: "0.625rem", padding: "0.125rem 0.5rem" }}>{inv.template_version}</span>
+                    <span className="admin-badge admin-badge-blue" style={{ fontSize: "0.625rem", padding: "0.125rem 0.5rem" }}>{templateLabel(inv.template_version)}</span>
                     <span className="text-[11px] text-admin-text-muted">
                       {new Date(inv.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                     </span>
@@ -383,7 +384,7 @@ export default function AdminPage() {
                     </div>
                   </td>
                   <td className="admin-cell-nowrap"><code className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-mono text-slate-600">/{inv.slug}</code></td>
-                  <td><span className="admin-badge admin-badge-blue">{inv.template_version}</span></td>
+                  <td><span className="admin-badge admin-badge-blue">{templateLabel(inv.template_version)}</span></td>
                   <td>
                     <span className={`admin-badge ${inv.is_active ? "admin-badge-success" : "admin-badge-gray"}`}>
                       <span className={`admin-status-dot ${inv.is_active ? "active" : "inactive"}`}/>

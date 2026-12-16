@@ -2,17 +2,20 @@ import { Metadata, ResolvingMetadata } from "next";
 import dynamic from "next/dynamic";
 import { cache } from "react";
 import { supabase } from "@/lib/supabase";
-import type { InvitationData } from "@/components/TemplateV1";
+import type { InvitationData } from "@/lib/invitation-data";
+import { isTemplateId } from "@/lib/templates";
 import { notFound } from "next/navigation";
 
 // Only the template named in the URL is loaded for a guest; importing all
-// four statically shipped every template in one bundle.
+// of them statically would ship every template in one bundle. The valid
+// IDs come from the template registry (lib/templates.ts): legacy v1–v4
+// plus semantic IDs for new templates.
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"));
 const TemplateV2 = dynamic(() => import("@/components/TemplateV2"));
 const TemplateV3 = dynamic(() => import("@/components/TemplateV3"));
 const TemplateV4 = dynamic(() => import("@/components/TemplateV4"));
-
-const TEMPLATES = ["v1", "v2", "v3", "v4"];
+const TemplateEditorialGading = dynamic(() => import("@/components/TemplateEditorialGading"));
+const TemplateMonogramSakinah = dynamic(() => import("@/components/TemplateMonogramSakinah"));
 
 // generateMetadata and the page share one query per request instead of
 // fetching the same invitation twice. Only the content column is needed.
@@ -86,7 +89,7 @@ export default async function InvitationPage({
   // maybeSingle() separates "no such invitation" (data=null, no error)
   // from a genuinely failed query (error set).
   // Unknown template is a real 404, decided before any database work.
-  if (!TEMPLATES.includes(template)) {
+  if (!isTemplateId(template)) {
     return notFound();
   }
 
@@ -122,6 +125,10 @@ export default async function InvitationPage({
       return <TemplateV3 data={invitation.content as InvitationData} slug={slug} />;
     case "v4":
       return <TemplateV4 data={invitation.content as InvitationData} slug={slug} />;
+    case "editorial-gading":
+      return <TemplateEditorialGading data={invitation.content as InvitationData} slug={slug} />;
+    case "monogram-sakinah":
+      return <TemplateMonogramSakinah data={invitation.content as InvitationData} slug={slug} />;
     default:
       return notFound();
   }

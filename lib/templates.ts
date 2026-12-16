@@ -1,0 +1,199 @@
+/**
+ * Template registry — the single source of truth for every invitation
+ * template Nimantra offers.
+ *
+ * Before this registry, the template list was re-typed by hand in the guest
+ * dispatcher, API validation, both admin forms, the admin preview, the
+ * landing catalog, and CMS normalization — each locked to "v1"–"v4". Adding
+ * a template now means: add one entry here, add its component, and wire the
+ * component into the three render surfaces (guest route, admin preview,
+ * catalog). Every list, whitelist, and label derives from this file.
+ *
+ * ID scheme (decided for the 20-template expansion): new templates use
+ * stable semantic IDs ("editorial-gading"); V1–V4 stay as legacy aliases
+ * forever because customer links already contain them. The ID is what is
+ * stored in `invitations.template_version` and what appears in the guest
+ * URL `/{slug}/{template-id}` — never rename an ID after it ships. The
+ * display name is marketing copy and may change in the CMS.
+ *
+ * This module is metadata only (no React/component imports) so server code,
+ * API validation, and Node tests can import it directly.
+ */
+
+export type TemplateFamily = "editorial" | "cinematic" | "heritage" | "illustrated";
+
+export type PhotoRequirement = "required" | "optional" | "none";
+
+/**
+ * Feature contract: which invitation fields a template actually renders.
+ * The admin form uses this to warn instead of letting an operator upload an
+ * asset that silently never appears (the old V1–V4 matrix trap, e.g.
+ * heroVideo ignored by V2). New templates must declare this honestly.
+ */
+export interface TemplateCapabilities {
+  /** media.heroVideo as hero background */
+  heroVideo: boolean;
+  /** media.galleryVideo inside the gallery section */
+  galleryVideo: boolean;
+  /** media.greetingText / introText salam section */
+  greeting: boolean;
+  /** event.livestream section */
+  livestream: boolean;
+  /** media.gallery photo grid */
+  gallery: boolean;
+  /** media.story love-story section */
+  story: boolean;
+  /** couple photos on the couple cards */
+  couplePhotos: boolean;
+  /** payment logo/chip images on gift cards */
+  paymentLogos: boolean;
+}
+
+export interface TemplateMeta {
+  /** Stable ID: URL segment + template_version value. Never rename. */
+  id: string;
+  /** Marketing name shown in catalog/form (CMS may override on landing). */
+  displayName: string;
+  /** Catalog/form grouping label. */
+  category: string;
+  family: TemplateFamily;
+  photoRequirement: PhotoRequirement;
+  /** One-line character description for catalog/form helper text. */
+  character: string;
+  capabilities: TemplateCapabilities;
+  /** True for the pre-registry V1–V4 templates. */
+  legacy?: boolean;
+}
+
+const FULL: TemplateCapabilities = {
+  heroVideo: true,
+  galleryVideo: true,
+  greeting: true,
+  livestream: true,
+  gallery: true,
+  story: true,
+  couplePhotos: true,
+  paymentLogos: true,
+};
+
+export const TEMPLATES: TemplateMeta[] = [
+  {
+    id: "v1",
+    displayName: "Sage Romantis",
+    category: "Klasik",
+    family: "cinematic",
+    photoRequirement: "required",
+    character: "Foto besar dan nuansa lembut untuk kesan hangat dan personal.",
+    capabilities: FULL,
+    legacy: true,
+  },
+  {
+    id: "v2",
+    displayName: "Zamrud Klasik",
+    category: "Klasik",
+    family: "editorial",
+    photoRequirement: "required",
+    character: "Tata letak klasik yang rapi dengan aksen hijau dalam.",
+    capabilities: {
+      ...FULL,
+      heroVideo: false,
+      greeting: false,
+      livestream: false,
+      paymentLogos: false,
+    },
+    legacy: true,
+  },
+  {
+    id: "v3",
+    displayName: "Krem Minimalis",
+    category: "Klasik",
+    family: "cinematic",
+    photoRequirement: "required",
+    character: "Bersih dan ringan, fokus pada nama dan detail acara.",
+    capabilities: {
+      ...FULL,
+      greeting: false,
+      livestream: false,
+      paymentLogos: false,
+    },
+    legacy: true,
+  },
+  {
+    id: "v4",
+    displayName: "Emerald Premium",
+    category: "Klasik",
+    family: "cinematic",
+    photoRequirement: "required",
+    character: "Video latar dan tipografi besar untuk nuansa mewah yang tenang.",
+    capabilities: FULL,
+    legacy: true,
+  },
+  {
+    id: "editorial-gading",
+    displayName: "Editorial Gading",
+    category: "Modern",
+    family: "editorial",
+    photoRequirement: "required",
+    character:
+      "Majalah pernikahan modern: latar gading, garis tipis, tanggal besar, galeri editorial.",
+    capabilities: FULL,
+  },
+  {
+    id: "monogram-sakinah",
+    displayName: "Monogram Sakinah",
+    category: "Islami & Syar'i",
+    family: "heritage",
+    photoRequirement: "none",
+    character:
+      "Syar'i tanpa foto wajah: monogram inisial, lengkung, dan tipografi yang tenang.",
+    capabilities: {
+      heroVideo: false,
+      galleryVideo: false,
+      greeting: true,
+      livestream: true,
+      gallery: false,
+      story: true,
+      couplePhotos: false,
+      paymentLogos: false,
+    },
+  },
+];
+
+export const TEMPLATE_IDS: string[] = TEMPLATES.map((t) => t.id);
+
+const BY_ID = new Map(TEMPLATES.map((t) => [t.id, t]));
+
+export function isTemplateId(value: unknown): value is string {
+  return typeof value === "string" && BY_ID.has(value);
+}
+
+export function getTemplateMeta(id: string): TemplateMeta | undefined {
+  return BY_ID.get(id);
+}
+
+/** Human label for badges/pickers: "Editorial Gading" or legacy "Template V1". */
+export function templateLabel(id: string): string {
+  const meta = BY_ID.get(id);
+  if (!meta) return id;
+  return meta.legacy ? `${meta.displayName} (${id.toUpperCase()})` : meta.displayName;
+}
+
+export function photoRequirementLabel(req: PhotoRequirement): string {
+  if (req === "required") return "Perlu foto";
+  if (req === "optional") return "Foto opsional";
+  return "Tanpa foto";
+}
+
+/** Templates grouped by category, preserving registry order. */
+export function templatesByCategory(): { category: string; templates: TemplateMeta[] }[] {
+  const groups: { category: string; templates: TemplateMeta[] }[] = [];
+  for (const t of TEMPLATES) {
+    let group = groups.find((g) => g.category === t.category);
+    if (!group) {
+      group = { category: t.category, templates: [] };
+      groups.push(group);
+    }
+    group.templates.push(t);
+  }
+  return groups;
+}

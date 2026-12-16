@@ -1279,6 +1279,10 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   height: 100%; min-height: 0;
 }
 .admin-preview-screen[data-opened="true"] .opening-screen { display: none; }
+/* Registry templates (scoped CSS module): cover fills the preview frame,
+   toast stays inside it instead of the admin viewport. */
+.admin-preview-screen [data-nimantra-template] { height: 100%; min-height: 100%; }
+.admin-preview-screen [data-nimantra-toast] { position: absolute; }
 
 /* Preview typography follows the phone frame width (cqw), not the
    admin viewport: vw-based template sizes rendered far too large in
