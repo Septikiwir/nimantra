@@ -49,6 +49,36 @@ export interface TemplateCapabilities {
   paymentLogos: boolean;
 }
 
+
+/** Surface material a template is "printed" on (Tahap A visual upgrade). */
+export type TemplateMaterial = "kertas-krem" | "perkamen" | "velvet" | "damask" | "marmer";
+
+/** Thematic section headings: [eyebrow, title] pairs, written per template. */
+export interface TemplateSectionTitles {
+  couple: [string, string];
+  events: [string, string];
+  calendar: [string, string];
+  story: [string, string];
+  gallery: [string, string];
+  gift: [string, string];
+  rsvp: [string, string];
+  wishes: [string, string];
+}
+
+/**
+ * Visual identity contract (one scene, one iconic object, one material).
+ * The engine renders from this; the catalog can describe the scene in one
+ * line without hardcoding template knowledge a second time.
+ */
+export interface TemplateVisual {
+  material: TemplateMaterial;
+  /** Binding object repeated on cover, dividers, and the digital envelope. */
+  iconicObject: string;
+  /** One-line description of the cover scene (original artwork). */
+  scene: string;
+  sectionTitles: TemplateSectionTitles;
+}
+
 export interface TemplateMeta {
   /** Stable ID: URL segment + template_version value. Never rename. */
   id: string;
@@ -61,6 +91,8 @@ export interface TemplateMeta {
   /** One-line character description for catalog/form helper text. */
   character: string;
   capabilities: TemplateCapabilities;
+  /** Visual identity (scene/object/material/titles); engine templates set it. */
+  visual?: TemplateVisual;
   /** True for the pre-registry V1–V4 templates. */
   legacy?: boolean;
 }
@@ -137,6 +169,12 @@ export const TEMPLATES: TemplateMeta[] = [
     character:
       "Majalah pernikahan modern: latar gading, garis tipis, tanggal besar, galeri editorial.",
     capabilities: FULL,
+    visual: {
+      material: "marmer",
+      iconicObject: "Segel kertas edisi khusus",
+      scene: "Sampul majalah: angka tanggal raksasa menembus grid asimetris dan foto yang bergeser dari margin.",
+      sectionTitles: { couple: ["Profil", "Dua Nama, Satu Edisi"], events: ["Agenda", "Jadwal Terbit Hari Bahagia"], calendar: ["Penanda Tanggal", "Lingkari Tanggalnya"], story: ["Liputan", "Babak demi Babak"], gallery: ["Galeri Editorial", "Bingkai Pilihan Redaksi"], gift: ["Amplop Digital", "Tanda Kasih untuk Pengantin"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Buku Tamu", "Catatan di Margin"] },
+    },
   },
   {
     id: "monogram-sakinah",
@@ -156,6 +194,12 @@ export const TEMPLATES: TemplateMeta[] = [
       couplePhotos: false,
       paymentLogos: false,
     },
+    visual: {
+      material: "perkamen",
+      iconicObject: "Medali monogram berpola geometri",
+      scene: "Medali monogram di tengah pola geometri rapat di atas perkamen gading.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Sakinah"], events: ["Waktu & Tempat", "Majelis Akad dan Walimah"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Jalan Menuju Halal"], gallery: ["Galeri", "Momen dalam Kesederhanaan"], gift: ["Amplop Digital", "Hadiah dan Doa"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
+    },
   },
   {
     id: "sogan-keraton",
@@ -166,6 +210,12 @@ export const TEMPLATES: TemplateMeta[] = [
     character:
       "Adat Jawa klasik: cokelat sogan, krem, emas, dan pola kawung geometri orisinal.",
     capabilities: FULL,
+    visual: {
+      material: "perkamen",
+      iconicObject: "Medali kawung sogan",
+      scene: "Gunungan dan sawah terasering berlapis di atas perkamen cokelat sogan.",
+      sectionTitles: { couple: ["Mempelai", "Putra-Putri yang Berbahagia"], events: ["Waktu & Tempat", "Rangkaian Pawiwahan"], calendar: ["Penanda Tanggal", "Dina Kang Ditunggu"], story: ["Kisah Kami", "Laku Menuju Pawiwahan"], gallery: ["Galeri", "Potret Kabagyan"], gift: ["Amplop Digital", "Pisungsung Tanda Asih"], rsvp: ["RSVP", "Kabar Rawuh Panjenengan"], wishes: ["Ucapan & Doa", "Pangestu saking Panjenengan"] },
+    },
   },
   {
     id: "priangan-teduh",
@@ -176,6 +226,12 @@ export const TEMPLATES: TemplateMeta[] = [
     character:
       "Adat Sunda lembut: hijau pegunungan, krem, bukit berlapis, dan anyaman garis.",
     capabilities: FULL,
+    visual: {
+      material: "kertas-krem",
+      iconicObject: "Simpul anyaman daun",
+      scene: "Bukit dan pegunungan Priangan berlapis kabut di atas kertas krem.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati di Tanah Priangan"], events: ["Waktu & Tempat", "Rangkaian Acara"], calendar: ["Penanda Tanggal", "Poé anu Dianti-anti"], story: ["Kisah Kami", "Perjalanan di Antara Bukit"], gallery: ["Galeri", "Potret Teduh Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Kirimkeun Doa Pangsaéna"] },
+    },
   },
   {
     id: "songket-minang",
@@ -186,6 +242,12 @@ export const TEMPLATES: TemplateMeta[] = [
     character:
       "Adat Minangkabau megah: marun dan emas, siluet atap gonjong, pola songket geometri.",
     capabilities: FULL,
+    visual: {
+      material: "velvet",
+      iconicObject: "Bros songket emas",
+      scene: "Rumah gadang bergonjong di atas velvet marun dengan bros songket emas.",
+      sectionTitles: { couple: ["Mempelai", "Anak Daro jo Marapulai"], events: ["Waktu & Tempat", "Rangkaian Baralek"], calendar: ["Penanda Tanggal", "Ari Nan Dinanti"], story: ["Kisah Kami", "Jalan Manuju Baralek"], gallery: ["Galeri", "Potret Hari Baralek"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Kaba Kahadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
+    },
   },
   {
     id: "kamboja-bali",
@@ -196,6 +258,12 @@ export const TEMPLATES: TemplateMeta[] = [
     character:
       "Bali tropis yang hormat: putih pasir, hijau daun, emas pasir, dan bunga kamboja.",
     capabilities: FULL,
+    visual: {
+      material: "kertas-krem",
+      iconicObject: "Bunga kamboja",
+      scene: "Gerbang belah dan kamboja bermekaran di atas kertas pasir.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Tujuan"], events: ["Waktu & Tempat", "Rangkaian Pawiwahan"], calendar: ["Penanda Tanggal", "Rahina sane Kaantos"], story: ["Kisah Kami", "Perjalanan Menuju Pawiwahan"], gallery: ["Galeri", "Momen Penuh Bunga"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Kirimkan Doa Terbaik"] },
+    },
   },
   {
     id: "ulos-danau",
@@ -206,6 +274,12 @@ export const TEMPLATES: TemplateMeta[] = [
     character:
       "Adat Batak kontemporer: merah ulos, hitam, krem, garis tenun, aksen biru danau.",
     capabilities: FULL,
+    visual: {
+      material: "damask",
+      iconicObject: "Simpul tenun ulos",
+      scene: "Danau berombak dan perbukitan di balik garis tenun ulos.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati di Tepi Danau"], events: ["Waktu & Tempat", "Rangkaian Pesta"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Perjalanan Mengarungi Danau"], gallery: ["Galeri", "Potret Sukacita"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
+    },
   },
   {
     id: "pucuk-melayu",
@@ -216,6 +290,12 @@ export const TEMPLATES: TemplateMeta[] = [
     character:
       "Adat Melayu anggun: zamrud, emas, gading, dan motif pucuk rebung garis.",
     capabilities: FULL,
+    visual: {
+      material: "damask",
+      iconicObject: "Medali pucuk rebung",
+      scene: "Pucuk rebung dan sungai tenang di atas damask zamrud samar.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati Bersanding"], events: ["Waktu & Tempat", "Rangkaian Majelis"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Arus Menuju Bersanding"], gallery: ["Galeri", "Potret Bersanding"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
+    },
   },
 ];
 

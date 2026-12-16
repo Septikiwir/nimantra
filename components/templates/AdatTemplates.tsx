@@ -2,9 +2,11 @@
 
 /**
  * Six adat (Nusantara heritage) templates on the shared registry engine.
- * Each is an original visual variant — palette, typography feel, and an
- * original SVG ornament drawn for Nimantra (kawung geometry, Priangan
- * hills, gonjong roofline, frangipani, ulos weave stripes, pucuk rebung).
+ * Each is an original visual variant — one layered landscape scene, one
+ * iconic binding object, and one material (see lib/templates.ts visual
+ * metadata): gunungan-sawah, Priangan ridges, gonjong rumah gadang,
+ * split gate with frangipani, lake waves with weave stripes, and
+ * pucuk rebung by a river. Motif bands remain as section dividers only.
  * Reference sites informed the category only; no design, ornament, or
  * text is copied. Behaviour: InvitationEngine.
  */

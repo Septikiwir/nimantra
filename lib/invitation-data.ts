@@ -33,7 +33,19 @@ export interface InvitationPayment {
   };
 }
 
+/**
+ * Guest dress-code guidance shown as a colour palette + note beside the
+ * mini calendar. `colors` holds CSS hex values (e.g. "#175c46") chosen in
+ * the admin form; the engine renders a swatch per valid hex and hides the
+ * whole dress-code block when both fields are empty/absent.
+ */
+export interface InvitationDressCode {
+  colors?: string[];
+  note?: string;
+}
+
 export interface InvitationData {
+  dressCode?: InvitationDressCode;
   couple: {
     bride: InvitationPerson;
     groom: InvitationPerson;
