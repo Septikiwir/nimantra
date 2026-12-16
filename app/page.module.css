@@ -251,6 +251,9 @@
 .catalogScreen :global(.lightbox),
 .catalogScreen :global(.bottom-nav),
 .catalogScreen :global(.floating-nav) { display: none !important; }
+/* Registry templates (scoped CSS module): fill the phone stage exactly. */
+.catalogScreen :global([data-nimantra-template]) { height: 100%; min-height: 100%; max-width: 390px; }
+.catalogScreen :global([data-nimantra-toast]) { display: none !important; }
 .tplA { background: linear-gradient(155deg, #7ba17c, #2d6a4f); }
 .tplB { background: linear-gradient(155deg, #1b4332, #081c10); }
 .tplC { background: linear-gradient(155deg, #e9e2cf, #b7a97e); color: #3d341f; }

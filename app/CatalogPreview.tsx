@@ -3,7 +3,7 @@
 /**
  * Live-but-static catalog preview.
  *
- * Renders the real invitation template (V1–V4) inside a phone frame on
+ * Renders the real invitation template (registry: V1–V4 + pilots) in a phone frame on
  * the landing catalog, using the same `preview` mechanism as the admin
  * realtime preview: dummy slug, no RSVP/wishes fetch, submit handlers
  * refuse in preview mode, music never starts, no body scroll-lock.
@@ -19,13 +19,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import type { InvitationData } from "@/components/TemplateV1";
+import type { InvitationData } from "@/lib/invitation-data";
 import styles from "./page.module.css";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
 const TemplateV2 = dynamic(() => import("@/components/TemplateV2"), { ssr: false });
 const TemplateV3 = dynamic(() => import("@/components/TemplateV3"), { ssr: false });
 const TemplateV4 = dynamic(() => import("@/components/TemplateV4"), { ssr: false });
+const TemplateEditorialGading = dynamic(() => import("@/components/TemplateEditorialGading"), { ssr: false });
+const TemplateMonogramSakinah = dynamic(() => import("@/components/TemplateMonogramSakinah"), { ssr: false });
 
 const STAGE_W = 390;
 const STAGE_H = 640;
@@ -129,10 +131,31 @@ const DUMMIES: Record<string, DummySpec> = {
     palette: { sky: ["#123527", "#0b2e1c"], sun: "#e9d8a6", hills: ["#1b4332", "#14532d", "#081f14"], silhouette: "#04120b", accent: "#c9a96e" },
     bank: "BRI",
   },
+  // Editorial Gading — ivory magazine, sage ink, faded gold.
+  "editorial-gading": {
+    bride: { short: "Kirana", full: "Kirana Ayu Prameswari, S.Ds.", father: "Bapak Ir. Bambang Prameswari", mother: "Ibu Ratna Dewi" },
+    groom: { short: "Arka", full: "Arka Nararya, S.T.", father: "Bapak Drs. Hendra Nararya", mother: "Ibu Maya Kusuma" },
+    daysAhead: 96,
+    locationName: "Galeri Gading Kemang",
+    locationCity: "Jakarta Selatan",
+    palette: { sky: ["#f7f2e9", "#e9dfc9"], sun: "#e6cf9e", hills: ["#b9c2ab", "#7d8b6f", "#52624f"], silhouette: "#2b332a", accent: "#b99b5f" },
+    bank: "BCA",
+  },
+  // Monogram Sakinah — syar'i, no couple photos anywhere in the preview.
+  "monogram-sakinah": {
+    bride: { short: "Fatimah", full: "Fatimah Az-Zahra, S.Pd.I.", father: "Bapak H. Abdullah Syafiq", mother: "Ibu Hj. Maryam Shalihah" },
+    groom: { short: "Yusuf", full: "Yusuf Hamzah, Lc.", father: "Bapak H. Ibrahim Hamzah", mother: "Ibu Hj. Khadijah Aminah" },
+    daysAhead: 77,
+    locationName: "Masjid Agung Al-Azhar",
+    locationCity: "Jakarta Selatan",
+    palette: { sky: ["#faf6ee", "#e7dcc4"], sun: "#e2c98f", hills: ["#9db8a8", "#4e7a68", "#2f5d50"], silhouette: "#1e3d34", accent: "#be9a5e" },
+    bank: "BSI",
+  },
 };
 
 function dummyData(version: string): InvitationData {
   const spec = DUMMIES[version] ?? DUMMIES.v1;
+  const noPhoto = version === "monogram-sakinah";
   const date = new Date(Date.now() + spec.daysAhead * 864e5);
   const iso = date.toISOString().slice(0, 10);
   const day = date.toLocaleDateString("id-ID", { weekday: "long" });
@@ -156,7 +179,7 @@ function dummyData(version: string): InvitationData {
         label: "Putri dari",
         parents: { father: spec.bride.father, mother: spec.bride.mother },
         instagram: { username: "", url: "" },
-        photo: bride,
+        photo: noPhoto ? "" : bride,
       },
       groom: {
         shortName: spec.groom.short,
@@ -164,7 +187,7 @@ function dummyData(version: string): InvitationData {
         label: "Putra dari",
         parents: { father: spec.groom.father, mother: spec.groom.mother },
         instagram: { username: "", url: "" },
-        photo: groom,
+        photo: noPhoto ? "" : groom,
       },
     },
     event: {
@@ -182,24 +205,24 @@ function dummyData(version: string): InvitationData {
       music: "",
       heroVideo: "",
       logo: "",
-      openingPhoto: couple,
+      openingPhoto: noPhoto ? "" : couple,
       galleryVideo: "",
       qrBannerPhoto: "",
       quote: {
         text: "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.",
         ref: "QS. Ar-Rum: 21",
-        background: couple,
+        background: noPhoto ? "" : couple,
       },
       greetingText: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
       introText:
         "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
       ogImage: "",
       story: [
-        { src: gallery[0].src, subtitle: "Pertemuan pertama kami di kota ini." },
-        { src: gallery[1].src, subtitle: "Hari lamaran yang membahagiakan." },
-        { src: gallery[2].src, subtitle: "Menuju hari bahagia kami." },
+        { src: noPhoto ? "" : gallery[0].src, subtitle: "Pertemuan pertama kami di kota ini." },
+        { src: noPhoto ? "" : gallery[1].src, subtitle: "Hari lamaran yang membahagiakan." },
+        { src: noPhoto ? "" : gallery[2].src, subtitle: "Menuju hari bahagia kami." },
       ],
-      gallery,
+      gallery: noPhoto ? [] : gallery,
     },
     payment: [
       {
@@ -268,7 +291,11 @@ export default function CatalogPreview({ version }: { version: string }) {
               transform: `scale(${scale})`,
             }}
           >
-            {v === "v2" ? (
+            {v === "editorial-gading" ? (
+              <TemplateEditorialGading data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "monogram-sakinah" ? (
+              <TemplateMonogramSakinah data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "v2" ? (
               <TemplateV2 data={data} slug="pratinjau-katalog" preview previewOpened />
             ) : v === "v3" ? (
               <TemplateV3 data={data} slug="pratinjau-katalog" preview previewOpened />

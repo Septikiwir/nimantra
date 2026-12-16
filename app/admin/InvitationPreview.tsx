@@ -2,12 +2,15 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import type { InvitationData } from "@/components/TemplateV1";
+import type { InvitationData } from "@/lib/invitation-data";
+import { templateLabel } from "@/lib/templates";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
 const TemplateV2 = dynamic(() => import("@/components/TemplateV2"), { ssr: false });
 const TemplateV3 = dynamic(() => import("@/components/TemplateV3"), { ssr: false });
 const TemplateV4 = dynamic(() => import("@/components/TemplateV4"), { ssr: false });
+const TemplateEditorialGading = dynamic(() => import("@/components/TemplateEditorialGading"), { ssr: false });
+const TemplateMonogramSakinah = dynamic(() => import("@/components/TemplateMonogramSakinah"), { ssr: false });
 
 type PreviewContent = Partial<InvitationData> & Record<string, unknown>;
 
@@ -225,7 +228,7 @@ export default function InvitationPreview({
     <aside className={`admin-preview${narrowOpen ? " admin-preview-open" : ""}${fullscreen ? " admin-preview-fullscreen" : ""}`} aria-label="Pratinjau undangan">
       <div className="admin-preview-head">
         <strong>Pratinjau Langsung</strong>
-        <span>{`Template ${template.toUpperCase()} · berubah saat form diisi`}</span>
+        <span>{`${templateLabel(template)} · berubah saat form diisi`}</span>
         <div className="admin-preview-controls">
           {opened && (
             <button type="button" className="admin-preview-full-btn" onClick={() => setOpened(false)}>
@@ -240,7 +243,11 @@ export default function InvitationPreview({
       </div>
       <div className="admin-preview-phone">
         <div className="admin-preview-screen" ref={screenRef} data-opened={opened ? "true" : "false"}>
-          {shownTemplate === "v2" ? (
+          {shownTemplate === "editorial-gading" ? (
+            <TemplateEditorialGading data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "monogram-sakinah" ? (
+            <TemplateMonogramSakinah data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "v2" ? (
             <TemplateV2 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "v3" ? (
             <TemplateV3 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />

@@ -8,6 +8,8 @@
  * CMS before promoting the page.
  */
 
+import { isTemplateId } from "./templates.ts";
+
 export type LandingTemplate = {
   version: string;
   name: string;
@@ -113,6 +115,20 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       character: "Video latar dan tipografi besar untuk nuansa mewah yang tenang.",
       badge: "Contoh",
       demoUrl: "/raymond-lusi/v4",
+    },
+    {
+      version: "editorial-gading",
+      name: "Editorial Gading",
+      character: "Majalah pernikahan modern: latar gading, garis tipis, dan galeri editorial. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/editorial-gading",
+    },
+    {
+      version: "monogram-sakinah",
+      name: "Monogram Sakinah",
+      character: "Syar'i tanpa foto wajah: monogram, lengkung, dan tipografi yang tenang.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/monogram-sakinah",
     },
   ],
   features: [
@@ -316,17 +332,31 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       coupleNames: cleanText(hero.coupleNames, d.hero.coupleNames, 120),
       eventLine: cleanText(hero.eventLine, d.hero.eventLine, 200),
     },
-    templates: cleanList(root.templates, d.templates, 8, (item, index) => {
-      const fallback = d.templates[index] ?? d.templates[0];
-      const version = cleanText(item.version, fallback.version, 10).toLowerCase();
-      return {
-        version: ["v1", "v2", "v3", "v4"].includes(version) ? version : fallback.version,
-        name: cleanText(item.name, fallback.name, 120),
-        character: cleanText(item.character, fallback.character, MAX_LONG_TEXT),
-        badge: cleanText(item.badge, "", 40),
-        demoUrl: cleanUrl(item.demoUrl, fallback.demoUrl),
-      };
-    }),
+    templates: (() => {
+      // Template IDs come from the registry (legacy v1–v4 + semantic IDs);
+      // CMS edits names/badges/demo links, never invents IDs. Registry
+      // templates missing from a saved CMS document (e.g. pilots added
+      // after the last save) are appended from defaults so new templates
+      // reach the catalog without wiping the admin's edits.
+      const cleaned = cleanList(root.templates, d.templates, 24, (item, index) => {
+        const fallback = d.templates[index] ?? d.templates[0];
+        const version = cleanText(item.version, fallback.version, 40).toLowerCase();
+        const byVersion = d.templates.find((t) => t.version === version);
+        return {
+          version: isTemplateId(version) ? version : fallback.version,
+          name: cleanText(item.name, byVersion?.name ?? fallback.name, 120),
+          character: cleanText(item.character, byVersion?.character ?? fallback.character, MAX_LONG_TEXT),
+          badge: cleanText(item.badge, "", 40),
+          demoUrl: cleanUrl(item.demoUrl, byVersion?.demoUrl ?? fallback.demoUrl),
+        };
+      });
+      const seen = new Set<string>();
+      const deduped = cleaned.filter((t) => (seen.has(t.version) ? false : (seen.add(t.version), true)));
+      for (const fallback of d.templates) {
+        if (!seen.has(fallback.version)) deduped.push(fallback);
+      }
+      return deduped.slice(0, 24);
+    })(),
     features: cleanList(root.features, d.features, 9, (item, index) => {
       const fallback = d.features[index] ?? d.features[0];
       return {

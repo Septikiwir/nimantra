@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { TEMPLATE_IDS, isTemplateId } from "./templates.ts";
 
 /**
  * Server-only helpers for the admin mutation APIs.
@@ -57,7 +58,6 @@ export async function requireAuthenticatedAdmin(
   return { ok: true, supabase, userId: user.id };
 }
 
-const TEMPLATE_VERSIONS = ["v1", "v2", "v3", "v4"] as const;
 const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 const MAX_CONTENT_BYTES = 200_000;
 
@@ -103,11 +103,11 @@ export function validateInvitationPayload(
   if ("template_version" in input) {
     if (
       typeof input.template_version !== "string" ||
-      !(TEMPLATE_VERSIONS as readonly string[]).includes(input.template_version)
+      !isTemplateId(input.template_version)
     ) {
       return {
         ok: false,
-        error: `template_version must be one of ${TEMPLATE_VERSIONS.join(", ")}`,
+        error: `template_version must be one of ${TEMPLATE_IDS.join(", ")}`,
       };
     }
     value.template_version = input.template_version;

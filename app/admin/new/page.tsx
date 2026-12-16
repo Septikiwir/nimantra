@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/client-auth";
 import { FormSection, AdvancedFields, RequiredMark } from "../FormAccordion";
 import InvitationPreview from "../InvitationPreview";
+import { getTemplateMeta, photoRequirementLabel, templateLabel, templatesByCategory } from "@/lib/templates";
 
 type PaymentCard = {
   bank: string;
@@ -288,7 +289,7 @@ export default function NewInvitationPage() {
   };
   const requiredMissing = Object.values(requiredBySection).reduce((a, b) => a + b, 0);
   const sectionSummary: Record<string, string> = {
-    konfigurasi: `${slug || "slug belum diisi"} · Template ${template.toUpperCase()} · ${isActive ? "Aktif" : "Nonaktif"}`,
+    konfigurasi: `${slug || "slug belum diisi"} · ${templateLabel(template)} · ${isActive ? "Aktif" : "Nonaktif"}`,
     mempelai: [bride.shortName || bride.fullName, groom.shortName || groom.fullName].filter(Boolean).join(" & ") || "Nama mempelai belum diisi",
     acara: event.displayDate ? `${event.displayDate}${event.locationName ? ` · ${event.locationName}` : ""}` : "Tanggal acara belum diisi",
     aset: `${[media.music, media.heroVideo, media.logo, media.openingPhoto, media.galleryVideo, media.qrBannerPhoto, media.ogImage].filter(Boolean).length} dari 7 aset terisi`,
@@ -346,11 +347,22 @@ export default function NewInvitationPage() {
               <div className="admin-form-group">
                 <label className="admin-label">Template</label>
                 <select className="admin-input" value={template || "v1"} onChange={e => setTemplate(e.target.value)}>
-                  <option value="v1">Template V1</option>
-                  <option value="v2">Template V2</option>
-                  <option value="v3">Template V3</option>
-                  <option value="v4">Template V4</option>
+                  {templatesByCategory().map(group => (
+                    <optgroup key={group.category} label={group.category}>
+                      {group.templates.map(t => (
+                        <option key={t.id} value={t.id}>{templateLabel(t.id)} — {photoRequirementLabel(t.photoRequirement)}</option>
+                      ))}
+                    </optgroup>
+                  ))}
                 </select>
+                {(() => { const meta = getTemplateMeta(template); return meta ? (
+                  <span className="admin-helper">
+                    {meta.character} {photoRequirementLabel(meta.photoRequirement)}.
+                    {!meta.capabilities.heroVideo && " Video hero tidak ditampilkan di template ini."}
+                    {!meta.capabilities.gallery && " Galeri foto tidak ditampilkan di template ini."}
+                    {!meta.capabilities.couplePhotos && " Foto mempelai tidak ditampilkan di template ini."}
+                  </span>
+                ) : null; })()}
               </div>
             </div>
             <div className="mt-6 pt-5" style={{borderTop:"1px solid #f1f5f9"}}>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { LandingContent } from "@/lib/landing-content";
 import styles from "./page.module.css";
 import CatalogPreview from "./CatalogPreview";
+import { templateLabel } from "@/lib/templates";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
 
@@ -149,7 +150,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         <section id="katalog" className={styles.section}>
           <div className={styles.container}>
             <p className={styles.eyebrow}>Katalog</p>
-            <h2 className={styles.sectionTitle}>Empat desain, semuanya bisa kamu lihat langsung.</h2>
+            <h2 className={styles.sectionTitle}>Setiap desain bisa kamu lihat langsung.</h2>
             <p className={styles.sectionSub}>
               Setiap kartu menampilkan pratinjau langsung template aslinya — statis, tanpa bisa mengisi
               RSVP atau ucapan. Buka demonya untuk merasakan tampilannya di ponselmu.
@@ -159,7 +160,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
                   <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
                     {tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" && <span className={styles.templateBadge}>{tpl.badge}</span>}
-                    <span className={styles.templateVersion}>Template {tpl.version.toUpperCase()}</span>
+                    <span className={styles.templateVersion}>{templateLabel(tpl.version)}</span>
                     <CatalogPreview version={tpl.version} />
                   </div>
                   <div className={styles.templateBody}>
@@ -172,7 +173,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                         </a>
                       )}
                       <a
-                        href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name} (${tpl.version.toUpperCase()}). Boleh minta info lebih lanjut?`)}
+                        href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
                         target={waTarget}
                         rel={waRel}
                         className={styles.btnPrimarySmall}
