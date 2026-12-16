@@ -32,7 +32,12 @@ test("registry ids are unique, stable-shaped, and include legacy + pilots", () =
   assert.equal(getTemplateMeta("ilustrasi-berdua")?.photoRequirement, "none");
   assert.equal(getTemplateMeta("ilustrasi-berdua")?.capabilities.couplePhotos, false);
   assert.equal(getTemplateMeta("ilustrasi-berdua")?.capabilities.heroVideo, false);
-  assert.equal(TEMPLATES.length, 18);
+  for (const id of ["taman-sage", "noir-sinematik", "beludru-burgundy", "pastel-seoul", "taman-kaca", "terakota-rustic"]) {
+    assert.equal(isTemplateId(id), true, id);
+    assert.ok(getTemplateMeta(id)?.visual, id);
+    assert.equal(getTemplateMeta(id)?.photoRequirement, "required", id);
+  }
+  assert.equal(TEMPLATES.length, 24);
   assert.equal(isTemplateId("v5"), false);
   assert.equal(isTemplateId(""), false);
   assert.equal(isTemplateId(undefined), false);
@@ -93,4 +98,21 @@ test("normalize keeps CMS edits and appends registry templates added later", () 
     templates: [{ version: "tidak-ada", name: "X", demoUrl: "//evil.example" }],
   });
   assert.equal(isTemplateId(bogus.templates[0].version), true);
+});
+
+test("Baru badge belongs to the latest batch only", () => {
+  const baru = DEFAULT_LANDING_CONTENT.templates.filter((t) => t.badge === "Baru").map((t) => t.version);
+  assert.deepEqual(baru, ["taman-sage", "noir-sinematik", "beludru-burgundy", "pastel-seoul", "taman-kaca", "terakota-rustic"]);
+  // A CMS document saved when older templates carried "Baru" is retired.
+  const stale = normalizeLandingContent({
+    templates: [
+      { version: "editorial-gading", name: "Editorial Gading", character: "x", badge: "Baru", demoUrl: "/raymond-lusi/editorial-gading" },
+      { version: "ilustrasi-berdua", name: "Ilustrasi Berdua", character: "x", badge: "baru", demoUrl: "/raymond-lusi/ilustrasi-berdua" },
+      { version: "taman-sage", name: "Taman Sage", character: "x", badge: "Baru", demoUrl: "/raymond-lusi/taman-sage" },
+    ],
+  });
+  assert.equal(stale.templates.find((t) => t.version === "editorial-gading")?.badge, "");
+  assert.equal(stale.templates.find((t) => t.version === "ilustrasi-berdua")?.badge, "");
+  assert.equal(stale.templates.find((t) => t.version === "taman-sage")?.badge, "Baru");
+  assert.equal(stale.templates.length, 24);
 });

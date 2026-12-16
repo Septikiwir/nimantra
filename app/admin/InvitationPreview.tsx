@@ -23,6 +23,12 @@ const TemplateSuratSepia = dynamic(() => import("@/components/templates/BatchTem
 const TemplateKapelPutih = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateKapelPutih), { ssr: false });
 const TemplateAnginSamudra = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateAnginSamudra), { ssr: false });
 const TemplateIlustrasiBerdua = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateIlustrasiBerdua), { ssr: false });
+const TemplateTamanSage = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTamanSage), { ssr: false });
+const TemplateNoirSinematik = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateNoirSinematik), { ssr: false });
+const TemplateBeludruBurgundy = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateBeludruBurgundy), { ssr: false });
+const TemplatePastelSeoul = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplatePastelSeoul), { ssr: false });
+const TemplateTamanKaca = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTamanKaca), { ssr: false });
+const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTerakotaRustic), { ssr: false });
 
 type PreviewContent = Partial<InvitationData> & Record<string, unknown>;
 
@@ -280,6 +286,18 @@ export default function InvitationPreview({
             <TemplateAnginSamudra data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "ilustrasi-berdua" ? (
             <TemplateIlustrasiBerdua data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "taman-sage" ? (
+            <TemplateTamanSage data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "noir-sinematik" ? (
+            <TemplateNoirSinematik data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "beludru-burgundy" ? (
+            <TemplateBeludruBurgundy data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "pastel-seoul" ? (
+            <TemplatePastelSeoul data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "taman-kaca" ? (
+            <TemplateTamanKaca data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "terakota-rustic" ? (
+            <TemplateTerakotaRustic data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "editorial-gading" ? (
             <TemplateEditorialGading data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "monogram-sakinah" ? (

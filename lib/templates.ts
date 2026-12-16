@@ -51,7 +51,7 @@ export interface TemplateCapabilities {
 
 
 /** Surface material a template is "printed" on (Tahap A visual upgrade). */
-export type TemplateMaterial = "kertas-krem" | "perkamen" | "velvet" | "damask" | "marmer" | "sutra" | "kanvas";
+export type TemplateMaterial = "kertas-krem" | "perkamen" | "velvet" | "damask" | "marmer" | "sutra" | "kanvas" | "kaca" | "film";
 
 /** Thematic section headings: [eyebrow, title] pairs, written per template. */
 export interface TemplateSectionTitles {
@@ -400,6 +400,102 @@ export const TEMPLATES: TemplateMeta[] = [
       iconicObject: "Dua balon hati",
       scene: "Ilustrasi pasangan bergandengan dengan balon hati dan stiker di atas kanvas krem.",
       sectionTitles: { couple: ["Mempelai", "Dua Tokoh Utama Cerita Ini"], events: ["Waktu & Tempat", "Jadwal Petualangan Kami"], calendar: ["Penanda Tanggal", "Lingkari di Kalender"], story: ["Kisah Kami", "Komik Pendek Kami"], gallery: ["Galeri", "Panel Ilustrasi Kami"], gift: ["Amplop Digital", "Kirim Tanda Kasih"], rsvp: ["RSVP", "Ikut Main di Hari Kami?"], wishes: ["Ucapan & Doa", "Tulis di Papan Ucapan"] },
+    },
+  },
+  {
+    id: "taman-sage",
+    displayName: "Taman Sage",
+    category: "Floral",
+    family: "cinematic",
+    photoRequirement: "required",
+    character:
+      "Taman pagi terang: gerbang sulur sage, bunga kecil, kartu krem melayang.",
+    capabilities: FULL,
+    visual: {
+      material: "kertas-krem",
+      iconicObject: "Medali daun sage",
+      scene: "Gerbang taman bersulur dengan pagar tanaman berlapis dan jalan setapak bunga.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati di Taman Pagi"], events: ["Waktu & Tempat", "Berjumpa di Taman"], calendar: ["Penanda Tanggal", "Hari Taman Bermekaran"], story: ["Kisah Kami", "Tumbuh Bersama"], gallery: ["Galeri", "Kolase Taman Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan di Bangku Taman"] },
+    },
+  },
+  {
+    id: "noir-sinematik",
+    displayName: "Noir Sinematik",
+    category: "Luxury",
+    family: "cinematic",
+    photoRequirement: "required",
+    character:
+      "Film malam premium: hitam pekat, champagne, sorot lampu, strip tanggal.",
+    capabilities: FULL,
+    visual: {
+      material: "film",
+      iconicObject: "Rol film champagne",
+      scene: "Marquee bioskop malam dengan sorot lampu dan siluet kota di atas hitam pekat.",
+      sectionTitles: { couple: ["Pemeran Utama", "Dua Bintang Satu Layar"], events: ["Jadwal Tayang", "Premiere Hari Bahagia"], calendar: ["Penanda Tanggal", "Tanggal Rilis Kami"], story: ["Di Balik Layar", "Adegan demi Adegan"], gallery: ["Galeri Sinematik", "Bingkai Pilihan"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Amankan Kursimu"], wishes: ["Buku Tamu", "Ulasan untuk Pengantin"] },
+    },
+  },
+  {
+    id: "beludru-burgundy",
+    displayName: "Beludru Burgundy",
+    category: "Luxury",
+    family: "heritage",
+    photoRequirement: "required",
+    character:
+      "Klasik mewah: tirai beludru burgundy, chandelier emas, bros cameo oval.",
+    capabilities: FULL,
+    visual: {
+      material: "velvet",
+      iconicObject: "Bros cameo oval",
+      scene: "Tirai beludru burgundy terbuka dengan chandelier emas dan rumbai tassel.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Kemewahan Klasik"], events: ["Waktu & Tempat", "Malam Resepsi Agung"], calendar: ["Penanda Tanggal", "Malam yang Dinanti"], story: ["Kisah Kami", "Babak Klasik Kami"], gallery: ["Galeri", "Potret dalam Bingkai Oval"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
+    },
+  },
+  {
+    id: "pastel-seoul",
+    displayName: "Pastel Seoul",
+    category: "Modern",
+    family: "illustrated",
+    photoRequirement: "required",
+    character:
+      "Korean pastel ramah: putih susu, pink-biru lembut, kartu foto dan bunga sakura.",
+    capabilities: FULL,
+    visual: {
+      material: "kertas-krem",
+      iconicObject: "Kartu foto sakura",
+      scene: "Kafe pastel beratap awning dengan ranting sakura dan kartu foto melayang.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Album"], events: ["Waktu & Tempat", "Janji di Hari Bahagia"], calendar: ["Penanda Tanggal", "Lingkari dengan Stiker"], story: ["Kisah Kami", "Album Kecil Kami"], gallery: ["Galeri", "Polaroid Kenangan"], gift: ["Amplop Digital", "Kirim Tanda Kasih"], rsvp: ["RSVP", "Bisa Datang, Kan?"], wishes: ["Ucapan & Doa", "Tulis di Kartu Pesan"] },
+    },
+  },
+  {
+    id: "taman-kaca",
+    displayName: "Taman Kaca",
+    category: "Floral",
+    family: "cinematic",
+    photoRequirement: "required",
+    character:
+      "Fairytale floral: rumah kaca terang, tanaman gantung, kelopak dan kupu-kupu.",
+    capabilities: FULL,
+    visual: {
+      material: "kaca",
+      iconicObject: "Kubah kaca bunga",
+      scene: "Rumah kaca melengkung dengan panel bening, tanaman gantung, dan kupu-kupu.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati di Rumah Kaca"], events: ["Waktu & Tempat", "Berjumpa di Taman Kaca"], calendar: ["Penanda Tanggal", "Hari Kelopak Jatuh"], story: ["Kisah Kami", "Mekar Perlahan"], gallery: ["Galeri", "Mosaik Bunga Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan pada Kelopak"] },
+    },
+  },
+  {
+    id: "terakota-rustic",
+    displayName: "Terakota Rustic",
+    category: "Nature",
+    family: "illustrated",
+    photoRequirement: "required",
+    character:
+      "Rustic hangat: lengkung tanah liat, matahari terakota, pampas dan vas gerabah.",
+    capabilities: FULL,
+    visual: {
+      material: "perkamen",
+      iconicObject: "Vas gerabah terakota",
+      scene: "Lengkung tanah liat berlapis dengan matahari, pampas kering, dan vas gerabah.",
+      sectionTitles: { couple: ["Mempelai", "Dua Hati Sehangat Tanah"], events: ["Waktu & Tempat", "Berjumpa di Halaman Rustic"], calendar: ["Penanda Tanggal", "Hari yang Ditandai Tag"], story: ["Kisah Kami", "Timeline Tali Kami"], gallery: ["Galeri", "Papan Foto Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Tulis di Kartu Gantung"] },
     },
   },
 ];

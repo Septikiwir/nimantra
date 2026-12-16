@@ -40,6 +40,12 @@ const TemplateSuratSepia = dynamic(() => import("@/components/templates/BatchTem
 const TemplateKapelPutih = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateKapelPutih), { ssr: false });
 const TemplateAnginSamudra = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateAnginSamudra), { ssr: false });
 const TemplateIlustrasiBerdua = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateIlustrasiBerdua), { ssr: false });
+const TemplateTamanSage = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTamanSage), { ssr: false });
+const TemplateNoirSinematik = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateNoirSinematik), { ssr: false });
+const TemplateBeludruBurgundy = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateBeludruBurgundy), { ssr: false });
+const TemplatePastelSeoul = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplatePastelSeoul), { ssr: false });
+const TemplateTamanKaca = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTamanKaca), { ssr: false });
+const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTerakotaRustic), { ssr: false });
 
 const STAGE_W = 390;
 const STAGE_H = 640;
@@ -65,7 +71,8 @@ type Palette = {
 type SceneKind =
   | "editorial" | "medallion" | "joglo" | "terraces"
   | "gonjong" | "splitgate" | "lake" | "rebung"
-  | "mihrab" | "hong" | "sepia" | "kapel" | "samudra" | "ilustrasi";
+  | "mihrab" | "hong" | "sepia" | "kapel" | "samudra" | "ilustrasi"
+  | "sagegarden" | "noirfilm" | "velvetcurtain" | "seoulcafe" | "glasshouse" | "clayarch";
 
 const flower = (x: number, y: number, r: number, petal: string, heart: string) => {
   let petals = "";
@@ -281,6 +288,85 @@ const sceneArt = (kind: SceneKind, p: Palette, v: number): string => {
           return `<path d="M-20 ${y} q52 -36 104 0 t104 0 t104 0 t104 0 t104 0 t104 0 t104 0 t104 0" fill="none" stroke="${i % 2 ? mid : deep}" stroke-width="15" opacity="${0.95 - i * 0.2}"/>`;
         }).join("") +
         `<path d="M0 958 C220 922 580 922 800 958 L800 1000 L0 1000 Z" fill="${p.accent}" opacity="0.75"/>`
+      );
+    case "sagegarden": // Taman Sage — trellis arch, hedges, flower path
+      return (
+        `<circle cx="${640 + dx}" cy="${170 + dy}" r="76" fill="${p.sun}"/>` +
+        `<path d="M0 620 C200 540 420 600 800 520 L800 1000 L0 1000 Z" fill="${soft}"/>` +
+        `<path d="M190 1000 V520 C190 330 290 220 400 210 C510 220 610 330 610 520 V1000" fill="none" stroke="${deep}" stroke-width="26"/>` +
+        `<path d="M252 1000 V545 C252 390 322 300 400 292 C478 300 548 390 548 545 V1000" fill="none" stroke="${p.accent}" stroke-width="11"/>` +
+        [120, 680].map((x) => `<circle cx="${x}" cy="640" r="105" fill="${mid}"/><circle cx="${x + (x < 400 ? 80 : -80)}" cy="700" r="76" fill="${deep}"/>`).join("") +
+        `<path d="M330 1000 L378 700 h44 L470 1000 Z" fill="${p.sky[0]}"/>` +
+        flower(238, 360, 42, p.sky[0], p.accent) + flower(562, 360, 42, p.sky[0], p.accent) +
+        flower(400, 262, 38, p.accent, p.sun) +
+        flower(150, 880, 44, p.sky[0], p.accent) + flower(650, 880, 44, p.sky[0], p.accent) +
+        leafSprig(70, 980, 200, 1, mid) + leafSprig(730, 980, 200, -1, mid)
+      );
+    case "noirfilm": // Noir Sinematik — marquee, spotlights, skyline
+      return (
+        [110, 250, 560, 700].map((cx, i) => `<path d="M${cx} ${120 + (i % 2) * 90} l10 22 24 3 -18 16 5 24 -21 -13 -21 13 5 -24 -18 -16 24 -3 Z" fill="${p.accent}"/>`).join("") +
+        `<path d="M90 1000 L330 420 L410 420 L300 1000 Z" fill="${p.accent}" opacity="0.16"/>` +
+        `<path d="M710 1000 L470 420 L390 420 L500 1000 Z" fill="${p.accent}" opacity="0.16"/>` +
+        `<rect x="190" y="240" width="420" height="190" rx="18" fill="${p.sky[0]}" stroke="${p.accent}" stroke-width="10"/>` +
+        [240, 320, 400, 480, 560].map((x) => `<circle cx="${x}" cy="272" r="13" fill="${p.accent}"/><circle cx="${x}" cy="398" r="13" fill="${p.accent}" opacity="0.8"/>`).join("") +
+        `<line x1="270" y1="322" x2="530" y2="322" stroke="${deep}" stroke-width="17" stroke-linecap="round"/>` +
+        `<line x1="320" y1="360" x2="480" y2="360" stroke="${mid}" stroke-width="13" stroke-linecap="round"/>` +
+        [250, 550].map((x) => `<line x1="${x}" y1="430" x2="${x}" y2="620" stroke="${deep}" stroke-width="17"/><line x1="${x - 42}" y1="620" x2="${x + 42}" y2="620" stroke="${deep}" stroke-width="15" stroke-linecap="round"/>`).join("") +
+        `<path d="M0 1000 V800 h90 v-80 h84 v80 h72 v-120 h92 v120 h76 v-70 h84 v70 h70 v-104 h92 v104 h80 V1000 Z" fill="${ink}"/>` +
+        [44, 128, 292, 380, 556, 664, 748].map((x, i) => `<rect x="${x}" y="${828 + (i % 2) * 52}" width="26" height="34" fill="${p.accent}"/>`).join("")
+      );
+    case "velvetcurtain": // Beludru Burgundy — curtains, chandelier, cameo
+      return (
+        `<circle cx="400" cy="430" r="185" fill="${p.sun}" opacity="0.4"/>` +
+        `<line x1="400" y1="0" x2="400" y2="150" stroke="${p.accent}" stroke-width="10"/>` +
+        `<path d="M268 268 C330 330 470 330 532 268 M300 226 C350 276 450 276 500 226" fill="none" stroke="${p.accent}" stroke-width="11" stroke-linecap="round"/>` +
+        [268, 334, 400, 466, 532].map((x, i) => `<circle cx="${x}" cy="${i === 2 ? 306 : 272}" r="19" fill="${p.accent}"/><line x1="${x}" y1="${i === 2 ? 325 : 291}" x2="${x}" y2="${i === 2 ? 356 : 322}" stroke="${p.accent}" stroke-width="8"/>`).join("") +
+        `<path d="M0 0 h300 C230 180 205 480 240 1000 L0 1000 Z" fill="${deep}"/>` +
+        `<path d="M800 0 H500 C570 180 595 480 560 1000 L800 1000 Z" fill="${deep}"/>` +
+        [70, 140, 205].map((x) => `<path d="M${x} 0 C${x + 42} 300 ${x + 28} 650 ${x + 44} 1000" fill="none" stroke="${p.accent}" stroke-width="8" opacity="0.5"/>`).join("") +
+        [730, 660, 595].map((x) => `<path d="M${x} 0 C${x - 42} 300 ${x - 28} 650 ${x - 44} 1000" fill="none" stroke="${p.accent}" stroke-width="8" opacity="0.5"/>`).join("") +
+        `<path d="M0 0 h800 l-70 92 C620 34 520 96 400 96 C280 96 180 34 70 92 Z" fill="${ink}"/>` +
+        `<ellipse cx="400" cy="640" rx="118" ry="158" fill="${mid}"/><ellipse cx="400" cy="640" rx="118" ry="158" fill="none" stroke="${p.accent}" stroke-width="10" stroke-dasharray="8 14" stroke-linecap="round"/>` +
+        `<path d="M400 712 C344 660 360 580 400 612 C440 580 456 660 400 712 Z" fill="${p.sky[0]}"/>` +
+        `<rect x="240" y="946" width="320" height="54" fill="${ink}"/><line x1="280" y1="973" x2="520" y2="973" stroke="${p.accent}" stroke-width="9" stroke-linecap="round"/>`
+      );
+    case "seoulcafe": // Pastel Seoul — awning cafe, sakura, photo cards
+      return (
+        `<circle cx="140" cy="170" r="72" fill="${p.sun}"/>` +
+        [560, 690].map((cx, i) => `<path d="M${cx - 92} ${190 + i * 110} a56 42 0 0 1 50 -42 a66 48 0 0 1 84 -16 a50 40 0 0 1 44 58 Z" fill="${p.sky[0]}"/>`).join("") +
+        `<path d="M800 60 C660 92 580 150 520 240" fill="none" stroke="${ink}" stroke-width="17" stroke-linecap="round"/>` +
+        [720, 648, 580].map((cx, i) => flower(cx, 108 + i * 66, 46, p.accent, p.sky[0])).join("") +
+        `<path d="M150 1000 V500 h500 V1000" fill="none" stroke="${deep}" stroke-width="18"/>` +
+        [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${122 + i * 94} 420 h94 l-18 82 a47 34 0 0 1 -58 0 Z" fill="${i % 2 ? p.sky[0] : mid}" stroke="${deep}" stroke-width="6"/>`).join("") +
+        `<g transform="rotate(-5 300 760)"><rect x="212" y="610" width="176" height="250" rx="16" fill="${p.sky[0]}" stroke="${deep}" stroke-width="9"/><path d="M300 782 C258 736 276 682 300 706 C324 682 342 736 300 782 Z" fill="${p.accent}"/><line x1="252" y1="822" x2="348" y2="822" stroke="${mid}" stroke-width="12" stroke-linecap="round"/></g>` +
+        `<g transform="rotate(5 510 760)"><rect x="422" y="610" width="176" height="250" rx="16" fill="${p.sky[0]}" stroke="${deep}" stroke-width="9"/><circle cx="510" cy="706" r="44" fill="${p.sun}"/><path d="M458 800 C484 760 536 760 562 800 Z" fill="${mid}"/><line x1="462" y1="822" x2="558" y2="822" stroke="${mid}" stroke-width="12" stroke-linecap="round"/></g>` +
+        `<path d="M0 940 C220 900 580 900 800 940 L800 1000 L0 1000 Z" fill="${soft}"/>` +
+        [110, 250, 550, 690].map((cx, i) => `<ellipse cx="${cx}" cy="${896 - (i % 2) * 44}" rx="24" ry="13" fill="${p.accent}" opacity="0.85" transform="rotate(-28 ${cx} ${896 - (i % 2) * 44})"/>`).join("")
+      );
+    case "glasshouse": // Taman Kaca — glass dome, hanging plants, butterflies
+      return (
+        `<circle cx="400" cy="330" r="150" fill="${p.sun}" opacity="0.5"/>` +
+        [140, 660].map((cx, i) => `<g transform="translate(${cx} ${210 + i * 130})" fill="${deep}"><ellipse cx="-34" cy="-10" rx="40" ry="21" transform="rotate(-32)"/><ellipse cx="34" cy="-10" rx="40" ry="21" transform="rotate(32)"/><rect x="-6" y="-30" width="12" height="60" rx="6"/></g>`).join("") +
+        `<path d="M110 1000 V560 C110 330 240 180 400 168 C560 180 690 330 690 560 V1000" fill="none" stroke="${deep}" stroke-width="17"/>` +
+        `<path d="M205 1000 V590 C205 400 295 282 400 272 C505 282 595 400 595 590 V1000" fill="none" stroke="${p.accent}" stroke-width="9"/>` +
+        `<path d="M400 172 V1000 M118 540 H682 M168 330 C300 392 500 392 632 330" fill="none" stroke="${deep}" stroke-width="7" opacity="0.55"/>` +
+        [262, 400, 538].map((x, i) => `<line x1="${x}" y1="${i === 1 ? 272 : 356}" x2="${x}" y2="${i === 1 ? 356 : 440}" stroke="${deep}" stroke-width="8"/><path d="M${x - 48} ${i === 1 ? 356 : 440} h96 l-18 58 h-60 Z" fill="${deep}"/><circle cx="${x}" cy="${i === 1 ? 340 : 424}" r="30" fill="${p.accent}"/>`).join("") +
+        `<path d="M0 880 C220 820 580 820 800 880 L800 1000 L0 1000 Z" fill="${mid}"/>` +
+        flower(150, 900, 48, p.sky[0], p.accent) + flower(650, 900, 48, p.sky[0], p.accent) +
+        flower(270, 950, 34, p.accent, p.sun) + flower(530, 950, 34, p.accent, p.sun) +
+        `<path d="M330 1000 L378 880 h44 L470 1000 Z" fill="${p.sky[0]}" opacity="0.9"/>`
+      );
+    case "clayarch": // Terakota Rustic — clay arches, sun, pampas pots
+      return (
+        `<circle cx="400" cy="300" r="118" fill="${p.sun}"/><circle cx="400" cy="300" r="162" fill="none" stroke="${p.accent}" stroke-width="9" opacity="0.65"/>` +
+        `<path d="M0 720 C220 640 580 640 800 720 L800 1000 L0 1000 Z" fill="${soft}"/>` +
+        `<path d="M130 1000 V600 C130 410 250 290 400 282 C550 290 670 410 670 600 V1000" fill="none" stroke="${mid}" stroke-width="52" opacity="0.55"/>` +
+        `<path d="M205 1000 V625 C205 478 292 388 400 382 C508 388 595 478 595 625 V1000" fill="none" stroke="${deep}" stroke-width="34" opacity="0.85"/>` +
+        `<path d="M272 1000 V650 C272 540 330 470 400 464 C470 470 528 540 528 650 V1000" fill="none" stroke="${p.accent}" stroke-width="17"/>` +
+        [140, 660].map((x) => [0, 1, 2].map((i) => `<path d="M${x} 880 C${x + (i - 1) * 36} 790 ${x + (i - 1) * 56} 720 ${x + (i - 1) * 68} 660" fill="none" stroke="${p.accent}" stroke-width="9" stroke-linecap="round"/><ellipse cx="${x + (i - 1) * 68}" cy="650" rx="17" ry="44" fill="${p.accent}" transform="rotate(${(i - 1) * 20} ${x + (i - 1) * 68} 650)"/>`).join("") +
+          `<path d="M${x - 54} 868 h108 c6 34 26 48 26 84 h-160 c0 -36 20 -50 26 -84 Z" fill="${deep}"/><line x1="${x - 62}" y1="916" x2="${x + 62}" y2="916" stroke="${p.sky[0]}" stroke-width="8" opacity="0.85"/>`).join("") +
+        `<path d="M0 952 C240 918 560 918 800 952 L800 1000 L0 1000 Z" fill="${deep}"/>` +
+        [320, 400, 480].map((cx) => `<circle cx="${cx}" cy="972" r="12" fill="${p.accent}"/>`).join("")
       );
     case "ilustrasi": // Ilustrasi Berdua — flat couple, balloons, stickers
       return (
@@ -608,6 +694,93 @@ const DUMMIES: Record<string, DummySpec> = {
     story: ["Panel satu: bertemu di kedai kopi.", "Panel dua: lamaran dengan balon hati.", "Panel terakhir: hari bahagia kami!"],
     bank: "BRI",
   },
+  // Taman Sage — bright morning garden.
+  "taman-sage": {
+    bride: { short: "Nadia", full: "Nadia Ayu Lestari, S.Pd.", father: "Bapak Hartono Lestari", mother: "Ibu Sri Wahyuni" },
+    groom: { short: "Fikri", full: "Fikri Ramadhan, S.T.", father: "Bapak Ahmad Ramadhan", mother: "Ibu Dewi Anggraini" },
+    daysAhead: 79,
+    locationName: "Taman Bunga Nusantara",
+    locationCity: "Cianjur",
+    palette: { sky: ["#fbf7ee", "#e4ecd8"], sun: "#f2dfae", hills: ["#a8c3a0", "#6f8f6a", "#35523b"], silhouette: "#26382a", accent: "#d9a7a0" },
+    scene: "sagegarden",
+    dressCode: { colors: ["#35523b", "#d9a7a0", "#fbf7ee"], note: "Sage dan blush — segar seperti taman pagi." },
+    story: ["Bertemu di taman kota saat piknik.", "Lamaran di bawah gerbang sulur.", "Menuju hari taman kami."],
+    bank: "BCA",
+  },
+  // Noir Sinematik — premium film night.
+  "noir-sinematik": {
+    bride: { short: "Vania", full: "Vania Clarissa, S.Sn.", father: "Bapak Richard Clarissa", mother: "Ibu Margaret Wijaya" },
+    groom: { short: "Reno", full: "Reno Aditama, M.M.", father: "Bapak Bambang Aditama", mother: "Ibu Ratna Sari" },
+    daysAhead: 121,
+    locationName: "Ballroom Hotel Kempinski",
+    locationCity: "Jakarta Pusat",
+    palette: { sky: ["#23232a", "#111114"], sun: "#e3cf9f", hills: ["#3a3a42", "#23232a", "#111114"], silhouette: "#f4efe6", accent: "#d6be8a" },
+    scene: "noirfilm",
+    dressCode: { colors: ["#111114", "#d6be8a", "#f4efe6"], note: "Hitam dan champagne — glamor malam premiere." },
+    greeting: "Salam Sejahtera",
+    intro: "Dengan penuh sukacita, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
+    quote: { text: "Setiap kisah cinta itu indah, tetapi kisah kami adalah favoritku.", ref: "—" },
+    story: ["Adegan pertama: bertemu di festival film.", "Adegan lamaran di bawah lampu kota.", "Premiere hari bahagia kami."],
+    bank: "Mandiri",
+  },
+  // Beludru Burgundy — classic velvet luxury.
+  "beludru-burgundy": {
+    bride: { short: "Aurelia", full: "Aurelia Maharani, S.H.", father: "Bapak Raden Mas Haryo", mother: "Ibu Raden Ayu Sekar" },
+    groom: { short: "Dimas", full: "Dimas Prayoga, M.B.A.", father: "Bapak H. Prayoga Santoso", mother: "Ibu Hj. Aminah Santoso" },
+    daysAhead: 108,
+    locationName: "Gedung Sate Ballroom",
+    locationCity: "Bandung",
+    palette: { sky: ["#f6ebdd", "#e8d3b8"], sun: "#e8cf9a", hills: ["#8a4353", "#571c2a", "#3d1119"], silhouette: "#2b171b", accent: "#c6a15b" },
+    scene: "velvetcurtain",
+    dressCode: { colors: ["#571c2a", "#c6a15b", "#f6ebdd"], note: "Burgundy dan emas tua — klasik dan agung." },
+    greeting: "Salam Sejahtera",
+    intro: "Dengan penuh sukacita dan rasa syukur, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
+    quote: { text: "Cinta yang sejati tidak lekang oleh waktu; ia justru semakin dalam.", ref: "—" },
+    story: ["Bertemu di konser musik klasik.", "Lamaran dalam balutan beludru.", "Menuju malam resepsi agung."],
+    bank: "BCA",
+  },
+  // Pastel Seoul — Korean pastel, friendly.
+  "pastel-seoul": {
+    bride: { short: "Sasa", full: "Salsabila Putri, S.Ds.", father: "Bapak Bambang Putri", mother: "Ibu Dewi Lestari" },
+    groom: { short: "Galih", full: "Galih Permana, S.Kom.", father: "Bapak Hadi Permana", mother: "Ibu Sari Wahyuni" },
+    daysAhead: 58,
+    locationName: "Kafe Sakura Kemang",
+    locationCity: "Jakarta Selatan",
+    palette: { sky: ["#fff9f5", "#fdeef2"], sun: "#f7d9a8", hills: ["#f3b8c6", "#d97b9c", "#a83e63"], silhouette: "#33313a", accent: "#7fa8d9" },
+    scene: "seoulcafe",
+    dressCode: { colors: ["#f3b8c6", "#a9c7e8", "#fff9f5"], note: "Pastel pink dan biru — manis dan santai." },
+    greeting: "Halo, Keluarga dan Sahabat!",
+    intro: "Kabar bahagia dari kami: dua hati ini akan menikah, dan kami ingin merayakannya bersama orang-orang tersayang.",
+    quote: { text: "Bersamamu, hari biasa pun terasa seperti adegan favorit.", ref: "—" },
+    story: ["Foto pertama di kafe sakura.", "Lamaran dengan kartu foto.", "Menuju album hari bahagia."],
+    bank: "BRI",
+  },
+  // Taman Kaca — glasshouse fairytale.
+  "taman-kaca": {
+    bride: { short: "Luna", full: "Luna Prameswari, S.Ars.", father: "Bapak Ir. Bambang Prameswari", mother: "Ibu Ratna Dewi" },
+    groom: { short: "Arga", full: "Arga Nararya, S.T.", father: "Bapak Drs. Hendra Nararya", mother: "Ibu Maya Kusuma" },
+    daysAhead: 92,
+    locationName: "Rumah Kaca Kebun Raya",
+    locationCity: "Bogor",
+    palette: { sky: ["#fff8ee", "#eef3e2"], sun: "#f2dfae", hills: ["#a8bfa5", "#6f8f6a", "#42624c"], silhouette: "#2c3a30", accent: "#d8be8a" },
+    scene: "glasshouse",
+    dressCode: { colors: ["#42624c", "#d8be8a", "#fff8ee"], note: "Sage dan emas pucat — lembut seperti cahaya kaca." },
+    story: ["Bertemu di rumah kaca kebun raya.", "Lamaran di antara tanaman gantung.", "Menuju hari kelopak jatuh."],
+    bank: "BNI",
+  },
+  // Terakota Rustic — warm clay rustic.
+  "terakota-rustic": {
+    bride: { short: "Rara", full: "Rara Ayu Ningrum, S.P.", father: "Bapak Joko Ningrum", mother: "Ibu Ratna Sari" },
+    groom: { short: "Bara", full: "Bara Aditya, S.T.", father: "Bapak Slamet Aditya", mother: "Ibu Endang Wahyuni" },
+    daysAhead: 71,
+    locationName: "Pendopo Terakota",
+    locationCity: "Yogyakarta",
+    palette: { sky: ["#f6ebdd", "#efdcc4"], sun: "#e8b07d", hills: ["#d9a37e", "#b56545", "#96482a"], silhouette: "#3d2a20", accent: "#c47b58" },
+    scene: "clayarch",
+    dressCode: { colors: ["#96482a", "#c47b58", "#f6ebdd"], note: "Terakota dan krem — hangat dan membumi." },
+    story: ["Bertemu di bengkel gerabah.", "Lamaran saat matahari terbenam.", "Menuju hari sehangat tanah."],
+    bank: "Mandiri",
+  },
 };
 
 function dummyData(version: string): InvitationData {
@@ -784,6 +957,18 @@ export default function CatalogPreview({ version }: { version: string }) {
               <TemplateAnginSamudra data={data} slug="pratinjau-katalog" preview previewOpened />
             ) : v === "ilustrasi-berdua" ? (
               <TemplateIlustrasiBerdua data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "taman-sage" ? (
+              <TemplateTamanSage data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "noir-sinematik" ? (
+              <TemplateNoirSinematik data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "beludru-burgundy" ? (
+              <TemplateBeludruBurgundy data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "pastel-seoul" ? (
+              <TemplatePastelSeoul data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "taman-kaca" ? (
+              <TemplateTamanKaca data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "terakota-rustic" ? (
+              <TemplateTerakotaRustic data={data} slug="pratinjau-katalog" preview previewOpened />
             ) : v === "editorial-gading" ? (
               <TemplateEditorialGading data={data} slug="pratinjau-katalog" preview previewOpened />
             ) : v === "monogram-sakinah" ? (
