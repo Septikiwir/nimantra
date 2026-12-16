@@ -152,16 +152,6 @@ function withDefaults(content: PreviewContent): InvitationData {
   };
 }
 
-const SECTION_SELECTORS: Record<string, string[]> = {
-  konfigurasi: [".opening-screen", "#hero", "#v3-hero", ".hero"],
-  mempelai: ["#couple", "#v3-couple", ".intro-section"],
-  acara: ["#events", "#v3-events", ".event-section"],
-  aset: [".opening-screen", "#hero", "#v3-hero", ".hero", "#collage", "#v3-gallery", ".gallery-section"],
-  kutipan: ["#quote-banner", "#v3-quote", ".quote-section"],
-  galeri: ["#moment", "#v3-gallery", "#v3-moments", ".gallery-section"],
-  kisah: ["#story", "#v3-story", ".story-section"],
-  pembayaran: ["#gift", "#v3-gift", ".gift-section"],
-};
 const SECTION_LABELS: Record<string, string> = {
   konfigurasi: "Konfigurasi", mempelai: "Mempelai", acara: "Acara", aset: "Aset",
   kutipan: "Kutipan", galeri: "Galeri", kisah: "Kisah", pembayaran: "Pembayaran",
@@ -212,34 +202,20 @@ export default function InvitationPreview({
     return () => window.removeEventListener("keydown", onKey);
   }, [fullscreen]);
 
-  // Scroll the preview (never the page) to the form section being edited
-  // and outline it briefly. Templates do not share section markers:
-  // V2/V3 expose ids, V1/V4 only section classes, so we try both.
+  // The preview contents must never move on their own: scrolling the
+  // form/page or switching form sections does not scroll inside the
+  // phone frame. Contents scroll only when the operator deliberately
+  // scrolls inside the frame. The only programmatic moves are the
+  // operator's own cover actions: opening lands at the top, and
+  // returning to the cover shows the opening page again.
   React.useEffect(() => {
     const screen = screenRef.current;
     if (!screen) return;
     if (!opened || justOpenedRef.current) {
-      // Cover first: never auto-scroll past the opening page just
-      // because a form section is active; opening lands at the top.
       justOpenedRef.current = false;
       screen.scrollTo({ top: 0 });
-      return;
     }
-    const selectors = SECTION_SELECTORS[activeSection] || [];
-    let target: HTMLElement | null = null;
-    for (const sel of selectors) {
-      target = screen.querySelector<HTMLElement>(sel);
-      if (target) break;
-    }
-    if (!target) return;
-    const timer = window.setTimeout(() => {
-      const top = target!.getBoundingClientRect().top - screen.getBoundingClientRect().top + screen.scrollTop;
-      screen.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
-      target!.classList.add("admin-preview-highlight");
-      window.setTimeout(() => target!.classList.remove("admin-preview-highlight"), 1600);
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [activeSection, shownTemplate, narrowOpen, fullscreen, opened]);
+  }, [shownTemplate, narrowOpen, fullscreen, opened]);
   return (
     <>
     <button
