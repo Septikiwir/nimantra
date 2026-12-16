@@ -56,52 +56,68 @@ export function googleCalendarUrl(opts: {
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
-const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+type Rec = Record<string, unknown>;
+const rec = (v: unknown): Rec => (v && typeof v === "object" ? (v as Rec) : {});
 
 // Fill in safe defaults so incomplete invitation data renders empty
 // sections instead of crashing a template (music.replace, payment.map,
 // story.map, displayDate.split, empty next/image src, ...).
 export function withInvitationDefaults<T>(input: T): T {
-  const data = (input ?? {}) as Record<string, any>;
-  const person = (p: any) => ({
-    shortName: str(p?.shortName),
-    fullName: str(p?.fullName),
-    label: str(p?.label),
-    parents: { father: str(p?.parents?.father), mother: str(p?.parents?.mother) },
-    instagram: { username: str(p?.instagram?.username), url: str(p?.instagram?.url) },
-    photo: str(p?.photo),
-  });
+  const data = rec(input);
+  const couple = rec(data.couple);
+  const event = rec(data.event);
+  const media = rec(data.media);
+  const person = (raw: unknown) => {
+    const p = rec(raw);
+    const parents = rec(p.parents);
+    const instagram = rec(p.instagram);
+    return {
+      shortName: str(p.shortName),
+      fullName: str(p.fullName),
+      label: str(p.label),
+      parents: { father: str(parents.father), mother: str(parents.mother) },
+      instagram: { username: str(instagram.username), url: str(instagram.url) },
+      photo: str(p.photo),
+    };
+  };
   return {
     ...data,
-    couple: { bride: person(data.couple?.bride), groom: person(data.couple?.groom) },
+    couple: { bride: person(couple.bride), groom: person(couple.groom) },
     event: {
-      date: str(data.event?.date),
-      displayDate: str(data.event?.displayDate),
-      day: str(data.event?.day),
-      locationName: str(data.event?.locationName),
-      locationCity: str(data.event?.locationCity),
-      mapsUrl: str(data.event?.mapsUrl),
-      akad: { time: str(data.event?.akad?.time) },
-      resepsi: { time: str(data.event?.resepsi?.time) },
-      livestream: { time: str(data.event?.livestream?.time), url: str(data.event?.livestream?.url) },
+      date: str(event.date),
+      displayDate: str(event.displayDate),
+      day: str(event.day),
+      locationName: str(event.locationName),
+      locationCity: str(event.locationCity),
+      mapsUrl: str(event.mapsUrl),
+      akad: { time: str(rec(event.akad).time) },
+      resepsi: { time: str(rec(event.resepsi).time) },
+      livestream: { time: str(rec(event.livestream).time), url: str(rec(event.livestream).url) },
     },
     media: {
-      ...data.media,
-      music: str(data.media?.music),
-      heroVideo: str(data.media?.heroVideo),
-      logo: str(data.media?.logo),
-      openingPhoto: str(data.media?.openingPhoto),
-      galleryVideo: str(data.media?.galleryVideo),
-      story: arr<any>(data.media?.story).map((s) => ({
-        src: str(s?.src),
-        subtitle: str(s?.subtitle),
-        title: str(s?.title) || undefined,
-        year: str(s?.year) || undefined,
-      })),
-      gallery: arr<any>(data.media?.gallery)
-        .map((g) => ({ src: str(g?.src), isLandscape: Boolean(g?.isLandscape) }))
+      ...media,
+      music: str(media.music),
+      heroVideo: str(media.heroVideo),
+      logo: str(media.logo),
+      openingPhoto: str(media.openingPhoto),
+      galleryVideo: str(media.galleryVideo),
+      story: arr(media.story).map((raw) => {
+        const s = rec(raw);
+        return {
+          src: str(s.src),
+          subtitle: str(s.subtitle),
+          title: str(s.title) || undefined,
+          year: str(s.year) || undefined,
+        };
+      }),
+      gallery: arr(media.gallery)
+        .map((raw) => {
+          const g = rec(raw);
+          return { src: str(g.src), isLandscape: Boolean(g.isLandscape) };
+        })
         .filter((g) => g.src),
     },
-    payment: arr<any>(data.payment),
+    payment: arr(data.payment),
   } as T;
 }
