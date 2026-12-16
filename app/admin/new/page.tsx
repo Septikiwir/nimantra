@@ -495,7 +495,7 @@ export default function NewInvitationPage() {
               <button className="admin-btn admin-btn-ghost" onClick={() => setStories([...stories, { src: "", subtitle: "" }])}>+ Tambah Kisah</button>
               <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginTop: "1.5rem" }}>
                 {stories.map((s, i) => (
-                  <div key={i} className="grid grid-cols-1 md:grid-cols-[140px_1fr_40px] gap-4 md:gap-6" style={{ border: "1px solid #eee", padding: "1rem", borderRadius: "16px", backgroundColor: "#f9fafb" }}>
+                  <div key={i} className="grid grid-cols-1 md:grid-cols-[140px_minmax(0,1fr)_auto] gap-4 md:gap-6" style={{ border: "1px solid #eee", padding: "1rem", borderRadius: "16px", backgroundColor: "#f9fafb" }}>
                     <div>
                       <div className="admin-story-title">Kisah {i + 1}</div><label style={labelStyle}>Foto</label>
                       <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `storyPhoto_${i}`, "story")} style={{ fontSize: "11px", marginBottom: 8 }} />
@@ -606,7 +606,7 @@ const labelStyle: React.CSSProperties = { display: "block", fontSize: "0.8125rem
 const inputGroupStyle: React.CSSProperties = { display: "flex", flexDirection: "column", gap: "0.375rem" };
 const previewWrapperStyle: React.CSSProperties = { position: "relative", width: 80, height: 80, borderRadius: 12, overflow: "hidden", marginTop: 10, border: "1px solid #eee", backgroundColor: "#f3f4f6", cursor: "zoom-in" };
 const previewImgStyle: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover" };
-const removeBtnStyle: React.CSSProperties = { position: "absolute", top: 2, right: 2, width: 18, height: 18, borderRadius: "50%", backgroundColor: "rgba(239, 68, 68, 0.9)", color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, zIndex: 10 };
+const removeBtnStyle: React.CSSProperties = { position: "absolute", top: 4, right: 4, width: 28, height: 28, borderRadius: "50%", backgroundColor: "rgba(239, 68, 68, 0.9)", color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, zIndex: 10 };
 
 const lightboxOverlayStyle: React.CSSProperties = { position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.85)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, cursor: "zoom-out" };
 const lightboxContentStyle: React.CSSProperties = { position: "relative", maxWidth: "90vw", maxHeight: "90vh", display: "flex", alignItems: "center", justifyContent: "center" };
