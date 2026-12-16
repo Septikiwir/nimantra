@@ -1184,3 +1184,77 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
     flex:1 1 auto; min-height:0; height:auto; overscroll-behavior:contain;
   }
 }
+
+/* ── Halaman Pengaturan ── */
+.admin-settings-page { max-width: 960px; min-width: 0; box-sizing: border-box; }
+.admin-settings-grid { align-items: start; }
+.admin-settings-grid > .admin-card { min-width: 0; box-sizing: border-box; margin-bottom: 0; }
+.admin-settings-note { margin-bottom: 1rem; }
+.admin-settings-account { display: flex; align-items: center; gap: .875rem; margin-bottom: 1.25rem; min-width: 0; }
+.admin-settings-avatar {
+  width: 48px; height: 48px; border-radius: 999px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.125rem; color: #fff;
+  background: var(--color-admin-primary);
+}
+.admin-settings-account-text { min-width: 0; display: flex; flex-direction: column; gap: .125rem; }
+.admin-settings-account-text strong {
+  font-size: .9375rem; color: var(--color-admin-text);
+  overflow-wrap: anywhere;
+}
+.admin-settings-account-text span { font-size: .8125rem; color: var(--color-admin-text-muted); }
+.admin-settings-skeleton { display: grid; gap: .75rem; margin-bottom: 1.25rem; }
+.admin-settings-skeleton span {
+  display: block; height: 1rem; border-radius: 8px;
+  background: linear-gradient(90deg, #f1f5f9, #e2e8f0, #f1f5f9);
+}
+.admin-settings-skeleton span:first-child { height: 3rem; }
+.admin-settings-logout { min-height: 44px; }
+.admin-settings-alert-close { min-height: 36px; flex-shrink: 0; }
+.admin-settings-password-wrap { position: relative; min-width: 0; }
+.admin-settings-password-wrap .admin-input {
+  width: 100%; box-sizing: border-box; padding-right: 6.5rem;
+}
+.admin-settings-eye {
+  position: absolute; right: .375rem; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; cursor: pointer;
+  padding: .45rem .6rem; border-radius: 8px;
+  font-size: .75rem; font-weight: 700; color: var(--color-admin-primary-hover);
+  white-space: nowrap;
+}
+.admin-settings-eye:hover { background: var(--color-admin-primary-50); }
+.admin-settings-checks {
+  list-style: none; margin: .125rem 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: .375rem 1rem;
+  font-size: .75rem; font-weight: 600; color: var(--color-admin-text-muted);
+}
+.admin-settings-checks li.ok { color: var(--color-admin-primary-hover); }
+.admin-settings-field-error { font-size: .75rem; font-weight: 600; color: #b91c1c; }
+.admin-settings-submit { min-height: 44px; }
+@media (max-width: 767px) {
+  .admin-settings-grid { gap: 1rem; }
+  .admin-settings-logout, .admin-settings-submit { width: 100%; justify-content: center; }
+  .admin-settings-password-wrap .admin-input { min-height: 44px; }
+}
+
+/* ── Bar Batal/Simpan: menempel di tepi bawah, tanpa celah melayang ──
+   Padding bawah area konten membuat bar sticky berhenti di atas ruang
+   kosong di akhir halaman. Untuk halaman form padding itu dihilangkan
+   dan bar duduk flush di dasar viewport; ruang di atas bar tetap ada
+   lewat margin-top bar, dan padding besar form-body dipangkas karena
+   bar fixed/sticky sudah memberi ruang aman sendiri. */
+@media (min-width: 768px) {
+  .admin-page-content:has(.admin-form-page) { padding-bottom: 0; }
+  .admin-form-page .admin-sticky-bar {
+    margin-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    border-left: 1px solid var(--color-admin-border);
+    border-right: 1px solid var(--color-admin-border);
+  }
+}
+@media (max-width: 1279px) {
+  .admin-form-body { padding-bottom: 2rem; }
+}
+@media (max-width: 767px) {
+  .admin-form-body { padding-bottom: 1rem; }
+}
