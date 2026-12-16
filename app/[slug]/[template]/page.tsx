@@ -1,10 +1,28 @@
 import { Metadata, ResolvingMetadata } from "next";
+import dynamic from "next/dynamic";
+import { cache } from "react";
 import { supabase } from "@/lib/supabase";
-import TemplateV1, { type InvitationData } from "@/components/TemplateV1";
-import TemplateV2 from "@/components/TemplateV2";
-import TemplateV3 from "@/components/TemplateV3";
-import TemplateV4 from "@/components/TemplateV4";
+import type { InvitationData } from "@/components/TemplateV1";
 import { notFound } from "next/navigation";
+
+// Only the template named in the URL is loaded for a guest; importing all
+// four statically shipped every template in one bundle.
+const TemplateV1 = dynamic(() => import("@/components/TemplateV1"));
+const TemplateV2 = dynamic(() => import("@/components/TemplateV2"));
+const TemplateV3 = dynamic(() => import("@/components/TemplateV3"));
+const TemplateV4 = dynamic(() => import("@/components/TemplateV4"));
+
+const TEMPLATES = ["v1", "v2", "v3", "v4"];
+
+// generateMetadata and the page share one query per request instead of
+// fetching the same invitation twice. Only the content column is needed.
+const getInvitation = cache(async (slug: string) => {
+  return supabase
+    .from("invitations")
+    .select("content")
+    .eq("slug", slug)
+    .maybeSingle();
+});
 
 type Props = {
   params: Promise<{ slug: string; template: string }>;
@@ -20,11 +38,7 @@ export async function generateMetadata(
   // Fetch data for metadata. maybeSingle(): a missing/inactive row is
   // data=null without an error, while a failed query (wrong API key,
   // RLS, network) comes back as an error and must not look like a 404.
-  const { data: inv, error } = await supabase
-    .from("invitations")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
+  const { data: inv, error } = await getInvitation(slug);
 
   if (error) {
     console.error(
@@ -71,11 +85,12 @@ export default async function InvitationPage({
   // exposes active invitations, so an inactive slug reads as missing).
   // maybeSingle() separates "no such invitation" (data=null, no error)
   // from a genuinely failed query (error set).
-  const { data: invitation, error } = await supabase
-    .from("invitations")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
+  // Unknown template is a real 404, decided before any database work.
+  if (!TEMPLATES.includes(template)) {
+    return notFound();
+  }
+
+  const { data: invitation, error } = await getInvitation(slug);
 
   // 2a. Query database gagal (API key salah, RLS, jaringan): jangan
   // menyamar jadi 404. Catat alasannya di log server dan tampilkan
@@ -108,12 +123,7 @@ export default async function InvitationPage({
     case "v4":
       return <TemplateV4 data={invitation.content as InvitationData} slug={slug} />;
     default:
-      return (
-        <div style={{ padding: "50px", textAlign: "center", fontFamily: "sans-serif" }}>
-          <h1>Template {template} Belum Tersedia</h1>
-          <p>Silakan gunakan v1 untuk melihat undangan.</p>
-        </div>
-      );
+      return notFound();
   }
 }
 
