@@ -34,6 +34,12 @@ const TemplateSongketMinang = dynamic(() => import("@/components/templates/AdatT
 const TemplateKambojaBali = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateKambojaBali), { ssr: false });
 const TemplateUlosDanau = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateUlosDanau), { ssr: false });
 const TemplatePucukMelayu = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplatePucukMelayu), { ssr: false });
+const TemplateMihrabZamrud = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateMihrabZamrud), { ssr: false });
+const TemplateHongEmas = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateHongEmas), { ssr: false });
+const TemplateSuratSepia = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateSuratSepia), { ssr: false });
+const TemplateKapelPutih = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateKapelPutih), { ssr: false });
+const TemplateAnginSamudra = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateAnginSamudra), { ssr: false });
+const TemplateIlustrasiBerdua = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateIlustrasiBerdua), { ssr: false });
 
 const STAGE_W = 390;
 const STAGE_H = 640;
@@ -58,7 +64,8 @@ type Palette = {
  */
 type SceneKind =
   | "editorial" | "medallion" | "joglo" | "terraces"
-  | "gonjong" | "splitgate" | "lake" | "rebung";
+  | "gonjong" | "splitgate" | "lake" | "rebung"
+  | "mihrab" | "hong" | "sepia" | "kapel" | "samudra" | "ilustrasi";
 
 const flower = (x: number, y: number, r: number, petal: string, heart: string) => {
   let petals = "";
@@ -205,6 +212,89 @@ const sceneArt = (kind: SceneKind, p: Palette, v: number): string => {
         `<path d="M0 905 C180 855 320 940 480 895 C620 855 720 920 800 890 L800 1000 L0 1000 Z" fill="${mid}"/>` +
         `<path d="M0 945 C200 900 420 975 800 930" fill="none" stroke="${p.sky[0]}" stroke-width="7" opacity="0.8"/>` +
         flower(120, 300, 36, p.sky[0], p.accent) + flower(215, 215, 26, p.accent, p.sun)
+      );
+    case "mihrab": // Mihrab Zamrud — layered arches, lanterns, dome
+      return (
+        `<path d="M120 1000 V470 C120 300 250 190 400 150 C550 190 680 300 680 470 V1000" fill="none" stroke="${deep}" stroke-width="26"/>` +
+        `<path d="M190 1000 V500 C190 360 290 270 400 238 C510 270 610 360 610 500 V1000" fill="none" stroke="${p.accent}" stroke-width="12"/>` +
+        `<path d="M400 60 C452 112 480 158 484 216 L316 216 C320 158 348 112 400 60 Z" fill="${mid}"/>` +
+        `<rect x="392" y="26" width="16" height="44" fill="${p.accent}"/>` +
+        [270, 400, 530].map((x, i) =>
+          `<line x1="${x}" y1="${300 + (i % 2) * 40}" x2="${x}" y2="${360 + (i % 2) * 40}" stroke="${p.accent}" stroke-width="7"/>` +
+          `<path d="M${x - 34} ${368 + (i % 2) * 40} h68 l14 30 l-14 76 h-68 l-14 -76 Z" fill="${deep}"/>` +
+          `<circle cx="${x}" cy="${406 + (i % 2) * 40}" r="17" fill="${p.sun}"/>`
+        ).join("") +
+        Array.from({ length: 5 }, (_, i) => {
+          const cx = 120 + i * 140;
+          return `<path d="M${cx} 900 l10 22 22 10 -22 10 -10 22 -10 -22 -22 -10 22 -10 Z" fill="${p.accent}"/>`;
+        }).join("") +
+        `<rect x="0" y="956" width="800" height="44" fill="${deep}"/>`
+      );
+    case "hong": // Hong Emas — lanterns, cloud swirls, double medallion
+      return (
+        `<circle cx="400" cy="330" r="168" fill="none" stroke="${p.accent}" stroke-width="14"/>` +
+        `<circle cx="400" cy="330" r="132" fill="none" stroke="${deep}" stroke-width="7"/>` +
+        `<path d="M300 380 h150 a44 44 0 1 0 -44 -44 a34 34 0 1 0 34 34" fill="none" stroke="${deep}" stroke-width="15" stroke-linecap="round"/>` +
+        [150, 650].map((x, i) =>
+          `<line x1="${x}" y1="0" x2="${x}" y2="${120 + i * 60}" stroke="${p.accent}" stroke-width="8"/>` +
+          `<ellipse cx="${x}" cy="${205 + i * 60}" rx="82" ry="92" fill="${mid}"/>` +
+          `<path d="M${x - 82} ${205 + i * 60} h164 M${x} ${113 + i * 60} v184" stroke="${p.accent}" stroke-width="7"/>` +
+          `<line x1="${x}" y1="${297 + i * 60}" x2="${x}" y2="${352 + i * 60}" stroke="${p.accent}" stroke-width="8"/>`
+        ).join("") +
+        [120, 300, 480, 660].map((cx, i) =>
+          `<path d="M${cx - 56} ${640 + (i % 2) * 90} h84 a22 22 0 1 0 -22 -22 a17 17 0 1 0 17 17" fill="none" stroke="${mid}" stroke-width="11" stroke-linecap="round"/>`
+        ).join("") +
+        `<path d="M0 900 C180 830 300 790 400 790 C500 790 620 830 800 900 C620 946 180 946 0 900 Z" fill="${deep}"/>` +
+        [0, 1].map((i) => `<path d="M${40 + i * 30} ${928 + i * 26} C260 ${884 + i * 26} 540 ${884 + i * 26} ${760 - i * 30} ${928 + i * 26}" fill="none" stroke="${p.accent}" stroke-width="8"/>`).join("")
+      );
+    case "sepia": // Surat Sepia — envelope, letter, stamp, wax seal
+      return (
+        `<g transform="rotate(-4 400 430)"><rect x="190" y="150" width="420" height="560" fill="${p.sky[0]}" stroke="${deep}" stroke-width="7"/>` +
+        [270, 340, 410, 480, 550].map((y, i) => `<line x1="250" y1="${y}" x2="${i % 2 ? 450 : 550}" y2="${y}" stroke="${mid}" stroke-width="11" stroke-linecap="round" opacity="0.75"/>`).join("") +
+        `<rect x="492" y="182" width="84" height="108" fill="${p.accent}"/><path d="M504 272 C522 226 546 226 564 272 Z" fill="${p.sky[0]}"/>` +
+        `<circle cx="470" cy="238" r="52" fill="none" stroke="${deep}" stroke-width="6" opacity="0.6"/><circle cx="470" cy="238" r="36" fill="none" stroke="${deep}" stroke-width="4" opacity="0.5"/></g>` +
+        `<path d="M40 640 L400 820 L760 640 L760 1000 L40 1000 Z" fill="${mid}"/>` +
+        `<path d="M40 640 L400 820 L760 640" fill="none" stroke="${p.accent}" stroke-width="10"/>` +
+        `<path d="M40 1000 L270 800 M760 1000 L530 800" stroke="${p.sky[0]}" stroke-width="7" opacity="0.7"/>` +
+        `<circle cx="400" cy="798" r="72" fill="${deep}"/><circle cx="400" cy="798" r="72" fill="none" stroke="${deep}" stroke-width="18" stroke-dasharray="14 16" stroke-linecap="round"/>` +
+        `<path d="M400 838 C362 804 374 762 400 782 C426 762 438 804 400 838 Z" fill="${p.sky[0]}"/>`
+      );
+    case "kapel": // Kapel Putih — chapel window, stained glass, white flowers
+      return (
+        `<circle cx="400" cy="300" r="190" fill="${p.sun}" opacity="0.45"/>` +
+        [110, 690].map((x) => `<path d="M${x - 62} 1000 V520 C${x - 62} 430 ${x - 26} 380 ${x} 362 C${x + 26} 380 ${x + 62} 430 ${x + 62} 520 V1000 Z" fill="${soft}"/>`).join("") +
+        `<path d="M238 1000 V470 C238 300 316 190 400 150 C484 190 562 300 562 470 V1000 Z" fill="${p.sky[0]}" stroke="${deep}" stroke-width="12"/>` +
+        `<path d="M400 156 V1000 M242 470 H558 M282 660 H518" stroke="${p.accent}" stroke-width="9"/>` +
+        `<circle cx="400" cy="330" r="62" fill="${p.accent}" opacity="0.9"/><path d="M400 238 V422 M352 292 H448" stroke="${p.sky[0]}" stroke-width="15"/>` +
+        `<path d="M322 900 C356 838 444 838 478 900 C430 868 370 868 322 900 Z" fill="${mid}"/>` +
+        flower(130, 910, 52, p.sky[0], p.accent) + flower(670, 910, 52, p.sky[0], p.accent) +
+        flower(225, 955, 36, p.accent, p.sun) + flower(575, 955, 36, p.accent, p.sun)
+      );
+    case "samudra": // Angin Samudra — sun, sailboat, layered waves
+      return (
+        `<circle cx="400" cy="300" r="128" fill="${p.sun}"/><circle cx="400" cy="300" r="176" fill="none" stroke="${p.accent}" stroke-width="9" opacity="0.7"/>` +
+        [150, 640].map((cx, i) => `<path d="M${cx - 52} ${180 + i * 70} q26 -24 52 0 q26 -24 52 0" fill="none" stroke="${ink}" stroke-width="9" stroke-linecap="round"/>`).join("") +
+        `<path d="M0 560 C170 500 330 560 500 520 C640 488 730 530 800 505 L800 1000 L0 1000 Z" fill="${soft}"/>` +
+        `<g transform="translate(520 520)"><path d="M-110 62 C-60 96 70 96 122 56 L84 104 L-72 104 Z" fill="${deep}"/><path d="M6 56 V-128 L104 46 Z" fill="${p.sky[0]}" stroke="${deep}" stroke-width="7"/><path d="M-8 56 V-84 L-76 46 Z" fill="${p.accent}"/></g>` +
+        [0, 1, 2].map((i) => {
+          const y = 700 + i * 96;
+          return `<path d="M-20 ${y} q52 -36 104 0 t104 0 t104 0 t104 0 t104 0 t104 0 t104 0 t104 0" fill="none" stroke="${i % 2 ? mid : deep}" stroke-width="15" opacity="${0.95 - i * 0.2}"/>`;
+        }).join("") +
+        `<path d="M0 958 C220 922 580 922 800 958 L800 1000 L0 1000 Z" fill="${p.accent}" opacity="0.75"/>`
+      );
+    case "ilustrasi": // Ilustrasi Berdua — flat couple, balloons, stickers
+      return (
+        `<circle cx="140" cy="170" r="66" fill="${p.sun}"/>` +
+        [610, 700].map((cx, i) => `<path d="M${cx} ${130 + i * 110} l11 25 27 3 -20 18 5 27 -23 -14 -23 14 5 -27 -20 -18 27 -3 Z" fill="${i ? p.accent : mid}"/>`).join("") +
+        `<path d="M0 790 C180 710 340 770 520 730 C660 700 750 740 800 720 L800 1000 L0 1000 Z" fill="${soft}"/>` +
+        `<path d="M268 330 C214 278 236 208 268 238 C300 208 322 278 268 330 Z" fill="${p.accent}"/>` +
+        `<path d="M532 310 C484 262 503 198 532 225 C561 198 580 262 532 310 Z" fill="${mid}"/>` +
+        `<path d="M268 330 C292 420 322 470 352 520 M532 310 C508 410 478 468 448 520" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round"/>` +
+        `<circle cx="342" cy="545" r="42" fill="${p.sun}"/><path d="M306 592 C284 680 272 760 266 850 L420 850 C412 756 396 672 374 592 C352 574 326 574 306 592 Z" fill="${mid}"/>` +
+        `<circle cx="462" cy="540" r="42" fill="${p.sun}"/><path d="M420 588 h84 l14 262 h-46 l-12 -150 l-12 150 h-46 Z" fill="${p.accent}"/>` +
+        `<path d="M374 640 C404 668 428 668 448 638" fill="none" stroke="${ink}" stroke-width="16" stroke-linecap="round"/>` +
+        [110, 205, 595, 690].map((cx, i) => `<circle cx="${cx}" cy="${850 - (i % 2) * 46}" r="17" fill="${i % 2 ? p.accent : mid}"/>`).join("") +
+        flower(120, 640, 40, p.sky[0], p.accent) + flower(680, 620, 40, p.sky[0], p.accent)
       );
   }
 };
@@ -431,6 +521,93 @@ const DUMMIES: Record<string, DummySpec> = {
     story: ["Bertemu di balai adat Melayu.", "Lamaran berbalas pantun keluarga.", "Menuju hari anggun kami."],
     bank: "BSI",
   },
+  // Mihrab Zamrud — Islami modern, emerald and soft gold.
+  "mihrab-zamrud": {
+    bride: { short: "Aisyah", full: "Aisyah Nur Ramadhani, S.Pd.I.", father: "Bapak H. Muhammad Ridwan", mother: "Ibu Hj. Siti Maryam" },
+    groom: { short: "Bilal", full: "Bilal Ahmad Fauzi, S.E.", father: "Bapak H. Ahmad Fauzi", mother: "Ibu Hj. Nur Hidayah" },
+    daysAhead: 88,
+    locationName: "Masjid Raya Baiturrahman",
+    locationCity: "Semarang",
+    palette: { sky: ["#f8f3e7", "#dce8d8"], sun: "#e6cf9e", hills: ["#7fae94", "#2d6a4f", "#14532d"], silhouette: "#0c3527", accent: "#c9a45c" },
+    scene: "mihrab",
+    dressCode: { colors: ["#14532d", "#c9a45c", "#f8f3e7"], note: "Busana sopan zamrud, emas lembut, dan gading." },
+    story: ["Dipertemukan dalam majelis ilmu.", "Khitbah dengan restu keluarga.", "Menuju akad di bawah lengkung mihrab."],
+    bank: "BSI",
+  },
+  // Hong Emas — Tionghoa kontemporer, red and gold.
+  "hong-emas": {
+    bride: { short: "Mei", full: "Mei Ling Hartono, S.E.", father: "Bapak Hartono Wijaya", mother: "Ibu Lianawati Chen" },
+    groom: { short: "Kevin", full: "Kevin Alexander Lim, S.T.", father: "Bapak Lim Kian Hok", mother: "Ibu Grace Tanuwijaya" },
+    daysAhead: 102,
+    locationName: "Grand Ballroom Hotel Mulia",
+    locationCity: "Jakarta Pusat",
+    palette: { sky: ["#fff6e5", "#f3ddba"], sun: "#f0d48a", hills: ["#c14b52", "#a31621", "#5d0a12"], silhouette: "#2b0d10", accent: "#d4af37" },
+    scene: "hong",
+    dressCode: { colors: ["#a31621", "#d4af37", "#fff6e5"], note: "Merah keberuntungan dan emas — meriah dan anggun." },
+    greeting: "Salam Sejahtera",
+    intro: "Dengan penuh sukacita, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
+    quote: { text: "Benang merah yang tak terlihat mengikat dua hati yang ditakdirkan bertemu, sejauh apa pun jaraknya.", ref: "—" },
+    story: ["Bertemu di perayaan keluarga.", "Sangjit dan tea pai penuh tawa.", "Menuju hari merah keemasan kami."],
+    bank: "BCA",
+  },
+  // Surat Sepia — vintage letter, sepia and burgundy.
+  "surat-sepia": {
+    bride: { short: "Rani", full: "Rani Puspita Dewi, S.S.", father: "Bapak Drs. Bambang Puspito", mother: "Ibu Sri Wahyuni" },
+    groom: { short: "Bimo", full: "Bimo Prasetyo, S.Ars.", father: "Bapak Ir. Hadi Prasetyo", mother: "Ibu Ratna Dewi" },
+    daysAhead: 74,
+    locationName: "Gedung Arsip Nasional",
+    locationCity: "Jakarta Barat",
+    palette: { sky: ["#f4ead2", "#e8dcc4"], sun: "#e2c98f", hills: ["#c2a878", "#7a3b3b", "#4a3428"], silhouette: "#33241b", accent: "#a98a54" },
+    scene: "sepia",
+    dressCode: { colors: ["#7a3b3b", "#a98a54", "#e8dcc4"], note: "Sepia dan burgundy pudar — sentuhan vintage dipersilakan." },
+    story: ["Kartu pos pertama dari kota lama.", "Surat lamaran bersegel lilin.", "Menuju bab terakhir yang bahagia."],
+    bank: "Mandiri",
+  },
+  // Kapel Putih — pemberkatan terang, white and pale gold.
+  "kapel-putih": {
+    bride: { short: "Maria", full: "Maria Angelina Putri, S.Ked.", father: "Bapak Yohanes Budi Santoso", mother: "Ibu Theresia Lestari" },
+    groom: { short: "Yohanes", full: "Yohanes Kristianto, S.T.", father: "Bapak Paulus Kristianto", mother: "Ibu Anna Wijaya" },
+    daysAhead: 95,
+    locationName: "Kapel Santa Maria",
+    locationCity: "Bogor",
+    palette: { sky: ["#ffffff", "#f7f1e6"], sun: "#f2dfae", hills: ["#b9c6d4", "#7c8da6", "#46586e"], silhouette: "#2e3a47", accent: "#cbb27a" },
+    scene: "kapel",
+    dressCode: { colors: ["#7c8da6", "#cbb27a", "#ffffff"], note: "Putih, biru abu, dan emas pucat — terang dan khidmat." },
+    greeting: "Salam Sejahtera",
+    intro: "Atas kasih dan penyertaan Tuhan, kami bermaksud menyelenggarakan pemberkatan pernikahan putra-putri kami.",
+    quote: { text: "Kasih itu sabar, kasih itu murah hati; ia tidak cemburu, tidak memegahkan diri, dan tidak sombong.", ref: "1 Korintus 13:4" },
+    story: ["Bertemu dalam pelayanan yang sama.", "Lamaran di hadapan keluarga.", "Menuju pemberkatan kami."],
+    bank: "BCA",
+  },
+  // Angin Samudra — pantai modern, sea blue and sand.
+  "angin-samudra": {
+    bride: { short: "Nayla", full: "Nayla Zahra Kamila, S.Par.", father: "Bapak H. Kamiludin", mother: "Ibu Hj. Ratna Sari" },
+    groom: { short: "Raka", full: "Raka Aditya Pradana, S.T.", father: "Bapak Ir. Aditya Pradana", mother: "Ibu Maya Kusuma" },
+    daysAhead: 118,
+    locationName: "Pantai Jimbaran",
+    locationCity: "Badung, Bali",
+    palette: { sky: ["#fbffff", "#d9eef2"], sun: "#f7d9a8", hills: ["#7fb6c4", "#1f5f73", "#123f4e"], silhouette: "#173a47", accent: "#e39a7b" },
+    scene: "samudra",
+    dressCode: { colors: ["#1f5f73", "#e39a7b", "#ead9b8"], note: "Biru laut, koral, dan pasir — santai tepi pantai." },
+    story: ["Bertemu saat matahari terbenam di pantai.", "Lamaran di atas perahu kecil.", "Berlayar menuju hari bahagia."],
+    bank: "BNI",
+  },
+  // Ilustrasi Berdua — playful, no couple photos.
+  "ilustrasi-berdua": {
+    bride: { short: "Tania", full: "Tania Kirana, S.Ds.", father: "Bapak Bambang Kirana", mother: "Ibu Dewi Lestari" },
+    groom: { short: "Dito", full: "Dito Pradana, S.Kom.", father: "Bapak Hadi Pradana", mother: "Ibu Sari Wahyuni" },
+    daysAhead: 66,
+    locationName: "Taman Mini Indonesia Indah",
+    locationCity: "Jakarta Timur",
+    palette: { sky: ["#fff6e9", "#fdeeda"], sun: "#e9c46a", hills: ["#a8c3a0", "#4e7a5a", "#2c4f38"], silhouette: "#263238", accent: "#e8836b" },
+    scene: "ilustrasi",
+    dressCode: { colors: ["#4e7a5a", "#e8836b", "#e9c46a"], note: "Warna cerah terkendali — santai dan ceria." },
+    greeting: "Halo, Keluarga dan Sahabat!",
+    intro: "Kami punya kabar bahagia: dua tokoh utama cerita ini akan menikah, dan kamu diundang merayakannya.",
+    quote: { text: "Cerita terbaik selalu dimulai dengan dua orang yang memilih berjalan berdua.", ref: "—" },
+    story: ["Panel satu: bertemu di kedai kopi.", "Panel dua: lamaran dengan balon hati.", "Panel terakhir: hari bahagia kami!"],
+    bank: "BRI",
+  },
 };
 
 function dummyData(version: string): InvitationData {
@@ -595,6 +772,18 @@ export default function CatalogPreview({ version }: { version: string }) {
               <TemplateUlosDanau data={data} slug="pratinjau-katalog" preview previewOpened />
             ) : v === "pucuk-melayu" ? (
               <TemplatePucukMelayu data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "mihrab-zamrud" ? (
+              <TemplateMihrabZamrud data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "hong-emas" ? (
+              <TemplateHongEmas data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "surat-sepia" ? (
+              <TemplateSuratSepia data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "kapel-putih" ? (
+              <TemplateKapelPutih data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "angin-samudra" ? (
+              <TemplateAnginSamudra data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "ilustrasi-berdua" ? (
+              <TemplateIlustrasiBerdua data={data} slug="pratinjau-katalog" preview previewOpened />
             ) : v === "editorial-gading" ? (
               <TemplateEditorialGading data={data} slug="pratinjau-katalog" preview previewOpened />
             ) : v === "monogram-sakinah" ? (

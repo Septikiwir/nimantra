@@ -172,6 +172,48 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       badge: "Baru",
       demoUrl: "/raymond-lusi/pucuk-melayu",
     },
+    {
+      version: "mihrab-zamrud",
+      name: "Mihrab Zamrud",
+      character: "Islami modern: lengkung mihrab zamrud dan lentera gantung. Foto opsional.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/mihrab-zamrud",
+    },
+    {
+      version: "hong-emas",
+      name: "Hong Emas",
+      character: "Tionghoa kontemporer: merah-emas, medali ganda, dan lampion. Foto opsional.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/hong-emas",
+    },
+    {
+      version: "surat-sepia",
+      name: "Surat Sepia",
+      character: "Vintage surat cinta: kertas sepia, perangko, dan segel lilin. Foto opsional.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/surat-sepia",
+    },
+    {
+      version: "kapel-putih",
+      name: "Kapel Putih",
+      character: "Pemberkatan terang: jendela kapel dan kaca patri lembut. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/kapel-putih",
+    },
+    {
+      version: "angin-samudra",
+      name: "Angin Samudra",
+      character: "Pantai modern: ombak berlapis dan perahu layar. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/angin-samudra",
+    },
+    {
+      version: "ilustrasi-berdua",
+      name: "Ilustrasi Berdua",
+      character: "Playful tanpa foto: ilustrasi pasangan orisinal dan stiker warna.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/ilustrasi-berdua",
+    },
   ],
   features: [
     {

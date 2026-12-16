@@ -17,6 +17,12 @@ const TemplateSongketMinang = dynamic(() => import("@/components/templates/AdatT
 const TemplateKambojaBali = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateKambojaBali), { ssr: false });
 const TemplateUlosDanau = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateUlosDanau), { ssr: false });
 const TemplatePucukMelayu = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplatePucukMelayu), { ssr: false });
+const TemplateMihrabZamrud = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateMihrabZamrud), { ssr: false });
+const TemplateHongEmas = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateHongEmas), { ssr: false });
+const TemplateSuratSepia = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateSuratSepia), { ssr: false });
+const TemplateKapelPutih = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateKapelPutih), { ssr: false });
+const TemplateAnginSamudra = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateAnginSamudra), { ssr: false });
+const TemplateIlustrasiBerdua = dynamic(() => import("@/components/templates/BatchTemplates").then((m) => m.TemplateIlustrasiBerdua), { ssr: false });
 
 type PreviewContent = Partial<InvitationData> & Record<string, unknown>;
 
@@ -262,6 +268,18 @@ export default function InvitationPreview({
             <TemplateUlosDanau data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "pucuk-melayu" ? (
             <TemplatePucukMelayu data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "mihrab-zamrud" ? (
+            <TemplateMihrabZamrud data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "hong-emas" ? (
+            <TemplateHongEmas data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "surat-sepia" ? (
+            <TemplateSuratSepia data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "kapel-putih" ? (
+            <TemplateKapelPutih data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "angin-samudra" ? (
+            <TemplateAnginSamudra data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "ilustrasi-berdua" ? (
+            <TemplateIlustrasiBerdua data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "editorial-gading" ? (
             <TemplateEditorialGading data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "monogram-sakinah" ? (

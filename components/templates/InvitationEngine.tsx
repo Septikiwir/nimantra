@@ -37,9 +37,21 @@ export type AdatVariant =
   | "ulos-danau"
   | "pucuk-melayu";
 
-export type EngineVariant = "editorial-gading" | "monogram-sakinah" | AdatVariant;
+/** Scene-composition variants beyond the adat batch (same engine). */
+export type BatchVariant =
+  | "mihrab-zamrud"
+  | "hong-emas"
+  | "surat-sepia"
+  | "kapel-putih"
+  | "angin-samudra"
+  | "ilustrasi-berdua";
 
-interface AdatTheme {
+/** Every variant rendered with the layered-scene cover composition. */
+export type SceneVariant = AdatVariant | BatchVariant;
+
+export type EngineVariant = "editorial-gading" | "monogram-sakinah" | SceneVariant;
+
+interface SceneTheme {
   /** CSS-module token class for this variant. */
   className: string;
   /** Cover eyebrow naming the ceremony in its own tradition. */
@@ -53,7 +65,7 @@ interface AdatTheme {
   quoteRef?: string;
 }
 
-const ADAT_THEMES: Record<AdatVariant, AdatTheme> = {
+const SCENE_THEMES: Record<SceneVariant, SceneTheme> = {
   "sogan-keraton": {
     className: "sogan",
     coverEyebrow: "Pawiwahan",
@@ -93,17 +105,59 @@ const ADAT_THEMES: Record<AdatVariant, AdatTheme> = {
     coverEyebrow: "Majelis Pernikahan",
     eventTitles: ["Akad Nikah", "Bersanding / Resepsi"],
   },
+  "mihrab-zamrud": {
+    className: "mihrab",
+    coverEyebrow: "Walimatul 'Urs",
+    eventTitles: ["Akad Nikah", "Walimah / Resepsi"],
+  },
+  "hong-emas": {
+    className: "hong",
+    coverEyebrow: "Perayaan Pernikahan",
+    eventTitles: ["Pemberkatan / Akad", "Resepsi"],
+    greeting: "Salam Sejahtera",
+    intro:
+      "Dengan penuh sukacita dan rasa syukur, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
+  },
+  "surat-sepia": {
+    className: "sepia",
+    coverEyebrow: "Surat Undangan",
+    eventTitles: ["Akad Nikah", "Resepsi"],
+  },
+  "kapel-putih": {
+    className: "kapel",
+    coverEyebrow: "Pemberkatan Pernikahan",
+    eventTitles: ["Pemberkatan", "Resepsi"],
+    greeting: "Salam Sejahtera",
+    intro:
+      "Atas kasih dan penyertaan Tuhan, kami bermaksud menyelenggarakan pemberkatan pernikahan putra-putri kami.",
+    quote:
+      "Kasih itu sabar, kasih itu murah hati; ia tidak cemburu, tidak memegahkan diri, dan tidak sombong.",
+    quoteRef: "1 Korintus 13:4",
+  },
+  "angin-samudra": {
+    className: "samudra",
+    coverEyebrow: "Pernikahan di Tepi Laut",
+    eventTitles: ["Akad Nikah", "Resepsi"],
+  },
+  "ilustrasi-berdua": {
+    className: "ilustrasi",
+    coverEyebrow: "Undangan Kami",
+    eventTitles: ["Akad Nikah", "Resepsi"],
+    greeting: "Halo, Keluarga dan Sahabat!",
+    intro:
+      "Kami punya kabar bahagia: dua tokoh utama cerita ini akan menikah, dan kamu diundang merayakannya bersama kami.",
+  },
 };
 
-function isAdat(variant: EngineVariant): variant is AdatVariant {
-  return variant in ADAT_THEMES;
+function isScene(variant: EngineVariant): variant is SceneVariant {
+  return variant in SCENE_THEMES;
 }
 
 /**
  * Original SVG ornament band per adat variant. Generic geometric motifs
  * drawn for Nimantra — no sacred symbols, no copied artwork.
  */
-function AdatOrnament({ variant }: { variant: AdatVariant }) {
+function TemplateOrnament({ variant }: { variant: SceneVariant }) {
   const common = {
     className: styles.ornamentBand,
     viewBox: "0 0 360 44",
@@ -188,6 +242,81 @@ function AdatOrnament({ variant }: { variant: AdatVariant }) {
             </g>
           ))}
           <path d="M0 42 H360" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      );
+    case "mihrab-zamrud":
+      // Eight-point stars between mihrab arch outlines.
+      return (
+        <svg {...common}>
+          {[45, 135, 225, 315].map((cx) => (
+            <g key={cx} stroke="currentColor" strokeWidth="1.5">
+              <path d={`M${cx - 20} 42 V22 C${cx - 20} 10 ${cx - 8} 4 ${cx} 2 C${cx + 8} 4 ${cx + 20} 10 ${cx + 20} 22 V42`} />
+              <path d={`M${cx} 14 l3.4 6.6 6.6 3.4 -6.6 3.4 -3.4 6.6 -3.4 -6.6 -6.6 -3.4 6.6 -3.4 Z`} fill="var(--gold)" stroke="none" />
+            </g>
+          ))}
+          <path d="M0 43 H360" stroke="var(--gold)" strokeWidth="1.6" />
+        </svg>
+      );
+    case "hong-emas":
+      // Stylised cloud swirls (awan) over a gold rule.
+      return (
+        <svg {...common}>
+          {[40, 110, 180, 250, 320].map((cx, i) => (
+            <g key={cx} stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d={`M${cx - 26} 30 h34 a9 9 0 1 0 -9 -9 a7 7 0 1 0 7 7`} transform={i % 2 ? `translate(0 -8)` : undefined} />
+              <path d={`M${cx - 14} 38 h26`} stroke="var(--gold)" />
+            </g>
+          ))}
+        </svg>
+      );
+    case "surat-sepia":
+      // Postage-stamp perforations with a postmark ring.
+      return (
+        <svg {...common}>
+          <rect x="8" y="8" width="344" height="28" stroke="currentColor" strokeWidth="1.6" strokeDasharray="5 5" />
+          {[70, 150, 230].map((cx) => (
+            <path key={cx} d={`M${cx} 30 C${cx + 14} 16 ${cx + 34} 16 ${cx + 48} 30`} stroke="currentColor" strokeWidth="1.4" opacity="0.7" />
+          ))}
+          <circle cx="316" cy="22" r="15" stroke="var(--gold)" strokeWidth="2" />
+          <circle cx="316" cy="22" r="9" stroke="var(--gold)" strokeWidth="1.2" opacity="0.7" />
+        </svg>
+      );
+    case "kapel-putih":
+      // Chapel window arches with a small cross of light in each.
+      return (
+        <svg {...common}>
+          {[45, 115, 180, 245, 315].map((cx) => (
+            <g key={cx} stroke="currentColor" strokeWidth="1.6">
+              <path d={`M${cx - 17} 42 V20 C${cx - 17} 9 ${cx - 7} 3 ${cx} 2 C${cx + 7} 3 ${cx + 17} 9 ${cx + 17} 20 V42`} />
+              <path d={`M${cx} 12 V34 M${cx - 7} 20 H${cx + 7}`} stroke="var(--gold)" strokeWidth="1.8" />
+            </g>
+          ))}
+        </svg>
+      );
+    case "angin-samudra":
+      // Layered wave lines with a rising sun dot.
+      return (
+        <svg {...common}>
+          <circle cx="180" cy="13" r="8" fill="var(--gold)" />
+          {[24, 33, 42].map((y, i) => (
+            <path key={y} d={`M-6 ${y} q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0`} stroke="currentColor" strokeWidth="2" opacity={0.95 - i * 0.28} />
+          ))}
+        </svg>
+      );
+    case "ilustrasi-berdua":
+      // Sticker stars, hearts, and dots in a playful row.
+      return (
+        <svg {...common}>
+          {[36, 108, 180, 252, 324].map((cx, i) =>
+            i % 2 ? (
+              <path key={cx} d={`M${cx} 34 C${cx - 16} 20 ${cx - 12} 4 ${cx} 12 C${cx + 12} 4 ${cx + 16} 20 ${cx} 34 Z`} fill="var(--gold)" />
+            ) : (
+              <path key={cx} d={`M${cx} 6 l4.4 9.6 10.6 1.2 -7.8 7.2 2.1 10.4 -9.3 -5.3 -9.3 5.3 2.1 -10.4 -7.8 -7.2 10.6 -1.2 Z`} fill="currentColor" opacity="0.9" />
+            )
+          )}
+          {[72, 144, 216, 288].map((cx) => (
+            <circle key={cx} cx={cx} cy="22" r="4" fill="var(--gold)" />
+          ))}
         </svg>
       );
   }
@@ -331,6 +460,82 @@ function IconicObject({
           <path d="M20 82 H80" stroke="var(--gold)" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
       );
+    case "mihrab-zamrud":
+      // Hanging lantern inside a mihrab arch.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M18 94 V44 C18 24 34 12 50 6 C66 12 82 24 82 44 V94" stroke="currentColor" strokeWidth="2.2" />
+          <path d="M50 10 V26" stroke="var(--gold)" strokeWidth="2.4" />
+          <path d="M38 34 h24 l5 10 -5 26 h-24 l-5 -26 Z" fill="var(--accent)" />
+          <path d="M38 34 h24 M36 56 h28" stroke="var(--gold)" strokeWidth="2" />
+          <circle cx="50" cy="52" r="7" fill="var(--gold)" />
+          <path d="M50 70 v10 M44 86 h12" stroke="var(--gold)" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      );
+    case "hong-emas":
+      // Double-ring medallion with a cloud swirl heart.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="45" stroke="var(--gold)" strokeWidth="2.6" />
+          <circle cx="50" cy="50" r="36" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M26 62 h34 a11 11 0 1 0 -11 -11 a8.5 8.5 0 1 0 8.5 8.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          <path d="M34 74 h32" stroke="var(--gold)" strokeWidth="3" strokeLinecap="round" />
+          {[50, 14, 86].map((cx, i) => (
+            <circle key={cx} cx={cx} cy={i === 0 ? 5 : 50} r="3.4" fill="var(--gold)" />
+          ))}
+          <circle cx="50" cy="95" r="3.4" fill="var(--gold)" />
+        </svg>
+      );
+    case "surat-sepia":
+      // Wax seal: scalloped burgundy disc over a ribbon.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M36 70 L28 95 L43 86 L50 97 L57 86 L72 95 L64 70" fill="var(--gold)" opacity="0.8" />
+          <path d="M50 8 a42 42 0 1 1 -0.01 0" fill="var(--accent)" stroke="var(--accent)" strokeWidth="7" strokeDasharray="6 7" strokeLinecap="round" />
+          <circle cx="50" cy="50" r="30" fill="var(--accent)" />
+          <circle cx="50" cy="50" r="23" stroke="var(--paper)" strokeWidth="1.2" opacity="0.75" />
+          {center ? (
+            <text x="50" y="56" textAnchor="middle" className={`${styles.iconicText} ${styles.iconicTextLight}`}>
+              {initialsText}
+            </text>
+          ) : (
+            <path d="M50 66 C34 52 38 34 50 42 C62 34 66 52 50 66 Z" fill="var(--paper)" />
+          )}
+        </svg>
+      );
+    case "kapel-putih":
+      // Chapel window with stained-glass panes and a dove of light.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M24 94 V42 C24 22 38 10 50 5 C62 10 76 22 76 42 V94 Z" fill="var(--card)" stroke="currentColor" strokeWidth="2.4" />
+          <path d="M50 8 V94 M25 44 H75 M32 70 H68" stroke="var(--gold)" strokeWidth="1.8" />
+          <circle cx="50" cy="30" r="9" fill="var(--gold)" opacity="0.85" />
+          <path d="M38 82 C44 72 56 72 62 82 C55 78 45 78 38 82 Z" fill="currentColor" opacity="0.8" />
+        </svg>
+      );
+    case "angin-samudra":
+      // Compass rose over a wave.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="44" r="34" stroke="currentColor" strokeWidth="2.2" />
+          <path d="M50 14 L57 44 L50 74 L43 44 Z" fill="var(--accent)" />
+          <path d="M20 44 L50 37 L80 44 L50 51 Z" fill="var(--gold)" />
+          <circle cx="50" cy="44" r="5" fill="var(--card)" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M12 90 q9.5 -8 19 0 t19 0 t19 0 t19 0" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "ilustrasi-berdua":
+      // Two heart balloons tied together.
+      return (
+        <svg className={cls} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M36 52 C16 36 22 12 36 22 C50 12 56 36 36 52 Z" fill="var(--accent)" />
+          <path d="M66 48 C49 33 54 11 66 20 C78 11 83 33 66 48 Z" fill="var(--gold)" />
+          <path d="M36 52 C40 68 46 76 50 92 M66 48 C62 66 56 78 50 92" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          <circle cx="50" cy="93" r="3.4" fill="currentColor" />
+          <circle cx="28" cy="30" r="4" fill="var(--paper)" opacity="0.8" />
+          <circle cx="59" cy="27" r="3.4" fill="var(--paper)" opacity="0.85" />
+        </svg>
+      );
   }
 }
 
@@ -350,7 +555,7 @@ function SectionDivider({ variant, initialsText }: { variant: EngineVariant; ini
  * Layers drift very slowly on the live guest surface only; preview and
  * catalog stay still, and prefers-reduced-motion disables the drift.
  */
-function AdatScene({ variant, compact = false }: { variant: AdatVariant; compact?: boolean }) {
+function TemplateScene({ variant, compact = false }: { variant: SceneVariant; compact?: boolean }) {
   const cls = `${styles.scene} ${compact ? styles.sceneCompact : ""}`;
   const back = styles.sceneBack;
   const mid = styles.sceneMid;
@@ -527,6 +732,190 @@ function AdatScene({ variant, compact = false }: { variant: AdatVariant; compact
                 <path d={`M${cx - 18} 196 L${cx} 142 L${cx + 18} 196`} />
                 <path d={`M${cx - 9} 196 L${cx} 162 L${cx + 9} 196`} opacity="0.6" />
               </g>
+            ))}
+          </g>
+        </svg>
+      );
+    case "mihrab-zamrud":
+      // Layered mihrab arches, dome skyline, hanging lanterns.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="180" cy="52" r="27" fill="var(--gold)" opacity="0.8" />
+            <path d="M180 22 C204 44 218 66 220 96 L140 96 C142 66 156 44 180 22 Z" fill="currentColor" opacity="0.4" />
+            <rect x="176" y="8" width="8" height="20" fill="var(--gold)" />
+            {[52, 308].map((x) => (
+              <g key={x} fill="currentColor" opacity="0.45">
+                <rect x={x - 7} y="62" width="14" height="104" />
+                <path d={`M${x - 13} 64 C${x - 6} 46 ${x + 6} 46 ${x + 13} 64 Z`} />
+                <rect x={x - 12} y="92" width="24" height="7" fill="var(--gold)" />
+              </g>
+            ))}
+          </g>
+          <g className={mid}>
+            <path d="M86 210 V118 C86 76 128 50 180 38 C232 50 274 76 274 118 V210" stroke="currentColor" strokeWidth="7" opacity="0.75" />
+            <path d="M112 210 V126 C112 92 142 70 180 60 C218 70 248 92 248 126 V210" stroke="var(--gold)" strokeWidth="3" opacity="0.9" />
+            {[128, 180, 232].map((x, i) => (
+              <g key={x}>
+                <path d={`M${x} ${i === 1 ? 62 : 82} v16`} stroke="var(--gold)" strokeWidth="2.4" />
+                <path d={`M${x - 10} ${i === 1 ? 84 : 104} h20 l4 9 -4 22 h-20 l-4 -22 Z`} fill="currentColor" opacity="0.92" />
+                <circle cx={x} cy={i === 1 ? 99 : 119} r="5" fill="var(--gold)" />
+              </g>
+            ))}
+          </g>
+          <g className={front}>
+            <path d="M0 188 C80 174 150 186 220 178 C280 172 330 180 360 176 L360 210 L0 210 Z" fill="currentColor" opacity="0.68" />
+            {[58, 118, 180, 242, 302].map((cx) => (
+              <path key={cx} d={`M${cx} 190 l3 6.4 6.4 3 -6.4 3 -3 6.4 -3 -6.4 -6.4 -3 6.4 -3 Z`} fill="var(--gold)" />
+            ))}
+          </g>
+        </svg>
+      );
+    case "hong-emas":
+      // Lanterns and cloud swirls over tiled roof curves.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="180" cy="58" r="40" fill="none" stroke="var(--gold)" strokeWidth="3" opacity="0.85" />
+            <circle cx="180" cy="58" r="30" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.7" />
+            {[56, 120, 240, 304].map((cx, i) => (
+              <path key={cx} d={`M${cx - 30} ${52 + (i % 2) * 26} h38 a10 10 0 1 0 -10 -10 a8 8 0 1 0 8 8`} stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" opacity="0.65" />
+            ))}
+          </g>
+          <g className={mid}>
+            {[84, 180, 276].map((x, i) => (
+              <g key={x}>
+                <path d={`M${x} 0 v${34 + (i % 2) * 14}`} stroke="var(--gold)" strokeWidth="2.4" />
+                <ellipse cx={x} cy={64 + (i % 2) * 14} rx="27" ry="31" fill="currentColor" opacity="0.94" />
+                <path d={`M${x - 27} ${64 + (i % 2) * 14} h54 M${x} ${33 + (i % 2) * 14} v62`} stroke="var(--gold)" strokeWidth="2" opacity="0.9" />
+                <path d={`M${x - 12} ${95 + (i % 2) * 14} h24 M${x} ${95 + (i % 2) * 14} v18`} stroke="var(--gold)" strokeWidth="2.6" strokeLinecap="round" />
+              </g>
+            ))}
+          </g>
+          <g className={front}>
+            <path d="M-10 176 C70 150 120 128 180 128 C240 128 290 150 370 176 C300 190 240 184 180 184 C120 184 60 190 -10 176 Z" fill="currentColor" opacity="0.88" />
+            {[0, 1, 2].map((i) => (
+              <path key={i} d={`M${18 + i * 10} ${188 + i * 8} C110 ${172 + i * 8} 250 ${172 + i * 8} ${342 - i * 10} ${188 + i * 8}`} stroke="var(--gold)" strokeWidth="2.4" opacity={0.9 - i * 0.25} fill="none" />
+            ))}
+            <rect x="0" y="204" width="360" height="6" fill="currentColor" opacity="0.7" />
+          </g>
+        </svg>
+      );
+    case "surat-sepia":
+      // Open envelope, letter sheet, stamps, and a wax seal.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="306" cy="44" r="30" stroke="currentColor" strokeWidth="2.4" opacity="0.55" />
+            <circle cx="306" cy="44" r="20" stroke="currentColor" strokeWidth="1.6" opacity="0.45" />
+            {[0, 1, 2].map((i) => (
+              <path key={i} d={`M18 ${36 + i * 18} C70 ${22 + i * 18} 120 ${46 + i * 18} 176 ${32 + i * 18}`} stroke="currentColor" strokeWidth="2" opacity="0.4" />
+            ))}
+          </g>
+          <g className={mid}>
+            <rect x="104" y="26" width="152" height="128" rx="4" fill="var(--card)" stroke="currentColor" strokeWidth="2.4" transform="rotate(-3 180 90)" />
+            {[58, 80, 102, 124].map((y, i) => (
+              <path key={y} d={`M128 ${y} h${i % 2 ? 72 : 104}`} stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.55" transform="rotate(-3 180 90)" />
+            ))}
+            <g transform="rotate(-3 180 90)">
+              <rect x="216" y="38" width="30" height="38" fill="var(--gold)" opacity="0.85" />
+              <path d="M221 68 C228 54 236 54 241 68 Z" fill="var(--card)" />
+            </g>
+          </g>
+          <g className={front}>
+            <path d="M28 116 L180 178 L332 116 L332 210 L28 210 Z" fill="currentColor" opacity="0.82" />
+            <path d="M28 116 L180 178 L332 116" stroke="var(--gold)" strokeWidth="3.4" fill="none" />
+            <path d="M28 210 L132 150 M332 210 L228 150" stroke="var(--paper)" strokeWidth="2.4" opacity="0.65" />
+            <circle cx="180" cy="168" r="24" fill="var(--gold)" />
+            <circle cx="180" cy="168" r="24" stroke="var(--gold)" strokeWidth="6" strokeDasharray="5 6" strokeLinecap="round" />
+            <path d="M180 180 C166 168 170 154 180 161 C190 154 194 168 180 180 Z" fill="var(--card)" />
+          </g>
+        </svg>
+      );
+    case "kapel-putih":
+      // Chapel facade: tall window, side arches, white flowers.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="180" cy="66" r="46" fill="var(--gold)" opacity="0.4" />
+            {[44, 316].map((x) => (
+              <path key={x} d={`M${x - 26} 210 V118 C${x - 26} 92 ${x - 10} 78 ${x} 72 C${x + 10} 78 ${x + 26} 92 ${x + 26} 118 V210 Z`} fill="currentColor" opacity="0.3" />
+            ))}
+          </g>
+          <g className={mid}>
+            <path d="M116 210 V104 C116 58 146 30 180 18 C214 30 244 58 244 104 V210 Z" fill="var(--card)" stroke="currentColor" strokeWidth="3.4" />
+            <path d="M180 20 V210 M118 104 H242 M134 152 H226" stroke="var(--gold)" strokeWidth="2.4" />
+            <circle cx="180" cy="66" r="19" fill="var(--gold)" opacity="0.9" />
+            <path d="M180 34 V98 M164 52 H196" stroke="var(--card)" strokeWidth="4" />
+            <path d="M150 196 C162 176 198 176 210 196 C194 186 166 186 150 196 Z" fill="currentColor" opacity="0.75" />
+          </g>
+          <g className={front}>
+            <path d="M0 196 C90 184 270 184 360 196 L360 210 L0 210 Z" fill="currentColor" opacity="0.55" />
+            {[52, 96, 264, 308].map((cx, i) => (
+              <g key={cx} transform={`translate(${cx} ${188 - (i % 2) * 10})`}>
+                {[0, 72, 144, 216, 288].map((deg) => (
+                  <ellipse key={deg} cx="0" cy="-8" rx="4.6" ry="9" fill="var(--card)" stroke="currentColor" strokeWidth="1.2" transform={`rotate(${deg})`} />
+                ))}
+                <circle r="3.2" fill="var(--gold)" />
+              </g>
+            ))}
+          </g>
+        </svg>
+      );
+    case "angin-samudra":
+      // Sun over layered waves with a sailboat and gulls.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="180" cy="74" r="42" fill="var(--gold)" opacity="0.9" />
+            <circle cx="180" cy="74" r="58" fill="none" stroke="var(--gold)" strokeWidth="2.4" opacity="0.55" />
+            {[70, 282].map((cx, i) => (
+              <path key={cx} d={`M${cx - 22} ${46 + i * 18} q11 -10 22 0 q11 -10 22 0`} stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" opacity="0.75" />
+            ))}
+          </g>
+          <g className={mid}>
+            <path d="M0 132 C60 112 120 132 180 120 C240 108 300 128 360 116 L360 210 L0 210 Z" fill="currentColor" opacity="0.42" />
+            <g transform="translate(248 108)">
+              <path d="M-38 30 C-18 42 24 42 42 28 L30 46 L-26 46 Z" fill="currentColor" />
+              <path d="M2 28 V-34 L34 24 Z" fill="var(--card)" stroke="currentColor" strokeWidth="2" />
+              <path d="M-3 28 V-20 L-26 24 Z" fill="var(--gold)" />
+            </g>
+          </g>
+          <g className={front}>
+            {[150, 168, 186].map((y, i) => (
+              <path key={y} d={`M-14 ${y} q18 -12 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0`} stroke="currentColor" strokeWidth="3.4" fill="none" opacity={0.9 - i * 0.22} />
+            ))}
+            <path d="M0 202 C90 190 270 190 360 202 L360 210 L0 210 Z" fill="var(--gold)" opacity="0.65" />
+          </g>
+        </svg>
+      );
+    case "ilustrasi-berdua":
+      // Original flat illustration: couple holding hands, balloons, stickers.
+      return (
+        <svg className={cls} viewBox="0 0 360 210" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+          <g className={back}>
+            <circle cx="66" cy="42" r="24" fill="var(--gold)" opacity="0.9" />
+            {[292, 326].map((cx, i) => (
+              <path key={cx} d={`M${cx} ${34 + i * 30} l4 9 10 1 -7.4 6.8 2 9.8 -8.6 -5 -8.6 5 2 -9.8 -7.4 -6.8 10 -1 Z`} fill="currentColor" opacity="0.75" />
+            ))}
+            <path d="M0 168 C70 140 140 160 210 148 C280 136 330 152 360 144 L360 210 L0 210 Z" fill="currentColor" opacity="0.34" />
+          </g>
+          <g className={mid}>
+            <path d="M132 78 C112 60 120 34 132 44 C144 34 152 60 132 78 Z" fill="var(--gold)" />
+            <path d="M228 70 C210 54 217 30 228 39 C239 30 246 54 228 70 Z" fill="currentColor" />
+            <path d="M132 78 C140 104 152 118 164 132 M228 70 C220 100 206 118 196 132" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            {/* bride figure */}
+            <circle cx="158" cy="122" r="13" fill="var(--gold)" />
+            <path d="M146 138 C138 162 134 182 132 202 L186 202 C182 180 176 158 168 138 C160 132 152 132 146 138 Z" fill="currentColor" />
+            {/* groom figure */}
+            <circle cx="204" cy="120" r="13" fill="var(--gold)" />
+            <path d="M190 136 h28 l5 66 h-15 l-4 -42 l-4 42 h-15 Z" fill="var(--gold)" opacity="0.92" />
+            <path d="M168 150 C180 160 190 160 198 148" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+          </g>
+          <g className={front}>
+            <path d="M0 198 C90 186 270 186 360 198 L360 210 L0 210 Z" fill="currentColor" opacity="0.6" />
+            {[44, 96, 264, 316].map((cx, i) => (
+              <circle key={cx} cx={cx} cy={186 - (i % 2) * 12} r="6" fill="var(--gold)" />
             ))}
           </g>
         </svg>
@@ -711,7 +1100,8 @@ export default function InvitationEngine({
 }: TemplateProps & { variant: EngineVariant }) {
   const data = useMemo(() => withInvitationDefaults(rawData), [rawData]);
   const sakinah = variant === "monogram-sakinah";
-  const adat = isAdat(variant) ? ADAT_THEMES[variant] : null;
+  const noFacePhoto = sakinah || variant === "ilustrasi-berdua";
+  const adat = isScene(variant) ? SCENE_THEMES[variant] : null;
   const visual = getTemplateMeta(variant)?.visual;
   const titles: TemplateSectionTitles = visual?.sectionTitles ?? {
     couple: ["Mempelai", "Dua Hati yang Berbahagia"],
@@ -728,6 +1118,8 @@ export default function InvitationEngine({
     : visual?.material === "perkamen" ? styles.matParchment
     : visual?.material === "velvet" ? styles.matVelvet
     : visual?.material === "damask" ? styles.matDamask
+    : visual?.material === "sutra" ? styles.matSatin
+    : visual?.material === "kanvas" ? styles.matCanvas
     : styles.matPaper;
   const dateParts = parseDateParts(data.event.date);
   const monogramText = initials(data.couple.bride.shortName, data.couple.groom.shortName);
@@ -976,12 +1368,12 @@ export default function InvitationEngine({
     data.media.introText ||
     adat?.intro ||
     "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.";
-  const openingPhoto = sakinah ? "" : data.media.openingPhoto || bride.photo || groom.photo;
-  const heroMedia = sakinah ? "" : data.media.heroVideo || openingPhoto;
+  const openingPhoto = noFacePhoto ? "" : data.media.openingPhoto || bride.photo || groom.photo;
+  const heroMedia = noFacePhoto ? "" : data.media.heroVideo || openingPhoto;
 
   const personCard = (person: typeof bride, role: string) => (
     <article className={styles.personCard} data-reveal>
-      {!sakinah && person.photo ? (
+      {!noFacePhoto && person.photo ? (
         <div className={styles.personPhoto}>
           <Image src={person.photo} alt={`Foto ${person.fullName || person.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} />
         </div>
@@ -1099,7 +1491,7 @@ export default function InvitationEngine({
           <div className={styles.coverInner}>
             <p className={styles.eyebrow}>{adat.coverEyebrow}</p>
             <div className={styles.sceneWrap}>
-              <AdatScene variant={variant as AdatVariant} />
+              <TemplateScene variant={variant as SceneVariant} />
               {openingPhoto ? (
                 <div className={`${styles.coverPhoto} ${styles.coverPhotoArch} ${styles.scenePhoto}`}>
                   <Image src={openingPhoto} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} priority />
@@ -1180,7 +1572,7 @@ export default function InvitationEngine({
             <>
               {adat && (
                 <div className={styles.sceneWrap}>
-                  <AdatScene variant={variant as AdatVariant} compact />
+                  <TemplateScene variant={variant as SceneVariant} compact />
                 </div>
               )}
               <p className={styles.eyebrow}>{adat ? adat.coverEyebrow : "The Wedding Of"}</p>
@@ -1396,7 +1788,7 @@ export default function InvitationEngine({
 
         <footer className={styles.closing}>
           <SectionDivider variant={variant} initialsText={monogramText} />
-          {adat && <AdatOrnament variant={variant as AdatVariant} />}
+          {adat && <TemplateOrnament variant={variant as SceneVariant} />}
           <p className={styles.muted}>
             Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i
             berkenan hadir dan memberikan doa restu.

@@ -25,6 +25,14 @@ test("registry ids are unique, stable-shaped, and include legacy + pilots", () =
     assert.equal(getTemplateMeta(id)?.category, "Adat", id);
     assert.equal(getTemplateMeta(id)?.family, "heritage", id);
   }
+  for (const id of ["mihrab-zamrud", "hong-emas", "surat-sepia", "kapel-putih", "angin-samudra", "ilustrasi-berdua"]) {
+    assert.equal(isTemplateId(id), true, id);
+    assert.ok(getTemplateMeta(id)?.visual, id);
+  }
+  assert.equal(getTemplateMeta("ilustrasi-berdua")?.photoRequirement, "none");
+  assert.equal(getTemplateMeta("ilustrasi-berdua")?.capabilities.couplePhotos, false);
+  assert.equal(getTemplateMeta("ilustrasi-berdua")?.capabilities.heroVideo, false);
+  assert.equal(TEMPLATES.length, 18);
   assert.equal(isTemplateId("v5"), false);
   assert.equal(isTemplateId(""), false);
   assert.equal(isTemplateId(undefined), false);
