@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { requireAuthenticatedAdmin } from "@/lib/server-auth";
+import sharp from "sharp";
 
 // Only the media types the admin form actually uploads. The stored extension
 // is derived from the MIME type, never from the client-supplied filename.
@@ -22,6 +23,18 @@ const ALLOWED_TYPES: Record<string, string> = {
 };
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
+// Cached egress is billed per byte served to guests, so photos are stored
+// as resized WebP instead of the camera original. Gallery/story photos are
+// shown small (quality 80, max 1200px); cover/hero/couple photos get
+// quality 88, max 1600px. Payment/QRIS images stay PNG (lossless, scannable)
+// and are only capped at 1200px. GIFs (possibly animated) pass through.
+const CONVERTIBLE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+
+function imageProfile(folder: string, hint: string) {
+  if (folder === "gallery" || folder === "story") return { maxWidth: 1200, quality: 80 };
+  if (hint.includes("logo")) return { maxWidth: 800, quality: 90 };
+  return { maxWidth: 1600, quality: 88 };
+}
 const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quote"];
 const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 
@@ -75,13 +88,60 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid upload path" }, { status: 400 });
     }
 
-    const path = `${slug}/${folder}/${Date.now()}-${randomUUID()}.${extension}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
+    let buffer: Buffer = Buffer.from(await file.arrayBuffer());
+    let storedExtension = extension;
+    let storedContentType = file.type;
+
+    if (CONVERTIBLE_TYPES.includes(file.type)) {
+      try {
+        const hint = (segments[2] || "").toLowerCase();
+        if (folder === "payment") {
+          // QRIS/bank images must stay crisp and scannable: keep PNG,
+          // only cap the width losslessly.
+          if (file.type === "image/png") {
+            buffer = await sharp(buffer)
+              .rotate()
+              .resize({ width: 1200, withoutEnlargement: true })
+              .png({ compressionLevel: 9 })
+              .toBuffer();
+          } else {
+            buffer = await sharp(buffer)
+              .rotate()
+              .resize({ width: 1200, withoutEnlargement: true })
+              .webp({ quality: 95 })
+              .toBuffer();
+            storedExtension = "webp";
+            storedContentType = "image/webp";
+          }
+        } else {
+          const { maxWidth, quality } = imageProfile(folder, hint);
+          buffer = await sharp(buffer)
+            .rotate()
+            .resize({ width: maxWidth, withoutEnlargement: true })
+            .webp({ quality })
+            .toBuffer();
+          storedExtension = "webp";
+          storedContentType = "image/webp";
+        }
+      } catch (conversionError) {
+        // A corrupt/unsupported image must not block the admin entirely;
+        // store the original and log for follow-up.
+        console.error("Image conversion failed, storing original:", conversionError);
+        buffer = Buffer.from(await file.arrayBuffer());
+        storedExtension = extension;
+        storedContentType = file.type;
+      }
+    }
+
+    const path = `${slug}/${folder}/${Date.now()}-${randomUUID()}.${storedExtension}`;
 
     const { error } = await auth.supabase.storage
       .from("invitations")
       .upload(path, buffer, {
-        contentType: file.type,
+        contentType: storedContentType,
+        // Filenames are unique per upload, so a one-year cache is safe and
+        // keeps repeat guest views off uncached egress.
+        cacheControl: "31536000",
         upsert: false,
       });
 

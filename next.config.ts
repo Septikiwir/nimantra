@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // Serve modern formats and keep optimized variants cached for a year;
+    // the default short TTL made the optimizer re-download originals from
+    // Supabase Storage (counted as egress) again and again.
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 31536000,
     remotePatterns: [
       {
         protocol: "https",
@@ -22,6 +27,18 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        // Static public assets: long-lived cache so repeat guest views do
+        // not re-download the same files. (Names are stable; replace a
+        // file under a new name when it must change immediately.)
+        source: "/:path*.(jpg|jpeg|png|webp|avif|gif|svg|mp4|webm|mp3|woff|woff2|ttf|otf)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
       {
         source: "/:path*",
         headers: [
