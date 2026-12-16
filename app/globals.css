@@ -2064,9 +2064,13 @@ main {
   font-size: clamp(24px, 8.5vw, 36px);
   font-weight: 400;
   color: #f8f6f2;
-  line-height: 1.0;
+  line-height: 1.08;
   margin-bottom: 14px;
-  white-space: nowrap;
+  /* Long full names (with titles) must wrap inside the card/frame
+     instead of running off the right edge. */
+  white-space: normal;
+  overflow-wrap: break-word;
+  max-width: 100%;
 }
 
 .v4-sub-row {
@@ -5578,4 +5582,16 @@ main {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* Long names/titles wrap instead of overflowing the invitation width */
+.hero .names,
+.opening-screen .names,
+.footer-names,
+.section-title,
+.v2-theme .hero-top h1,
+.v2-theme .couple-name,
+.v3-couple-name {
+  overflow-wrap: break-word;
+  max-width: 100%;
 }

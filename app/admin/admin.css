@@ -1279,3 +1279,40 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   height: 100%; min-height: 0;
 }
 .admin-preview-screen[data-opened="true"] .opening-screen { display: none; }
+
+/* Preview typography follows the phone frame width (cqw), not the
+   admin viewport: vw-based template sizes rendered far too large in
+   the ~400px frame and long names ran off the right edge. */
+.admin-preview-screen .v4-name {
+  font-size: clamp(22px, 8.5cqw, 34px);
+  white-space: normal;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.admin-preview-screen .hero .names,
+.admin-preview-screen .opening-screen .names {
+  font-size: clamp(30px, 10.5cqw, 42px);
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.admin-preview-screen .footer-names {
+  font-size: clamp(28px, 10cqw, 40px);
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.admin-preview-screen .v2-theme .hero-top h1 {
+  font-size: clamp(34px, 12cqw, 48px);
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.admin-preview-screen .section-title,
+.admin-preview-screen .v2-theme .couple-name,
+.admin-preview-screen .v3-couple-name {
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.admin-preview-screen h1,
+.admin-preview-screen h2,
+.admin-preview-screen h3 {
+  overflow-wrap: break-word;
+}
