@@ -555,13 +555,14 @@ export default function Home() {
   const fetchWishes = async () => {
     const { data, error } = await supabase
       .from("wishes")
-      .select("*")
+      .select("id,name,message,created_at")
+      .eq("invitation_slug", "fizah-hanif")
       .order("created_at", { ascending: false });
     if (!error && data) setWishes(data);
   };
 
   const fetchRSVPStats = async () => {
-    const { data, error } = await supabase.from("rsvp").select("attendance");
+    const { data, error } = await supabase.from("rsvp").select("attendance").eq("invitation_slug", "fizah-hanif");
     if (!error && data) {
       const hadir = data.filter((r) => r.attendance === "Hadir").length;
       const tidakHadir = data.filter((r) => r.attendance === "Tidak Hadir").length;
