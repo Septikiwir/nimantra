@@ -323,8 +323,8 @@ function PaymentCard({ bank, holderName, logoUrl, isQris, qrisImage, chipImage, 
 
 // --- MAIN TEMPLATE COMPONENT -------------------------------------------------
 
-export default function TemplateV1({ data, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
-  data = withInvitationDefaults(data);
+export default function TemplateV1({ data: rawData, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
+  const data = withInvitationDefaults(rawData);
   const weddingDate = useMemo(() => parseWeddingDate(data.event.date, data.event.akad.time), [data.event.date, data.event.akad.time]);
   const audioSrc = useMemo(() => {
     // Encode spaces and special characters like parentheses

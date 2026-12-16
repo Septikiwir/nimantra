@@ -132,8 +132,8 @@ const Divider = () => (
 
 // --- MAIN TEMPLATE COMPONENT -------------------------------------------------
 
-export default function TemplateV2({ data, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
-  data = withInvitationDefaults(data);
+export default function TemplateV2({ data: rawData, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
+  const data = withInvitationDefaults(rawData);
   const weddingDate = useMemo(() => parseWeddingDate(data.event.date, data.event.akad.time), [data.event.date, data.event.akad.time]);
   const audioSrc = useMemo(() => data.media.music.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29"), [data.media.music]);
 
