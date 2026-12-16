@@ -220,13 +220,6 @@
   font-style: italic; font-size: 34px; line-height: 1.15;
 }
 .catalogSkeletonHint { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); }
-.catalogStaticChip {
-  position: relative; z-index: 1; margin-top: 16px;
-  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
-  color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; padding: 5px 12px; border-radius: 999px;
-  backdrop-filter: blur(6px);
-}
 /* Contain template fixed/100vh layers inside the catalog phone,
    mirroring the admin preview containment. Scoped to .catalogScreen
    so guest invitations and admin are untouched. */
