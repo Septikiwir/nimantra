@@ -75,14 +75,6 @@ const leafSprig = (x: number, y: number, len: number, flip: number, color: strin
     `<ellipse cx="${x + flip * len * t}" cy="${y - len * t}" rx="${len * 0.16}" ry="${len * 0.07}" fill="${color}" opacity="0.85" transform="rotate(${flip * -38} ${x + flip * len * t} ${y - len * t})"/>`
   ).join("");
 
-const stars = (color: string, seed: number) =>
-  Array.from({ length: 26 }, (_, i) => {
-    const x = (i * 173 + seed * 61) % 800;
-    const y = (i * 97 + seed * 43) % 520;
-    const r = 2 + ((i * 7 + seed) % 3);
-    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" opacity="${0.35 + ((i + seed) % 4) * 0.16}"/>`;
-  }).join("");
-
 /** Layered scene art for one template; `v` shifts framing per photo slot. */
 const sceneArt = (kind: SceneKind, p: Palette, v: number): string => {
   const [soft, mid, deep] = p.hills;
