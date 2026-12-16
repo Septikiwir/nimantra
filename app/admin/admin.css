@@ -1035,7 +1035,9 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   .admin-preview-open .admin-preview-screen { height: calc(100dvh - 10.5rem); min-height: 420px; }
 }
 .admin-preview-phone { background: #334155; }
-.admin-preview-screen { background: #fff; }
+/* Guest invitations sit on a dark body with a fixed video behind the
+   transparent sections; a white preview screen hid that video. */
+.admin-preview-screen { background: #1a0a0f; }
 
 /* Preview stage 3: section highlight, template compare, fullscreen */
 .admin-preview-controls {
@@ -1100,7 +1102,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
    Inside the phone frame their fixed cover, 100vh sections and
    scroll-reveal opacity left the preview blank/black. Contain them
    to the frame so cover + every section render and scroll inside. */
-.admin-preview-screen { position: relative; }
+.admin-preview-screen { position: relative; container-type: size; }
 .admin-preview-screen .opening-screen {
   position: relative; inset: auto; z-index: 1;
   height: 100%; min-height: 520px;
@@ -1113,7 +1115,18 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   min-height: 100%; height: 100%; max-width: 100%;
 }
 .admin-preview-screen .fixed-bg-video {
-  position: absolute; inset: 0 0 auto 0; width: 100%; height: 640px;
+  /* Sticky inside the phone frame, like the guest fixed video:
+     stays behind the scrolling sections instead of ending after
+     640px or hiding behind the screen background (z-index -1). */
+  position: sticky; top: 0; z-index: 0;
+  width: 100%; height: 100cqh; margin-bottom: -100cqh;
+  pointer-events: none; overflow: hidden;
+}
+.admin-preview-screen .fixed-bg-video .hero-video {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+}
+.admin-preview-screen main > *:not(.fixed-bg-video) {
+  position: relative; z-index: 1;
 }
 .admin-preview-screen main { position: relative; }
 .admin-preview-screen .hero,
