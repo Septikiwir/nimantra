@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { validateRsvpInput, validateWishInput } from "./guest-validation";
 
 /**
  * Server-only handling for public guest submissions (RSVP + wishes).
@@ -16,11 +17,6 @@ import { NextResponse } from "next/server";
  * single source. Move to a shared store (e.g. Upstash) if abuse appears.
  */
 
-const MAX_NAME_LENGTH = 80;
-const MAX_MESSAGE_LENGTH = 500;
-const MAX_GUEST_COUNT = 10;
-const ATTENDANCE_VALUES = ["Hadir", "Tidak Hadir"] as const;
-const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 /** Hardcoded legacy invitation page; it has no row in `invitations`. */
 const LEGACY_SLUG = "fizah-hanif";
 
@@ -94,36 +90,6 @@ async function parseBody(request: Request): Promise<ParsedBody> {
   return { ok: true, input: body as Record<string, unknown> };
 }
 
-function validateCommon(
-  input: Record<string, unknown>,
-  allowedFields: readonly string[]
-): { ok: true; name: string; slug: string } | { ok: false; error: string } {
-  for (const key of Object.keys(input)) {
-    if (!allowedFields.includes(key)) {
-      return { ok: false, error: `Unexpected field: ${key}` };
-    }
-  }
-  // Honeypot: real guests never fill the hidden `website` field.
-  if (typeof input.website === "string" && input.website.trim() !== "") {
-    return { ok: false, error: "Submission rejected" };
-  }
-  if (typeof input.name !== "string" || input.name.trim() === "") {
-    return { ok: false, error: "name is required" };
-  }
-  const name = input.name.trim();
-  if (name.length > MAX_NAME_LENGTH) {
-    return { ok: false, error: `name must be at most ${MAX_NAME_LENGTH} characters` };
-  }
-  if (typeof input.slug !== "string") {
-    return { ok: false, error: "slug is required" };
-  }
-  const slug = input.slug.trim().toLowerCase();
-  if (slug.length < 3 || slug.length > 80 || !SLUG_PATTERN.test(slug)) {
-    return { ok: false, error: "slug is invalid" };
-  }
-  return { ok: true, name, slug };
-}
-
 async function assertInvitationActive(
   supabase: SupabaseClient,
   slug: string
@@ -159,40 +125,11 @@ export async function handleGuestRsvp(request: Request): Promise<NextResponse> {
   if (!parsed.ok) return parsed.response;
   const input = parsed.input;
 
-  const common = validateCommon(input, [
-    "name",
-    "slug",
-    "attendance",
-    "guestCount",
-    "website",
-  ]);
-  if (!common.ok) {
-    return NextResponse.json({ error: common.error }, { status: 400 });
+  const validated = validateRsvpInput(input);
+  if (!validated.ok) {
+    return NextResponse.json({ error: validated.error }, { status: 400 });
   }
-  if (
-    typeof input.attendance !== "string" ||
-    !(ATTENDANCE_VALUES as readonly string[]).includes(input.attendance)
-  ) {
-    return NextResponse.json(
-      { error: `attendance must be one of ${ATTENDANCE_VALUES.join(", ")}` },
-      { status: 400 }
-    );
-  }
-  // Templates do not collect a guest count yet and `rsvp` has no column for
-  // it; validate it if a future form sends one, but do not store it.
-  if (input.guestCount !== undefined) {
-    if (
-      typeof input.guestCount !== "number" ||
-      !Number.isInteger(input.guestCount) ||
-      input.guestCount < 1 ||
-      input.guestCount > MAX_GUEST_COUNT
-    ) {
-      return NextResponse.json(
-        { error: `guestCount must be an integer between 1 and ${MAX_GUEST_COUNT}` },
-        { status: 400 }
-      );
-    }
-  }
+  const common = validated.value;
 
   if (isRateLimited(`rsvp:${getClientIp(request)}:${common.slug}`)) {
     return NextResponse.json(
@@ -213,7 +150,7 @@ export async function handleGuestRsvp(request: Request): Promise<NextResponse> {
 
   const { error } = await supabase
     .from("rsvp")
-    .insert([rowFor(common.slug, { name: common.name, attendance: input.attendance })]);
+    .insert([rowFor(common.slug, { name: common.name, attendance: common.attendance })]);
   if (error) {
     console.error(
       `[guest-submissions] rsvp insert failed slug=${common.slug} code=${error.code ?? "unknown"} message=${error.message}`
@@ -228,20 +165,12 @@ export async function handleGuestWish(request: Request): Promise<NextResponse> {
   if (!parsed.ok) return parsed.response;
   const input = parsed.input;
 
-  const common = validateCommon(input, ["name", "slug", "message", "website"]);
-  if (!common.ok) {
-    return NextResponse.json({ error: common.error }, { status: 400 });
+  const validated = validateWishInput(input);
+  if (!validated.ok) {
+    return NextResponse.json({ error: validated.error }, { status: 400 });
   }
-  if (typeof input.message !== "string" || input.message.trim() === "") {
-    return NextResponse.json({ error: "message is required" }, { status: 400 });
-  }
-  const message = input.message.trim();
-  if (message.length > MAX_MESSAGE_LENGTH) {
-    return NextResponse.json(
-      { error: `message must be at most ${MAX_MESSAGE_LENGTH} characters` },
-      { status: 400 }
-    );
-  }
+  const common = validated.value;
+  const message = common.message;
 
   if (isRateLimited(`wishes:${getClientIp(request)}:${common.slug}`)) {
     return NextResponse.json(

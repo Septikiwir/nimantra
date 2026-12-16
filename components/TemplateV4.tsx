@@ -118,6 +118,8 @@ const Toast = ({ message, type, onClose }: { message: string; type: "success" | 
       animate={{ opacity: 1, y: 0, x: "-50%", scale: 1 }}
       exit={{ opacity: 0, y: -10, x: "-50%", scale: 0.95 }}
       className={`custom-toast ${type}`}
+      role={type === "error" ? "alert" : "status"}
+      aria-live={type === "error" ? "assertive" : "polite"}
     >
       <div className="toast-icon">
         {type === "success" ? (
@@ -349,6 +351,12 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
     return data.media.music.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29");
   }, [data.media.music]);
   const [showQrModal, setShowQrModal] = useState(false);
+  useEffect(() => {
+    if (!showQrModal) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowQrModal(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showQrModal]);
   const [isExporting, setIsExporting] = useState(false);
   const [guestName, setGuestName] = useState("Tamu Undangan");
   const [hasToken, setHasToken] = useState(false);
@@ -406,6 +414,12 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
     setIsPlaying(true);
   };
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setLightboxImage(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxImage]);
   const [countdown, setCountdown] = useState<CountdownState>({ days: "00", hours: "00", mins: "00", secs: "00", done: false });
 
   const showToast = (message: string, type: "success" | "error" = "success") => setToast({ message, type });
@@ -562,7 +576,6 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
           if (entry.isIntersecting) {
             const target = entry.target as HTMLElement;
             // Debugging log for iOS crash tracing
-            console.log("[DEBUG] Reveal animation triggered for element:", target.className, target.tagName);
 
             target.classList.add("visible");
             observer.unobserve(target);
@@ -706,7 +719,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
                 .qr-modal-root .btn-close svg { width: 10px; height: 10px; display: block; }
                 .qr-modal-root .card.is-exporting .btn-close, .qr-modal-root .card.is-exporting .download-btn { display: none !important; }
               `}</style>
-              <button className="btn-close" onClick={() => setShowQrModal(false)} title="Tutup">
+              <button className="btn-close" onClick={() => setShowQrModal(false)} title="Tutup" aria-label="Tutup kartu QR" autoFocus>
                 <svg viewBox="0 0 10 10" fill="none"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5" stroke="#c9a96e" strokeWidth="1.5" strokeLinecap="round" /><line x1="8.5" y1="1.5" x2="1.5" y2="8.5" stroke="#c9a96e" strokeWidth="1.5" strokeLinecap="round" /></svg>
               </button>
               <div className="banner" style={data.media.qrBannerPhoto ? { backgroundImage: `url(${data.media.qrBannerPhoto})` } : {}}>
@@ -912,7 +925,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
             <div className="gallery-video-wrap reveal reveal-scale"><video ref={galleryVideoRef} src={data.media.galleryVideo} className="gallery-video" muted loop playsInline preload="none" poster={data.media.gallery?.[0]?.src || undefined} /></div>
             <div className="gallery-grid">
               {data.media.gallery.map((img, idx) => (
-                <button key={idx} className={`gallery-thumb reveal reveal-fade ${img.isLandscape ? "landscape" : ""}`} onClick={() => setLightboxImage(img.src)}>
+                <button key={idx} className={`gallery-thumb reveal reveal-fade ${img.isLandscape ? "landscape" : ""}`} onClick={() => setLightboxImage(img.src)} aria-label={`Perbesar foto galeri ${idx + 1}`}>
                   <Image
                     src={img.src}
                     alt="Gallery"
@@ -1122,12 +1135,13 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
       <audio ref={audioRef} src={audioSrc} playsInline preload="none" />
       <AnimatePresence>{toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}</AnimatePresence>
       {isInvitationOpen && (
-        <button className={`music-fab${isPlaying ? " playing" : ""}`} onClick={() => setIsPlaying(!isPlaying)}>
+        <button type="button" className={`music-fab${isPlaying ? " playing" : ""}`} onClick={() => setIsPlaying(!isPlaying)} aria-label={isPlaying ? "Matikan musik latar" : "Putar musik latar"} aria-pressed={isPlaying}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3C9ED" strokeWidth="1.5"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
         </button>
       )}
       {lightboxImage && (
-        <div className="lightbox" onClick={() => setLightboxImage(null)}>
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri diperbesar" onClick={() => setLightboxImage(null)}>
+          <button type="button" aria-label="Tutup foto" autoFocus onClick={() => setLightboxImage(null)} style={{ position: "absolute", top: 16, right: 16, zIndex: 2, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.5)", color: "#fff", fontSize: 18, cursor: "pointer" }}>✕</button>
           <div className="lightbox-img-wrap" onClick={e => e.stopPropagation()}><Image src={lightboxImage} alt="Full" fill className="lightbox-img" sizes="100vw" priority /></div>
         </div>
       )}
