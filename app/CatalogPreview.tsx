@@ -28,6 +28,12 @@ const TemplateV3 = dynamic(() => import("@/components/TemplateV3"), { ssr: false
 const TemplateV4 = dynamic(() => import("@/components/TemplateV4"), { ssr: false });
 const TemplateEditorialGading = dynamic(() => import("@/components/TemplateEditorialGading"), { ssr: false });
 const TemplateMonogramSakinah = dynamic(() => import("@/components/TemplateMonogramSakinah"), { ssr: false });
+const TemplateSoganKeraton = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateSoganKeraton), { ssr: false });
+const TemplatePrianganTeduh = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplatePrianganTeduh), { ssr: false });
+const TemplateSongketMinang = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateSongketMinang), { ssr: false });
+const TemplateKambojaBali = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateKambojaBali), { ssr: false });
+const TemplateUlosDanau = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateUlosDanau), { ssr: false });
+const TemplatePucukMelayu = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplatePucukMelayu), { ssr: false });
 
 const STAGE_W = 390;
 const STAGE_H = 640;
@@ -149,6 +155,66 @@ const DUMMIES: Record<string, DummySpec> = {
     locationName: "Masjid Agung Al-Azhar",
     locationCity: "Jakarta Selatan",
     palette: { sky: ["#faf6ee", "#e7dcc4"], sun: "#e2c98f", hills: ["#9db8a8", "#4e7a68", "#2f5d50"], silhouette: "#1e3d34", accent: "#be9a5e" },
+    bank: "BSI",
+  },
+  // Sogan Keraton — Javanese sogan brown, cream, gold.
+  "sogan-keraton": {
+    bride: { short: "Raras", full: "Raras Ayu Kusumawati, S.Sn.", father: "Bapak Raden Mas Haryo Kusumo", mother: "Ibu Raden Ayu Sekar Wangi" },
+    groom: { short: "Galih", full: "Galih Pramudya, S.T.", father: "Bapak Ir. Bambang Pramudya", mother: "Ibu Sri Wahyuni" },
+    daysAhead: 91,
+    locationName: "Pendopo Agung Tamansari",
+    locationCity: "Yogyakarta",
+    palette: { sky: ["#f4e8d4", "#e2cda6"], sun: "#e8cf8f", hills: ["#b08954", "#7d5a33", "#4e351d"], silhouette: "#2e1f12", accent: "#c19a49" },
+    bank: "BCA",
+  },
+  // Priangan Teduh — Sundanese mountain green.
+  "priangan-teduh": {
+    bride: { short: "Sinta", full: "Sinta Dewi Anggraini, S.Pd.", father: "Bapak Drs. Asep Hidayat", mother: "Ibu Euis Komariah" },
+    groom: { short: "Asep", full: "Asep Saepudin, S.Kom.", father: "Bapak H. Dedi Supriadi", mother: "Ibu Hj. Tuti Alawiyah" },
+    daysAhead: 70,
+    locationName: "Saung Angklung Udjo",
+    locationCity: "Bandung",
+    palette: { sky: ["#f7f0df", "#dce8cf"], sun: "#f2d492", hills: ["#8fb996", "#4e7d5c", "#2c4f38"], silhouette: "#1c3325", accent: "#d9b45b" },
+    bank: "BJB",
+  },
+  // Songket Minang — maroon and gold.
+  "songket-minang": {
+    bride: { short: "Intan", full: "Intan Permata Sari, S.E.", father: "Bapak H. Syafril Dt. Rajo Nan Sati", mother: "Ibu Hj. Yusnidar" },
+    groom: { short: "Rizal", full: "Rizal Fahmi, S.T.", father: "Bapak Ir. Fahmi Dt. Bandaro", mother: "Ibu Rosmaini" },
+    daysAhead: 105,
+    locationName: "Gedung Rohana Kudus",
+    locationCity: "Padang",
+    palette: { sky: ["#f7ead2", "#ecc9a0"], sun: "#f0d48a", hills: ["#a34a52", "#6e1423", "#3d0a14"], silhouette: "#24060d", accent: "#d4af37" },
+    bank: "Nagari",
+  },
+  // Kamboja Bali — white sand, leaf green, frangipani.
+  "kamboja-bali": {
+    bride: { short: "Ayu", full: "Ni Made Ayu Lestari, S.Par.", father: "Bapak I Wayan Sudarma", mother: "Ibu Ni Ketut Rai" },
+    groom: { short: "Made", full: "I Made Wirawan, S.T.", father: "Bapak I Nyoman Wirawan", mother: "Ibu Ni Luh Putu Ari" },
+    daysAhead: 84,
+    locationName: "Taman Bhagawan Tanjung Benoa",
+    locationCity: "Badung, Bali",
+    palette: { sky: ["#faf5ea", "#f0e2c4"], sun: "#f7d9a8", hills: ["#a9c6a4", "#5d8a66", "#33513c"], silhouette: "#22392a", accent: "#e8b4b8" },
+    bank: "BPD Bali",
+  },
+  // Ulos Danau — ulos red, cream, lake blue.
+  "ulos-danau": {
+    bride: { short: "Sari", full: "Sari Novita Br. Simanjuntak, S.Pd.", father: "Bapak Drs. Parlindungan Simanjuntak", mother: "Ibu Rosdiana Br. Siahaan" },
+    groom: { short: "Daniel", full: "Daniel Panggabean, S.T.", father: "Bapak Ir. Mangatur Panggabean", mother: "Ibu Tiurma Br. Hutagalung" },
+    daysAhead: 98,
+    locationName: "Gedung Sopo Godang",
+    locationCity: "Medan",
+    palette: { sky: ["#f3e7d3", "#d9e2e4"], sun: "#eed9a4", hills: ["#b06a5e", "#8c2b2e", "#315c6b"], silhouette: "#201a17", accent: "#d4af37" },
+    bank: "BRI",
+  },
+  // Pucuk Melayu — emerald, gold, ivory.
+  "pucuk-melayu": {
+    bride: { short: "Nurul", full: "Nurul Hidayah, S.Pd.I.", father: "Bapak H. Muhammad Yunus", mother: "Ibu Hj. Fatimah Zahra" },
+    groom: { short: "Ahmad", full: "Ahmad Fauzan, S.H.", father: "Bapak H. Tengku Ahmad Syah", mother: "Ibu Hj. Raja Aminah" },
+    daysAhead: 77,
+    locationName: "Balai Adat Melayu Riau",
+    locationCity: "Pekanbaru",
+    palette: { sky: ["#f8f1df", "#d8e8d2"], sun: "#ecd28e", hills: ["#5d9a7d", "#175c46", "#0c3527"], silhouette: "#08241a", accent: "#c8a24a" },
     bank: "BSI",
   },
 };
@@ -291,7 +357,19 @@ export default function CatalogPreview({ version }: { version: string }) {
               transform: `scale(${scale})`,
             }}
           >
-            {v === "editorial-gading" ? (
+            {v === "sogan-keraton" ? (
+              <TemplateSoganKeraton data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "priangan-teduh" ? (
+              <TemplatePrianganTeduh data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "songket-minang" ? (
+              <TemplateSongketMinang data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "kamboja-bali" ? (
+              <TemplateKambojaBali data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "ulos-danau" ? (
+              <TemplateUlosDanau data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "pucuk-melayu" ? (
+              <TemplatePucukMelayu data={data} slug="pratinjau-katalog" preview previewOpened />
+            ) : v === "editorial-gading" ? (
               <TemplateEditorialGading data={data} slug="pratinjau-katalog" preview previewOpened />
             ) : v === "monogram-sakinah" ? (
               <TemplateMonogramSakinah data={data} slug="pratinjau-katalog" preview previewOpened />

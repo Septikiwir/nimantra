@@ -28,7 +28,169 @@ import { googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/l
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
 import styles from "./pilots.module.css";
 
-export type EngineVariant = "editorial-gading" | "monogram-sakinah";
+export type AdatVariant =
+  | "sogan-keraton"
+  | "priangan-teduh"
+  | "songket-minang"
+  | "kamboja-bali"
+  | "ulos-danau"
+  | "pucuk-melayu";
+
+export type EngineVariant = "editorial-gading" | "monogram-sakinah" | AdatVariant;
+
+interface AdatTheme {
+  /** CSS-module token class for this variant. */
+  className: string;
+  /** Cover eyebrow naming the ceremony in its own tradition. */
+  coverEyebrow: string;
+  /** Event card titles [first ceremony, reception]. */
+  eventTitles: [string, string];
+  /** Fallbacks only — operator-filled greeting/quote data always wins. */
+  greeting?: string;
+  intro?: string;
+  quote?: string;
+  quoteRef?: string;
+}
+
+const ADAT_THEMES: Record<AdatVariant, AdatTheme> = {
+  "sogan-keraton": {
+    className: "sogan",
+    coverEyebrow: "Pawiwahan",
+    eventTitles: ["Akad Nikah", "Resepsi"],
+  },
+  "priangan-teduh": {
+    className: "priangan",
+    coverEyebrow: "Pernikahan",
+    eventTitles: ["Akad Nikah", "Resepsi"],
+  },
+  "songket-minang": {
+    className: "songket",
+    coverEyebrow: "Baralek Gadang",
+    eventTitles: ["Akad Nikah", "Baralek / Resepsi"],
+  },
+  "kamboja-bali": {
+    className: "kamboja",
+    coverEyebrow: "Pawiwahan",
+    eventTitles: ["Pawiwahan", "Resepsi"],
+    greeting: "Om Swastyastu",
+    intro:
+      "Atas asung kertha wara nugraha Ida Sang Hyang Widhi Wasa, kami bermaksud menyelenggarakan upacara pawiwahan putra-putri kami.",
+    quote:
+      "Dua hati yang dipertemukan dalam kasih, semoga langgeng dan berbahagia dalam menjalani kehidupan berumah tangga.",
+    quoteRef: "Doa untuk kedua mempelai",
+  },
+  "ulos-danau": {
+    className: "ulos",
+    coverEyebrow: "Pesta Pernikahan",
+    eventTitles: ["Akad / Pemberkatan", "Resepsi Adat"],
+    greeting: "Horas, Mejuah-juah, Njuah-njuah",
+    intro:
+      "Dengan penuh syukur dan sukacita, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
+  },
+  "pucuk-melayu": {
+    className: "pucuk",
+    coverEyebrow: "Majelis Pernikahan",
+    eventTitles: ["Akad Nikah", "Bersanding / Resepsi"],
+  },
+};
+
+function isAdat(variant: EngineVariant): variant is AdatVariant {
+  return variant in ADAT_THEMES;
+}
+
+/**
+ * Original SVG ornament band per adat variant. Generic geometric motifs
+ * drawn for Nimantra — no sacred symbols, no copied artwork.
+ */
+function AdatOrnament({ variant }: { variant: AdatVariant }) {
+  const common = {
+    className: styles.ornamentBand,
+    viewBox: "0 0 360 44",
+    fill: "none",
+    "aria-hidden": true,
+  } as const;
+  switch (variant) {
+    case "sogan-keraton":
+      // Kawung-inspired overlapping circles, redrawn as plain geometry.
+      return (
+        <svg {...common}>
+          {[30, 90, 150, 210, 270, 330].map((cx) => (
+            <g key={cx} stroke="currentColor" strokeWidth="1.4">
+              <circle cx={cx - 13} cy="22" r="13" />
+              <circle cx={cx + 13} cy="22" r="13" />
+              <circle cx={cx} cy="9" r="13" />
+              <circle cx={cx} cy="35" r="13" />
+            </g>
+          ))}
+        </svg>
+      );
+    case "priangan-teduh":
+      // Layered Priangan hills over a woven diamond strip.
+      return (
+        <svg {...common}>
+          <path d="M0 34 C50 12 90 26 130 16 C175 5 215 24 260 14 C300 6 335 18 360 12 L360 44 L0 44 Z" fill="currentColor" opacity="0.28" />
+          <path d="M0 40 C60 24 120 34 180 26 C240 18 300 30 360 24 L360 44 L0 44 Z" fill="currentColor" opacity="0.5" />
+          {[24, 72, 120, 168, 216, 264, 312].map((cx) => (
+            <path key={cx} d={`M${cx} 6 l7 8 -7 8 -7 -8 Z`} stroke="currentColor" strokeWidth="1.3" />
+          ))}
+        </svg>
+      );
+    case "songket-minang":
+      // Gonjong roofline silhouette above a songket diamond band.
+      return (
+        <svg {...common}>
+          <path
+            d="M20 30 C60 30 78 8 96 4 C112 14 124 22 150 22 L210 22 C236 22 248 14 264 4 C282 8 300 30 340 30"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          {[45, 95, 145, 195, 245, 295].map((cx) => (
+            <path key={cx} d={`M${cx} 32 l8 6 -8 6 -8 -6 Z`} fill="currentColor" opacity="0.85" />
+          ))}
+        </svg>
+      );
+    case "kamboja-bali":
+      // Frangipani blossoms on a stem line — floral, not sacred iconography.
+      return (
+        <svg {...common}>
+          <path d="M0 30 C90 18 270 18 360 30" stroke="currentColor" strokeWidth="1.4" opacity="0.6" />
+          {[60, 130, 180, 230, 300].map((cx, i) => (
+            <g key={cx} transform={`translate(${cx} ${i % 2 ? 16 : 24})`} fill="currentColor" opacity="0.9">
+              {[0, 72, 144, 216, 288].map((deg) => (
+                <ellipse key={deg} cx="0" cy="-8" rx="4.6" ry="9" transform={`rotate(${deg})`} />
+              ))}
+              <circle r="3" fill="var(--gold)" />
+            </g>
+          ))}
+        </svg>
+      );
+    case "ulos-danau":
+      // Ulos weave stripes with a lake-wave line through the middle.
+      return (
+        <svg {...common}>
+          <rect x="0" y="4" width="360" height="5" fill="currentColor" />
+          <rect x="0" y="13" width="360" height="2.5" fill="var(--gold)" />
+          <path d="M0 24 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="currentColor" strokeWidth="2" />
+          <rect x="0" y="32" width="360" height="2.5" fill="var(--gold)" />
+          <rect x="0" y="38" width="360" height="5" fill="currentColor" />
+        </svg>
+      );
+    case "pucuk-melayu":
+      // Pucuk rebung shoot triangles in a row.
+      return (
+        <svg {...common}>
+          {[30, 75, 120, 165, 210, 255, 300, 345].map((cx) => (
+            <g key={cx} stroke="currentColor" strokeWidth="1.5">
+              <path d={`M${cx - 17} 40 L${cx} 6 L${cx + 17} 40`} />
+              <path d={`M${cx - 9} 40 L${cx} 18 L${cx + 9} 40`} opacity="0.6" />
+            </g>
+          ))}
+          <path d="M0 42 H360" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      );
+  }
+}
 
 type Wish = { id: string; name: string; message: string; created_at: string };
 
@@ -84,6 +246,7 @@ export default function InvitationEngine({
 }: TemplateProps & { variant: EngineVariant }) {
   const data = useMemo(() => withInvitationDefaults(rawData), [rawData]);
   const sakinah = variant === "monogram-sakinah";
+  const adat = isAdat(variant) ? ADAT_THEMES[variant] : null;
   const rootRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
@@ -320,11 +483,14 @@ export default function InvitationEngine({
 
   const quoteText =
     data.media.quote?.text ||
+    adat?.quote ||
     "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.";
-  const quoteRef = data.media.quote?.ref || "QS. Ar-Rum: 21";
-  const greeting = data.media.greetingText || "Assalamu'alaikum Warahmatullahi Wabarakatuh";
+  const quoteRef = data.media.quote?.ref || adat?.quoteRef || "QS. Ar-Rum: 21";
+  const greeting =
+    data.media.greetingText || adat?.greeting || "Assalamu'alaikum Warahmatullahi Wabarakatuh";
   const intro =
     data.media.introText ||
+    adat?.intro ||
     "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.";
   const openingPhoto = sakinah ? "" : data.media.openingPhoto || bride.photo || groom.photo;
   const heroMedia = sakinah ? "" : data.media.heroVideo || openingPhoto;
@@ -419,7 +585,7 @@ export default function InvitationEngine({
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${sakinah ? styles.sakinah : styles.editorial}`}
+      className={`${styles.root} ${sakinah ? styles.sakinah : adat ? styles[adat.className] : styles.editorial}`}
       data-nimantra-template={variant}
       data-preview={preview ? "true" : "false"}
       data-opened={opened ? "true" : "false"}
@@ -441,6 +607,21 @@ export default function InvitationEngine({
             <div className={styles.coverMonogram} aria-hidden="true">{initials(bride.shortName, groom.shortName)}</div>
             <h1 className={styles.coverNames}>{bride.shortName} &amp; {groom.shortName}</h1>
             <p className={styles.muted}>{data.event.day} · {data.event.displayDate}</p>
+          </div>
+        ) : adat ? (
+          <div className={styles.coverInner}>
+            <AdatOrnament variant={variant as AdatVariant} />
+            <p className={styles.eyebrow}>{adat.coverEyebrow}</p>
+            {openingPhoto ? (
+              <div className={`${styles.coverPhoto} ${styles.coverPhotoArch}`}>
+                <Image src={openingPhoto} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} priority />
+              </div>
+            ) : (
+              <div className={styles.coverMonogram} aria-hidden="true">{initials(bride.shortName, groom.shortName)}</div>
+            )}
+            <h1 className={styles.coverNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h1>
+            <p className={styles.muted}>{data.event.day} · {data.event.displayDate}</p>
+            <AdatOrnament variant={variant as AdatVariant} />
           </div>
         ) : (
           <div className={styles.coverInner}>
@@ -481,7 +662,8 @@ export default function InvitationEngine({
             </>
           ) : (
             <>
-              <p className={styles.eyebrow}>The Wedding Of</p>
+              {adat && <AdatOrnament variant={variant as AdatVariant} />}
+              <p className={styles.eyebrow}>{adat ? adat.coverEyebrow : "The Wedding Of"}</p>
               <h2 className={styles.heroNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h2>
               {heroMedia && (
                 <div className={styles.heroPhoto}>
@@ -541,8 +723,8 @@ export default function InvitationEngine({
           <p className={styles.eyebrow}>Waktu &amp; Tempat</p>
           <h2 className={styles.sectionTitle}>Rangkaian Acara</h2>
           <div className={styles.eventGrid}>
-            {eventCard(sakinah ? "Akad Nikah" : "Akad", data.event.akad.time)}
-            {eventCard(sakinah ? "Walimah / Resepsi" : "Resepsi", data.event.resepsi.time)}
+            {eventCard(adat ? adat.eventTitles[0] : sakinah ? "Akad Nikah" : "Akad", data.event.akad.time)}
+            {eventCard(adat ? adat.eventTitles[1] : sakinah ? "Walimah / Resepsi" : "Resepsi", data.event.resepsi.time)}
           </div>
           {data.event.livestream.url && (
             <div className={styles.liveCard} data-reveal>
@@ -682,6 +864,7 @@ export default function InvitationEngine({
         </section>
 
         <footer className={styles.closing}>
+          {adat && <AdatOrnament variant={variant as AdatVariant} />}
           <p className={styles.muted}>
             Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i
             berkenan hadir dan memberikan doa restu.

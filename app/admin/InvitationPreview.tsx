@@ -11,6 +11,12 @@ const TemplateV3 = dynamic(() => import("@/components/TemplateV3"), { ssr: false
 const TemplateV4 = dynamic(() => import("@/components/TemplateV4"), { ssr: false });
 const TemplateEditorialGading = dynamic(() => import("@/components/TemplateEditorialGading"), { ssr: false });
 const TemplateMonogramSakinah = dynamic(() => import("@/components/TemplateMonogramSakinah"), { ssr: false });
+const TemplateSoganKeraton = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateSoganKeraton), { ssr: false });
+const TemplatePrianganTeduh = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplatePrianganTeduh), { ssr: false });
+const TemplateSongketMinang = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateSongketMinang), { ssr: false });
+const TemplateKambojaBali = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateKambojaBali), { ssr: false });
+const TemplateUlosDanau = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplateUlosDanau), { ssr: false });
+const TemplatePucukMelayu = dynamic(() => import("@/components/templates/AdatTemplates").then((m) => m.TemplatePucukMelayu), { ssr: false });
 
 type PreviewContent = Partial<InvitationData> & Record<string, unknown>;
 
@@ -243,7 +249,19 @@ export default function InvitationPreview({
       </div>
       <div className="admin-preview-phone">
         <div className="admin-preview-screen" ref={screenRef} data-opened={opened ? "true" : "false"}>
-          {shownTemplate === "editorial-gading" ? (
+          {shownTemplate === "sogan-keraton" ? (
+            <TemplateSoganKeraton data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "priangan-teduh" ? (
+            <TemplatePrianganTeduh data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "songket-minang" ? (
+            <TemplateSongketMinang data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "kamboja-bali" ? (
+            <TemplateKambojaBali data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "ulos-danau" ? (
+            <TemplateUlosDanau data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "pucuk-melayu" ? (
+            <TemplatePucukMelayu data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "editorial-gading" ? (
             <TemplateEditorialGading data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "monogram-sakinah" ? (
             <TemplateMonogramSakinah data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />

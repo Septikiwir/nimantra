@@ -157,6 +157,66 @@ export const TEMPLATES: TemplateMeta[] = [
       paymentLogos: false,
     },
   },
+  {
+    id: "sogan-keraton",
+    displayName: "Sogan Keraton",
+    category: "Adat",
+    family: "heritage",
+    photoRequirement: "optional",
+    character:
+      "Adat Jawa klasik: cokelat sogan, krem, emas, dan pola kawung geometri orisinal.",
+    capabilities: FULL,
+  },
+  {
+    id: "priangan-teduh",
+    displayName: "Priangan Teduh",
+    category: "Adat",
+    family: "heritage",
+    photoRequirement: "optional",
+    character:
+      "Adat Sunda lembut: hijau pegunungan, krem, bukit berlapis, dan anyaman garis.",
+    capabilities: FULL,
+  },
+  {
+    id: "songket-minang",
+    displayName: "Songket Minang",
+    category: "Adat",
+    family: "heritage",
+    photoRequirement: "optional",
+    character:
+      "Adat Minangkabau megah: marun dan emas, siluet atap gonjong, pola songket geometri.",
+    capabilities: FULL,
+  },
+  {
+    id: "kamboja-bali",
+    displayName: "Kamboja Bali",
+    category: "Adat",
+    family: "heritage",
+    photoRequirement: "required",
+    character:
+      "Bali tropis yang hormat: putih pasir, hijau daun, emas pasir, dan bunga kamboja.",
+    capabilities: FULL,
+  },
+  {
+    id: "ulos-danau",
+    displayName: "Ulos Danau",
+    category: "Adat",
+    family: "heritage",
+    photoRequirement: "optional",
+    character:
+      "Adat Batak kontemporer: merah ulos, hitam, krem, garis tenun, aksen biru danau.",
+    capabilities: FULL,
+  },
+  {
+    id: "pucuk-melayu",
+    displayName: "Pucuk Melayu",
+    category: "Adat",
+    family: "heritage",
+    photoRequirement: "optional",
+    character:
+      "Adat Melayu anggun: zamrud, emas, gading, dan motif pucuk rebung garis.",
+    capabilities: FULL,
+  },
 ];
 
 export const TEMPLATE_IDS: string[] = TEMPLATES.map((t) => t.id);

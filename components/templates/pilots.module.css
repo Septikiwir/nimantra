@@ -485,3 +485,61 @@
   text-align: center;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
 }
+
+/* ── Adat batch (heritage family) ────────────────────────────────
+   Six original Nusantara variants on the same engine. Tokens + a few
+   composition differences only; every rule stays scoped under .root. */
+.ornamentBand { width: 100%; max-width: 340px; height: auto; color: var(--accent); }
+.coverPhotoArch { border-radius: 999px 999px 18px 18px; max-width: 300px; }
+
+.sogan {
+  --ink: #3d2a1a; --muted: #7a6350; --accent: #6b4226; --gold: #c19a49;
+  --paper: #f4e8d4; --card: #fdf6e7; --line: rgba(107, 66, 38, 0.22);
+}
+.sogan .personPhoto { border-radius: 999px 999px 14px 14px; }
+.sogan .eventCard { border: 3px double var(--gold); }
+
+.priangan {
+  --ink: #24382b; --muted: #5f7263; --accent: #3e6b4f; --gold: #d9b45b;
+  --paper: #f7f0df; --card: #fffdf4; --line: rgba(62, 107, 79, 0.2);
+}
+.priangan .personPhoto { border-radius: 999px 999px 14px 14px; }
+.priangan .countCell { border-radius: 999px 999px 14px 14px; padding-top: 18px; }
+
+.songket {
+  --ink: #2b1714; --muted: #7d5f52; --accent: #6e1423; --gold: #d4af37;
+  --paper: #f7ead2; --card: #fffaf0; --line: rgba(110, 20, 35, 0.22);
+}
+.songket .cover { background: #4a0e18; color: #f7ead2; }
+.songket .cover .muted, .songket .cover .finePrint { color: #e3cda3; }
+.songket .cover .eyebrow { color: var(--gold); }
+.songket .cover .ornamentBand { color: var(--gold); }
+.songket .cover .primaryBtn { background: var(--gold); color: #4a0e18; }
+.songket .eventCard, .songket .giftCard { border: 3px double var(--gold); }
+.songket .personPhoto { border-radius: 14px; outline: 2px solid var(--gold); outline-offset: 4px; }
+
+.kamboja {
+  --ink: #2e3d31; --muted: #68796b; --accent: #3f6b4a; --gold: #c7a15a;
+  --paper: #faf5ea; --card: #ffffff; --line: rgba(63, 107, 74, 0.18);
+}
+.kamboja .coverPhotoArch { max-width: 280px; outline: 1px solid var(--gold); outline-offset: 8px; }
+.kamboja .personPhoto { border-radius: 999px; aspect-ratio: 1; width: 150px; }
+.kamboja .countCell { border-radius: 999px; width: 68px; height: 68px; justify-content: center; padding: 0; }
+
+.ulos {
+  --ink: #201a17; --muted: #6e5d54; --accent: #8c2b2e; --gold: #315c6b;
+  --paper: #f3e7d3; --card: #fdf8ec; --line: rgba(140, 43, 46, 0.22);
+}
+.ulos .eyebrow { color: var(--accent); }
+.ulos .personPhoto { border-radius: 6px; outline: 3px solid var(--accent); outline-offset: 3px; }
+.ulos .eventCard { border-top: 6px solid var(--accent); }
+.ulos .primaryBtn { border-radius: 10px; }
+.ulos .outlineBtn { border-radius: 10px; }
+
+.pucuk {
+  --ink: #1f352b; --muted: #5d7268; --accent: #175c46; --gold: #c8a24a;
+  --paper: #f8f1df; --card: #fffdf5; --line: rgba(23, 92, 70, 0.2);
+}
+.pucuk .personPhoto { border-radius: 999px 999px 14px 14px; }
+.pucuk .eventCard { border-radius: 999px 999px 20px 20px; padding-top: 38px; }
+.pucuk .coverMonogram { border-color: var(--gold); }

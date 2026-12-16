@@ -20,6 +20,11 @@ test("registry ids are unique, stable-shaped, and include legacy + pilots", () =
   assert.deepEqual(TEMPLATE_IDS.slice(0, 4), ["v1", "v2", "v3", "v4"]);
   assert.equal(isTemplateId("editorial-gading"), true);
   assert.equal(isTemplateId("monogram-sakinah"), true);
+  for (const id of ["sogan-keraton", "priangan-teduh", "songket-minang", "kamboja-bali", "ulos-danau", "pucuk-melayu"]) {
+    assert.equal(isTemplateId(id), true, id);
+    assert.equal(getTemplateMeta(id)?.category, "Adat", id);
+    assert.equal(getTemplateMeta(id)?.family, "heritage", id);
+  }
   assert.equal(isTemplateId("v5"), false);
   assert.equal(isTemplateId(""), false);
   assert.equal(isTemplateId(undefined), false);
