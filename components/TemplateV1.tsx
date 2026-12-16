@@ -261,12 +261,12 @@ function PaymentCard({ bank, holderName, logoUrl, isQris, qrisImage, chipImage, 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, position: "relative", zIndex: 1 }}>
         {/* Logo Left: Only for QRIS */}
         {isQris && paymentLogoLeft ? (
-          <Image src={paymentLogoLeft} alt="Logo Left" width={0} height={0} sizes="100vw" style={{ height: "30px", width: "auto", objectFit: "contain" }} />
+          <Image src={paymentLogoLeft} alt="Logo Left" width={0} height={0} sizes="160px" style={{ height: "30px", width: "auto", objectFit: "contain" }} />
         ) : <div />}
 
         {/* Logo Right: Always for Bank/QRIS (not address) */}
         {!isAddress && logoUrl && (
-          <Image src={logoUrl} alt={bank} width={0} height={0} sizes="100vw" style={{ height: "35px", width: "auto", objectFit: "contain" }} />
+          <Image src={logoUrl} alt={bank} width={0} height={0} sizes="160px" style={{ height: "35px", width: "auto", objectFit: "contain" }} />
         )}
 
         {/* Address Label */}
@@ -417,9 +417,9 @@ export default function TemplateV1({ data, slug, preview = false, previewOpened,
   }, []);
 
   useEffect(() => {
-    const audio = audioRef.current; if (!audio) return;
-    audio.load(); // Force reload when src changes
-  }, [audioSrc]);
+    const audio = audioRef.current; if (!audio || !isInvitationOpen) return;
+    audio.load(); // Reload only after opening, so music is not downloaded early
+  }, [audioSrc, isInvitationOpen]);
 
   useEffect(() => {
     const audio = audioRef.current; if (!audio) return;
@@ -458,9 +458,27 @@ export default function TemplateV1({ data, slug, preview = false, previewOpened,
 
   useEffect(() => {
     const video = heroVideoRef.current; if (!video) return;
-    if (isInvitationOpen || preview) { video.play().catch(() => { }); }
+    if (isInvitationOpen && !preview) { video.play().catch(() => { }); }
     else { video.pause(); video.currentTime = 0; }
   }, [isInvitationOpen, preview]);
+
+
+  // Gallery videos download/play only when scrolled into view (egress);
+  // in admin preview they stay as a still poster.
+  useEffect(() => {
+    if (preview || !isInvitationOpen) return;
+    const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-lazy-video]"));
+    if (!videos.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) video.play().catch(() => { });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    videos.forEach((v) => observer.observe(v));
+    return () => observer.disconnect();
+  }, [preview, isInvitationOpen]);
 
   useEffect(() => {
     if (isInvitationOpen) {
@@ -624,7 +642,7 @@ export default function TemplateV1({ data, slug, preview = false, previewOpened,
           <svg className="ornament ornament-br" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M60 60 L60 36 M60 60 L36 60" stroke="white" strokeWidth="1" /><path d="M60 60 L46 46" stroke="white" strokeWidth="0.5" /><circle cx="60" cy="60" r="2" fill="white" /></svg>
 
           <div className={`reveal reveal-fade ${isOpeningReady ? "visible" : ""}`} style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "60px 20px", display: "flex", justifyContent: "center", zIndex: 10, transitionDelay: "0.2s" }}>
-            <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="100vw" style={{ height: "64px", width: "auto", objectFit: "contain" }} />
+            <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", objectFit: "contain" }} />
           </div>
 
           <div className="content">
@@ -660,14 +678,14 @@ export default function TemplateV1({ data, slug, preview = false, previewOpened,
 
       <main>
         <div className="fixed-bg-video">
-          <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} autoPlay={preview} muted loop playsInline preload="auto" />
+          <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload={preview ? "none" : "metadata"} poster={/\.(jpe?g|png|webp|avif)(\?|$)/i.test(data.media.openingPhoto || "") ? data.media.openingPhoto : undefined} />
           <div className="fixed-overlay" />
         </div>
 
         <header className="hero">
           <div className="content">
             <div className="reveal reveal-fade delay-1">
-              <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="100vw" style={{ height: "64px", width: "auto", marginBottom: "1.5rem", objectFit: "contain" }} />
+              <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", marginBottom: "1.5rem", objectFit: "contain" }} />
             </div>
             <p className="wedding-of reveal reveal-up delay-2">The Wedding Of</p>
             <h1 className="names reveal reveal-up delay-3">{data.couple.bride.shortName} <span className="amp">&amp;</span> {data.couple.groom.shortName}</h1>
@@ -695,7 +713,7 @@ export default function TemplateV1({ data, slug, preview = false, previewOpened,
 
         <section className="quote-section" style={data.media.quote?.background ? { backgroundImage: `url(${data.media.quote.background})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" } : {}}>
           {data.media.quote?.background && <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1 }} />}
-          <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="100vw" className="quote-flower reveal reveal-fade" style={{ objectFit: "contain", height: "auto", position: "relative", zIndex: 2 }} />
+          <Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="430px" className="quote-flower reveal reveal-fade" style={{ objectFit: "contain", height: "auto", position: "relative", zIndex: 2 }} />
           <blockquote className="reveal reveal-up delay-1" style={{ position: "relative", zIndex: 2 }}>
             <p className="quote-text">{data.media.quote?.text || "Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan untukmu pasangan-pasangan dari jenismu sendiri..."}</p>
             <footer className="quote-ref">{data.media.quote?.ref || "QS. Ar-Rum : 21"}</footer>
@@ -764,7 +782,7 @@ export default function TemplateV1({ data, slug, preview = false, previewOpened,
         <section className="gallery-section">
           <div className="section-heading reveal reveal-up"><span className="section-label">Kenangan</span><h2 className="section-title">Photo Gallery</h2></div>
           <div className="gallery-wrap">
-            <div className="gallery-video-wrap reveal reveal-scale"><video src={data.media.galleryVideo} className="gallery-video" autoPlay muted loop playsInline preload="metadata" /></div>
+            <div className="gallery-video-wrap reveal reveal-scale"><video src={data.media.galleryVideo} className="gallery-video" data-lazy-video muted loop playsInline preload="none" poster={data.media.gallery?.[0]?.src || undefined} /></div>
             <div className="gallery-grid">
               {data.media.gallery.map((img, idx) => (
                 <button key={idx} className={`gallery-thumb reveal reveal-fade ${img.isLandscape ? "landscape" : ""}`} onClick={() => setLightboxImage(img.src)}>
@@ -841,13 +859,13 @@ export default function TemplateV1({ data, slug, preview = false, previewOpened,
         </section>
 
         <footer className="footer-section">
-          <div><Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="100vw" className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} /><span className="gold-line" style={{ margin: "2rem auto" }} /><p className="footer-note reveal reveal-up delay-1">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p></div>
+          <div><Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} /><span className="gold-line" style={{ margin: "2rem auto" }} /><p className="footer-note reveal reveal-up delay-1">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p></div>
           <div><p className="footer-byline reveal reveal-up delay-2">Kami yang berbahagia,</p><h2 className="footer-names reveal reveal-up delay-3" style={{ marginBottom: 0 }}>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</h2></div>
           <div className="nimantra-credit">
-            <Image src="/Nimantra S - White.png" alt="Nimantra Monogram" width={0} height={0} sizes="100vw" className="reveal reveal-fade" style={{ height: "32px", width: "auto", margin: "0 auto 16px", display: "block", objectFit: "contain", opacity: 0.8 }} />
+            <Image src="/Nimantra S - White.png" alt="Nimantra Monogram" width={0} height={0} sizes="160px" className="reveal reveal-fade" style={{ height: "32px", width: "auto", margin: "0 auto 16px", display: "block", objectFit: "contain", opacity: 0.8 }} />
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginBottom: "24px" }}>
               <p className="credit-title" style={{ marginBottom: 0 }}>Invitation by</p>
-              <Image src="/Nimantra L - White.png" alt="Nimantra Logo" width={0} height={0} sizes="100vw" className="reveal reveal-fade" style={{ height: "18px", width: "auto", objectFit: "contain", opacity: 0.8 }} />
+              <Image src="/Nimantra L - White.png" alt="Nimantra Logo" width={0} height={0} sizes="160px" className="reveal reveal-fade" style={{ height: "18px", width: "auto", objectFit: "contain", opacity: 0.8 }} />
             </div>
             <div className="credit-socials">
               <a href="https://wa.me/6285169770397" target="_blank" rel="noopener noreferrer" className="social-item" style={{ textDecoration: 'none' }}>
@@ -867,7 +885,7 @@ export default function TemplateV1({ data, slug, preview = false, previewOpened,
         </footer>
       </main>
 
-      <audio ref={audioRef} src={audioSrc} autoPlay playsInline preload="auto" />
+      <audio ref={audioRef} src={audioSrc} playsInline preload="none" />
       <AnimatePresence>{toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}</AnimatePresence>
       {isInvitationOpen && (
         <button className={`music-fab${isPlaying ? " playing" : ""}`} onClick={() => setIsPlaying(!isPlaying)}>

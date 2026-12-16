@@ -267,6 +267,24 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [isInvitationOpen, isPlaying]);
 
+
+  // Gallery videos download/play only when scrolled into view (egress);
+  // in admin preview they stay as a still poster.
+  useEffect(() => {
+    if (preview || !isInvitationOpen) return;
+    const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-lazy-video]"));
+    if (!videos.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) video.play().catch(() => { });
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    videos.forEach((v) => observer.observe(v));
+    return () => observer.disconnect();
+  }, [preview, isInvitationOpen]);
+
   // Countdown Logic
   useEffect(() => {
     const update = () => {
@@ -364,7 +382,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
 
   return (
     <div className="v3-theme">
-      <audio ref={audioRef} src={audioSrc} loop />
+      <audio ref={audioRef} src={audioSrc} loop preload="none" />
 
       {/* ═══ OPENING SCREEN ═══ */}
       <section className={`opening-screen ${isInvitationOpen ? "closed" : ""}`}>
@@ -376,7 +394,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
                   src={(data.media.openingPhoto || data.media.heroVideo || "") + "#t=5"}
                   muted
                   playsInline
-                  preload="auto"
+                  preload="metadata"
                   onLoadedMetadata={(e) => {
                     e.currentTarget.currentTime = 5;
                   }}
@@ -394,7 +412,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
           <svg className="ornament ornament-br" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M60 60 L60 36 M60 60 L36 60" stroke="white" strokeWidth="1" /><path d="M60 60 L46 46" stroke="white" strokeWidth="0.5" /><circle cx="60" cy="60" r="2" fill="white" /></svg>
 
           <div className={`reveal reveal-fade ${isOpeningReady ? "visible" : ""}`} style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "60px 20px", display: "flex", justifyContent: "center", zIndex: 10, transitionDelay: "0.2s" }}>
-            <SafeImg src={data.media.logo} alt="Logo" width={0} height={0} sizes="100vw" style={{ height: "64px", width: "auto", objectFit: "contain" }} />
+            <SafeImg src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", objectFit: "contain" }} />
           </div>
 
           <div className="content">
@@ -443,7 +461,8 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
               {isVideo(data.media.heroVideo) ? (
                 <video
                   src={data.media.heroVideo}
-                  autoPlay
+                  autoPlay={!preview}
+                  preload={preview ? "none" : "metadata"}
                   muted
                   playsInline
                   onLoadedData={(e) => { e.currentTarget.playbackRate = 3; }}
@@ -540,7 +559,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
                     <FloralPhotoSprayRight size={75} />
                   </div>
                   <div className="v3-couple-photo-hexagon">
-                    <SafeImg src={data.couple.bride.photo} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="Bride" />
+                    <SafeImg src={data.couple.bride.photo} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="Bride" />
                   </div>
                 </div>
               )}
@@ -568,7 +587,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
                     <FloralPhotoSprayLeft size={75} />
                   </div>
                   <div className="v3-couple-photo-hexagon">
-                    <SafeImg src={data.couple.groom.photo} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="Groom" />
+                    <SafeImg src={data.couple.groom.photo} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="Groom" />
                   </div>
                 </div>
               )}
@@ -595,14 +614,14 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
 
             <div className="v3-gallery-mosaic reveal reveal-scale">
               <motion.div variants={fadeScale} className="v3-mosaic-tall">
-                <SafeImg src={data.media.gallery[0]?.src || ""} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="G1" />
+                <SafeImg src={data.media.gallery[0]?.src || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="G1" />
               </motion.div>
               <div className="v3-mosaic-stack">
                 <motion.div variants={fadeScale} className="v3-mosaic-item">
-                  <SafeImg src={data.media.gallery[1]?.src || ""} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="G2" />
+                  <SafeImg src={data.media.gallery[1]?.src || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="G2" />
                 </motion.div>
                 <motion.div variants={fadeScale} className="v3-mosaic-item">
-                  <SafeImg src={data.media.gallery[2]?.src || ""} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="G3" />
+                  <SafeImg src={data.media.gallery[2]?.src || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="G3" />
                 </motion.div>
               </div>
             </div>
@@ -723,7 +742,7 @@ export default function TemplateV3({ data, slug, preview = false, previewOpened,
 
             {hasStoryPhoto && (
               <div className="v3-story-photo reveal reveal-scale">
-                <SafeImg src={data.media.gallery[3]?.src || data.media.openingPhoto || ""} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="Story" />
+                <SafeImg src={data.media.gallery[3]?.src || data.media.openingPhoto || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="Story" />
               </div>
             )}
 
@@ -889,23 +908,23 @@ if (isQris) {
 
             {hasVideo && (
               <div className="v3-video-wrap reveal reveal-scale">
-                <video src={data.media.galleryVideo} className="w-full h-full object-cover" autoPlay muted loop playsInline />
+                <video src={data.media.galleryVideo} className="w-full h-full object-cover" data-lazy-video muted loop playsInline preload="none" poster={data.media.gallery?.[0]?.src || undefined} />
               </div>
             )}
 
             {hasMoments && (
               <div className="v3-moments-grid reveal reveal-up">
                 <motion.div variants={fadeScale} className="v3-moment-item">
-                  <SafeImg src={data.media.gallery[4]?.src || ""} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="M1" />
+                  <SafeImg src={data.media.gallery[4]?.src || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="M1" />
                 </motion.div>
                 <motion.div variants={fadeScale} className="v3-moment-item">
-                  <SafeImg src={data.media.gallery[5]?.src || ""} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="M2" />
+                  <SafeImg src={data.media.gallery[5]?.src || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="M2" />
                 </motion.div>
                 <motion.div variants={fadeScale} className="v3-moment-item">
-                  <SafeImg src={data.media.gallery[0]?.src || ""} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="M3" />
+                  <SafeImg src={data.media.gallery[0]?.src || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="M3" />
                 </motion.div>
                 <motion.div variants={fadeScale} className="v3-moment-item">
-                  <SafeImg src={data.media.gallery[1]?.src || ""} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="M4" />
+                  <SafeImg src={data.media.gallery[1]?.src || ""} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="M4" />
                 </motion.div>
               </div>
             )}
@@ -916,7 +935,7 @@ if (isQris) {
         <section id="v3-closing" className="reveal">
           {hasGroomPhoto && (
             <div className="v3-closing-photo reveal reveal-scale">
-              <SafeImg src={data.couple.groom.photo} width={0} height={0} sizes="100vw" className="w-full h-full object-cover" alt="Closing" />
+              <SafeImg src={data.couple.groom.photo} width={0} height={0} sizes="(max-width: 430px) 100vw, 430px" className="w-full h-full object-cover" alt="Closing" />
             </div>
           )}
 
@@ -930,10 +949,10 @@ if (isQris) {
             <p>The Wedding of</p>
             <h4>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</h4>
             <div className="nimantra-credit">
-              <Image src="/Nimantra S - Gold.png" alt="Nimantra Monogram" width={0} height={0} sizes="100vw" className="reveal reveal-fade" style={{ height: "32px", width: "auto", margin: "0 auto 16px", display: "block", objectFit: "contain", opacity: 0.8 }} />
+              <Image src="/Nimantra S - Gold.png" alt="Nimantra Monogram" width={0} height={0} sizes="160px" className="reveal reveal-fade" style={{ height: "32px", width: "auto", margin: "0 auto 16px", display: "block", objectFit: "contain", opacity: 0.8 }} />
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginBottom: "24px" }}>
                 <p className="credit-title" style={{ marginBottom: 0 }}>Invitation by</p>
-                <Image src="/Nimantra L - Gold.png" alt="Nimantra Logo" width={0} height={0} sizes="100vw" className="reveal reveal-fade" style={{ height: "18px", width: "auto", objectFit: "contain", opacity: 0.8 }} />
+                <Image src="/Nimantra L - Gold.png" alt="Nimantra Logo" width={0} height={0} sizes="160px" className="reveal reveal-fade" style={{ height: "18px", width: "auto", objectFit: "contain", opacity: 0.8 }} />
               </div>
               <div className="credit-socials">
                 <a href="https://wa.me/6285169770397" target="_blank" rel="noopener noreferrer" className="social-item" style={{ textDecoration: 'none' }}>
