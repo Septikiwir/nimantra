@@ -1264,3 +1264,18 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 @media (max-width: 767px) {
   .admin-form-body { padding-bottom: 1rem; }
 }
+
+/* ── Preview opening/cover page ──
+   Preview starts on the invitation cover like a guest: it fills the
+   phone frame exactly and the contents cannot be scrolled behind it
+   until "Buka Undangan" is clicked inside the frame. Returning to
+   the cover (preview controls) restores this state. */
+.admin-preview-screen[data-opened="false"] { overflow-y: hidden; }
+.admin-preview-screen[data-opened="false"] .opening-screen {
+  position: relative; z-index: 5;
+  height: 100cqh; min-height: 0;
+}
+.admin-preview-screen[data-opened="false"] .opening-screen .screen {
+  height: 100%; min-height: 0;
+}
+.admin-preview-screen[data-opened="true"] .opening-screen { display: none; }

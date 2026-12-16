@@ -152,16 +152,6 @@ function withDefaults(content: PreviewContent): InvitationData {
   };
 }
 
-const SECTION_SELECTORS: Record<string, string[]> = {
-  konfigurasi: [".opening-screen", "#hero", "#v3-hero", ".hero"],
-  mempelai: ["#couple", "#v3-couple", ".intro-section"],
-  acara: ["#events", "#v3-events", ".event-section"],
-  aset: [".opening-screen", "#hero", "#v3-hero", ".hero", "#collage", "#v3-gallery", ".gallery-section"],
-  kutipan: ["#quote-banner", "#v3-quote", ".quote-section"],
-  galeri: ["#moment", "#v3-gallery", "#v3-moments", ".gallery-section"],
-  kisah: ["#story", "#v3-story", ".story-section"],
-  pembayaran: ["#gift", "#v3-gift", ".gift-section"],
-};
 const SECTION_LABELS: Record<string, string> = {
   konfigurasi: "Konfigurasi", mempelai: "Mempelai", acara: "Acara", aset: "Aset",
   kutipan: "Kutipan", galeri: "Galeri", kisah: "Kisah", pembayaran: "Pembayaran",
@@ -189,8 +179,21 @@ export default function InvitationPreview({
   // drawer from a floating "Pratinjau" button so it never blocks typing.
   const [narrowOpen, setNarrowOpen] = React.useState(false);
   const [fullscreen, setFullscreen] = React.useState(false);
+  // Preview always starts on the opening/cover page, like a guest.
+  // The operator clicks "Buka Undangan" inside the frame to see the
+  // contents and can return to the cover from the preview controls.
+  const [opened, setOpened] = React.useState(false);
+  const justOpenedRef = React.useRef(false);
+  const handleOpenedChange = (next: boolean) => {
+    // Opening from the cover lands at the top of the invitation,
+    // not wherever the form section highlight would jump to.
+    justOpenedRef.current = next;
+    setOpened(next);
+  };
   const screenRef = React.useRef<HTMLDivElement>(null);
   const shownTemplate = template;
+
+  React.useEffect(() => { setOpened(false); }, [template]);
 
   React.useEffect(() => {
     if (!fullscreen) return;
@@ -199,33 +202,26 @@ export default function InvitationPreview({
     return () => window.removeEventListener("keydown", onKey);
   }, [fullscreen]);
 
-  // Scroll the preview (never the page) to the form section being edited
-  // and outline it briefly. Templates do not share section markers:
-  // V2/V3 expose ids, V1/V4 only section classes, so we try both.
+  // The preview contents must never move on their own: scrolling the
+  // form/page or switching form sections does not scroll inside the
+  // phone frame. Contents scroll only when the operator deliberately
+  // scrolls inside the frame. The only programmatic moves are the
+  // operator's own cover actions: opening lands at the top, and
+  // returning to the cover shows the opening page again.
   React.useEffect(() => {
     const screen = screenRef.current;
     if (!screen) return;
-    const selectors = SECTION_SELECTORS[activeSection] || [];
-    let target: HTMLElement | null = null;
-    for (const sel of selectors) {
-      target = screen.querySelector<HTMLElement>(sel);
-      if (target) break;
+    if (!opened || justOpenedRef.current) {
+      justOpenedRef.current = false;
+      screen.scrollTo({ top: 0 });
     }
-    if (!target) return;
-    const timer = window.setTimeout(() => {
-      const top = target!.getBoundingClientRect().top - screen.getBoundingClientRect().top + screen.scrollTop;
-      screen.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
-      target!.classList.add("admin-preview-highlight");
-      window.setTimeout(() => target!.classList.remove("admin-preview-highlight"), 1600);
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [activeSection, shownTemplate, narrowOpen, fullscreen]);
+  }, [shownTemplate, narrowOpen, fullscreen, opened]);
   return (
     <>
     <button
       type="button"
       className="admin-preview-toggle"
-      onClick={() => setNarrowOpen(true)}
+      onClick={() => { setOpened(false); setNarrowOpen(true); }}
       aria-haspopup="dialog"
       aria-expanded={narrowOpen}
     >
@@ -241,6 +237,11 @@ export default function InvitationPreview({
           {SECTION_LABELS[activeSection] ? ` · bagian ${SECTION_LABELS[activeSection]}` : ""}
         </span>
         <div className="admin-preview-controls">
+          {opened && (
+            <button type="button" className="admin-preview-full-btn" onClick={() => setOpened(false)}>
+              Kembali ke Sampul
+            </button>
+          )}
           <button type="button" className="admin-preview-full-btn" onClick={() => setFullscreen((f) => !f)} aria-pressed={fullscreen}>
             {fullscreen ? "Keluar Layar Penuh" : "Layar Penuh"}
           </button>
@@ -248,15 +249,15 @@ export default function InvitationPreview({
         <button type="button" className="admin-preview-close" onClick={() => { setFullscreen(false); setNarrowOpen(false); }} aria-label="Tutup pratinjau">×</button>
       </div>
       <div className="admin-preview-phone">
-        <div className="admin-preview-screen" ref={screenRef}>
+        <div className="admin-preview-screen" ref={screenRef} data-opened={opened ? "true" : "false"}>
           {shownTemplate === "v2" ? (
-            <TemplateV2 data={data} slug={previewSlug} preview />
+            <TemplateV2 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "v3" ? (
-            <TemplateV3 data={data} slug={previewSlug} preview />
+            <TemplateV3 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "v4" ? (
-            <TemplateV4 data={data} slug={previewSlug} preview />
+            <TemplateV4 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : (
-            <TemplateV1 data={data} slug={previewSlug} preview />
+            <TemplateV1 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           )}
         </div>
         {uploading && (
