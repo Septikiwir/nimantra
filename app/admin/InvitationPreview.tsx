@@ -152,23 +152,16 @@ function withDefaults(content: PreviewContent): InvitationData {
   };
 }
 
-const SECTION_LABELS: Record<string, string> = {
-  konfigurasi: "Konfigurasi", mempelai: "Mempelai", acara: "Acara", aset: "Aset",
-  kutipan: "Kutipan", galeri: "Galeri", kisah: "Kisah", pembayaran: "Pembayaran",
-};
-
 export default function InvitationPreview({
   template,
   slug,
   content,
   uploading = false,
-  activeSection = "konfigurasi",
 }: {
   template: string;
   slug: string;
   content: PreviewContent;
   uploading?: boolean;
-  activeSection?: string;
 }) {
   const data = withDefaults(content);
   // Never hand the real slug to a template in preview: guest data must
@@ -232,10 +225,7 @@ export default function InvitationPreview({
     <aside className={`admin-preview${narrowOpen ? " admin-preview-open" : ""}${fullscreen ? " admin-preview-fullscreen" : ""}`} aria-label="Pratinjau undangan">
       <div className="admin-preview-head">
         <strong>Pratinjau Langsung</strong>
-        <span>
-          {`Template ${template.toUpperCase()} · berubah saat form diisi · contoh tidak disimpan`}
-          {SECTION_LABELS[activeSection] ? ` · bagian ${SECTION_LABELS[activeSection]}` : ""}
-        </span>
+        <span>{`Template ${template.toUpperCase()} · berubah saat form diisi`}</span>
         <div className="admin-preview-controls">
           {opened && (
             <button type="button" className="admin-preview-full-btn" onClick={() => setOpened(false)}>

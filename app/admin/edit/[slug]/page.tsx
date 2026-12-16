@@ -54,8 +54,34 @@ export default function EditInvitationPage() {
       for (const id of ids) { const el = document.getElementById(`form-${id}`); if (el && el.getBoundingClientRect().top <= 180) current = id; }
       setActiveSection(current);
     };
-    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    // Reloading (or opening a link) with a section hash such as
+    // #form-mempelai reopens that accordion section and scrolls to it
+    // instead of landing at the top with only Konfigurasi open. The
+    // edit form renders a skeleton while loading, so retry briefly
+    // until the section exists.
+    let restoreTimer: ReturnType<typeof setTimeout> | undefined;
+    const restoreFromHash = () => {
+      const id = window.location.hash.replace(/^#form-/, "");
+      if (!ids.includes(id)) return false;
+      setActiveSection(id);
+      setOpenSections(prev => prev.includes(id) ? prev : [...prev, id]);
+      let attempts = 0;
+      const tryScroll = () => {
+        const el = document.getElementById(`form-${id}`);
+        if (el) { el.scrollIntoView({ block: "start" }); return; }
+        if (++attempts < 50) restoreTimer = setTimeout(tryScroll, 100);
+      };
+      requestAnimationFrame(tryScroll);
+      return true;
+    };
+    if (!restoreFromHash()) onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", restoreFromHash);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", restoreFromHash);
+      if (restoreTimer) clearTimeout(restoreTimer);
+    };
   }, []);
   const goToSection = (e: React.MouseEvent, id: string) => {
     e.preventDefault(); setActiveSection(id);
@@ -730,7 +756,7 @@ export default function EditInvitationPage() {
       </div>
 
       </div>
-      <InvitationPreview template={template} slug={slug} content={previewContent} uploading={Object.values(uploading).some(Boolean)} activeSection={activeSection} />
+      <InvitationPreview template={template} slug={slug} content={previewContent} uploading={Object.values(uploading).some(Boolean)} />
       </div>
 
       {/* Sticky Action Bar */}
