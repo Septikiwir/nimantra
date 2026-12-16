@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { LandingContent } from "@/lib/landing-content";
 import styles from "./page.module.css";
+import CatalogPreview from "./CatalogPreview";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
 
@@ -150,15 +151,17 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <p className={styles.eyebrow}>Katalog</p>
             <h2 className={styles.sectionTitle}>Empat desain, semuanya bisa kamu lihat langsung.</h2>
             <p className={styles.sectionSub}>
-              Setiap kartu adalah template yang benar-benar kami buat. Buka demonya, rasakan tampilannya di ponselmu.
+              Setiap kartu menampilkan pratinjau langsung template aslinya — statis, tanpa bisa mengisi
+              RSVP atau ucapan. Buka demonya untuk merasakan tampilannya di ponselmu.
             </p>
             <div className={styles.templateGrid}>
               {content.templates.map((tpl, i) => (
                 <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
                   <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
                     {tpl.badge && <span className={styles.templateBadge}>{tpl.badge}</span>}
-                    <span className={styles.templateMono}>{tpl.name.slice(0, 1)}</span>
                     <span className={styles.templateVersion}>Template {tpl.version.toUpperCase()}</span>
+                    <CatalogPreview version={tpl.version} />
+                    <span className={styles.catalogStaticChip}>Pratinjau statis</span>
                   </div>
                   <div className={styles.templateBody}>
                     <h3>{tpl.name}</h3>
