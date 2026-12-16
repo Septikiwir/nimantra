@@ -613,7 +613,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
                 .qr-modal-root .btn-close svg { width: 10px; height: 10px; display: block; }
                 .qr-modal-root .card.is-exporting .btn-close, .qr-modal-root .card.is-exporting .download-btn { display: none !important; }
               `}</style>
-              <button className="btn-close" onClick={() => setShowQrModal(false)} title="Tutup" aria-label="Tutup kartu QR" autoFocus>
+              <button className="btn-close" onClick={() => setShowQrModal(false)} title="Tutup" aria-label="Tutup kartu QR">
                 <svg viewBox="0 0 10 10" fill="none"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5" stroke="#c9a96e" strokeWidth="1.5" strokeLinecap="round" /><line x1="8.5" y1="1.5" x2="1.5" y2="8.5" stroke="#c9a96e" strokeWidth="1.5" strokeLinecap="round" /></svg>
               </button>
               <div className="banner" style={data.media.qrBannerPhoto ? { backgroundImage: `url(${data.media.qrBannerPhoto})` } : {}}>
@@ -912,7 +912,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
       )}
       {lightboxImage && (
         <div className="lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri diperbesar" onClick={() => setLightboxImage(null)}>
-          <button type="button" aria-label="Tutup foto" autoFocus onClick={() => setLightboxImage(null)} style={{ position: "absolute", top: 16, right: 16, zIndex: 2, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.5)", color: "#fff", fontSize: 18, cursor: "pointer" }}>✕</button>
+          <button type="button" aria-label="Tutup foto" onClick={() => setLightboxImage(null)} style={{ position: "absolute", top: 16, right: 16, zIndex: 2, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.5)", color: "#fff", fontSize: 18, cursor: "pointer" }}>✕</button>
           <div className="lightbox-img-wrap" onClick={e => e.stopPropagation()}><Image src={lightboxImage} alt="Full" fill className="lightbox-img" sizes="100vw" priority /></div>
         </div>
       )}

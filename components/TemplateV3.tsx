@@ -1007,7 +1007,7 @@ if (isQris) {
               onClick={e => e.stopPropagation()}
               ref={qrCardRef}
             >
-              <button type="button" onClick={() => setShowQrModal(false)} aria-label="Tutup kartu QR" autoFocus className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center bg-black/10 rounded-full text-white">✕</button>
+              <button type="button" onClick={() => setShowQrModal(false)} aria-label="Tutup kartu QR" className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center bg-black/10 rounded-full text-white">✕</button>
 
               <div className="h-24 relative flex items-center justify-center px-6" style={{ background: "linear-gradient(135deg, #1a1520 0%, #2d1f3d 100%)" }}>
                 <div className="text-center text-white">

@@ -55,7 +55,12 @@ test("google calendar url has valid UTC range and Jakarta timezone", () => {
 });
 
 test("incomplete invitation data gets safe defaults instead of crashing", () => {
-  const data = withInvitationDefaults({}) as Record<string, any>;
+  const data = withInvitationDefaults({}) as {
+    couple: { bride: { shortName: string } };
+    event: { displayDate: string };
+    media: { music: string; gallery: unknown[]; story: unknown[] };
+    payment: unknown[];
+  };
   assert.equal(data.couple.bride.shortName, "");
   assert.equal(data.event.displayDate, "");
   assert.equal(data.media.music, "");
@@ -64,6 +69,6 @@ test("incomplete invitation data gets safe defaults instead of crashing", () => 
   assert.deepEqual(data.payment, []);
   const partial = withInvitationDefaults({
     media: { gallery: [{ src: "" }, { src: "a.jpg", isLandscape: true }] },
-  }) as Record<string, any>;
+  }) as { media: { gallery: unknown[] } };
   assert.deepEqual(partial.media.gallery, [{ src: "a.jpg", isLandscape: true }]);
 });
