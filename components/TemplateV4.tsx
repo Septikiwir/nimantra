@@ -418,17 +418,27 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
 
   const fetchWishes = useCallback(async () => {
     if (preview) { setWishes([{ id: "preview-1", name: "Tamu Contoh", message: "Selamat! Semoga lancar sampai hari bahagia.", created_at: new Date().toISOString() }, { id: "preview-2", name: "Keluarga Contoh", message: "Turut berbahagia untuk kedua mempelai.", created_at: new Date().toISOString() }]); return; }
-    const { data: list, error } = await supabase.from("wishes").select("*").eq("invitation_slug", slug).order("created_at", { ascending: false });
-    if (!error && list) setWishes(list);
+    const { data: list, error } = await supabase.from("wishes").select("id, name, message, created_at").eq("invitation_slug", slug).order("created_at", { ascending: false }).limit(100);
+    if (!error && list) {
+      setWishes(list);
+      // Attendance indicator only needs RSVP rows matching the wish
+      // authors on screen, not every guest's RSVP.
+      const names = [...new Set(list.map((w) => w.name))];
+      if (names.length > 0) {
+        const { data: matches } = await supabase.from("rsvp").select("name, attendance").eq("invitation_slug", slug).in("name", names);
+        if (matches) setRsvpList(matches);
+      }
+    }
   }, [slug, preview]);
   const fetchRSVPStats = useCallback(async () => {
     if (preview) { setRsvpStats({ hadir: 12, tidakHadir: 3 }); return; }
-    const { data: list, error } = await supabase.from("rsvp").select("*").eq("invitation_slug", slug);
-    if (!error && list) {
-      setRsvpList(list);
-      const hadir = list.filter((r) => r.attendance === "Hadir").length;
-      const tidakHadir = list.filter((r) => r.attendance === "Tidak Hadir").length;
-      setRsvpStats({ hadir, tidakHadir });
+    // Count-only queries: guests never download other guests' RSVP rows.
+    const [hadirRes, tidakRes] = await Promise.all([
+      supabase.from("rsvp").select("*", { count: "exact", head: true }).eq("invitation_slug", slug).eq("attendance", "Hadir"),
+      supabase.from("rsvp").select("*", { count: "exact", head: true }).eq("invitation_slug", slug).eq("attendance", "Tidak Hadir"),
+    ]);
+    if (!hadirRes.error && !tidakRes.error) {
+      setRsvpStats({ hadir: hadirRes.count ?? 0, tidakHadir: tidakRes.count ?? 0 });
     }
   }, [slug, preview]);
 
@@ -731,7 +741,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
         </div>
       )}
 
-      <section className={`opening-screen ${isInvitationOpen ? "closed" : ""}`}>
+      <section className={`opening-screen ${isInvitationOpen ? "closed" : ""}`} inert={isInvitationOpen}>
         <div className="screen">
           {data.media.openingPhoto && (
             <div className="bg-photo" style={{ backgroundImage: `url(${data.media.openingPhoto})` }} />
@@ -777,7 +787,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
         </div>
       </section>
 
-      <main>
+      <main inert={!isInvitationOpen}>
         <div className="fixed-bg-video">
           <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload={preview ? "none" : "metadata"} poster={/\.(jpe?g|png|webp|avif)(\?|$)/i.test(data.media.openingPhoto || "") ? data.media.openingPhoto : undefined} />
           <div className="fixed-overlay" />

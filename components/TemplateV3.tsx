@@ -220,17 +220,19 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
 
   const fetchWishes = useCallback(async () => {
     if (preview) { setWishes([{ id: "preview-1", name: "Tamu Contoh", message: "Selamat! Semoga lancar sampai hari bahagia.", created_at: new Date().toISOString() }, { id: "preview-2", name: "Keluarga Contoh", message: "Turut berbahagia untuk kedua mempelai.", created_at: new Date().toISOString() }]); return; }
-    const { data: list, error } = await supabase.from("wishes").select("*").eq("invitation_slug", slug).order("created_at", { ascending: false });
+    const { data: list, error } = await supabase.from("wishes").select("id, name, message, created_at").eq("invitation_slug", slug).order("created_at", { ascending: false }).limit(100);
     if (!error && list) setWishes(list);
   }, [slug]);
 
   const fetchRSVPStats = useCallback(async () => {
     if (preview) { setRsvpStats({ hadir: 12, tidakHadir: 3 }); return; }
-    const { data: list, error } = await supabase.from("rsvp").select("attendance").eq("invitation_slug", slug);
-    if (!error && list) {
-      const hadir = list.filter((r) => r.attendance === "Hadir").length;
-      const tidakHadir = list.filter((r) => r.attendance === "Tidak Hadir").length;
-      setRsvpStats({ hadir, tidakHadir });
+    // Count-only queries: guests never download other guests' RSVP rows.
+    const [hadirRes, tidakRes] = await Promise.all([
+      supabase.from("rsvp").select("*", { count: "exact", head: true }).eq("invitation_slug", slug).eq("attendance", "Hadir"),
+      supabase.from("rsvp").select("*", { count: "exact", head: true }).eq("invitation_slug", slug).eq("attendance", "Tidak Hadir"),
+    ]);
+    if (!hadirRes.error && !tidakRes.error) {
+      setRsvpStats({ hadir: hadirRes.count ?? 0, tidakHadir: tidakRes.count ?? 0 });
     }
   }, [slug, preview]);
 
@@ -386,7 +388,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
       <audio ref={audioRef} src={audioSrc} loop preload="none" />
 
       {/* ═══ OPENING SCREEN ═══ */}
-      <section className={`opening-screen ${isInvitationOpen ? "closed" : ""}`}>
+      <section className={`opening-screen ${isInvitationOpen ? "closed" : ""}`} inert={isInvitationOpen}>
         <div className="screen">
           {hasOpeningMedia && (
             <div className="bg-photo" style={{ backgroundImage: "none" }}>
@@ -437,7 +439,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
       </section>
 
       {/* ═══ MAIN CONTENT ═══ */}
-      <main className={!isInvitationOpen ? "h-screen overflow-hidden" : ""}>
+      <main className={!isInvitationOpen ? "h-screen overflow-hidden" : ""} inert={!isInvitationOpen}>
 
         {/* Floating Controls */}
         <div className="v3-floating-controls">
