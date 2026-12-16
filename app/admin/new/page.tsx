@@ -572,7 +572,7 @@ export default function NewInvitationPage() {
       </div>
 
       </div>
-      <InvitationPreview template={template} slug={slug} content={previewContent} uploading={Object.values(uploading).some(Boolean)} activeSection={activeSection} onApplyTemplate={setTemplate} />
+      <InvitationPreview template={template} slug={slug} content={previewContent} uploading={Object.values(uploading).some(Boolean)} activeSection={activeSection} />
       </div>
 
       {/* Sticky Action Bar */}

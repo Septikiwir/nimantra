@@ -173,14 +173,12 @@ export default function InvitationPreview({
   content,
   uploading = false,
   activeSection = "konfigurasi",
-  onApplyTemplate,
 }: {
   template: string;
   slug: string;
   content: PreviewContent;
   uploading?: boolean;
   activeSection?: string;
-  onApplyTemplate?: (template: string) => void;
 }) {
   const data = withDefaults(content);
   // Never hand the real slug to a template in preview: guest data must
@@ -190,13 +188,10 @@ export default function InvitationPreview({
   // Below 1280px the preview is not beside the form; it opens as a
   // drawer from a floating "Pratinjau" button so it never blocks typing.
   const [narrowOpen, setNarrowOpen] = React.useState(false);
-  const [compareTemplate, setCompareTemplate] = React.useState<string | null>(null);
   const [fullscreen, setFullscreen] = React.useState(false);
   const screenRef = React.useRef<HTMLDivElement>(null);
-  const shownTemplate = compareTemplate || template;
-  const comparing = compareTemplate !== null && compareTemplate !== template;
+  const shownTemplate = template;
 
-  React.useEffect(() => { setCompareTemplate(null); }, [template]);
   React.useEffect(() => {
     if (!fullscreen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFullscreen(false); };
@@ -242,40 +237,14 @@ export default function InvitationPreview({
       <div className="admin-preview-head">
         <strong>Pratinjau Langsung</strong>
         <span>
-          {comparing
-            ? `Membandingkan Template ${shownTemplate.toUpperCase()} · pilihan form tetap Template ${template.toUpperCase()}`
-            : `Template ${template.toUpperCase()} · berubah saat form diisi · contoh tidak disimpan`}
+          {`Template ${template.toUpperCase()} · berubah saat form diisi · contoh tidak disimpan`}
           {SECTION_LABELS[activeSection] ? ` · bagian ${SECTION_LABELS[activeSection]}` : ""}
         </span>
         <div className="admin-preview-controls">
-          <div className="admin-preview-compare" role="group" aria-label="Bandingkan template">
-            {["v1", "v2", "v3", "v4"].map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={shownTemplate === v ? "active" : undefined}
-                aria-pressed={shownTemplate === v}
-                title={v === template ? `Template ${v.toUpperCase()} (pilihan form)` : `Lihat Template ${v.toUpperCase()} tanpa mengubah form`}
-                onClick={() => setCompareTemplate(v === template ? null : v)}
-              >
-                {v.toUpperCase()}{v === template ? " •" : ""}
-              </button>
-            ))}
-          </div>
           <button type="button" className="admin-preview-full-btn" onClick={() => setFullscreen((f) => !f)} aria-pressed={fullscreen}>
             {fullscreen ? "Keluar Layar Penuh" : "Layar Penuh"}
           </button>
         </div>
-        {comparing && (
-          <div className="admin-preview-apply">
-            <button type="button" onClick={() => { onApplyTemplate?.(shownTemplate); setCompareTemplate(null); }}>
-              Terapkan Template {shownTemplate.toUpperCase()} ke form
-            </button>
-            <button type="button" className="ghost" onClick={() => setCompareTemplate(null)}>
-              Kembali ke pilihan form
-            </button>
-          </div>
-        )}
         <button type="button" className="admin-preview-close" onClick={() => { setFullscreen(false); setNarrowOpen(false); }} aria-label="Tutup pratinjau">×</button>
       </div>
       <div className="admin-preview-phone">

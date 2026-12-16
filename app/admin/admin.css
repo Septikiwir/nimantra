@@ -1043,30 +1043,10 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-preview-controls {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem;
 }
-.admin-preview-compare {
-  display: inline-flex; gap: 0.25rem; padding: 0.25rem;
-  border: 1px solid var(--color-admin-border); border-radius: 9999px; background: #fff;
-}
-.admin-preview-compare button {
-  min-width: 44px; min-height: 32px; padding: 0.25rem 0.625rem;
-  border: none; border-radius: 9999px; background: transparent; cursor: pointer;
-  font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--color-admin-text-muted);
-}
-.admin-preview-compare button.active { background: #d1fae5; color: #065f46; }
 .admin-preview-full-btn {
   min-height: 40px; padding: 0.5rem 0.875rem; cursor: pointer;
   border: 1px solid var(--color-admin-border); border-radius: 9999px; background: #fff;
   font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--color-admin-text);
-}
-.admin-preview-apply { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
-.admin-preview-apply button {
-  min-height: 40px; padding: 0.5rem 0.875rem; border: none; border-radius: 10px; cursor: pointer;
-  background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-  font: inherit; font-size: 0.8125rem; font-weight: 700;
-}
-.admin-preview-apply button.ghost {
-  background: #fff; color: var(--color-admin-text);
-  border: 1px solid var(--color-admin-border);
 }
 .admin-preview-highlight {
   outline: 3px solid rgba(16,185,129,0.85) !important;
