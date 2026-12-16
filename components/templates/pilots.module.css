@@ -919,3 +919,112 @@
 .ulos .hero, .pucuk .hero {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%);
 }
+
+/* Hero scene (Ilustrasi Berdua): the opened hero has no photo by design,
+   so the couple illustration itself fills the hero — catalog previews
+   open straight into the hero and previously showed empty canvas. */
+.heroScene { width: 100%; max-width: 344px; }
+.heroScene .scene { border-radius: 18px; }
+
+/* ── Final batch: Taman Sage / Noir / Beludru / Seoul / Kaca / Terakota
+   Tokens + shape lock + type character per template (ui-taste craft:
+   one accent, one radius rule, AA small text via --gold-ink/--muted).
+   Scoped to the six new variant classes; V1–V4 untouched. */
+.tamanSage {
+  --ink: #26382a; --muted: #4f6452; --accent: #35523b; --gold: #c9a45c; --gold-ink: #7d5f24;
+  --paper: #fbf7ee; --card: #fffdf6; --line: rgba(53, 82, 59, 0.2);
+}
+.tamanSage .personPhoto { border-radius: 999px 999px 14px 14px; }
+.tamanSage .eventCard, .tamanSage .giftCard { border-radius: 999px 999px 20px 20px; padding-top: 38px; }
+.tamanSage .countCell { border-radius: 999px 999px 14px 14px; padding-top: 18px; }
+.tamanSage .coverNames, .tamanSage .heroNames { font-style: italic; }
+
+.noir {
+  --ink: #f4efe6; --muted: #c9c0ae; --accent: #d6be8a; --gold: #d6be8a; --gold-ink: #e3cf9f;
+  --paper: #111114; --card: #1c1c21; --line: rgba(214, 190, 138, 0.28);
+}
+.noir .coverNames, .noir .heroNames, .noir .sectionTitle, .noir .closingNames {
+  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase;
+}
+.noir .coverNames { font-size: clamp(36px, 10vw, 50px); }
+.noir .eyebrow { letter-spacing: 0.36em; }
+.noir .personCard, .noir .eventCard, .noir .liveCard, .noir .storyCard,
+.noir .giftCard, .noir .calendarCard, .noir .dressCard, .noir .wishCard,
+.noir .countCell { border-radius: 6px; }
+.noir .galleryItem, .noir .storyPhoto, .noir .heroPhoto, .noir .personPhoto { border-radius: 4px; }
+.noir .primaryBtn, .noir .outlineBtn, .noir .choice { border-radius: 6px; }
+.noir .primaryBtn, .noir .choiceActive, .noir .wishAvatar, .noir .fab { color: #111114; }
+.noir .form input, .noir .form textarea { border-radius: 6px; }
+.noir .cover .scene { color: #e8d5a3; }
+.noir .dividerLine { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+.beludru {
+  --ink: #2b171b; --muted: #6e4a50; --accent: #571c2a; --gold: #c6a15b; --gold-ink: #7d5a1e;
+  --paper: #f6ebdd; --card: #fdf6ea; --line: rgba(87, 28, 42, 0.22);
+}
+.beludru .cover { background: #3d1119; color: #f6ebdd; }
+.beludru .cover .muted, .beludru .cover .finePrint { color: #e8d3b8; }
+.beludru .cover .eyebrow { color: var(--gold); }
+.beludru .cover .primaryBtn { background: var(--gold); color: #3d1119; }
+.beludru .cover .iconic { color: var(--gold); }
+.beludru .cover .scene { color: #e8cf9a; }
+.beludru .personPhoto { border-radius: 999px; aspect-ratio: 3 / 4; width: 150px; outline: 2px solid var(--gold); outline-offset: 5px; }
+.beludru .eventCard, .beludru .giftCard, .beludru .calendarCard { border: 3px double var(--gold); }
+.beludru .countCell { border: 3px double var(--gold); }
+.beludru .coverNames { font-weight: 600; letter-spacing: 0.02em; }
+
+.seoul {
+  --ink: #33313a; --muted: #5f5a6b; --accent: #a83e63; --gold: #7fa8d9; --gold-ink: #3f6ea8;
+  --paper: #fff9f5; --card: #ffffff; --line: rgba(168, 62, 99, 0.18);
+}
+.seoul .coverNames, .seoul .heroNames, .seoul .sectionTitle, .seoul .closingNames {
+  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  font-weight: 800; letter-spacing: -0.01em;
+}
+.seoul .coverNames { font-size: clamp(38px, 10.5vw, 52px); }
+.seoul .personPhoto { border-radius: 28px; }
+.seoul .eventCard, .seoul .giftCard, .seoul .calendarCard, .seoul .dressCard,
+.seoul .personCard, .seoul .wishCard { border-radius: 28px; }
+.seoul .countCell { border-radius: 999px; min-width: 70px; }
+.seoul .galleryItem, .seoul .storyPhoto, .seoul .heroPhoto { border-radius: 24px; }
+.seoul .eyebrow { letter-spacing: 0.22em; }
+
+.tamanKaca {
+  --ink: #2c3a30; --muted: #52665a; --accent: #42624c; --gold: #d8be8a; --gold-ink: #7d6530;
+  --paper: #fff8ee; --card: #fffdf8; --line: rgba(66, 98, 76, 0.2);
+}
+.tamanKaca .personPhoto { border-radius: 999px 999px 14px 14px; outline: 1px solid var(--gold); outline-offset: 6px; }
+.tamanKaca .eventCard, .tamanKaca .giftCard { border-radius: 999px 999px 20px 20px; padding-top: 38px; }
+.tamanKaca .coverNames, .tamanKaca .heroNames { font-style: italic; }
+.tamanKaca .countCell { border-radius: 999px; width: 68px; height: 68px; justify-content: center; padding: 0; }
+
+.terakota {
+  --ink: #3d2a20; --muted: #6b4f3e; --accent: #96482a; --gold: #c47b58; --gold-ink: #8a4526;
+  --paper: #f6ebdd; --card: #fdf6ea; --line: rgba(150, 72, 42, 0.22);
+}
+.terakota .personPhoto { border-radius: 999px 999px 12px 12px; }
+.terakota .eventCard, .terakota .giftCard, .terakota .calendarCard { border-radius: 999px 999px 16px 16px; padding-top: 36px; }
+.terakota .countCell { border-radius: 14px; }
+.terakota .primaryBtn, .terakota .outlineBtn { border-radius: 14px; }
+.terakota .eyebrow { letter-spacing: 0.3em; }
+
+/* Film (Noir Sinematik): sprocket-hole edges over deep black. */
+.root.matFilm, .root.matFilm .cover {
+  background-image:
+    radial-gradient(90% 50% at 50% 0%, rgba(214, 190, 138, 0.14), transparent 58%),
+    repeating-linear-gradient(0deg, rgba(244, 239, 230, 0.05) 0 10px, transparent 10px 26px),
+    var(--noise);
+}
+/* Kaca (Taman Kaca): frosted panes with diagonal light. */
+.root.matGlass, .root.matGlass .cover {
+  background-image:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.55), transparent 34%, rgba(216, 190, 138, 0.16) 62%, transparent 82%),
+    repeating-linear-gradient(90deg, rgba(66, 98, 76, 0.05) 0 1px, transparent 1px 72px),
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 240, 0.8), transparent 60%),
+    var(--noise);
+}
+/* Hero bridge for the final batch, same rule as the adat batch. */
+.tamanSage .hero, .beludru .hero, .seoul .hero, .tamanKaca .hero, .terakota .hero {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 72%);
+}

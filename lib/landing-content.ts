@@ -120,99 +120,141 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       version: "editorial-gading",
       name: "Editorial Gading",
       character: "Majalah pernikahan modern: latar gading, garis tipis, dan galeri editorial. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/editorial-gading",
     },
     {
       version: "monogram-sakinah",
       name: "Monogram Sakinah",
       character: "Syar'i tanpa foto wajah: monogram, lengkung, dan tipografi yang tenang.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/monogram-sakinah",
     },
     {
       version: "sogan-keraton",
       name: "Sogan Keraton",
       character: "Adat Jawa klasik: cokelat sogan, krem, emas, pola kawung geometri. Foto opsional.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/sogan-keraton",
     },
     {
       version: "priangan-teduh",
       name: "Priangan Teduh",
       character: "Adat Sunda lembut: hijau pegunungan dan bukit berlapis. Foto opsional.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/priangan-teduh",
     },
     {
       version: "songket-minang",
       name: "Songket Minang",
       character: "Adat Minangkabau megah: marun-emas dan siluet atap gonjong. Foto opsional.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/songket-minang",
     },
     {
       version: "kamboja-bali",
       name: "Kamboja Bali",
       character: "Bali tropis yang hormat: putih pasir, hijau daun, bunga kamboja. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/kamboja-bali",
     },
     {
       version: "ulos-danau",
       name: "Ulos Danau",
       character: "Adat Batak kontemporer: merah ulos, garis tenun, aksen biru danau. Foto opsional.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/ulos-danau",
     },
     {
       version: "pucuk-melayu",
       name: "Pucuk Melayu",
       character: "Adat Melayu anggun: zamrud, emas, motif pucuk rebung. Foto opsional.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/pucuk-melayu",
     },
     {
       version: "mihrab-zamrud",
       name: "Mihrab Zamrud",
       character: "Islami modern: lengkung mihrab zamrud dan lentera gantung. Foto opsional.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/mihrab-zamrud",
     },
     {
       version: "hong-emas",
       name: "Hong Emas",
       character: "Tionghoa kontemporer: merah-emas, medali ganda, dan lampion. Foto opsional.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/hong-emas",
     },
     {
       version: "surat-sepia",
       name: "Surat Sepia",
       character: "Vintage surat cinta: kertas sepia, perangko, dan segel lilin. Foto opsional.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/surat-sepia",
     },
     {
       version: "kapel-putih",
       name: "Kapel Putih",
       character: "Pemberkatan terang: jendela kapel dan kaca patri lembut. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/kapel-putih",
     },
     {
       version: "angin-samudra",
       name: "Angin Samudra",
       character: "Pantai modern: ombak berlapis dan perahu layar. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/angin-samudra",
     },
     {
       version: "ilustrasi-berdua",
       name: "Ilustrasi Berdua",
       character: "Playful tanpa foto: ilustrasi pasangan orisinal dan stiker warna.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/raymond-lusi/ilustrasi-berdua",
+    },
+    {
+      version: "taman-sage",
+      name: "Taman Sage",
+      character: "Taman pagi terang: gerbang sulur sage dan bunga kecil. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/taman-sage",
+    },
+    {
+      version: "noir-sinematik",
+      name: "Noir Sinematik",
+      character: "Film malam premium: hitam pekat, champagne, dan sorot lampu. Perlu foto/video.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/noir-sinematik",
+    },
+    {
+      version: "beludru-burgundy",
+      name: "Beludru Burgundy",
+      character: "Klasik mewah: tirai beludru burgundy dan chandelier emas. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/beludru-burgundy",
+    },
+    {
+      version: "pastel-seoul",
+      name: "Pastel Seoul",
+      character: "Korean pastel ramah: putih susu, pink-biru lembut, kartu foto sakura. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/pastel-seoul",
+    },
+    {
+      version: "taman-kaca",
+      name: "Taman Kaca",
+      character: "Fairytale floral: rumah kaca terang, tanaman gantung, kupu-kupu. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/taman-kaca",
+    },
+    {
+      version: "terakota-rustic",
+      name: "Terakota Rustic",
+      character: "Rustic hangat: lengkung tanah liat, pampas, dan vas gerabah. Perlu foto.",
+      badge: "Baru",
+      demoUrl: "/raymond-lusi/terakota-rustic",
     },
   ],
   features: [
@@ -395,6 +437,16 @@ function cleanList<T>(
   return items.length > 0 ? items : fallback;
 }
 
+/** Latest released batch — the only templates allowed a "Baru" badge. */
+const LATEST_TEMPLATE_IDS = new Set([
+  "taman-sage",
+  "noir-sinematik",
+  "beludru-burgundy",
+  "pastel-seoul",
+  "taman-kaca",
+  "terakota-rustic",
+]);
+
 /**
  * Merge untrusted stored/submitted content over the dummy defaults, dropping
  * anything malformed. Used for both CMS saves and landing reads so a partial
@@ -426,11 +478,18 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         const fallback = d.templates[index] ?? d.templates[0];
         const version = cleanText(item.version, fallback.version, 40).toLowerCase();
         const byVersion = d.templates.find((t) => t.version === version);
+        const resolvedVersion = isTemplateId(version) ? version : fallback.version;
+        const rawBadge = cleanText(item.badge, "", 40);
         return {
-          version: isTemplateId(version) ? version : fallback.version,
+          version: resolvedVersion,
           name: cleanText(item.name, byVersion?.name ?? fallback.name, 120),
           character: cleanText(item.character, byVersion?.character ?? fallback.character, MAX_LONG_TEXT),
-          badge: cleanText(item.badge, "", 40),
+          // "Baru" belongs to the latest released batch only; retire it
+          // from older templates even in previously saved CMS documents.
+          badge:
+            rawBadge.toLowerCase() === "baru" && !LATEST_TEMPLATE_IDS.has(resolvedVersion)
+              ? ""
+              : rawBadge,
           demoUrl: cleanUrl(item.demoUrl, byVersion?.demoUrl ?? fallback.demoUrl),
         };
       });
