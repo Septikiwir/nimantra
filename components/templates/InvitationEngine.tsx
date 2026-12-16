@@ -425,7 +425,7 @@ function IconicObject({
               <path
                 key={deg}
                 d="M0 -6 C14 -16 15 -34 4 -44 C-8 -36 -9 -16 0 -6 Z"
-                fill="var(--card)"
+                fill="#fdeeda"
                 stroke="currentColor"
                 strokeWidth="1.8"
                 transform={`rotate(${deg})`}
@@ -1570,11 +1570,7 @@ export default function InvitationEngine({
             </>
           ) : (
             <>
-              {adat && (
-                <div className={styles.sceneWrap}>
-                  <TemplateScene variant={variant as SceneVariant} compact />
-                </div>
-              )}
+              {adat && <TemplateOrnament variant={variant as SceneVariant} />}
               <p className={styles.eyebrow}>{adat ? adat.coverEyebrow : "The Wedding Of"}</p>
               <h2 className={styles.heroNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h2>
               {heroMedia && (
@@ -1679,7 +1675,6 @@ export default function InvitationEngine({
 
         {!sakinah && (data.media.gallery.length > 0 || data.media.galleryVideo) && (
           <section className={styles.section}>
-            <SectionDivider variant={variant} initialsText={monogramText} />
             <p className={styles.eyebrow}>{titles.gallery[0]}</p>
             <h2 className={styles.sectionTitle}>{titles.gallery[1]}</h2>
             {data.media.galleryVideo && (
@@ -1722,7 +1717,6 @@ export default function InvitationEngine({
         )}
 
         <section className={styles.section}>
-          <SectionDivider variant={variant} initialsText={monogramText} />
           <p className={styles.eyebrow}>{titles.rsvp[0]}</p>
           <h2 className={styles.sectionTitle}>{titles.rsvp[1]}</h2>
           <p className={styles.muted}>{stats.hadir} tamu hadir · {stats.tidak} berhalangan</p>
@@ -1807,7 +1801,11 @@ export default function InvitationEngine({
           aria-label={playing ? "Jeda musik" : "Putar musik"}
           aria-pressed={playing}
         >
-          ♪
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 18V6l10-2v11" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+            <circle cx="6.5" cy="18" r="2.8" fill="currentColor" />
+            <circle cx="16.5" cy="15" r="2.8" fill="currentColor" />
+          </svg>
         </button>
       )}
       {token && !preview && opened && (

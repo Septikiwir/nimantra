@@ -167,7 +167,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "editorial",
     photoRequirement: "required",
     character:
-      "Majalah pernikahan modern: latar gading, garis tipis, tanggal besar, galeri editorial.",
+      "Sampul majalah gading berangka tanggal raksasa, segel kertas, galeri editorial.",
     capabilities: FULL,
     visual: {
       material: "marmer",
@@ -183,7 +183,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "none",
     character:
-      "Syar'i tanpa foto wajah: monogram inisial, lengkung, dan tipografi yang tenang.",
+      "Medali monogram berpola geometri di atas perkamen — syar'i tanpa foto wajah.",
     capabilities: {
       heroVideo: false,
       galleryVideo: false,
@@ -208,7 +208,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Adat Jawa klasik: cokelat sogan, krem, emas, dan pola kawung geometri orisinal.",
+      "Gunungan dan sawah terasering sogan-emas, medali kawung, perkamen hangat.",
     capabilities: FULL,
     visual: {
       material: "perkamen",
@@ -224,7 +224,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Adat Sunda lembut: hijau pegunungan, krem, bukit berlapis, dan anyaman garis.",
+      "Pegunungan Priangan berkabut dan simpul anyaman daun di atas kertas krem.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
@@ -240,7 +240,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Adat Minangkabau megah: marun dan emas, siluet atap gonjong, pola songket geometri.",
+      "Rumah gadang bergonjong di atas velvet marun, bros songket emas.",
     capabilities: FULL,
     visual: {
       material: "velvet",
@@ -256,7 +256,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "required",
     character:
-      "Bali tropis yang hormat: putih pasir, hijau daun, emas pasir, dan bunga kamboja.",
+      "Gerbang belah dan kamboja bermekaran, kertas pasir hijau daun.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
@@ -272,7 +272,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Adat Batak kontemporer: merah ulos, hitam, krem, garis tenun, aksen biru danau.",
+      "Danau dan garis tenun ulos merah-biru, simpul tenun sebagai pengikat.",
     capabilities: FULL,
     visual: {
       material: "damask",
@@ -288,7 +288,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Adat Melayu anggun: zamrud, emas, gading, dan motif pucuk rebung garis.",
+      "Rumah panggung dan pucuk rebung zamrud-emas di atas damask samar.",
     capabilities: FULL,
     visual: {
       material: "damask",

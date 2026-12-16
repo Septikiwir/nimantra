@@ -9,6 +9,7 @@
   --muted: #5c665c;
   --accent: #52624f;
   --gold: #b99b5f;
+  --gold-ink: #826434;
   --paper: #f7f2e9;
   --card: #fffdf8;
   --line: rgba(32, 36, 31, 0.14);
@@ -32,6 +33,7 @@
   --muted: #6f6257;
   --accent: #2f5d50;
   --gold: #be9a5e;
+  --gold-ink: #866633;
   --paper: #faf6ee;
   --card: #fffdf7;
   --line: rgba(59, 47, 40, 0.16);
@@ -48,8 +50,8 @@
 /* Reveal-on-scroll; preview/catalog surfaces force everything visible. */
 .root [data-reveal] {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transform: translateY(18px);
+  transition: opacity 0.65s cubic-bezier(0.23, 1, 0.32, 1), transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .root [data-reveal][data-visible="true"],
 .root[data-preview="true"] [data-reveal] {
@@ -86,7 +88,7 @@
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
   font-size: 11px;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -106,9 +108,10 @@
   margin: 0;
   overflow-wrap: break-word;
   max-width: 100%;
+  text-wrap: balance;
 }
-.amp { color: var(--gold); font-style: italic; }
-.archOrnament { width: 150px; height: auto; color: var(--accent); opacity: 0.8; }
+.amp { color: var(--gold-ink, var(--accent)); font-style: italic; }
+.archOrnament { width: 104px; height: auto; color: var(--accent); opacity: 0.55; }
 .coverMonogram {
   width: 104px;
   height: 104px;
@@ -123,7 +126,7 @@
 }
 .coverGuest { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .guestName { font-size: 20px; font-weight: 600; margin: 0; overflow-wrap: break-word; max-width: 100%; }
-.finePrint { font-size: 11px; color: var(--muted); margin: 0; }
+.finePrint { font-size: 12px; line-height: 1.5; color: var(--muted); margin: 0; }
 
 /* ── Shared bits ───────────────────────────────────────────────── */
 .eyebrow {
@@ -154,8 +157,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 9px 22px;
+  min-height: 44px;
+  padding: 10px 22px;
   border: 1px solid var(--accent);
   border-radius: 999px;
   background: transparent;
@@ -168,6 +171,8 @@
 .textLink {
   background: none;
   border: 0;
+  padding: 8px 6px;
+  min-height: 40px;
   color: var(--accent);
   font: inherit;
   font-weight: 600;
@@ -191,6 +196,7 @@
   margin: 0;
   overflow-wrap: break-word;
   max-width: 100%;
+  text-wrap: balance;
 }
 
 /* ── Hero ──────────────────────────────────────────────────────── */
@@ -232,7 +238,7 @@
   gap: 2px;
 }
 .countCell strong { font-size: 24px; font-variant-numeric: tabular-nums; }
-.countCell span { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.countCell span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 
 /* ── Quote / couple ────────────────────────────────────────────── */
 .quote {
@@ -240,6 +246,7 @@
   font-size: 23px;
   line-height: 1.55;
   margin: 0;
+  text-wrap: balance;
 }
 .sakinah .quote { font-size: 25px; }
 .greeting { font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 24px; margin: 0; }
@@ -276,7 +283,7 @@
   overflow-wrap: break-word;
   max-width: 100%;
 }
-.ampDivider { font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 34px; color: var(--gold); font-style: italic; }
+.ampDivider { font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 34px; color: var(--gold-ink, var(--accent)); font-style: italic; }
 
 /* ── Events ────────────────────────────────────────────────────── */
 .eventGrid { width: 100%; display: flex; flex-direction: column; gap: 14px; }
@@ -354,9 +361,12 @@
   background: var(--card);
   color: var(--ink);
   font: inherit;
+  font-size: 16px;
 }
 .form input:focus-visible, .form textarea:focus-visible,
-.primaryBtn:focus-visible, .outlineBtn:focus-visible, .choice:focus-visible {
+.primaryBtn:focus-visible, .outlineBtn:focus-visible, .choice:focus-visible,
+.textLink:focus-visible, .galleryItem:focus-visible, .fab:focus-visible,
+.lightboxClose:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -425,6 +435,8 @@
   color: #fff;
   font-size: 20px;
   cursor: pointer;
+  display: grid;
+  place-items: center;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
 }
 .fabQr { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); font-size: 13px; font-weight: 700; }
@@ -493,21 +505,21 @@
 .coverPhotoArch { border-radius: 999px 999px 18px 18px; max-width: 300px; }
 
 .sogan {
-  --ink: #3d2a1a; --muted: #7a6350; --accent: #6b4226; --gold: #c19a49;
+  --ink: #3d2a1a; --muted: #715c49; --accent: #6b4226; --gold: #c19a49; --gold-ink: #81601f;
   --paper: #f4e8d4; --card: #fdf6e7; --line: rgba(107, 66, 38, 0.22);
 }
 .sogan .personPhoto { border-radius: 999px 999px 14px 14px; }
 .sogan .eventCard { border: 3px double var(--gold); }
 
 .priangan {
-  --ink: #24382b; --muted: #5f7263; --accent: #3e6b4f; --gold: #d9b45b;
+  --ink: #24382b; --muted: #566a5a; --accent: #3e6b4f; --gold: #d9b45b; --gold-ink: #82651c;
   --paper: #f7f0df; --card: #fffdf4; --line: rgba(62, 107, 79, 0.2);
 }
 .priangan .personPhoto { border-radius: 999px 999px 14px 14px; }
 .priangan .countCell { border-radius: 999px 999px 14px 14px; padding-top: 18px; }
 
 .songket {
-  --ink: #2b1714; --muted: #7d5f52; --accent: #6e1423; --gold: #d4af37;
+  --ink: #2b1714; --muted: #7d5f52; --accent: #6e1423; --gold: #d4af37; --gold-ink: #7f6410;
   --paper: #f7ead2; --card: #fffaf0; --line: rgba(110, 20, 35, 0.22);
 }
 .songket .cover { background: #4a0e18; color: #f7ead2; }
@@ -519,7 +531,7 @@
 .songket .personPhoto { border-radius: 14px; outline: 2px solid var(--gold); outline-offset: 4px; }
 
 .kamboja {
-  --ink: #2e3d31; --muted: #68796b; --accent: #3f6b4a; --gold: #c7a15a;
+  --ink: #2e3d31; --muted: #5d6f60; --accent: #3f6b4a; --gold: #c7a15a; --gold-ink: #8a6a30;
   --paper: #faf5ea; --card: #ffffff; --line: rgba(63, 107, 74, 0.18);
 }
 .kamboja .coverPhotoArch { max-width: 280px; outline: 1px solid var(--gold); outline-offset: 8px; }
@@ -527,7 +539,7 @@
 .kamboja .countCell { border-radius: 999px; width: 68px; height: 68px; justify-content: center; padding: 0; }
 
 .ulos {
-  --ink: #201a17; --muted: #6e5d54; --accent: #8c2b2e; --gold: #315c6b;
+  --ink: #201a17; --muted: #6e5d54; --accent: #8c2b2e; --gold: #315c6b; --gold-ink: #315c6b;
   --paper: #f3e7d3; --card: #fdf8ec; --line: rgba(140, 43, 46, 0.22);
 }
 .ulos .eyebrow { color: var(--accent); }
@@ -537,7 +549,7 @@
 .ulos .outlineBtn { border-radius: 10px; }
 
 .pucuk {
-  --ink: #1f352b; --muted: #5d7268; --accent: #175c46; --gold: #c8a24a;
+  --ink: #1f352b; --muted: #5d7268; --accent: #175c46; --gold: #c8a24a; --gold-ink: #87681f;
   --paper: #f8f1df; --card: #fffdf5; --line: rgba(23, 92, 70, 0.2);
 }
 .pucuk .personPhoto { border-radius: 999px 999px 14px 14px; }
@@ -577,8 +589,8 @@
 /* Damask samar: tone-on-tone diamond lattice over paper. */
 .root.matDamask, .root.matDamask .cover {
   background-image:
-    repeating-linear-gradient(45deg, rgba(90, 80, 50, 0.05) 0 1px, transparent 1px 26px),
-    repeating-linear-gradient(-45deg, rgba(90, 80, 50, 0.05) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 8%, transparent) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--accent) 8%, transparent) 0 1px, transparent 1px 26px),
     radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 240, 0.7), transparent 60%),
     var(--noise);
 }
@@ -623,14 +635,14 @@
 .songket .cover .iconic { color: var(--gold); }
 
 /* ── Tahap A: layered adat scene ───────────────────────────────── */
-.sceneWrap { width: 100%; position: relative; }
+.sceneWrap { width: 100%; max-width: 344px; margin-inline: auto; position: relative; }
 .scene { width: 100%; height: auto; display: block; color: var(--accent); }
 .sceneCompact { max-height: 150px; }
 .songket .cover .scene { color: #e8cf9a; }
 .scenePhoto {
   position: absolute; left: 50%; bottom: -34px;
   transform: translateX(-50%);
-  width: 168px; max-height: none; aspect-ratio: 3 / 4;
+  width: 150px; max-height: none; aspect-ratio: 3 / 4;
   border: 3px solid var(--card);
   box-shadow: 0 16px 34px rgba(30, 22, 12, 0.28);
 }
@@ -646,8 +658,8 @@
 .root[data-preview="false"] .sceneMid { animation: nimantra-drift 11s ease-in-out infinite alternate-reverse; }
 .root[data-preview="false"] .sceneFront { animation: nimantra-drift 8s ease-in-out infinite alternate; }
 @keyframes nimantra-drift {
-  from { transform: translateX(-5px); }
-  to { transform: translateX(5px); }
+  from { transform: translateX(-3px); }
+  to { transform: translateX(3px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .root .sceneBack, .root .sceneMid, .root .sceneFront { animation: none; }
@@ -673,7 +685,7 @@
 }
 .editorialDate span {
   font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase;
-  color: var(--gold); margin-left: 8px;
+  color: var(--gold-ink, var(--accent)); margin-left: 8px;
 }
 .editorialSide {
   position: absolute; left: 2px; bottom: 6px;
@@ -686,7 +698,9 @@
   opacity: 0.75;
 }
 .editorialSeal { display: flex; justify-content: flex-end; padding: 34px 12px 10px 0; }
-.editorialNames { text-align: left; margin-top: 4px; }
+.editorialNames { text-align: left; margin-top: 4px; letter-spacing: -0.01em; }
+.editorial .sectionTitle { letter-spacing: -0.01em; }
+.editorial .eyebrow { letter-spacing: 0.34em; }
 .editorialFoot {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
   border-top: 1px solid var(--line); padding-top: 12px;
@@ -696,10 +710,12 @@
 .sakinahCover { position: relative; isolation: isolate; padding: 18px 6px 8px; }
 .sakinahPattern {
   position: absolute; inset: -30px -28px auto; height: calc(100% + 60px);
-  width: calc(100% + 56px); color: var(--accent); opacity: 0.13;
+  width: calc(100% + 56px); color: var(--accent); opacity: 0.09;
   pointer-events: none; z-index: -1;
 }
 .sakinah .iconic { color: var(--accent); }
+.sakinahCover .iconicLg { width: 96px; height: 96px; }
+.sakinah .hero .iconicLg { width: 84px; height: 84px; }
 
 /* ── Tahap A: mini calendar + dress code ───────────────────────── */
 .calendarCard, .dressCard {
@@ -713,13 +729,13 @@
   font-family: var(--font-cormorant-garamond), Georgia, serif;
   font-size: 28px; margin: 0;
 }
-.calendarMonth span { color: var(--gold); }
+.calendarMonth span { color: var(--gold-ink, var(--accent)); }
 .calendarGrid {
   width: 100%; max-width: 320px;
   display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
 }
 .calendarHead {
-  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--muted); padding: 4px 0;
 }
 .calendarDay {
@@ -745,7 +761,7 @@
 }
 
 /* ── Tahap A: gift seal ────────────────────────────────────────── */
-.giftCard { position: relative; margin-top: 14px; }
+.giftCard { position: relative; margin-top: 22px; }
 .giftSeal { position: absolute; top: -18px; right: 16px; line-height: 0; }
 .giftSeal .iconic { filter: drop-shadow(0 6px 10px rgba(30, 22, 12, 0.22)); }
 
@@ -754,7 +770,7 @@
    composition differences only; every rule stays scoped under .root
    variant classes, so V1–V4 and the adat batch are untouched. */
 .mihrab {
-  --ink: #173528; --muted: #5d7268; --accent: #14532d; --gold: #c9a45c;
+  --ink: #173528; --muted: #5d7268; --accent: #14532d; --gold: #c9a45c; --gold-ink: #8a6a2a;
   --paper: #f8f3e7; --card: #fffdf5; --line: rgba(20, 83, 45, 0.2);
 }
 .mihrab .personPhoto { border-radius: 999px 999px 14px 14px; }
@@ -762,7 +778,7 @@
 .mihrab .countCell { border-radius: 999px 999px 14px 14px; padding-top: 18px; }
 
 .hong {
-  --ink: #2b1714; --muted: #7d5f52; --accent: #a31621; --gold: #d4af37;
+  --ink: #2b1714; --muted: #7d5f52; --accent: #a31621; --gold: #d4af37; --gold-ink: #7f6410;
   --paper: #fff6e5; --card: #fffaf0; --line: rgba(163, 22, 33, 0.22);
 }
 .hong .cover { background: #7d101b; color: #fff6e5; }
@@ -777,7 +793,7 @@
 .hong .countCell { border-radius: 999px; width: 68px; height: 68px; justify-content: center; padding: 0; }
 
 .sepia {
-  --ink: #4a3428; --muted: #7d6753; --accent: #7a3b3b; --gold: #a98a54;
+  --ink: #4a3428; --muted: #7d6753; --accent: #7a3b3b; --gold: #a98a54; --gold-ink: #6f5733;
   --paper: #e8dcc4; --card: #f7efdb; --line: rgba(74, 52, 40, 0.24);
 }
 .sepia .personPhoto { border-radius: 6px; filter: sepia(0.45); outline: 2px dashed var(--gold); outline-offset: 5px; }
@@ -786,7 +802,7 @@
 .sepia .coverNames { font-style: italic; }
 
 .kapel {
-  --ink: #2e3a47; --muted: #65758a; --accent: #7c8da6; --gold: #cbb27a;
+  --ink: #2e3a47; --muted: #65758a; --accent: #7c8da6; --gold: #cbb27a; --gold-ink: #7d6838;
   --paper: #fbf8f1; --card: #ffffff; --line: rgba(124, 141, 166, 0.24);
 }
 .kapel .personPhoto { border-radius: 999px 999px 14px 14px; outline: 1px solid var(--gold); outline-offset: 6px; }
@@ -794,7 +810,7 @@
 .kapel .coverPhotoArch { max-width: 280px; outline: 1px solid var(--gold); outline-offset: 8px; }
 
 .samudra {
-  --ink: #173a47; --muted: #5b7480; --accent: #1f5f73; --gold: #e39a7b;
+  --ink: #173a47; --muted: #5b7480; --accent: #1f5f73; --gold: #e39a7b; --gold-ink: #a85a38;
   --paper: #fbffff; --card: #ffffff; --line: rgba(31, 95, 115, 0.2);
 }
 .samudra .personPhoto { border-radius: 999px; aspect-ratio: 1; width: 150px; }
@@ -803,7 +819,7 @@
 .samudra .coverNames { font-style: italic; }
 
 .ilustrasi {
-  --ink: #263238; --muted: #64727a; --accent: #4e7a5a; --gold: #e8836b;
+  --ink: #263238; --muted: #64727a; --accent: #4e7a5a; --gold: #e8836b; --gold-ink: #b04a32;
   --paper: #fff6e9; --card: #fffdf7; --line: rgba(38, 50, 56, 0.18);
 }
 .ilustrasi .coverNames, .ilustrasi .heroNames, .ilustrasi .sectionTitle {
@@ -835,4 +851,71 @@
     repeating-linear-gradient(90deg, rgba(232, 131, 107, 0.045) 0 1px, transparent 1px 7px),
     radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 240, 0.75), transparent 60%),
     var(--noise);
+}
+
+/* ── UI-taste audit polish: one shape rule + type character per
+   template (anti-slop shape lock). Scoped to the eight new templates;
+   V1–V4 have no rules here and are untouched. ───────────────────── */
+/* Editorial Gading: sharp magazine geometry everywhere. */
+.editorial .personCard, .editorial .eventCard, .editorial .liveCard,
+.editorial .storyCard, .editorial .giftCard, .editorial .calendarCard,
+.editorial .dressCard, .editorial .wishCard, .editorial .countCell {
+  border-radius: 6px;
+}
+.editorial .galleryItem, .editorial .storyPhoto, .editorial .heroPhoto { border-radius: 4px; }
+.editorial .primaryBtn, .editorial .outlineBtn, .editorial .choice { border-radius: 6px; }
+.editorial .form input, .editorial .form textarea { border-radius: 6px; }
+.editorial .personPhoto { border-radius: 4px; }
+/* Monogram Sakinah: arch tops carry through every card. */
+.sakinah .giftCard, .sakinah .calendarCard, .sakinah .dressCard {
+  border-radius: 999px 999px 20px 20px; padding-top: 38px;
+}
+.sakinah .countCell { border-radius: 999px 999px 14px 14px; padding-top: 18px; }
+.sakinah .quote { font-style: italic; }
+.sakinah .coverNames, .sakinah .heroNames { letter-spacing: 0.01em; }
+/* Sogan Keraton: double gold rule is the card language. */
+.sogan .giftCard, .sogan .dressCard { border: 3px double var(--gold); }
+.sogan .coverNames { font-weight: 600; letter-spacing: 0.02em; }
+.sogan .eyebrow { letter-spacing: 0.34em; }
+/* Priangan Teduh: soft arch, italic names. */
+.priangan .eventCard, .priangan .giftCard {
+  border-radius: 999px 999px 20px 20px; padding-top: 38px;
+}
+.priangan .coverNames, .priangan .heroNames { font-style: italic; }
+/* Songket Minang: ceremonial caps + double rule, incl. countdown. */
+.songket .countCell { border: 3px double var(--gold); }
+.songket .coverNames {
+  text-transform: uppercase; font-weight: 600;
+  letter-spacing: 0.04em; font-size: clamp(34px, 9.5vw, 48px);
+}
+.songket .sectionTitle { text-transform: uppercase; font-size: 28px; letter-spacing: 0.06em; }
+/* Kamboja Bali: round, soft, floral. */
+.kamboja .eventCard, .kamboja .giftCard, .kamboja .calendarCard, .kamboja .dressCard {
+  border-radius: 28px;
+}
+.kamboja .coverNames, .kamboja .heroNames { font-style: italic; }
+.kamboja .eyebrow { letter-spacing: 0.34em; }
+/* Ulos Danau: woven sharpness — small radii, contemporary sans names. */
+.ulos .personCard, .ulos .eventCard, .ulos .liveCard, .ulos .storyCard,
+.ulos .giftCard, .ulos .calendarCard, .ulos .dressCard, .ulos .wishCard,
+.ulos .countCell { border-radius: 10px; }
+.ulos .galleryItem, .ulos .storyPhoto, .ulos .heroPhoto { border-radius: 6px; }
+.ulos .form input, .ulos .form textarea { border-radius: 10px; }
+.ulos .coverNames, .ulos .heroNames, .ulos .sectionTitle, .ulos .closingNames {
+  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  font-weight: 800; letter-spacing: -0.01em;
+}
+.ulos .coverNames, .ulos .heroNames { font-size: clamp(36px, 10vw, 50px); }
+.ulos .sectionTitle { font-size: 29px; }
+.ulos .eyebrow { letter-spacing: 0.22em; }
+/* Pucuk Melayu: arch tops + italic ceremony names. */
+.pucuk .giftCard, .pucuk .calendarCard, .pucuk .dressCard {
+  border-radius: 999px 999px 20px 20px; padding-top: 38px;
+}
+.pucuk .coverNames, .pucuk .heroNames, .pucuk .sectionTitle { font-style: italic; }
+/* Hero bridge: a breath of the cover's accent so scene covers do not
+   cut abruptly into the body (Songket's dark cover most of all). */
+.sogan .hero, .priangan .hero, .songket .hero, .kamboja .hero,
+.ulos .hero, .pucuk .hero {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%);
 }
