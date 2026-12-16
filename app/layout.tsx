@@ -40,7 +40,7 @@ const jost = Jost({
 
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nimantra.id"),
+  metadataBase: new URL("https://nimantra.vercel.app"),
   title: {
     default: "Nimantra – Undangan Pernikahan Digital Premium",
     template: "%s | Nimantra"
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Nimantra – Undangan Pernikahan Digital",
     description: "Buat undangan pernikahan digital premium dengan mudah dan cepat.",
-    url: "https://nimantra.id",
+    url: "https://nimantra.vercel.app",
     siteName: "Nimantra",
     images: [
       {

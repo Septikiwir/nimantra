@@ -196,11 +196,11 @@ export default function InvitationPreview({
   React.useEffect(() => { setOpened(false); }, [template]);
 
   React.useEffect(() => {
-    if (!fullscreen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFullscreen(false); };
+    if (!fullscreen && !narrowOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setFullscreen(false); setNarrowOpen(false); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [fullscreen]);
+  }, [fullscreen, narrowOpen]);
 
   // The preview contents must never move on their own: scrolling the
   // form/page or switching form sections does not scroll inside the

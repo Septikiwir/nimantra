@@ -195,6 +195,12 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
   const [wishName, setWishName] = useState("");
   const [wishText, setWishText] = useState("");
   const [showQrModal, setShowQrModal] = useState(false);
+  useEffect(() => {
+    if (!showQrModal) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowQrModal(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showQrModal]);
   const [isExporting, setIsExporting] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -443,7 +449,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
 
         {/* Floating Controls */}
         <div className="v3-floating-controls">
-          <button onClick={() => setIsPlaying(!isPlaying)} className="v3-floating-btn">
+          <button type="button" onClick={() => setIsPlaying(!isPlaying)} className="v3-floating-btn" aria-label={isPlaying ? "Matikan musik latar" : "Putar musik latar"} aria-pressed={isPlaying}>
             {isPlaying ? (
               <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2V15H6L11 19V5Z" /><path d="M19.07 4.93C20.94 6.8 22 9.3 22 12C22 14.7 20.94 17.2 19.07 19.07" /><path d="M15.54 8.46C16.41 9.33 16.91 10.58 16.91 12C16.91 13.42 16.41 14.67 15.54 15.54" /></svg>
             ) : (
@@ -451,7 +457,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
             )}
           </button>
           {hasToken && (
-            <button onClick={() => setShowQrModal(true)} className="v3-floating-btn">
+            <button type="button" onClick={() => setShowQrModal(true)} className="v3-floating-btn" aria-label="Tampilkan kartu QR tamu">
               <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
             </button>
           )}
@@ -1001,7 +1007,7 @@ if (isQris) {
               onClick={e => e.stopPropagation()}
               ref={qrCardRef}
             >
-              <button onClick={() => setShowQrModal(false)} className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center bg-black/10 rounded-full text-white">✕</button>
+              <button type="button" onClick={() => setShowQrModal(false)} aria-label="Tutup kartu QR" className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center bg-black/10 rounded-full text-white">✕</button>
 
               <div className="h-24 relative flex items-center justify-center px-6" style={{ background: "linear-gradient(135deg, #1a1520 0%, #2d1f3d 100%)" }}>
                 <div className="text-center text-white">
