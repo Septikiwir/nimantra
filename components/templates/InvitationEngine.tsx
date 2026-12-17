@@ -1688,6 +1688,27 @@ export default function InvitationEngine({
     return () => io.disconnect();
   }, [preview, opened]);
 
+  // Sampul terkunci di permukaan tamu: halaman tidak bisa di-scroll
+  // sebelum Buka Undangan ditekan. Preview katalog/admin tidak dikunci
+  // agar frame pratinjau tetap bisa digeser di dalam bingkainya.
+  useEffect(() => {
+    if (preview || opened) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+    const prevOverscroll = body.style.overscrollBehavior;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    window.scrollTo(0, 0);
+    return () => {
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+      body.style.overscrollBehavior = prevOverscroll;
+    };
+  }, [preview, opened]);
+
   // Music + hero video start only after the cover opens, never in preview.
   useEffect(() => {
     if (preview || !opened) return;

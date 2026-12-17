@@ -62,7 +62,11 @@ function FeatureSnippet({ kind }: { kind: (typeof FEATURE_SNIPPETS)[number] }) {
   if (kind === "qris")
     return (
       <div className={`${styles.snippet} ${styles.snippetCenter}`} aria-hidden="true">
-        <span className={styles.snippetQr} />
+        <span className={styles.snippetQr}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3M17 17h.01" />
+          </svg>
+        </span>
         <span className={styles.snippetCaption}>Pindai untuk mengirim tanda kasih</span>
       </div>
     );
@@ -103,10 +107,10 @@ const FEATURE_ICONS = [
   "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
 ];
 
-// Ikon langkah Cara Pesan: chat, pilih desain, kirim data, bagikan tautan.
+// Ikon langkah Cara Pesan: pilih desain, chat, kirim data, bagikan tautan.
 const STEP_ICONS = [
-  "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   "M3 3h18v18H3zM3 9h18M9 21V9",
+  "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z",
   "m22 2-7 20-4-9-9-4Z M22 2 11 13",
 ];
@@ -325,7 +329,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                     )}
                   </div>
                   <div className={styles.templateBody}>
-                    <span className={styles.templateMark} aria-hidden="true">{tpl.name.charAt(0)}</span>
                     <div className={styles.templateMeta}>
                       <h3>{tpl.name}</h3>
                       <div className={styles.templatePills}>
@@ -344,7 +347,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         {/* ─── Fitur ─── */}
         <section id="fitur" className={`${styles.section} ${styles.sectionSage}`}>
           <div className={styles.container}>
-            <p className={styles.eyebrow}>Fitur</p>
+            <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Fitur</p>
             <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Semua yang tamu dan kamu butuhkan, <span>dalam satu tautan.</span></h2>
             <div className={styles.bento}>
               {content.features.map((feature, i) => (
