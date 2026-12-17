@@ -376,7 +376,7 @@ export default function TemplateV2({ data: rawData, slug, preview = false, previ
 
   return (
     <div className="v2-theme">
-      <audio ref={audioRef} src={audioSrc} loop preload="none" />
+      <audio ref={audioRef} src={audioSrc || undefined} loop preload="none" />
 
       {/* Opening Screen (Matched to V1) */}
       <section className={`opening-screen ${isInvitationOpen ? "closed" : ""}`} inert={isInvitationOpen}>
@@ -808,7 +808,7 @@ if (isQris) {
               <p className="moment-tagline">A glimpse of our happiness</p>
             </div>
 
-            {hasVideo && (
+            {hasVideo && data.media.galleryVideo && (
               <div className="video-wrap reveal reveal-scale">
                 <video src={data.media.galleryVideo} className="w-full h-full object-cover" data-lazy-video muted loop playsInline preload="none" poster={data.media.gallery?.[0]?.src || undefined} />
               </div>

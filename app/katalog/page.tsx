@@ -4,10 +4,6 @@ import { LandingCta, LandingFooter, LandingNav } from "../LandingChrome";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
-// Halaman khusus katalog: semua template dengan chip filter kategori
-// yang sama seperti landing, lengkap dengan navbar, CTA penutup, dan
-// footer bersama. Isi mengikuti CMS landing yang sama, jadi
-// nama/demo/WhatsApp tidak pernah berbeda antara dua halaman.
 export const revalidate = 60;
 
 export const metadata: Metadata = {
@@ -28,20 +24,22 @@ export default async function KatalogPage({
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <section className={styles.section} style={{ paddingTop: 0, paddingBottom: 0 }}>
+        <section className={styles.subpageHeader}>
           <div className={styles.container}>
-            <div className={styles.catalogPageHead}>
-              <p className={styles.eyebrow}>Katalog</p>
-              <h1 className={styles.sectionTitle}>
-                {content.templates.length} desain, satu yang terasa seperti kalian.
-              </h1>
-              <p className={styles.sectionSub}>
-                Saring per kategori, buka demonya, dan bayangkan nama kalian di sampulnya.
-                Setiap kartu adalah pratinjau langsung template aslinya — statis, tanpa bisa
-                mengisi RSVP atau ucapan. Sudah menemukan yang cocok? Sebutkan namanya saat
-                chat WhatsApp, kami buatkan sampai siap dibagikan.
-              </p>
-            </div>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} /> Katalog Tema Nimantra
+            </p>
+            <h1 className={styles.displayHero}>
+              {content.templates.length} desain, satu yang terasa paling pas.
+            </h1>
+            <p className={styles.heroSub}>
+              Saring per kategori, lihat pratinjau langsung skala mobile-nya, lalu buka demo penuh sebelum memutuskan tema pilihan kalian.
+            </p>
+          </div>
+        </section>
+
+        <section className={`${styles.section} ${styles.sectionWhite}`}>
+          <div className={styles.container}>
             <CatalogGrid
               templates={content.templates}
               whatsapp={whatsapp}
@@ -49,6 +47,7 @@ export default async function KatalogPage({
             />
           </div>
         </section>
+
         <LandingCta content={content} />
       </main>
       <LandingFooter content={content} />

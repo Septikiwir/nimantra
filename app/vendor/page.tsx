@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CmsBody from "../CmsBody";
-import { LandingCta, LandingFooter, LandingNav } from "../LandingChrome";
+import {
+  LandingCta,
+  LandingFaqSection,
+  LandingFooter,
+  LandingNav,
+  NimantraOrderForm,
+} from "../LandingChrome";
+import {
+  VendorCommissionSimulator,
+  VendorPartnerExplorer,
+} from "./VendorInteractiveHub";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
-// Halaman khusus vendor/reseller: penjelasan detail kemitraan, lengkap
-// dengan navbar, CTA penutup, dan footer bersama. Isi mengikuti CMS
-// landing yang sama (content.partner), jadi teks, komisi, dan nomor
-// WhatsApp tidak pernah berbeda dari landing.
 export const revalidate = 60;
 
 export const metadata: Metadata = {
@@ -25,88 +30,102 @@ export default async function VendorPage() {
     "Halo Nimantra, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital.";
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(waMessage)}`
-    : "/#cara-pesan";
+    : "/contact-us";
 
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <section className={styles.section} style={{ paddingTop: 0, paddingBottom: 0 }}>
-          <div className={styles.container}>
-            <div className={styles.catalogPageHead}>
-              <p className={styles.eyebrow}>Vendor &amp; Reseller</p>
-              <h1 className={styles.sectionTitle}>{partner.pageTitle}</h1>
-              <p className={styles.sectionSub}>{partner.pageSubtitle}</p>
-              <div className={styles.partnerCtasCenter}>
+        <section className={styles.heroBlue}>
+          <div className={`${styles.container} ${styles.heroBlueGrid}`}>
+            <div>
+              <p className={`${styles.eyebrow} ${styles.eyebrowWhite}`}>
+                <span className={styles.eyebrowDot} /> Kemitraan Vendor &amp; WO
+              </p>
+              <h1 className={styles.heroBlueTitle}>{partner.pageTitle}</h1>
+              <p className={styles.heroBlueSub}>{partner.pageSubtitle}</p>
+              <ul className={styles.heroBlueList}>
+                {partner.highlights.slice(0, 3).map((item) => (
+                  <li key={item.title}>
+                    <span className={styles.heroBlueIcon} aria-hidden="true">✓</span>
+                    <span>{item.title}</span>
+                  </li>
+                ))}
+              </ul>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <a
                   href={waHref}
                   target={whatsapp ? "_blank" : undefined}
                   rel={whatsapp ? "noopener noreferrer" : undefined}
-                  className={styles.btnPrimary}
+                  className={styles.btnSecondary}
                 >
-                  Daftar lewat WhatsApp
+                  Daftar via WhatsApp →
                 </a>
                 <Link href="/katalog" className={styles.btnOutline}>
-                  Lihat Katalog Template
+                  Lihat Katalog
                 </Link>
               </div>
             </div>
 
-            <div className={styles.partnerHighlights}>
-              {partner.highlights.map((item, i) => (
-                <article key={i} className={styles.partnerCard}>
-                  <span className={styles.partnerCardNum} aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h2>{item.title}</h2>
-                    <p>{item.description}</p>
-                  </div>
-                </article>
-              ))}
+            <div className={styles.heroCreamCard}>
+              <h2 style={{ fontSize: "1.75rem", margin: "0 0 8px" }}>Ajukan Kemitraan</h2>
+              <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 18px" }}>
+                Isi data usaha atau WO kamu di bawah untuk mendapatkan skema harga mitra.
+              </p>
+              <NimantraOrderForm
+                content={content}
+                submitLabel="Kirim Pengajuan Mitra"
+                defaultPackage={content.packages[content.packages.length - 1]?.name}
+              />
             </div>
-
-            <div className={styles.partnerCommission} role="note">
-              <p className={styles.partnerCommissionLabel}>Komisi &amp; harga khusus</p>
-              <p>{partner.commission}</p>
-            </div>
-
-            <div className={styles.partnerSections}>
-              {partner.sections.map((section, i) => (
-                <article key={i} className={styles.partnerSection}>
-                  <span className={styles.partnerSectionNum} aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h2>{section.title}</h2>
-                    <CmsBody body={section.body} />
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <div className={styles.partnerFaq}>
-              <p className={styles.eyebrow}>FAQ Kemitraan</p>
-              <h2 className={styles.sectionTitle}>Sering ditanyakan calon mitra.</h2>
-              <div className={styles.partnerFaqList}>
-                {partner.faqs.map((faq, i) => (
-                  <details key={i} className={styles.partnerFaqItem} open={i === 0}>
-                    <summary>{faq.question}</summary>
-                    <p>{faq.answer}</p>
-                  </details>
-                ))}
-              </div>
-            </div>
-
           </div>
         </section>
+
+        <section className={styles.section}>
+          <div className={styles.container}>
+            <div className={styles.folderGrid4}>
+              {partner.highlights.map((item, i) => (
+                <article key={i} className={styles.folderCard}>
+                  <span className={styles.folderCardNum}>{String(i + 1).padStart(2, "0")}</span>
+                  <h2 style={{ fontSize: "1.35rem", margin: 0 }}>{item.title}</h2>
+                  <p style={{ fontSize: "0.95rem", color: "#555c69", margin: 0 }}>{item.description}</p>
+                </article>
+              ))}
+            </div>
+
+            <VendorCommissionSimulator
+              commissionText={partner.commission}
+              packages={content.packages}
+            />
+          </div>
+        </section>
+
+        <section className={`${styles.section} ${styles.sectionWhite}`}>
+          <div className={styles.container}>
+            <VendorPartnerExplorer
+              sections={partner.sections}
+              waHref={waHref}
+              hasWhatsapp={Boolean(whatsapp)}
+            />
+          </div>
+        </section>
+
+        <LandingFaqSection
+          id="faq-kemitraan"
+          eyebrow="FAQ Kemitraan"
+          title="Pertanyaan seputar program mitra"
+          subtitle="Pelajari pembagian peran, perhitungan komisi, merek undangan, dan cara kerja sama vendor maupun reseller Nimantra."
+          contactTitle="Tertarik menjadi mitra?"
+          contactSubtitle="Tim kami siap menjelaskan skema kemitraan dan membantu proses pendaftaranmu."
+          faqs={partner.faqs}
+          tabLabels={["Semua", "Komisi & Alur", "Ketentuan"]}
+        />
 
         <LandingCta
           content={content}
           title="Siap menawarkan Nimantra ke klienmu?"
-          subtitle="Ceritakan usahamu lewat WhatsApp. Kami balas dengan skema kemitraan yang berlaku dan langkah berikutnya — tanpa biaya pendaftaran, tanpa minimum pemesanan."
+          subtitle="Ceritakan kebutuhanmu lewat WhatsApp. Tanpa biaya pendaftaran, tanpa minimum pemesanan."
           message="Halo Nimantra, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital."
-          chips={["✓ Katalog demo", "Dibuatkan sampai jadi", "24 template pilihan"]}
         />
       </main>
       <LandingFooter content={content} />

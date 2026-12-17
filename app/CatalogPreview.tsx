@@ -48,7 +48,7 @@ const TemplateTamanKaca = dynamic(() => import("@/components/templates/FinalTemp
 const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTerakotaRustic), { ssr: false });
 
 const STAGE_W = 390;
-const STAGE_H = 640;
+const STAGE_H = 694;
 
 type Palette = {
   sky: [string, string];
@@ -896,7 +896,7 @@ export default function CatalogPreview({ version }: { version: string }) {
           io.disconnect();
         }
       },
-      { rootMargin: "600px 0px" }
+      { rootMargin: "120px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -934,53 +934,53 @@ export default function CatalogPreview({ version }: { version: string }) {
             }}
           >
             {v === "sogan-keraton" ? (
-              <TemplateSoganKeraton data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateSoganKeraton data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "priangan-teduh" ? (
-              <TemplatePrianganTeduh data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplatePrianganTeduh data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "songket-minang" ? (
-              <TemplateSongketMinang data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateSongketMinang data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "kamboja-bali" ? (
-              <TemplateKambojaBali data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateKambojaBali data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "ulos-danau" ? (
-              <TemplateUlosDanau data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateUlosDanau data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "pucuk-melayu" ? (
-              <TemplatePucukMelayu data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplatePucukMelayu data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "mihrab-zamrud" ? (
-              <TemplateMihrabZamrud data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateMihrabZamrud data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "hong-emas" ? (
-              <TemplateHongEmas data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateHongEmas data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "surat-sepia" ? (
-              <TemplateSuratSepia data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateSuratSepia data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "kapel-putih" ? (
-              <TemplateKapelPutih data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateKapelPutih data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "angin-samudra" ? (
-              <TemplateAnginSamudra data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateAnginSamudra data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "ilustrasi-berdua" ? (
-              <TemplateIlustrasiBerdua data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateIlustrasiBerdua data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "taman-sage" ? (
-              <TemplateTamanSage data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateTamanSage data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "noir-sinematik" ? (
-              <TemplateNoirSinematik data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateNoirSinematik data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "beludru-burgundy" ? (
-              <TemplateBeludruBurgundy data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateBeludruBurgundy data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "pastel-seoul" ? (
-              <TemplatePastelSeoul data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplatePastelSeoul data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "taman-kaca" ? (
-              <TemplateTamanKaca data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateTamanKaca data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "terakota-rustic" ? (
-              <TemplateTerakotaRustic data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateTerakotaRustic data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "editorial-gading" ? (
-              <TemplateEditorialGading data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateEditorialGading data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "monogram-sakinah" ? (
-              <TemplateMonogramSakinah data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateMonogramSakinah data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "v2" ? (
-              <TemplateV2 data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateV2 data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "v3" ? (
-              <TemplateV3 data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateV3 data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : v === "v4" ? (
-              <TemplateV4 data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateV4 data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             ) : (
-              <TemplateV1 data={data} slug="pratinjau-katalog" preview previewOpened />
+              <TemplateV1 data={data} slug="pratinjau-katalog" preview previewOpened={false} />
             )}
           </div>
         ) : (

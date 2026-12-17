@@ -391,7 +391,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
 
   return (
     <div className="v3-theme">
-      <audio ref={audioRef} src={audioSrc} loop preload="none" />
+      <audio ref={audioRef} src={audioSrc || undefined} loop preload="none" />
 
       {/* ═══ OPENING SCREEN ═══ */}
       <section className={`opening-screen ${isInvitationOpen ? "closed" : ""}`} inert={isInvitationOpen}>
@@ -921,7 +921,7 @@ if (isQris) {
               <p className="v3-moments-tagline">A glimpse of our happiness</p>
             </div>
 
-            {hasVideo && (
+            {hasVideo && data.media.galleryVideo && (
               <div className="v3-video-wrap reveal reveal-scale">
                 <video src={data.media.galleryVideo} className="w-full h-full object-cover" data-lazy-video muted loop playsInline preload="none" poster={data.media.gallery?.[0]?.src || undefined} />
               </div>

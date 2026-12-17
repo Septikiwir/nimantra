@@ -42,7 +42,7 @@ const FALLBACK_ICON = "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z
 
 function ChipIcon({ path }: { path: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={path} />
     </svg>
   );
@@ -95,7 +95,14 @@ export default function CatalogGrid({
             key={name}
             type="button"
             aria-pressed={active === name}
-            onClick={() => setActive(name)}
+            onClick={(e) => {
+              setActive(name);
+              e.currentTarget.scrollIntoView({
+                behavior: "smooth",
+                inline: "center",
+                block: "nearest",
+              });
+            }}
             className={`${styles.catalogChip} ${active === name ? styles.catalogChipActive : ""}`}
           >
             <ChipIcon path={CATEGORY_ICONS[name] ?? FALLBACK_ICON} />
@@ -132,6 +139,7 @@ export default function CatalogGrid({
                     title="Lihat Demo"
                     className={`${styles.templateFab} ${styles.templateFabRight}`}
                   >
+                    <span>Demo</span>
                     <ChipIcon path="M7 17L17 7M8 7h9v9" />
                   </a>
                 )}

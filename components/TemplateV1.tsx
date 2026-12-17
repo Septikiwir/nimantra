@@ -804,7 +804,9 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
         <section className="gallery-section">
           <div className="section-heading reveal reveal-up"><span className="section-label">Kenangan</span><h2 className="section-title">Photo Gallery</h2></div>
           <div className="gallery-wrap">
-            <div className="gallery-video-wrap reveal reveal-scale"><video src={data.media.galleryVideo} className="gallery-video" data-lazy-video muted loop playsInline preload="none" poster={data.media.gallery?.[0]?.src || undefined} /></div>
+            {data.media.galleryVideo ? (
+              <div className="gallery-video-wrap reveal reveal-scale"><video src={data.media.galleryVideo} className="gallery-video" data-lazy-video muted loop playsInline preload="none" poster={data.media.gallery?.[0]?.src || undefined} /></div>
+            ) : null}
             <div className="gallery-grid">
               {data.media.gallery.map((img, idx) => (
                 <button key={idx} className={`gallery-thumb reveal reveal-fade ${img.isLandscape ? "landscape" : ""}`} onClick={() => setLightboxImage(img.src)} aria-label={`Perbesar foto galeri ${idx + 1}`}>
@@ -907,7 +909,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
         </footer>
       </main>
 
-      <audio ref={audioRef} src={audioSrc} playsInline preload="none" />
+      <audio ref={audioRef} src={audioSrc || undefined} playsInline preload="none" />
       <AnimatePresence>{toast && <Toast message={toast.message} type={toast.type} onClose={hideToast} />}</AnimatePresence>
       {isInvitationOpen && (
         <button type="button" className={`music-fab${isPlaying ? " playing" : ""}`} onClick={() => setIsPlaying(!isPlaying)} aria-label={isPlaying ? "Matikan musik latar" : "Putar musik latar"} aria-pressed={isPlaying}>

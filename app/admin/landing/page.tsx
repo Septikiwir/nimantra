@@ -513,7 +513,7 @@ export default function LandingCmsPage() {
                 label="Isi artikel"
                 textarea
                 value={article.body}
-                helper="Baris kosong memisah paragraf. Baris diawali - menjadi daftar."
+                helper="Baris kosong memisah paragraf. Gunakan ## untuk subjudul, ### untuk sub-poin, - untuk daftar poin, 1. untuk daftar bernomor, dan > untuk sorotan."
                 onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
               />
             </ItemBox>
@@ -564,7 +564,7 @@ export default function LandingCmsPage() {
                 label="Isi bagian"
                 textarea
                 value={section.body}
-                helper="Baris kosong memisah paragraf. Baris diawali - menjadi daftar."
+                helper="Baris kosong memisah paragraf. Gunakan ## untuk subjudul, ### untuk sub-poin, - untuk daftar poin, 1. untuk daftar bernomor, dan > untuk sorotan."
                 onChange={(v) => patch("about", { ...content.about, sections: content.about.sections.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
               />
             </ItemBox>

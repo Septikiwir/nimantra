@@ -1,18 +1,68 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { LandingCta, LandingFooter, LandingNav } from "../LandingChrome";
 import styles from "../page.module.css";
+import {
+  SITE_URL,
+  extractArticleStats,
+  getArticleCoverImage,
+  parseIndonesianDateToIso,
+  serializeJsonLd,
+} from "@/lib/blog-seo";
 import { loadLandingContent } from "@/lib/landing-server";
 
-// Halaman Blog: artikel dummy realistis seputar undangan digital dari
-// dokumen CMS yang sama (content.blog), siap diganti pemilik dari
-// /admin/landing. Navbar, CTA penutup, dan footer bersama landing.
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Blog — Nimantra",
+  title: "Blog & Panduan Undangan Digital",
   description:
-    "Panduan memilih template, menyiapkan data, RSVP digital, amplop QRIS, dan cara membagikan undangan pernikahan digital.",
+    "Panduan lengkap memilih template undangan pernikahan digital, checklist data mempelai, RSVP online, amplop QRIS, dan etika membagikan tautan.",
+  keywords: [
+    "blog undangan digital",
+    "panduan undangan pernikahan online",
+    "checklist pernikahan",
+    "rsvp digital",
+    "amplop qris pernikahan",
+    "nimantra",
+  ],
+  alternates: {
+    canonical: "/blog",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    url: "/blog",
+    title: "Blog & Panduan Undangan Pernikahan Digital — Nimantra",
+    description:
+      "Kumpulan panduan praktis memilih desain, menyiapkan data, RSVP digital, dan cara membagikan undangan pernikahan online.",
+    siteName: "Nimantra",
+    locale: "id_ID",
+    images: [
+      {
+        url: getArticleCoverImage(0),
+        width: 1200,
+        height: 675,
+        alt: "Blog & Panduan Undangan Digital Nimantra",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blog & Panduan Undangan Pernikahan Digital — Nimantra",
+    description:
+      "Kumpulan panduan praktis memilih desain, menyiapkan data, RSVP digital, dan amplop QRIS.",
+    images: [getArticleCoverImage(0)],
+  },
 };
 
 export default async function BlogPage() {
@@ -20,49 +70,150 @@ export default async function BlogPage() {
   const { blog } = content;
   const [featured, ...rest] = blog.articles;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Blog",
+        "@id": `${SITE_URL}/blog#blog`,
+        url: `${SITE_URL}/blog`,
+        name: "Blog & Panduan Nimantra",
+        description: blog.subtitle,
+        inLanguage: "id-ID",
+        publisher: {
+          "@type": "Organization",
+          name: "Nimantra",
+          url: SITE_URL,
+        },
+        blogPost: blog.articles.map((article, idx) => ({
+          "@type": "BlogPosting",
+          headline: article.title,
+          description: article.excerpt,
+          url: `${SITE_URL}/blog/${article.slug}`,
+          datePublished: parseIndonesianDateToIso(article.date),
+          image: `${SITE_URL}${getArticleCoverImage(idx)}`,
+          articleSection: article.category,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Beranda",
+            item: SITE_URL,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Blog",
+            item: `${SITE_URL}/blog`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <section className={styles.section} style={{ paddingTop: 0, paddingBottom: 0 }}>
-          <div className={styles.container}>
-            <div className={styles.catalogPageHead}>
-              <p className={styles.eyebrow}>Blog</p>
-              <h1 className={styles.sectionTitle}>{blog.title}</h1>
-              <p className={styles.sectionSub}>{blog.subtitle}</p>
-            </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
 
-            {featured && (
-              <Link href={`/blog/${featured.slug}`} className={styles.blogFeatured}>
-                <span className={styles.blogCardMeta}>
-                  <span className={styles.blogCategory}>{featured.category}</span>
-                  <span>{featured.date}</span>
-                </span>
-                <span className={styles.blogFeaturedTitle}>{featured.title}</span>
-                <span className={styles.blogCardExcerpt}>{featured.excerpt}</span>
-                <span className={styles.blogReadMore}>
-                  Baca artikel <span aria-hidden="true">›</span>
-                </span>
-              </Link>
-            )}
+        <section className={styles.subpageHeader}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} /> Panduan &amp; Artikel
+            </p>
+            <h1 className={styles.displayHero}>{blog.title}</h1>
+            <p className={styles.heroSub}>{blog.subtitle}</p>
+          </div>
+        </section>
+
+        <section className={`${styles.section} ${styles.sectionWhite}`}>
+          <div className={styles.container}>
+            {featured && (() => {
+              const featuredIso = parseIndonesianDateToIso(featured.date);
+              const { readingMinutes } = extractArticleStats(featured.body);
+              return (
+                <Link href={`/blog/${featured.slug}`} className={styles.blogFeatured}>
+                  <div className={styles.blogFeaturedContent}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                      <span className={styles.blogFeaturedBadge}>{featured.category}</span>
+                      <time dateTime={featuredIso} className={styles.blogFeaturedDate}>
+                        {featured.date}
+                      </time>
+                      <span className={styles.blogFeaturedDate}>· {readingMinutes} menit baca</span>
+                    </div>
+                    <h2 className={styles.blogFeaturedTitle}>{featured.title}</h2>
+                    <p className={styles.blogFeaturedExcerpt}>{featured.excerpt}</p>
+                    <span className={styles.blogFeaturedCta}>Baca artikel lengkap →</span>
+                  </div>
+                  <div className={styles.blogFeaturedMedia}>
+                    <Image
+                      src={getArticleCoverImage(0)}
+                      alt={featured.title}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 45vw"
+                      className={styles.blogCoverImg}
+                    />
+                  </div>
+                </Link>
+              );
+            })()}
 
             <div className={styles.blogGrid}>
-              {rest.map((article) => (
-                <Link key={article.slug} href={`/blog/${article.slug}`} className={styles.blogCard}>
-                  <span className={styles.blogCardMeta}>
-                    <span className={styles.blogCategory}>{article.category}</span>
-                    <span>{article.date}</span>
-                  </span>
-                  <span className={styles.blogCardTitle}>{article.title}</span>
-                  <span className={styles.blogCardExcerpt}>{article.excerpt}</span>
-                  <span className={styles.blogReadMore}>
-                    Baca artikel <span aria-hidden="true">›</span>
-                  </span>
-                </Link>
-              ))}
+              {rest.map((article, idx) => {
+                const isoDate = parseIndonesianDateToIso(article.date);
+                const { readingMinutes } = extractArticleStats(article.body);
+                return (
+                  <Link
+                    key={article.slug}
+                    href={`/blog/${article.slug}`}
+                    className={styles.blogCard}
+                  >
+                    <div className={styles.blogThumb}>
+                      <Image
+                        src={getArticleCoverImage(idx + 1)}
+                        alt={article.title}
+                        fill
+                        sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className={styles.blogCoverImg}
+                      />
+                      <span
+                        className={`${styles.blogBadge} ${styles.blogThumbBadge} ${
+                          idx % 2 === 1 ? styles.blogBadgeMint : ""
+                        }`}
+                      >
+                        {article.category}
+                      </span>
+                    </div>
+                    <div className={styles.blogCardBody}>
+                      <div className={styles.blogMetaInline}>
+                        <time dateTime={isoDate} className={styles.blogDate}>
+                          {article.date}
+                        </time>
+                        <span className={styles.blogReadDot} aria-hidden="true">
+                          ·
+                        </span>
+                        <span className={styles.blogDate}>{readingMinutes} mnt baca</span>
+                      </div>
+                      <h2 className={styles.blogTitle}>{article.title}</h2>
+                      <p className={styles.blogExcerpt}>{article.excerpt}</p>
+                      <span className={styles.blogReadLink}>Baca artikel →</span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
+
         <LandingCta content={content} />
       </main>
       <LandingFooter content={content} />

@@ -1,296 +1,1141 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import type { LandingContent } from "@/lib/landing-content";
-import styles from "./page.module.css";
 import CatalogGrid from "./CatalogGrid";
-import { LandingCta, LandingFooter, LandingNav } from "./LandingChrome";
+import { LandingCta, LandingFaqSection, LandingFooter, LandingNav, useWhatsapp } from "./LandingChrome";
+import styles from "./page.module.css";
 
-const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
-
-
-// Gaya font frasa aksen hero, bergantian tiap 1,5 detik. Semua font sudah
-// dimuat proyek (layout + @font-face), tidak ada font baru yang ditambah.
-const ACCENT_FONT_STYLES = [
-  styles.accentSerifItalic,
-  styles.accentDreamAvenue,
-  styles.accentSmallCaps,
-  styles.accentSansItalic,
-  styles.accentJostCaps,
+const OPS_TABS = [
+  {
+    title: "RSVP Real-Time",
+    description: "Pantau daftar tamu yang hadir, jumlah pax, dan status konfirmasi langsung tanpa rekap manual.",
+    href: "/#fitur",
+    mockTitle: "Status Kehadiran Tamu",
+    mockRows: [
+      { label: "Keluarga Besar Mempelai", status: "Hadir (6 orang)" },
+      { label: "Rekan Kantor Jakarta", status: "Hadir (2 orang)" },
+      { label: "Sahabat Kuliah", status: "Menunggu konfirmasi" },
+    ],
+  },
+  {
+    title: "Buku Ucapan & Doa",
+    description: "Tamu mengirim doa dan ucapan hangat langsung di halaman undangan dengan tampilan rapi.",
+    href: "/#fitur",
+    mockTitle: "Ucapan Terbaru Tamu",
+    mockRows: [
+      { label: "“Selamat menempuh hidup baru!”", status: "Rina & Dimas" },
+      { label: "“Semoga sakinah mawaddah warahmah.”", status: "Keluarga Budi" },
+      { label: "“Lancar sampai hari H ya!”", status: "Nadia Putri" },
+    ],
+  },
+  {
+    title: "Amplop Digital & QRIS",
+    description: "Tampilkan QRIS dan nomor rekening dengan salin sekali klik agar tanda kasih lebih praktis.",
+    href: "/#fitur",
+    mockTitle: "Amplop Digital Siap Pakai",
+    mockRows: [
+      { label: "QRIS Instan", status: "Siap dipindai" },
+      { label: "Transfer Bank BCA / Mandiri", status: "Salin 1 klik" },
+      { label: "Alamat Kirim Kado", status: "Terintegrasi peta" },
+    ],
+  },
+  {
+    title: "Link Nama Tamu Personal",
+    description: "Setiap undangan dapat membawa nama tamu masing-masing di sampul pembuka secara otomatis.",
+    href: "/katalog",
+    mockTitle: "Personalisasi Tautan",
+    mockRows: [
+      { label: "?to=Bapak+Hendra+Sekeluarga", status: "Tampil di sampul" },
+      { label: "?to=Tim+Design+Studio", status: "Siap kirim WA" },
+      { label: "nimantra.vercel.app/alya-bima", status: "Tautan pendek" },
+    ],
+  },
 ];
 
-// Kartu orbit hero: representasi ringan template (gradasi adegan + nama),
-// bukan render template penuh, supaya hero tetap ringan dan nol media
-// Storage. 12 kartu mengelilingi judul seperti galeri SaaS (pola saaspo).
-const ORBIT_CARDS = [
-  { name: "Sage Romantis", couple: "Alya & Bima", bg: "linear-gradient(160deg,#eef4e6,#a8c3a0)", ink: "#2c4630" },
-  { name: "Sogan Keraton", couple: "Raras & Galih", bg: "linear-gradient(160deg,#f4e8d4,#b08954)", ink: "#2e1f12" },
-  { name: "Noir Sinematik", couple: "Celine & Nathan", bg: "linear-gradient(160deg,#23232a,#111114)", ink: "#f4efe6" },
-  { name: "Kamboja Bali", couple: "Ayu & Made", bg: "linear-gradient(160deg,#faf5ea,#a9c6a4)", ink: "#22392a" },
-  { name: "Hong Emas", couple: "Mei & Kevin", bg: "linear-gradient(160deg,#a31621,#5d0a12)", ink: "#fff6e5" },
-  { name: "Pastel Seoul", couple: "Sasa & Galih", bg: "linear-gradient(160deg,#fdf2f4,#cfe3f5)", ink: "#4a3b47" },
-  { name: "Mihrab Zamrud", couple: "Aisyah & Hamzah", bg: "linear-gradient(160deg,#14532d,#0c3527)", ink: "#f8f3e7" },
-  { name: "Surat Sepia", couple: "Anindya & Bara", bg: "linear-gradient(160deg,#f4ead2,#c2a878)", ink: "#33241b" },
-  { name: "Angin Samudra", couple: "Nayla & Raka", bg: "linear-gradient(160deg,#d9eef2,#1f5f73)", ink: "#123f4e" },
-  { name: "Beludru Burgundy", couple: "Aurelia & Dimas", bg: "linear-gradient(160deg,#6e1423,#3d0a14)", ink: "#f7ead2" },
-  { name: "Taman Kaca", couple: "Luna & Arga", bg: "linear-gradient(160deg,#eef6ee,#7fae94)", ink: "#1e3d34" },
-  { name: "Terakota Rustic", couple: "Rara & Bara", bg: "linear-gradient(160deg,#f6e3d3,#c47b58)", ink: "#4a2c1c" },
+const REV_TABS = [
+  {
+    title: "24+ Tema Eksklusif",
+    description: "Mulai dari Adat Nusantara, Modern Minimalis, Floral Romantis, hingga Noir Sinematik.",
+    href: "/katalog",
+    mockTitle: "Pilihan Koleksi Tema",
+    mockRows: [
+      { label: "Sogan Keraton & Kamboja Bali", status: "Adat" },
+      { label: "Editorial Gading & Monogram", status: "Modern" },
+      { label: "Noir Sinematik & Taman Kaca", status: "Luxury" },
+    ],
+  },
+  {
+    title: "Musik & Video Latar",
+    description: "Lengkapi momen pembuka dengan lagu pilihan dan cuplikan video prewedding yang ringan diputar.",
+    href: "/katalog",
+    mockTitle: "Audio & Media Optimal",
+    mockRows: [
+      { label: "Putar Otomatis Saat Buka Undangan", status: "Aktif" },
+      { label: "Kompresi WebP & MP4 Cepat", status: "Hemat kuota tamu" },
+      { label: "Kontrol Mute / Unmute", status: "Selalu tersedia" },
+    ],
+  },
+  {
+    title: "Peta & Simpan Kalender",
+    description: "Arahkan tamu ke lokasi akad dan resepsi lewat Google Maps serta pengingat kalender otomatis.",
+    href: "/#fitur",
+    mockTitle: "Navigasi Acara Akurat",
+    mockRows: [
+      { label: "Google Maps Pin Lokasi", status: "1 klik navigasi" },
+      { label: "Simpan ke Google Calendar", status: "Akad & Resepsi" },
+      { label: "Hitung Mundur Zona Waktu WIB", status: "Real-time" },
+    ],
+  },
+  {
+    title: "Pratinjau Katalog Langsung",
+    description: "Uji tampilan dan alur setiap template langsung di ponsel sebelum memilih desain akhir.",
+    href: "/katalog",
+    mockTitle: "Demo Interaktif Tanpa Daftar",
+    mockRows: [
+      { label: "Pratinjau Skala Mobile Asli", status: "Langsung di katalog" },
+      { label: "Filter Kategori Instan", status: "10+ kategori" },
+      { label: "Konsultasi Penyesuaian", status: "Via WhatsApp" },
+    ],
+  },
 ];
 
-// Potongan tampilan produk untuk kartu bento fitur (mock UI jujur,
-// tanpa angka/klaim dummy): RSVP, ucapan, QRIS, galeri, peta, tautan.
-const FEATURE_SNIPPETS = ["rsvp", "wishes", "qris", "gallery", "map", "link"] as const;
+const CATEGORY_CARDS = [
+  { title: "Adat Nusantara", query: "Adat", image: "/categories/adat-nusantara.jpg", bg: "#2b1d12" },
+  { title: "Modern Minimalis", query: "Modern", image: "/categories/modern-minimalis.jpg", bg: "#1e293b" },
+  { title: "Floral Romantis", query: "Floral", image: "/categories/floral-romantis.jpg", bg: "#2c4630" },
+  { title: "Luxury & Sinematik", query: "Luxury", image: "/categories/luxury-sinematik.jpg", bg: "#18181b" },
+  { title: "Islami & Syar'i", query: "Islami & Syar'i", image: "/categories/islami-syari.jpg", bg: "#0c3527" },
+  { title: "Klasik & Vintage", query: "Klasik", image: "/categories/klasik-vintage.jpg", bg: "#3d2c1e" },
+];
 
-function FeatureSnippet({ kind }: { kind: (typeof FEATURE_SNIPPETS)[number] }) {
-  if (kind === "rsvp")
-    return (
-      <div className={styles.snippet} aria-hidden="true">
-        <div className={styles.snippetRow}><span>Keluarga besar</span><b className={styles.snippetOk}>Hadir</b></div>
-        <div className={styles.snippetRow}><span>Teman kantor</span><b className={styles.snippetOk}>Hadir</b></div>
-        <div className={styles.snippetRow}><span>Kerabat jauh</span><b className={styles.snippetWait}>Menunggu</b></div>
-      </div>
-    );
-  if (kind === "wishes")
-    return (
-      <div className={styles.snippet} aria-hidden="true">
-        <div className={styles.snippetWish}>“Selamat menempuh hidup baru!”</div>
-        <div className={styles.snippetWish}>“Semoga lancar sampai hari H.”</div>
-      </div>
-    );
-  if (kind === "qris")
-    return (
-      <div className={`${styles.snippet} ${styles.snippetCenter}`} aria-hidden="true">
-        <span className={styles.snippetQr}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3M17 17h.01" />
-          </svg>
-        </span>
-        <span className={styles.snippetCaption}>Pindai untuk mengirim tanda kasih</span>
-      </div>
-    );
-  if (kind === "gallery")
-    return (
-      <div className={`${styles.snippet} ${styles.snippetGallery}`} aria-hidden="true">
-        <span /><span /><span /><span />
-      </div>
-    );
-  if (kind === "map")
-    return (
-      <div className={`${styles.snippet} ${styles.snippetCenter}`} aria-hidden="true">
-        <span className={styles.snippetPin}>⌖</span>
-        <span className={styles.snippetCaption}>Petunjuk arah &amp; simpan ke kalender</span>
-      </div>
-    );
-  return (
-    <div className={`${styles.snippet} ${styles.snippetLink}`} aria-hidden="true">
-      <span>nimantra.vercel.app/nama-kalian</span>
-    </div>
-  );
-}
+const SHOWCASE_HIGHLIGHTS = [
+  {
+    pill: "Aktif < 15 Menit",
+    title: "Proses cepat tanpa perlu paham desain atau coding.",
+    quote: "Cukup kirim teks, foto, dan detail acara via WhatsApp—semua tata letak langsung disiapkan rapi.",
+  },
+  {
+    pill: "RSVP Tanpa Batas",
+    title: "Data kehadiran dan ucapan tamu tersimpan terpusat.",
+    quote: "Tamu mengisi kehadiran dalam detik, tanpa wajib login atau install aplikasi tambahan.",
+  },
+  {
+    pill: "QRIS & Rekening",
+    title: "Amplop digital aman dengan tombol salin cepat.",
+    quote: "Mendukung gambar QRIS pribadi serta rekening bank dan e-wallet langsung atas nama mempelai.",
+  },
+  {
+    pill: "24+ Tema Kurasi",
+    title: "Dari adat Jawa, Bali, Minang hingga editorial modern.",
+    quote: "Setiap desain dioptimalkan agar tajam di ponsel dan ringan dibuka di berbagai koneksi.",
+  },
+];
 
-function Icon({ path }: { path: string }) {
+const ECOSYSTEM_ROWS = [
+  [
+    { src: "/icons/whatsapp.svg", label: "WhatsApp" },
+    { src: "/icons/google-maps.svg", label: "Google Maps" },
+    { src: "/icons/google-calendar.svg", label: "Google Calendar" },
+    { src: "/icons/spotify.svg", label: "Spotify" },
+    { src: "/icons/instagram-color.svg", label: "Instagram" },
+  ],
+  [
+    { src: "/icons/youtube.svg", label: "YouTube" },
+    { src: "/icons/tiktok.svg", label: "TikTok" },
+    { src: "/icons/google-photos.svg", label: "Google Photos" },
+    { src: "/icons/google-drive.svg", label: "Google Drive" },
+    { src: "/icons/gmail.svg", label: "Gmail" },
+  ],
+  [
+    { src: "/icons/visa.svg", label: "Visa" },
+    { src: "/icons/mastercard.svg", label: "Mastercard" },
+    { src: "/icons/cloudflare.svg", label: "Cloudflare" },
+    { src: "/icons/nextjs.svg", label: "Next.js" },
+    { src: "/icons/supabase.svg", label: "Supabase" },
+  ],
+  [
+    { src: "/icons/vercel.svg", label: "Vercel" },
+    { src: "/icons/apple.svg", label: "Apple" },
+    { src: "/icons/telegram.svg", label: "Telegram" },
+    { src: "/icons/facebook.svg", label: "Facebook" },
+    { src: "/icons/pinterest.svg", label: "Pinterest" },
+  ],
+] as const;
+
+const BEST_CHOICE_STARBURST = Array.from({ length: 40 }, (_, i) => {
+  const angle = (i * Math.PI) / 20 - Math.PI / 2;
+  const radius = i % 2 === 0 ? 47 : 39.5;
+  const x = (50 + radius * Math.cos(angle)).toFixed(2);
+  const y = (50 + radius * Math.sin(angle)).toFixed(2);
+  return `${i === 0 ? "M" : "L"}${x} ${y}`;
+}).join(" ") + " Z";
+
+function ShowcaseCardIllustration({ index }: { index: number }) {
+  if (index === 0) {
+    return (
+      <svg viewBox="0 0 280 92" fill="none" className={styles.hAccordionIllusSvg} aria-hidden="true">
+        <rect x="2" y="14" width="76" height="62" rx="10" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.35)" />
+        <path d="M16 34h48M16 46h34" stroke="rgba(255,255,255,0.85)" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="62" cy="58" r="6" fill="#fcffc4" />
+        <path d="M84 45h16m-4-4 4 4-4 4" stroke="rgba(255,255,255,0.8)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="106" y="14" width="76" height="62" rx="10" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" />
+        <rect x="120" y="26" width="48" height="22" rx="5" stroke="rgba(255,255,255,0.75)" />
+        <path d="M120 60h38" stroke="#daffe3" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M188 45h16m-4-4 4 4-4 4" stroke="rgba(255,255,255,0.8)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="210" y="14" width="68" height="62" rx="10" fill="rgba(255,255,255,0.22)" stroke="#ffffff" />
+        <path d="M234 44l7 7 15-16" stroke="#fcffc4" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (index === 1) {
+    return (
+      <svg viewBox="0 0 280 92" fill="none" className={styles.hAccordionIllusSvg} aria-hidden="true">
+        <rect x="2" y="8" width="184" height="34" rx="10" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.4)" />
+        <circle cx="22" cy="25" r="8" fill="#daffe3" />
+        <path d="M38 22h86M38 30h56" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.9" />
+        <rect x="26" y="50" width="198" height="34" rx="10" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.55)" />
+        <circle cx="46" cy="67" r="8" fill="#fcffc4" />
+        <path d="M62 64h96M62 72h64" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+        <rect x="200" y="12" width="76" height="30" rx="15" fill="#fff" />
+        <text x="238" y="31" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0139a8" fontFamily="Arial, sans-serif">+128 Hadir</text>
+      </svg>
+    );
+  }
+  if (index === 2) {
+    return (
+      <svg viewBox="0 0 280 92" fill="none" className={styles.hAccordionIllusSvg} aria-hidden="true">
+        <rect x="2" y="8" width="74" height="76" rx="12" fill="rgba(255,255,255,0.95)" />
+        <rect x="14" y="20" width="20" height="20" rx="3" stroke="#021d55" strokeWidth="2.4" />
+        <rect x="44" y="20" width="20" height="20" rx="3" stroke="#021d55" strokeWidth="2.4" />
+        <rect x="14" y="50" width="20" height="20" rx="3" stroke="#021d55" strokeWidth="2.4" />
+        <path d="M44 50h8v8h-8zM56 50h8v8h-8zM44 62h8v8h-8zM56 62h8v8h-8z" fill="#0156fc" />
+        <rect x="92" y="12" width="184" height="68" rx="12" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" />
+        <rect x="108" y="26" width="26" height="18" rx="4" fill="#fcffc4" />
+        <path d="M108 58h96M108 66h64" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" />
+      </svg>
+    );
+  }
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={path} />
+    <svg viewBox="0 0 280 92" fill="none" className={styles.hAccordionIllusSvg} aria-hidden="true">
+      <rect x="12" y="14" width="66" height="70" rx="10" transform="rotate(-6 12 14)" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.45)" />
+      <rect x="96" y="8" width="70" height="74" rx="10" fill="rgba(255,255,255,0.24)" stroke="#ffffff" />
+      <path d="M112 70V42a19 19 0 0 1 38 0v28" stroke="#fcffc4" strokeWidth="1.6" />
+      <rect x="184" y="14" width="66" height="70" rx="10" transform="rotate(6 184 14)" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.45)" />
+      <circle cx="131" cy="36" r="6" fill="#fcffc4" />
     </svg>
   );
 }
 
-const FEATURE_ICONS = [
-  "M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
-  "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
-  "M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z",
-  "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-  "M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-  "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
-];
+function ShowcaseScrollCard({
+  item,
+  index,
+  total,
+  progress,
+  onSelect,
+}: {
+  item: (typeof SHOWCASE_HIGHLIGHTS)[number];
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  onSelect: () => void;
+}) {
+  const stops = Array.from({ length: total }, (_, idx) => idx / Math.max(1, total - 1));
+  const flexValues = stops.map((_, idx) => (idx === index ? 2.8 : 1));
+  const bgValues = stops.map((_, idx) => (idx === index ? "#0156fc" : "#021d55"));
+  const quoteOpacities = stops.map((_, idx) => (idx === index ? 1 : 0));
+  const quoteYs = stops.map((_, idx) => (idx === index ? 0 : 12));
 
-// Ikon langkah Cara Pesan: pilih desain, chat, kirim data, bagikan tautan.
-const STEP_ICONS = [
-  "M3 3h18v18H3zM3 9h18M9 21V9",
-  "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
-  "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z",
-  "m22 2-7 20-4-9-9-4Z M22 2 11 13",
-];
-
-export default function LandingClient({ content }: { content: LandingContent }) {
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [accentStyle, setAccentStyle] = useState(0);
-
-  // Frasa aksen hero berganti gaya font tiap 1,5 detik. Pengguna
-  // prefers-reduced-motion tetap pada satu gaya (serif miring awal).
-  useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return;
-    const timer = window.setInterval(() => {
-      if (document.hidden || motion.matches) return;
-      setAccentStyle((i) => (i + 1) % ACCENT_FONT_STYLES.length);
-    }, 1500);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
-  const waHref = (message?: string) =>
-    whatsapp
-      ? `https://wa.me/${whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`
-      : "/#cara-pesan";
-  const waTarget = whatsapp ? "_blank" : undefined;
-  const waRel = whatsapp ? "noopener noreferrer" : undefined;
+  const flexGrow = useTransform(progress, stops, flexValues);
+  const backgroundColor = useTransform(progress, stops, bgValues);
+  const quoteOpacity = useTransform(progress, stops, quoteOpacities);
+  const quoteY = useTransform(progress, stops, quoteYs);
+  const illusScale = useTransform(progress, stops, stops.map((_, idx) => (idx === index ? 1 : 0.92)));
 
   return (
+    <motion.button
+      type="button"
+      className={styles.hAccordionCard}
+      style={{ flexGrow, backgroundColor }}
+      onClick={onSelect}
+    >
+      <span className={styles.hAccordionPill}>{item.pill}</span>
+      <div>
+        <h3 className={styles.hAccordionTitle}>{item.title}</h3>
+        <motion.p
+          className={styles.hAccordionQuote}
+          style={{ opacity: quoteOpacity, y: quoteY }}
+        >
+          {item.quote}
+        </motion.p>
+      </div>
+      <motion.div
+        className={styles.hAccordionIllus}
+        style={{ opacity: quoteOpacity, y: quoteY, scale: illusScale }}
+      >
+        <ShowcaseCardIllustration index={index} />
+      </motion.div>
+      <span className={styles.hAccordionNotch} aria-hidden="true">
+        <span className={styles.hAccordionPlay}>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+          </svg>
+        </span>
+      </span>
+    </motion.button>
+  );
+}
+
+function CircularTimerRing() {
+  return (
+    <svg className={styles.switcherRing} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="2.5" />
+      <circle
+        className={styles.switcherRingFill}
+        cx="12"
+        cy="12"
+        r="9"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2.5"
+        strokeDasharray="56.55"
+        strokeDashoffset="56.55"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+type SwitcherTabItem = {
+  title: string;
+  description: string;
+  mockTitle: string;
+  mockRows: Array<{ label: string; status: string }>;
+};
+
+function SwitcherPreviewScreen({
+  eyebrow,
+  mockTitle,
+  mockRows,
+  pillTone,
+}: {
+  eyebrow: string;
+  mockTitle: string;
+  mockRows: Array<{ label: string; status: string }>;
+  pillTone: "ok" | "blue";
+}) {
+  const pillClass = pillTone === "ok" ? styles.bentoPillOk : styles.bentoPillBlue;
+  return (
+    <div className={styles.folderScreen}>
+      <p className={styles.eyebrow} style={{ marginBottom: 12 }}>
+        <span className={styles.eyebrowDot} /> {eyebrow}
+      </p>
+      <h4 className={styles.folderScreenTitle}>{mockTitle}</h4>
+      {mockRows.map((row) => (
+        <div key={row.label} className={styles.bentoRow}>
+          <span className={styles.bentoRowLabel}>{row.label}</span>
+          <span className={pillClass}>{row.status}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SwitcherTabCard({
+  tab,
+  active,
+  timerKey,
+  eyebrow,
+  pillTone,
+  powder,
+  onSelect,
+}: {
+  tab: SwitcherTabItem;
+  active: boolean;
+  timerKey: string;
+  eyebrow: string;
+  pillTone: "ok" | "blue";
+  powder?: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <div className={`${styles.switcherTab} ${active ? styles.switcherTabActive : ""}`}>
+      <button
+        type="button"
+        className={styles.switcherTabTrigger}
+        aria-expanded={active}
+        onClick={onSelect}
+      >
+        <div className={styles.switcherTabHead}>
+          <h3 className={styles.switcherTabTitle}>{tab.title}</h3>
+          {active && <CircularTimerRing key={timerKey} />}
+        </div>
+        {active && <p className={styles.switcherTabDesc}>{tab.description}</p>}
+      </button>
+      {active && (
+        <div
+          className={`${styles.switcherMobileFrame} ${
+            powder ? styles.switcherMobileFramePowder : ""
+          }`}
+        >
+          <SwitcherPreviewScreen
+            eyebrow={eyebrow}
+            mockTitle={tab.mockTitle}
+            mockRows={tab.mockRows}
+            pillTone={pillTone}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BentoFeatureVisual({ index }: { index: number }) {
+  if (index === 0) {
+    return (
+      <div className={styles.bentoVizLight} aria-hidden="true">
+        <div className={styles.bentoVizHead}>
+          <span className={styles.bentoLiveBadge}>
+            <span className={styles.bentoLiveDot} /> Live Sync
+          </span>
+          <span className={styles.bentoVizMeta}>142 Tamu Terdata</span>
+        </div>
+        <div className={styles.bentoBars}>
+          <div className={styles.bentoBarRow}>
+            <span>Hadir</span>
+            <div className={styles.bentoBarTrack}>
+              <motion.div
+                className={styles.bentoBarFillOk}
+                initial={{ width: "0%" }}
+                whileInView={{ width: "84%" }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.9, ease: "easeOut" }}
+              />
+            </div>
+            <strong>84%</strong>
+          </div>
+          <div className={styles.bentoBarRow}>
+            <span>Masih Ragu</span>
+            <div className={styles.bentoBarTrack}>
+              <motion.div
+                className={styles.bentoBarFillWarn}
+                initial={{ width: "0%" }}
+                whileInView={{ width: "16%" }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.9, delay: 0.15, ease: "easeOut" }}
+              />
+            </div>
+            <strong>16%</strong>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (index === 1) {
+    return (
+      <div className={styles.bentoWishStack} aria-hidden="true">
+        <motion.div
+          className={styles.bentoWishCard}
+          initial={{ opacity: 0, x: -12 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <span className={styles.bentoWishAvatar}>R</span>
+          <div>
+            <strong>Rina &amp; Dimas</strong>
+            <p>“Selamat menempuh hidup baru, lancar sampai hari H!”</p>
+          </div>
+        </motion.div>
+        <motion.div
+          className={`${styles.bentoWishCard} ${styles.bentoWishCardShift}`}
+          initial={{ opacity: 0, x: 12 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.15 }}
+        >
+          <span className={styles.bentoWishAvatarAlt}>B</span>
+          <div>
+            <strong>Keluarga Budi</strong>
+            <p>“Semoga menjadi keluarga sakinah mawaddah warahmah.”</p>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (index === 2) {
+    return (
+      <div className={styles.bentoQrisStage} aria-hidden="true">
+        <div className={styles.bentoQrisCard}>
+          <div className={styles.bentoQrisGrid}>
+            <span className={styles.bentoQrisSquare} />
+            <span className={styles.bentoQrisSquare} />
+            <span className={styles.bentoQrisDots} />
+            <span className={styles.bentoQrisSquare} />
+          </div>
+          <div className={styles.bentoScanLine} />
+          <span className={styles.bentoQrisTag}>QRIS Instan</span>
+        </div>
+        <div className={styles.bentoBankCol}>
+          <div className={styles.bentoBankPill}>
+            <span>BCA •••• 8821</span>
+            <span className={styles.bentoPillOk}>Salin ✓</span>
+          </div>
+          <div className={styles.bentoBankPill}>
+            <span>Mandiri •••• 4409</span>
+            <span className={styles.bentoPillBlue}>Aktif</span>
+          </div>
+          <div className={styles.bentoBankPill}>
+            <span>Alamat Kirim Kado</span>
+            <span className={styles.bentoPillOk}>Siap</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (index === 3) {
+    return (
+      <div className={styles.bentoGalleryStage} aria-hidden="true">
+        <div className={styles.bentoPhotoMosaic}>
+          <div className={styles.bentoPhotoTileA}>
+            <svg viewBox="0 0 80 60" fill="none">
+              <circle cx="56" cy="18" r="8" fill="#fcffc4" opacity="0.85" />
+              <path d="M0 48 Q24 28 48 40 T80 34 V60 H0 Z" fill="#1e3d34" opacity="0.7" />
+            </svg>
+          </div>
+          <div className={styles.bentoPhotoTileB}>
+            <svg viewBox="0 0 80 60" fill="none">
+              <circle cx="24" cy="20" r="9" fill="#f7ead2" opacity="0.8" />
+              <path d="M0 44 Q32 26 56 38 T80 30 V60 H0 Z" fill="#6e1423" opacity="0.6" />
+            </svg>
+          </div>
+          <div className={styles.bentoPhotoTileC}>
+            <svg viewBox="0 0 80 60" fill="none">
+              <rect x="24" y="10" width="32" height="40" rx="16" stroke="#ffffff" strokeWidth="1.5" opacity="0.65" />
+              <circle cx="40" cy="24" r="6" fill="#fcffc4" opacity="0.85" />
+            </svg>
+          </div>
+        </div>
+        <div className={styles.bentoVideoBar}>
+          <span className={styles.bentoPlayDot}>
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M5.5 3.5 12.5 8l-7 4.5z" />
+            </svg>
+          </span>
+          <div className={styles.bentoVideoTrack}>
+            <span className={styles.bentoVideoProgress} />
+          </div>
+          <span>00:28</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.bentoMapStage} aria-hidden="true">
+      <div className={styles.bentoMapCanvas}>
+        <div className={styles.bentoMapPinWrap}>
+          <span className={styles.bentoMapPulse} />
+          <span className={styles.bentoMapPin}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          </span>
+        </div>
+        <span className={styles.bentoMapLabel}>Gedung Acara • Maps</span>
+      </div>
+      <div className={styles.bentoDateBox}>
+        <span className={styles.bentoDateMonth}>MEI</span>
+        <strong className={styles.bentoDateDay}>17</strong>
+        <span className={styles.bentoDateAction}>Simpan Kalender ↗</span>
+      </div>
+    </div>
+  );
+}
+
+export default function LandingClient({ content }: { content: LandingContent }) {
+  const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
+  const [quoteIdx, setQuoteIdx] = useState(0);
+  const [opsIdx, setOpsIdx] = useState(0);
+  const [revIdx, setRevIdx] = useState(0);
+  const showcaseRunwayRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: rawShowcaseProgress } = useScroll({
+    target: showcaseRunwayRef,
+    offset: ["start start", "end end"],
+  });
+  const showcaseProgress = useSpring(rawShowcaseProgress, {
+    stiffness: 180,
+    damping: 28,
+    mass: 0.35,
+  });
+
+  function jumpToShowcaseCard(idx: number) {
+    const el = showcaseRunwayRef.current;
+    if (!el || window.innerWidth <= 1024) return;
+    const rect = el.getBoundingClientRect();
+    const runwayTop = window.scrollY + rect.top;
+    const scrollable = Math.max(0, el.offsetHeight - window.innerHeight);
+    if (scrollable <= 0) return;
+    const targetProgress = idx / Math.max(1, SHOWCASE_HIGHLIGHTS.length - 1);
+    window.scrollTo({
+      top: runwayTop + scrollable * targetProgress,
+      behavior: "smooth",
+    });
+  }
+
+  const testimonials = content.testimonials.length > 0 ? content.testimonials : [
+    {
+      name: "Alya & Bima",
+      detail: "Pernikahan di Jakarta",
+      quote: "Tamu langsung bisa konfirmasi kehadiran dan kirim ucapan tanpa ribet.",
+    },
+  ];
+  const currentQuote = testimonials[quoteIdx % testimonials.length];
+
+  // Auto-advance Testimonial Quote Slider every 5s unless reduced motion is preferred
+  useEffect(() => {
+    if (testimonials.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      setQuoteIdx((i) => (i + 1) % testimonials.length);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [quoteIdx, testimonials.length]);
+
+  // Auto-advance each Feature Switcher 6s after its active tab changes
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      setOpsIdx((i) => (i + 1) % OPS_TABS.length);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [opsIdx]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      setRevIdx((i) => (i + 1) % REV_TABS.length);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [revIdx]);
+
+  const activeOps = OPS_TABS[opsIdx];
+  const activeRev = REV_TABS[revIdx];
+
+  return (
+    <MotionConfig reducedMotion="user">
     <div className={styles.root}>
       <LandingNav content={content} />
 
       <main>
-        {/* ─── Hero ─── */}
+        {/* ─── Section 1: Hero (#f7f5f2) ─── */}
         <section className={styles.hero}>
-          <div className={styles.orbit} aria-hidden="true">
-            {ORBIT_CARDS.map((card, i) => (
-              <div
-                key={card.name}
-                className={styles.orbitCard}
-                style={{
-                  background: card.bg,
-                  color: card.ink,
-                  animationDelay: `${(-90 / ORBIT_CARDS.length) * i}s`,
-                }}
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} /> {content.hero.badge}
+            </p>
+            <h1 className={styles.displayHero}>
+              {content.hero.title}{" "}
+              <span className={styles.heroAccentBox}>{content.hero.titleAccent}</span>
+            </h1>
+            <p className={styles.heroSub}>{content.hero.subtitle}</p>
+            <div className={styles.heroCtas}>
+              <Link href="/katalog" className={styles.btnPrimary}>
+                Lihat Katalog Tema
+              </Link>
+              <a
+                href={waHref("Halo Nimantra, saya ingin konsultasi undangan digital.")}
+                target={waTarget}
+                rel={waRel}
+                className={styles.btnOutline}
               >
-                <span className={styles.orbitEyebrow}>The Wedding of</span>
-                <span className={styles.orbitCouple}>{card.couple}</span>
-                <span className={styles.orbitRule} />
-                <span className={styles.orbitName}>{card.name}</span>
-              </div>
-            ))}
-          </div>
-          <div className={styles.heroInner}>
-            <div className={styles.heroCopy}>
-              <p className={styles.badge}>{content.hero.badge}</p>
-              <h1 className={styles.heroTitle}>
-                {content.hero.title}{" "}
-                <em className={styles.heroAccent}>
-                  {ACCENT_FONT_STYLES.map((fontClass, i) => (
-                    <span
-                      key={fontClass}
-                      aria-hidden={i !== accentStyle}
-                      className={`${styles.heroAccentWord} ${fontClass} ${
-                        i === accentStyle ? styles.accentActive : ""
-                      }`}
-                    >
-                      {content.hero.titleAccent}
-                    </span>
-                  ))}
-                </em>
-              </h1>
-              <p className={styles.heroSub}>{content.hero.subtitle}</p>
-              <div className={styles.heroCtas}>
-                <a href="#katalog" className={styles.btnPrimary}>Lihat Katalog</a>
-                <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel} className={styles.btnOutline}>
-                  Chat WhatsApp
-                </a>
-              </div>
-              {/* Tablet/mobile: orbit disembunyikan, 12 kartu yang sama
-                  berjalan horizontal (marquee) di bawah tombol hero.
-                  Set kartu digandakan agar putarannya mulus tanpa lompat. */}
-              <div className={styles.marquee} aria-hidden="true">
-                <div className={styles.marqueeTrack}>
-                  {[...ORBIT_CARDS, ...ORBIT_CARDS].map((card, i) => (
-                    <div
-                      key={`${card.name}-${i}`}
-                      className={styles.marqueeCard}
-                      style={{ background: card.bg, color: card.ink }}
-                    >
-                      <span className={styles.orbitEyebrow}>The Wedding of</span>
-                      <span className={styles.orbitCouple}>{card.couple}</span>
-                      <span className={styles.orbitRule} />
-                      <span className={styles.orbitName}>{card.name}</span>
-                    </div>
-                  ))}
+                Konsultasi WhatsApp
+              </a>
+            </div>
+
+            <div className={styles.heroStage}>
+              <div className={styles.heroStageGrid}>
+                <div className={styles.heroStageCard}>
+                  <span className={styles.bentoPillOk}>✓ RSVP Masuk Real-Time</span>
+                  <h2 style={{ fontSize: "1.25rem", margin: "12px 0 8px" }}>Daftar Tamu Terbaru</h2>
+                  <div className={styles.bentoRow}>
+                    <span>Keluarga Besar</span>
+                    <span className={styles.bentoPillOk}>Hadir</span>
+                  </div>
+                  <div className={styles.bentoRow}>
+                    <span>Rekan Studio</span>
+                    <span className={styles.bentoPillOk}>Hadir</span>
+                  </div>
+                  <div className={styles.bentoRow}>
+                    <span>Sahabat Kampus</span>
+                    <span className={styles.bentoPillBlue}>Ucapan Baru</span>
+                  </div>
+                </div>
+
+                <div className={styles.heroStageCardPrimary}>
+                  <span className={styles.heroStagePill}>● Undangan Aktif</span>
+                  <p className={styles.heroStageCouple}>
+                    {content.hero.coupleNames || "Alya & Bima"}
+                  </p>
+                  <p className={styles.heroStageMeta}>
+                    {content.hero.eventLine || "Minggu, 17 Mei 2026 • Siap Dibagikan"}
+                  </p>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <span className={styles.megaPartnerPill}>RSVP &amp; Doa</span>
+                    <span className={styles.megaPartnerPill}>QRIS Amplop</span>
+                    <span className={styles.megaPartnerPill}>Google Maps</span>
+                  </div>
+                </div>
+
+                <div className={styles.heroStageCard}>
+                  <span className={styles.bentoPillBlue}>24+ Template Siap Pakai</span>
+                  <h2 style={{ fontSize: "1.25rem", margin: "12px 0 8px" }}>Personalisasi Tamu</h2>
+                  <p style={{ fontSize: "0.9rem", color: "#555c69", margin: "0 0 10px" }}>
+                    Satu tautan fleksibel untuk menyapa setiap tamu secara personal di sampul.
+                  </p>
+                  <div className={styles.bentoRow}>
+                    <span>nimantra.vercel.app</span>
+                    <span className={styles.bentoPillOk}>HTTPS</span>
+                  </div>
                 </div>
               </div>
-              <ul className={styles.heroFacts}>
-                <li>RSVP &amp; ucapan</li>
-                <li>Amplop digital QRIS</li>
-                <li>Dibuatkan sampai jadi</li>
-              </ul>
             </div>
           </div>
         </section>
 
-        {/* ─── Katalog ─── */}
+        {/* ─── Section 2: Logo Marquee + Royal Blue Testimonial Slider + Rating Cards ─── */}
+        <section id="testimoni" className={`${styles.section} ${styles.sectionCompact}`}>
+          <div className={styles.container}>
+            <h2 className={styles.marqueeTitle}>
+              Dipercaya pasangan &amp; wedding organizer di seluruh Indonesia
+            </h2>
+
+            <div className={styles.marqueeWrap} aria-hidden="true">
+              <div className={styles.marqueeTrack}>
+                {[...content.templates.slice(0, 10), ...content.templates.slice(0, 10)].map((tpl, i) => (
+                  <span key={`${tpl.version}-${i}`} className={styles.marqueeItem}>
+                    {tpl.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.sliderCard}>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={quoteIdx}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                >
+                  <blockquote className={styles.sliderQuote}>
+                    &ldquo;{currentQuote.quote}&rdquo;
+                  </blockquote>
+                  <div className={styles.sliderAuthor}>
+                    <span className={styles.sliderAvatar} aria-hidden="true">
+                      {currentQuote.name.charAt(0)}
+                    </span>
+                    <div>
+                      <strong className={styles.sliderAuthorName}>{currentQuote.name}</strong>
+                      {currentQuote.detail && (
+                        <span className={styles.sliderAuthorDetail}>{currentQuote.detail}</span>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+
+              <div className={styles.sliderNotch}>
+                <div className={styles.sliderProgress} aria-hidden="true">
+                  {testimonials.map((_, idx) => {
+                    const activeIdx = quoteIdx % testimonials.length;
+                    const isDone = idx < activeIdx;
+                    const isActive = idx === activeIdx;
+                    return (
+                      <span key={idx} className={styles.sliderProgressSeg}>
+                        {isDone && <span className={styles.sliderProgressDone} />}
+                        {isActive && (
+                          <span
+                            key={`quote-bar-${quoteIdx}`}
+                            className={styles.sliderProgressFill}
+                          />
+                        )}
+                      </span>
+                    );
+                  })}
+                </div>
+                <div className={styles.sliderControls}>
+                  <button
+                    type="button"
+                    className={styles.sliderArrow}
+                    aria-label="Testimoni sebelumnya"
+                    onClick={() =>
+                      setQuoteIdx((i) => (i - 1 + testimonials.length) % testimonials.length)
+                    }
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.sliderArrow}
+                    aria-label="Testimoni berikutnya"
+                    onClick={() => setQuoteIdx((i) => (i + 1) % testimonials.length)}
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.ratingStrip}>
+              <div className={styles.ratingCard}>
+                <span className={styles.ratingBrand}>Tema Terkurasi</span>
+                <span className={styles.ratingScore}>{content.templates.length} Pilihan Desain</span>
+              </div>
+              <div className={styles.ratingCard}>
+                <span className={styles.ratingBrand}>Kecepatan Muat</span>
+                <span className={styles.ratingScore}>Mobile-First &amp; WebP</span>
+              </div>
+              <div className={styles.ratingCard}>
+                <span className={styles.ratingBrand}>Layanan Terima Beres</span>
+                <span className={styles.ratingScore}>Dibantu Sampai Jadi</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Section 3: Value Props 5-Card Interlocking Bento (#ebe7e0) ─── */}
+        <section id="fitur" className={styles.section}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} /> Keunggulan Platform
+            </p>
+            <h2 className={styles.sectionTitle}>
+              Mengapa pasangan memilih Nimantra untuk hari bahagianya
+            </h2>
+            <p className={styles.sectionSub}>
+              Semua kebutuhan tamu dan mempelai tersusun rapi dalam satu tautan undangan yang ringan, cepat, dan mudah diperbarui.
+            </p>
+
+            <div className={styles.bentoGrid}>
+              {content.features.slice(0, 5).map((feature, i) => {
+                const spanClass =
+                  i === 0
+                    ? styles.bentoSpan7
+                    : i === 1
+                      ? styles.bentoSpan5
+                      : i === 2
+                        ? styles.bentoSpan12
+                        : i === 3
+                          ? styles.bentoSpan5
+                          : styles.bentoSpan7;
+                const highlightClass =
+                  i === 0
+                    ? styles.bentoCardBlue
+                    : i === 2
+                      ? styles.bentoCardNavy
+                      : i === 4
+                        ? styles.bentoCardPowder
+                        : "";
+
+                return (
+                  <motion.article
+                    key={i}
+                    className={`${styles.bentoCard} ${spanClass} ${highlightClass}`}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: i * 0.06 }}
+                    whileHover={{ y: -4 }}
+                  >
+                    <div>
+                      <h3 className={styles.bentoTitle}>{feature.title}</h3>
+                      <p className={styles.bentoDesc}>{feature.description}</p>
+                    </div>
+                    <BentoFeatureVisual index={i} />
+                  </motion.article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Section 4a: Operations Feature Switcher (#ffffff + #80aafd Folder Frame) ─── */}
+        <section className={`${styles.section} ${styles.sectionWhite}`}>
+          <div className={styles.container}>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} /> Pengelolaan Tamu
+            </p>
+            <h2 className={styles.sectionTitle}>
+              Interaksi tamu &amp; tanda kasih dalam satu alur
+            </h2>
+            <p className={styles.sectionSub}>
+              Tamu tidak perlu mengunduh aplikasi apa pun—cukup buka tautan untuk melihat jadwal, mengirim ucapan, hingga memindai QRIS.
+            </p>
+
+            <div className={styles.switcherSplit}>
+              <div className={styles.switcherTabs}>
+                {OPS_TABS.map((tab, i) => (
+                  <SwitcherTabCard
+                    key={tab.title}
+                    tab={tab}
+                    active={i === opsIdx}
+                    timerKey={`ops-${opsIdx}`}
+                    eyebrow="Simulasi Tampilan Undangan"
+                    pillTone="ok"
+                    onSelect={() => setOpsIdx(i)}
+                  />
+                ))}
+              </div>
+
+              <div className={`${styles.folderFrame} ${styles.switcherDesktopFrame}`}>
+                <span className={styles.folderTabEar}>{activeOps.title}</span>
+                <SwitcherPreviewScreen
+                  eyebrow="Simulasi Tampilan Undangan"
+                  mockTitle={activeOps.mockTitle}
+                  mockRows={activeOps.mockRows}
+                  pillTone="ok"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Section 4b: Design & Distribution Feature Switcher (#ffffff + #d9e3f0 Folder Frame) ─── */}
+        <section className={`${styles.section} ${styles.sectionWhite}`} style={{ paddingTop: 20 }}>
+          <div className={styles.container}>
+            <div className={`${styles.switcherSplit} ${styles.switcherSplitReverse}`}>
+              <div className={`${styles.folderFrame} ${styles.folderFramePowder} ${styles.switcherDesktopFrame}`}>
+                <span className={styles.folderTabEar}>{activeRev.title}</span>
+                <SwitcherPreviewScreen
+                  eyebrow="Kustomisasi Desain & Media"
+                  mockTitle={activeRev.mockTitle}
+                  mockRows={activeRev.mockRows}
+                  pillTone="blue"
+                />
+              </div>
+
+              <div>
+                <p className={styles.eyebrow}>
+                  <span className={styles.eyebrowDot} /> Estetika &amp; Distribusi
+                </p>
+                <h2 className={styles.sectionTitle} style={{ fontSize: "clamp(1.75rem, 2.8vw, 2.5rem)" }}>
+                  Desain berkarakter dengan performa optimal
+                </h2>
+                <div className={styles.switcherTabs}>
+                  {REV_TABS.map((tab, i) => (
+                    <SwitcherTabCard
+                      key={tab.title}
+                      tab={tab}
+                      active={i === revIdx}
+                      timerKey={`rev-${revIdx}`}
+                      eyebrow="Kustomisasi Desain & Media"
+                      pillTone="blue"
+                      powder
+                      onSelect={() => setRevIdx(i)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Section 5: 3x2 Category Grid + Live Katalog ─── */}
         <section id="katalog" className={styles.section}>
           <div className={styles.container}>
-            <p className={styles.eyebrow}>Katalog</p>
-            <h2 className={styles.sectionTitle}>Setiap desain bisa kamu lihat langsung.</h2>
-            <p className={styles.sectionSub}>
-              Setiap kartu menampilkan pratinjau langsung template aslinya — statis, tanpa bisa mengisi
-              RSVP atau ucapan. Di sini ditampilkan 12 template — saring per kategori, atau buka View All untuk semua template.
-            </p>
+            <div style={{ textAlign: "center" }}>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowDot} /> Ragam Gaya Undangan
+              </p>
+              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                Desain terkurasi untuk setiap konsep pernikahan
+              </h2>
+              <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
+                Pilih nuansa yang paling mewakili cerita kalian—mulai dari sakralnya adat Nusantara hingga editorial modern yang bersih.
+              </p>
+            </div>
+
+            <div className={styles.categoryGrid}>
+              {CATEGORY_CARDS.map((cat) => (
+                <Link
+                  key={cat.title}
+                  href={`/katalog?kategori=${encodeURIComponent(cat.query)}`}
+                  className={styles.categoryCard}
+                  style={{ background: cat.bg }}
+                >
+                  <Image
+                    src={cat.image}
+                    alt={cat.title}
+                    fill
+                    sizes="(max-width: 1024px) 50vw, 33vw"
+                    className={styles.categoryArt}
+                  />
+                  <div className={styles.categoryNotch}>
+                    <h3 className={styles.categoryNotchTitle}>{cat.title}</h3>
+                    <span className={styles.categoryArrow} aria-hidden="true">↗</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
             <CatalogGrid templates={content.templates} whatsapp={whatsapp} limit={12} showViewAll />
           </div>
         </section>
 
-        {/* ─── Fitur ─── */}
-        <section id="fitur" className={`${styles.section} ${styles.sectionSage}`}>
+        {/* ─── Section 6: Expandable 4-Card Scroll-Pinned Showcase + Pricing ─── */}
+        <section className={styles.section}>
           <div className={styles.container}>
-            <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Fitur</p>
-            <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Semua yang tamu dan kamu butuhkan, <span>dalam satu tautan.</span></h2>
-            <div className={styles.bento}>
-              {content.features.map((feature, i) => (
-                <article
-                  key={i}
-                  className={`${styles.featureCard} ${i === 0 ? styles.featureDark : ""} ${
-                    i < 2 ? styles.featureHalf : i === content.features.length - 1 ? styles.featureStrip : styles.featureThird
-                  }`}
-                >
-                  <div className={styles.featureCopy}>
-                    <span className={styles.featureIcon}>
-                      <Icon path={FEATURE_ICONS[i % FEATURE_ICONS.length]} />
-                    </span>
-                    <h3>{feature.title}</h3>
-                    <p>{feature.description}</p>
-                  </div>
-                  <FeatureSnippet kind={FEATURE_SNIPPETS[i % FEATURE_SNIPPETS.length]} />
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+            <div ref={showcaseRunwayRef} className={styles.hAccordionRunway}>
+              <div className={styles.hAccordionSticky}>
+                <div style={{ textAlign: "center" }}>
+                  <p className={styles.eyebrow}>
+                    <span className={styles.eyebrowDot} /> Standar Kualitas Nimantra
+                  </p>
+                  <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                    Dibangun untuk momen sekali seumur hidup
+                  </h2>
+                </div>
 
-        {/* ─── Harga ─── */}
-        <section id="harga" className={styles.section}>
-          <div className={styles.container}>
-            <p className={styles.eyebrow}>Harga</p>
-            <h2 className={styles.sectionTitle}>Satu harga, tanpa biaya tersembunyi.</h2>
-            <p className={styles.sectionSub}>Data paket di bawah ini masih contoh dan akan diganti harga asli.</p>
+                <div className={styles.hAccordion} style={{ marginTop: 28 }}>
+                  {SHOWCASE_HIGHLIGHTS.map((item, i) => (
+                    <ShowcaseScrollCard
+                      key={item.pill}
+                      item={item}
+                      index={i}
+                      total={SHOWCASE_HIGHLIGHTS.length}
+                      progress={showcaseProgress}
+                      onSelect={() => jumpToShowcaseCard(i)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div id="harga" style={{ textAlign: "center", marginTop: 48, scrollMarginTop: 100 }}>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowDot} /> Paket &amp; Harga
+              </p>
+              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                Transparan tanpa biaya tersembunyi
+              </h2>
+              <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
+                Pilih paket yang sesuai kebutuhan acaramu, lengkap dengan bantuan pengisian data hingga siap dibagikan.
+              </p>
+            </div>
+
             <div className={styles.packageGrid}>
               {content.packages.map((pkg, i) => (
-                <article key={i} className={`${styles.packageCard} ${pkg.highlighted ? styles.packageHot : ""}`}>
+                <article
+                  key={pkg.name}
+                  className={`${styles.packageCard} ${pkg.highlighted ? styles.packageHot : ""}`}
+                >
                   {pkg.highlighted && (
-                    <span className={styles.packageBadge} aria-label="Paket paling dipilih">
-                      <span>Paling dipilih</span>
-                    </span>
+                    <>
+                      <div className={styles.packageShineWrap} aria-hidden="true">
+                        <span className={styles.packageShineBeam} />
+                      </div>
+                      <div className={styles.bestChoiceSeal} aria-label="Best Choice">
+                        <svg viewBox="0 0 100 100" className={styles.bestChoiceSvg} aria-hidden="true">
+                          <defs>
+                            <linearGradient id="best-choice-foil" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#fff7cf" />
+                              <stop offset="35%" stopColor="#f7d165" />
+                              <stop offset="70%" stopColor="#c98e1e" />
+                              <stop offset="100%" stopColor="#ffefb0" />
+                            </linearGradient>
+                            <linearGradient id="best-choice-gloss" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stopColor="rgba(255,255,255,0.75)" />
+                              <stop offset="55%" stopColor="rgba(255,255,255,0.12)" />
+                              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                            </linearGradient>
+                            <linearGradient id="best-choice-sweep" x1="0%" y1="0%" x2="100%" y2="0%">
+                              <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+                              <stop offset="45%" stopColor="rgba(255,255,255,0.75)" />
+                              <stop offset="55%" stopColor="rgba(255,252,224,0.9)" />
+                              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                            </linearGradient>
+                            <clipPath id="best-choice-clip">
+                              <path d={BEST_CHOICE_STARBURST} />
+                            </clipPath>
+                          </defs>
+                          <path
+                            d={BEST_CHOICE_STARBURST}
+                            fill="url(#best-choice-foil)"
+                            stroke="#fff7d6"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                          />
+                          <circle cx="50" cy="50" r="35" fill="none" stroke="#6c4503" strokeWidth="1" strokeDasharray="2 2" opacity="0.55" />
+                          <circle cx="50" cy="50" r="31.5" fill="none" stroke="#fff7d6" strokeWidth="0.9" opacity="0.8" />
+                          <path d="M50 25 L51.8 29.2 L56.3 29.6 L52.8 32.6 L53.9 37 L50 34.6 L46.1 37 L47.2 32.6 L43.7 29.6 L48.2 29.2 Z" fill="#543300" />
+                          <text
+                            x="50"
+                            y="50"
+                            textAnchor="middle"
+                            fontSize="10.5"
+                            fontWeight="800"
+                            letterSpacing="0.8"
+                            fill="#4b2d00"
+                            fontFamily="Arial, sans-serif"
+                          >
+                            BEST
+                          </text>
+                          <text
+                            x="50"
+                            y="63"
+                            textAnchor="middle"
+                            fontSize="9.5"
+                            fontWeight="800"
+                            letterSpacing="0.7"
+                            fill="#4b2d00"
+                            fontFamily="Arial, sans-serif"
+                          >
+                            CHOICE
+                          </text>
+                          <path d="M21 38 A31 31 0 0 1 79 38 Q50 50 21 38 Z" fill="url(#best-choice-gloss)" />
+                          <g clipPath="url(#best-choice-clip)">
+                            <rect
+                              x="-50"
+                              y="-20"
+                              width="34"
+                              height="140"
+                              fill="url(#best-choice-sweep)"
+                              className={styles.bestChoiceShineBeam}
+                            />
+                          </g>
+                        </svg>
+                      </div>
+                    </>
                   )}
-                  <h3>{pkg.name}</h3>
-                  <p className={styles.packagePrice}>
+                  <h3 style={{ fontSize: "1.65rem", margin: 0, position: "relative", zIndex: 2 }}>{pkg.name}</h3>
+                  <p className={styles.packagePrice} style={{ position: "relative", zIndex: 2 }}>
                     {pkg.price}
                     {pkg.period && <span className={styles.packagePeriod}>{pkg.period}</span>}
                   </p>
-                  <p className={styles.packageDesc}>{pkg.description}</p>
+                  <p className={styles.packageDesc} style={{ position: "relative", zIndex: 2 }}>{pkg.description}</p>
                   <a
                     href={waHref(`Halo Nimantra, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)}
                     target={waTarget}
                     rel={waRel}
-                    className={`${pkg.highlighted ? styles.btnPrimary : styles.btnOutline} ${styles.packageCta}`}
+                    className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                    style={{ position: "relative", zIndex: 2 }}
                   >
-                    Pesan Paket Ini <span aria-hidden="true">›</span>
+                    Pesan Paket Ini →
                   </a>
-                  {i > 0 && (
-                    <p className={styles.packageInherit}>
-                      Semua fitur {content.packages[i - 1].name}, plus…
-                    </p>
-                  )}
-                  <ul className={styles.packageList}>
+                  <ul className={styles.packageList} style={{ position: "relative", zIndex: 2 }}>
                     {pkg.features
                       .filter((f) => i === 0 || !/^semua fitur/i.test(f.trim()))
                       .map((f, j) => (
@@ -303,174 +1148,182 @@ export default function LandingClient({ content }: { content: LandingContent }) 
           </div>
         </section>
 
-                {/* ─── Vendor & Reseller ─── */}
-        {/* Section khusus mitra: copy kiri, kartu sorotan kanan, CTA ke
-            halaman detail /vendor dan WhatsApp nomor yang sama. Isi dari
-            CMS (content.partner); komisi tidak dijanjikan di sini. */}
-        <section id="vendor" className={`${styles.section} ${styles.sectionSage}`}>
+        {/* ─── Section 7: Ecosystem & Partner Split (#ffffff) ─── */}
+        <section id="vendor" className={`${styles.section} ${styles.sectionWhite}`}>
           <div className={styles.container}>
-            <div className={styles.partnerPanel}>
-              <div className={styles.partnerCopy}>
-                <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Vendor &amp; Reseller</p>
-                <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>{content.partner.title}</h2>
-                <p className={`${styles.sectionSub} ${styles.sectionSubLeft}`}>{content.partner.subtitle}</p>
-                <div className={styles.partnerCtas}>
-                  <Link href="/vendor" className={styles.btnPrimary}>
-                    Lihat Detail Kemitraan <span aria-hidden="true">›</span>
+            <div style={{ textAlign: "center" }}>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowDot} /> Ekosistem &amp; Kemitraan
+              </p>
+              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                Terhubung dengan platform yang sudah dipakai tamu
+              </h2>
+            </div>
+
+            <div className={styles.ecosystemSplit} style={{ marginTop: 32 }}>
+              <div className={styles.ecosystemLeft}>
+                <div className={styles.ecosystemBlueCard}>
+                  <span className={styles.ecosystemBadgeIcon} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                      <path d="M17.5 3.5v6 M14.5 6.5h6" />
+                    </svg>
+                  </span>
+                  <h3>{content.partner.title}</h3>
+                  <p style={{ color: "#ccddfe", margin: "0 0 24px" }}>{content.partner.subtitle}</p>
+                  <Link href="/vendor" className={styles.btnSecondary}>
+                    Program Vendor &amp; WO →
                   </Link>
-                  <a
-                    href={waHref("Halo Nimantra, saya vendor/reseller dan ingin bertanya tentang kemitraan undangan digital.")}
-                    target={waTarget}
-                    rel={waRel}
-                    className={styles.btnOutline}
-                  >
-                    Chat WhatsApp
-                  </a>
+                </div>
+                <div className={styles.ecosystemWhiteCard}>
+                  <div>
+                    <strong style={{ display: "block", fontSize: "1.05rem" }}>
+                      Lihat semua tema &amp; integrasi
+                    </strong>
+                    <span style={{ fontSize: "0.9rem", color: "#555c69" }}>
+                      {content.templates.length} desain siap pakai di katalog
+                    </span>
+                  </div>
+                  <Link href="/katalog" className={styles.btnOutline}>
+                    Buka Katalog
+                  </Link>
                 </div>
               </div>
-              <div className={styles.partnerCards}>
-                {content.partner.highlights.map((item, i) => (
-                  <article key={i} className={styles.partnerCard}>
-                    <span className={styles.partnerCardNum} aria-hidden="true">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.description}</p>
+
+              <div className={styles.ecosystemMatrix} aria-hidden="true">
+                {ECOSYSTEM_ROWS.map((row, rowIdx) => (
+                  <div key={rowIdx} className={styles.ecosystemMarqueeLine}>
+                    <div
+                      className={`${styles.ecosystemTrack} ${
+                        rowIdx === 0
+                          ? styles.ecosystemTrackA
+                          : rowIdx === 1
+                            ? styles.ecosystemTrackB
+                            : rowIdx === 2
+                              ? styles.ecosystemTrackC
+                              : styles.ecosystemTrackD
+                      }`}
+                    >
+                      {[...row, ...row].map((item, idx) => (
+                        <div key={`${item.label}-${idx}`} className={styles.ecosystemTile} title={item.label}>
+                          <Image
+                            src={item.src}
+                            alt={item.label}
+                            width={52}
+                            height={52}
+                            className={styles.ecosystemTileImg}
+                          />
+                        </div>
+                      ))}
                     </div>
-                  </article>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
         </section>
 
-        {/* ─── Cara pesan ─── */}
-        {/* Pola contoh user (roommaster): kartu langkah besar bertingkat
-            menurun diagonal, warna pastel bergradasi makin kuat tiap
-            langkah (sage ke emerald), lingkaran nomor di kanan atas,
-            teks serif besar di bawah kartu, latar garis tipis samar.
-            Isi langkah tetap dari CMS. */}
-        <section id="cara-pesan" className={`${styles.section} ${styles.sectionSage} ${styles.stepsSection}`}>
+        {/* ─── Section 8: Support Bento (#d9e3f0 & #b9dcff) ─── */}
+        <section className={styles.section} style={{ paddingBottom: 32 }}>
           <div className={styles.container}>
-            <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Cara Pesan</p>
-            <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Kamu tidak perlu <span>bisa desain.</span></h2>
-            <ol className={styles.steps}>
-              {content.steps.map((step, i) => (
-                <li
-                  key={i}
-                  data-num={String(i + 1).padStart(2, "0")}
-                  className={styles.step}
-                >
-                  <div className={styles.stepTop}>
-                    <span className={styles.stepIcon}>
-                      <Icon path={STEP_ICONS[i % STEP_ICONS.length]} />
+            <div style={{ textAlign: "center" }}>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowDot} /> Dukungan Penuh
+              </p>
+              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                Tim pendamping siap membantu dari awal hingga hari H
+              </h2>
+            </div>
+
+            <div className={styles.supportGrid} style={{ marginTop: 32 }}>
+              <article className={styles.supportCardLeft}>
+                <div>
+                  <h3 style={{ fontSize: "1.85rem", margin: "0 0 10px" }}>
+                    Dibuatkan sampai siap bagikan
+                  </h3>
+                  <p style={{ margin: 0, color: "#2b3344" }}>
+                    Tidak perlu pusing menyusun layout sendiri. Tim kami menata teks, foto, musik, hingga QRIS dengan rapi.
+                  </p>
+                </div>
+                <div className={styles.supportOrbits} aria-hidden="true">
+                  {["DS", "AR", "NM", "WO"].map((init) => (
+                    <span key={init} className={styles.supportAvatar}>
+                      {init}
                     </span>
-                    <span className={styles.stepNum}>{String(i + 1).padStart(2, "0")}</span>
-                  </div>
+                  ))}
+                </div>
+              </article>
+
+              <article className={styles.supportCardRight}>
+                <div>
+                  <h3 style={{ fontSize: "1.85rem", margin: "0 0 10px" }}>
+                    Berbagai jalur komunikasi cepat
+                  </h3>
+                  <p style={{ margin: 0, color: "#2b3344" }}>
+                    Butuh revisi jadwal, ganti foto galeri, atau tambah rekening? Hubungi kami langsung lewat jalur pilihanmu.
+                  </p>
+                </div>
+                <div className={styles.supportChannels}>
+                  <span className={styles.supportChannelChip}>WhatsApp Admin</span>
+                  <span className={styles.supportChannelChip}>Email Studio</span>
+                  <span className={styles.supportChannelChip}>Panduan Blog</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Section 9: Cascading Steps (#cara-pesan) + Mid Banner ─── */}
+        <section id="cara-pesan" className={styles.section}>
+          <div className={styles.container}>
+            <div style={{ textAlign: "center" }}>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowDot} /> Cara Pemesanan
+              </p>
+              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                Mulai dalam beberapa langkah sederhana
+              </h2>
+            </div>
+
+            <div className={styles.stepsCascade} style={{ marginTop: 36 }}>
+              {content.steps.map((step, i) => (
+                <article key={i} className={styles.stepCard}>
+                  <span className={styles.stepCircle}>{String(i + 1).padStart(2, "0")}</span>
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ─── Testimoni ─── */}
-        {/* Kartu membulat besar seirama bento: tanda kutip serif besar,
-            kartu pertama panel emerald gelap, avatar inisial. Isi dan
-            label contoh tetap dari CMS apa adanya. */}
-        <section id="testimoni" className={styles.section}>
-          <div className={styles.container}>
-            <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Testimoni</p>
-            <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Kata mereka yang <span>sudah memakai.</span></h2>
-            <p className={`${styles.sectionSub} ${styles.sectionSubLeft}`}>Testimoni di bawah ini masih contoh dan akan diganti testimoni asli.</p>
-            <div className={styles.testimonialGrid}>
-              {content.testimonials.map((t, i) => (
-                <figure
-                  key={i}
-                  className={`${styles.testimonialCard} ${i === 0 ? styles.testimonialDark : ""}`}
-                >
-                  <span className={styles.testimonialMark} aria-hidden="true">&ldquo;</span>
-                  <blockquote>{t.quote}</blockquote>
-                  <figcaption>
-                    <span className={styles.testimonialAvatar} aria-hidden="true">{t.name.charAt(0)}</span>
-                    <span className={styles.testimonialWho}>
-                      <strong>{t.name}</strong>
-                      {t.detail && <span>{t.detail}</span>}
-                    </span>
-                  </figcaption>
-                </figure>
+                </article>
               ))}
             </div>
-          </div>
-        </section>
 
-        {/* ─── FAQ ─── */}
-        {/* Pola contoh user (Saaspo): judul besar di kiri, daftar
-            pertanyaan akordeon di kanan berupa kartu membulat terpisah
-            dengan ikon + yang berputar menjadi × saat dibuka. Isi tetap
-            dari CMS; panel emerald gelap menjaga tema hijau nimantra. */}
-        <section id="faq" className={`${styles.section} ${styles.faqSection}`}>
-          <div className={`${styles.container} ${styles.faqLayout}`}>
-            <div className={styles.faqIntro}>
-              <p className={`${styles.eyebrow} ${styles.faqEyebrow}`}>FAQ</p>
-              <h2 className={styles.faqTitle}>Sering ditanyakan.</h2>
-              <p className={styles.faqSub}>
-                Pertanyaan yang paling sering diajukan sebelum memesan undangan digital.
-              </p>
+            <div className={styles.midBanner}>
+              <h2>Platform undangan pernikahan digital yang elegan dan praktis</h2>
               <a
-                href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")}
+                href={waHref("Halo Nimantra, saya ingin memulai pemesanan undangan digital.")}
                 target={waTarget}
                 rel={waRel}
-                className={styles.faqAsk}
+                className={styles.btnSecondary}
               >
-                Masih ada pertanyaan? Chat WhatsApp
-                <span aria-hidden="true">↗</span>
+                Konsultasi Gratis →
               </a>
-            </div>
-            <div className={styles.faqList}>
-              {content.faqs.map((faq, i) => {
-                const open = openFaq === i;
-                return (
-                  <div key={i} className={`${styles.faqItem} ${open ? styles.faqItemOpen : ""}`}>
-                    <h3 className={styles.faqHeading}>
-                      <button
-                        type="button"
-                        id={`faq-button-${i}`}
-                        className={styles.faqBtn}
-                        aria-expanded={open}
-                        aria-controls={`faq-panel-${i}`}
-                        onClick={() => setOpenFaq(open ? null : i)}
-                      >
-                        <span>{faq.question}</span>
-                        <span
-                          className={`${styles.faqPlus} ${open ? styles.faqPlusOpen : ""}`}
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </h3>
-                    <div
-                      id={`faq-panel-${i}`}
-                      role="region"
-                      aria-labelledby={`faq-button-${i}`}
-                      className={`${styles.faqPanel} ${open ? styles.faqPanelOpen : ""}`}
-                    >
-                      <div className={styles.faqPanelInner}>
-                        <p className={styles.faqAnswer}>{faq.answer}</p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </div>
         </section>
+
+        {/* ─── Section 10: Tabbed FAQ (#faq) ─── */}
+        <LandingFaqSection
+          eyebrow="Pertanyaan Umum"
+          title="Sering ditanyakan"
+          subtitle="Temukan jawaban seputar pemesanan, pengisian data, revisi, dan fitur undangan Nimantra."
+          faqs={content.faqs}
+        />
 
         <LandingCta content={content} />
       </main>
 
       <LandingFooter content={content} />
     </div>
+    </MotionConfig>
   );
 }

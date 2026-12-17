@@ -1,19 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { LandingContent } from "@/lib/landing-content";
+import type { LandingContent, LandingFaq } from "@/lib/landing-content";
 import styles from "./page.module.css";
-
-// Chrome bersama landing + halaman turunan (/katalog, /vendor, /blog, /about-us,
-// /contact-us): navbar pill melayang, CTA penutup, footer (pita teks
-// melengkung + tulisan raksasa), dan tombol WhatsApp melayang.
-// Sebelumnya ketiganya hanya hidup di dalam LandingClient, sehingga
-// halaman turunan yang dibuat terpisah tampil tanpa navbar/CTA/footer.
-// Isi tetap dari dokumen CMS yang sama dan nomor WhatsApp yang sama;
-// tautan section memakai path absolut (/#...) agar bekerja dari
-// halaman mana pun, bukan hanya dari landing.
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
 
@@ -27,12 +18,12 @@ export const LANDING_NAV_LINKS = [
   { href: "/contact-us", label: "Kontak" },
 ];
 
-function useWhatsapp(content: LandingContent) {
+export function useWhatsapp(content: LandingContent) {
   const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
   const waHref = (message?: string) =>
     whatsapp
       ? `https://wa.me/${whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`
-      : "/#cara-pesan";
+      : "/contact-us";
   const waTarget = whatsapp ? "_blank" : undefined;
   const waRel = whatsapp ? "noopener noreferrer" : undefined;
   return { whatsapp, waHref, waTarget, waRel };
@@ -40,74 +31,899 @@ function useWhatsapp(content: LandingContent) {
 
 function Icon({ path }: { path: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="-1 -1 26 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={path} />
     </svg>
   );
 }
 
+/**
+ * Reusable 6-field consultation/order form used both inside the Quick Modal
+ * and on the dedicated /contact-us and /vendor conversion hero cards.
+ */
+export function NimantraOrderForm({
+  content,
+  submitLabel = "Jadwalkan Konsultasi Gratis",
+  defaultPackage = "Premium",
+}: {
+  content: LandingContent;
+  submitLabel?: string;
+  defaultPackage?: string;
+}) {
+  const { whatsapp, waHref } = useWhatsapp(content);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [couple, setCouple] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [themeCategory, setThemeCategory] = useState("Modern Minimalis");
+  const [pkg, setPkg] = useState(defaultPackage);
+  const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
+  const baseId = useId();
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const summary = [
+      `Halo Nimantra, saya ingin membuat undangan digital.`,
+      `Nama: ${name || "-"}`,
+      `Pasangan: ${couple || "-"}`,
+      `Tanggal Acara: ${eventDate || "-"}`,
+      `Kategori Tema: ${themeCategory}`,
+      `Paket: ${pkg}`,
+      phone ? `No. WhatsApp: ${phone}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    if (whatsapp) {
+      window.open(waHref(summary), "_blank", "noopener,noreferrer");
+    }
+    setSubmittedMsg(summary);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className={styles.formGrid}>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-name`}>Nama Lengkap</label>
+          <input
+            id={`${baseId}-name`}
+            className={styles.formInput}
+            type="text"
+            required
+            placeholder="Contoh: Alya Putri"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-phone`}>Nomor WhatsApp</label>
+          <input
+            id={`${baseId}-phone`}
+            className={styles.formInput}
+            type="tel"
+            required
+            placeholder="+62 812-xxxx-xxxx"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-couple`}>Nama Mempelai</label>
+          <input
+            id={`${baseId}-couple`}
+            className={styles.formInput}
+            type="text"
+            placeholder="Alya & Bima"
+            value={couple}
+            onChange={(e) => setCouple(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-date`}>Tanggal Acara</label>
+          <input
+            id={`${baseId}-date`}
+            className={styles.formInput}
+            type="date"
+            value={eventDate}
+            onChange={(e) => setEventDate(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-theme`}>Gaya Tema</label>
+          <select
+            id={`${baseId}-theme`}
+            className={styles.formSelect}
+            value={themeCategory}
+            onChange={(e) => setThemeCategory(e.target.value)}
+          >
+            <option value="Modern Minimalis">Modern Minimalis</option>
+            <option value="Adat Nusantara">Adat Nusantara</option>
+            <option value="Floral Romantis">Floral Romantis</option>
+            <option value="Luxury & Sinematik">Luxury &amp; Sinematik</option>
+            <option value="Islami & Syar'i">Islami &amp; Syar&apos;i</option>
+            <option value="Klasik & Vintage">Klasik &amp; Vintage</option>
+          </select>
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-pkg`}>Pilihan Paket</label>
+          <select
+            id={`${baseId}-pkg`}
+            className={styles.formSelect}
+            value={pkg}
+            onChange={(e) => setPkg(e.target.value)}
+          >
+            {content.packages.map((p) => (
+              <option key={p.name} value={p.name}>
+                {p.name} ({p.price})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.formFieldFull}>
+          <button type="submit" className={styles.btnPrimary} style={{ width: "100%" }}>
+            {submitLabel}
+          </button>
+        </div>
+      </div>
+      {submittedMsg && (
+        <p style={{ marginTop: 12, fontSize: "0.875rem", color: "#0b5d2b" }} role="status">
+          {whatsapp
+            ? "Ringkasan pesanan telah dibuka di WhatsApp. Tim kami siap merespons."
+            : "Data tercatat. Silakan hubungi tim Nimantra melalui saluran kontak di bawah untuk tindak lanjut."}
+        </p>
+      )}
+    </form>
+  );
+}
+
+type MenuKey = "platform" | "solusi" | "panduan" | "perusahaan" | null;
+
+type NavMenuItem = {
+  href: string;
+  label: string;
+  iconPath: string;
+  badge?: { text: string; tone: "new" | "updated" };
+};
+
+type NavGroup = {
+  title: string;
+  items: NavMenuItem[];
+};
+
+const PLATFORM_GROUPS: NavGroup[] = [
+  {
+    title: "Pengelolaan Tamu",
+    items: [
+      {
+        href: "/#fitur",
+        label: "RSVP Real-Time",
+        iconPath:
+          "M9 11l3 3L21 5M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10",
+      },
+      {
+        href: "/#fitur",
+        label: "Buku Ucapan & Doa",
+        iconPath: "M20 14a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z",
+      },
+      {
+        href: "/#fitur",
+        label: "Link Nama Tamu",
+        iconPath:
+          "M10 13a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.5 1.5M14 11a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.5-1.5",
+        badge: { text: "Baru", tone: "new" },
+      },
+    ],
+  },
+  {
+    title: "Desain & Distribusi",
+    items: [
+      {
+        href: "/katalog",
+        label: "24+ Tema Eksklusif",
+        iconPath: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+      },
+      {
+        href: "/katalog?kategori=Adat",
+        label: "Tema Adat Nusantara",
+        iconPath: "M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5",
+      },
+      {
+        href: "/katalog?kategori=Modern",
+        label: "Tema Modern & Luxury",
+        iconPath: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
+      },
+    ],
+  },
+  {
+    title: "Hadiah & Lokasi",
+    items: [
+      {
+        href: "/#fitur",
+        label: "Amplop QRIS & Rekening",
+        iconPath:
+          "M19 12v8H5v-8M3 8h18v4H3zM12 20V8M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8zM12 8h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8z",
+        badge: { text: "Diperbarui", tone: "updated" },
+      },
+      {
+        href: "/#fitur",
+        label: "Peta Google Maps",
+        iconPath:
+          "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+      },
+    ],
+  },
+  {
+    title: "Pengalaman Tamu",
+    items: [
+      {
+        href: "/#fitur",
+        label: "Galeri Foto & Video",
+        iconPath:
+          "M21 18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l2-2.5h4L16 7h3a2 2 0 0 1 2 2zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+      },
+      {
+        href: "/#fitur",
+        label: "Musik Latar Otomatis",
+        iconPath:
+          "M9 17V6l10-2v11M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM16.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+      },
+    ],
+  },
+];
+
+const SOLUSI_STYLE_ITEMS: NavMenuItem[] = [
+  {
+    href: "/katalog?kategori=Adat",
+    label: "Adat Nusantara",
+    iconPath: "M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5",
+  },
+  {
+    href: "/katalog?kategori=Modern",
+    label: "Modern Minimalis",
+    iconPath: "M4 5h16v14H4zM4 9h16M9 9v10",
+  },
+  {
+    href: "/katalog?kategori=Floral",
+    label: "Floral Romantis",
+    iconPath:
+      "M12 20v-7M12 13a4 4 0 1 0-4-4c0 2.2 1.8 4 4 4zM12 13a4 4 0 1 1 4-4c0 2.2-1.8 4-4 4z",
+  },
+  {
+    href: "/katalog?kategori=Luxury",
+    label: "Luxury & Sinematik",
+    iconPath: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
+  },
+  {
+    href: "/katalog?kategori=Islami+%26+Syar'i",
+    label: "Islami & Syar'i",
+    iconPath:
+      "M14.5 4.5a7.5 7.5 0 1 0 5 13 6.2 6.2 0 0 1-5-13z",
+  },
+];
+
+const SOLUSI_PARTNER_ITEMS: NavMenuItem[] = [
+  {
+    href: "/vendor",
+    label: "Wedding Organizer",
+    iconPath:
+      "M17 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6",
+  },
+  {
+    href: "/vendor",
+    label: "Vendor Fotografi",
+    iconPath:
+      "M21 18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l2-2.5h4L16 7h3a2 2 0 0 1 2 2zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  },
+  {
+    href: "/vendor",
+    label: "Reseller Undangan",
+    iconPath: "M3 9l9-5 9 5-9 5-9-5zM5 13l7 4 7-4M5 17l7 4 7-4",
+  },
+];
+
+const PANDUAN_ITEMS: NavMenuItem[] = [
+  {
+    href: "/blog",
+    label: "Blog & Artikel",
+    iconPath:
+      "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+  },
+  {
+    href: "/#cara-pesan",
+    label: "Cara Pesan",
+    iconPath:
+      "M9 11l3 3L21 5M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10",
+  },
+  {
+    href: "/#faq",
+    label: "FAQ",
+    iconPath:
+      "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.4-2.4 2.4M12 16.5h.01",
+  },
+];
+
+const PERUSAHAAN_ITEMS: NavMenuItem[] = [
+  {
+    href: "/about-us",
+    label: "Tentang Kami",
+    iconPath:
+      "M17 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM21 20v-2a4 4 0 0 0-3-3.85M16 3.15a4 4 0 0 1 0 7.7",
+  },
+  {
+    href: "/vendor",
+    label: "Kemitraan Vendor",
+    iconPath:
+      "M16 20v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6",
+  },
+  {
+    href: "/contact-us",
+    label: "Hubungi Kami",
+    iconPath: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  },
+];
+
+const TOP_MENU_ICONS: Record<Exclude<MenuKey, null> | "harga" | "portofolio", string> = {
+  platform: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  solusi: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
+  harga:
+    "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01",
+  portofolio: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z",
+  panduan:
+    "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+  perusahaan: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9h.01M9 13h.01M9 17h.01",
+};
+
+function MobileNavDropdown({
+  label,
+  iconPath,
+  expanded,
+  onToggle,
+  groups,
+  onNavigate,
+}: {
+  label: string;
+  iconPath: string;
+  expanded: boolean;
+  onToggle: () => void;
+  groups: NavGroup[];
+  onNavigate: () => void;
+}) {
+  return (
+    <div className={styles.mobileNavGroup}>
+      <button
+        type="button"
+        className={`${styles.mobileDropBtn} ${expanded ? styles.mobileDropBtnActive : ""}`}
+        aria-expanded={expanded}
+        onClick={onToggle}
+      >
+        <span className={styles.mobileItemLeft}>
+          <span className={styles.megaItemIcon}>
+            <Icon path={iconPath} />
+          </span>
+          <span>{label}</span>
+        </span>
+        <svg className={styles.navChevron} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d="M2.5 4.5 6 8l3.5-3.5" />
+        </svg>
+      </button>
+      {expanded && (
+        <div className={styles.mobileSubMenu}>
+          {groups.map((group) => (
+            <div key={group.title || "default"} className={styles.mobileSubSection}>
+              {group.title && <p className={styles.mobileSubGroupTitle}>{group.title}</p>}
+              {group.items.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={styles.mobileSubLink}
+                  onClick={onNavigate}
+                >
+                  <span className={styles.mobileSubIcon}>
+                    <Icon path={item.iconPath} />
+                  </span>
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span
+                      className={
+                        item.badge.tone === "new"
+                          ? styles.megaBadgeNew
+                          : styles.megaBadgeUpdated
+                      }
+                    >
+                      {item.badge.text}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function LandingNav({ content }: { content: LandingContent }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [announceOpen, setAnnounceOpen] = useState(true);
+  const [activeMenu, setActiveMenu] = useState<MenuKey>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<MenuKey>(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { waHref, waTarget, waRel } = useWhatsapp(content);
-  const navLinks = LANDING_NAV_LINKS;
+  const closeTimerRef = useRef<number | null>(null);
+
+  const toggleMobileSection = (key: Exclude<MenuKey, null>) => {
+    setMobileSection((prev) => (prev === key ? null : key));
+  };
+
+  const closeAllMenus = () => {
+    setActiveMenu(null);
+    setMobileOpen(false);
+    setMobileSection(null);
+  };
+
+  const openMenu = (key: Exclude<MenuKey, null>) => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setActiveMenu(key);
+  };
+
+  const scheduleCloseMenu = () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      setActiveMenu(null);
+      closeTimerRef.current = null;
+    }, 140);
+  };
+
+  const cancelCloseMenu = () => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
+    document.body.style.overflow = mobileOpen || modalOpen ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setActiveMenu(null);
+        setMobileOpen(false);
+        setModalOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [menuOpen]);
+  }, [mobileOpen, modalOpen]);
+
+  const toggleMenu = (key: Exclude<MenuKey, null>) => {
+    setActiveMenu((prev) => (prev === key ? null : key));
+  };
 
   return (
-      <header className={`${styles.nav} ${scrolled ? styles.navScrolled : ""}`}>
-        <div className={styles.navInner}>
-          <Link href="/" className={styles.logo} aria-label="Nimantra — beranda">
-            <Image src="/Nimantra S - Gold.png" alt="Nimantra" width={132} height={38} priority className={styles.logoImg} />
+    <>
+      {announceOpen && (
+        <div className={styles.announceBar}>
+          <Link href="/katalog" className={styles.announceLink}>
+            <span className={styles.announcePrefix}>Pembaruan Terbaru</span>
+            <span className={styles.announceDivider} aria-hidden="true">|</span>
+            <span>
+              <strong>Nimantra Studio:</strong> {content.templates.length} Tema Eksklusif Siap Pakai —{" "}
+              <strong>Lihat Katalog →</strong>
+            </span>
           </Link>
+          <button
+            type="button"
+            className={styles.announceClose}
+            aria-label="Tutup pengumuman"
+            onClick={() => setAnnounceOpen(false)}
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {activeMenu && (
+        <div
+          className={styles.navBackdrop}
+          aria-hidden="true"
+          onClick={() => setActiveMenu(null)}
+        />
+      )}
+
+      <header
+        className={`${styles.nav} ${scrolled ? styles.navScrolled : ""}`}
+        onMouseLeave={scheduleCloseMenu}
+      >
+        <div className={styles.navInner}>
+          <Link href="/" className={styles.logo} aria-label="Nimantra — beranda" onClick={() => setActiveMenu(null)}>
+            <span className={styles.logoMark} aria-hidden="true">N</span>
+            <span className={styles.logoWordmark}>nimantra</span>
+          </Link>
+
           <nav className={styles.navLinks} aria-label="Navigasi utama">
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href}>{link.label}</Link>
-            ))}
+            <button
+              type="button"
+              className={`${styles.navDropBtn} ${activeMenu === "platform" ? styles.navDropBtnActive : ""}`}
+              aria-expanded={activeMenu === "platform"}
+              onMouseEnter={() => openMenu("platform")}
+              onClick={() => toggleMenu("platform")}
+            >
+              Platform
+              <svg className={styles.navChevron} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              className={`${styles.navDropBtn} ${activeMenu === "solusi" ? styles.navDropBtnActive : ""}`}
+              aria-expanded={activeMenu === "solusi"}
+              onMouseEnter={() => openMenu("solusi")}
+              onClick={() => toggleMenu("solusi")}
+            >
+              Solusi
+              <svg className={styles.navChevron} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M2.5 4.5 6 8l3.5-3.5" />
+              </svg>
+            </button>
+
+            <Link
+              href="/#harga"
+              className={styles.navLink}
+              onMouseEnter={() => setActiveMenu(null)}
+              onClick={() => setActiveMenu(null)}
+            >
+              Harga
+            </Link>
+            <Link
+              href="/#testimoni"
+              className={styles.navLink}
+              onMouseEnter={() => setActiveMenu(null)}
+              onClick={() => setActiveMenu(null)}
+            >
+              Portofolio
+            </Link>
+
+            <div
+              className={styles.navGroupRelative}
+              onMouseEnter={() => openMenu("panduan")}
+              onMouseLeave={scheduleCloseMenu}
+            >
+              <button
+                type="button"
+                className={`${styles.navDropBtn} ${activeMenu === "panduan" ? styles.navDropBtnActive : ""}`}
+                aria-expanded={activeMenu === "panduan"}
+                onClick={() => toggleMenu("panduan")}
+              >
+                Panduan
+                <svg className={styles.navChevron} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M2.5 4.5 6 8l3.5-3.5" />
+                </svg>
+              </button>
+              {activeMenu === "panduan" && (
+                <div className={styles.megaCompactDrop} onMouseEnter={cancelCloseMenu}>
+                  <div className={styles.megaItemList}>
+                    {PANDUAN_ITEMS.map((item) => (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        className={styles.megaItem}
+                        onClick={() => setActiveMenu(null)}
+                      >
+                        <span className={styles.megaItemIcon}><Icon path={item.iconPath} /></span>
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div
+              className={styles.navGroupRelative}
+              onMouseEnter={() => openMenu("perusahaan")}
+              onMouseLeave={scheduleCloseMenu}
+            >
+              <button
+                type="button"
+                className={`${styles.navDropBtn} ${activeMenu === "perusahaan" ? styles.navDropBtnActive : ""}`}
+                aria-expanded={activeMenu === "perusahaan"}
+                onClick={() => toggleMenu("perusahaan")}
+              >
+                Perusahaan
+                <svg className={styles.navChevron} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <path d="M2.5 4.5 6 8l3.5-3.5" />
+                </svg>
+              </button>
+              {activeMenu === "perusahaan" && (
+                <div className={styles.megaCompactDrop} onMouseEnter={cancelCloseMenu}>
+                  <div className={styles.megaItemList}>
+                    {PERUSAHAAN_ITEMS.map((item) => (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        className={styles.megaItem}
+                        onClick={() => setActiveMenu(null)}
+                      >
+                        <span className={styles.megaItemIcon}><Icon path={item.iconPath} /></span>
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </nav>
+
           <div className={styles.navActions}>
-            <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel} className={styles.btnPrimary}>
-              Pesan via WhatsApp
-            </a>
+            <button
+              type="button"
+              className={styles.btnSmall}
+              onClick={() => {
+                closeAllMenus();
+                setModalOpen(true);
+              }}
+            >
+              Pesan Gratis
+            </button>
             <button
               type="button"
               className={styles.burger}
-              aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={mobileOpen}
+              onClick={() => {
+                setMobileOpen((v) => !v);
+                setMobileSection(null);
+              }}
             >
-              <span /><span /><span />
+              {mobileOpen ? (
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5l-10 10" />
+                </svg>
+              ) : (
+                <>
+                  <span /><span /><span />
+                </>
+              )}
             </button>
           </div>
         </div>
-        {menuOpen && (
+
+        {/* Mega Menu: Platform */}
+        {activeMenu === "platform" && (
+          <div className={styles.megaMenu} onMouseEnter={cancelCloseMenu}>
+            <div className={`${styles.container} ${styles.megaGrid4}`}>
+              {PLATFORM_GROUPS.map((group) => (
+                <div key={group.title}>
+                  <p className={styles.megaColTitle}>{group.title}</p>
+                  <div className={styles.megaItemList}>
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        className={styles.megaItem}
+                        onClick={() => setActiveMenu(null)}
+                      >
+                        <span className={styles.megaItemIcon}><Icon path={item.iconPath} /></span>
+                        {item.label}
+                        {item.badge && (
+                          <span
+                            className={
+                              item.badge.tone === "new"
+                                ? styles.megaBadgeNew
+                                : styles.megaBadgeUpdated
+                            }
+                          >
+                            {item.badge.text}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className={styles.megaBottomBar}>
+              <div className={`${styles.container} ${styles.megaBottomInner}`}>
+                <div className={styles.megaPartnerPills}>
+                  {[
+                    { src: "/icons/whatsapp.svg", label: "WhatsApp" },
+                    { src: "/icons/google-maps.svg", label: "Google Maps" },
+                    { src: "/icons/google-calendar.svg", label: "Google Calendar" },
+                    { src: "/icons/instagram-color.svg", label: "Instagram" },
+                    { src: "/icons/supabase.svg", label: "Supabase" },
+                    { src: "/icons/vercel.svg", label: "Vercel" },
+                  ].map((item) => (
+                    <span key={item.label} className={styles.megaPartnerTile} title={item.label}>
+                      <Image src={item.src} alt={item.label} width={16} height={16} />
+                    </span>
+                  ))}
+                </div>
+                <Link href="/katalog" className={styles.btnOutline} style={{ padding: "8px 18px" }} onClick={() => setActiveMenu(null)}>
+                  Lihat Semua Tema →
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Mega Menu: Solusi */}
+        {activeMenu === "solusi" && (
+          <div className={styles.megaMenu} onMouseEnter={cancelCloseMenu}>
+            <div className={`${styles.container} ${styles.megaGrid3}`}>
+              <div>
+                <p className={styles.megaColTitle}>Berdasarkan Gaya Pernikahan</p>
+                <div className={styles.megaItemList}>
+                  {SOLUSI_STYLE_ITEMS.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className={styles.megaItem}
+                      onClick={() => setActiveMenu(null)}
+                    >
+                      <span className={styles.megaItemIcon}><Icon path={item.iconPath} /></span>
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className={styles.megaColTitle}>Untuk Mitra &amp; Bisnis</p>
+                <div className={styles.megaItemList}>
+                  {SOLUSI_PARTNER_ITEMS.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className={styles.megaItem}
+                      onClick={() => setActiveMenu(null)}
+                    >
+                      <span className={styles.megaItemIcon}><Icon path={item.iconPath} /></span>
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className={styles.megaFeaturedCard}>
+                <span className={styles.eyebrow} style={{ marginBottom: 0 }}>
+                  <span className={styles.eyebrowDot} /> Studi Kasus
+                </span>
+                <p className={styles.megaFeaturedTitle}>
+                  Cara pasangan membagikan satu tautan undangan lengkap dengan RSVP &amp; QRIS dalam hitungan menit.
+                </p>
+                <Link href="/blog" className={styles.btnOutline} style={{ alignSelf: "flex-start", padding: "8px 16px" }} onClick={() => setActiveMenu(null)}>
+                  Baca Panduan →
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Mobile Drawer */}
+        {mobileOpen && (
           <nav className={styles.mobileMenu} aria-label="Menu seluler">
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</Link>
-            ))}
-            <a href={waHref()} target={waTarget} rel={waRel} className={styles.btnPrimary} onClick={() => setMenuOpen(false)}>
-              Pesan via WhatsApp
-            </a>
+            <MobileNavDropdown
+              label="Platform"
+              iconPath={TOP_MENU_ICONS.platform}
+              expanded={mobileSection === "platform"}
+              onToggle={() => toggleMobileSection("platform")}
+              groups={PLATFORM_GROUPS}
+              onNavigate={closeAllMenus}
+            />
+
+            <MobileNavDropdown
+              label="Solusi"
+              iconPath={TOP_MENU_ICONS.solusi}
+              expanded={mobileSection === "solusi"}
+              onToggle={() => toggleMobileSection("solusi")}
+              groups={[
+                { title: "Gaya Pernikahan", items: SOLUSI_STYLE_ITEMS },
+                { title: "Mitra & Bisnis", items: SOLUSI_PARTNER_ITEMS },
+              ]}
+              onNavigate={closeAllMenus}
+            />
+
+            <Link href="/#harga" className={styles.mobileNavLink} onClick={closeAllMenus}>
+              <span className={styles.mobileItemLeft}>
+                <span className={styles.megaItemIcon}>
+                  <Icon path={TOP_MENU_ICONS.harga} />
+                </span>
+                <span>Harga</span>
+              </span>
+            </Link>
+
+            <Link href="/#testimoni" className={styles.mobileNavLink} onClick={closeAllMenus}>
+              <span className={styles.mobileItemLeft}>
+                <span className={styles.megaItemIcon}>
+                  <Icon path={TOP_MENU_ICONS.portofolio} />
+                </span>
+                <span>Portofolio</span>
+              </span>
+            </Link>
+
+            <MobileNavDropdown
+              label="Panduan"
+              iconPath={TOP_MENU_ICONS.panduan}
+              expanded={mobileSection === "panduan"}
+              onToggle={() => toggleMobileSection("panduan")}
+              groups={[{ title: "", items: PANDUAN_ITEMS }]}
+              onNavigate={closeAllMenus}
+            />
+
+            <MobileNavDropdown
+              label="Perusahaan"
+              iconPath={TOP_MENU_ICONS.perusahaan}
+              expanded={mobileSection === "perusahaan"}
+              onToggle={() => toggleMobileSection("perusahaan")}
+              groups={[{ title: "", items: PERUSAHAAN_ITEMS }]}
+              onNavigate={closeAllMenus}
+            />
+
+            <button
+              type="button"
+              className={styles.btnPrimary}
+              style={{ marginTop: 10 }}
+              onClick={() => {
+                closeAllMenus();
+                setModalOpen(true);
+              }}
+            >
+              Pesan Gratis
+            </button>
           </nav>
         )}
       </header>
+
+      {/* Quick Order / Consultation Modal */}
+      {modalOpen && (
+        <div
+          className={styles.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="nimantra-order-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
+        >
+          <div className={styles.modalCard}>
+            <button
+              type="button"
+              className={styles.modalClose}
+              aria-label="Tutup modal pemesanan"
+              onClick={() => setModalOpen(false)}
+            >
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} /> Konsultasi &amp; Pemesanan
+            </p>
+            <h2 id="nimantra-order-modal-title" style={{ fontSize: "2rem", margin: "0 0 8px" }}>
+              Pesan Undangan Digitalmu
+            </h2>
+            <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 22px" }}>
+              Isi detail acaramu di bawah, lalu kirim langsung ke tim Nimantra untuk disiapkan hingga siap dibagikan.
+            </p>
+            <NimantraOrderForm content={content} />
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -116,7 +932,7 @@ export function LandingCta({
   title,
   subtitle,
   message = "Halo Nimantra, saya ingin membuat undangan digital.",
-  chips = ["✓ RSVP & ucapan", "Amplop digital QRIS", "24 template pilihan"],
+  chips = ["Aktif instan", "Bebas revisi data", "Support WhatsApp"],
 }: {
   content: LandingContent;
   title?: string;
@@ -125,201 +941,339 @@ export function LandingCta({
   chips?: [string, string, string];
 }) {
   const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
-  title = title ?? content.cta.title;
-  subtitle = subtitle ?? content.cta.subtitle;
   return (
-        <section className={styles.section}>
-          <div className={styles.container}>
-            <div className={styles.ctaPanel}>
-              <div className={styles.ctaCopy}>
-                <h2>{title}</h2>
-                <p>{subtitle}</p>
-                <a href={waHref(message)} target={waTarget} rel={waRel} className={`${styles.btnCream} ${styles.ctaBtn}`}>
-                  {whatsapp ? "Chat WhatsApp" : "Lihat Cara Pesan"} <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-              <div className={styles.ctaArt} aria-hidden="true">
-                <svg viewBox="0 0 360 380" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false">
-                  <rect x="105" y="18" width="150" height="310" rx="26" />
-                  <line x1="158" y1="38" x2="202" y2="38" />
-                  <path d="M132 300 V150 a48 48 0 0 1 96 0 V300" />
-                  <circle cx="180" cy="128" r="17" />
-                  <path d="M132 252 q24-22 48 0 q24 22 48 0" />
-                  <path d="M132 278 q24-22 48 0 q24 22 48 0" />
-                  <circle cx="166" cy="206" r="11" />
-                  <circle cx="194" cy="206" r="11" />
-                  <path d="M60 92 q14-16 30-6 M270 66 q16-10 30 4 M52 286 q16 12 34 2 M276 300 q18 8 32-4" />
-                  <path d="M84 176 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z M282 150 l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z" />
-                </svg>
-                <span className={`${styles.ctaChip} ${styles.ctaChipA}`}>{chips[0]}</span>
-                <span className={`${styles.ctaChip} ${styles.ctaChipB}`}>{chips[1]}</span>
-                <span className={`${styles.ctaChip} ${styles.ctaChipC}`}>{chips[2]}</span>
-              </div>
+    <section className={styles.preFooterWrap}>
+      <div className={styles.preFooterStage}>
+        <div className={styles.container}>
+          <div className={styles.preFooterCard}>
+            <div>
+              <h2 className={styles.preFooterDisplay}>{title ?? content.cta.title}</h2>
+              <p className={styles.preFooterSub}>{subtitle ?? content.cta.subtitle}</p>
+              <a
+                href={waHref(message)}
+                target={waTarget}
+                rel={waRel}
+                className={styles.btnSecondary}
+              >
+                {whatsapp ? "Pesan via WhatsApp" : "Mulai Konsultasi"} →
+              </a>
+            </div>
+            <div className={styles.preFooterArt} aria-hidden="true">
+              <svg
+                className={styles.preFooterSvg}
+                viewBox="0 0 420 280"
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.45)"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {/* Outer architectural wedding arch */}
+                <path d="M56 268 V124 C56 54 126 16 210 16 C294 16 364 54 364 124 V268" strokeDasharray="4 4" opacity="0.55" />
+                <path d="M84 268 V132 C84 74 140 38 210 38 C280 38 336 74 336 132 V268" />
+                {/* Perspective grid floor lines */}
+                <path d="M24 268 H396 M68 242 H352 M124 268 L158 218 M296 268 L262 218" opacity="0.4" />
+                {/* Central smartphone invitation frame */}
+                <rect x="148" y="64" width="124" height="196" rx="18" fill="rgba(255, 255, 255, 0.08)" stroke="rgba(255, 255, 255, 0.85)" strokeWidth="1.6" />
+                <line x1="194" y1="78" x2="226" y2="78" stroke="rgba(255, 255, 255, 0.7)" />
+                {/* Inner arch & couple rings */}
+                <path d="M168 232 V136 C168 112 187 96 210 96 C233 96 252 112 252 136 V232" stroke="rgba(255, 255, 255, 0.65)" />
+                <circle cx="201" cy="152" r="14" stroke="rgba(255, 255, 255, 0.9)" />
+                <circle cx="219" cy="152" r="14" stroke="rgba(255, 255, 255, 0.9)" />
+                <line x1="184" y1="186" x2="236" y2="186" opacity="0.7" />
+                <line x1="192" y1="198" x2="228" y2="198" opacity="0.5" />
+                <rect x="184" y="210" width="52" height="12" rx="6" fill="rgba(255, 255, 255, 0.2)" stroke="rgba(255, 255, 255, 0.75)" />
+                {/* Botanical & sparkle accents */}
+                <path d="M62 188 C42 178 36 162 40 144 C56 150 64 166 62 188 Z" opacity="0.6" />
+                <path d="M358 176 C378 166 384 150 380 132 C364 138 356 154 358 176 Z" opacity="0.6" />
+                <path d="M320 48 L323 56 L331 59 L323 62 L320 70 L317 62 L309 59 L317 56 Z" fill="rgba(255, 255, 255, 0.75)" stroke="none" />
+                <path d="M102 68 L104 74 L110 76 L104 78 L102 84 L100 78 L94 76 L100 74 Z" fill="rgba(255, 255, 255, 0.65)" stroke="none" />
+              </svg>
+              <span className={styles.preFooterPill}>✓ {chips[0]}</span>
+              <span className={styles.preFooterPill}>★ {chips[1]}</span>
+              <span className={styles.preFooterPill}>💬 {chips[2]}</span>
             </div>
           </div>
-        </section>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LandingFaqSection({
+  id = "faq",
+  eyebrow,
+  title,
+  subtitle,
+  contactTitle = "Masih ada pertanyaan?",
+  contactSubtitle = "Tim kami siap membantu memilih tema dan menjelaskan alur pembuatannya.",
+  contactHref = "/contact-us",
+  contactLabel = "Hubungi Kami →",
+  faqs,
+  tabLabels = ["Semua", "Pembuatan", "Fitur & Revisi"],
+}: {
+  id?: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  contactTitle?: string;
+  contactSubtitle?: string;
+  contactHref?: string;
+  contactLabel?: string;
+  faqs: LandingFaq[];
+  tabLabels?: [string, string, string];
+}) {
+  const [faqTab, setFaqTab] = useState<"all" | "first" | "second">("all");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const filteredFaqs = faqs.filter((_, i) => {
+    if (faqTab === "all") return true;
+    if (faqTab === "first") return i % 2 === 0;
+    return i % 2 === 1;
+  });
+
+  const tabs: Array<{ key: "all" | "first" | "second"; label: string }> = [
+    { key: "all", label: tabLabels[0] },
+    { key: "first", label: tabLabels[1] },
+    { key: "second", label: tabLabels[2] },
+  ];
+
+  return (
+    <section id={id} className={styles.section}>
+      <div className={`${styles.container} ${styles.faqLayout}`}>
+        <div className={styles.faqIntro}>
+          <p className={styles.eyebrow}>
+            <span className={styles.eyebrowDot} /> {eyebrow}
+          </p>
+          <h2 className={styles.sectionTitle}>{title}</h2>
+          <p className={styles.sectionSub} style={{ marginBottom: 0 }}>
+            {subtitle}
+          </p>
+
+          <div className={styles.faqContactCard}>
+            <h3>{contactTitle}</h3>
+            <p>{contactSubtitle}</p>
+            <Link href={contactHref} className={styles.btnSecondary}>
+              {contactLabel}
+            </Link>
+          </div>
+        </div>
+
+        <div>
+          <div className={styles.faqTabsTrack} role="tablist" aria-label={`Kategori ${eyebrow}`}>
+            {tabs.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={faqTab === tab.key}
+                className={`${styles.faqTab} ${faqTab === tab.key ? styles.faqTabActive : ""}`}
+                onClick={() => {
+                  setFaqTab(tab.key);
+                  setOpenFaq(0);
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.faqList}>
+            {filteredFaqs.map((faq, i) => {
+              const open = openFaq === i;
+              return (
+                <div
+                  key={faq.question}
+                  className={`${styles.faqItem} ${open ? styles.faqItemOpen : ""}`}
+                >
+                  <button
+                    type="button"
+                    className={styles.faqBtn}
+                    aria-expanded={open}
+                    onClick={() => setOpenFaq(open ? null : i)}
+                  >
+                    <span>{faq.question}</span>
+                    <span className={styles.faqPlus} aria-hidden="true">
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      >
+                        <path d="M8 3.5v9M3.5 8h9" />
+                      </svg>
+                    </span>
+                  </button>
+                  {open && <p className={styles.faqAnswer}>{faq.answer}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
 export function LandingFooter({ content }: { content: LandingContent }) {
   const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
-  const navLinks = LANDING_NAV_LINKS;
+  const [subInput, setSubInput] = useState("");
+  const [subStatus, setSubStatus] = useState(false);
+
   return (
     <>
       <footer id="kontak" className={styles.footer}>
-        {/* Pita teks melengkung berjalan di atas footer (pola tastebase):
-            teks nimantra sendiri mengikuti kurva gelombang SVG. Versi
-            statis ditampilkan untuk prefers-reduced-motion. */}
-        <div className={styles.footerRibbon} aria-hidden="true">
-          <svg viewBox="0 0 1440 180" preserveAspectRatio="xMidYMid slice" focusable="false">
-            <defs>
-              <path id="nimantra-footer-ribbon" d="M -120 112 C 180 18, 430 196, 720 104 C 1010 12, 1260 188, 1560 84" fill="none" />
-            </defs>
-            <use href="#nimantra-footer-ribbon" className={styles.footerRibbonBand} />
-            <text className={`${styles.footerRibbonText} ${styles.footerRibbonAnimated}`}>
-              <textPath href="#nimantra-footer-ribbon">
-                <animate attributeName="startOffset" from="0" to="-560" dur="18s" repeatCount="indefinite" />
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <tspan key={i} textLength="560" lengthAdjust="spacingAndGlyphs">
-                    {"UNDANGAN PERNIKAHAN DIGITAL "}
-                    <tspan className={styles.footerRibbonStar}>✦</tspan>
-                    {" NIMANTRA "}
-                    <tspan className={styles.footerRibbonStar}>✦</tspan>
-                    {" "}
-                  </tspan>
-                ))}
-              </textPath>
-            </text>
-            <text className={`${styles.footerRibbonText} ${styles.footerRibbonStatic}`}>
-              <textPath href="#nimantra-footer-ribbon" startOffset="-280">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <tspan key={i} textLength="560" lengthAdjust="spacingAndGlyphs">
-                    {"UNDANGAN PERNIKAHAN DIGITAL "}
-                    <tspan className={styles.footerRibbonStar}>✦</tspan>
-                    {" NIMANTRA "}
-                    <tspan className={styles.footerRibbonStar}>✦</tspan>
-                    {" "}
-                  </tspan>
-                ))}
-              </textPath>
-            </text>
-          </svg>
-        </div>
         <div className={styles.container}>
           <div className={styles.footerTop}>
-            <div className={styles.footerBrand}>
-              <Image src="/Nimantra S - Gold.png" alt="Nimantra" width={132} height={38} className={styles.logoImg} />
-              <p className={styles.footerTag}>
-                Nimantra adalah layanan undangan pernikahan digital yang dibuatkan sampai siap
-                dibagikan. Pilih desain, kirim data lewat WhatsApp, lalu bagikan satu tautan
-                lengkap dengan RSVP, ucapan, dan amplop digital.
-              </p>
-            </div>
-            <div className={styles.footerCta}>
-              <p className={styles.footerCtaLabel}>♡ Mulai dari sini</p>
-              <p>Sudah punya tanggal dan desain impian? Ceritakan kebutuhanmu, kami bantu pilihkan template yang tepat.</p>
-              <a
-                href={waHref("Halo Nimantra, saya ingin membuat undangan digital.")}
-                target={waTarget}
-                rel={waRel}
-                className={styles.footerCtaBtn}
+            <div className={styles.footerBrandPanel}>
+              <Link href="/" className={styles.logo} style={{ color: "#ffffff" }} aria-label="Nimantra">
+                <span className={styles.logoMark} aria-hidden="true">N</span>
+                <span className={styles.logoWordmark} style={{ color: "#ffffff" }}>nimantra</span>
+              </Link>
+              <h2 className={styles.footerNewsletterTitle}>Dapatkan inspirasi tema &amp; promo</h2>
+              <form
+                className={styles.footerNewsletterForm}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (subInput.trim()) setSubStatus(true);
+                }}
               >
-                {whatsapp ? "Chat WhatsApp" : "Lihat Cara Pesan"}
-                <span aria-hidden="true">↗</span>
-              </a>
+                <input
+                  type="email"
+                  aria-label="Alamat email"
+                  placeholder="Masukkan alamat email kamu"
+                  value={subInput}
+                  onChange={(e) => setSubInput(e.target.value)}
+                />
+                <button type="submit" className={styles.btnSmall} style={{ padding: "8px 18px" }}>
+                  Langganan
+                </button>
+              </form>
+              {subStatus && (
+                <p style={{ margin: 0, fontSize: "0.82rem", color: "#daffe3" }} role="status">
+                  Terima kasih! Email kamu sudah dicatat.
+                </p>
+              )}
+              <div className={styles.footerSpecialLinks}>
+                <Link href="/katalog" className={styles.footerSpecialLink}>Katalog Tema ↗</Link>
+                <Link href="/#harga" className={styles.footerSpecialLink}>Daftar Harga ↗</Link>
+              </div>
+              <div className={styles.footerSocials}>
+                {whatsapp && (
+                  <a href={waHref()} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="WhatsApp Nimantra">
+                    <Icon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </a>
+                )}
+                {content.contact.instagram && (
+                  <a href={content.contact.instagram} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="Instagram Nimantra">
+                    <Icon path="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01" />
+                  </a>
+                )}
+                {content.contact.tiktok && (
+                  <a href={content.contact.tiktok} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="TikTok Nimantra">
+                    <Icon path="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                  </a>
+                )}
+                {content.contact.email && (
+                  <a href={`mailto:${content.contact.email}`} className={styles.footerSocialTile} aria-label="Email Nimantra">
+                    <Icon path="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6" />
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.footerMatrix}>
+              <nav className={styles.footerCol} aria-label="Platform">
+                <h3>Platform</h3>
+                <Link href="/#fitur">RSVP Real-Time</Link>
+                <Link href="/#fitur">Amplop QRIS</Link>
+                <Link href="/#fitur">Ucapan &amp; Doa</Link>
+                <Link href="/#fitur">Galeri Foto &amp; Video</Link>
+                <Link href="/#fitur">Peta &amp; Kalender</Link>
+              </nav>
+              <nav className={styles.footerCol} aria-label="Tema Undangan">
+                <h3>Tema</h3>
+                <Link href="/katalog">Semua Tema ({content.templates.length})</Link>
+                <Link href="/katalog?kategori=Adat">Adat Nusantara</Link>
+                <Link href="/katalog?kategori=Modern">Modern Minimalis</Link>
+                <Link href="/katalog?kategori=Floral">Floral Romantis</Link>
+                <Link href="/katalog?kategori=Luxury">Luxury &amp; Sinematik</Link>
+              </nav>
+              <nav className={styles.footerCol} aria-label="Solusi">
+                <h3>Solusi</h3>
+                <Link href="/#harga">Paket Harga</Link>
+                <Link href="/vendor">Wedding Organizer</Link>
+                <Link href="/vendor">Vendor &amp; Reseller</Link>
+                <Link href="/#cara-pesan">Cara Pemesanan</Link>
+                <Link href="/#testimoni">Portofolio</Link>
+              </nav>
+              <nav className={styles.footerCol} aria-label="Perusahaan & Bantuan">
+                <h3>Perusahaan</h3>
+                <Link href="/about-us">Tentang Kami</Link>
+                <Link href="/blog">Blog &amp; Panduan</Link>
+                <Link href="/#faq">FAQ</Link>
+                <Link href="/contact-us">Hubungi Kami</Link>
+                <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>
+                  Chat WhatsApp
+                </a>
+              </nav>
             </div>
           </div>
 
-          <div className={styles.footerGrid}>
-            <nav aria-label="Jelajahi">
-              <h3>Jelajahi</h3>
-              {navLinks.map((link) => (
-                <Link key={link.href} href={link.href}>{link.label}</Link>
-              ))}
-              <Link href="/#testimoni">Testimoni</Link>
-            </nav>
-            <nav aria-label="Fitur undangan">
-              <h3>Fitur</h3>
-              <Link href="/#fitur">RSVP &amp; ucapan</Link>
-              <Link href="/#fitur">Amplop digital QRIS</Link>
-              <Link href="/#fitur">Galeri foto &amp; video</Link>
-              <Link href="/#fitur">Peta &amp; kalender</Link>
-              <Link href="/katalog">{content.templates.length} template desain</Link>
-            </nav>
-            <nav aria-label="Paket harga">
-              <h3>Paket</h3>
-              {content.packages.map((pkg, i) => (
-                <Link key={i} href="/#harga">{pkg.name}</Link>
-              ))}
-              <Link href="/#harga">Bandingkan paket</Link>
-            </nav>
-            <nav aria-label="Bantuan">
-              <h3>Bantuan</h3>
-              <Link href="/#cara-pesan">Cara pesan</Link>
-              <Link href="/vendor">Vendor &amp; Reseller</Link>
-              <Link href="/blog">Blog</Link>
-              <Link href="/about-us">About Us</Link>
-              <Link href="/contact-us">Contact Us</Link>
-              <Link href="/#faq">Sering ditanyakan</Link>
-              <Link href="/katalog">Lihat katalog</Link>
-              <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>
-                {whatsapp ? "Tanya lewat WhatsApp" : "Mulai pemesanan"}
-              </a>
-            </nav>
-            <div className={styles.footerContact}>
-              <h3>Kontak</h3>
-              {whatsapp && (
-                <a href={waHref()} target="_blank" rel="noopener noreferrer">WhatsApp +{whatsapp}</a>
-              )}
-              {content.contact.email && <a href={`mailto:${content.contact.email}`}>{content.contact.email}</a>}
-              {content.contact.instagram && (
-                <a href={content.contact.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-              )}
-              {content.contact.tiktok && (
-                <a href={content.contact.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a>
-              )}
-              {content.contact.address && <p>{content.contact.address}</p>}
-              {content.contact.hours && <p>{content.contact.hours}</p>}
-              {!whatsapp && !content.contact.email && !content.contact.instagram && !content.contact.tiktok && (
-                <p>Kontak akan segera ditampilkan di sini.</p>
-              )}
+          <div className={styles.footerUtility}>
+            <div className={styles.footerAddresses}>
+              {content.contact.address || "Studio Nimantra Indonesia"}
+              {content.contact.hours ? ` • ${content.contact.hours}` : ""}
+            </div>
+            <div className={styles.footerBadges}>
+              <span className={styles.footerBadge}>SSL Secured</span>
+              <span className={styles.footerBadge}>QRIS Ready</span>
+              <span className={styles.footerBadge}>Mobile First</span>
+              <span className={styles.footerBadge}>Cloud CDN</span>
             </div>
           </div>
 
           <div className={styles.footerBottom}>
-            <p className={styles.copyright}>© {new Date().getFullYear()} Nimantra. Seluruh hak cipta dilindungi.</p>
-            <div className={styles.footerSocials}>
-              {whatsapp && (
-                <a href={waHref()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Nimantra" title="WhatsApp">
-                  <Icon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </a>
-              )}
-              {content.contact.instagram && (
-                <a href={content.contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram Nimantra" title="Instagram">
-                  <Icon path="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01" />
-                </a>
-              )}
-              {content.contact.tiktok && (
-                <a href={content.contact.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok Nimantra" title="TikTok">
-                  <Icon path="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                </a>
-              )}
-              {content.contact.email && (
-                <a href={`mailto:${content.contact.email}`} aria-label="Email Nimantra" title="Email">
-                  <Icon path="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6" />
-                </a>
-              )}
-              <a href="#" aria-label="Kembali ke atas" title="Kembali ke atas">
-                <Icon path="M12 19V5M5 12l7-7 7 7" />
-              </a>
+            <p style={{ margin: 0 }}>© {new Date().getFullYear()} Nimantra. Seluruh hak cipta dilindungi.</p>
+            <div className={styles.footerLegal}>
+              <Link href="/about-us">Tentang</Link>
+              <Link href="/contact-us">Kontak</Link>
+              <a href="#">Ke Atas ↑</a>
             </div>
           </div>
         </div>
-        {/* Tulisan raksasa di bawah footer (pola saaspo): outline
-            putus-putus aksen emas, terpotong di tepi bawah panel. */}
+
         <div className={styles.footerGiant} aria-hidden="true">
-          <svg viewBox="0 0 1200 205" preserveAspectRatio="xMidYMax meet" focusable="false">
-            <text x="600" y="292" textAnchor="middle" textLength="1140" lengthAdjust="spacingAndGlyphs">Nimantra</text>
+          <svg viewBox="0 0 1200 215" preserveAspectRatio="xMidYMax meet" focusable="false">
+            <defs>
+              <linearGradient id="nimantra-giant-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#80aafd" />
+                <stop offset="50%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#fcffc4" />
+              </linearGradient>
+            </defs>
+            <text
+              x="600"
+              y="220"
+              textAnchor="middle"
+              textLength="1120"
+              lengthAdjust="spacingAndGlyphs"
+              className={styles.footerGiantBase}
+            >
+              Nimantra
+            </text>
+            <text
+              x="600"
+              y="220"
+              textAnchor="middle"
+              textLength="1120"
+              lengthAdjust="spacingAndGlyphs"
+              stroke="url(#nimantra-giant-glow)"
+              className={styles.footerGiantHighlight}
+            >
+              Nimantra
+            </text>
           </svg>
         </div>
       </footer>

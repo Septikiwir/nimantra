@@ -1,12 +1,19 @@
-import type { Metadata } from "next"; 
+import type { Metadata } from "next";
 import {
   Cormorant_Garamond,
   Cormorant_SC,
   EB_Garamond,
+  Fraunces,
   Plus_Jakarta_Sans,
   Jost,
 } from "next/font/google";
 import "./globals.css";
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
 
 const ebGaramond = EB_Garamond({
   variable: "--font-eb-garamond",
@@ -82,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${ebGaramond.variable} ${cormorantGaramond.variable} ${cormorantSC.variable} ${plusJakartaSans.variable} ${jost.variable}`}
+      className={`${fraunces.variable} ${ebGaramond.variable} ${cormorantGaramond.variable} ${cormorantSC.variable} ${plusJakartaSans.variable} ${jost.variable}`}
     >
       <head>
 

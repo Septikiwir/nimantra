@@ -1,34 +1,55 @@
+import { parseCmsBlocks } from "@/lib/blog-seo";
 import styles from "./page.module.css";
 
-// Badan teks CMS adalah teks polos: baris kosong memisah paragraf,
-// baris diawali "- " menjadi daftar. Tanpa HTML mentah, jadi copy
-// dari CMS tidak pernah bisa menyuntikkan markup.
+// Badan teks CMS adalah teks polos: tanpa HTML mentah, sehingga copy
+// dari CMS aman dan terstruktur rapi (## subjudul, - daftar, 1. urutan, > kutipan).
 export default function CmsBody({ body }: { body: string }) {
-  const blocks: Array<{ type: "p"; text: string } | { type: "ul"; items: string[] }> = [];
-  for (const rawLine of body.split("\n")) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    if (line.startsWith("- ")) {
-      const last = blocks[blocks.length - 1];
-      if (last?.type === "ul") last.items.push(line.slice(2));
-      else blocks.push({ type: "ul", items: [line.slice(2)] });
-    } else {
-      blocks.push({ type: "p", text: line });
-    }
-  }
+  const blocks = parseCmsBlocks(body);
+
   return (
     <div className={styles.partnerBody}>
-      {blocks.map((block, i) =>
-        block.type === "ul" ? (
-          <ul key={i}>
-            {block.items.map((item, j) => (
-              <li key={j}>{item}</li>
-            ))}
-          </ul>
-        ) : (
-          <p key={i}>{block.text}</p>
-        )
-      )}
+      {blocks.map((block, i) => {
+        if (block.type === "h2") {
+          return (
+            <h2 key={i} id={block.id}>
+              {block.text}
+            </h2>
+          );
+        }
+        if (block.type === "h3") {
+          return (
+            <h3 key={i} id={block.id}>
+              {block.text}
+            </h3>
+          );
+        }
+        if (block.type === "blockquote") {
+          return (
+            <blockquote key={i}>
+              <p>{block.text}</p>
+            </blockquote>
+          );
+        }
+        if (block.type === "ul") {
+          return (
+            <ul key={i}>
+              {block.items.map((item, j) => (
+                <li key={j}>{item}</li>
+              ))}
+            </ul>
+          );
+        }
+        if (block.type === "ol") {
+          return (
+            <ol key={i}>
+              {block.items.map((item, j) => (
+                <li key={j}>{item}</li>
+              ))}
+            </ol>
+          );
+        }
+        return <p key={i}>{block.text}</p>;
+      })}
     </div>
   );
 }

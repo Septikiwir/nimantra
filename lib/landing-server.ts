@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { supabase } from "./supabase";
 import {
   DEFAULT_LANDING_CONTENT,
@@ -10,19 +11,25 @@ import {
 // agar isi, kontak, dan nomor WhatsApp tidak pernah berbeda antar
 // halaman. CMS edits appear within a minute without a redeploy
 // (setiap halaman memakai revalidate = 60).
-export async function loadLandingContent(): Promise<LandingContent> {
+export const loadLandingContent = cache(async (): Promise<LandingContent> => {
   try {
-    const { data, error } = await supabase
+    const query = supabase
       .from("landing_content")
       .select("content")
       .eq("id", "main")
       .maybeSingle();
-    if (error || !data) return DEFAULT_LANDING_CONTENT;
-    return normalizeLandingContent(data.content);
+
+    const timeout = new Promise<null>((resolve) =>
+      setTimeout(() => resolve(null), 2500)
+    );
+
+    const result = await Promise.race([query, timeout]);
+    if (!result || result.error || !result.data) return DEFAULT_LANDING_CONTENT;
+    return normalizeLandingContent(result.data.content);
   } catch {
     return DEFAULT_LANDING_CONTENT;
   }
-}
+});
 
 export const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(
   /[^0-9]/g,
