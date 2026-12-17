@@ -79,3 +79,22 @@ test("partner dummy defaults are marked and old CMS docs gain them", () => {
   assert.equal(edited.partner.sections[0].title, "Syarat");
   assert.equal(edited.partner.title, partner.title);
 });
+
+test("blog/about/contact dummy defaults exist and old CMS docs gain them", () => {
+  const d = DEFAULT_LANDING_CONTENT;
+  assert.equal(d.blog.articles.length, 6);
+  assert.ok(d.blog.articles.every((a) => /^[a-z0-9-]+$/.test(a.slug) && a.body.length > 200));
+  assert.equal(new Set(d.blog.articles.map((a) => a.slug)).size, d.blog.articles.length);
+  assert.ok(d.about.story.length > 200);
+  assert.equal(d.about.values.length, 4);
+  assert.equal(d.contactPage.checklist.length, 4);
+  const oldDoc = normalizeLandingContent({ hero: { title: "Judul lama" } });
+  assert.deepEqual(oldDoc.blog, d.blog);
+  assert.deepEqual(oldDoc.about, d.about);
+  assert.deepEqual(oldDoc.contactPage, d.contactPage);
+  const edited = normalizeLandingContent({
+    blog: { articles: [{ slug: "Artikel Baru!", title: "Baru", body: "Isi" }] },
+  });
+  assert.equal(edited.blog.articles[0].slug, "artikel-baru");
+  assert.equal(edited.blog.title, d.blog.title);
+});

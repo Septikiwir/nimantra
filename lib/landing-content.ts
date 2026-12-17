@@ -59,6 +59,15 @@ export type LandingPartnerSection = {
   body: string;
 };
 
+export type LandingBlogArticle = {
+  slug: string;
+  category: string;
+  title: string;
+  excerpt: string;
+  date: string;
+  body: string;
+};
+
 export type LandingContent = {
   hero: {
     badge: string;
@@ -95,6 +104,27 @@ export type LandingContent = {
     pageSubtitle: string;
     sections: LandingPartnerSection[];
     faqs: LandingFaq[];
+  };
+  // Halaman turunan (Blog, About Us, Contact Us) memakai dokumen CMS
+  // yang sama agar copywriting-nya bisa direvisi pemilik dari
+  // /admin/landing tanpa deploy. Default-nya dummy jujur siap ganti.
+  blog: {
+    title: string;
+    subtitle: string;
+    articles: LandingBlogArticle[];
+  };
+  about: {
+    title: string;
+    subtitle: string;
+    story: string;
+    values: LandingFeature[];
+    sections: LandingPartnerSection[];
+  };
+  contactPage: {
+    title: string;
+    subtitle: string;
+    checklist: LandingFeature[];
+    note: string;
   };
 };
 
@@ -540,6 +570,130 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       },
     ],
   },
+  blog: {
+    title: "Catatan untuk hari yang tidak terulang.",
+    subtitle:
+      "Panduan praktis memilih desain, menyiapkan data, dan membagikan undangan digital — ditulis dari pertanyaan yang paling sering diajukan calon pengantin. Artikel di bawah ini contoh awal dan siap diganti dari CMS.",
+    articles: [
+      {
+        slug: "memilih-template-undangan-digital",
+        category: "Panduan Memilih",
+        title: "Cara memilih template undangan digital yang terasa seperti kalian",
+        excerpt:
+          "Adat, modern, atau floral? Mulai dari suasana acara dan foto yang kalian punya, bukan dari yang sedang tren.",
+        date: "12 Desember 2026",
+        body: "Template yang tepat bukan yang paling ramai, melainkan yang paling mirip dengan hari pernikahan kalian.\n\n- Mulai dari suasana acara: akad di masjid, pemberkatan di gereja, atau resepsi adat punya bahasa visual yang berbeda.\n- Lihat foto yang benar-benar kalian punya. Template berfoto besar butuh foto tajam; template monogram dan ilustrasi tetap indah tanpa foto prewedding.\n- Buka demo-nya di ponsel, bukan hanya pratinjau kecil. Di situlah tamu akan membacanya.\n- Perhatikan sampulnya: tiga detik pertama menentukan apakah tamu menekan Buka Undangan atau menutup tautan.\n\nDi katalog Nimantra setiap kartu adalah pratinjau langsung template aslinya, jadi yang kalian lihat adalah yang tamu terima. Saring per kategori, buka dua atau tiga demo, lalu putuskan bersama — bukan sendirian tengah malam.\n\nArtikel contoh — ganti atau lengkapi dari CMS admin.",
+      },
+      {
+        slug: "data-yang-perlu-disiapkan",
+        category: "Persiapan",
+        title: "Data yang perlu disiapkan sebelum memesan, agar undangan jadi lebih cepat",
+        excerpt:
+          "Nama, tanggal, lokasi, foto, dan rekening amplop digital. Checklist singkat ini memangkas bolak-balik revisi.",
+        date: "8 Desember 2026",
+        body: "Undangan digital bisa selesai 1–2 hari kerja bila datanya lengkap sejak awal. Yang paling sering membuat pengerjaan tertahan bukan desainnya, melainkan data yang datang sepotong-sepotong.\n\n- Nama lengkap kedua mempelai dan nama orang tua, persis seperti ingin ditampilkan.\n- Tanggal, jam, dan alamat lengkap akad serta resepsi, termasuk tautan peta bila ada.\n- Foto pilihan dalam ukuran asli, bukan hasil tangkapan layar.\n- Nomor rekening atau QRIS untuk amplop digital, atas nama siapa.\n- Musik latar bila punya lagu khusus, atau serahkan pilihannya kepada kami.\n\nKirim semuanya dalam satu pesan WhatsApp. Pratinjau akan dikirim untuk kalian periksa sebelum tautan dibagikan ke tamu.\n\nArtikel contoh — ganti atau lengkapi dari CMS admin.",
+      },
+      {
+        slug: "rsvp-digital-untuk-tamu",
+        category: "Fitur",
+        title: "RSVP digital: tahu siapa yang datang tanpa menebak-nebak",
+        excerpt:
+          "Tamu mengisi kehadiran dari tautan yang sama. Kalian memantau jumlahnya untuk konsumsi, kursi, dan suvenir.",
+        date: "2 Desember 2026",
+        body: "Pertanyaan tersulit menjelang hari H sering kali sederhana: berapa orang yang benar-benar datang?\n\nDengan RSVP di dalam undangan, tamu mengonfirmasi kehadiran dan jumlah rombongan dari ponselnya, tanpa aplikasi tambahan. Ucapan dan doa terkumpul di tempat yang sama, bukan tercecer di kolom komentar.\n\n- Pantau daftar tamu dari halaman admin kapan pun.\n- Gunakan angkanya untuk memesan konsumsi dan suvenir lebih tepat.\n- Tamu yang berhalangan tetap bisa menitipkan doa lewat kolom ucapan.\n\nKirim tautan undangan lebih awal agar tamu punya waktu menjawab, lalu ingatkan sekali lagi seminggu sebelum acara.\n\nArtikel contoh — ganti atau lengkapi dari CMS admin.",
+      },
+      {
+        slug: "amplop-digital-qris",
+        category: "Fitur",
+        title: "Amplop digital dan QRIS, disampaikan dengan sopan",
+        excerpt:
+          "Tanda kasih tanpa amplop fisik: tamu memindai QRIS atau menyalin nomor rekening dari undangan.",
+        date: "25 November 2026",
+        body: "Banyak tamu kini lebih nyaman mengirim tanda kasih secara digital, terutama yang berhalangan hadir atau tinggal di kota lain.\n\nDi undangan Nimantra, amplop digital tampil sebagai bagian yang wajar dari undangan: kode QRIS yang bisa diunduh dan dipindai, serta nomor rekening dengan tombol salin agar tidak salah ketik.\n\n- Pastikan QRIS dan nomor rekening atas nama yang benar sebelum undangan dibagikan.\n- Uji pindai sekali dari ponsel lain.\n- Sampaikan dengan kalimat yang ringan; kehadiran dan doa tetap yang utama.\n\nArtikel contoh — ganti atau lengkapi dari CMS admin.",
+      },
+      {
+        slug: "undangan-tanpa-foto-prewedding",
+        category: "Inspirasi",
+        title: "Belum punya foto prewedding? Undangan tetap bisa terasa personal",
+        excerpt:
+          "Monogram, ilustrasi, dan tipografi yang kuat membuat undangan tanpa foto wajah tetap hangat dan berkesan.",
+        date: "18 November 2026",
+        body: "Tidak semua pasangan sempat atau ingin menjalani sesi foto prewedding, dan itu bukan penghalang untuk undangan yang indah.\n\nTemplate monogram menonjolkan inisial kedua mempelai sebagai lambang, template ilustrasi menceritakan kalian lewat gambar, dan template tipografi membiarkan nama kalian menjadi bintang utamanya.\n\n- Pilih satu elemen yang paling mewakili kalian: inisial, bunga favorit, atau kota tempat bertemu.\n- Gunakan foto sederhana berdua bila ada, tidak harus formal.\n- Biarkan warna dan ornamen yang bercerita.\n\nLihat kategori Tanpa Foto di katalog untuk contohnya.\n\nArtikel contoh — ganti atau lengkapi dari CMS admin.",
+      },
+      {
+        slug: "membagikan-undangan-ke-tamu",
+        category: "Panduan Memilih",
+        title: "Cara membagikan tautan undangan agar dibuka, bukan hanya diteruskan",
+        excerpt:
+          "Nama tamu di sampul, pesan pembuka yang hangat, dan waktu kirim yang tepat membuat tautan terasa personal.",
+        date: "10 November 2026",
+        body: "Tautan yang sama bisa terasa seperti undangan resmi atau seperti pesan berantai, tergantung cara kalian mengirimnya.\n\n- Tulis nama tamu pada tautan agar sampul menyapa mereka secara personal.\n- Awali dengan salam dan kalimat pembuka yang hangat, bukan langsung tautan.\n- Kirim pada jam yang wajar, dan beri jeda sebelum hari H agar tamu bisa mengatur jadwal.\n- Untuk tamu sepuh, tambahkan keterangan singkat bahwa undangan dibuka dengan menekan tombol Buka Undangan.\n\nSatu tautan untuk semua tamu, dengan nama masing-masing di sampulnya.\n\nArtikel contoh — ganti atau lengkapi dari CMS admin.",
+      },
+    ],
+  },
+  about: {
+    title: "Undangan yang dibuatkan dengan sungguh-sungguh, untuk hari yang tidak terulang.",
+    subtitle:
+      "Nimantra membantu calon pengantin membagikan kabar bahagia lewat satu tautan yang indah di ponsel tamu — tanpa harus bisa desain, tanpa bolak-balik mengurus cetakan.",
+    story:
+      "Nimantra berangkat dari pengamatan sederhana: undangan adalah kesan pertama pernikahan kalian, tetapi mengurusnya sering menjadi beban terakhir di tengah persiapan yang sudah padat.\n\nKarena itu kami memilih jalan yang berbeda. Kalian memilih desain dari katalog yang bisa dilihat langsung demonya, mengirim data lewat WhatsApp, dan kami yang membuatkan undangannya sampai siap dibagikan — lengkap dengan RSVP, ucapan, galeri, peta lokasi, hitung mundur, dan amplop digital.\n\nSetiap template dirancang sebagai dunia kecilnya sendiri: satu adegan, satu benda ikonik, satu material. Ada gerbang kaca taman yang membuka, sulur yang terurai, sampai tenun dan ukiran adat — agar sampul undangan terasa seperti memasuki hari itu, bukan sekadar membuka halaman.\n\nTeks halaman ini contoh awal dan siap direvisi pemilik dari CMS.",
+    values: [
+      {
+        title: "Dibuatkan sampai jadi",
+        description:
+          "Kalian tidak ditinggalkan dengan editor yang membingungkan. Kirim data, periksa pratinjau, minta revisi, lalu bagikan tautannya.",
+      },
+      {
+        title: "Desain yang punya dunia",
+        description:
+          "24 template dari adat sampai modern, masing-masing dengan adegan, ornamen, dan animasi pembuka khasnya sendiri.",
+      },
+      {
+        title: "Jujur soal harga",
+        description:
+          "Satu harga sekali bayar dengan isi paket yang tertulis jelas. Tanpa biaya tersembunyi selama masa aktif paket.",
+      },
+      {
+        title: "Tamu dimudahkan",
+        description:
+          "Satu tautan berisi semua yang tamu butuhkan: jadwal, peta, RSVP, ucapan, dan amplop digital, ringan dibuka di ponsel.",
+      },
+    ],
+    sections: [
+      {
+        title: "Cara kami bekerja",
+        body: "1. Kalian memilih template dari katalog dan membuka demonya.\n2. Data dikirim lewat WhatsApp: nama, jadwal, lokasi, foto, dan rekening atau QRIS bila memakai amplop digital.\n3. Undangan dibuatkan dan pratinjaunya dikirim untuk diperiksa.\n4. Revisi dikerjakan sesuai paket, lalu tautan final siap dibagikan ke tamu.\n\nSeluruh proses berjalan online, jadi kami bisa melayani pasangan dari seluruh Indonesia.",
+      },
+      {
+        title: "Untuk vendor dan reseller",
+        body: "Wedding organizer, fotografer, MUA, dekorasi, dan reseller undangan digital dapat menawarkan katalog Nimantra ke kliennya, sementara kami yang membuatkan undangannya. Skema kemitraan dijelaskan terbuka di halaman Vendor & Reseller.",
+      },
+    ],
+  },
+  contactPage: {
+    title: "Ceritakan hari bahagiamu, kami bantu wujudkan undangannya.",
+    subtitle:
+      "Tanya dulu juga boleh. Sampaikan tanggal, tema, dan kebutuhanmu lewat WhatsApp — kami bantu pilihkan template yang tepat dan jelaskan langkah berikutnya tanpa kewajiban memesan.",
+    checklist: [
+      {
+        title: "Tanggal dan kota acara",
+        description: "Agar kami bisa memastikan jadwal pengerjaan dan masa aktif paket yang cocok.",
+      },
+      {
+        title: "Template yang kamu sukai",
+        description: "Sebutkan nama desain dari katalog, atau ceritakan suasana yang kamu inginkan bila belum memilih.",
+      },
+      {
+        title: "Foto dan data yang sudah ada",
+        description: "Foto berdua, nama lengkap, dan lokasi acara bila sudah siap — belum lengkap pun tidak apa-apa.",
+      },
+      {
+        title: "Kebutuhan khusus",
+        description: "Amplop digital QRIS, musik latar pilihan, dua bahasa, atau permintaan lain yang ingin kamu tanyakan.",
+      },
+    ],
+    note: "Jam layanan dan alamat di halaman ini mengikuti data kontak di CMS. Nomor WhatsApp hanya ditampilkan bila sudah diisi pemilik di CMS, agar tombol chat tidak mengarah ke nomor yang salah.",
+  },
 };
 
 const MAX_TEXT = 600;
@@ -604,6 +758,9 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   const contact = asRecord(root.contact);
   const cta = asRecord(root.cta);
   const partner = asRecord(root.partner);
+  const blog = asRecord(root.blog);
+  const about = asRecord(root.about);
+  const contactPage = asRecord(root.contactPage);
 
   return {
     hero: {
@@ -734,6 +891,58 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           answer: cleanText(item.answer, fallback.answer, MAX_LONG_TEXT),
         };
       }),
+    },
+    // Dokumen CMS lama belum punya blog/about/contactPage: normalisasi
+    // mengisinya dari default dummy, tanpa migrasi dan tanpa simpan ulang.
+    blog: {
+      title: cleanText(blog.title, d.blog.title, 240),
+      subtitle: cleanText(blog.subtitle, d.blog.subtitle, MAX_LONG_TEXT),
+      articles: cleanList(blog.articles, d.blog.articles, 24, (item, index) => {
+        const fallback = d.blog.articles[index] ?? d.blog.articles[0];
+        const slug = cleanText(item.slug, fallback.slug, 120)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        return {
+          slug: slug || fallback.slug,
+          category: cleanText(item.category, fallback.category, 80),
+          title: cleanText(item.title, fallback.title, 240),
+          excerpt: cleanText(item.excerpt, fallback.excerpt, MAX_LONG_TEXT),
+          date: cleanText(item.date, fallback.date, 80),
+          body: cleanText(item.body, fallback.body, 8000),
+        };
+      }),
+    },
+    about: {
+      title: cleanText(about.title, d.about.title, 300),
+      subtitle: cleanText(about.subtitle, d.about.subtitle, MAX_LONG_TEXT),
+      story: cleanText(about.story, d.about.story, 8000),
+      values: cleanList(about.values, d.about.values, 8, (item, index) => {
+        const fallback = d.about.values[index] ?? d.about.values[0];
+        return {
+          title: cleanText(item.title, fallback.title, 160),
+          description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
+        };
+      }),
+      sections: cleanList(about.sections, d.about.sections, 10, (item, index) => {
+        const fallback = d.about.sections[index] ?? d.about.sections[0];
+        return {
+          title: cleanText(item.title, fallback.title, 200),
+          body: cleanText(item.body, fallback.body, 4000),
+        };
+      }),
+    },
+    contactPage: {
+      title: cleanText(contactPage.title, d.contactPage.title, 300),
+      subtitle: cleanText(contactPage.subtitle, d.contactPage.subtitle, MAX_LONG_TEXT),
+      checklist: cleanList(contactPage.checklist, d.contactPage.checklist, 8, (item, index) => {
+        const fallback = d.contactPage.checklist[index] ?? d.contactPage.checklist[0];
+        return {
+          title: cleanText(item.title, fallback.title, 160),
+          description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
+        };
+      }),
+      note: cleanText(contactPage.note, d.contactPage.note, MAX_LONG_TEXT),
     },
   };
 }
