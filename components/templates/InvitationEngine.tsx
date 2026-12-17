@@ -1408,9 +1408,10 @@ const MONTHS_ID = [
  * threshold gate (opens fully first, then passes the camera at +190%
  * through the exact centre of the opening) → foreground (dark, DOF
  * blur, exits frame first) → ornate oval panel + kinetic type.
- * Beat map (prototype-approved, ±5.6s): anticipation 0–450ms, gate
- * opens 450–1750ms, camera enters 1750–3350ms, walk-in 2100–3600ms,
- * landscape hold 2900–3600ms, panel+names 3600–5200ms, settle 5600ms.
+ * Beat map (±6.1s): cover lifts fast 150–700ms, gate opens fully as
+ * its own readable beat 550–2050ms and holds, camera enters only then
+ * 2250–3850ms, foreground fully exits by 3850ms, panel+names land
+ * 4100–5700ms over a clear stage, settle 6100ms.
  * Preview/reduced-motion render the settled composition statically.
  */
 export type TaPhase = "cover" | "playing" | "settled";
@@ -1567,14 +1568,14 @@ function TembusAmbangStage(props: TaStageProps) {
   }));
   const petals = Array.from({ length: 10 }, (_, i) => ({
     left: `${8 + ((i * 83) % 84)}%`,
-    delay: `${2.1 + (i % 5) * 0.55}s`,
+    delay: `${2.6 + (i % 5) * 0.55}s`,
     dur: `${3.4 + (i % 4) * 0.8}s`,
     size: 9 + (i % 3) * 4,
   }));
   const dust = Array.from({ length: 10 }, (_, i) => ({
     left: `${12 + ((i * 67) % 76)}%`,
     top: `${18 + ((i * 43) % 58)}%`,
-    delay: `${1.8 + (i % 6) * 0.4}s`,
+    delay: `${2.3 + (i % 6) * 0.4}s`,
   }));
 
   return (
@@ -1860,9 +1861,9 @@ function TembusAmbangStage(props: TaStageProps) {
             className={styles.taHeroNames}
             aria-label={`${props.brideName} dan ${props.groomName}`}
           >
-            <TaKineticName name={props.brideName} delay={3950} />
+            <TaKineticName name={props.brideName} delay={4450} />
             <span className={styles.taAmp} aria-hidden="true">&amp;</span>
-            <TaKineticName name={props.groomName} delay={4350} />
+            <TaKineticName name={props.groomName} delay={4850} />
           </h2>
           <div className={styles.taDateRow}>
             <span className={styles.taDateLine} aria-hidden="true" />
@@ -2161,8 +2162,8 @@ export default function InvitationEngine({
     clearTaTimers();
     const tempo = opening?.tempo ?? 1;
     taTimersRef.current = [
-      window.setTimeout(() => setTaUnlocked(true), 4600 / tempo),
-      window.setTimeout(settleTa, 5600 / tempo),
+      window.setTimeout(() => setTaUnlocked(true), 5100 / tempo),
+      window.setTimeout(settleTa, 6100 / tempo),
     ];
   }, [ta, preview, opening?.tempo, setOpened, settleTa, clearTaTimers]);
   useEffect(() => clearTaTimers, [clearTaTimers]);

@@ -1152,8 +1152,8 @@
 
 /* Panel oval berornamen + kinetic type */
 .taPanel {
-  position: absolute; z-index: 20; left: 50%; top: 47%;
-  width: min(80cqw, 340px); aspect-ratio: 300 / 400;
+  position: absolute; z-index: 25; left: 50%; top: 47%;
+  width: min(80cqw, 340px, calc((100dvh - 120px) * 0.75)); aspect-ratio: 300 / 400;
   transform: translate(-50%, -50%) scale(0.82);
   opacity: 0; pointer-events: none;
 }
@@ -1299,7 +1299,7 @@
 .taSettled .taDoorL { transform: rotateY(-118deg); }
 .taSettled .taDoorR { transform: rotateY(118deg); }
 .taSettled .taForeNear { transform: scale(1.9) translateY(6%); opacity: 0; visibility: hidden; }
-.taSettled .taFore { transform: scale(1.05); opacity: 1; }
+.taSettled .taFore { transform: scale(1.45) translateY(14%); opacity: 0; visibility: hidden; }
 .taSettled .taPanel { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
 .taSettled .taRingDraw { stroke-dashoffset: 0; }
 .taSettled .taSave span, .taSettled .taDate span, .taSettled .taPlace span { transform: none; }
@@ -1313,38 +1313,38 @@
 .taSettled .taDust { opacity: 0.4; }
 .taSettled .taScrollCue { opacity: 1; }
 
-/* Playing — 6 beats, ±5.6s */
-.taPlaying .taSky { animation: taCamBg 1.6s var(--ta-ease-cam) 1.75s forwards; will-change: transform; }
-.taPlaying .taRays { animation: taRaysIn 2.2s var(--ta-ease-frame) 1.4s forwards; }
-.taPlaying .taMid { animation: taCamMid 1.85s var(--ta-ease-cam) 1.75s forwards; will-change: transform; }
-.taPlaying .taFog { animation: taFogThin 2s var(--ta-ease-frame) 1.75s forwards; }
+/* Playing — 6 beats, ±6.1s; doors fully open (0.55–2.05s) and hold before camera moves (2.25s); foreground fully exits by 3.85s, before panel lands (4.1s) */
+.taPlaying .taSky { animation: taCamBg 1.6s var(--ta-ease-cam) 2.25s forwards; will-change: transform; }
+.taPlaying .taRays { animation: taRaysIn 2.2s var(--ta-ease-frame) 1.9s forwards; }
+.taPlaying .taMid { animation: taCamMid 1.85s var(--ta-ease-cam) 2.25s forwards; will-change: transform; }
+.taPlaying .taFog { animation: taFogThin 2s var(--ta-ease-frame) 2.25s forwards; }
 .taPlaying .taFog i, .taPlaying .taMidHaze i { animation: taFogDrift 7s var(--ta-ease-sway) infinite alternate; }
 .taPlaying .taFog i:nth-child(2) { animation-direction: alternate-reverse; }
-.taPlaying .taGate { animation: taCamGate 1.6s var(--ta-ease-cam) 1.75s forwards; will-change: transform, opacity; }
-.taPlaying .taDoorL { animation: taDoorOpenL 1.3s var(--ta-ease-cam) 0.45s forwards; will-change: transform; }
-.taPlaying .taDoorR { animation: taDoorOpenR 1.3s var(--ta-ease-cam) 0.45s forwards; will-change: transform; }
-.taPlaying .taFanlight { animation: taFanlightPass 1.6s var(--ta-ease-cam) 1.75s forwards; }
-.taPlaying .taDoorSheen { animation: taSheenSweep 1.3s var(--ta-ease-frame) 0.45s forwards; }
+.taPlaying .taGate { animation: taCamGate 1.6s var(--ta-ease-cam) 2.25s forwards; will-change: transform, opacity; }
+.taPlaying .taDoorL { animation: taDoorOpenL 1.5s var(--ta-ease-cam) 0.55s forwards; will-change: transform; }
+.taPlaying .taDoorR { animation: taDoorOpenR 1.5s var(--ta-ease-cam) 0.55s forwards; will-change: transform; }
+.taPlaying .taFanlight { animation: taFanlightPass 1.6s var(--ta-ease-cam) 2.25s forwards; }
+.taPlaying .taDoorSheen { animation: taSheenSweep 1.5s var(--ta-ease-frame) 0.55s forwards; }
 .taPlaying .taRing { animation: taRingSwing 1.5s var(--ta-ease-sway) 0.1s; }
-.taPlaying .taBloom { animation: taBloomPeak 1.6s var(--ta-ease-frame) 1.75s forwards; }
-.taPlaying .taForeNear { animation: taForeExit 1.15s var(--ta-ease-cam) 1.75s forwards; will-change: transform, opacity; }
-.taPlaying .taFore { animation: taForeFrame 1.6s var(--ta-ease-frame) 2.1s forwards; }
-.taPlaying .taCover { animation: taCoverLift 0.95s var(--ta-ease-frame) 0.25s forwards; }
-.taPlaying .taPanel { animation: taPanelIn 1.6s var(--ta-ease-panel) 3.6s forwards; will-change: transform, opacity; }
-.taPlaying .taRingDraw { animation: taRingDraw 1.35s var(--ta-ease-panel) 3.65s forwards; }
-.taPlaying .taGoldSheen { animation: taGoldSweep 1.1s var(--ta-ease-frame) 4.35s forwards; }
-.taPlaying .taSave span { animation: taRise 0.75s var(--ta-ease-panel) 3.85s forwards; }
+.taPlaying .taBloom { animation: taBloomPeak 1.6s var(--ta-ease-frame) 2.25s forwards; }
+.taPlaying .taForeNear { animation: taForeExit 1.15s var(--ta-ease-cam) 2.25s forwards; will-change: transform, opacity; }
+.taPlaying .taFore { animation: taForeFrame 1.5s var(--ta-ease-frame) 2.35s forwards; }
+.taPlaying .taCover { animation: taCoverLift 0.55s var(--ta-ease-frame) 0.15s forwards; }
+.taPlaying .taPanel { animation: taPanelIn 1.6s var(--ta-ease-panel) 4.1s forwards; will-change: transform, opacity; }
+.taPlaying .taRingDraw { animation: taRingDraw 1.35s var(--ta-ease-panel) 4.15s forwards; }
+.taPlaying .taGoldSheen { animation: taGoldSweep 1.1s var(--ta-ease-frame) 4.85s forwards; }
+.taPlaying .taSave span { animation: taRise 0.75s var(--ta-ease-panel) 4.35s forwards; }
 .taPlaying .taLtr { animation: taLetterRise 0.8s var(--ta-ease-panel) forwards; }
-.taPlaying .taAmp { animation: taAmpIn 0.7s var(--ta-ease-panel) 4.3s forwards; }
-.taPlaying .taOrnLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 3.8s forwards; }
-.taPlaying .taOrnDia { animation: taDiaIn 0.6s var(--ta-ease-panel) 4.05s forwards; }
-.taPlaying .taDateLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 4.65s forwards; }
-.taPlaying .taDate span { animation: taRise 0.75s var(--ta-ease-panel) 4.7s forwards; }
-.taPlaying .taPlace span { animation: taRise 0.75s var(--ta-ease-panel) 4.9s forwards; }
+.taPlaying .taAmp { animation: taAmpIn 0.7s var(--ta-ease-panel) 4.8s forwards; }
+.taPlaying .taOrnLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 4.3s forwards; }
+.taPlaying .taOrnDia { animation: taDiaIn 0.6s var(--ta-ease-panel) 4.55s forwards; }
+.taPlaying .taDateLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 5.15s forwards; }
+.taPlaying .taDate span { animation: taRise 0.75s var(--ta-ease-panel) 5.2s forwards; }
+.taPlaying .taPlace span { animation: taRise 0.75s var(--ta-ease-panel) 5.4s forwards; }
 .taPlaying .taPetal { animation: taPetalFall linear forwards; }
 .taPlaying .taDust { animation: taDustTwinkle 1.8s var(--ta-ease-sway) infinite alternate; }
-.taPlaying .taBflyMain { animation: taBflyPath 3.5s var(--ta-ease-frame) 2.05s forwards; }
-.taPlaying .taBflyFar { animation: taBflyFarPath 3.4s var(--ta-ease-frame) 2.3s forwards; }
+.taPlaying .taBflyMain { animation: taBflyPath 3.5s var(--ta-ease-frame) 2.55s forwards; }
+.taPlaying .taBflyFar { animation: taBflyFarPath 3.4s var(--ta-ease-frame) 2.8s forwards; }
 .taPlaying .taWingL { animation: taFlapL 0.42s var(--ta-ease-sway) infinite alternate; }
 .taPlaying .taWingR { animation: taFlapR 0.42s var(--ta-ease-sway) infinite alternate; }
 .taPlaying .taSway { animation: taSway 3.8s var(--ta-ease-sway) infinite alternate; }
@@ -1382,8 +1382,9 @@
 }
 @keyframes taForeExit { to { transform: scale(1.9) translateY(6%); opacity: 0; visibility: hidden; } }
 @keyframes taForeFrame {
-  from { transform: scale(1.14) translateY(3%); opacity: 0.75; }
-  to { transform: scale(1.05); opacity: 1; }
+  0% { transform: scale(1.02); opacity: 0.92; }
+  55% { transform: scale(1.22) translateY(7%); opacity: 0.55; }
+  100% { transform: scale(1.45) translateY(14%); opacity: 0; visibility: hidden; }
 }
 @keyframes taCoverLift {
   to { opacity: 0; transform: translateY(-38px) scale(0.985); visibility: hidden; }
@@ -1459,7 +1460,7 @@
   .taStage *, .taStage *::before, .taStage *::after { animation: none !important; transition: none !important; }
   .taPlaying .taSky { transform: scale(1.06); }
   .taPlaying .taMid { transform: scale(1.16); }
-  .taPlaying .taGate, .taPlaying .taForeNear { opacity: 0; visibility: hidden; }
+  .taPlaying .taGate, .taPlaying .taForeNear, .taPlaying .taFore { opacity: 0; visibility: hidden; }
   .taPlaying .taPanel { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .taPlaying .taCover { opacity: 0; visibility: hidden; }
   .taPlaying .taLtr, .taPlaying .taSave span, .taPlaying .taDate span,
