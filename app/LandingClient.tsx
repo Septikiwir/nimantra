@@ -11,6 +11,16 @@ const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^
 
 const TEMPLATE_GRADIENTS = [styles.tplA, styles.tplB, styles.tplC, styles.tplD];
 
+// Gaya font frasa aksen hero, bergantian tiap 1,5 detik. Semua font sudah
+// dimuat proyek (layout + @font-face), tidak ada font baru yang ditambah.
+const ACCENT_FONT_STYLES = [
+  styles.accentSerifItalic,
+  styles.accentDreamAvenue,
+  styles.accentSmallCaps,
+  styles.accentSansItalic,
+  styles.accentJostCaps,
+];
+
 function Icon({ path }: { path: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -32,6 +42,19 @@ export default function LandingClient({ content }: { content: LandingContent }) 
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [accentStyle, setAccentStyle] = useState(0);
+
+  // Frasa aksen hero berganti gaya font tiap 1,5 detik. Pengguna
+  // prefers-reduced-motion tetap pada satu gaya (serif miring awal).
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden || motion.matches) return;
+      setAccentStyle((i) => (i + 1) % ACCENT_FONT_STYLES.length);
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -114,7 +137,20 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <div className={styles.heroCopy}>
               <p className={styles.badge}>{content.hero.badge}</p>
               <h1 className={styles.heroTitle}>
-                {content.hero.title} <em>{content.hero.titleAccent}</em>
+                {content.hero.title}{" "}
+                <em className={styles.heroAccent}>
+                  {ACCENT_FONT_STYLES.map((fontClass, i) => (
+                    <span
+                      key={fontClass}
+                      aria-hidden={i !== accentStyle}
+                      className={`${styles.heroAccentWord} ${fontClass} ${
+                        i === accentStyle ? styles.accentActive : ""
+                      }`}
+                    >
+                      {content.hero.titleAccent}
+                    </span>
+                  ))}
+                </em>
               </h1>
               <p className={styles.heroSub}>{content.hero.subtitle}</p>
               <div className={styles.heroCtas}>
