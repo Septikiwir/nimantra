@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { LandingContent } from "@/lib/landing-content";
 import styles from "./page.module.css";
-import CatalogPreview from "./CatalogPreview";
-import { getTemplateMeta } from "@/lib/templates";
+import CatalogGrid from "./CatalogGrid";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
 
@@ -288,58 +287,9 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <h2 className={styles.sectionTitle}>Setiap desain bisa kamu lihat langsung.</h2>
             <p className={styles.sectionSub}>
               Setiap kartu menampilkan pratinjau langsung template aslinya — statis, tanpa bisa mengisi
-              RSVP atau ucapan. Buka demonya untuk merasakan tampilannya di ponselmu.
+              RSVP atau ucapan. Di sini ditampilkan 12 template — saring per kategori, atau buka View All untuk semua template.
             </p>
-            <div className={styles.templateGrid}>
-              {content.templates.map((tpl, i) => {
-                const category = getTemplateMeta(tpl.version)?.category;
-                const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
-                return (
-                <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
-                  {/* Katalog simple opsi A: tanpa kartu putih luar dan
-                      tanpa area gradasi — bingkai ponsel langsung di atas
-                      latar cream, nama + pill di bawahnya. Tombol lingkaran
-                      gelap muncul saat hover/fokus di sudut bawah preview —
-                      kiri Pesan (WhatsApp), kanan panah diagonal Lihat Demo.
-                      Di perangkat sentuh tombol selalu tampil. */}
-                  <div className={styles.templateArt}>
-                    <CatalogPreview version={tpl.version} />
-                    <a
-                      href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
-                      target={waTarget}
-                      rel={waRel}
-                      aria-label={`Pesan template ${tpl.name} lewat WhatsApp`}
-                      title="Pesan lewat WhatsApp"
-                      className={`${styles.templateFab} ${styles.templateFabLeft}`}
-                    >
-                      <Icon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </a>
-                    {tpl.demoUrl && (
-                      <a
-                        href={tpl.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Lihat demo template ${tpl.name}`}
-                        title="Lihat Demo"
-                        className={`${styles.templateFab} ${styles.templateFabRight}`}
-                      >
-                        <Icon path="M7 17L17 7M8 7h9v9" />
-                      </a>
-                    )}
-                  </div>
-                  <div className={styles.templateBody}>
-                    <div className={styles.templateMeta}>
-                      <h3>{tpl.name}</h3>
-                      <div className={styles.templatePills}>
-                        {category && <span className={styles.templatePill}>{category}</span>}
-                        {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-                );
-              })}
-            </div>
+            <CatalogGrid templates={content.templates} whatsapp={whatsapp} limit={12} showViewAll />
           </div>
         </section>
 
