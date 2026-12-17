@@ -1,50 +1,21 @@
 import type { Metadata } from "next";
-import {
-  Cormorant_Garamond,
-  Cormorant_SC,
-  EB_Garamond,
-  Fraunces,
-  Plus_Jakarta_Sans,
-  Jost,
-} from "next/font/google";
+// Font di-self-host lewat paket Fontsource (file woff2 ikut node_modules)
+// agar build tidak bergantung pada unduhan Google Fonts saat deployment.
+// Keluarga, weight, dan nama variabel CSS sama persis seperti sebelumnya;
+// variabel didefinisikan di globals.css.
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/eb-garamond";
+import "@fontsource-variable/eb-garamond/wght-italic.css";
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
+import "@fontsource/cormorant-sc/latin-300.css";
+import "@fontsource/cormorant-sc/latin-400.css";
+import "@fontsource/cormorant-sc/latin-500.css";
+import "@fontsource-variable/jost";
+import "@fontsource-variable/jost/wght-italic.css";
 import "./globals.css";
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
-const ebGaramond = EB_Garamond({
-  variable: "--font-eb-garamond",
-  subsets: ["latin"],
-});
-
-const cormorantGaramond = Cormorant_Garamond({
-  variable: "--font-cormorant-garamond",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const cormorantSC = Cormorant_SC({
-  variable: "--font-cormorant-sc",
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-});
-
-const jost = Jost({
-  variable: "--font-jost",
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-});
-
-
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nimantra.vercel.app"),
@@ -87,10 +58,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="id"
-      className={`${fraunces.variable} ${ebGaramond.variable} ${cormorantGaramond.variable} ${cormorantSC.variable} ${plusJakartaSans.variable} ${jost.variable}`}
-    >
+    <html lang="id">
       <head>
 
       </head>

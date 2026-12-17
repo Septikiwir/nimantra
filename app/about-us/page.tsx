@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CmsBody from "../CmsBody";
+import AboutInteractive from "./AboutInteractive";
 import { LandingCta, LandingFooter, LandingNav } from "../LandingChrome";
 import styles from "../page.module.css";
 import { loadLandingContent } from "@/lib/landing-server";
@@ -41,35 +41,7 @@ export default async function AboutPage() {
 
         <section className={`${styles.section} ${styles.sectionWhite}`}>
           <div className={styles.container}>
-            <div className={styles.folderGrid4} style={{ marginBottom: 40 }}>
-              {about.values.map((value, i) => (
-                <article key={i} className={styles.folderCard}>
-                  <span className={styles.folderCardNum}>{String(i + 1).padStart(2, "0")}</span>
-                  <h2 style={{ fontSize: "1.35rem", margin: 0 }}>{value.title}</h2>
-                  <p style={{ fontSize: "0.95rem", color: "#555c69", margin: 0 }}>{value.description}</p>
-                </article>
-              ))}
-            </div>
-
-            <div className={styles.timelineList}>
-              <article className={styles.timelineCard}>
-                <span className={styles.stepCircle}>01</span>
-                <div>
-                  <h2 style={{ fontSize: "1.65rem", margin: "0 0 10px" }}>Cerita Kami</h2>
-                  <CmsBody body={about.story} />
-                </div>
-              </article>
-
-              {about.sections.map((section, i) => (
-                <article key={i} className={styles.timelineCard}>
-                  <span className={styles.stepCircle}>{String(i + 2).padStart(2, "0")}</span>
-                  <div>
-                    <h2 style={{ fontSize: "1.65rem", margin: "0 0 10px" }}>{section.title}</h2>
-                    <CmsBody body={section.body} />
-                  </div>
-                </article>
-              ))}
-            </div>
+            <AboutInteractive about={about} />
           </div>
         </section>
 

@@ -15,6 +15,16 @@
 }
 
 :root {
+  /* Font self-host (Fontsource): nama variabel sama persis seperti
+     next/font/google sebelumnya, jadi template V1-V4 dan landing
+     tidak perlu disentuh. */
+  --font-fraunces: 'Fraunces Variable';
+  --font-eb-garamond: 'EB Garamond Variable';
+  --font-cormorant-garamond: 'Cormorant Garamond Variable';
+  --font-plus-jakarta-sans: 'Plus Jakarta Sans Variable';
+  --font-cormorant-sc: 'Cormorant SC';
+  --font-jost: 'Jost Variable';
+
   --burgundy: #4a0e1a;
   --burgundy-mid: #6b1828;
   --burgundy-light: #8b2535;
