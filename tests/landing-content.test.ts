@@ -5,7 +5,23 @@ import {
   normalizeLandingContent,
 } from "../lib/landing-content.ts";
 
-test("dummy defaults carry no invented claims", () => {
+test("dummy defaults are complete, realistic, and marked for CMS revision", () => {
+  const d = DEFAULT_LANDING_CONTENT;
+  // Harga/testimoni/FAQ dummy terisi penuh, bukan placeholder kosong.
+  assert.deepEqual(d.packages.map((pkg) => pkg.price), ["Rp 99.000", "Rp 149.000", "Rp 249.000"]);
+  assert.equal(d.packages.filter((pkg) => pkg.highlighted).length, 1);
+  assert.equal(d.testimonials.length, 3);
+  assert.ok(d.testimonials.every((t) => t.detail.includes("(contoh)")));
+  assert.equal(d.faqs.length, 8);
+  assert.ok(d.faqs.every((f) => f.answer.length > 40));
+  // Kontak/sosial dummy terisi; WhatsApp sengaja kosong agar tombol chat
+  // tidak mengarah ke nomor dummy milik orang lain.
+  assert.equal(d.contact.whatsapp, "");
+  assert.match(d.contact.email, /@/);
+  assert.match(d.contact.instagram, /^https:\/\/instagram\.com\//);
+  assert.match(d.contact.tiktok, /^https:\/\/tiktok\.com\//);
+  assert.match(d.contact.address, /dummy/);
+  assert.ok(d.contact.hours.length > 0);
   const text = JSON.stringify(DEFAULT_LANDING_CONTENT).toLowerCase();
   assert.equal(text.includes("4.000"), false);
   assert.equal(text.includes("4000"), false);
@@ -35,17 +51,25 @@ test("normalize sanitizes urls and whatsapp", () => {
     templates: [{ version: "v9", name: "X", demoUrl: "//evil.example" }],
   });
   assert.equal(content.contact.whatsapp, "6281234567890");
-  assert.equal(content.contact.instagram, "");
+  // Field kontak yang tidak ada di dokumen lama jatuh ke dummy default,
+  // tetapi string kosong yang disengaja tetap kosong.
+  const noContact = normalizeLandingContent({});
+  assert.equal(noContact.contact.email, DEFAULT_LANDING_CONTENT.contact.email);
+  const cleared = normalizeLandingContent({ contact: { email: "" } });
+  assert.equal(cleared.contact.email, "");
+  assert.equal(content.contact.instagram, DEFAULT_LANDING_CONTENT.contact.instagram);
   assert.equal(content.contact.tiktok, "https://tiktok.com/@nimantra");
   assert.equal(content.templates[0].version, "v1");
   assert.equal(content.templates[0].demoUrl, DEFAULT_LANDING_CONTENT.templates[0].demoUrl);
 });
 
-test("partner defaults are honest placeholders and old CMS docs gain them", () => {
+test("partner dummy defaults are marked and old CMS docs gain them", () => {
   const partner = DEFAULT_LANDING_CONTENT.partner;
   assert.equal(partner.highlights.length, 3);
   assert.equal(partner.sections.length, 6);
-  assert.match(partner.commission, /belum ditetapkan/);
+  assert.match(partner.commission, /20%/);
+  assert.match(partner.commission, /dummy/);
+  assert.equal(partner.faqs.length, 6);
   const oldDoc = normalizeLandingContent({ hero: { title: "Judul lama" } });
   assert.deepEqual(oldDoc.partner, partner);
   const edited = normalizeLandingContent({
