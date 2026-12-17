@@ -237,10 +237,10 @@
 .catalogPhone {
   position: relative; z-index: 1; width: min(322px, 100%);
   box-sizing: border-box; border-radius: 32px; padding: 8px;
-  background: #0d2016; box-shadow: 0 30px 56px rgba(11,46,28,.42);
-  transition: transform .25s ease;
+  background: #0d2016; box-shadow: 0 10px 24px rgba(11,46,28,.14);
+  transition: transform .25s ease, box-shadow .25s ease;
 }
-.templateCard:hover .catalogPhone, .templateCard:focus-within .catalogPhone { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gold-line), 0 34px 60px rgba(11,46,28,.45); }
+.templateCard:hover .catalogPhone, .templateCard:focus-within .catalogPhone { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gold-line), 0 14px 30px rgba(11,46,28,.18); }
 /* Tombol lingkaran gelap di sudut bawah area preview, pola galeri
    SaaS: kiri Pesan/WhatsApp, kanan panah diagonal Lihat Demo.
    Muncul saat hover/fokus; selalu tampil di perangkat sentuh. */
