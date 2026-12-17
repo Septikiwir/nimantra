@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import CatalogGrid from "../CatalogGrid";
 import styles from "../page.module.css";
 import { supabase } from "@/lib/supabase";
@@ -49,12 +50,12 @@ export default async function KatalogPage({
         <section className={styles.section} style={{ paddingTop: 0 }}>
           <div className={styles.container}>
             <div className={styles.catalogPageHead}>
-              <a href="/" className={styles.catalogPageBack}>
+              <Link href="/" className={styles.catalogPageBack}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M19 12H5M12 19l-7-7 7-7" />
                 </svg>
                 Kembali ke beranda
-              </a>
+              </Link>
               <p className={styles.eyebrow}>Katalog</p>
               <h1 className={styles.sectionTitle}>Semua {content.templates.length} template Nimantra.</h1>
               <p className={styles.sectionSub}>

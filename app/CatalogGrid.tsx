@@ -14,6 +14,7 @@
  */
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import type { LandingTemplate } from "@/lib/landing-content";
 import { getTemplateMeta } from "@/lib/templates";
 import CatalogPreview from "./CatalogPreview";
@@ -155,10 +156,10 @@ export default function CatalogGrid({
 
       {showViewAll && (
         <div className={styles.catalogViewAll}>
-          <a href={viewAllHref} className={styles.btnOutline}>
+          <Link href={viewAllHref} className={styles.btnOutline}>
             View All — lihat semua {templates.length} template
             <ChipIcon path="M7 17L17 7M8 7h9v9" />
-          </a>
+          </Link>
         </div>
       )}
     </>
