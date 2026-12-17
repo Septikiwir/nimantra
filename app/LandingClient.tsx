@@ -103,6 +103,14 @@ const FEATURE_ICONS = [
   "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
 ];
 
+// Ikon langkah Cara Pesan: chat, pilih desain, kirim data, bagikan tautan.
+const STEP_ICONS = [
+  "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  "M3 3h18v18H3zM3 9h18M9 21V9",
+  "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z",
+  "m22 2-7 20-4-9-9-4Z M22 2 11 13",
+];
+
 export default function LandingClient({ content }: { content: LandingContent }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -407,14 +415,28 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         </section>
 
         {/* ─── Cara pesan ─── */}
-        <section id="cara-pesan" className={`${styles.section} ${styles.sectionSage}`}>
+        {/* Pola contoh user (roommaster): kartu langkah besar bertingkat
+            menurun diagonal, warna pastel bergradasi makin kuat tiap
+            langkah (sage ke emerald), lingkaran nomor di kanan atas,
+            teks serif besar di bawah kartu, latar garis tipis samar.
+            Isi langkah tetap dari CMS. */}
+        <section id="cara-pesan" className={`${styles.section} ${styles.sectionSage} ${styles.stepsSection}`}>
           <div className={styles.container}>
-            <p className={styles.eyebrow}>Cara Pesan</p>
-            <h2 className={styles.sectionTitle}>Kamu tidak perlu bisa desain.</h2>
+            <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Cara Pesan</p>
+            <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Kamu tidak perlu <span>bisa desain.</span></h2>
             <ol className={styles.steps}>
               {content.steps.map((step, i) => (
-                <li key={i} className={styles.step}>
-                  <span className={styles.stepNum}>{i + 1}</span>
+                <li
+                  key={i}
+                  data-num={String(i + 1).padStart(2, "0")}
+                  className={styles.step}
+                >
+                  <div className={styles.stepTop}>
+                    <span className={styles.stepIcon}>
+                      <Icon path={STEP_ICONS[i % STEP_ICONS.length]} />
+                    </span>
+                    <span className={styles.stepNum}>{String(i + 1).padStart(2, "0")}</span>
+                  </div>
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </li>
@@ -424,18 +446,28 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         </section>
 
         {/* ─── Testimoni ─── */}
+        {/* Kartu membulat besar seirama bento: tanda kutip serif besar,
+            kartu pertama panel emerald gelap, avatar inisial. Isi dan
+            label contoh tetap dari CMS apa adanya. */}
         <section id="testimoni" className={styles.section}>
           <div className={styles.container}>
-            <p className={styles.eyebrow}>Testimoni</p>
-            <h2 className={styles.sectionTitle}>Kata mereka yang sudah memakai.</h2>
-            <p className={styles.sectionSub}>Testimoni di bawah ini masih contoh dan akan diganti testimoni asli.</p>
+            <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Testimoni</p>
+            <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Kata mereka yang <span>sudah memakai.</span></h2>
+            <p className={`${styles.sectionSub} ${styles.sectionSubLeft}`}>Testimoni di bawah ini masih contoh dan akan diganti testimoni asli.</p>
             <div className={styles.testimonialGrid}>
               {content.testimonials.map((t, i) => (
-                <figure key={i} className={styles.testimonialCard}>
+                <figure
+                  key={i}
+                  className={`${styles.testimonialCard} ${i === 0 ? styles.testimonialDark : ""}`}
+                >
+                  <span className={styles.testimonialMark} aria-hidden="true">&ldquo;</span>
                   <blockquote>{t.quote}</blockquote>
                   <figcaption>
-                    <strong>{t.name}</strong>
-                    {t.detail && <span>{t.detail}</span>}
+                    <span className={styles.testimonialAvatar} aria-hidden="true">{t.name.charAt(0)}</span>
+                    <span className={styles.testimonialWho}>
+                      <strong>{t.name}</strong>
+                      {t.detail && <span>{t.detail}</span>}
+                    </span>
                   </figcaption>
                 </figure>
               ))}
@@ -504,15 +536,39 @@ export default function LandingClient({ content }: { content: LandingContent }) 
           </div>
         </section>
 
-        {/* ─── CTA ─── */}
+        {/* ─── CTA penutup ─── */}
+        {/* Pola contoh user (roommaster): panel besar membulat warna
+            solid emerald nimantra, judul serif besar di kiri, paragraf
+            pendukung, tombol pill putih, ilustrasi garis tipis undangan
+            di kanan dengan chip kecil melayang berisi keunggulan jujur.
+            Isi CTA tetap dari CMS, tanpa klaim dummy baru. */}
         <section className={styles.section}>
           <div className={styles.container}>
             <div className={styles.ctaPanel}>
-              <h2>{content.cta.title}</h2>
-              <p>{content.cta.subtitle}</p>
-              <a href={waHref("Halo Nimantra, saya ingin membuat undangan digital.")} target={waTarget} rel={waRel} className={styles.btnCream}>
-                Chat WhatsApp
-              </a>
+              <div className={styles.ctaCopy}>
+                <h2>{content.cta.title}</h2>
+                <p>{content.cta.subtitle}</p>
+                <a href={waHref("Halo Nimantra, saya ingin membuat undangan digital.")} target={waTarget} rel={waRel} className={`${styles.btnCream} ${styles.ctaBtn}`}>
+                  Chat WhatsApp <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <div className={styles.ctaArt} aria-hidden="true">
+                <svg viewBox="0 0 360 380" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                  <rect x="105" y="18" width="150" height="310" rx="26" />
+                  <line x1="158" y1="38" x2="202" y2="38" />
+                  <path d="M132 300 V150 a48 48 0 0 1 96 0 V300" />
+                  <circle cx="180" cy="128" r="17" />
+                  <path d="M132 252 q24-22 48 0 q24 22 48 0" />
+                  <path d="M132 278 q24-22 48 0 q24 22 48 0" />
+                  <circle cx="166" cy="206" r="11" />
+                  <circle cx="194" cy="206" r="11" />
+                  <path d="M60 92 q14-16 30-6 M270 66 q16-10 30 4 M52 286 q16 12 34 2 M276 300 q18 8 32-4" />
+                  <path d="M84 176 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z M282 150 l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z" />
+                </svg>
+                <span className={`${styles.ctaChip} ${styles.ctaChipA}`}>✓ RSVP &amp; ucapan</span>
+                <span className={`${styles.ctaChip} ${styles.ctaChipB}`}>Amplop digital QRIS</span>
+                <span className={`${styles.ctaChip} ${styles.ctaChipC}`}>24 template pilihan</span>
+              </div>
             </div>
           </div>
         </section>
