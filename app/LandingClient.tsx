@@ -541,7 +541,11 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 <animate attributeName="startOffset" from="0" to="-560" dur="18s" repeatCount="indefinite" />
                 {[0, 1, 2, 3, 4].map((i) => (
                   <tspan key={i} textLength="560" lengthAdjust="spacingAndGlyphs">
-                    UNDANGAN PERNIKAHAN DIGITAL ✦ NIMANTRA ✦{" "}
+                    {"UNDANGAN PERNIKAHAN DIGITAL "}
+                    <tspan className={styles.footerRibbonStar}>✦</tspan>
+                    {" NIMANTRA "}
+                    <tspan className={styles.footerRibbonStar}>✦</tspan>
+                    {" "}
                   </tspan>
                 ))}
               </textPath>
@@ -550,7 +554,11 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               <textPath href="#nimantra-footer-ribbon" startOffset="-280">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <tspan key={i} textLength="560" lengthAdjust="spacingAndGlyphs">
-                    UNDANGAN PERNIKAHAN DIGITAL ✦ NIMANTRA ✦{" "}
+                    {"UNDANGAN PERNIKAHAN DIGITAL "}
+                    <tspan className={styles.footerRibbonStar}>✦</tspan>
+                    {" NIMANTRA "}
+                    <tspan className={styles.footerRibbonStar}>✦</tspan>
+                    {" "}
                   </tspan>
                 ))}
               </textPath>

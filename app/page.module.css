@@ -777,20 +777,40 @@
    kolom tautan berkelompok bergaris atas, baris bawah hak cipta. */
 .footer {
   position: relative; background: var(--emerald-dark); color: var(--sage-soft);
-  padding: 168px 0 0; margin-top: 84px; overflow: hidden;
+  /* Padding atas ikut membesar di layar sangat lebar karena pita ikut
+     membesar (lihat .footerRibbon svg), supaya pita tidak menimpa isi
+     footer. Overflow TIDAK disembunyikan: pita melintasi batas atas
+     footer, dan overflow:hidden di sini memotong rata bagian atas
+     lengkungan pita + teksnya. Luapan horizontal tetap dijaga
+     overflow-x: clip di .root dan overflow: hidden di .footerRibbon. */
+  padding: clamp(168px, 6.25vw, 280px) 0 0; margin-top: 84px;
 }
 .footerRibbon {
-  position: absolute; top: -72px; left: 0; right: 0; height: 180px;
+  position: absolute; top: min(-72px, -5vw); left: 0; right: 0; z-index: 1;
   overflow: hidden; pointer-events: none;
 }
 .footerRibbon svg {
-  display: block; width: max(100%, 960px); height: 180px;
+  display: block; width: max(100%, 960px);
+  /* Tinggi mengikuti rasio viewBox (1440x180) di layar lebar: dengan
+     preserveAspectRatio slice, tinggi tetap 180px di lebar >1440px
+     memotong pita secara vertikal. min-height menjaga skala teks
+     tetap seperti semula di lebar <=1440px (slice memotong
+     horizontal saja, sesuai pola marquee). */
+  height: auto; aspect-ratio: 8 / 1; min-height: 180px;
   position: relative; left: 50%; transform: translateX(-50%);
 }
 .footerRibbonBand { stroke: var(--sage); stroke-width: 58; fill: none; }
 .footerRibbonText {
   fill: var(--emerald-dark); font-size: 27px; font-weight: 800;
   letter-spacing: 1.5px; dominant-baseline: middle;
+}
+/* Bintang pemisah emas antik, lebih besar dari teks dan berhalo krem
+   tipis supaya mencolok beda dari teks emerald tetapi tetap terbaca
+   di atas pita sage (emas terang kontrasnya hanya ~1:1 di sage;
+   --gold-text 4,23:1). Bergerak mengikuti textPath yang sama. */
+.footerRibbonStar {
+  fill: var(--gold-text); font-size: 30px;
+  stroke: rgba(251, 250, 246, .9); stroke-width: .8; paint-order: stroke;
 }
 .footerRibbonStatic { display: none; }
 .footerTop {
@@ -925,8 +945,8 @@
   .faqIntro { position: static; }
   .faqSub { margin-bottom: 24px; }
   .footer { padding-top: 132px; margin-top: 64px; }
-  .footerRibbon { top: -58px; height: 150px; }
-  .footerRibbon svg { height: 150px; }
+  .footerRibbon { top: -58px; }
+  .footerRibbon svg { min-height: 150px; }
   .footerTop { grid-template-columns: 1fr; gap: 42px; margin-bottom: 56px; }
   .footerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 28px; }
   .ctaPanel { grid-template-columns: 1fr; gap: 44px; padding: 60px 30px; border-radius: 32px; text-align: center; }
