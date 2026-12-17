@@ -1,0 +1,167 @@
+"use client";
+
+/**
+ * Grid katalog bersama landing + halaman /katalog.
+ *
+ * Chip filter kategori diturunkan dari kategori yang benar-benar ada
+ * pada data katalog (metadata template), bukan daftar karangan.
+ * Di landing (limit=12) tampilan awal 12 template pertama; memilih
+ * kategori memfilter dari seluruh katalog lalu hasilnya tetap
+ * dibatasi 12, supaya kategori yang anggotanya berada di urutan
+ * belakang (mis. Floral, Luxury) tetap bisa dipilih dari landing.
+ * Tombol View All membawa kategori aktif ke /katalog.
+ * Di halaman /katalog semua template ditampilkan dengan chip yang sama.
+ */
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import type { LandingTemplate } from "@/lib/landing-content";
+import { getTemplateMeta } from "@/lib/templates";
+import CatalogPreview from "./CatalogPreview";
+import styles from "./page.module.css";
+
+const ALL = "Semua";
+
+// Ikon garis kecil per kategori (pola chip filter berikon), fallback
+// bintang untuk kategori baru dari CMS/metadata.
+const CATEGORY_ICONS: Record<string, string> = {
+  Semua: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  Klasik: "M12 3l9 5H3zM5 21h14M7 21v-9M12 21v-9M17 21v-9M3 12h18",
+  Adat: "M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6",
+  Modern: "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",
+  Floral:
+    "M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM12 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z",
+  Luxury: "M6 3h12l4 6-10 12L2 9zM2 9h20M12 21L8 9l4-6 4 6z",
+  Nature: "M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16zM4 21c4-6 8-10 12-12",
+  Vintage: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  Pemberkatan: "M12 3v18M7 8h10M5 21h14",
+  "Islami & Syar'i": "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+  "Tanpa Foto": "M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.4 12 21 12 21z",
+};
+const FALLBACK_ICON = "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z";
+
+function ChipIcon({ path }: { path: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
+export default function CatalogGrid({
+  templates,
+  whatsapp,
+  limit,
+  initialCategory,
+  showViewAll = false,
+}: {
+  templates: LandingTemplate[];
+  whatsapp: string;
+  limit?: number;
+  initialCategory?: string;
+  showViewAll?: boolean;
+}) {
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const tpl of templates) {
+      const category = getTemplateMeta(tpl.version)?.category;
+      if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
+    }
+    return [...counts.entries()].map(([name, count]) => ({ name, count }));
+  }, [templates]);
+
+  const [active, setActive] = useState<string>(
+    initialCategory && categories.some((c) => c.name === initialCategory) ? initialCategory : ALL,
+  );
+
+  const filtered =
+    active === ALL
+      ? templates
+      : templates.filter((tpl) => getTemplateMeta(tpl.version)?.category === active);
+  const shown = limit ? filtered.slice(0, limit) : filtered;
+
+  const waHref = (message: string) =>
+    whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}` : "/#cara-pesan";
+  const waTarget = whatsapp ? "_blank" : undefined;
+  const waRel = whatsapp ? "noopener noreferrer" : undefined;
+
+  const viewAllHref = active === ALL ? "/katalog" : `/katalog?kategori=${encodeURIComponent(active)}`;
+
+  return (
+    <>
+      <div className={styles.catalogFilters} role="group" aria-label="Filter kategori template">
+        {[{ name: ALL, count: templates.length }, ...categories].map(({ name, count }) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={active === name}
+            onClick={() => setActive(name)}
+            className={`${styles.catalogChip} ${active === name ? styles.catalogChipActive : ""}`}
+          >
+            <ChipIcon path={CATEGORY_ICONS[name] ?? FALLBACK_ICON} />
+            {name}
+            <span className={styles.catalogChipCount}>{count}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.templateGrid}>
+        {shown.map((tpl, i) => {
+          const category = getTemplateMeta(tpl.version)?.category;
+          const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
+          return (
+            <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
+              <div className={styles.templateArt}>
+                <CatalogPreview version={tpl.version} />
+                <a
+                  href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
+                  target={waTarget}
+                  rel={waRel}
+                  aria-label={`Pesan template ${tpl.name} lewat WhatsApp`}
+                  title="Pesan lewat WhatsApp"
+                  className={`${styles.templateFab} ${styles.templateFabLeft}`}
+                >
+                  <ChipIcon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </a>
+                {tpl.demoUrl && (
+                  <a
+                    href={tpl.demoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Lihat demo template ${tpl.name}`}
+                    title="Lihat Demo"
+                    className={`${styles.templateFab} ${styles.templateFabRight}`}
+                  >
+                    <ChipIcon path="M7 17L17 7M8 7h9v9" />
+                  </a>
+                )}
+              </div>
+              <div className={styles.templateBody}>
+                <div className={styles.templateMeta}>
+                  <h3>{tpl.name}</h3>
+                  <div className={styles.templatePills}>
+                    {category && <span className={styles.templatePill}>{category}</span>}
+                    {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {shown.length === 0 && (
+        <p className={styles.catalogEmpty}>Belum ada template pada kategori ini.</p>
+      )}
+
+      {showViewAll && (
+        <div className={styles.catalogViewAll}>
+          <Link href={viewAllHref} className={styles.btnOutline}>
+            View All — lihat semua {templates.length} template
+            <ChipIcon path="M7 17L17 7M8 7h9v9" />
+          </Link>
+        </div>
+      )}
+    </>
+  );
+}

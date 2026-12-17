@@ -223,6 +223,63 @@
    Bingkai ponsel langsung di atas latar cream; nama + pill di bawahnya.
    Grid 4 kolom desktop/laptop, 3 kolom tablet, 2 kolom mobile supaya
    24 template bisa dipindai cepat dan scroll katalog jauh lebih pendek. */
+/* Chip filter kategori katalog: gelap tegas seperti referensi, tetapi
+   emerald nimantra di atas cream (bukan hitam persis), aksen emas pada
+   ikon/jumlah/hover. Di mobile deretannya bisa digeser horizontal. */
+.catalogFilters {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  margin: 0 auto 44px; max-width: 980px;
+}
+.catalogChip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  background: #fff; color: var(--ink);
+  border: 1px solid var(--line);
+  font: inherit; font-size: 14px; font-weight: 650; white-space: nowrap;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.catalogChip svg { width: 16px; height: 16px; color: var(--gold-text); flex: 0 0 auto; }
+.catalogChip:hover { border-color: var(--gold); background: var(--gold-soft); transform: translateY(-1px); }
+.catalogChipCount {
+  font-size: 11.5px; font-weight: 750; line-height: 1;
+  padding: 4px 7px; border-radius: 999px;
+  background: var(--sage-pale); color: var(--emerald-deep);
+  border: 1px solid var(--gold-line);
+}
+.catalogChipActive {
+  background: var(--emerald-dark); color: var(--cream);
+  border-color: var(--emerald-dark);
+  box-shadow: inset 0 0 0 1px rgba(217,182,74,.55), 0 10px 22px rgba(11,46,28,.22);
+}
+.catalogChipActive svg { color: var(--gold-bright); }
+.catalogChipActive .catalogChipCount {
+  background: rgba(251,250,246,.14); color: var(--gold-bright);
+  border-color: rgba(217,182,74,.55);
+}
+.catalogChip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.catalogEmpty { text-align: center; color: var(--ink-soft); font-weight: 600; margin: 0; }
+.catalogViewAll { display: flex; justify-content: center; margin-top: 52px; }
+.catalogViewAll svg { width: 16px; height: 16px; color: var(--gold-text); }
+/* Halaman khusus /katalog: kepala sederhana tema sama, tanpa hero orbit. */
+.catalogPageHead { padding: 64px 0 8px; text-align: center; }
+.catalogPageBack {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--emerald); font-weight: 700; font-size: 14.5px;
+  text-decoration: none; margin-bottom: 28px;
+}
+.catalogPageBack svg { width: 16px; height: 16px; color: var(--gold-text); }
+.catalogPageBack:hover { color: var(--emerald-dark); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+@media (max-width: 640px) {
+  .catalogFilters {
+    flex-wrap: nowrap; justify-content: flex-start;
+    overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 32px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .catalogFilters::-webkit-scrollbar { display: none; }
+  .catalogChip { padding: 9px 15px; font-size: 13.5px; }
+  .catalogViewAll { margin-top: 40px; }
+  .catalogPageHead { padding-top: 44px; }
+}
 .templateGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
 .templateCard {
   display: flex; flex-direction: column; min-width: 0;
@@ -236,11 +293,11 @@
    inert + pointer-events:none make it a pure showcase. */
 .catalogPhone {
   position: relative; z-index: 1; width: min(322px, 100%);
-  box-sizing: border-box; border-radius: 32px; padding: 8px;
-  background: #0d2016; box-shadow: 0 30px 56px rgba(11,46,28,.42);
-  transition: transform .25s ease;
+  box-sizing: border-box; border-radius: 28px; padding: 3px;
+  background: #0d2016; box-shadow: 0 10px 24px rgba(11,46,28,.14);
+  transition: transform .25s ease, box-shadow .25s ease;
 }
-.templateCard:hover .catalogPhone, .templateCard:focus-within .catalogPhone { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gold-line), 0 34px 60px rgba(11,46,28,.45); }
+.templateCard:hover .catalogPhone, .templateCard:focus-within .catalogPhone { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--gold-line), 0 14px 30px rgba(11,46,28,.18); }
 /* Tombol lingkaran gelap di sudut bawah area preview, pola galeri
    SaaS: kiri Pesan/WhatsApp, kanan panah diagonal Lihat Demo.
    Muncul saat hover/fokus; selalu tampil di perangkat sentuh. */
@@ -265,7 +322,7 @@
 }
 .catalogScreen {
   /* The screen itself carries the 390/640 stage ratio (the outer frame
-     adds its 9px bezel around it), so the scaled stage fills the screen
+     adds its slim 3px bezel around it), so the scaled stage fills the screen
      exactly with no right/bottom clipping or leftover gap. */
   position: relative; width: 100%; aspect-ratio: 390 / 640;
   border-radius: 25px; overflow: hidden;
@@ -422,9 +479,7 @@
   position: absolute; top: -34px; right: -10px; z-index: 2;
   width: 88px; height: 88px; border-radius: 50%; transform: rotate(10deg);
   display: flex; align-items: center; justify-content: center; text-align: center;
-  background:
-    radial-gradient(circle, #f6e7bd 0 58%, transparent 59%),
-    repeating-conic-gradient(from 0deg, var(--gold) 0 6deg, #96741d 6deg 12deg);
+  background: radial-gradient(circle, #f6e7bd 0 58%, transparent 59%);
   box-shadow: 0 0 0 2px rgba(217,182,74,.65), 0 14px 30px rgba(122,96,14,.35);
 }
 .packageBadge span {
@@ -433,6 +488,38 @@
   display: flex; align-items: center; justify-content: center; padding: 8px;
   font-size: 10.5px; font-weight: 800; line-height: 1.25;
   text-transform: uppercase; letter-spacing: 0.06em; color: #4a3803;
+}
+/* Kartu unggulan + segel berkilau: sapuan kilau emas halus berkala,
+   segel berputar sangat perlahan (hanya lapisan geriginya, teks tetap
+   tegak). pointer-events none, kontras teks tidak berubah. */
+.packageHot::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; z-index: 1;
+  background: linear-gradient(115deg, transparent 30%, rgba(244,234,208,.16) 45%, rgba(217,182,74,.28) 50%, rgba(244,234,208,.16) 55%, transparent 70%);
+  background-size: 260% 100%; background-position: 130% 0;
+  animation: packageShine 5.5s ease-in-out infinite;
+}
+@keyframes packageShine {
+  0%, 55% { background-position: 130% 0; }
+  85%, 100% { background-position: -40% 0; }
+}
+.packageBadge { overflow: visible; }
+.packageBadge::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--gold) 0 6deg, #96741d 6deg 12deg);
+  animation: sealSpin 30s linear infinite;
+}
+.packageBadge::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  pointer-events: none; z-index: 2;
+  background: linear-gradient(115deg, transparent 32%, rgba(255,252,240,.55) 50%, transparent 68%);
+  background-size: 260% 100%; background-position: 130% 0;
+  animation: packageShine 5.5s ease-in-out infinite;
+}
+@keyframes sealSpin { to { transform: rotate(360deg); } }
+.packageBadge span {
+  position: relative; z-index: 1;
+  background: radial-gradient(circle, #f9efce 0 68%, #f1dfae 100%);
 }
 .packageCard h3 { font-size: 21px; margin: 0 0 22px; color: var(--ink); }
 .packageCard h3::after {
@@ -682,7 +769,7 @@
    kolom tautan berkelompok bergaris atas, baris bawah hak cipta. */
 .footer {
   position: relative; background: var(--emerald-dark); color: var(--sage-soft);
-  padding: 168px 0 36px; margin-top: 84px;
+  padding: 168px 0 0; margin-top: 84px; overflow: hidden;
 }
 .footerRibbon {
   position: absolute; top: -72px; left: 0; right: 0; height: 180px;
@@ -751,6 +838,15 @@
 }
 .footerSocials a:hover { background: rgba(217,182,74,.14); border-color: rgba(217,182,74,.7); color: #e6cf9e; }
 .footerSocials svg { width: 19px; height: 19px; }
+
+.footerGiant { margin-top: 44px; line-height: 0; pointer-events: none; user-select: none; }
+.footerGiant svg { display: block; width: 100%; height: auto; }
+.footerGiant text {
+  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  font-size: 300px; font-weight: 800; letter-spacing: -6px;
+  fill: none; stroke: var(--gold-bright); stroke-width: 2.2;
+  stroke-dasharray: 7 6; opacity: .75;
+}
 
 .waFloat {
   position: fixed; right: 22px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 60;
@@ -834,7 +930,7 @@
 @media (max-width: 560px) {
   .steps { grid-template-columns: 1fr; }
   .templateGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 16px; }
-  .catalogPhone { border-radius: 24px; padding: 6px; }
+  .catalogPhone { border-radius: 22px; padding: 3px; }
   .catalogScreen { border-radius: 19px; }
   .templateFab { width: 44px; height: 44px; bottom: 10px; }
   .templateFabLeft { left: 10px; }
@@ -861,6 +957,7 @@
   .orbitCard { animation-play-state: paused; }
   .marqueeTrack { animation: none; }
   .ctaChip { animation: none; }
+  .packageHot::before, .packageBadge::before, .packageBadge::after { animation: none; }
   .footerRibbonAnimated { display: none; }
   .footerRibbonStatic { display: block; }
 }
