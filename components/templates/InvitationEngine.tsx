@@ -2136,6 +2136,9 @@ export default function InvitationEngine({
     [preview, onPreviewOpenedChange]
   );
 
+  const [taPhase, setTaPhase] = useState<TaPhase>("cover");
+  const [taUnlocked, setTaUnlocked] = useState(false);
+  const taStagePhase: TaPhase = preview ? (opened ? "settled" : "cover") : taPhase;
   const clearTaTimers = useCallback(() => {
     taTimersRef.current.forEach((t) => window.clearTimeout(t));
     taTimersRef.current = [];
@@ -2178,9 +2181,6 @@ export default function InvitationEngine({
   const [wishName, setWishName] = useState("");
   const [wishMessage, setWishMessage] = useState("");
   const [submitting, setSubmitting] = useState<"rsvp" | "wish" | "">("");
-  const [taPhase, setTaPhase] = useState<TaPhase>("cover");
-  const [taUnlocked, setTaUnlocked] = useState(false);
-  const taStagePhase: TaPhase = preview ? (opened ? "settled" : "cover") : taPhase;
 
   const { target, parts } = useCountdown(data);
   const bride = data.couple.bride;
