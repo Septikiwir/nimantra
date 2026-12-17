@@ -242,6 +242,25 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   Chat WhatsApp
                 </a>
               </div>
+              {/* Tablet/mobile: orbit disembunyikan, 12 kartu yang sama
+                  berjalan horizontal (marquee) di bawah tombol hero.
+                  Set kartu digandakan agar putarannya mulus tanpa lompat. */}
+              <div className={styles.marquee} aria-hidden="true">
+                <div className={styles.marqueeTrack}>
+                  {[...ORBIT_CARDS, ...ORBIT_CARDS].map((card, i) => (
+                    <div
+                      key={`${card.name}-${i}`}
+                      className={styles.marqueeCard}
+                      style={{ background: card.bg, color: card.ink }}
+                    >
+                      <span className={styles.orbitEyebrow}>The Wedding of</span>
+                      <span className={styles.orbitCouple}>{card.couple}</span>
+                      <span className={styles.orbitRule} />
+                      <span className={styles.orbitName}>{card.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
               <ul className={styles.heroFacts}>
                 <li>RSVP &amp; ucapan</li>
                 <li>Amplop digital QRIS</li>

@@ -139,10 +139,17 @@
   from { offset-distance: 0%; }
   to { offset-distance: 100%; }
 }
+@keyframes marqueeMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
 .orbitEyebrow { font-size: 8.5px; letter-spacing: .3em; text-transform: uppercase; opacity: .75; }
 .orbitCouple { font-family: var(--font-cormorant-garamond), Georgia, serif; font-style: italic; font-size: 21px; line-height: 1.15; }
 .orbitRule { width: 34px; height: 1px; background: currentColor; opacity: .45; }
 .orbitName { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+/* Marquee template tablet/mobile: hanya tampil di ≤860px (orbit
+   disembunyikan di sana), desktop tidak berubah. */
+.marquee { display: none; }
 .heroInner { max-width: 1180px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
 .heroCopy { max-width: 860px; margin: 0 auto; }
 .badge {
@@ -501,6 +508,32 @@
   .navActions .btnPrimary { display: none; }
   .hero { padding: 128px 0 84px; margin: 92px 12px 0; border-radius: 32px; }
   .orbit { display: none; }
+  /* Ganti orbit: deretan 12 kartu yang sama berjalan horizontal di
+     bawah tombol hero. Track berisi dua set kartu identik dan bergeser
+     -50%, jadi putarannya mulus. Lebar dibatasi panel hero dan
+     overflow disembunyikan, halaman tidak bergeser horizontal. */
+  .marquee {
+    display: block; max-width: 100%; overflow: hidden; margin: 2px 0 30px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marqueeTrack {
+    display: flex; width: max-content;
+    /* Satu set 12 kartu × 126px = 1.512px / 36 detik ≈ 42px per detik,
+       seirama kecepatan orbit desktop. */
+    animation: marqueeMove 36s linear infinite;
+    will-change: transform;
+  }
+  .marqueeCard {
+    flex: 0 0 auto; width: 112px; height: 148px; margin-right: 14px;
+    border-radius: 18px; padding: 16px 10px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 6px;
+    box-shadow: 0 16px 32px rgba(20,38,27,.16);
+  }
+  .marqueeCard .orbitCouple { font-size: 16px; }
+  .marqueeCard .orbitEyebrow { font-size: 7.5px; }
+  .marqueeCard .orbitName { font-size: 9px; }
   .section { padding: 76px 0; }
   .bento, .packageGrid, .testimonialGrid { grid-template-columns: 1fr; }
   .bento { max-width: 640px; margin-left: auto; margin-right: auto; }
@@ -529,4 +562,5 @@
 @media (prefers-reduced-motion: reduce) {
   .root *, .root *::before, .root *::after { transition: none !important; }
   .orbitCard { animation-play-state: paused; }
+  .marqueeTrack { animation: none; }
 }
