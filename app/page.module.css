@@ -464,26 +464,98 @@
 }
 .packageCard.packageHot .packageList li::before { background: rgba(168,195,160,.22); }
 
-/* Cara pesan */
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; list-style: none; margin: 52px 0 0; padding: 0; }
-.step { background: #fff; border: 1px solid var(--line); border-radius: 30px; padding: 34px 30px; }
-.stepNum {
-  display: block; font-size: 52px; font-weight: 700; letter-spacing: -0.04em; line-height: 1;
-  color: var(--sage); margin-bottom: 22px;
-}
-.step h3 { font-size: 19px; margin: 0 0 9px; color: var(--ink); }
-.step p { color: var(--ink-soft); line-height: 1.7; font-size: 14.5px; margin: 0; }
+/* Judul rata kiri untuk Cara Pesan & Testimoni, seirama bento fitur */
+.eyebrowLeft { margin-left: 0; margin-right: 0; }
+.sectionSubLeft { text-align: left; margin-left: 0; margin-right: 0; margin-bottom: 0; }
 
-/* Testimoni */
-.testimonialGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.testimonialCard {
-  margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 30px; padding: 36px 32px;
-  display: flex; flex-direction: column; gap: 24px;
+/* Cara pesan — kartu membulat besar seirama bento: kartu pertama panel
+   emerald gelap, ikon chip + nomor pill, angka hantu dekoratif di
+   sudut, kartu genap sedikit turun di desktop (stagger). */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; list-style: none; margin: 52px 0 0; padding: 0; }
+.step {
+  position: relative; overflow: hidden;
+  background: #fff; border: 1px solid var(--line); border-radius: 30px; padding: 36px 30px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.testimonialCard blockquote { margin: 0; font-size: 17.5px; line-height: 1.65; color: var(--ink); flex: 1; letter-spacing: -0.01em; }
-.testimonialCard figcaption { display: flex; flex-direction: column; gap: 2px; }
-.testimonialCard figcaption strong { color: var(--emerald-deep); font-size: 15px; }
-.testimonialCard figcaption span { color: var(--ink-soft); font-size: 13px; }
+.step:hover { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(20,38,27,.12); }
+.step::after {
+  content: attr(data-num); position: absolute; right: 14px; bottom: -18px;
+  font-size: 96px; font-weight: 700; letter-spacing: -0.05em; line-height: 1;
+  color: rgba(20,83,45,.07); pointer-events: none;
+}
+.stepDark {
+  border: 0; color: var(--cream);
+  background: radial-gradient(420px 260px at 90% 0%, rgba(168,195,160,.35), transparent 65%),
+    linear-gradient(150deg, var(--emerald-deep), var(--emerald-dark));
+}
+.stepDark::after { color: rgba(251,250,246,.1); }
+.stepTop {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px;
+}
+.stepIcon {
+  display: inline-flex; width: 52px; height: 52px; border-radius: 18px;
+  align-items: center; justify-content: center; background: var(--sage-pale); color: var(--emerald);
+}
+.stepDark .stepIcon { background: rgba(220,232,216,.16); color: var(--sage); }
+.stepIcon svg { width: 25px; height: 25px; }
+.stepNum {
+  font-size: 13px; font-weight: 800; letter-spacing: 0.08em;
+  color: var(--cream); background: var(--emerald);
+  padding: 7px 13px; border-radius: 999px;
+}
+.stepDark .stepNum { background: var(--cream); color: var(--emerald-deep); }
+.step h3 {
+  position: relative; z-index: 1;
+  font-size: clamp(21px, 2vw, 25px); line-height: 1.15; margin: 0 0 11px;
+  color: var(--ink); text-wrap: balance;
+}
+.stepDark h3 { color: var(--cream); }
+.step p { position: relative; z-index: 1; color: var(--ink-soft); line-height: 1.7; font-size: 15px; margin: 0; }
+.stepDark p { color: var(--sage-soft); }
+@media (min-width: 1021px) {
+  .steps { margin-bottom: 28px; }
+  .step:nth-child(even) { transform: translateY(28px); }
+  .step:nth-child(even):hover { transform: translateY(24px); }
+}
+
+/* Testimoni — kartu membulat besar, tanda kutip serif, kartu pertama
+   panel emerald gelap, avatar inisial. Label contoh tetap ditampilkan. */
+.testimonialGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 52px; }
+.testimonialCard {
+  margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 30px; padding: 38px 34px;
+  display: flex; flex-direction: column; gap: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.testimonialCard:hover { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(20,38,27,.12); }
+.testimonialDark {
+  border: 0; color: var(--cream);
+  background: radial-gradient(460px 280px at 90% 0%, rgba(168,195,160,.35), transparent 65%),
+    linear-gradient(150deg, var(--emerald-deep), var(--emerald-dark));
+}
+.testimonialMark {
+  font-family: var(--font-cormorant-garamond), Georgia, serif; font-style: italic;
+  font-size: 72px; line-height: 0.55; color: var(--sage); display: block; margin-top: 18px;
+}
+.testimonialDark .testimonialMark { color: var(--gold); }
+.testimonialCard blockquote {
+  margin: 0; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.55; font-weight: 550;
+  color: var(--ink); flex: 1; letter-spacing: -0.01em; text-wrap: balance;
+}
+.testimonialDark blockquote { color: var(--cream); }
+.testimonialCard figcaption { display: flex; align-items: center; gap: 14px; }
+.testimonialAvatar {
+  flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--emerald); color: var(--cream);
+  font-family: var(--font-cormorant-garamond), Georgia, serif; font-style: italic; font-size: 23px;
+}
+.testimonialDark .testimonialAvatar { background: var(--sage-soft); color: var(--emerald-deep); }
+.testimonialWho { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.testimonialWho strong { color: var(--emerald-deep); font-size: 15.5px; }
+.testimonialDark .testimonialWho strong { color: var(--cream); }
+.testimonialWho span { color: var(--ink-soft); font-size: 13px; }
+.testimonialDark .testimonialWho span { color: var(--sage-soft); }
 
 /* FAQ — pola contoh user (Saaspo): judul besar di kiri (sticky),
    akordeon kartu membulat terpisah di kanan pada panel emerald gelap,
@@ -690,6 +762,8 @@
   .featureHalf, .featureThird, .featureStrip { grid-column: span 1; }
   .featureStrip { flex-direction: column; align-items: stretch; }
   .bentoTitle { text-align: center; margin-left: auto; }
+  .eyebrowLeft { margin-left: auto; margin-right: auto; }
+  .sectionSubLeft { text-align: center; margin-left: auto; margin-right: auto; }
   .packageGrid, .testimonialGrid { max-width: 560px; margin-left: auto; margin-right: auto; }
   .packageCard { margin: 0; }
   .packageGrid { gap: 34px; }

@@ -103,6 +103,14 @@ const FEATURE_ICONS = [
   "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
 ];
 
+// Ikon langkah Cara Pesan: chat, pilih desain, kirim data, bagikan tautan.
+const STEP_ICONS = [
+  "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  "M3 3h18v18H3zM3 9h18M9 21V9",
+  "M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z",
+  "m22 2-7 20-4-9-9-4Z M22 2 11 13",
+];
+
 export default function LandingClient({ content }: { content: LandingContent }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -407,14 +415,27 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         </section>
 
         {/* ─── Cara pesan ─── */}
+        {/* Bahasa visual yang sama dengan bento fitur: judul besar dua
+            nada rata kiri, kartu membulat besar, kartu pertama panel
+            emerald gelap, ikon + nomor langkah, angka hantu dekoratif.
+            Isi langkah tetap dari CMS. */}
         <section id="cara-pesan" className={`${styles.section} ${styles.sectionSage}`}>
           <div className={styles.container}>
-            <p className={styles.eyebrow}>Cara Pesan</p>
-            <h2 className={styles.sectionTitle}>Kamu tidak perlu bisa desain.</h2>
+            <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Cara Pesan</p>
+            <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Kamu tidak perlu <span>bisa desain.</span></h2>
             <ol className={styles.steps}>
               {content.steps.map((step, i) => (
-                <li key={i} className={styles.step}>
-                  <span className={styles.stepNum}>{i + 1}</span>
+                <li
+                  key={i}
+                  data-num={String(i + 1).padStart(2, "0")}
+                  className={`${styles.step} ${i === 0 ? styles.stepDark : ""}`}
+                >
+                  <div className={styles.stepTop}>
+                    <span className={styles.stepIcon}>
+                      <Icon path={STEP_ICONS[i % STEP_ICONS.length]} />
+                    </span>
+                    <span className={styles.stepNum}>{String(i + 1).padStart(2, "0")}</span>
+                  </div>
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </li>
@@ -424,18 +445,28 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         </section>
 
         {/* ─── Testimoni ─── */}
+        {/* Kartu membulat besar seirama bento: tanda kutip serif besar,
+            kartu pertama panel emerald gelap, avatar inisial. Isi dan
+            label contoh tetap dari CMS apa adanya. */}
         <section id="testimoni" className={styles.section}>
           <div className={styles.container}>
-            <p className={styles.eyebrow}>Testimoni</p>
-            <h2 className={styles.sectionTitle}>Kata mereka yang sudah memakai.</h2>
-            <p className={styles.sectionSub}>Testimoni di bawah ini masih contoh dan akan diganti testimoni asli.</p>
+            <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Testimoni</p>
+            <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Kata mereka yang <span>sudah memakai.</span></h2>
+            <p className={`${styles.sectionSub} ${styles.sectionSubLeft}`}>Testimoni di bawah ini masih contoh dan akan diganti testimoni asli.</p>
             <div className={styles.testimonialGrid}>
               {content.testimonials.map((t, i) => (
-                <figure key={i} className={styles.testimonialCard}>
+                <figure
+                  key={i}
+                  className={`${styles.testimonialCard} ${i === 0 ? styles.testimonialDark : ""}`}
+                >
+                  <span className={styles.testimonialMark} aria-hidden="true">&ldquo;</span>
                   <blockquote>{t.quote}</blockquote>
                   <figcaption>
-                    <strong>{t.name}</strong>
-                    {t.detail && <span>{t.detail}</span>}
+                    <span className={styles.testimonialAvatar} aria-hidden="true">{t.name.charAt(0)}</span>
+                    <span className={styles.testimonialWho}>
+                      <strong>{t.name}</strong>
+                      {t.detail && <span>{t.detail}</span>}
+                    </span>
                   </figcaption>
                 </figure>
               ))}
