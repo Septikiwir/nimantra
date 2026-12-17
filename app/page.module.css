@@ -232,6 +232,7 @@
 }
 .catalogChip {
   display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px;
   padding: 10px 18px; border-radius: 999px; cursor: pointer;
   background: #fff; color: var(--ink);
   border: 1px solid var(--line);
@@ -252,6 +253,13 @@
   box-shadow: inset 0 0 0 1px rgba(217,182,74,.55), 0 10px 22px rgba(11,46,28,.22);
 }
 .catalogChipActive svg { color: var(--gold-bright); }
+/* Hover must not override the active chip: .catalogChip:hover has higher
+   specificity than .catalogChipActive, which left cream text on pale
+   gold after a click. Active stays dark emerald with cream text. */
+.catalogChipActive:hover {
+  background: var(--emerald-deep); color: var(--cream);
+  border-color: var(--gold);
+}
 .catalogChipActive .catalogChipCount {
   background: rgba(251,250,246,.14); color: var(--gold-bright);
   border-color: rgba(217,182,74,.55);

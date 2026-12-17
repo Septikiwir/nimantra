@@ -1071,6 +1071,8 @@
   text-align: center;
 }
 .root[data-preview="true"] .taStage { height: 640px; min-height: 640px; }
+/* Preview panel sizes from the stage, not the browser viewport height. */
+.root[data-preview="true"] .taPanel { width: min(80cqw, 340px); }
 .root[data-ta-locked="true"] .taStage { height: 100dvh; }
 .taDefs { position: absolute; width: 0; height: 0; }
 .taWorld, .taLayer { position: absolute; inset: 0; }
@@ -1178,10 +1180,10 @@
 .taPanelContent {
   position: relative; z-index: 2; height: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 7px; padding: 13% 12%; text-align: center;
+  gap: 5px; padding: 9% 12%; text-align: center;
 }
 .taPanelPhoto {
-  position: relative; width: 92px; aspect-ratio: 3 / 4; flex: 0 0 auto;
+  position: relative; width: 76px; aspect-ratio: 3 / 4; flex: 0 0 auto;
   border-radius: 999px 999px 14px 14px; overflow: hidden;
   outline: 1px solid var(--ta-gold); outline-offset: 4px;
   box-shadow: 0 12px 24px rgba(20, 42, 28, 0.25);
@@ -1192,9 +1194,9 @@
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 19px; color: var(--ta-ink);
 }
-.taSave, .taDate, .taPlace { margin: 0; overflow: hidden; }
+.taSave, .taDate, .taPlace { margin: 0; overflow: hidden; line-height: 1.4; }
 .taSave span, .taDate span, .taPlace span { display: inline-block; transform: translateY(115%); }
-.taSave { font-size: 11px; font-weight: 700; letter-spacing: 0.36em; text-indent: 0.36em; text-transform: uppercase; color: #7d5a16; }
+.taSave { font-size: 12.5px; font-weight: 800; letter-spacing: 0.28em; text-indent: 0.28em; text-transform: uppercase; color: #6b4d0e; }
 .taOrn { display: flex; align-items: center; gap: 8px; color: var(--ta-gold); }
 .taOrnLine { width: 38px; height: 1px; background: linear-gradient(90deg, transparent, var(--ta-gold)); transform: scaleX(0); transform-origin: 100% 50%; }
 .taOrnLineR { background: linear-gradient(90deg, var(--ta-gold), transparent); transform-origin: 0% 50%; }
@@ -1202,7 +1204,7 @@
 .taHeroNames {
   margin: 0; font-family: var(--font-cormorant-garamond), Georgia, serif;
   font-style: italic; font-weight: 600; color: var(--ta-ink);
-  font-size: clamp(36px, 12.5cqw, 52px); line-height: 1.04; text-wrap: balance;
+  font-size: clamp(34px, 11cqw, 47px); line-height: 1.04; text-wrap: balance;
 }
 .taHeroNames:focus { outline: none; }
 .taHeroNames:focus-visible { outline: 2px solid var(--ta-gold); outline-offset: 6px; border-radius: 8px; }
@@ -1215,8 +1217,8 @@
 .taDateRow { display: flex; align-items: center; gap: 9px; }
 .taDateLine { width: 30px; height: 1px; background: linear-gradient(90deg, transparent, var(--ta-gold)); transform: scaleX(0); transform-origin: 100% 50%; }
 .taDateLineR { background: linear-gradient(90deg, var(--ta-gold), transparent); transform-origin: 0% 50%; }
-.taDate { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ta-ink-soft); }
-.taPlace { font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-indent: 0.3em; text-transform: uppercase; color: #42624c; }
+.taDate { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ta-ink); }
+.taPlace { font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-indent: 0.2em; text-transform: uppercase; color: #2f4f3a; }
 
 /* Cover poster */
 .taCover {
@@ -1277,7 +1279,7 @@
 .taCoverPhase .taOpenSheen { animation: taBtnSheen 3.6s ease-in-out infinite; }
 @keyframes taBtnSheen { 0%, 55% { transform: translateX(-220%) rotate(14deg); } 85%, 100% { transform: translateX(360%) rotate(14deg); } }
 .taSkip {
-  position: absolute; z-index: 40; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  position: absolute; z-index: 40; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   min-height: 44px; padding: 10px 20px; border-radius: 999px; cursor: pointer;
   background: rgba(14, 36, 24, 0.78); color: #f7f2e4;
   border: 1px solid rgba(217, 184, 120, 0.75);
@@ -1338,9 +1340,9 @@
 .taPlaying .taAmp { animation: taAmpIn 0.7s var(--ta-ease-panel) 4.8s forwards; }
 .taPlaying .taOrnLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 4.3s forwards; }
 .taPlaying .taOrnDia { animation: taDiaIn 0.6s var(--ta-ease-panel) 4.55s forwards; }
-.taPlaying .taDateLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 5.15s forwards; }
-.taPlaying .taDate span { animation: taRise 0.75s var(--ta-ease-panel) 5.2s forwards; }
-.taPlaying .taPlace span { animation: taRise 0.75s var(--ta-ease-panel) 5.4s forwards; }
+.taPlaying .taDateLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 5s forwards; }
+.taPlaying .taDate span { animation: taRise 0.75s var(--ta-ease-panel) 5.05s forwards; }
+.taPlaying .taPlace span { animation: taRise 0.75s var(--ta-ease-panel) 5.25s forwards; }
 .taPlaying .taPetal { animation: taPetalFall linear forwards; }
 .taPlaying .taDust { animation: taDustTwinkle 1.8s var(--ta-ease-sway) infinite alternate; }
 .taPlaying .taBflyMain { animation: taBflyPath 3.5s var(--ta-ease-frame) 2.55s forwards; }
@@ -1444,6 +1446,9 @@
 }
 
 @media (max-height: 720px) {
+  .root[data-preview="false"] .taPanelPhoto { width: 60px; }
+  .root[data-preview="false"] .taPanelContent { gap: 3px; padding: 7% 11%; }
+  .root[data-preview="false"] .taHeroNames { font-size: clamp(30px, 9.5cqw, 40px); }
   .root[data-preview="false"] .taCover { gap: 8px; padding-top: 18px; }
   .root[data-preview="false"] .taCoverPhoto { width: 104px; }
   .root[data-preview="false"] .taCoverSeal { width: 68px; height: 68px; }
