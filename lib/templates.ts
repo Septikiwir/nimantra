@@ -70,8 +70,23 @@ export interface TemplateSectionTitles {
  * The engine renders from this; the catalog can describe the scene in one
  * line without hardcoding template knowledge a second time.
  */
+/**
+ * "Tembus Ambang" opening primitive opt-in (revamp batch 1A). Templates
+ * without this keep the legacy cover exactly; batch berikutnya tinggal
+ * menambah nilai enum + adegan, bukan primitif baru.
+ */
+export interface TemplateOpening {
+  threshold: "glass-door" | "vine-gate";
+  /** Tempo multiplier around the shared 5.6s beat map (1 = prototype). */
+  tempo: number;
+  particle: "butterfly" | "petals";
+  panel: "oval" | "leaf-arch";
+}
+
 export interface TemplateVisual {
   material: TemplateMaterial;
+  /** Tembus Ambang opening; absent = legacy cover behaviour. */
+  opening?: TemplateOpening;
   /** Binding object repeated on cover, dividers, and the digital envelope. */
   iconicObject: string;
   /** One-line description of the cover scene (original artwork). */
@@ -477,6 +492,7 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "kaca",
+      opening: { threshold: "glass-door", tempo: 1, particle: "butterfly", panel: "oval" },
       iconicObject: "Kubah kaca bunga",
       scene: "Rumah kaca melengkung dengan panel bening, tanaman gantung, dan kupu-kupu.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Rumah Kaca"], events: ["Waktu & Tempat", "Berjumpa di Taman Kaca"], calendar: ["Penanda Tanggal", "Hari Kelopak Jatuh"], story: ["Kisah Kami", "Mekar Perlahan"], gallery: ["Galeri", "Mosaik Bunga Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan pada Kelopak"] },

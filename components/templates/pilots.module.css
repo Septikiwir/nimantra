@@ -1042,3 +1042,427 @@
 .tamanSage .hero, .beludru .hero, .seoul .hero, .tamanKaca .hero, .terakota .hero {
   background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 72%);
 }
+
+/* ── Tembus Ambang primitive (revamp batch 1A, Taman Kaca) ────────
+   Opt-in via visual.opening; no other template carries these classes.
+   Depth discipline: background pale/fogged/+6%, midground sharp/+16%,
+   threshold gate opens fully first then passes camera at +190%
+   through the centre of the opening, foreground dark/DOF-blurred and
+   exits frame first. Transform/opacity only. */
+.root[data-ta-locked="true"] { height: 100dvh; overflow: hidden; }
+.taStage {
+  --ta-ink: #1d3a2a;
+  --ta-ink-soft: #33523f;
+  --ta-gold: #b98a3e;
+  --ta-gold-pale: #d9b878;
+  --ta-cream: #fbf7ec;
+  --ta-ease-cam: cubic-bezier(0.45, 0.02, 0.25, 1);
+  --ta-ease-frame: cubic-bezier(0.22, 1, 0.36, 1);
+  --ta-ease-panel: cubic-bezier(0.16, 1, 0.3, 1);
+  --ta-ease-sway: cubic-bezier(0.37, 0, 0.63, 1);
+  position: relative;
+  height: min(100dvh, 900px);
+  min-height: min(600px, 100dvh);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  background: linear-gradient(180deg, #eef6e9, #cfe2cc 58%, #9dbfa6);
+  color: var(--ta-ink);
+  text-align: center;
+}
+.root[data-preview="true"] .taStage { height: 640px; min-height: 640px; }
+.root[data-ta-locked="true"] .taStage { height: 100dvh; }
+.taDefs { position: absolute; width: 0; height: 0; }
+.taWorld, .taLayer { position: absolute; inset: 0; }
+.taLayer > svg { width: 100%; height: 100%; display: block; }
+.taSky { z-index: 1; filter: brightness(1.1) saturate(0.58) contrast(0.8) blur(0.5px); transform-origin: 50% 71%; }
+.taRays { z-index: 3; opacity: 0.4; mix-blend-mode: screen; pointer-events: none; }
+.taRays i {
+  position: absolute; top: -12%; height: 78%; width: 13%;
+  background: linear-gradient(180deg, rgba(255, 240, 190, 0.85), rgba(255, 240, 190, 0));
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+}
+.taRays i:nth-child(1) { left: 16%; transform: rotate(13deg); }
+.taRays i:nth-child(2) { left: 34%; transform: rotate(6deg); }
+.taRays i:nth-child(3) { left: 47%; }
+.taRays i:nth-child(4) { left: 60%; transform: rotate(-6deg); }
+.taRays i:nth-child(5) { left: 74%; transform: rotate(-13deg); }
+.taMid { z-index: 5; filter: saturate(1.1) contrast(1.05); transform-origin: 50% 71%; }
+.taMid > svg { position: relative; z-index: 1; }
+.taHeroVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.38; }
+.taFog { z-index: 8; pointer-events: none; }
+.taMidHaze { z-index: 10; pointer-events: none; }
+.taFog i, .taMidHaze i {
+  position: absolute; left: -18%; width: 136%; border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(247, 251, 240, 0.88), rgba(247, 251, 240, 0));
+  filter: blur(6px);
+}
+.taFog i:nth-child(1) { top: 34%; height: 15%; }
+.taFog i:nth-child(2) { top: 52%; height: 18%; opacity: 0.8; }
+.taFog i:nth-child(3) { top: 68%; height: 14%; opacity: 0.65; }
+.taMidHaze i:nth-child(1) { top: 58%; height: 12%; opacity: 0.5; }
+.taMidHaze i:nth-child(2) { top: 76%; height: 12%; opacity: 0.4; }
+.taGate { z-index: 12; perspective: 950px; transform-origin: 50% 71%; }
+.taFacade { position: absolute; inset: 0; }
+.taFanlight { transform-box: fill-box; transform-origin: 50% 100%; }
+.taDoor {
+  position: absolute; top: 32.2%; width: 30.6%; height: 67.8%;
+  transform-style: preserve-3d; backface-visibility: hidden;
+  filter: drop-shadow(0 10px 18px rgba(20, 42, 28, 0.28));
+}
+.taDoor > svg { width: 100%; height: 100%; display: block; }
+.taDoorL { left: 19.4%; transform-origin: 0% 50%; }
+.taDoorR { right: 19.4%; transform-origin: 100% 50%; }
+.taRing { transform-box: fill-box; transform-origin: 50% 0%; }
+.taBloom { z-index: 13; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.taBloom i {
+  position: absolute; inset: 0;
+  background: radial-gradient(58% 46% at 50% 62%, rgba(255, 246, 216, 0.95), rgba(255, 246, 216, 0) 70%);
+}
+.taBloomCore { background: radial-gradient(30% 24% at 50% 64%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%) !important; }
+.taParticles { position: absolute; inset: 0; z-index: 21; pointer-events: none; overflow: hidden; }
+.taPetal {
+  position: absolute; top: -4%; border-radius: 85% 4% 85% 4%;
+  background: linear-gradient(135deg, #f3ccd4, #dfa0a8);
+  opacity: 0; box-shadow: inset 0 0 0 1px rgba(138, 74, 94, 0.25);
+}
+.taDust {
+  position: absolute; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--ta-gold-pale); opacity: 0;
+  box-shadow: 0 0 8px 2px rgba(217, 184, 120, 0.75);
+}
+.taBfly { position: absolute; z-index: 26; pointer-events: none; opacity: 0; filter: drop-shadow(0 8px 8px rgba(20, 42, 28, 0.3)); }
+.taBfly svg { width: 100%; height: auto; display: block; overflow: visible; }
+.taBflyMain { width: 58px; left: 7%; top: 63%; }
+.taBflyFar { width: 34px; right: 9%; top: 36%; filter: blur(0.6px) saturate(0.7) brightness(1.12); }
+.taWingL, .taWingR { transform-box: fill-box; }
+.taWingL { transform-origin: 100% 50%; }
+.taWingR { transform-origin: 0% 50%; }
+.taFore { z-index: 22; opacity: 0.92; filter: brightness(0.82) saturate(1.05) blur(0.7px); transform-origin: 50% 100%; pointer-events: none; }
+.taForeNear { z-index: 23; filter: brightness(0.62) blur(3.2px); transform-origin: 50% 100%; pointer-events: none; }
+.taVignette {
+  position: absolute; inset: 0; z-index: 24; pointer-events: none;
+  background: radial-gradient(88% 72% at 50% 46%, transparent 54%, rgba(14, 36, 24, 0.3) 100%);
+}
+.taSway, .taSwaySlow { transform-box: fill-box; transform-origin: 50% 100%; }
+.taSwayDelay { animation-delay: -2.4s !important; }
+.taLanternGlow { animation: taLantern 3.2s var(--ta-ease-sway) infinite alternate; }
+@keyframes taLantern { from { opacity: 0.28; } to { opacity: 0.55; } }
+
+/* Panel oval berornamen + kinetic type */
+.taPanel {
+  position: absolute; z-index: 20; left: 50%; top: 47%;
+  width: min(80cqw, 340px); aspect-ratio: 300 / 400;
+  transform: translate(-50%, -50%) scale(0.82);
+  opacity: 0; pointer-events: none;
+}
+.taPanelShadow {
+  position: absolute; inset: 4% 2% -3%; border-radius: 50%;
+  background: rgba(20, 42, 28, 0.34); filter: blur(18px);
+}
+.taPanelFace {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 16%, #fffdf4 0%, var(--ta-cream) 55%, #f2e8cd 100%);
+  border: 1px solid rgba(185, 138, 62, 0.65);
+  box-shadow: inset 0 0 0 6px rgba(255, 253, 244, 0.65), inset 0 -22px 38px rgba(185, 138, 62, 0.16);
+}
+.taGoldSheen {
+  position: absolute; top: -12%; bottom: -12%; width: 34%; left: 0;
+  background: linear-gradient(100deg, transparent, rgba(255, 238, 190, 0.75), transparent);
+  transform: translateX(-220%) rotate(10deg); opacity: 0;
+}
+.taPanelRings { position: absolute; inset: -3.5%; width: 107%; height: 107%; overflow: visible; }
+.taRingDraw { stroke-dasharray: 1065; stroke-dashoffset: 1065; }
+.taPanelContent {
+  position: relative; z-index: 2; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 7px; padding: 13% 12%; text-align: center;
+}
+.taPanelPhoto {
+  position: relative; width: 92px; aspect-ratio: 3 / 4; flex: 0 0 auto;
+  border-radius: 999px 999px 14px 14px; overflow: hidden;
+  outline: 1px solid var(--ta-gold); outline-offset: 4px;
+  box-shadow: 0 12px 24px rgba(20, 42, 28, 0.25);
+}
+.taMono { position: relative; width: 62px; height: 62px; color: var(--ta-gold); flex: 0 0 auto; }
+.taMono svg { width: 100%; height: 100%; }
+.taMono b, .taCoverSeal b {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 19px; color: var(--ta-ink);
+}
+.taSave, .taDate, .taPlace { margin: 0; overflow: hidden; }
+.taSave span, .taDate span, .taPlace span { display: inline-block; transform: translateY(115%); }
+.taSave { font-size: 11px; font-weight: 700; letter-spacing: 0.36em; text-indent: 0.36em; text-transform: uppercase; color: #7d5a16; }
+.taOrn { display: flex; align-items: center; gap: 8px; color: var(--ta-gold); }
+.taOrnLine { width: 38px; height: 1px; background: linear-gradient(90deg, transparent, var(--ta-gold)); transform: scaleX(0); transform-origin: 100% 50%; }
+.taOrnLineR { background: linear-gradient(90deg, var(--ta-gold), transparent); transform-origin: 0% 50%; }
+.taOrnDia { width: 7px; height: 7px; background: var(--ta-gold); transform: rotate(45deg) scale(0); }
+.taHeroNames {
+  margin: 0; font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-style: italic; font-weight: 600; color: var(--ta-ink);
+  font-size: clamp(36px, 12.5cqw, 52px); line-height: 1.04; text-wrap: balance;
+}
+.taHeroNames:focus { outline: none; }
+.taHeroNames:focus-visible { outline: 2px solid var(--ta-gold); outline-offset: 6px; border-radius: 8px; }
+.taName { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.taLtr { display: inline-block; transform: translateY(112%) rotate(4deg); }
+.taAmp {
+  display: block; font-size: 0.58em; line-height: 1.1; color: #7d5a16;
+  transform: scale(0) rotate(-22deg); opacity: 0;
+}
+.taDateRow { display: flex; align-items: center; gap: 9px; }
+.taDateLine { width: 30px; height: 1px; background: linear-gradient(90deg, transparent, var(--ta-gold)); transform: scaleX(0); transform-origin: 100% 50%; }
+.taDateLineR { background: linear-gradient(90deg, var(--ta-gold), transparent); transform-origin: 0% 50%; }
+.taDate { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ta-ink-soft); }
+.taPlace { font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-indent: 0.3em; text-transform: uppercase; color: #42624c; }
+
+/* Cover poster */
+.taCover {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 13px; padding: 30px 28px calc(26px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+.taCover::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(96% 62% at 50% 40%, rgba(251, 247, 236, 0.78), rgba(251, 247, 236, 0.28) 58%, rgba(251, 247, 236, 0.06)),
+    linear-gradient(180deg, rgba(251, 247, 236, 0.5), transparent 34%, transparent 62%, rgba(20, 42, 28, 0.22));
+}
+.taCoverEyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.4em; text-indent: 0.4em; text-transform: uppercase; color: var(--ta-ink-soft); }
+.taCoverPhoto {
+  position: relative; width: 148px; aspect-ratio: 3 / 4; flex: 0 1 auto;
+  border-radius: 999px 999px 16px 16px; overflow: hidden;
+  outline: 1px solid var(--ta-gold); outline-offset: 5px;
+  box-shadow: 0 18px 36px rgba(20, 42, 28, 0.3);
+}
+.taCoverSeal { position: relative; width: 92px; height: 92px; color: var(--ta-gold); flex: 0 0 auto; }
+.taCoverSeal svg { width: 100%; height: 100%; }
+.taCoverSeal b { font-size: 26px; }
+.taCoverNames {
+  margin: 0; font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-style: italic; font-weight: 600; color: var(--ta-ink);
+  font-size: clamp(40px, 12.5cqw, 56px); line-height: 1.06; text-wrap: balance;
+  text-shadow: 0 1px 0 rgba(251, 247, 236, 0.9), 0 10px 28px rgba(251, 247, 236, 0.75);
+}
+.taCoverAmp { color: #7d5a16; font-size: 0.72em; }
+.taCoverDate { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ta-ink-soft); }
+.taGuestCard {
+  display: flex; flex-direction: column; gap: 3px; max-width: 100%;
+  padding: 12px 20px; border-radius: 16px;
+  background: rgba(251, 247, 236, 0.86); border: 1px solid rgba(185, 138, 62, 0.55);
+  box-shadow: 0 12px 28px rgba(20, 42, 28, 0.18);
+}
+.taGuestCard small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ta-ink-soft); }
+.taGuestCard strong {
+  font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 23px; line-height: 1.15;
+  overflow-wrap: break-word;
+}
+.taGuestCard span { font-size: 11px; line-height: 1.45; color: #52665a; }
+.taOpenBtn {
+  position: relative; overflow: hidden; min-height: 52px; padding: 13px 34px;
+  border: 1px solid rgba(217, 184, 120, 0.8); border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, #2c5a3e, #1d3a2a); color: #f7f2e4;
+  font: inherit; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  box-shadow: 0 14px 30px rgba(20, 42, 28, 0.4), inset 0 0 0 1px rgba(217, 184, 120, 0.35);
+}
+.taOpenBtn:focus-visible, .taSkip:focus-visible { outline: 3px solid var(--ta-gold); outline-offset: 3px; }
+.taOpenSheen {
+  position: absolute; top: -20%; bottom: -20%; width: 34%; left: 0;
+  background: linear-gradient(100deg, transparent, rgba(255, 238, 190, 0.55), transparent);
+  transform: translateX(-220%) rotate(14deg);
+}
+.taCoverPhase .taOpenSheen { animation: taBtnSheen 3.6s ease-in-out infinite; }
+@keyframes taBtnSheen { 0%, 55% { transform: translateX(-220%) rotate(14deg); } 85%, 100% { transform: translateX(360%) rotate(14deg); } }
+.taSkip {
+  position: absolute; z-index: 40; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  min-height: 44px; padding: 10px 20px; border-radius: 999px; cursor: pointer;
+  background: rgba(14, 36, 24, 0.78); color: #f7f2e4;
+  border: 1px solid rgba(217, 184, 120, 0.75);
+  font: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.taScrollCue {
+  position: absolute; z-index: 27; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); margin: 0; opacity: 0; pointer-events: none;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.32em; text-indent: 0.32em;
+  text-transform: uppercase; color: #f7f2e4; text-shadow: 0 2px 10px rgba(14, 36, 24, 0.8);
+}
+
+/* Settled = final composition (preview + reduced-motion + after play) */
+.taSettled .taSky { transform: scale(1.06); }
+.taSettled .taRays { opacity: 0.85; }
+.taSettled .taMid { transform: scale(1.16); }
+.taSettled .taFog { opacity: 0.45; }
+.taSettled .taGate { transform: scale(2.9); opacity: 0; visibility: hidden; }
+.taSettled .taDoorL { transform: rotateY(-118deg); }
+.taSettled .taDoorR { transform: rotateY(118deg); }
+.taSettled .taForeNear { transform: scale(1.9) translateY(6%); opacity: 0; visibility: hidden; }
+.taSettled .taFore { transform: scale(1.05); opacity: 1; }
+.taSettled .taPanel { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+.taSettled .taRingDraw { stroke-dashoffset: 0; }
+.taSettled .taSave span, .taSettled .taDate span, .taSettled .taPlace span { transform: none; }
+.taSettled .taLtr { transform: none; }
+.taSettled .taAmp { transform: none; opacity: 1; }
+.taSettled .taOrnLine, .taSettled .taDateLine { transform: scaleX(1); }
+.taSettled .taOrnDia { transform: rotate(45deg) scale(1); }
+.taSettled .taCover { opacity: 0; visibility: hidden; pointer-events: none; }
+.taSettled .taBflyMain { opacity: 1; transform: translate(64cqw, -72cqw) scale(0.82) rotate(6deg); }
+.taSettled .taBflyFar { opacity: 0.75; transform: translate(-16cqw, 9cqw) scale(0.9) rotate(-8deg); }
+.taSettled .taDust { opacity: 0.4; }
+.taSettled .taScrollCue { opacity: 1; }
+
+/* Playing — 6 beats, ±5.6s */
+.taPlaying .taSky { animation: taCamBg 1.6s var(--ta-ease-cam) 1.75s forwards; will-change: transform; }
+.taPlaying .taRays { animation: taRaysIn 2.2s var(--ta-ease-frame) 1.4s forwards; }
+.taPlaying .taMid { animation: taCamMid 1.85s var(--ta-ease-cam) 1.75s forwards; will-change: transform; }
+.taPlaying .taFog { animation: taFogThin 2s var(--ta-ease-frame) 1.75s forwards; }
+.taPlaying .taFog i, .taPlaying .taMidHaze i { animation: taFogDrift 7s var(--ta-ease-sway) infinite alternate; }
+.taPlaying .taFog i:nth-child(2) { animation-direction: alternate-reverse; }
+.taPlaying .taGate { animation: taCamGate 1.6s var(--ta-ease-cam) 1.75s forwards; will-change: transform, opacity; }
+.taPlaying .taDoorL { animation: taDoorOpenL 1.3s var(--ta-ease-cam) 0.45s forwards; will-change: transform; }
+.taPlaying .taDoorR { animation: taDoorOpenR 1.3s var(--ta-ease-cam) 0.45s forwards; will-change: transform; }
+.taPlaying .taFanlight { animation: taFanlightPass 1.6s var(--ta-ease-cam) 1.75s forwards; }
+.taPlaying .taDoorSheen { animation: taSheenSweep 1.3s var(--ta-ease-frame) 0.45s forwards; }
+.taPlaying .taRing { animation: taRingSwing 1.5s var(--ta-ease-sway) 0.1s; }
+.taPlaying .taBloom { animation: taBloomPeak 1.6s var(--ta-ease-frame) 1.75s forwards; }
+.taPlaying .taForeNear { animation: taForeExit 1.15s var(--ta-ease-cam) 1.75s forwards; will-change: transform, opacity; }
+.taPlaying .taFore { animation: taForeFrame 1.6s var(--ta-ease-frame) 2.1s forwards; }
+.taPlaying .taCover { animation: taCoverLift 0.95s var(--ta-ease-frame) 0.25s forwards; }
+.taPlaying .taPanel { animation: taPanelIn 1.6s var(--ta-ease-panel) 3.6s forwards; will-change: transform, opacity; }
+.taPlaying .taRingDraw { animation: taRingDraw 1.35s var(--ta-ease-panel) 3.65s forwards; }
+.taPlaying .taGoldSheen { animation: taGoldSweep 1.1s var(--ta-ease-frame) 4.35s forwards; }
+.taPlaying .taSave span { animation: taRise 0.75s var(--ta-ease-panel) 3.85s forwards; }
+.taPlaying .taLtr { animation: taLetterRise 0.8s var(--ta-ease-panel) forwards; }
+.taPlaying .taAmp { animation: taAmpIn 0.7s var(--ta-ease-panel) 4.3s forwards; }
+.taPlaying .taOrnLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 3.8s forwards; }
+.taPlaying .taOrnDia { animation: taDiaIn 0.6s var(--ta-ease-panel) 4.05s forwards; }
+.taPlaying .taDateLine { animation: taLineDraw 0.8s var(--ta-ease-panel) 4.65s forwards; }
+.taPlaying .taDate span { animation: taRise 0.75s var(--ta-ease-panel) 4.7s forwards; }
+.taPlaying .taPlace span { animation: taRise 0.75s var(--ta-ease-panel) 4.9s forwards; }
+.taPlaying .taPetal { animation: taPetalFall linear forwards; }
+.taPlaying .taDust { animation: taDustTwinkle 1.8s var(--ta-ease-sway) infinite alternate; }
+.taPlaying .taBflyMain { animation: taBflyPath 3.5s var(--ta-ease-frame) 2.05s forwards; }
+.taPlaying .taBflyFar { animation: taBflyFarPath 3.4s var(--ta-ease-frame) 2.3s forwards; }
+.taPlaying .taWingL { animation: taFlapL 0.42s var(--ta-ease-sway) infinite alternate; }
+.taPlaying .taWingR { animation: taFlapR 0.42s var(--ta-ease-sway) infinite alternate; }
+.taPlaying .taSway { animation: taSway 3.8s var(--ta-ease-sway) infinite alternate; }
+.taPlaying .taSwaySlow { animation: taSway 5.6s var(--ta-ease-sway) infinite alternate; }
+.taSettled .taSway { animation: taSway 4.6s var(--ta-ease-sway) infinite alternate; }
+.taSettled .taSwaySlow { animation: taSway 6.4s var(--ta-ease-sway) infinite alternate; }
+.taSettled .taWingL { animation: taPerchL 3.8s var(--ta-ease-sway) infinite; }
+.taSettled .taWingR { animation: taPerchR 3.8s var(--ta-ease-sway) infinite; }
+.taSettled .taScrollCue { animation: taCueBob 2.2s var(--ta-ease-sway) infinite; }
+
+@keyframes taCamBg { to { transform: scale(1.06); } }
+@keyframes taCamMid { to { transform: scale(1.16); } }
+@keyframes taCamGate {
+  0% { transform: scale(1.045); opacity: 1; }
+  72% { opacity: 1; }
+  100% { transform: scale(2.9); opacity: 0; visibility: hidden; }
+}
+@keyframes taDoorOpenL { to { transform: rotateY(-118deg); } }
+@keyframes taDoorOpenR { to { transform: rotateY(118deg); } }
+@keyframes taFanlightPass { to { transform: translateY(-16%); opacity: 0.25; } }
+@keyframes taSheenSweep { from { transform: translateX(-30px); } to { transform: translateX(46px); } }
+@keyframes taRingSwing {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(9deg); }
+  55% { transform: rotate(-7deg); }
+  80% { transform: rotate(3deg); }
+}
+@keyframes taRaysIn { to { opacity: 0.85; } }
+@keyframes taFogThin { to { opacity: 0.45; } }
+@keyframes taFogDrift { from { transform: translateX(-3.5%); } to { transform: translateX(3.5%); } }
+@keyframes taBloomPeak {
+  0% { opacity: 0; }
+  52% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+@keyframes taForeExit { to { transform: scale(1.9) translateY(6%); opacity: 0; visibility: hidden; } }
+@keyframes taForeFrame {
+  from { transform: scale(1.14) translateY(3%); opacity: 0.75; }
+  to { transform: scale(1.05); opacity: 1; }
+}
+@keyframes taCoverLift {
+  to { opacity: 0; transform: translateY(-38px) scale(0.985); visibility: hidden; }
+}
+@keyframes taPanelIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) translateY(38px) scale(0.8); }
+  68% { opacity: 1; transform: translate(-50%, -50%) translateY(-4px) scale(1.015); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes taRingDraw { to { stroke-dashoffset: 0; } }
+@keyframes taGoldSweep {
+  0% { transform: translateX(-220%) rotate(10deg); opacity: 0; }
+  22% { opacity: 1; }
+  100% { transform: translateX(420%) rotate(10deg); opacity: 0; }
+}
+@keyframes taRise { to { transform: none; } }
+@keyframes taLetterRise { to { transform: none; } }
+@keyframes taAmpIn { to { transform: none; opacity: 1; } }
+@keyframes taLineDraw { to { transform: scaleX(1); } }
+@keyframes taDiaIn { to { transform: rotate(45deg) scale(1); } }
+@keyframes taPetalFall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  14% { opacity: 0.95; }
+  55% { transform: translate3d(26px, 78cqw, 0) rotate(210deg); }
+  100% { opacity: 0; transform: translate3d(-14px, 150cqw, 0) rotate(420deg); }
+}
+@keyframes taDustTwinkle { from { opacity: 0.08; } to { opacity: 0.75; } }
+@keyframes taBflyPath {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-8deg) scale(0.8); }
+  10% { opacity: 1; }
+  34% { transform: translate(30cqw, -26cqw) rotate(10deg) scale(0.95); }
+  58% { transform: translate(44cqw, -44cqw) rotate(-6deg) scale(0.88); }
+  80% { transform: translate(60cqw, -66cqw) rotate(4deg) scale(0.84); }
+  100% { opacity: 1; transform: translate(64cqw, -72cqw) scale(0.82) rotate(6deg); }
+}
+@keyframes taBflyFarPath {
+  0% { opacity: 0; transform: translate(0, 0) rotate(8deg); }
+  16% { opacity: 0.75; }
+  100% { opacity: 0.75; transform: translate(-16cqw, 9cqw) scale(0.9) rotate(-8deg); }
+}
+@keyframes taFlapL { from { transform: scaleX(1); } to { transform: scaleX(0.32); } }
+@keyframes taFlapR { from { transform: scaleX(1); } to { transform: scaleX(0.32); } }
+@keyframes taPerchL {
+  0%, 68%, 100% { transform: scaleX(0.42); }
+  80% { transform: scaleX(0.95); }
+  90% { transform: scaleX(0.5); }
+}
+@keyframes taPerchR {
+  0%, 68%, 100% { transform: scaleX(0.42); }
+  80% { transform: scaleX(0.95); }
+  90% { transform: scaleX(0.5); }
+}
+@keyframes taSway { from { transform: rotate(-1.25deg); } to { transform: rotate(1.25deg); } }
+@keyframes taCueBob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(5px); }
+}
+
+@media (max-height: 720px) {
+  .root[data-preview="false"] .taCover { gap: 8px; padding-top: 18px; }
+  .root[data-preview="false"] .taCoverPhoto { width: 104px; }
+  .root[data-preview="false"] .taCoverSeal { width: 68px; height: 68px; }
+  .root[data-preview="false"] .taCoverNames { font-size: clamp(34px, 10cqw, 44px); }
+  .root[data-preview="false"] .taGuestCard { padding: 8px 16px; }
+  .root[data-preview="false"] .taGuestCard strong { font-size: 19px; }
+  .root[data-preview="false"] .taOpenBtn { min-height: 48px; padding: 11px 28px; }
+}
+/* Preview/catalog: static composed state, zero loops */
+.root[data-preview="true"] .taStage *,
+.root[data-preview="true"] .taStage *::before,
+.root[data-preview="true"] .taStage *::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .taStage *, .taStage *::before, .taStage *::after { animation: none !important; transition: none !important; }
+  .taPlaying .taSky { transform: scale(1.06); }
+  .taPlaying .taMid { transform: scale(1.16); }
+  .taPlaying .taGate, .taPlaying .taForeNear { opacity: 0; visibility: hidden; }
+  .taPlaying .taPanel { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .taPlaying .taCover { opacity: 0; visibility: hidden; }
+  .taPlaying .taLtr, .taPlaying .taSave span, .taPlaying .taDate span,
+  .taPlaying .taPlace span, .taPlaying .taAmp { transform: none; opacity: 1; }
+  .taPlaying .taRingDraw { stroke-dashoffset: 0; }
+}
