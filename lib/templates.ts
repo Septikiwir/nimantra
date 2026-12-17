@@ -428,6 +428,7 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
+      opening: { threshold: "vine-gate", tempo: 0.92, particle: "petals", panel: "leaf-arch" },
       iconicObject: "Medali daun sage",
       scene: "Gerbang taman bersulur dengan pagar tanaman berlapis dan jalan setapak bunga.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Taman Pagi"], events: ["Waktu & Tempat", "Berjumpa di Taman"], calendar: ["Penanda Tanggal", "Hari Taman Bermekaran"], story: ["Kisah Kami", "Tumbuh Bersama"], gallery: ["Galeri", "Kolase Taman Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan di Bangku Taman"] },
