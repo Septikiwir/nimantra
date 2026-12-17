@@ -485,19 +485,94 @@ export default function LandingClient({ content }: { content: LandingContent }) 
       </main>
 
       <footer id="kontak" className={styles.footer}>
+        {/* Pita teks melengkung berjalan di atas footer (pola tastebase):
+            teks nimantra sendiri mengikuti kurva gelombang SVG. Versi
+            statis ditampilkan untuk prefers-reduced-motion. */}
+        <div className={styles.footerRibbon} aria-hidden="true">
+          <svg viewBox="0 0 1440 180" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <defs>
+              <path id="nimantra-footer-ribbon" d="M -120 112 C 180 18, 430 196, 720 104 C 1010 12, 1260 188, 1560 84" fill="none" />
+            </defs>
+            <use href="#nimantra-footer-ribbon" className={styles.footerRibbonBand} />
+            <text className={`${styles.footerRibbonText} ${styles.footerRibbonAnimated}`}>
+              <textPath href="#nimantra-footer-ribbon">
+                <animate attributeName="startOffset" from="0" to="-560" dur="18s" repeatCount="indefinite" />
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <tspan key={i} textLength="560" lengthAdjust="spacingAndGlyphs">
+                    UNDANGAN PERNIKAHAN DIGITAL ✦ NIMANTRA ✦{" "}
+                  </tspan>
+                ))}
+              </textPath>
+            </text>
+            <text className={`${styles.footerRibbonText} ${styles.footerRibbonStatic}`}>
+              <textPath href="#nimantra-footer-ribbon" startOffset="-280">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <tspan key={i} textLength="560" lengthAdjust="spacingAndGlyphs">
+                    UNDANGAN PERNIKAHAN DIGITAL ✦ NIMANTRA ✦{" "}
+                  </tspan>
+                ))}
+              </textPath>
+            </text>
+          </svg>
+        </div>
         <div className={styles.container}>
-          <div className={styles.footerGrid}>
-            <div>
+          <div className={styles.footerTop}>
+            <div className={styles.footerBrand}>
               <Image src="/Nimantra S - Gold.png" alt="Nimantra" width={132} height={38} className={styles.logoImg} />
-              <p className={styles.footerTag}>Undangan pernikahan digital, dibuatkan sampai siap dibagikan.</p>
+              <p className={styles.footerTag}>
+                Nimantra adalah layanan undangan pernikahan digital yang dibuatkan sampai siap
+                dibagikan. Pilih desain, kirim data lewat WhatsApp, lalu bagikan satu tautan
+                lengkap dengan RSVP, ucapan, dan amplop digital.
+              </p>
             </div>
-            <nav aria-label="Tautan footer">
+            <div className={styles.footerCta}>
+              <p className={styles.footerCtaLabel}>♡ Mulai dari sini</p>
+              <p>Sudah punya tanggal dan desain impian? Ceritakan kebutuhanmu, kami bantu pilihkan template yang tepat.</p>
+              <a
+                href={waHref("Halo Nimantra, saya ingin membuat undangan digital.")}
+                target={waTarget}
+                rel={waRel}
+                className={styles.footerCtaBtn}
+              >
+                {whatsapp ? "Chat WhatsApp" : "Lihat Cara Pesan"}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <div className={styles.footerGrid}>
+            <nav aria-label="Jelajahi">
               <h3>Jelajahi</h3>
               {navLinks.map((link) => (
                 <a key={link.href} href={link.href}>{link.label}</a>
               ))}
+              <a href="#testimoni">Testimoni</a>
             </nav>
-            <div>
+            <nav aria-label="Fitur undangan">
+              <h3>Fitur</h3>
+              <a href="#fitur">RSVP &amp; ucapan</a>
+              <a href="#fitur">Amplop digital QRIS</a>
+              <a href="#fitur">Galeri foto &amp; video</a>
+              <a href="#fitur">Peta &amp; kalender</a>
+              <a href="#katalog">{content.templates.length} template desain</a>
+            </nav>
+            <nav aria-label="Paket harga">
+              <h3>Paket</h3>
+              {content.packages.map((pkg, i) => (
+                <a key={i} href="#harga">{pkg.name}</a>
+              ))}
+              <a href="#harga">Bandingkan paket</a>
+            </nav>
+            <nav aria-label="Bantuan">
+              <h3>Bantuan</h3>
+              <a href="#cara-pesan">Cara pesan</a>
+              <a href="#faq">Sering ditanyakan</a>
+              <a href="#katalog">Lihat katalog</a>
+              <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>
+                {whatsapp ? "Tanya lewat WhatsApp" : "Mulai pemesanan"}
+              </a>
+            </nav>
+            <div className={styles.footerContact}>
               <h3>Kontak</h3>
               {whatsapp && (
                 <a href={waHref()} target="_blank" rel="noopener noreferrer">WhatsApp +{whatsapp}</a>
@@ -511,10 +586,40 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               )}
               {content.contact.address && <p>{content.contact.address}</p>}
               {content.contact.hours && <p>{content.contact.hours}</p>}
-              {!whatsapp && !content.contact.email && <p>Kontak akan segera ditampilkan di sini.</p>}
+              {!whatsapp && !content.contact.email && !content.contact.instagram && !content.contact.tiktok && (
+                <p>Kontak akan segera ditampilkan di sini.</p>
+              )}
             </div>
           </div>
-          <p className={styles.copyright}>© {new Date().getFullYear()} Nimantra. Seluruh hak cipta dilindungi.</p>
+
+          <div className={styles.footerBottom}>
+            <p className={styles.copyright}>© {new Date().getFullYear()} Nimantra. Seluruh hak cipta dilindungi.</p>
+            <div className={styles.footerSocials}>
+              {whatsapp && (
+                <a href={waHref()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Nimantra" title="WhatsApp">
+                  <Icon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </a>
+              )}
+              {content.contact.instagram && (
+                <a href={content.contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram Nimantra" title="Instagram">
+                  <Icon path="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01" />
+                </a>
+              )}
+              {content.contact.tiktok && (
+                <a href={content.contact.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok Nimantra" title="TikTok">
+                  <Icon path="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                </a>
+              )}
+              {content.contact.email && (
+                <a href={`mailto:${content.contact.email}`} aria-label="Email Nimantra" title="Email">
+                  <Icon path="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6" />
+                </a>
+              )}
+              <a href="#" aria-label="Kembali ke atas" title="Kembali ke atas">
+                <Icon path="M12 19V5M5 12l7-7 7 7" />
+              </a>
+            </div>
+          </div>
         </div>
       </footer>
 

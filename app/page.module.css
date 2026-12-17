@@ -506,15 +506,76 @@
 }
 .ctaPanel h2 { color: var(--cream); font-size: clamp(34px, 4.8vw, 56px); line-height: 1.08; margin: 0 auto 18px; max-width: 720px; text-wrap: balance; }
 .ctaPanel p { color: var(--sage-soft); line-height: 1.75; font-size: 17px; max-width: 540px; margin: 0 auto 36px; }
-.footer { background: var(--emerald-dark); color: var(--sage-soft); padding: 84px 0 40px; }
-.footerGrid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; margin-bottom: 56px; }
-.footer h3 { color: var(--cream); font-size: 17px; margin: 0 0 18px; }
-.footer nav, .footerGrid > div:last-child { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.footer a { color: var(--sage-soft); text-decoration: none; font-size: 15px; }
-.footer a:hover { color: #fff; }
-.footer p { margin: 0; font-size: 15px; line-height: 1.7; }
-.footerTag { margin-top: 20px; max-width: 320px; }
-.copyright { border-top: 1px solid rgba(220,232,216,.18); padding-top: 28px; font-size: 13.5px; }
+/* Footer pola tastebase: pita teks melengkung berjalan melintasi batas
+   atas panel emerald gelap, logo + deskripsi kiri, CTA kanan atas,
+   kolom tautan berkelompok bergaris atas, baris bawah hak cipta. */
+.footer {
+  position: relative; background: var(--emerald-dark); color: var(--sage-soft);
+  padding: 168px 0 36px; margin-top: 84px;
+}
+.footerRibbon {
+  position: absolute; top: -72px; left: 0; right: 0; height: 180px;
+  overflow: hidden; pointer-events: none;
+}
+.footerRibbon svg {
+  display: block; width: max(100%, 960px); height: 180px;
+  position: relative; left: 50%; transform: translateX(-50%);
+}
+.footerRibbonBand { stroke: var(--sage); stroke-width: 58; fill: none; }
+.footerRibbonText {
+  fill: var(--emerald-dark); font-size: 27px; font-weight: 800;
+  letter-spacing: 1.5px; dominant-baseline: middle;
+}
+.footerRibbonStatic { display: none; }
+.footerTop {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
+  gap: 64px; margin-bottom: 72px;
+}
+.footerBrand p, .footerCta p { margin: 0; font-size: 15.5px; line-height: 1.75; }
+.footerTag { margin-top: 22px; max-width: 560px; }
+.footerCtaLabel {
+  text-transform: uppercase; letter-spacing: .16em; font-size: 12px !important;
+  font-weight: 700; color: var(--sage); margin-bottom: 14px !important;
+}
+.footerCtaBtn {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 22px;
+  background: var(--cream); color: var(--emerald-dark) !important;
+  padding: 13px 22px; border-radius: 999px; font-weight: 700; font-size: 15px;
+  transition: transform .15s ease;
+}
+.footerCtaBtn:hover { transform: translateY(-1px); }
+.footerCtaBtn span {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 8px; background: var(--sage-soft);
+}
+.footerGrid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 40px 32px; margin-bottom: 64px;
+}
+.footerGrid nav, .footerContact {
+  display: flex; flex-direction: column; gap: 13px; align-items: flex-start;
+  border-top: 1px solid rgba(220,232,216,.22); padding-top: 24px; min-width: 0;
+}
+.footer h3 {
+  color: var(--sage); font-size: 12px; margin: 0 0 8px;
+  text-transform: uppercase; letter-spacing: .16em; font-weight: 700;
+}
+.footer a { color: var(--cream); text-decoration: none; font-size: 15px; overflow-wrap: anywhere; }
+.footer a:hover { color: var(--sage); }
+.footerContact p { margin: 0; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.footerBottom {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  border-top: 1px solid rgba(220,232,216,.18); padding-top: 28px;
+}
+.copyright { margin: 0; font-size: 13.5px; line-height: 1.7; }
+.footerSocials { display: flex; gap: 10px; flex-shrink: 0; }
+.footerSocials a {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid rgba(220,232,216,.28); color: var(--sage-soft);
+}
+.footerSocials a:hover { background: rgba(220,232,216,.12); color: #fff; }
+.footerSocials svg { width: 19px; height: 19px; }
 
 .waFloat {
   position: fixed; right: 22px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 60;
@@ -575,7 +636,11 @@
   .packageCard { margin: 0; }
   .packageGrid { gap: 34px; }
   .packageBadge { right: 12px; }
-  .footerGrid { grid-template-columns: 1fr; gap: 38px; }
+  .footer { padding-top: 132px; margin-top: 64px; }
+  .footerRibbon { top: -58px; height: 150px; }
+  .footerRibbon svg { height: 150px; }
+  .footerTop { grid-template-columns: 1fr; gap: 42px; margin-bottom: 56px; }
+  .footerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 28px; }
   .ctaPanel { padding: 64px 26px; border-radius: 32px; }
 }
 @media (max-width: 560px) {
@@ -590,9 +655,13 @@
   .navInner { padding: 8px 10px 8px 18px; }
   .featureCard, .step, .testimonialCard { padding: 28px 24px; }
   .packageCard { padding: 32px 26px; }
+  .footerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footerBottom { flex-direction: column; align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .root *, .root *::before, .root *::after { transition: none !important; }
   .orbitCard { animation-play-state: paused; }
   .marqueeTrack { animation: none; }
+  .footerRibbonAnimated { display: none; }
+  .footerRibbonStatic { display: block; }
 }
