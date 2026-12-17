@@ -4751,6 +4751,7 @@
 
 .aboutValue {
   font: inherit;
+  color: var(--rm-neutral-80);
   text-align: left;
   cursor: pointer;
   background: var(--rm-beige-400);
@@ -4770,20 +4771,33 @@
 }
 
 .aboutValueActive {
-  background: var(--rm-white);
-  border-color: var(--rm-blue-600);
-  box-shadow: 0 16px 36px rgba(1, 57, 168, 0.14);
+  background: #0b3d2a;
+  border-color: #a9822a;
+  color: #fff8e7;
+  box-shadow: 0 16px 36px rgba(11, 61, 42, 0.28);
+}
+
+.aboutValueActive .aboutValueNum {
+  color: #e3c565;
+}
+
+.aboutValueActive .aboutValueTitle {
+  color: #fff8e7;
+}
+
+.aboutValueActive .aboutValueDesc {
+  color: #e9e2cf;
 }
 
 .aboutValues:has(.aboutValueActive) .aboutValue:not(.aboutValueActive) {
-  opacity: 0.72;
+  opacity: 0.85;
 }
 
 .aboutValueNum {
   font-family: var(--font-display);
   font-size: 2rem;
   line-height: 1;
-  color: var(--rm-blue-600);
+  color: #0b3d2a;
 }
 
 .aboutValueTitle {
@@ -4825,12 +4839,17 @@
 }
 
 .aboutChapterLink:hover {
-  background: var(--rm-powder-100);
+  background: #e7edda;
 }
 
 .aboutChapterActive {
-  background: var(--rm-blue-600);
-  color: var(--rm-white);
+  background: #0b3d2a;
+  color: #fff8e7;
+  box-shadow: inset 0 0 0 2px #a9822a;
+}
+
+.aboutChapterActive .aboutChapterNum {
+  color: #e3c565;
 }
 
 .aboutChapterNum {
@@ -4906,7 +4925,7 @@
 .aboutBeatMark {
   font-family: var(--font-display);
   font-size: 1.15rem;
-  color: var(--rm-blue-600);
+  color: #0b3d2a;
   padding-top: 4px;
 }
 
@@ -4934,7 +4953,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--rm-blue-600);
+  background: #0b3d2a;
   transition: width 0.45s ease;
 }
 
@@ -4965,18 +4984,22 @@
 }
 
 .aboutStepBtn:hover {
-  border-color: var(--rm-blue-300);
+  border-color: #a9822a;
 }
 
 .aboutStepActive {
-  background: var(--rm-blue-600);
-  border-color: var(--rm-blue-600);
-  color: var(--rm-white);
+  background: #0b3d2a;
+  border-color: #a9822a;
+  color: #fff8e7;
+}
+
+.aboutStepActive .aboutStepNum {
+  color: #e3c565;
 }
 
 .aboutStepDone {
-  border-color: var(--rm-blue-300);
-  background: var(--rm-powder-100);
+  border-color: #a9822a;
+  background: #e7edda;
 }
 
 .aboutStepNum {
@@ -5070,17 +5093,17 @@
   cursor: pointer;
   padding: 10px 18px;
   border-radius: 999px;
-  border: 1px solid var(--rm-blue-600);
+  border: 1px solid #0b3d2a;
   background: var(--rm-white);
-  color: var(--rm-blue-700);
+  color: #0b3d2a;
   font-size: 0.95rem;
   font-weight: 500;
   transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
 }
 
 .aboutStepNavBtn:hover:not(:disabled) {
-  background: var(--rm-blue-600);
-  color: var(--rm-white);
+  background: #0b3d2a;
+  color: #fff8e7;
 }
 
 .aboutStepNavBtn:disabled {
@@ -5117,13 +5140,13 @@
 }
 
 .aboutRoleChip:hover {
-  border-color: var(--rm-blue-300);
+  border-color: #a9822a;
 }
 
 .aboutRoleActive {
-  background: var(--rm-blue-600);
-  border-color: var(--rm-blue-600);
-  color: var(--rm-white);
+  background: #0b3d2a;
+  border-color: #a9822a;
+  color: #fff8e7;
 }
 
 .aboutRolePanels {
@@ -5140,7 +5163,7 @@
   margin: 0;
   padding: 20px 24px;
   border-radius: var(--rm-radius-sm);
-  background: var(--rm-powder-100);
+  background: #e7edda;
 }
 
 [data-enhanced="true"] .aboutRolePanel:not(.aboutRolePanelActive) {
@@ -5202,7 +5225,7 @@
 .aboutRoleChip:focus-visible,
 .aboutChapterLink:focus-visible,
 .aboutSummary:focus-visible {
-  outline: 3px solid var(--rm-blue-600);
+  outline: 3px solid #a9822a;
   outline-offset: 3px;
 }
 
