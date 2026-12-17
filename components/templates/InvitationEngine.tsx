@@ -1818,9 +1818,6 @@ interface TaStageProps {
   displayDate: string;
   city: string;
   guestName: string;
-  openingPhoto: string;
-  heroVideo: string;
-  heroVideoRef: RefObject<HTMLVideoElement | null>;
   preview: boolean;
   showQrButton: boolean;
   onOpen: () => void;
@@ -1981,18 +1978,9 @@ function TembusAmbangStage(props: TaStageProps) {
 
         {/* MIDGROUND — sharp focus, garden + gazebo */}
         <div className={`${styles.taLayer} ${styles.taMid}`}>
-          {props.heroVideo ? (
-            <video
-              ref={props.heroVideoRef}
-              src={props.heroVideo}
-              poster={props.openingPhoto || undefined}
-              muted
-              loop
-              playsInline
-              preload={props.preview ? "none" : "metadata"}
-              className={styles.taHeroVideo}
-            />
-          ) : null}
+          {/* No operator video/photo backdrop here: the approved prototype
+              scene is pure layered SVG. Hero video renders framed in the
+              countdown section below the stage instead. */}
           {sage ? <TaSageMid uid={uid} /> : (
           <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
             <ellipse cx="180" cy="612" rx="190" ry="52" fill="#24452f" opacity="0.34" />
@@ -2155,16 +2143,10 @@ function TembusAmbangStage(props: TaStageProps) {
           </>)}
         </svg>
         <div className={styles.taPanelContent}>
-          {props.openingPhoto ? (
-            <div className={`${styles.taPanelPhoto} ${sage ? styles.taSagePanelPhoto : ""}`}>
-              <Image src={props.openingPhoto} alt={`Foto ${props.brideName} dan ${props.groomName}`} fill sizes="180px" style={{ objectFit: "cover" }} />
-            </div>
-          ) : (
-            <div className={styles.taMono} aria-hidden="true">
-              <svg viewBox="-34 -34 68 68"><use href={`#${uid}-medallion`} color="#b98a3e" /></svg>
-              <b>{props.monogram}</b>
-            </div>
-          )}
+          <div className={styles.taMono} aria-hidden="true">
+            <svg viewBox="-34 -34 68 68"><use href={`#${uid}-medallion`} color="#b98a3e" /></svg>
+            <b>{props.monogram}</b>
+          </div>
           <p className={styles.taSave}><span>Save The Date</span></p>
           <div className={styles.taOrn} aria-hidden="true">
             <span className={styles.taOrnLine} /><span className={styles.taOrnDia} /><span className={`${styles.taOrnLine} ${styles.taOrnLineR}`} />
@@ -2222,16 +2204,10 @@ function TembusAmbangStage(props: TaStageProps) {
       {/* COVER POSTER — locked until Buka Undangan */}
       <div className={styles.taCover} inert={phase !== "cover"} aria-hidden={phase !== "cover"}>
         <p className={styles.taCoverEyebrow}>{props.eyebrow}</p>
-        {props.openingPhoto ? (
-          <div className={`${styles.taCoverPhoto} ${sage ? styles.taSageCoverPhoto : ""}`}>
-            <Image src={props.openingPhoto} alt={`Foto ${props.brideName} dan ${props.groomName}`} fill sizes="220px" style={{ objectFit: "cover" }} priority />
-          </div>
-        ) : (
-          <div className={styles.taCoverSeal} aria-hidden="true">
-            <svg viewBox="-34 -34 68 68"><use href={`#${uid}-medallion`} color="#b98a3e" /></svg>
-            <b>{props.monogram}</b>
-          </div>
-        )}
+        <div className={styles.taCoverSeal} aria-hidden="true">
+          <svg viewBox="-34 -34 68 68"><use href={`#${uid}-medallion`} color="#b98a3e" /></svg>
+          <b>{props.monogram}</b>
+        </div>
         <h1 className={styles.taCoverNames}>
           {props.brideName} <span className={styles.taCoverAmp}>&amp;</span> {props.groomName}
         </h1>
@@ -2856,9 +2832,6 @@ export default function InvitationEngine({
           displayDate={data.event.displayDate}
           city={data.event.locationCity}
           guestName={guestName}
-          openingPhoto={openingPhoto}
-          heroVideo={isVideoUrl(heroMedia) ? heroMedia : ""}
-          heroVideoRef={heroVideoRef}
           preview={preview}
           showQrButton={Boolean(token) && !preview}
           onOpen={handleOpen}
@@ -2962,6 +2935,21 @@ export default function InvitationEngine({
             <>
               {adat && <TemplateOrnament variant={variant as SceneVariant} />}
               <p className={styles.eyebrow}>Hitung Mundur</p>
+              {isVideoUrl(heroMedia) && (
+                <div className={styles.heroPhoto}>
+                  <video
+                    ref={heroVideoRef}
+                    src={heroMedia}
+                    poster={openingPhoto || undefined}
+                    muted
+                    loop
+                    playsInline
+                    preload={preview ? "none" : "metadata"}
+                    className={styles.heroVideo}
+                    aria-label={`Video ${bride.shortName} dan ${groom.shortName}`}
+                  />
+                </div>
+              )}
             </>
           ) : sakinah ? (
             <>

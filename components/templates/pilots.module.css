@@ -1091,8 +1091,6 @@
 .taRays i:nth-child(4) { left: 60%; transform: rotate(-6deg); }
 .taRays i:nth-child(5) { left: 74%; transform: rotate(-13deg); }
 .taMid { z-index: 5; filter: saturate(1.1) contrast(1.05); transform-origin: 50% 71%; }
-.taMid > svg { position: relative; z-index: 1; }
-.taHeroVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.38; }
 .taFog { z-index: 8; pointer-events: none; }
 .taMidHaze { z-index: 10; pointer-events: none; }
 .taFog i, .taMidHaze i {
@@ -1154,8 +1152,8 @@
 
 /* Panel oval berornamen + kinetic type */
 .taPanel {
-  position: absolute; z-index: 25; left: 50%; top: 47%;
-  width: min(80cqw, 340px, calc((100dvh - 120px) * 0.75)); aspect-ratio: 300 / 400;
+  position: absolute; z-index: 25; left: 50%; top: 45.5%;
+  width: min(79cqw, 340px, calc((100dvh - 120px) * 0.75)); aspect-ratio: 300 / 400;
   transform: translate(-50%, -50%) scale(0.82);
   opacity: 0; pointer-events: none;
 }
@@ -1182,13 +1180,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 5px; padding: 9% 12%; text-align: center;
 }
-.taPanelPhoto {
-  position: relative; width: 76px; aspect-ratio: 3 / 4; flex: 0 0 auto;
-  border-radius: 999px 999px 14px 14px; overflow: hidden;
-  outline: 1px solid var(--ta-gold); outline-offset: 4px;
-  box-shadow: 0 12px 24px rgba(20, 42, 28, 0.25);
-}
-.taMono { position: relative; width: 62px; height: 62px; color: var(--ta-gold); flex: 0 0 auto; }
+.taMono { position: relative; width: 72px; height: 72px; color: var(--ta-gold); flex: 0 0 auto; }
 .taMono svg { width: 100%; height: 100%; }
 .taMono b, .taCoverSeal b {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -1204,7 +1196,7 @@
 .taHeroNames {
   margin: 0; font-family: var(--font-cormorant-garamond), Georgia, serif;
   font-style: italic; font-weight: 600; color: var(--ta-ink);
-  font-size: clamp(34px, 11cqw, 47px); line-height: 1.04; text-wrap: balance;
+  font-size: clamp(36px, 12.5cqw, 52px); line-height: 1.06; text-wrap: balance;
 }
 .taHeroNames:focus { outline: none; }
 .taHeroNames:focus-visible { outline: 2px solid var(--ta-gold); outline-offset: 6px; border-radius: 8px; }
@@ -1230,23 +1222,17 @@
 .taCover::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
-    radial-gradient(96% 62% at 50% 40%, rgba(251, 247, 236, 0.78), rgba(251, 247, 236, 0.28) 58%, rgba(251, 247, 236, 0.06)),
-    linear-gradient(180deg, rgba(251, 247, 236, 0.5), transparent 34%, transparent 62%, rgba(20, 42, 28, 0.22));
+    radial-gradient(96% 62% at 50% 38%, rgba(251, 247, 236, 0.62), rgba(251, 247, 236, 0.18) 58%, rgba(251, 247, 236, 0.02)),
+    linear-gradient(180deg, rgba(251, 247, 236, 0.34), transparent 34%, transparent 62%, rgba(20, 42, 28, 0.22));
 }
 .taCoverEyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.4em; text-indent: 0.4em; text-transform: uppercase; color: var(--ta-ink-soft); }
-.taCoverPhoto {
-  position: relative; width: 148px; aspect-ratio: 3 / 4; flex: 0 1 auto;
-  border-radius: 999px 999px 16px 16px; overflow: hidden;
-  outline: 1px solid var(--ta-gold); outline-offset: 5px;
-  box-shadow: 0 18px 36px rgba(20, 42, 28, 0.3);
-}
 .taCoverSeal { position: relative; width: 92px; height: 92px; color: var(--ta-gold); flex: 0 0 auto; }
 .taCoverSeal svg { width: 100%; height: 100%; }
 .taCoverSeal b { font-size: 26px; }
 .taCoverNames {
   margin: 0; font-family: var(--font-cormorant-garamond), Georgia, serif;
   font-style: italic; font-weight: 600; color: var(--ta-ink);
-  font-size: clamp(40px, 12.5cqw, 56px); line-height: 1.06; text-wrap: balance;
+  font-size: clamp(42px, 13.2cqw, 58px); line-height: 1.08; text-wrap: balance;
   text-shadow: 0 1px 0 rgba(251, 247, 236, 0.9), 0 10px 28px rgba(251, 247, 236, 0.75);
 }
 .taCoverAmp { color: #7d5a16; font-size: 0.72em; }
@@ -1446,11 +1432,9 @@
 }
 
 @media (max-height: 720px) {
-  .root[data-preview="false"] .taPanelPhoto { width: 60px; }
   .root[data-preview="false"] .taPanelContent { gap: 3px; padding: 7% 11%; }
   .root[data-preview="false"] .taHeroNames { font-size: clamp(30px, 9.5cqw, 40px); }
   .root[data-preview="false"] .taCover { gap: 8px; padding-top: 18px; }
-  .root[data-preview="false"] .taCoverPhoto { width: 104px; }
   .root[data-preview="false"] .taCoverSeal { width: 68px; height: 68px; }
   .root[data-preview="false"] .taCoverNames { font-size: clamp(34px, 10cqw, 44px); }
   .root[data-preview="false"] .taGuestCard { padding: 8px 16px; }
@@ -1513,7 +1497,6 @@
 .taSage .taSave { color: #5f4a12; }
 .taSage .taAmp, .taSage .taCoverAmp { color: #6d5518; }
 .taSage .taPlace { color: #334f36; }
-.taSageCoverPhoto, .taSagePanelPhoto { border-radius: 50% 50% 18px 18px / 62% 62% 18px 18px; }
 .taSage .taOpenBtn {
   background: linear-gradient(180deg, #47663f, #2c4630);
   border-color: rgba(205, 179, 126, 0.85);
