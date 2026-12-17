@@ -444,25 +444,59 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         </section>
 
         {/* ─── FAQ ─── */}
-        <section id="faq" className={`${styles.section} ${styles.sectionSage}`}>
-          <div className={styles.containerNarrow}>
-            <p className={styles.eyebrow}>FAQ</p>
-            <h2 className={styles.sectionTitle}>Sering ditanyakan.</h2>
+        {/* Pola contoh user (Saaspo): judul besar di kiri, daftar
+            pertanyaan akordeon di kanan berupa kartu membulat terpisah
+            dengan ikon + yang berputar menjadi × saat dibuka. Isi tetap
+            dari CMS; panel emerald gelap menjaga tema hijau nimantra. */}
+        <section id="faq" className={`${styles.section} ${styles.faqSection}`}>
+          <div className={`${styles.container} ${styles.faqLayout}`}>
+            <div className={styles.faqIntro}>
+              <p className={`${styles.eyebrow} ${styles.faqEyebrow}`}>FAQ</p>
+              <h2 className={styles.faqTitle}>Sering ditanyakan.</h2>
+              <p className={styles.faqSub}>
+                Pertanyaan yang paling sering diajukan sebelum memesan undangan digital.
+              </p>
+              <a
+                href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")}
+                target={waTarget}
+                rel={waRel}
+                className={styles.faqAsk}
+              >
+                Masih ada pertanyaan? Chat WhatsApp
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
             <div className={styles.faqList}>
               {content.faqs.map((faq, i) => {
                 const open = openFaq === i;
                 return (
-                  <div key={i} className={styles.faqItem}>
-                    <button
-                      type="button"
-                      className={styles.faqBtn}
-                      aria-expanded={open}
-                      onClick={() => setOpenFaq(open ? null : i)}
+                  <div key={i} className={`${styles.faqItem} ${open ? styles.faqItemOpen : ""}`}>
+                    <h3 className={styles.faqHeading}>
+                      <button
+                        type="button"
+                        id={`faq-button-${i}`}
+                        className={styles.faqBtn}
+                        aria-expanded={open}
+                        aria-controls={`faq-panel-${i}`}
+                        onClick={() => setOpenFaq(open ? null : i)}
+                      >
+                        <span>{faq.question}</span>
+                        <span
+                          className={`${styles.faqPlus} ${open ? styles.faqPlusOpen : ""}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </h3>
+                    <div
+                      id={`faq-panel-${i}`}
+                      role="region"
+                      aria-labelledby={`faq-button-${i}`}
+                      className={`${styles.faqPanel} ${open ? styles.faqPanelOpen : ""}`}
                     >
-                      <span>{faq.question}</span>
-                      <span className={`${styles.faqChevron} ${open ? styles.faqChevronOpen : ""}`} aria-hidden="true">▾</span>
-                    </button>
-                    {open && <p className={styles.faqAnswer}>{faq.answer}</p>}
+                      <div className={styles.faqPanelInner}>
+                        <p className={styles.faqAnswer}>{faq.answer}</p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}

@@ -486,17 +486,76 @@
 .testimonialCard figcaption strong { color: var(--emerald-deep); font-size: 15px; }
 .testimonialCard figcaption span { color: var(--ink-soft); font-size: 13px; }
 
-/* FAQ */
-.faqList { display: grid; gap: 12px; margin-top: 52px; }
-.faqItem { background: #fff; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
-.faqBtn {
-  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  background: none; border: 0; padding: 23px 28px; cursor: pointer; text-align: left;
-  font: inherit; font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: -0.01em;
+/* FAQ — pola contoh user (Saaspo): judul besar di kiri (sticky),
+   akordeon kartu membulat terpisah di kanan pada panel emerald gelap,
+   ikon + berputar menjadi × saat dibuka, jawaban mengembang halus. */
+.faqSection {
+  background:
+    radial-gradient(720px 420px at 8% 0%, rgba(168,195,160,.22), transparent 62%),
+    linear-gradient(160deg, var(--emerald-deep), var(--emerald-dark) 72%);
+  color: var(--cream);
 }
-.faqChevron { color: var(--emerald); transition: transform .18s ease; flex-shrink: 0; }
-.faqChevronOpen { transform: rotate(180deg); }
-.faqAnswer { margin: 0; padding: 0 28px 26px; color: var(--ink-soft); line-height: 1.75; font-size: 15px; }
+.faqLayout {
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 72px; align-items: start;
+}
+.faqIntro { position: sticky; top: 128px; }
+.faqEyebrow {
+  margin: 0 0 20px; background: rgba(220,232,216,.1);
+  border-color: rgba(220,232,216,.24); color: var(--sage-soft);
+}
+.faqTitle {
+  font-size: clamp(34px, 4.2vw, 52px); line-height: 1.08; font-weight: 700;
+  margin: 0 0 18px; color: var(--cream); text-wrap: balance;
+}
+.faqSub { color: var(--sage-soft); line-height: 1.75; font-size: 16.5px; margin: 0 0 30px; max-width: 420px; }
+.faqAsk {
+  display: inline-flex; align-items: center; gap: 10px;
+  color: var(--cream); font-weight: 700; font-size: 15px; text-decoration: none;
+  border: 1px solid rgba(220,232,216,.32); border-radius: 999px; padding: 13px 22px;
+  transition: background .15s ease, transform .15s ease;
+}
+.faqAsk:hover { background: rgba(220,232,216,.12); transform: translateY(-1px); }
+.faqList { display: grid; gap: 14px; }
+.faqItem {
+  background: rgba(251,250,246,.045);
+  border: 1px solid rgba(220,232,216,.16);
+  border-radius: 20px; overflow: hidden;
+  transition: background .25s ease, border-color .25s ease;
+}
+.faqItem:hover { border-color: rgba(220,232,216,.34); }
+.faqItemOpen { background: rgba(251,250,246,.08); border-color: rgba(220,232,216,.34); }
+.faqHeading { margin: 0; font-size: inherit; }
+.faqBtn {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  background: none; border: 0; padding: 26px 28px; cursor: pointer; text-align: left;
+  font: inherit; font-weight: 600; font-size: 17px; color: var(--cream); letter-spacing: -0.01em;
+}
+/* Ikon + dari dua garis; berputar 45° menjadi × saat dibuka. */
+.faqPlus {
+  position: relative; flex-shrink: 0; width: 20px; height: 20px;
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+}
+.faqPlus::before, .faqPlus::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  background: var(--sage); border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+.faqPlus::before { width: 18px; height: 2px; }
+.faqPlus::after { width: 2px; height: 18px; }
+.faqPlusOpen { transform: rotate(45deg); }
+/* Jawaban mengembang halus: baris grid 0fr → 1fr, isi terpotong
+   selama animasi dan tersembunyi dari pembaca layar saat tertutup. */
+.faqPanel {
+  display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows .38s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .38s;
+}
+.faqPanelOpen {
+  grid-template-rows: 1fr; visibility: visible;
+  transition: grid-template-rows .38s cubic-bezier(.22, 1, .36, 1), visibility 0s;
+}
+.faqPanelInner { overflow: hidden; min-height: 0; }
+.faqAnswer { margin: 0; padding: 0 28px 28px; color: var(--sage-soft); line-height: 1.8; font-size: 15.5px; max-width: 62ch; }
 
 /* CTA + footer */
 .ctaPanel {
@@ -636,6 +695,10 @@
   .packageCard { margin: 0; }
   .packageGrid { gap: 34px; }
   .packageBadge { right: 12px; }
+  /* FAQ bertumpuk: judul di atas, akordeon di bawahnya. */
+  .faqLayout { grid-template-columns: 1fr; gap: 40px; }
+  .faqIntro { position: static; }
+  .faqSub { margin-bottom: 24px; }
   .footer { padding-top: 132px; margin-top: 64px; }
   .footerRibbon { top: -58px; height: 150px; }
   .footerRibbon svg { height: 150px; }
@@ -655,6 +718,8 @@
   .navInner { padding: 8px 10px 8px 18px; }
   .featureCard, .step, .testimonialCard { padding: 28px 24px; }
   .packageCard { padding: 32px 26px; }
+  .faqBtn { padding: 22px 22px; font-size: 16px; }
+  .faqAnswer { padding: 0 22px 24px; }
   .footerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footerBottom { flex-direction: column; align-items: flex-start; }
 }
