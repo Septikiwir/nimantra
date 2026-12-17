@@ -19,7 +19,7 @@
  */
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
 import { supabase } from "@/lib/supabase";
@@ -1401,6 +1401,549 @@ const MONTHS_ID = [
 ];
 
 /** Parse "YYYY-MM-DD" without timezone drift; null when unusable. */
+
+/* ── Tembus Ambang opening primitive (revamp batch 1A) ─────────────
+ * Opt-in via visual.opening in the registry. One stage holds cover +
+ * hero: background (pale, fogged, +6%) → midground (sharp, +16%) →
+ * threshold gate (opens fully first, then passes the camera at +190%
+ * through the exact centre of the opening) → foreground (dark, DOF
+ * blur, exits frame first) → ornate oval panel + kinetic type.
+ * Beat map (prototype-approved, ±5.6s): anticipation 0–450ms, gate
+ * opens 450–1750ms, camera enters 1750–3350ms, walk-in 2100–3600ms,
+ * landscape hold 2900–3600ms, panel+names 3600–5200ms, settle 5600ms.
+ * Preview/reduced-motion render the settled composition statically.
+ */
+export type TaPhase = "cover" | "playing" | "settled";
+
+function TaKineticName({ name, delay }: { name: string; delay: number }) {
+  const units = name.trim().length > 12 ? name.trim().split(/\s+/) : Array.from(name.trim());
+  return (
+    <span className={styles.taName} aria-hidden="true">
+      {units.map((unit, i) => (
+        <span
+          key={i}
+          className={styles.taLtr}
+          style={{ animationDelay: `${delay + i * 55}ms` }}
+        >
+          {unit}
+          {units.length > 1 && name.trim().length > 12 && i < units.length - 1 ? "\u00a0" : ""}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function TaButterfly({ className }: { className: string }) {
+  return (
+    <div className={`${styles.taBfly} ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 64 52" fill="none">
+        <g className={styles.taWingL}>
+          <path d="M30 24 C14 4 2 8 5 20 C7 29 20 30 30 28 C16 30 8 36 13 44 C17 50 27 40 31 32 Z" fill="#e8a7b8" stroke="#8a4a5e" strokeWidth="1.4" />
+          <path d="M30 26 C20 18 12 15 7 17 M30 29 C21 30 15 34 14 40" stroke="#8a4a5e" strokeWidth="1" opacity="0.7" />
+          <circle cx="15" cy="20" r="3.2" fill="#7d6530" />
+          <circle cx="15" cy="20" r="1.4" fill="#f7f2e4" />
+        </g>
+        <g className={styles.taWingR}>
+          <path d="M34 24 C50 4 62 8 59 20 C57 29 44 30 34 28 C48 30 56 36 51 44 C47 50 37 40 33 32 Z" fill="#e8a7b8" stroke="#8a4a5e" strokeWidth="1.4" />
+          <path d="M34 26 C44 18 52 15 57 17 M34 29 C43 30 49 34 50 40" stroke="#8a4a5e" strokeWidth="1" opacity="0.7" />
+          <circle cx="49" cy="20" r="3.2" fill="#7d6530" />
+          <circle cx="49" cy="20" r="1.4" fill="#f7f2e4" />
+        </g>
+        <ellipse cx="32" cy="29" rx="2.6" ry="11" fill="#4a3428" />
+        <path d="M31 19 C27 12 22 9 18 9 M33 19 C37 12 42 9 46 9" stroke="#4a3428" strokeWidth="1.4" strokeLinecap="round" />
+        <circle cx="18" cy="9" r="1.8" fill="#4a3428" />
+        <circle cx="46" cy="9" r="1.8" fill="#4a3428" />
+      </svg>
+    </div>
+  );
+}
+
+function TaDoor({ side, uid }: { side: "l" | "r"; uid: string }) {
+  const dew = Array.from({ length: 22 }, (_, i) => ({
+    cx: 12 + ((i * 37) % 86),
+    cy: 18 + ((i * 53) % 290),
+    r: 1 + (i % 3) * 0.7,
+  }));
+  return (
+    <div className={`${styles.taDoor} ${side === "l" ? styles.taDoorL : styles.taDoorR}`} aria-hidden="true">
+      <svg viewBox="0 0 110 330" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id={`${uid}-pane${side}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#dff0e2" stopOpacity="0.72" />
+            <stop offset="0.45" stopColor="#a9cbb2" stopOpacity="0.38" />
+            <stop offset="1" stopColor="#6f9a7d" stopOpacity="0.55" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="106" height="326" fill={`url(#${uid}-pane${side})`} />
+        {[82, 164, 246].map((y) => (
+          <rect key={y} x="2" y={y} width="106" height="7" fill="#2c4a36" />
+        ))}
+        <rect x="52" y="2" width="6" height="326" fill="#2c4a36" opacity="0.85" />
+        {/* wrought-iron scrollwork, centre pane */}
+        <g stroke="#24452f" strokeWidth="2.6" fill="none" strokeLinecap="round">
+          <path d="M18 150 C18 118 44 112 44 134 C44 150 28 150 30 138 M92 150 C92 118 66 112 66 134 C66 150 82 150 80 138" />
+          <path d="M18 196 C18 228 44 234 44 212 C44 196 28 196 30 208 M92 196 C92 228 66 234 66 212 C66 196 82 196 80 208" />
+          <path d="M55 104 C44 122 44 140 55 154 C66 140 66 122 55 104 M55 242 C44 224 44 206 55 192 C66 206 66 224 55 242" />
+          <circle cx="55" cy="173" r="13" />
+          <circle cx="55" cy="173" r="6" stroke="#b98a3e" />
+        </g>
+        <use href={`#${uid}-flower`} transform="translate(55 173) scale(0.85)" color="#c98a96" />
+        {/* carved lower panel */}
+        <rect x="12" y="258" width="86" height="58" fill="#33583f" stroke="#b98a3e" strokeWidth="1.6" />
+        <use href={`#${uid}-acanthus`} transform="translate(34 310) rotate(-24) scale(0.9)" color="#7fae94" />
+        <use href={`#${uid}-acanthus`} transform="translate(76 310) rotate(24) scale(-0.9 0.9)" color="#7fae94" />
+        <use href={`#${uid}-medallion`} transform="translate(55 287) scale(0.55)" color="#d9b878" />
+        {/* frame + rivets + hinges */}
+        <rect x="2" y="2" width="106" height="326" fill="none" stroke="#1d3a2a" strokeWidth="5" />
+        <rect x="9" y="9" width="92" height="312" fill="none" stroke="#b98a3e" strokeWidth="1.4" opacity="0.8" />
+        {[24, 96, 168, 240, 306].map((y) => (
+          <g key={y} fill="#d9b878">
+            <circle cx="7" cy={y} r="2.6" />
+            <circle cx="103" cy={y} r="2.6" />
+          </g>
+        ))}
+        {[58, 172, 286].map((y) => (
+          <g key={y}>
+            <rect x={side === "l" ? 0 : 96} y={y} width="14" height="22" rx="3" fill="#8a6a2a" stroke="#5d4718" />
+            <circle cx={side === "l" ? 7 : 103} cy={y + 11} r="3" fill="#3a2c10" />
+          </g>
+        ))}
+        {/* ring handle on the meeting stile */}
+        <g className={styles.taRing}>
+          <circle cx={side === "l" ? 96 : 14} cy="158" r="7" fill="#8a6a2a" stroke="#5d4718" strokeWidth="1.6" />
+          <circle cx={side === "l" ? 96 : 14} cy="178" r="15" fill="none" stroke="#b98a3e" strokeWidth="4.4" />
+          <circle cx={side === "l" ? 96 : 14} cy="178" r="15" fill="none" stroke="#e8cf9a" strokeWidth="1.4" strokeDasharray="8 14" />
+        </g>
+        {dew.map((d, i) => (
+          <circle key={i} cx={d.cx} cy={d.cy} r={d.r} fill="#ffffff" opacity="0.55" />
+        ))}
+        <polygon className={styles.taDoorSheen} points="-24,330 44,-10 76,-10 8,330" fill="#ffffff" opacity="0.3" />
+        <polygon className={styles.taDoorSheen} points="34,330 88,20 100,20 46,330" fill="#fff6d8" opacity="0.2" />
+      </svg>
+    </div>
+  );
+}
+
+interface TaStageProps {
+  phase: TaPhase;
+  eyebrow: string;
+  brideName: string;
+  groomName: string;
+  monogram: string;
+  day: string;
+  displayDate: string;
+  city: string;
+  guestName: string;
+  openingPhoto: string;
+  heroVideo: string;
+  heroVideoRef: RefObject<HTMLVideoElement | null>;
+  preview: boolean;
+  showQrButton: boolean;
+  onOpen: () => void;
+  onSkip: () => void;
+  onShowQr: () => void;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}
+
+function TembusAmbangStage(props: TaStageProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const { phase } = props;
+  const hedgeDots = Array.from({ length: 72 }, (_, i) => ({
+    cx: (i % 2 === 0 ? 18 : 296) + ((i * 29) % 46),
+    cy: 430 + ((i * 41) % 120),
+    r: 3 + (i % 4),
+    o: 0.35 + (i % 5) * 0.12,
+  }));
+  const stones = Array.from({ length: 9 }, (_, i) => {
+    const t = i / 8;
+    return { cy: 470 + t * 165, w: 34 + t * 96, h: 9 + t * 13, o: 0.55 + t * 0.4 };
+  });
+  const bedFlowers = Array.from({ length: 28 }, (_, i) => ({
+    x: (i % 2 === 0 ? 26 : 292) + ((i * 23) % 44),
+    y: 520 + ((i * 37) % 104),
+    s: 0.55 + (i % 4) * 0.22,
+    c: ["#c98a96", "#e3b7c2", "#d9b878", "#a9cbb2"][i % 4],
+    d: (i % 6) * 0.45,
+  }));
+  const petals = Array.from({ length: 10 }, (_, i) => ({
+    left: `${8 + ((i * 83) % 84)}%`,
+    delay: `${2.1 + (i % 5) * 0.55}s`,
+    dur: `${3.4 + (i % 4) * 0.8}s`,
+    size: 9 + (i % 3) * 4,
+  }));
+  const dust = Array.from({ length: 10 }, (_, i) => ({
+    left: `${12 + ((i * 67) % 76)}%`,
+    top: `${18 + ((i * 43) % 58)}%`,
+    delay: `${1.8 + (i % 6) * 0.4}s`,
+  }));
+
+  return (
+    <section
+      className={`${styles.taStage} ${phase === "playing" ? styles.taPlaying : ""} ${phase === "settled" ? styles.taSettled : styles.taCoverPhase}`}
+      aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
+      onClick={phase === "playing" ? props.onSkip : undefined}
+      onWheel={phase === "playing" ? props.onSkip : undefined}
+      onTouchMove={phase === "playing" ? props.onSkip : undefined}
+    >
+      {/* carved ornament symbols, reused with variation */}
+      <svg className={styles.taDefs} aria-hidden="true">
+        <defs>
+          <symbol id={`${uid}-acanthus`} viewBox="-30 -64 60 68">
+            <path d="M0 0 C-16 -8 -24 -26 -18 -44 C-10 -34 -4 -34 -6 -48 C2 -38 4 -30 2 -20 C10 -30 12 -40 8 -52 C18 -38 16 -16 6 -4 C4 -1 2 0 0 0 Z" fill="currentColor" />
+            <path d="M0 -2 C-2 -20 -2 -38 2 -54 M-2 -16 C-10 -22 -14 -30 -15 -40 M1 -24 C8 -30 10 -38 9 -48" stroke="rgba(20,40,26,.45)" strokeWidth="1.6" fill="none" />
+            <path d="M2 -54 C8 -60 16 -58 17 -51 C18 -45 11 -43 8 -47" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          </symbol>
+          <symbol id={`${uid}-fern`} viewBox="-34 -70 68 74">
+            <path d="M0 0 C-3 -24 -2 -48 4 -68" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            {[-58, -46, -34, -22, -11].map((y, i) => (
+              <g key={y} fill="currentColor" opacity={0.95 - i * 0.08}>
+                <ellipse cx={-13 + i * 1.6} cy={y} rx={15 - i * 1.7} ry="4.4" transform={`rotate(-32 ${-13 + i * 1.6} ${y})`} />
+                <ellipse cx={14 - i * 1.4} cy={y - 3} rx={14 - i * 1.6} ry="4.2" transform={`rotate(30 ${14 - i * 1.4} ${y - 3})`} />
+              </g>
+            ))}
+          </symbol>
+          <symbol id={`${uid}-broadLeaf`} viewBox="-42 -76 84 80">
+            <path d="M0 0 C-30 -6 -42 -34 -34 -58 C-22 -50 -18 -56 -20 -70 C-6 -60 2 -64 4 -76 C12 -62 22 -64 30 -72 C34 -52 28 -44 36 -50 C38 -26 22 -6 0 0 Z" fill="currentColor" />
+            <path d="M0 -2 C0 -26 1 -50 3 -72 M0 -22 C-14 -30 -24 -42 -29 -54 M1 -34 C14 -42 24 -52 29 -64 M0 -12 C-10 -16 -20 -24 -26 -34" stroke="rgba(16,36,22,.5)" strokeWidth="1.8" fill="none" />
+          </symbol>
+          <symbol id={`${uid}-flower`} viewBox="-22 -22 44 44">
+            {[0, 60, 120, 180, 240, 300].map((deg) => (
+              <path key={deg} d="M0 0 C-6 -8 -6 -16 0 -21 C6 -16 6 -8 0 0 Z" fill="currentColor" opacity="0.92" transform={`rotate(${deg})`} />
+            ))}
+            {[30, 90, 150, 210, 270, 330].map((deg) => (
+              <path key={deg} d="M0 0 C-4 -6 -4 -11 0 -15 C4 -11 4 -6 0 0 Z" fill="#f7e8ee" opacity="0.9" transform={`rotate(${deg})`} />
+            ))}
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <g key={deg} transform={`rotate(${deg})`}>
+                <path d="M0 0 V-8" stroke="#b98a3e" strokeWidth="1.3" />
+                <circle cy="-9" r="1.9" fill="#b98a3e" />
+              </g>
+            ))}
+            <circle r="3" fill="#8a6a2a" />
+          </symbol>
+          <symbol id={`${uid}-flourish`} viewBox="0 0 92 92">
+            <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M6 86 C6 44 22 22 52 14 C74 8 86 18 84 32 C82 44 68 44 66 34 C64 26 72 22 76 27" />
+              <path d="M86 6 C44 6 22 22 14 52 C8 74 18 86 32 84 C44 82 44 68 34 66 C26 64 22 72 27 76" opacity="0.75" />
+            </g>
+            <use href={`#${uid}-acanthus`} transform="translate(24 66) rotate(-38) scale(0.62)" color="currentColor" />
+            <use href={`#${uid}-flower`} transform="translate(58 30) scale(0.62)" color="currentColor" />
+            {[18, 34, 50].map((v) => (
+              <circle key={v} cx={v} cy={88 - v * 0.55} r="2.2" fill="currentColor" />
+            ))}
+          </symbol>
+          <symbol id={`${uid}-medallion`} viewBox="-34 -34 68 68">
+            <circle r="31" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle r="25" fill="none" stroke="currentColor" strokeWidth="3.4" strokeDasharray="0.1 6.4" strokeLinecap="round" />
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+              <path key={deg} d="M0 -13 C-4 -19 -4 -24 0 -28 C4 -24 4 -19 0 -13 Z" fill="currentColor" opacity="0.85" transform={`rotate(${deg})`} />
+            ))}
+            <path d="M0 -9 L3.4 0 L0 9 L-3.4 0 Z" fill="currentColor" />
+            <circle r="2.4" fill="currentColor" />
+          </symbol>
+          <symbol id={`${uid}-hanging`} viewBox="-30 0 60 118">
+            <path d="M0 0 V34 M-16 8 L0 34 L16 8" stroke="#8a6a2a" strokeWidth="2" fill="none" />
+            {[6, 14, 22].map((y) => (
+              <circle key={y} cy={y} r="3" fill="none" stroke="#b98a3e" strokeWidth="1.6" />
+            ))}
+            <path d="M-24 40 C-20 62 -10 72 0 72 C10 72 20 62 24 40 Z" fill="#33583f" stroke="#b98a3e" strokeWidth="1.8" />
+            <path d="M-24 40 H24 M-19 54 C-8 60 8 60 19 54" stroke="#d9b878" strokeWidth="1.6" fill="none" />
+            <use href={`#${uid}-fern`} transform="translate(-12 44) rotate(-24) scale(0.62)" color="#416f50" />
+            <use href={`#${uid}-fern`} transform="translate(12 44) rotate(24) scale(-0.62 0.62)" color="#33583f" />
+            <path d="M-14 68 C-18 86 -12 98 -18 112 M14 68 C18 86 12 98 18 112 M0 72 C-3 90 3 102 0 116" stroke="#416f50" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+            <use href={`#${uid}-flower`} transform="translate(-17 104) scale(0.5)" color="#c98a96" />
+            <use href={`#${uid}-flower`} transform="translate(17 104) scale(0.5)" color="#e3b7c2" />
+          </symbol>
+        </defs>
+      </svg>
+
+      <div className={styles.taWorld} aria-hidden="true">
+        {/* BACKGROUND — pale, fogged, slowest */}
+        <div className={`${styles.taLayer} ${styles.taSky}`}>
+          <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#eef6e9" />
+                <stop offset="0.55" stopColor="#d9ead6" />
+                <stop offset="1" stopColor="#bcd6bd" />
+              </linearGradient>
+            </defs>
+            <rect width="360" height="640" fill={`url(#${uid}-sky)`} />
+            <circle cx="180" cy="150" r="86" fill="#fff6d8" opacity="0.75" />
+            <circle cx="180" cy="150" r="44" fill="#ffedb8" opacity="0.9" />
+            <g stroke="#9dbfa6" strokeWidth="3" fill="none" opacity="0.8">
+              <path d="M28 470 V300 C28 170 96 84 180 62 C264 84 332 170 332 300 V470" />
+              <path d="M62 470 V312 C62 200 116 122 180 104 C244 122 298 200 298 312 V470" opacity="0.65" />
+              <path d="M180 62 V470 M96 96 C120 220 124 350 118 470 M264 96 C240 220 236 350 242 470" opacity="0.55" />
+            </g>
+            <g fill="#a9c8ae" opacity="0.75">
+              <ellipse cx="42" cy="452" rx="58" ry="86" />
+              <ellipse cx="322" cy="446" rx="62" ry="94" />
+              <ellipse cx="104" cy="486" rx="66" ry="62" />
+              <ellipse cx="262" cy="486" rx="66" ry="62" />
+            </g>
+            <g stroke="#7d9a86" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.8">
+              <path d="M84 132 q7 -7 14 0 q7 -7 14 0 M238 104 q6 -6 12 0 q6 -6 12 0 M196 168 q5 -5 10 0 q5 -5 10 0" />
+            </g>
+          </svg>
+        </div>
+
+        <div className={`${styles.taLayer} ${styles.taRays}`}>
+          <i /><i /><i /><i /><i />
+        </div>
+
+        {/* MIDGROUND — sharp focus, garden + gazebo */}
+        <div className={`${styles.taLayer} ${styles.taMid}`}>
+          {props.heroVideo ? (
+            <video
+              ref={props.heroVideoRef}
+              src={props.heroVideo}
+              poster={props.openingPhoto || undefined}
+              muted
+              loop
+              playsInline
+              preload={props.preview ? "none" : "metadata"}
+              className={styles.taHeroVideo}
+            />
+          ) : null}
+          <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
+            <ellipse cx="180" cy="612" rx="190" ry="52" fill="#24452f" opacity="0.34" />
+            {/* gazebo */}
+            <g>
+              <path d="M104 300 C112 226 142 186 180 176 C218 186 248 226 256 300 Z" fill="#cfe4d2" opacity="0.72" stroke="#416f50" strokeWidth="3" />
+              <path d="M180 176 V300 M132 202 C142 238 144 270 142 300 M228 202 C218 238 216 270 218 300 M104 252 C140 236 220 236 256 252" stroke="#416f50" strokeWidth="2" fill="none" opacity="0.75" />
+              <use href={`#${uid}-medallion`} transform="translate(180 164) scale(0.62)" color="#b98a3e" />
+              <path d="M180 132 V148" stroke="#8a6a2a" strokeWidth="3" strokeLinecap="round" />
+              <rect x="96" y="298" width="168" height="14" rx="4" fill="#33583f" />
+              <path d="M104 305 H256" stroke="#d9b878" strokeWidth="2" strokeDasharray="7 6" />
+              {[112, 148, 212, 248].map((x) => (
+                <g key={x}>
+                  <rect x={x - 6} y="312" width="12" height="118" fill="#f3ecd9" stroke="#9a8a68" strokeWidth="1.4" />
+                  <path d={`M${x - 2} 318 V424 M${x + 2} 318 V424`} stroke="#c9b992" strokeWidth="1.4" />
+                  <rect x={x - 9} y="308" width="18" height="9" rx="2" fill="#b98a3e" />
+                  <rect x={x - 9} y="424" width="18" height="10" rx="2" fill="#b98a3e" />
+                </g>
+              ))}
+              <g className={styles.taSwaySlow}>
+                <path d="M180 312 V344" stroke="#8a6a2a" strokeWidth="2.4" />
+                <circle cx="180" cy="366" r="30" fill="#ffedb8" opacity="0.42" className={styles.taLanternGlow} />
+                <path d="M164 350 H196 L190 384 H170 Z" fill="#24452f" stroke="#b98a3e" strokeWidth="2" />
+                <rect x="172" y="356" width="16" height="22" rx="3" fill="#ffe9a8" />
+                <path d="M180 384 v10" stroke="#b98a3e" strokeWidth="2.4" strokeLinecap="round" />
+              </g>
+              {[124, 140, 156, 204, 220, 236].map((x) => (
+                <path key={x} d={`M${x} 434 v-26`} stroke="#416f50" strokeWidth="4" strokeLinecap="round" />
+              ))}
+              <rect x="102" y="404" width="156" height="7" rx="3" fill="#33583f" />
+              <path d="M126 434 H234 L246 452 H114 Z M112 452 H248 L262 472 H98 Z" fill="#d8cdb2" stroke="#9a8a68" strokeWidth="1.6" />
+            </g>
+            {/* hedges + topiary */}
+            <path d="M0 640 V452 C34 428 66 436 84 470 C96 520 92 590 104 640 Z" fill="#33583f" />
+            <path d="M360 640 V452 C326 428 294 436 276 470 C264 520 268 590 256 640 Z" fill="#33583f" />
+            {hedgeDots.map((d, i) => (
+              <circle key={i} cx={d.cx} cy={d.cy} r={d.r} fill="#7fae94" opacity={d.o} />
+            ))}
+            {[64, 296].map((x) => (
+              <g key={x}>
+                <path d={`M${x - 22} 548 H${x + 22} L${x + 15} 590 H${x - 15} Z`} fill="#8a5a3c" stroke="#b98a3e" strokeWidth="1.8" />
+                <path d={`M${x} 548 C${x - 26} 520 ${x + 24} 500 ${x} 478 C${x - 22} 458 ${x + 20} 442 ${x} 424`} stroke="#416f50" strokeWidth="17" fill="none" strokeLinecap="round" />
+                <path d={`M${x} 548 C${x - 26} 520 ${x + 24} 500 ${x} 478 C${x - 22} 458 ${x + 20} 442 ${x} 424`} stroke="#7fae94" strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray="3 11" />
+              </g>
+            ))}
+            {/* stone path */}
+            {stones.map((s, i) => (
+              <g key={i} opacity={s.o}>
+                <ellipse cx={180 + (i % 2 ? 7 : -7)} cy={s.cy} rx={s.w} ry={s.h} fill="#e6dcc2" stroke="#9a8a68" strokeWidth="1.6" />
+                <path d={`M${180 - s.w * 0.45} ${s.cy} q${s.w * 0.4} ${-s.h * 0.5} ${s.w * 0.8} 0`} stroke="#b7a67f" strokeWidth="1.4" fill="none" />
+              </g>
+            ))}
+            {bedFlowers.map((f, i) => (
+              <g key={i} className={styles.taSway} style={{ animationDelay: `${f.d}s` }}>
+                <use href={`#${uid}-flower`} transform={`translate(${f.x} ${f.y}) scale(${f.s})`} color={f.c} />
+              </g>
+            ))}
+            <path d="M0 640 C90 596 270 596 360 640 Z" fill="#173524" opacity="0.5" />
+          </svg>
+        </div>
+
+        <div className={`${styles.taLayer} ${styles.taFog}`}><i /><i /><i /></div>
+        <div className={`${styles.taLayer} ${styles.taMidHaze}`}><i /><i /></div>
+
+        {/* THRESHOLD — glass gate, doors open fully before camera moves */}
+        <div className={`${styles.taLayer} ${styles.taGate}`}>
+          <svg className={styles.taFacade} viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
+            <g fill="#a9cbb2" opacity="0.34" stroke="#2c4a36" strokeWidth="3">
+              <path d="M0 640 V150 C0 84 34 40 70 24 V640 Z" />
+              <path d="M360 640 V150 C360 84 326 40 290 24 V640 Z" />
+            </g>
+            <g stroke="#2c4a36" strokeWidth="2.2" opacity="0.8">
+              <path d="M24 640 V120 M48 640 V70 M312 640 V70 M336 640 V120" />
+              <path d="M0 240 H70 M0 390 H70 M290 240 H360 M290 390 H360" />
+            </g>
+            {/* fanlight above the doors — passes over the frame, never hit */}
+            <g className={styles.taFanlight}>
+              <path d="M70 196 V150 C70 78 118 34 180 26 C242 34 290 78 290 150 V196 Z" fill="#dff0e2" opacity="0.62" stroke="#1d3a2a" strokeWidth="5" />
+              <g stroke="#2c4a36" strokeWidth="2.4">
+                <path d="M180 196 V28 M180 196 L104 58 M180 196 L256 58 M180 196 L76 122 M180 196 L284 122" />
+                <path d="M96 196 C96 118 132 66 180 58 C228 66 264 118 264 196 M124 196 C124 140 148 100 180 94 C212 100 236 140 236 196" fill="none" />
+              </g>
+              <use href={`#${uid}-medallion`} transform="translate(180 128) scale(0.9)" color="#b98a3e" />
+              <rect x="64" y="192" width="232" height="14" rx="4" fill="#1d3a2a" />
+              <path d="M72 199 H288" stroke="#d9b878" strokeWidth="2" strokeDasharray="8 7" />
+            </g>
+            <path d="M62 640 V168 C62 76 112 22 180 14 C248 22 298 76 298 168 V640" fill="none" stroke="#1d3a2a" strokeWidth="7" />
+            <path d="M74 640 V172 C74 88 118 38 180 30 C242 38 286 88 286 172 V640" fill="none" stroke="#b98a3e" strokeWidth="2" opacity="0.85" />
+            <use href={`#${uid}-flourish`} transform="translate(38 560) scale(0.9)" color="#416f50" />
+            <use href={`#${uid}-flourish`} transform="translate(322 560) scale(-0.9 0.9)" color="#416f50" />
+            <use href={`#${uid}-acanthus`} transform="translate(180 44) scale(0.8)" color="#b98a3e" />
+          </svg>
+          <TaDoor side="l" uid={uid} />
+          <TaDoor side="r" uid={uid} />
+        </div>
+
+        <div className={`${styles.taLayer} ${styles.taBloom}`}><i /><i className={styles.taBloomCore} /></div>
+      </div>
+
+      {/* particles + butterflies (budget: 10 petals, 10 dust, 2 butterflies) */}
+      <div className={styles.taParticles} aria-hidden="true">
+        {petals.map((p, i) => (
+          <span
+            key={`p${i}`}
+            className={styles.taPetal}
+            style={{ left: p.left, width: p.size, height: p.size * 0.72, animationDelay: p.delay, animationDuration: p.dur }}
+          />
+        ))}
+        {dust.map((d, i) => (
+          <span key={`d${i}`} className={styles.taDust} style={{ left: d.left, top: d.top, animationDelay: d.delay }} />
+        ))}
+      </div>
+      <TaButterfly className={styles.taBflyMain} />
+      <TaButterfly className={styles.taBflyFar} />
+
+      {/* HERO PANEL — ornate oval, kinetic type */}
+      <div className={styles.taPanel} aria-hidden={phase === "cover"}>
+        <div className={styles.taPanelShadow} aria-hidden="true" />
+        <div className={styles.taPanelFace}><span className={styles.taGoldSheen} aria-hidden="true" /></div>
+        <svg className={styles.taPanelRings} viewBox="0 0 300 400" aria-hidden="true">
+          <ellipse className={styles.taRingDraw} cx="150" cy="200" rx="143" ry="193" fill="none" stroke="#b98a3e" strokeWidth="2.2" />
+          <ellipse cx="150" cy="200" rx="136" ry="186" fill="none" stroke="#b98a3e" strokeWidth="3.4" strokeDasharray="0.1 6.4" strokeLinecap="round" />
+          <ellipse cx="150" cy="200" rx="126" ry="176" fill="none" stroke="#d9b878" strokeWidth="1.8" strokeDasharray="5 4" opacity="0.85" />
+          {[[150, 7], [150, 393], [7, 200], [293, 200]].map(([cx, cy], i) => (
+            <g key={i} transform={`translate(${cx} ${cy})`}>
+              <path d="M0 -9 L6 0 L0 9 L-6 0 Z" fill="#d9b878" stroke="#b98a3e" strokeWidth="1.4" />
+              <circle r="2" fill="#fbf7ec" />
+            </g>
+          ))}
+          <use href={`#${uid}-flourish`} transform="translate(40 34) rotate(-30) scale(0.6)" color="#b98a3e" />
+          <use href={`#${uid}-flourish`} transform="translate(260 34) rotate(30) scale(-0.6 0.6)" color="#b98a3e" />
+          <use href={`#${uid}-flourish`} transform="translate(40 366) rotate(30) scale(0.6 -0.6)" color="#b98a3e" />
+          <use href={`#${uid}-flourish`} transform="translate(260 366) rotate(-30) scale(-0.6 -0.6)" color="#b98a3e" />
+        </svg>
+        <div className={styles.taPanelContent}>
+          {props.openingPhoto ? (
+            <div className={styles.taPanelPhoto}>
+              <Image src={props.openingPhoto} alt={`Foto ${props.brideName} dan ${props.groomName}`} fill sizes="180px" style={{ objectFit: "cover" }} />
+            </div>
+          ) : (
+            <div className={styles.taMono} aria-hidden="true">
+              <svg viewBox="-34 -34 68 68"><use href={`#${uid}-medallion`} color="#b98a3e" /></svg>
+              <b>{props.monogram}</b>
+            </div>
+          )}
+          <p className={styles.taSave}><span>Save The Date</span></p>
+          <div className={styles.taOrn} aria-hidden="true">
+            <span className={styles.taOrnLine} /><span className={styles.taOrnDia} /><span className={`${styles.taOrnLine} ${styles.taOrnLineR}`} />
+          </div>
+          <h2
+            ref={props.headingRef}
+            tabIndex={-1}
+            className={styles.taHeroNames}
+            aria-label={`${props.brideName} dan ${props.groomName}`}
+          >
+            <TaKineticName name={props.brideName} delay={3950} />
+            <span className={styles.taAmp} aria-hidden="true">&amp;</span>
+            <TaKineticName name={props.groomName} delay={4350} />
+          </h2>
+          <div className={styles.taDateRow}>
+            <span className={styles.taDateLine} aria-hidden="true" />
+            <p className={styles.taDate}><span>{props.day} · {props.displayDate}</span></p>
+            <span className={`${styles.taDateLine} ${styles.taDateLineR}`} aria-hidden="true" />
+          </div>
+          {props.city ? <p className={styles.taPlace}><span>{props.city}</span></p> : null}
+        </div>
+      </div>
+
+      {/* FOREGROUND — dark, DOF blur, fastest, exits first */}
+      <div className={`${styles.taLayer} ${styles.taFore}`} aria-hidden="true">
+        <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
+          <g className={styles.taSwaySlow}><use href={`#${uid}-hanging`} transform="translate(42 -6) scale(1.05)" /></g>
+          <g className={`${styles.taSwaySlow} ${styles.taSwayDelay}`}><use href={`#${uid}-hanging`} transform="translate(318 -6) scale(-1.05 1.05)" /></g>
+          <g className={styles.taSway}>
+            <use href={`#${uid}-fern`} transform="translate(14 648) rotate(-28) scale(1.9)" color="#24452f" />
+            <use href={`#${uid}-broadLeaf`} transform="translate(56 652) rotate(-13) scale(1.45)" color="#2f5c40" />
+            <use href={`#${uid}-acanthus`} transform="translate(102 654) rotate(7) scale(1.3)" color="#416f50" />
+          </g>
+          <g className={`${styles.taSway} ${styles.taSwayDelay}`}>
+            <use href={`#${uid}-fern`} transform="translate(346 648) rotate(28) scale(-1.9 1.9)" color="#24452f" />
+            <use href={`#${uid}-broadLeaf`} transform="translate(304 652) rotate(13) scale(-1.45 1.45)" color="#2f5c40" />
+            <use href={`#${uid}-acanthus`} transform="translate(258 654) rotate(-7) scale(-1.3 1.3)" color="#416f50" />
+          </g>
+        </svg>
+      </div>
+      <div className={`${styles.taLayer} ${styles.taForeNear}`} aria-hidden="true">
+        <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
+          <use href={`#${uid}-broadLeaf`} transform="translate(-34 668) rotate(-34) scale(3.1)" color="#173524" />
+          <use href={`#${uid}-fern`} transform="translate(8 674) rotate(-17) scale(3.4)" color="#1d3a2a" />
+          <use href={`#${uid}-broadLeaf`} transform="translate(394 668) rotate(34) scale(-3.1 3.1)" color="#173524" />
+          <use href={`#${uid}-fern`} transform="translate(352 674) rotate(17) scale(-3.4 3.4)" color="#1d3a2a" />
+        </svg>
+      </div>
+      <div className={styles.taVignette} aria-hidden="true" />
+
+      {/* COVER POSTER — locked until Buka Undangan */}
+      <div className={styles.taCover} inert={phase !== "cover"} aria-hidden={phase !== "cover"}>
+        <p className={styles.taCoverEyebrow}>{props.eyebrow}</p>
+        {props.openingPhoto ? (
+          <div className={styles.taCoverPhoto}>
+            <Image src={props.openingPhoto} alt={`Foto ${props.brideName} dan ${props.groomName}`} fill sizes="220px" style={{ objectFit: "cover" }} priority />
+          </div>
+        ) : (
+          <div className={styles.taCoverSeal} aria-hidden="true">
+            <svg viewBox="-34 -34 68 68"><use href={`#${uid}-medallion`} color="#b98a3e" /></svg>
+            <b>{props.monogram}</b>
+          </div>
+        )}
+        <h1 className={styles.taCoverNames}>
+          {props.brideName} <span className={styles.taCoverAmp}>&amp;</span> {props.groomName}
+        </h1>
+        <p className={styles.taCoverDate}>{props.day} · {props.displayDate}</p>
+        <div className={styles.taGuestCard}>
+          <small>Kepada Yth. Bapak/Ibu/Saudara/i</small>
+          <strong>{props.guestName}</strong>
+          <span>*Mohon maaf jika ada kesalahan dalam penulisan nama / gelar.</span>
+        </div>
+        <button type="button" className={styles.taOpenBtn} onClick={props.onOpen}>
+          <span className={styles.taOpenSheen} aria-hidden="true" />
+          Buka Undangan
+        </button>
+        {props.showQrButton ? (
+          <button type="button" className={styles.textLink} onClick={props.onShowQr}>
+            Tampilkan QR Check-in
+          </button>
+        ) : null}
+      </div>
+
+      {phase === "playing" ? (
+        <button type="button" className={styles.taSkip} onClick={(e) => { e.stopPropagation(); props.onSkip(); }}>
+          Lewati
+        </button>
+      ) : null}
+      <p className={styles.taScrollCue} aria-hidden="true">Gulir ke bawah</p>
+    </section>
+  );
+}
+
+
 function parseDateParts(value: string): { year: number; month: number; day: number } | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
   if (!m) return null;
@@ -1552,6 +2095,8 @@ export default function InvitationEngine({
   const noFacePhoto = sakinah || variant === "ilustrasi-berdua";
   const adat = isScene(variant) ? SCENE_THEMES[variant] : null;
   const visual = getTemplateMeta(variant)?.visual;
+  const opening = visual?.opening;
+  const ta = Boolean(opening);
   const titles: TemplateSectionTitles = visual?.sectionTitles ?? {
     couple: ["Mempelai", "Dua Hati yang Berbahagia"],
     events: ["Waktu & Tempat", "Rangkaian Acara"],
@@ -1578,6 +2123,8 @@ export default function InvitationEngine({
   const audioRef = useRef<HTMLAudioElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const qrCardRef = useRef<HTMLDivElement>(null);
+  const taHeadingRef = useRef<HTMLHeadingElement>(null);
+  const taTimersRef = useRef<number[]>([]);
 
   const [internalOpened, setInternalOpened] = useState(false);
   const opened = preview ? Boolean(previewOpened) : internalOpened;
@@ -1588,6 +2135,37 @@ export default function InvitationEngine({
     },
     [preview, onPreviewOpenedChange]
   );
+
+  const [taPhase, setTaPhase] = useState<TaPhase>("cover");
+  const [taUnlocked, setTaUnlocked] = useState(false);
+  const taStagePhase: TaPhase = preview ? (opened ? "settled" : "cover") : taPhase;
+  const clearTaTimers = useCallback(() => {
+    taTimersRef.current.forEach((t) => window.clearTimeout(t));
+    taTimersRef.current = [];
+  }, []);
+  const settleTa = useCallback(() => {
+    clearTaTimers();
+    setTaPhase("settled");
+    setTaUnlocked(true);
+    window.setTimeout(() => taHeadingRef.current?.focus({ preventScroll: true }), 60);
+  }, [clearTaTimers]);
+  const handleOpen = useCallback(() => {
+    setOpened(true);
+    if (!ta || preview) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      settleTa();
+      return;
+    }
+    setTaPhase("playing");
+    setTaUnlocked(false);
+    clearTaTimers();
+    const tempo = opening?.tempo ?? 1;
+    taTimersRef.current = [
+      window.setTimeout(() => setTaUnlocked(true), 4600 / tempo),
+      window.setTimeout(settleTa, 5600 / tempo),
+    ];
+  }, [ta, preview, opening?.tempo, setOpened, settleTa, clearTaTimers]);
+  useEffect(() => clearTaTimers, [clearTaTimers]);
 
   const [guestName, setGuestName] = useState("Tamu Undangan");
   const [token, setToken] = useState("");
@@ -1692,7 +2270,7 @@ export default function InvitationEngine({
   // sebelum Buka Undangan ditekan. Preview katalog/admin tidak dikunci
   // agar frame pratinjau tetap bisa digeser di dalam bingkainya.
   useEffect(() => {
-    if (preview || opened) return;
+    if (preview || (opened && (!ta || taUnlocked))) return;
     const html = document.documentElement;
     const body = document.body;
     const prevHtml = html.style.overflow;
@@ -1707,7 +2285,7 @@ export default function InvitationEngine({
       body.style.overflow = prevBody;
       body.style.overscrollBehavior = prevOverscroll;
     };
-  }, [preview, opened]);
+  }, [preview, opened, ta, taUnlocked]);
 
   // Music + hero video start only after the cover opens, never in preview.
   useEffect(() => {
@@ -1940,12 +2518,38 @@ export default function InvitationEngine({
       data-nimantra-template={variant}
       data-preview={preview ? "true" : "false"}
       data-opened={opened ? "true" : "false"}
+      data-ta={ta ? "true" : "false"}
+      data-ta-locked={ta && !preview && !taUnlocked ? "true" : "false"}
     >
       {data.media.music && !preview && (
         <audio ref={audioRef} src={data.media.music} preload="none" loop />
       )}
 
+      {ta ? (
+        <TembusAmbangStage
+          phase={taStagePhase}
+          eyebrow={adat ? adat.coverEyebrow : "The Wedding Of"}
+          brideName={bride.shortName}
+          groomName={groom.shortName}
+          monogram={monogramText}
+          day={data.event.day}
+          displayDate={data.event.displayDate}
+          city={data.event.locationCity}
+          guestName={guestName}
+          openingPhoto={openingPhoto}
+          heroVideo={isVideoUrl(heroMedia) ? heroMedia : ""}
+          heroVideoRef={heroVideoRef}
+          preview={preview}
+          showQrButton={Boolean(token) && !preview}
+          onOpen={handleOpen}
+          onSkip={settleTa}
+          onShowQr={() => setShowQr(true)}
+          headingRef={taHeadingRef}
+        />
+      ) : null}
+
       {/* ── Sampul ─────────────────────────────────────────────── */}
+      {!ta ? (
       <section className={`${styles.cover} ${opened ? styles.coverClosed : ""}`} inert={opened} aria-hidden={opened}>
         {sakinah ? (
           <div className={`${styles.coverInner} ${styles.sakinahCover}`}>
@@ -2019,7 +2623,7 @@ export default function InvitationEngine({
           <p className={styles.muted}>Kepada Yth. Bapak/Ibu/Saudara/i</p>
           <p className={styles.guestName}>{guestName}</p>
           <p className={styles.finePrint}>*Mohon maaf jika ada kesalahan dalam penulisan nama / gelar.</p>
-          <button type="button" className={styles.primaryBtn} onClick={() => setOpened(true)}>
+          <button type="button" className={styles.primaryBtn} onClick={handleOpen}>
             Buka Undangan
           </button>
           {token && !preview && (
@@ -2029,11 +2633,17 @@ export default function InvitationEngine({
           )}
         </div>
       </section>
+      ) : null}
 
       {/* ── Isi undangan ───────────────────────────────────────── */}
-      <main className={styles.main} inert={!opened}>
+      <main className={styles.main} inert={!opened || (ta && !preview && !taUnlocked)}>
         <header className={styles.hero}>
-          {sakinah ? (
+          {ta ? (
+            <>
+              {adat && <TemplateOrnament variant={variant as SceneVariant} />}
+              <p className={styles.eyebrow}>Hitung Mundur</p>
+            </>
+          ) : sakinah ? (
             <>
               <p className={styles.eyebrow}>Bismillahirrahmanirrahim</p>
               <IconicObject variant={variant} initialsText={monogramText} size="lg" />
