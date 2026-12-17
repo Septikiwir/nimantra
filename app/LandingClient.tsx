@@ -9,7 +9,6 @@ import { getTemplateMeta } from "@/lib/templates";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
 
-const TEMPLATE_GRADIENTS = [styles.tplA, styles.tplB, styles.tplC, styles.tplD];
 
 // Gaya font frasa aksen hero, bergantian tiap 1,5 detik. Semua font sudah
 // dimuat proyek (layout + @font-face), tidak ada font baru yang ditambah.
@@ -297,13 +296,13 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
                 return (
                 <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
-                  {/* Kartu simple pola galeri SaaS (Polar/Bytebase/Notara):
-                      area preview membulat besar bergradasi lembut, preview
-                      template di tengah; tombol lingkaran gelap muncul saat
-                      hover/fokus di sudut bawah — kiri Pesan (WhatsApp),
-                      kanan panah diagonal Lihat Demo. Di perangkat sentuh
-                      tombol selalu tampil. */}
-                  <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
+                  {/* Katalog simple opsi A: tanpa kartu putih luar dan
+                      tanpa area gradasi — bingkai ponsel langsung di atas
+                      latar cream, nama + pill di bawahnya. Tombol lingkaran
+                      gelap muncul saat hover/fokus di sudut bawah preview —
+                      kiri Pesan (WhatsApp), kanan panah diagonal Lihat Demo.
+                      Di perangkat sentuh tombol selalu tampil. */}
+                  <div className={styles.templateArt}>
                     <CatalogPreview version={tpl.version} />
                     <a
                       href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
