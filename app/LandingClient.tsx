@@ -535,15 +535,39 @@ export default function LandingClient({ content }: { content: LandingContent }) 
           </div>
         </section>
 
-        {/* ─── CTA ─── */}
+        {/* ─── CTA penutup ─── */}
+        {/* Pola contoh user (roommaster): panel besar membulat warna
+            solid emerald nimantra, judul serif besar di kiri, paragraf
+            pendukung, tombol pill putih, ilustrasi garis tipis undangan
+            di kanan dengan chip kecil melayang berisi keunggulan jujur.
+            Isi CTA tetap dari CMS, tanpa klaim dummy baru. */}
         <section className={styles.section}>
           <div className={styles.container}>
             <div className={styles.ctaPanel}>
-              <h2>{content.cta.title}</h2>
-              <p>{content.cta.subtitle}</p>
-              <a href={waHref("Halo Nimantra, saya ingin membuat undangan digital.")} target={waTarget} rel={waRel} className={styles.btnCream}>
-                Chat WhatsApp
-              </a>
+              <div className={styles.ctaCopy}>
+                <h2>{content.cta.title}</h2>
+                <p>{content.cta.subtitle}</p>
+                <a href={waHref("Halo Nimantra, saya ingin membuat undangan digital.")} target={waTarget} rel={waRel} className={`${styles.btnCream} ${styles.ctaBtn}`}>
+                  Chat WhatsApp <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <div className={styles.ctaArt} aria-hidden="true">
+                <svg viewBox="0 0 360 380" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                  <rect x="105" y="18" width="150" height="310" rx="26" />
+                  <line x1="158" y1="38" x2="202" y2="38" />
+                  <path d="M132 300 V150 a48 48 0 0 1 96 0 V300" />
+                  <circle cx="180" cy="128" r="17" />
+                  <path d="M132 252 q24-22 48 0 q24 22 48 0" />
+                  <path d="M132 278 q24-22 48 0 q24 22 48 0" />
+                  <circle cx="166" cy="206" r="11" />
+                  <circle cx="194" cy="206" r="11" />
+                  <path d="M60 92 q14-16 30-6 M270 66 q16-10 30 4 M52 286 q16 12 34 2 M276 300 q18 8 32-4" />
+                  <path d="M84 176 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z M282 150 l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z" />
+                </svg>
+                <span className={`${styles.ctaChip} ${styles.ctaChipA}`}>✓ RSVP &amp; ucapan</span>
+                <span className={`${styles.ctaChip} ${styles.ctaChipB}`}>Amplop digital QRIS</span>
+                <span className={`${styles.ctaChip} ${styles.ctaChipC}`}>24 template pilihan</span>
+              </div>
             </div>
           </div>
         </section>
