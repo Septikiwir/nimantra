@@ -1472,3 +1472,84 @@
   .taPlaying .taPlace span, .taPlaying .taAmp { transform: none; opacity: 1; }
   .taPlaying .taRingDraw { stroke-dashoffset: 0; }
 }
+
+/* ── Taman Sage world (batch 1B): vine gate, petals, leaf-arch ────
+   Same beats, slower tempo (0.92): vine doors open fully 0.55–2.25s
+   and hold, camera enters the exact centre at 2.45s, foreground exits
+   before the leaf-arch panel lands at 4.45s, settle ~6.6s. Sage
+   palette: ivory morning, sage greens, muted gold, blush petals. */
+.taStage.taSage {
+  --ta-ink: #24382a;
+  --ta-ink-soft: #3d5741;
+  --ta-gold: #a98a4b;
+  --ta-gold-pale: #cdb37e;
+  --ta-cream: #fbf8ec;
+  background: linear-gradient(180deg, #f7f3df, #dfe8cc 58%, #a9bf92);
+}
+.taSage .taSky { filter: brightness(1.08) saturate(0.66) contrast(0.82) blur(0.5px); }
+.taSage .taMid { filter: saturate(1.06) contrast(1.04); }
+.taSage .taRays { opacity: 0.32; }
+.taSage .taVineDoor { filter: drop-shadow(0 12px 16px rgba(36, 56, 42, 0.32)); }
+.taSage .taPetal {
+  background: linear-gradient(135deg, #f6e3da, #dfa8a0);
+  box-shadow: inset 0 0 0 1px rgba(138, 90, 80, 0.28);
+}
+.taSage .taPetal:nth-child(3n) { background: linear-gradient(135deg, #fbf3dc, #e6cf9e); }
+.taSage .taPetal:nth-child(4n) { background: linear-gradient(135deg, #e4ecd4, #b9cba0); }
+.taLeafFall {
+  position: absolute; top: -4%; width: 15px; height: 9px;
+  border-radius: 90% 4% 90% 4%; opacity: 0;
+  background: linear-gradient(135deg, #7d9a6a, #4c6a44);
+  box-shadow: inset 0 0 0 1px rgba(36, 56, 42, 0.35);
+}
+.taSage .taLeafPanelFace {
+  border-radius: 50% 50% 48% 48% / 60% 60% 40% 40%;
+  background:
+    radial-gradient(120% 90% at 50% 14%, #fffef6 0%, var(--ta-cream) 55%, #eee4c4 100%);
+  border-color: rgba(125, 154, 106, 0.7);
+  box-shadow: inset 0 0 0 6px rgba(255, 254, 246, 0.65), inset 0 -22px 38px rgba(125, 154, 106, 0.2);
+}
+.taSage .taPanelContent { padding: 13% 12% 9%; }
+.taSage .taSave { color: #5f4a12; }
+.taSage .taAmp, .taSage .taCoverAmp { color: #6d5518; }
+.taSage .taPlace { color: #334f36; }
+.taSageCoverPhoto, .taSagePanelPhoto { border-radius: 50% 50% 18px 18px / 62% 62% 18px 18px; }
+.taSage .taOpenBtn {
+  background: linear-gradient(180deg, #47663f, #2c4630);
+  border-color: rgba(205, 179, 126, 0.85);
+}
+.taSage .taGuestCard { border-color: rgba(125, 154, 106, 0.6); }
+/* Settled sage: vine doors fully open, gate + foreground gone */
+.taSage.taSettled .taDoorL { transform: rotateY(-124deg); }
+.taSage.taSettled .taDoorR { transform: rotateY(124deg); }
+/* Playing sage: slower beats, doors fully open before camera moves */
+.taSage.taPlaying .taDoorL { animation: taVineOpenL 1.7s var(--ta-ease-cam) 0.55s forwards; }
+.taSage.taPlaying .taDoorR { animation: taVineOpenR 1.7s var(--ta-ease-cam) 0.55s forwards; }
+.taSage.taPlaying .taGate { animation: taCamGate 1.75s var(--ta-ease-cam) 2.45s forwards; }
+.taSage.taPlaying .taFanlight { animation: taFanlightPass 1.75s var(--ta-ease-cam) 2.45s forwards; }
+.taSage.taPlaying .taSky { animation: taCamBg 1.75s var(--ta-ease-cam) 2.45s forwards; }
+.taSage.taPlaying .taMid { animation: taCamMid 2s var(--ta-ease-cam) 2.45s forwards; }
+.taSage.taPlaying .taFog { animation: taFogThin 2.2s var(--ta-ease-frame) 2.45s forwards; }
+.taSage.taPlaying .taRays { animation: taRaysIn 2.4s var(--ta-ease-frame) 2.1s forwards; }
+.taSage.taPlaying .taBloom { animation: taBloomPeak 1.75s var(--ta-ease-frame) 2.45s forwards; }
+.taSage.taPlaying .taForeNear { animation: taForeExit 1.25s var(--ta-ease-cam) 2.45s forwards; }
+.taSage.taPlaying .taFore { animation: taForeFrame 1.6s var(--ta-ease-frame) 2.55s forwards; }
+.taSage.taPlaying .taPanel { animation: taPanelIn 1.7s var(--ta-ease-panel) 4.45s forwards; }
+.taSage.taPlaying .taRingDraw { animation: taRingDraw 1.45s var(--ta-ease-panel) 4.5s forwards; }
+.taSage.taPlaying .taGoldSheen { animation: taGoldSweep 1.2s var(--ta-ease-frame) 5.25s forwards; }
+.taSage.taPlaying .taSave span { animation: taRise 0.8s var(--ta-ease-panel) 4.72s forwards; }
+.taSage.taPlaying .taOrnLine { animation: taLineDraw 0.85s var(--ta-ease-panel) 4.68s forwards; }
+.taSage.taPlaying .taOrnDia { animation: taDiaIn 0.65s var(--ta-ease-panel) 4.95s forwards; }
+.taSage.taPlaying .taAmp { animation: taAmpIn 0.75s var(--ta-ease-panel) 5.18s forwards; }
+.taSage.taPlaying .taDateLine { animation: taLineDraw 0.85s var(--ta-ease-panel) 5.38s forwards; }
+.taSage.taPlaying .taDate span { animation: taRise 0.8s var(--ta-ease-panel) 5.44s forwards; }
+.taSage.taPlaying .taPlace span { animation: taRise 0.8s var(--ta-ease-panel) 5.64s forwards; }
+.taSage.taPlaying .taLeafFall { animation: taLeafFall linear forwards; }
+@keyframes taVineOpenL { to { transform: rotateY(-124deg); } }
+@keyframes taVineOpenR { to { transform: rotateY(124deg); } }
+@keyframes taLeafFall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  14% { opacity: 0.92; }
+  55% { transform: translate3d(-30px, 76cqw, 0) rotate(-200deg); }
+  100% { opacity: 0; transform: translate3d(16px, 148cqw, 0) rotate(-390deg); }
+}
