@@ -420,6 +420,76 @@ export default function LandingCmsPage() {
           ))}
         </Section>
 
+                <Section
+          title="Vendor & Reseller"
+          description="Section kemitraan di landing dan halaman khusus /vendor. Komisi dan syarat final belum ditetapkan — isi setelah diputuskan, jangan menjanjikan angka sebelum tertulis di sini."
+        >
+          <Field label="Judul section landing" value={content.partner.title} onChange={(v) => patch("partner", { ...content.partner, title: v })} />
+          <Field label="Subjudul section landing" textarea value={content.partner.subtitle} onChange={(v) => patch("partner", { ...content.partner, subtitle: v })} />
+          <Field
+            label="Komisi & harga khusus (perlu ditetapkan)"
+            textarea
+            value={content.partner.commission}
+            onChange={(v) => patch("partner", { ...content.partner, commission: v })}
+            helper="Tampil di kotak hijau halaman /vendor. Ganti placeholder ini dengan besaran komisi/harga khusus final setelah disepakati."
+          />
+          <div style={grid}>
+            <Field label="Judul halaman /vendor" value={content.partner.pageTitle} onChange={(v) => patch("partner", { ...content.partner, pageTitle: v })} />
+          </div>
+          <Field label="Subjudul halaman /vendor" textarea value={content.partner.pageSubtitle} onChange={(v) => patch("partner", { ...content.partner, pageSubtitle: v })} />
+          {content.partner.highlights.map((item, i) => (
+            <ItemBox
+              key={i}
+              title={`Sorotan kemitraan ${i + 1}`}
+              onRemove={content.partner.highlights.length > 1 ? () => patch("partner", { ...content.partner, highlights: content.partner.highlights.filter((_, j) => j !== i) }) : undefined}
+            >
+              <Field label="Judul" value={item.title} onChange={(v) => patch("partner", { ...content.partner, highlights: content.partner.highlights.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
+              <Field label="Penjelasan" textarea value={item.description} onChange={(v) => patch("partner", { ...content.partner, highlights: content.partner.highlights.map((x, j) => (j === i ? { ...x, description: v } : x)) })} />
+            </ItemBox>
+          ))}
+          {content.partner.highlights.length < 6 && (
+            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("partner", { ...content.partner, highlights: [...content.partner.highlights, { title: "Sorotan baru", description: "" }] })}>
+              + Tambah Sorotan
+            </button>
+          )}
+          {content.partner.sections.map((section, i) => (
+            <ItemBox
+              key={i}
+              title={`Bagian halaman vendor ${i + 1}`}
+              onRemove={content.partner.sections.length > 1 ? () => patch("partner", { ...content.partner, sections: content.partner.sections.filter((_, j) => j !== i) }) : undefined}
+            >
+              <Field label="Judul bagian" value={section.title} onChange={(v) => patch("partner", { ...content.partner, sections: content.partner.sections.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
+              <Field
+                label="Isi bagian"
+                textarea
+                value={section.body}
+                onChange={(v) => patch("partner", { ...content.partner, sections: content.partner.sections.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
+                helper="Satu baris per paragraf. Baris diawali '- ' tampil sebagai daftar poin."
+              />
+            </ItemBox>
+          ))}
+          {content.partner.sections.length < 10 && (
+            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("partner", { ...content.partner, sections: [...content.partner.sections, { title: "Bagian baru", body: "" }] })}>
+              + Tambah Bagian
+            </button>
+          )}
+          {content.partner.faqs.map((faq, i) => (
+            <ItemBox
+              key={i}
+              title={`FAQ kemitraan ${i + 1}`}
+              onRemove={content.partner.faqs.length > 1 ? () => patch("partner", { ...content.partner, faqs: content.partner.faqs.filter((_, j) => j !== i) }) : undefined}
+            >
+              <Field label="Pertanyaan" value={faq.question} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, question: v } : x)) })} />
+              <Field label="Jawaban" textarea value={faq.answer} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, answer: v } : x)) })} />
+            </ItemBox>
+          ))}
+          {content.partner.faqs.length < 12 && (
+            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("partner", { ...content.partner, faqs: [...content.partner.faqs, { question: "", answer: "" }] })}>
+              + Tambah FAQ Kemitraan
+            </button>
+          )}
+        </Section>
+
         <Section title="Kontak & Media Sosial" description="Nomor WhatsApp di sini mengisi semua tombol chat di landing. Kosongkan bila belum siap; tombol akan mengarah ke bagian Cara Pesan.">
           <div style={grid}>
             <Field

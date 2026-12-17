@@ -40,3 +40,18 @@ test("normalize sanitizes urls and whatsapp", () => {
   assert.equal(content.templates[0].version, "v1");
   assert.equal(content.templates[0].demoUrl, DEFAULT_LANDING_CONTENT.templates[0].demoUrl);
 });
+
+test("partner defaults are honest placeholders and old CMS docs gain them", () => {
+  const partner = DEFAULT_LANDING_CONTENT.partner;
+  assert.equal(partner.highlights.length, 3);
+  assert.equal(partner.sections.length, 6);
+  assert.match(partner.commission, /belum ditetapkan/);
+  const oldDoc = normalizeLandingContent({ hero: { title: "Judul lama" } });
+  assert.deepEqual(oldDoc.partner, partner);
+  const edited = normalizeLandingContent({
+    partner: { commission: "Komisi 20% per pesanan.", sections: [{ title: "Syarat", body: "- Poin" }] },
+  });
+  assert.equal(edited.partner.commission, "Komisi 20% per pesanan.");
+  assert.equal(edited.partner.sections[0].title, "Syarat");
+  assert.equal(edited.partner.title, partner.title);
+});

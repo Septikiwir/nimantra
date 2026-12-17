@@ -48,6 +48,11 @@ export type LandingFeature = {
   description: string;
 };
 
+export type LandingPartnerSection = {
+  title: string;
+  body: string;
+};
+
 export type LandingContent = {
   hero: {
     badge: string;
@@ -74,6 +79,16 @@ export type LandingContent = {
   cta: {
     title: string;
     subtitle: string;
+  };
+  partner: {
+    title: string;
+    subtitle: string;
+    highlights: LandingFeature[];
+    commission: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    sections: LandingPartnerSection[];
+    faqs: LandingFaq[];
   };
 };
 
@@ -395,6 +410,82 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     title: "Hari bahagiamu pantas diumumkan dengan indah.",
     subtitle: "Ceritakan kebutuhanmu lewat WhatsApp, kami bantu pilihkan desain yang tepat.",
   },
+  partner: {
+    title: "Punya klien yang akan menikah? Tawarkan Nimantra.",
+    subtitle:
+      "Untuk wedding organizer, fotografer, MUA, dekorasi, percetakan, dan reseller undangan digital: tawarkan katalog Nimantra ke klienmu, kami yang membuatkan undangannya sampai siap dibagikan.",
+    highlights: [
+      {
+        title: "Katalog siap ditunjukkan",
+        description:
+          "24 template dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
+      },
+      {
+        title: "Dibuatkan sampai jadi",
+        description:
+          "Kamu cukup mengirim data klien lewat WhatsApp. Undangan dibuatkan dan pratinjaunya dikirim untuk diperiksa sebelum dibagikan.",
+      },
+      {
+        title: "Fitur yang mudah dijual",
+        description:
+          "RSVP, ucapan, amplop digital QRIS, galeri foto & video, serta peta dan kalender dalam satu tautan.",
+      },
+    ],
+    commission:
+      "Besaran komisi atau harga khusus vendor belum ditetapkan di halaman ini. Isi ketentuan finalnya di CMS admin setelah disepakati — jangan menjanjikan angka ke calon mitra sebelum tertulis di sini.",
+    pageTitle: "Kemitraan Vendor & Reseller Nimantra",
+    pageSubtitle:
+      "Halaman ini menjelaskan cara kerja sama, pembagian peran, dan hal-hal yang perlu disepakati sebelum kamu menawarkan undangan digital Nimantra ke klienmu.",
+    sections: [
+      {
+        title: "Siapa yang bisa bergabung",
+        body: "Kemitraan ini ditujukan untuk usaha dan perorangan yang rutin bertemu calon pengantin, misalnya:\n- Wedding organizer dan wedding planner\n- Fotografer, videografer, dan MUA\n- Dekorasi, catering, dan venue\n- Percetakan undangan dan suvenir\n- Reseller undangan digital yang sudah punya kanal penjualan sendiri\n\nWilayah layanan, jumlah minimum pemesanan, dan syarat pendaftaran final: isi di CMS setelah ditetapkan.",
+      },
+      {
+        title: "Cara kerja sama berjalan",
+        body: "1. Daftar lewat WhatsApp dan ceritakan usahamu.\n2. Sepakati skema kemitraan secara tertulis sebelum mulai menjual.\n3. Tawarkan katalog dan demo Nimantra ke klienmu.\n4. Kirim data klien yang sudah sepakat: nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.\n5. Undangan dibuatkan dan pratinjaunya dikirim untuk diperiksa.\n6. Setelah revisi selesai, tautan undangan siap dibagikan ke tamu.",
+      },
+      {
+        title: "Pembagian peran",
+        body: "Gambaran awal pembagian peran — konfirmasi dan sesuaikan di CMS sebelum dipromosikan:\n- Mitra: menawarkan ke klien, mengumpulkan data dan foto, menjadi penghubung pertama untuk pertanyaan klien.\n- Nimantra: membuatkan undangan dari data yang dikirim, menyiapkan pratinjau, dan menangani perbaikan teknis undangan.\n- Hal yang perlu ditegaskan dalam kesepakatan: siapa yang menagih pembayaran ke klien, siapa yang menyampaikan revisi, dan batas jumlah revisi tiap pesanan.",
+      },
+      {
+        title: "Komisi, harga & pembayaran",
+        body: "Bagian ini sengaja belum berisi angka karena skemanya belum ditetapkan. Hal yang perlu diisi di CMS setelah diputuskan:\n- Besaran komisi per pesanan atau harga khusus vendor\n- Harga jual ke klien dan apakah mitra boleh menentukan harga sendiri\n- Cara dan jadwal pembayaran komisi\n- Ketentuan bila pesanan dibatalkan atau dikembalikan\n- Masa aktif undangan dan ketentuan revisi untuk pesanan mitra",
+      },
+      {
+        title: "Syarat & ketentuan yang perlu disepakati",
+        body: "Sebelum kemitraan dipromosikan, sepakati dan tulis di CMS:\n- Penggunaan nama, logo, dan materi promosi Nimantra oleh mitra\n- Apakah undangan tampil dengan merek Nimantra atau merek mitra\n- Kerahasiaan data klien dan foto yang dikirim\n- Tanggung jawab atas data yang salah kirim\n- Cara mengakhiri kemitraan dan nasib pesanan yang sedang berjalan",
+      },
+      {
+        title: "Cara mendaftar",
+        body: "Chat WhatsApp kami dan siapkan informasi berikut:\n- Nama usaha dan nama penanggung jawab\n- Kota dan wilayah layanan\n- Jenis layanan yang kamu jalankan\n- Perkiraan jumlah klien per bulan\n- Kanal promosi yang biasa kamu pakai\n\nKami akan membalas dengan skema kemitraan yang berlaku saat itu. Jangan mulai menjual atas nama Nimantra sebelum ada kesepakatan tertulis.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Berapa komisi untuk vendor atau reseller?",
+        answer: "Isi besaran komisi atau harga khusus yang sebenarnya di CMS admin setelah ditetapkan.",
+      },
+      {
+        question: "Apakah ada jumlah minimum pemesanan?",
+        answer: "Isi ketentuan minimum pemesanan yang sebenarnya di CMS admin, atau tulis bahwa tidak ada minimum bila memang begitu.",
+      },
+      {
+        question: "Siapa yang membuatkan undangannya?",
+        answer:
+          "Nimantra yang membuatkan undangan dari data klien yang kamu kirim lewat WhatsApp, lalu pratinjaunya dikirim untuk diperiksa sebelum dibagikan.",
+      },
+      {
+        question: "Apakah undangan bisa memakai nama usaha saya?",
+        answer: "Isi ketentuan merek yang sebenarnya di CMS admin setelah diputuskan.",
+      },
+      {
+        question: "Bagaimana cara pembayaran komisinya?",
+        answer: "Isi cara dan jadwal pembayaran komisi yang sebenarnya di CMS admin setelah ditetapkan.",
+      },
+    ],
+  },
 };
 
 const MAX_TEXT = 600;
@@ -458,6 +549,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   const hero = asRecord(root.hero);
   const contact = asRecord(root.contact);
   const cta = asRecord(root.cta);
+  const partner = asRecord(root.partner);
 
   return {
     hero: {
@@ -558,6 +650,36 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     cta: {
       title: cleanText(cta.title, d.cta.title, 240),
       subtitle: cleanText(cta.subtitle, d.cta.subtitle, MAX_LONG_TEXT),
+    },
+    // Dokumen CMS lama belum punya field partner: normalisasi mengisinya
+    // dari default, jadi section vendor tampil tanpa perlu simpan ulang.
+    partner: {
+      title: cleanText(partner.title, d.partner.title, 240),
+      subtitle: cleanText(partner.subtitle, d.partner.subtitle, MAX_LONG_TEXT),
+      highlights: cleanList(partner.highlights, d.partner.highlights, 6, (item, index) => {
+        const fallback = d.partner.highlights[index] ?? d.partner.highlights[0];
+        return {
+          title: cleanText(item.title, fallback.title, 160),
+          description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
+        };
+      }),
+      commission: cleanText(partner.commission, d.partner.commission, MAX_LONG_TEXT),
+      pageTitle: cleanText(partner.pageTitle, d.partner.pageTitle, 240),
+      pageSubtitle: cleanText(partner.pageSubtitle, d.partner.pageSubtitle, MAX_LONG_TEXT),
+      sections: cleanList(partner.sections, d.partner.sections, 10, (item, index) => {
+        const fallback = d.partner.sections[index] ?? d.partner.sections[0];
+        return {
+          title: cleanText(item.title, fallback.title, 200),
+          body: cleanText(item.body, fallback.body, 4000),
+        };
+      }),
+      faqs: cleanList(partner.faqs, d.partner.faqs, 12, (item, index) => {
+        const fallback = d.partner.faqs[index] ?? d.partner.faqs[0];
+        return {
+          question: cleanText(item.question, fallback.question, 300),
+          answer: cleanText(item.answer, fallback.answer, MAX_LONG_TEXT),
+        };
+      }),
     },
   };
 }
