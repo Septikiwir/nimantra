@@ -490,6 +490,116 @@ export default function LandingCmsPage() {
           )}
         </Section>
 
+        <Section
+          title="Blog"
+          description="Halaman /blog dan artikelnya. Artikel default adalah dummy realistis siap diganti. Slug menjadi alamat artikel, contoh /blog/memilih-template-undangan-digital."
+        >
+          <Field label="Judul halaman /blog" value={content.blog.title} onChange={(v) => patch("blog", { ...content.blog, title: v })} />
+          <Field label="Subjudul halaman /blog" textarea value={content.blog.subtitle} onChange={(v) => patch("blog", { ...content.blog, subtitle: v })} />
+          {content.blog.articles.map((article, i) => (
+            <ItemBox
+              key={i}
+              title={`Artikel ${i + 1}`}
+              onRemove={content.blog.articles.length > 1 ? () => patch("blog", { ...content.blog, articles: content.blog.articles.filter((_, j) => j !== i) }) : undefined}
+            >
+              <div style={grid}>
+                <Field label="Slug (alamat artikel)" value={article.slug} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, slug: v } : x)) })} />
+                <Field label="Kategori" value={article.category} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, category: v } : x)) })} />
+                <Field label="Tanggal tampil" value={article.date} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, date: v } : x)) })} />
+              </div>
+              <Field label="Judul artikel" value={article.title} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
+              <Field label="Ringkasan" textarea value={article.excerpt} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, excerpt: v } : x)) })} />
+              <Field
+                label="Isi artikel"
+                textarea
+                value={article.body}
+                helper="Baris kosong memisah paragraf. Baris diawali - menjadi daftar."
+                onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
+              />
+            </ItemBox>
+          ))}
+          {content.blog.articles.length < 24 && (
+            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("blog", { ...content.blog, articles: [...content.blog.articles, { slug: `artikel-baru-${content.blog.articles.length + 1}`, category: "Panduan", title: "Judul artikel baru", excerpt: "", date: "", body: "" }] })}>
+              + Tambah Artikel
+            </button>
+          )}
+        </Section>
+
+        <Section
+          title="About Us"
+          description="Halaman /about-us: cerita, nilai, dan bagian tambahan. Teks default dummy jujur siap direvisi."
+        >
+          <Field label="Judul halaman /about-us" value={content.about.title} onChange={(v) => patch("about", { ...content.about, title: v })} />
+          <Field label="Subjudul halaman /about-us" textarea value={content.about.subtitle} onChange={(v) => patch("about", { ...content.about, subtitle: v })} />
+          <Field
+            label="Cerita kami"
+            textarea
+            value={content.about.story}
+            helper="Baris kosong memisah paragraf. Baris diawali - menjadi daftar."
+            onChange={(v) => patch("about", { ...content.about, story: v })}
+          />
+          {content.about.values.map((item, i) => (
+            <ItemBox
+              key={i}
+              title={`Nilai ${i + 1}`}
+              onRemove={content.about.values.length > 1 ? () => patch("about", { ...content.about, values: content.about.values.filter((_, j) => j !== i) }) : undefined}
+            >
+              <Field label="Judul" value={item.title} onChange={(v) => patch("about", { ...content.about, values: content.about.values.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
+              <Field label="Penjelasan" textarea value={item.description} onChange={(v) => patch("about", { ...content.about, values: content.about.values.map((x, j) => (j === i ? { ...x, description: v } : x)) })} />
+            </ItemBox>
+          ))}
+          {content.about.values.length < 8 && (
+            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("about", { ...content.about, values: [...content.about.values, { title: "Nilai baru", description: "" }] })}>
+              + Tambah Nilai
+            </button>
+          )}
+          {content.about.sections.map((section, i) => (
+            <ItemBox
+              key={i}
+              title={`Bagian ${i + 1}`}
+              onRemove={content.about.sections.length > 1 ? () => patch("about", { ...content.about, sections: content.about.sections.filter((_, j) => j !== i) }) : undefined}
+            >
+              <Field label="Judul bagian" value={section.title} onChange={(v) => patch("about", { ...content.about, sections: content.about.sections.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
+              <Field
+                label="Isi bagian"
+                textarea
+                value={section.body}
+                helper="Baris kosong memisah paragraf. Baris diawali - menjadi daftar."
+                onChange={(v) => patch("about", { ...content.about, sections: content.about.sections.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
+              />
+            </ItemBox>
+          ))}
+          {content.about.sections.length < 10 && (
+            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("about", { ...content.about, sections: [...content.about.sections, { title: "Bagian baru", body: "" }] })}>
+              + Tambah Bagian
+            </button>
+          )}
+        </Section>
+
+        <Section
+          title="Contact Us"
+          description="Halaman /contact-us. Kanal kontaknya mengikuti section Kontak & Media Sosial di bawah; di sini judul, checklist sebelum chat, dan catatannya."
+        >
+          <Field label="Judul halaman /contact-us" value={content.contactPage.title} onChange={(v) => patch("contactPage", { ...content.contactPage, title: v })} />
+          <Field label="Subjudul halaman /contact-us" textarea value={content.contactPage.subtitle} onChange={(v) => patch("contactPage", { ...content.contactPage, subtitle: v })} />
+          {content.contactPage.checklist.map((item, i) => (
+            <ItemBox
+              key={i}
+              title={`Checklist ${i + 1}`}
+              onRemove={content.contactPage.checklist.length > 1 ? () => patch("contactPage", { ...content.contactPage, checklist: content.contactPage.checklist.filter((_, j) => j !== i) }) : undefined}
+            >
+              <Field label="Judul" value={item.title} onChange={(v) => patch("contactPage", { ...content.contactPage, checklist: content.contactPage.checklist.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
+              <Field label="Penjelasan" textarea value={item.description} onChange={(v) => patch("contactPage", { ...content.contactPage, checklist: content.contactPage.checklist.map((x, j) => (j === i ? { ...x, description: v } : x)) })} />
+            </ItemBox>
+          ))}
+          {content.contactPage.checklist.length < 8 && (
+            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("contactPage", { ...content.contactPage, checklist: [...content.contactPage.checklist, { title: "Poin baru", description: "" }] })}>
+              + Tambah Checklist
+            </button>
+          )}
+          <Field label="Catatan bawah checklist" textarea value={content.contactPage.note} onChange={(v) => patch("contactPage", { ...content.contactPage, note: v })} />
+        </Section>
+
         <Section title="Kontak & Media Sosial" description="Nomor WhatsApp di sini mengisi semua tombol chat di landing. Kosongkan bila belum siap; tombol akan mengarah ke bagian Cara Pesan.">
           <div style={grid}>
             <Field
