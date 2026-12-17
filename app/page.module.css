@@ -4724,609 +4724,143 @@
   }
 }
 
-/* ─── About Us interaktif ───
-   Isi tetap dari CMS; interaksi membantu membaca. Tanpa JS semua teks
-   tampil: panel non-aktif hanya disembunyikan setelah data-enhanced. */
-.aboutHead {
-  margin-bottom: 20px;
-}
-
-.aboutHeadTitle {
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-  margin: 0 0 6px;
-}
-
-.aboutHeadHint {
-  font-size: 1rem;
-  color: var(--rm-slate-300);
-  margin: 0;
-}
-
-.aboutValues {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 36px;
-}
-
-.aboutValue {
-  font: inherit;
-  color: var(--rm-neutral-80);
-  text-align: left;
-  cursor: pointer;
-  background: var(--rm-beige-400);
-  border: 2px solid transparent;
-  border-radius: var(--rm-radius-lg);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 44px;
-  transition: border-color 0.25s ease, background-color 0.25s ease, opacity 0.25s ease,
-    transform 0.25s ease;
-}
-
-.aboutValue:hover {
-  transform: translateY(-3px);
-}
-
-.aboutValueActive {
-  background: #0b3d2a;
-  border-color: #a9822a;
-  color: #fff8e7;
-  box-shadow: 0 16px 36px rgba(11, 61, 42, 0.28);
-}
-
-.aboutValueActive .aboutValueNum {
-  color: #e3c565;
-}
-
-.aboutValueActive .aboutValueTitle {
+/* ─── About Us mengikuti pola /vendor ───
+   Struktur dan interaksi sama dengan halaman vendor (hero berwarna +
+   kartu krem, grid folder, explorer split-tab), tetapi warna dikunci
+   ke tema hijau emerald kontras tinggi dengan aksen emas. Override di
+   bawah hanya berlaku di dalam .aboutHero/.aboutValuesGrid/
+   .aboutExplorer, jadi halaman vendor dan landing lain tidak berubah.
+   Semua keadaan aktif mengunci warna latar dan teks sekaligus agar
+   tidak ada teks putih di latar putih. */
+.aboutHero {
+  background: linear-gradient(135deg, #0b3d2a 0%, #14532d 100%);
   color: #fff8e7;
 }
 
-.aboutValueActive .aboutValueDesc {
+.aboutHero .heroBlueTitle {
+  color: #fff8e7;
+}
+
+.aboutHero .heroBlueSub {
   color: #e9e2cf;
 }
 
-.aboutValues:has(.aboutValueActive) .aboutValue:not(.aboutValueActive) {
-  opacity: 0.85;
+.aboutHero .heroBlueList li {
+  color: #fff8e7;
 }
 
-.aboutValueNum {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  line-height: 1;
+.aboutHero .heroBlueIcon {
+  background: #e3c565;
   color: #0b3d2a;
 }
 
-.aboutValueTitle {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  line-height: 1.2;
-  color: var(--rm-neutral-90);
+.aboutHero .eyebrowWhite {
+  background: #fff8e7;
+  color: #0b3d2a;
 }
 
-.aboutValueDesc {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--rm-slate-300);
+.aboutHero .btnSecondary {
+  background: #fff8e7;
+  border-color: #fff8e7;
+  color: #0b3d2a;
 }
 
-.aboutChapters {
-  position: sticky;
-  top: 84px;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 20px;
+.aboutHero .btnSecondary:hover {
+  background: #e3c565;
+  border-color: #e3c565;
+  color: #0b3d2a;
 }
 
-.aboutChapterLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--rm-beige-200);
-  color: var(--rm-navy-900);
-  font-size: 0.95rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 0.25s ease, color 0.25s ease;
+.aboutHero .btnOutline {
+  background: transparent;
+  border-color: #e3c565;
+  color: #fff8e7;
 }
 
-.aboutChapterLink:hover {
-  background: #e7edda;
+.aboutHero .btnOutline:hover {
+  background: #e3c565;
+  color: #0b3d2a;
 }
 
-.aboutChapterActive {
+.aboutValuesGrid .folderCardNum {
+  color: #a9822a;
+}
+
+.aboutExplorer .faqTabActive {
   background: #0b3d2a;
   color: #fff8e7;
   box-shadow: inset 0 0 0 2px #a9822a;
 }
 
-.aboutChapterActive .aboutChapterNum {
-  color: #e3c565;
-}
-
-.aboutChapterNum {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-}
-
-.aboutPanel {
-  background: var(--rm-white);
-  border: 1px solid rgba(17, 17, 17, 0.08);
-  border-radius: var(--rm-radius-lg);
-  padding: 32px;
-  margin-bottom: 20px;
-  scroll-margin-top: 148px;
-}
-
-.aboutPanelHead {
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 18px;
-  align-items: start;
-  margin-bottom: 22px;
-}
-
-.aboutPanelTitle {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
-  line-height: 1.15;
-  color: var(--rm-neutral-90);
-  margin: 0 0 6px;
-}
-
-.aboutPanelLead {
-  font-size: 1.02rem;
-  line-height: 1.55;
-  color: var(--rm-slate-300);
-  margin: 0;
-}
-
-.aboutPanelNote {
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--rm-neutral-80);
-  margin: 22px 0 0;
-  padding: 16px 20px;
-  border-radius: var(--rm-radius-sm);
-  background: var(--rm-yellow-100);
-}
-
-/* Cerita per babak */
-.aboutStory {
-  display: flex;
-  flex-direction: column;
-}
-
-.aboutBeat {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: 16px;
-  font-size: 1.05rem;
-  line-height: 1.75;
-  color: var(--rm-neutral-80);
-  margin: 0;
-  padding: 18px 0;
-  border-top: 1px solid rgba(17, 17, 17, 0.08);
-}
-
-.aboutBeat:first-child {
-  border-top: none;
-  padding-top: 2px;
-}
-
-.aboutBeatMark {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  color: #0b3d2a;
-  padding-top: 4px;
-}
-
-.aboutBeatLead {
-  font-size: 1.22rem;
-  line-height: 1.6;
-  color: var(--rm-navy-900);
-}
-
-.aboutBeatNote {
-  font-size: 0.92rem;
-  color: var(--rm-slate-300);
-}
-
-/* Stepper cara kerja */
-.aboutProgress {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--rm-beige-300);
-  overflow: hidden;
-  margin-bottom: 18px;
-}
-
-.aboutProgress span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
+.aboutExplorer .switcherTabActive {
   background: #0b3d2a;
-  transition: width 0.45s ease;
-}
-
-.aboutSteps {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0 0 18px;
-  padding: 0;
-}
-
-.aboutStepBtn {
-  font: inherit;
-  width: 100%;
-  min-height: 64px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-align: left;
-  padding: 12px 16px;
-  border-radius: var(--rm-radius-sm);
-  border: 2px solid var(--rm-beige-300);
-  background: var(--rm-beige-100);
-  color: var(--rm-neutral-80);
-  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
-}
-
-.aboutStepBtn:hover {
-  border-color: #a9822a;
-}
-
-.aboutStepActive {
-  background: #0b3d2a;
-  border-color: #a9822a;
   color: #fff8e7;
 }
 
-.aboutStepActive .aboutStepNum {
-  color: #e3c565;
+.aboutExplorer .switcherTabActive .vendorStepTitle {
+  color: #fff8e7;
 }
 
-.aboutStepDone {
-  border-color: #a9822a;
+.aboutExplorer .switcherTabDesc {
+  color: #e9e2cf;
+}
+
+.aboutExplorer .vendorStepBadge {
+  color: #0b3d2a;
+  border-color: rgba(11, 61, 42, 0.22);
+}
+
+.aboutExplorer .vendorStepBadgeActive {
+  background: #e3c565;
+  color: #0b3d2a;
+  border-color: #e3c565;
+}
+
+.aboutExplorer .folderFramePowder,
+.aboutExplorer .switcherMobileFramePowder {
   background: #e7edda;
 }
 
-.aboutStepNum {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.aboutStepLabel {
-  font-size: 0.98rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.aboutStepPanels {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.aboutStepPanel {
-  display: grid;
-  grid-template-columns: 88px 1fr;
-  gap: 22px;
-  align-items: center;
-  padding: 26px;
-  border-radius: var(--rm-radius-lg);
-  background: var(--rm-beige-100);
-  border: 1px solid rgba(17, 17, 17, 0.06);
-}
-
-[data-enhanced="true"] .aboutStepPanel:not(.aboutStepPanelActive) {
-  display: none;
-}
-
-.aboutStepPanelActive {
-  animation: aboutPanelIn 0.4s ease both;
-}
-
-@keyframes aboutPanelIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.aboutStepIcon {
-  width: 88px;
-  height: 88px;
-  border-radius: 999px;
-  background: var(--rm-yellow-100);
-  color: var(--rm-navy-900);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.aboutStepIcon svg {
-  width: 52px;
-  height: 52px;
-}
-
-.aboutStepPanelTitle {
-  font-size: 1.3rem;
-  margin: 0 0 8px;
-}
-
-.aboutStepPanelText {
-  font-size: 1.05rem;
-  line-height: 1.7;
-  color: var(--rm-neutral-80);
-  margin: 0;
-}
-
-.aboutStepNav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 18px;
-}
-
-.aboutStepNavBtn {
-  font: inherit;
-  min-height: 44px;
-  cursor: pointer;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid #0b3d2a;
-  background: var(--rm-white);
+.aboutExplorer .vendorPanelStepText {
   color: #0b3d2a;
-  font-size: 0.95rem;
-  font-weight: 500;
-  transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
 }
 
-.aboutStepNavBtn:hover:not(:disabled) {
+.aboutExplorer .vendorPanelProgress {
+  background: linear-gradient(90deg, #0b3d2a, #a9822a);
+}
+
+.aboutExplorer .vendorNavBtnPrimary {
   background: #0b3d2a;
   color: #fff8e7;
 }
 
-.aboutStepNavBtn:disabled {
-  opacity: 0.38;
-  cursor: default;
-}
-
-.aboutStepCount {
-  font-size: 0.95rem;
-  color: var(--rm-slate-300);
-  white-space: nowrap;
-}
-
-/* Peran vendor */
-.aboutRoles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.aboutRoleChip {
-  font: inherit;
-  min-height: 44px;
-  cursor: pointer;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 2px solid var(--rm-beige-300);
-  background: var(--rm-beige-100);
-  color: var(--rm-navy-900);
-  font-size: 0.98rem;
-  font-weight: 500;
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-}
-
-.aboutRoleChip:hover {
-  border-color: #a9822a;
-}
-
-.aboutRoleActive {
-  background: #0b3d2a;
-  border-color: #a9822a;
+.aboutExplorer .vendorNavBtnPrimary:hover {
+  background: #14532d;
   color: #fff8e7;
 }
 
-.aboutRolePanels {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 22px;
+.aboutExplorer .vendorDot {
+  background: #c9d4b8;
 }
 
-.aboutRolePanel {
-  font-size: 1.05rem;
-  line-height: 1.7;
-  color: var(--rm-neutral-80);
-  margin: 0;
-  padding: 20px 24px;
-  border-radius: var(--rm-radius-sm);
-  background: #e7edda;
+.aboutExplorer .vendorDotActive {
+  background: #a9822a;
 }
 
-[data-enhanced="true"] .aboutRolePanel:not(.aboutRolePanelActive) {
-  display: none;
+.aboutExplorer .stepCircle {
+  background: #0b3d2a;
+  color: #e3c565;
 }
 
-.aboutRolePanelActive {
-  animation: aboutPanelIn 0.4s ease both;
-}
-
-.aboutVendorCta {
-  margin: 24px 0 0;
-}
-
-/* Akordeon section tambahan */
-.aboutDetails summary {
-  list-style: none;
-}
-
-.aboutDetails summary::-webkit-details-marker {
-  display: none;
-}
-
-.aboutSummary {
-  display: grid;
-  grid-template-columns: 56px 1fr 44px;
-  gap: 18px;
-  align-items: center;
-  cursor: pointer;
-  min-height: 44px;
-}
-
-.aboutSummaryIcon {
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  background: var(--rm-yellow-100);
-  color: var(--rm-navy-900);
-  font-size: 1.5rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.3s ease;
-}
-
-.aboutDetails[open ] .aboutSummaryIcon {
-  transform: rotate(45deg);
-}
-
-.aboutDetails[open ] .aboutSummary {
-  margin-bottom: 18px;
-}
-
-/* Fokus keyboard terlihat */
-.aboutValue:focus-visible,
-.aboutStepBtn:focus-visible,
-.aboutStepNavBtn:focus-visible,
-.aboutRoleChip:focus-visible,
-.aboutChapterLink:focus-visible,
-.aboutSummary:focus-visible {
+.aboutExplorer button:focus-visible,
+.aboutExplorer a:focus-visible,
+.aboutHero a:focus-visible {
   outline: 3px solid #a9822a;
   outline-offset: 3px;
 }
 
-/* Reveal saat scroll — hanya setelah JS terpasang */
-[data-enhanced="true"] .aboutReveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.25s ease,
-    background-color 0.25s ease;
-}
-
-[data-enhanced="true"] .aboutReveal.aboutVisible {
-  opacity: 1;
-  transform: none;
-}
-
-[data-enhanced="true"] .aboutValue.aboutVisible:hover {
-  transform: translateY(-3px);
-}
-
-@media (max-width: 1023px) {
-  .aboutValues {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .aboutSteps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .aboutValues {
-    grid-template-columns: 1fr;
-  }
-
-  .aboutChapters {
-    top: 72px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .aboutChapters::-webkit-scrollbar {
-    display: none;
-  }
-
-  .aboutChapterLink {
-    white-space: nowrap;
-  }
-
-  .aboutPanel {
-    padding: 24px 20px;
-    scroll-margin-top: 136px;
-  }
-
-  .aboutPanelHead {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .aboutBeat {
-    grid-template-columns: 34px 1fr;
-    gap: 10px;
-  }
-
-  .aboutStepPanel {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 22px 20px;
-  }
-
-  .aboutStepNav {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .aboutSummary {
-    grid-template-columns: 48px 1fr 44px;
-    gap: 12px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-enhanced="true"] .aboutReveal,
-  [data-enhanced="true"] .aboutReveal.aboutVisible {
-    opacity: 1;
-    transform: none;
+  .aboutExplorer .vendorPanelProgress {
     transition: none;
-  }
-
-  .aboutStepPanelActive,
-  .aboutRolePanelActive {
-    animation: none;
-  }
-
-  .aboutValue,
-  .aboutValue:hover,
-  .aboutProgress span,
-  .aboutSummaryIcon {
-    transition: none;
-    transform: none;
   }
 }
