@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { LandingContent } from "@/lib/landing-content";
 import styles from "./page.module.css";
 import CatalogGrid from "./CatalogGrid";
@@ -162,6 +163,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
     { href: "#katalog", label: "Katalog" },
     { href: "#fitur", label: "Fitur" },
     { href: "#harga", label: "Harga" },
+    { href: "#vendor", label: "Vendor" },
     { href: "#cara-pesan", label: "Cara Pesan" },
     { href: "#faq", label: "FAQ" },
   ];
@@ -366,6 +368,48 @@ export default function LandingClient({ content }: { content: LandingContent }) 
           </div>
         </section>
 
+                {/* ─── Vendor & Reseller ─── */}
+        {/* Section khusus mitra: copy kiri, kartu sorotan kanan, CTA ke
+            halaman detail /vendor dan WhatsApp nomor yang sama. Isi dari
+            CMS (content.partner); komisi tidak dijanjikan di sini. */}
+        <section id="vendor" className={`${styles.section} ${styles.sectionSage}`}>
+          <div className={styles.container}>
+            <div className={styles.partnerPanel}>
+              <div className={styles.partnerCopy}>
+                <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Vendor &amp; Reseller</p>
+                <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>{content.partner.title}</h2>
+                <p className={`${styles.sectionSub} ${styles.sectionSubLeft}`}>{content.partner.subtitle}</p>
+                <div className={styles.partnerCtas}>
+                  <Link href="/vendor" className={styles.btnPrimary}>
+                    Lihat Detail Kemitraan <span aria-hidden="true">›</span>
+                  </Link>
+                  <a
+                    href={waHref("Halo Nimantra, saya vendor/reseller dan ingin bertanya tentang kemitraan undangan digital.")}
+                    target={waTarget}
+                    rel={waRel}
+                    className={styles.btnOutline}
+                  >
+                    Chat WhatsApp
+                  </a>
+                </div>
+              </div>
+              <div className={styles.partnerCards}>
+                {content.partner.highlights.map((item, i) => (
+                  <article key={i} className={styles.partnerCard}>
+                    <span className={styles.partnerCardNum} aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ─── Cara pesan ─── */}
         {/* Pola contoh user (roommaster): kartu langkah besar bertingkat
             menurun diagonal, warna pastel bergradasi makin kuat tiap
@@ -541,7 +585,11 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 <animate attributeName="startOffset" from="0" to="-560" dur="18s" repeatCount="indefinite" />
                 {[0, 1, 2, 3, 4].map((i) => (
                   <tspan key={i} textLength="560" lengthAdjust="spacingAndGlyphs">
-                    UNDANGAN PERNIKAHAN DIGITAL ✦ NIMANTRA ✦{" "}
+                    {"UNDANGAN PERNIKAHAN DIGITAL "}
+                    <tspan className={styles.footerRibbonStar}>✦</tspan>
+                    {" NIMANTRA "}
+                    <tspan className={styles.footerRibbonStar}>✦</tspan>
+                    {" "}
                   </tspan>
                 ))}
               </textPath>
@@ -550,7 +598,11 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               <textPath href="#nimantra-footer-ribbon" startOffset="-280">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <tspan key={i} textLength="560" lengthAdjust="spacingAndGlyphs">
-                    UNDANGAN PERNIKAHAN DIGITAL ✦ NIMANTRA ✦{" "}
+                    {"UNDANGAN PERNIKAHAN DIGITAL "}
+                    <tspan className={styles.footerRibbonStar}>✦</tspan>
+                    {" NIMANTRA "}
+                    <tspan className={styles.footerRibbonStar}>✦</tspan>
+                    {" "}
                   </tspan>
                 ))}
               </textPath>
@@ -608,6 +660,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <nav aria-label="Bantuan">
               <h3>Bantuan</h3>
               <a href="#cara-pesan">Cara pesan</a>
+              <Link href="/vendor">Vendor &amp; Reseller</Link>
               <a href="#faq">Sering ditanyakan</a>
               <a href="#katalog">Lihat katalog</a>
               <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>

@@ -232,6 +232,7 @@
 }
 .catalogChip {
   display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px;
   padding: 10px 18px; border-radius: 999px; cursor: pointer;
   background: #fff; color: var(--ink);
   border: 1px solid var(--line);
@@ -252,6 +253,13 @@
   box-shadow: inset 0 0 0 1px rgba(217,182,74,.55), 0 10px 22px rgba(11,46,28,.22);
 }
 .catalogChipActive svg { color: var(--gold-bright); }
+/* Hover must not override the active chip: .catalogChip:hover has higher
+   specificity than .catalogChipActive, which left cream text on pale
+   gold after a click. Active stays dark emerald with cream text. */
+.catalogChipActive:hover {
+  background: var(--emerald-deep); color: var(--cream);
+  border-color: var(--gold);
+}
 .catalogChipActive .catalogChipCount {
   background: rgba(251,250,246,.14); color: var(--gold-bright);
   border-color: rgba(217,182,74,.55);
@@ -764,25 +772,165 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
+
+/* Vendor & Reseller: panel krem bertepi emas di section sage landing,
+   kartu sorotan bernomor emas; halaman /vendor memakai kartu yang
+   sama plus kotak komisi emerald gelap, section bernomor, dan FAQ
+   details. Kontras tinggi, aksen emas hanya di detail. */
+.partnerPanel {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center; gap: 56px;
+  background: #fff; border: 1px solid var(--gold-line);
+  border-radius: 44px; padding: 64px;
+  box-shadow: 0 24px 60px rgba(11,46,28,.12);
+}
+.partnerCopy .sectionTitle { margin-bottom: 18px; }
+.partnerCtas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+.partnerCtasCenter {
+  display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+  margin: 6px 0 56px;
+}
+.partnerCards { display: grid; gap: 18px; }
+.partnerCard {
+  display: flex; gap: 20px; align-items: flex-start;
+  background: var(--sage-pale); border: 1px solid var(--gold-line);
+  border-radius: 26px; padding: 26px 28px;
+}
+.partnerCardNum {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--emerald-dark); color: var(--gold-bright);
+  border: 1px solid var(--gold);
+  font-size: 16px; font-weight: 800; letter-spacing: .04em;
+}
+.partnerCard h2, .partnerCard h3 {
+  margin: 4px 0 8px; font-size: 20px; line-height: 1.3; color: var(--ink);
+}
+.partnerCard p { margin: 0; color: var(--ink-soft); line-height: 1.7; font-size: 15.5px; }
+.partnerHighlights {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px; margin-bottom: 28px;
+}
+.partnerHighlights .partnerCard { background: #fff; }
+.partnerCommission {
+  background: linear-gradient(155deg, var(--emerald), var(--emerald-dark) 82%);
+  border: 1px solid var(--gold); border-radius: 32px;
+  padding: 36px 40px; margin-bottom: 64px; color: var(--cream);
+}
+.partnerCommissionLabel {
+  margin: 0 0 12px; text-transform: uppercase; letter-spacing: .16em;
+  font-size: 12px; font-weight: 800; color: var(--gold-bright);
+}
+.partnerCommission p:last-child {
+  margin: 0; font-size: 18px; line-height: 1.75; max-width: 860px;
+}
+.partnerSections { display: grid; gap: 20px; max-width: 920px; margin: 0 auto; }
+.partnerSection {
+  display: flex; gap: 24px; align-items: flex-start;
+  background: #fff; border: 1px solid var(--line);
+  border-radius: 32px; padding: 38px 42px;
+}
+.partnerSectionNum {
+  flex: 0 0 auto; font-size: 15px; font-weight: 800; letter-spacing: .08em;
+  color: var(--gold-text); border: 1px solid var(--gold);
+  border-radius: 999px; padding: 8px 14px; background: var(--gold-soft);
+}
+.partnerSection h2 { margin: 2px 0 14px; font-size: 26px; line-height: 1.25; color: var(--ink); }
+.partnerBody p { margin: 0 0 12px; color: var(--ink-soft); line-height: 1.8; font-size: 16px; }
+.partnerBody p:last-child { margin-bottom: 0; }
+.partnerBody ul { margin: 0 0 12px; padding-left: 22px; color: var(--ink-soft); line-height: 1.8; font-size: 16px; }
+.partnerBody li::marker { color: var(--gold-text); }
+.partnerFaq { max-width: 920px; margin: 72px auto 0; }
+.partnerFaqList { display: grid; gap: 14px; margin-top: 36px; }
+.partnerFaqItem {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: 22px; padding: 6px 26px;
+}
+.partnerFaqItem[open] { border-color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
+.partnerFaqItem summary {
+  cursor: pointer; list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  min-height: 56px; padding: 10px 0;
+  font-size: 17px; font-weight: 700; color: var(--ink);
+}
+.partnerFaqItem summary::-webkit-details-marker { display: none; }
+.partnerFaqItem summary::after {
+  content: "+"; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--gold); color: var(--gold-text);
+  font-size: 20px; font-weight: 700; line-height: 1;
+}
+.partnerFaqItem[open] summary::after { content: "×"; }
+.partnerFaqItem summary:focus-visible {
+  outline: 3px solid #8a6d1a; outline-offset: 2px; border-radius: 8px;
+}
+.partnerFaqItem p { margin: 0 0 22px; color: var(--ink-soft); line-height: 1.8; font-size: 16px; }
+.partnerFootNav {
+  display: flex; flex-wrap: wrap; gap: 14px 34px; justify-content: center;
+  margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--gold-line);
+}
+.partnerFootNav a { color: var(--emerald); font-weight: 700; text-decoration: none; }
+.partnerFootNav a:hover {
+  color: var(--emerald-dark); text-decoration: underline;
+  text-decoration-color: var(--gold); text-underline-offset: 4px;
+}
+@media (max-width: 1024px) {
+  .partnerPanel { grid-template-columns: 1fr; gap: 42px; padding: 48px 40px; }
+  .partnerHighlights { grid-template-columns: 1fr; max-width: 640px; margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 560px) {
+  .partnerPanel { padding: 36px 24px; border-radius: 32px; }
+  .partnerCtas .btnPrimary, .partnerCtas .btnOutline,
+  .partnerCtasCenter .btnPrimary, .partnerCtasCenter .btnOutline {
+    flex: 1 1 100%; padding: 14px 16px; font-size: 15px;
+  }
+  .partnerCard { padding: 22px; gap: 16px; }
+  .partnerCardNum { width: 44px; height: 44px; font-size: 14px; }
+  .partnerCommission { padding: 30px 24px; border-radius: 26px; }
+  .partnerSection { flex-direction: column; gap: 16px; padding: 28px 24px; border-radius: 26px; }
+  .partnerSection h2 { font-size: 22px; }
+  .partnerFaqItem { padding: 4px 20px; }
+}
 /* Footer pola tastebase: pita teks melengkung berjalan melintasi batas
    atas panel emerald gelap, logo + deskripsi kiri, CTA kanan atas,
    kolom tautan berkelompok bergaris atas, baris bawah hak cipta. */
 .footer {
   position: relative; background: var(--emerald-dark); color: var(--sage-soft);
-  padding: 168px 0 0; margin-top: 84px; overflow: hidden;
+  /* Padding atas ikut membesar di layar sangat lebar karena pita ikut
+     membesar (lihat .footerRibbon svg), supaya pita tidak menimpa isi
+     footer. Overflow TIDAK disembunyikan: pita melintasi batas atas
+     footer, dan overflow:hidden di sini memotong rata bagian atas
+     lengkungan pita + teksnya. Luapan horizontal tetap dijaga
+     overflow-x: clip di .root dan overflow: hidden di .footerRibbon. */
+  padding: clamp(168px, 6.25vw, 280px) 0 0; margin-top: 84px;
 }
 .footerRibbon {
-  position: absolute; top: -72px; left: 0; right: 0; height: 180px;
+  position: absolute; top: min(-72px, -5vw); left: 0; right: 0; z-index: 1;
   overflow: hidden; pointer-events: none;
 }
 .footerRibbon svg {
-  display: block; width: max(100%, 960px); height: 180px;
+  display: block; width: max(100%, 960px);
+  /* Tinggi mengikuti rasio viewBox (1440x180) di layar lebar: dengan
+     preserveAspectRatio slice, tinggi tetap 180px di lebar >1440px
+     memotong pita secara vertikal. min-height menjaga skala teks
+     tetap seperti semula di lebar <=1440px (slice memotong
+     horizontal saja, sesuai pola marquee). */
+  height: auto; aspect-ratio: 8 / 1; min-height: 180px;
   position: relative; left: 50%; transform: translateX(-50%);
 }
 .footerRibbonBand { stroke: var(--sage); stroke-width: 58; fill: none; }
 .footerRibbonText {
   fill: var(--emerald-dark); font-size: 27px; font-weight: 800;
   letter-spacing: 1.5px; dominant-baseline: middle;
+}
+/* Bintang pemisah emas antik, lebih besar dari teks dan berhalo krem
+   tipis supaya mencolok beda dari teks emerald tetapi tetap terbaca
+   di atas pita sage (emas terang kontrasnya hanya ~1:1 di sage;
+   --gold-text 4,23:1). Bergerak mengikuti textPath yang sama. */
+.footerRibbonStar {
+  fill: var(--gold-text); font-size: 30px;
+  stroke: rgba(251, 250, 246, .9); stroke-width: .8; paint-order: stroke;
 }
 .footerRibbonStatic { display: none; }
 .footerTop {
@@ -917,8 +1065,8 @@
   .faqIntro { position: static; }
   .faqSub { margin-bottom: 24px; }
   .footer { padding-top: 132px; margin-top: 64px; }
-  .footerRibbon { top: -58px; height: 150px; }
-  .footerRibbon svg { height: 150px; }
+  .footerRibbon { top: -58px; }
+  .footerRibbon svg { min-height: 150px; }
   .footerTop { grid-template-columns: 1fr; gap: 42px; margin-bottom: 56px; }
   .footerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 28px; }
   .ctaPanel { grid-template-columns: 1fr; gap: 44px; padding: 60px 30px; border-radius: 32px; text-align: center; }

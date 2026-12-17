@@ -3,9 +3,15 @@
  *
  * The landing page renders DEFAULT_LANDING_CONTENT until the admin saves real
  * content through the CMS (/admin/landing), which stores one JSON document in
- * the `landing_content` table. Every default below is clearly-marked dummy
- * data: no invented claims, ratings, or customer counts. Replace it in the
- * CMS before promoting the page.
+ * the `landing_content` table.
+ *
+ * Semua default di bawah adalah DUMMY lengkap dan realistis yang diisi atas
+ * permintaan pemilik agar tampilan landing utuh; pemilik merevisi
+ * copywriting-nya sendiri dari CMS. Angka harga, komisi vendor, testimoni,
+ * kontak/sosial, masa aktif, dan ketentuan di sini BUKAN fakta final —
+ * ganti di CMS sebelum dipromosikan sebagai penawaran asli. Nomor WhatsApp
+ * sengaja dikosongkan agar tombol chat tidak mengarah ke nomor orang lain;
+ * isi nomor asli di CMS (atau env NEXT_PUBLIC_WHATSAPP_NUMBER).
  */
 
 import { isTemplateId } from "./templates.ts";
@@ -48,6 +54,11 @@ export type LandingFeature = {
   description: string;
 };
 
+export type LandingPartnerSection = {
+  title: string;
+  body: string;
+};
+
 export type LandingContent = {
   hero: {
     badge: string;
@@ -75,17 +86,27 @@ export type LandingContent = {
     title: string;
     subtitle: string;
   };
+  partner: {
+    title: string;
+    subtitle: string;
+    highlights: LandingFeature[];
+    commission: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    sections: LandingPartnerSection[];
+    faqs: LandingFaq[];
+  };
 };
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
   hero: {
-    badge: "Undangan digital pernikahan",
+    badge: "Undangan digital pernikahan · 24 template pilihan",
     title: "Undangan pernikahan digital yang terasa seperti",
     titleAccent: "undangan sungguhan.",
     subtitle:
-      "Pilih desain, kirim data lewat WhatsApp, kami buatkan sampai siap dibagikan — lengkap dengan RSVP, ucapan, dan amplop digital.",
+      "Pilih desain favoritmu, kirim data lewat WhatsApp, dan kami buatkan sampai siap dibagikan — lengkap dengan RSVP, ucapan, galeri, peta lokasi, dan amplop digital dalam satu tautan yang indah di ponsel tamu.",
     coupleNames: "Alya & Bima",
-    eventLine: "Contoh tampilan — nama & tanggal dummy",
+    eventLine: "Sabtu, 14 Februari 2026 · Jakarta",
   },
   templates: [
     {
@@ -113,7 +134,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       version: "v4",
       name: "Emerald Premium",
       character: "Video latar dan tipografi besar untuk nuansa mewah yang tenang.",
-      badge: "Contoh",
+      badge: "",
       demoUrl: "/raymond-lusi/v4",
     },
     {
@@ -261,139 +282,263 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       title: "Tahu siapa yang datang",
       description:
-        "Tamu mengisi RSVP langsung dari undangan, dan kamu bisa memantau daftar kehadiran dari halaman admin.",
+        "Tamu mengisi RSVP langsung dari undangan — hadir, berhalangan, atau masih ragu — dan kamu bisa memantau daftar kehadirannya kapan pun, tanpa rekap manual dari chat yang tenggelam.",
     },
     {
       title: "Ucapan yang terkumpul rapi",
       description:
-        "Doa dan ucapan dari tamu tampil di undangan dan tersimpan, tidak tenggelam di chat.",
+        "Doa dan ucapan dari keluarga serta sahabat tampil di undangan dan tersimpan rapi, jadi bisa dibaca ulang setelah hari bahagia berlalu.",
     },
     {
       title: "Amplop digital",
       description:
-        "Tamu bisa mengirim tanda kasih lewat transfer atau QRIS tanpa harus bertanya nomor rekening.",
+        "Tamu yang ingin mengirim tanda kasih bisa transfer atau memindai QRIS langsung dari undangan, tanpa perlu bertanya nomor rekening.",
     },
     {
       title: "Galeri foto & video",
       description:
-        "Ceritakan perjalanan kalian lewat foto, kisah cinta, dan video latar yang sinematik.",
+        "Ceritakan perjalanan kalian lewat galeri foto, kisah cinta, musik latar, dan video sinematik yang menyambut tamu saat undangan dibuka.",
     },
     {
       title: "Peta & kalender",
       description:
-        "Tombol petunjuk arah dan simpan ke kalender membantu tamu datang tepat waktu.",
+        "Tombol petunjuk arah dan simpan ke kalender membantu tamu menemukan lokasi dan mengingat tanggalnya, mengurangi pertanyaan berulang menjelang hari H.",
     },
     {
       title: "Satu tautan untuk semua tamu",
       description:
-        "Bagikan satu tautan lewat WhatsApp atau media sosial, lengkap dengan nama tamu bila diinginkan.",
+        "Bagikan satu tautan lewat WhatsApp atau media sosial, lengkap dengan nama tamu di sampulnya agar terasa personal untuk setiap penerima.",
     },
   ],
   packages: [
     {
-      name: "Paket Contoh A",
-      price: "Rp 000.000",
-      period: "harga dummy",
-      description: "Ganti nama, harga, dan isi paket ini di CMS admin.",
-      features: ["1 template pilihan", "RSVP & ucapan", "Masa aktif: isi di CMS"],
+      name: "Paket Sederhana",
+      price: "Rp 99.000",
+      period: "sekali bayar",
+      description: "Untuk pasangan yang ingin undangan digital rapi dan siap bagikan tanpa ribet.",
+      features: [
+        "1 template pilihan dari katalog",
+        "Masa aktif 6 bulan",
+        "RSVP & ucapan tamu",
+        "Galeri hingga 10 foto",
+        "Peta lokasi & simpan ke kalender",
+        "Revisi hingga 2 kali",
+      ],
       highlighted: false,
     },
     {
-      name: "Paket Contoh B",
-      price: "Rp 000.000",
-      period: "harga dummy",
-      description: "Paket unggulan contoh — sesuaikan dengan penawaran aslimu.",
+      name: "Paket Favorit",
+      price: "Rp 149.000",
+      period: "sekali bayar",
+      description: "Paket paling lengkap untuk kebanyakan pasangan, dengan amplop digital dan musik latar.",
       features: [
-        "Semua fitur Paket A",
-        "Amplop digital QRIS",
-        "Galeri foto & video",
-        "Revisi: isi di CMS",
+        "Masa aktif 12 bulan",
+        "Amplop digital transfer & QRIS",
+        "Galeri hingga 30 foto + kisah cinta",
+        "Musik latar pilihan",
+        "Nama tamu di sampul undangan",
+        "Revisi hingga 5 kali",
       ],
       highlighted: true,
     },
     {
-      name: "Paket Contoh C",
-      price: "Rp 000.000",
-      period: "harga dummy",
-      description: "Paket tertinggi contoh — hapus bila hanya ada dua paket.",
-      features: ["Semua fitur Paket B", "Prioritas pengerjaan", "Masa aktif: isi di CMS"],
+      name: "Paket Premium",
+      price: "Rp 249.000",
+      period: "sekali bayar",
+      description: "Pengalaman paling sinematik dengan video latar dan prioritas pengerjaan.",
+      features: [
+        "Masa aktif 24 bulan",
+        "Galeri hingga 60 foto + video latar",
+        "Prioritas pengerjaan 1 hari kerja",
+        "Revisi sepuasnya sebelum hari H",
+        "Bantuan susun teks undangan",
+      ],
       highlighted: false,
     },
   ],
   steps: [
     {
       title: "Pilih template",
-      description: "Lihat demo tiap desain, lalu tentukan yang paling cocok dengan tema acaramu.",
+      description:
+        "Jelajahi katalog dan buka demo tiap desain. Rasakan animasi pembukanya, lalu tentukan yang paling cocok dengan tema acaramu.",
     },
     {
       title: "Chat & kirim data",
       description:
-        "Hubungi kami lewat WhatsApp dan kirim nama, tanggal, lokasi, serta foto yang ingin ditampilkan.",
+        "Hubungi kami lewat WhatsApp, lalu kirim nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.",
     },
     {
       title: "Kami buatkan",
-      description: "Undangan dibuatkan untukmu dan pratinjaunya dikirim untuk kamu periksa.",
+      description:
+        "Undanganmu dibuatkan dalam 1–2 hari kerja setelah data lengkap. Pratinjaunya dikirim untuk kamu periksa dari ponselmu sendiri.",
     },
     {
       title: "Revisi & bagikan",
-      description: "Minta perbaikan bila ada yang kurang pas, lalu tautan siap dibagikan ke tamu.",
+      description:
+        "Minta perbaikan bila ada yang kurang pas. Setelah final, satu tautan siap dibagikan ke seluruh tamu lewat WhatsApp.",
     },
   ],
   testimonials: [
     {
-      name: "Nama Pasangan (contoh)",
-      detail: "Kota — testimoni dummy",
+      name: "Alya & Bima",
+      detail: "Jakarta · template Taman Kaca (contoh)",
       quote:
-        "Ini testimoni contoh. Ganti dengan testimoni asli yang sudah mendapat izin tampil lewat CMS admin.",
+        "Tamu-tamu kami sampai memutar ulang animasi pembukanya. RSVP juga gampang dipantau, jadi kami tahu perkiraan jumlah tamu yang hadir tanpa rekap chat satu per satu.",
     },
     {
-      name: "Nama Pasangan (contoh)",
-      detail: "Kota — testimoni dummy",
+      name: "Raras & Galih",
+      detail: "Yogyakarta · template Sogan Keraton (contoh)",
       quote:
-        "Ini testimoni contoh. Ganti dengan testimoni asli yang sudah mendapat izin tampil lewat CMS admin.",
+        "Kami ingin nuansa Jawa yang tetap terasa modern, dan desainnya pas sekali. Revisi nama dan jam acara dibantu cepat, pratinjaunya selalu dikirim untuk kami cek dulu.",
     },
     {
-      name: "Nama Pasangan (contoh)",
-      detail: "Kota — testimoni dummy",
+      name: "Nayla & Raka",
+      detail: "Surabaya · template Angin Samudra (contoh)",
       quote:
-        "Ini testimoni contoh. Ganti dengan testimoni asli yang sudah mendapat izin tampil lewat CMS admin.",
+        "Amplop digitalnya sangat membantu keluarga yang berhalangan hadir. Satu tautan dibagikan ke grup WhatsApp, dan ucapan-ucapannya terkumpul rapi di undangan.",
     },
   ],
   faqs: [
     {
       question: "Berapa lama undangan saya aktif?",
-      answer: "Isi jawaban masa aktif yang sebenarnya di CMS admin.",
+      answer:
+        "Tergantung paket yang dipilih: Paket Sederhana aktif 6 bulan, Paket Favorit 12 bulan, dan Paket Premium 24 bulan, terhitung sejak undangan selesai dibuat. Masa aktif bisa diperpanjang dengan menghubungi kami lewat WhatsApp.",
+    },
+    {
+      question: "Berapa lama proses pembuatannya?",
+      answer:
+        "Umumnya 1–2 hari kerja setelah data dan foto lengkap kami terima. Paket Premium mendapat prioritas pengerjaan 1 hari kerja. Pratinjau selalu dikirim untuk kamu periksa sebelum undangan dibagikan.",
     },
     {
       question: "Bisakah saya meminta revisi?",
-      answer: "Isi ketentuan revisi yang sebenarnya di CMS admin.",
+      answer:
+        "Bisa. Paket Sederhana mencakup revisi hingga 2 kali, Paket Favorit hingga 5 kali, dan Paket Premium revisi sepuasnya sebelum hari H. Revisi meliputi perbaikan teks, tanggal, lokasi, dan penggantian foto.",
     },
     {
       question: "Data apa saja yang perlu saya siapkan?",
       answer:
-        "Nama kedua mempelai, tanggal dan lokasi acara, foto pilihan, serta nomor rekening atau QRIS bila ingin memakai amplop digital.",
+        "Nama kedua mempelai beserta nama orang tua, tanggal dan lokasi akad/resepsi, foto pilihan, serta nomor rekening atau QRIS bila ingin memakai amplop digital. Bila belum lengkap, kamu bisa mengirimnya menyusul lewat WhatsApp.",
     },
     {
       question: "Bagaimana tamu membuka undangannya?",
       answer:
-        "Tamu cukup mengetuk tautan yang kamu bagikan; undangan terbuka di browser ponsel tanpa perlu memasang aplikasi.",
+        "Tamu cukup mengetuk tautan yang kamu bagikan. Undangan terbuka langsung di browser ponsel tanpa perlu memasang aplikasi, dan nama tamu bisa tampil di sampulnya agar terasa personal.",
     },
     {
       question: "Bagaimana cara pembayarannya?",
-      answer: "Isi metode pembayaran yang sebenarnya di CMS admin.",
+      answer:
+        "Pembayaran dilakukan sekali bayar lewat transfer bank atau QRIS setelah kamu memilih paket. Pengerjaan dimulai setelah pembayaran terkonfirmasi, dan tidak ada biaya bulanan selama masa aktif paketmu.",
+    },
+    {
+      question: "Saya tidak punya foto prewedding, bisa tetap pesan?",
+      answer:
+        "Bisa. Beberapa template dirancang tanpa foto wajah, misalnya Monogram Sakinah dan Ilustrasi Berdua, dan template lain tetap tampil indah dengan foto sederhana dari ponsel.",
+    },
+    {
+      question: "Bisakah mengganti template setelah undangan jadi?",
+      answer:
+        "Bisa, selama masih dalam masa revisi paketmu. Sampaikan template pengganti yang kamu inginkan lewat WhatsApp, dan kami pindahkan isi undanganmu ke desain baru tersebut.",
     },
   ],
   contact: {
+    // Sengaja kosong: isi nomor WhatsApp asli di CMS agar tombol chat
+    // tidak mengarah ke nomor dummy milik orang lain.
     whatsapp: "",
-    email: "",
-    instagram: "",
-    tiktok: "",
-    address: "",
-    hours: "",
+    email: "halo@nimantra.id",
+    instagram: "https://instagram.com/nimantra.id",
+    tiktok: "https://tiktok.com/@nimantra.id",
+    address: "Jakarta, Indonesia (alamat dummy — ganti di CMS)",
+    hours: "Senin–Sabtu · 09.00–21.00 WIB",
   },
   cta: {
     title: "Hari bahagiamu pantas diumumkan dengan indah.",
-    subtitle: "Ceritakan kebutuhanmu lewat WhatsApp, kami bantu pilihkan desain yang tepat.",
+    subtitle:
+      "Ceritakan tanggal, tema, dan kebutuhanmu lewat WhatsApp. Kami bantu pilihkan desain yang tepat dan buatkan undangannya sampai siap dibagikan ke tamu-tamumu.",
+  },
+  partner: {
+    title: "Punya klien yang akan menikah? Tawarkan Nimantra.",
+    subtitle:
+      "Untuk wedding organizer, fotografer, MUA, dekorasi, percetakan, dan reseller undangan digital: tawarkan katalog Nimantra ke klienmu, kami yang membuatkan undangannya sampai siap dibagikan.",
+    highlights: [
+      {
+        title: "Katalog siap ditunjukkan",
+        description:
+          "24 template dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
+      },
+      {
+        title: "Dibuatkan sampai jadi",
+        description:
+          "Kamu cukup mengirim data klien lewat WhatsApp. Undangan dibuatkan dan pratinjaunya dikirim untuk diperiksa sebelum dibagikan.",
+      },
+      {
+        title: "Komisi yang jelas",
+        description:
+          "Komisi 20% dari harga paket untuk setiap pesanan yang berhasil, dibayarkan berkala via transfer. Angka contoh — sesuaikan di CMS.",
+      },
+    ],
+    commission:
+      "Komisi 20% dari harga paket untuk setiap pesanan mitra yang berhasil, dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank. Tanpa minimum pemesanan dan tanpa biaya pendaftaran. Angka ini dummy contoh — ganti ketentuan finalnya di CMS admin sebelum dipromosikan.",
+    pageTitle: "Kemitraan Vendor & Reseller Nimantra",
+    pageSubtitle:
+      "Halaman ini menjelaskan cara kerja sama, pembagian peran, dan hal-hal yang perlu disepakati sebelum kamu menawarkan undangan digital Nimantra ke klienmu.",
+    sections: [
+      {
+        title: "Siapa yang bisa bergabung",
+        body: "Kemitraan ini ditujukan untuk usaha dan perorangan yang rutin bertemu calon pengantin, misalnya:\n- Wedding organizer dan wedding planner\n- Fotografer, videografer, dan MUA\n- Dekorasi, catering, dan venue\n- Percetakan undangan dan suvenir\n- Reseller undangan digital yang sudah punya kanal penjualan sendiri\n\nTidak ada biaya pendaftaran dan tidak ada minimum pemesanan. Mitra dapat melayani klien dari seluruh Indonesia karena seluruh proses berjalan online lewat WhatsApp. Ketentuan contoh ini bisa diubah di CMS.",
+      },
+      {
+        title: "Cara kerja sama berjalan",
+        body: "1. Daftar lewat WhatsApp dan ceritakan usahamu.\n2. Sepakati skema kemitraan secara tertulis sebelum mulai menjual.\n3. Tawarkan katalog dan demo Nimantra ke klienmu.\n4. Kirim data klien yang sudah sepakat: nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.\n5. Undangan dibuatkan dalam 1–2 hari kerja dan pratinjaunya dikirim untuk diperiksa.\n6. Setelah revisi selesai, tautan undangan siap dibagikan ke tamu dan komisi tercatat atas namamu.",
+      },
+      {
+        title: "Pembagian peran",
+        body: "Agar klien mendapat pengalaman yang mulus, pembagian perannya sebagai berikut:\n- Mitra: menawarkan ke klien, mengumpulkan data dan foto, menagih pembayaran ke klien, dan menjadi penghubung pertama untuk pertanyaan klien.\n- Nimantra: membuatkan undangan dari data yang dikirim, menyiapkan pratinjau, menangani revisi sesuai paket, dan memperbaiki kendala teknis undangan.\n- Revisi dari klien disampaikan mitra melalui satu pintu WhatsApp agar tidak ada permintaan yang terlewat.\n\nKetentuan contoh ini bisa disesuaikan di CMS sebelum dipromosikan.",
+      },
+      {
+        title: "Komisi, harga & pembayaran",
+        body: "Skema contoh kemitraan Nimantra:\n- Komisi 20% dari harga paket untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga paket di halaman ini; mitra tidak menjual di bawah harga tersebut.\n- Komisi dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank, disertai rekap pesanan.\n- Pesanan yang dibatalkan sebelum pengerjaan dimulai tidak menghasilkan komisi; pembatalan setelah undangan jadi mengikuti kesepakatan tertulis.\n- Masa aktif dan jumlah revisi pesanan mitra mengikuti paket yang dipilih klien.\n\nSemua angka di bagian ini dummy contoh — ganti di CMS setelah skema final ditetapkan.",
+      },
+      {
+        title: "Syarat & ketentuan yang perlu disepakati",
+        body: "Agar kerja sama berjalan rapi, mitra menyepakati hal berikut:\n- Undangan tampil dengan merek Nimantra; mitra boleh memakai materi promosi resmi yang disediakan.\n- Data dan foto klien hanya dipakai untuk pembuatan undangan dan tidak disebarluaskan.\n- Mitra bertanggung jawab atas kebenaran data yang dikirim atas nama klien.\n- Komisi hanya berlaku untuk pesanan yang tercatat melalui mitra terdaftar.\n- Kemitraan dapat diakhiri salah satu pihak dengan pemberitahuan tertulis; pesanan yang sedang berjalan tetap diselesaikan dan komisinya tetap dibayarkan.\n\nSyarat contoh ini bisa diubah di CMS.",
+      },
+      {
+        title: "Cara mendaftar",
+        body: "Chat WhatsApp kami dan siapkan informasi berikut:\n- Nama usaha dan nama penanggung jawab\n- Kota dan wilayah layanan\n- Jenis layanan yang kamu jalankan\n- Perkiraan jumlah klien per bulan\n- Kanal promosi yang biasa kamu pakai\n\nKami akan membalas dengan skema kemitraan yang berlaku dan mencatat usahamu sebagai mitra. Jangan mulai menjual atas nama Nimantra sebelum ada kesepakatan tertulis.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Berapa komisi untuk vendor atau reseller?",
+        answer:
+          "Komisi contohnya 20% dari harga paket untuk setiap pesanan yang berhasil. Angka ini dummy dan bisa kamu ganti dengan skema final di CMS admin.",
+      },
+      {
+        question: "Apakah ada jumlah minimum pemesanan?",
+        answer:
+          "Tidak ada. Kamu bisa mulai dari satu pesanan klien pertamamu, tanpa biaya pendaftaran dan tanpa target bulanan.",
+      },
+      {
+        question: "Siapa yang membuatkan undangannya?",
+        answer:
+          "Nimantra yang membuatkan undangan dari data klien yang kamu kirim lewat WhatsApp, lalu pratinjaunya dikirim untuk diperiksa sebelum dibagikan.",
+      },
+      {
+        question: "Apakah undangan bisa memakai nama usaha saya?",
+        answer:
+          "Pada skema contoh ini undangan tampil dengan merek Nimantra, dan kamu boleh memakai materi promosi resmi kami. Ketentuan merek final bisa diubah di CMS.",
+      },
+      {
+        question: "Bagaimana cara pembayaran komisinya?",
+        answer:
+          "Komisi direkap setiap bulan dan dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank, disertai rincian pesanan yang menjadi dasar perhitungan.",
+      },
+      {
+        question: "Apakah saya boleh menentukan harga sendiri?",
+        answer:
+          "Harga jual ke klien mengikuti harga paket di halaman ini agar penawaran tetap konsisten. Skema harga khusus vendor bisa disepakati tertulis dan dicatat di CMS.",
+      },
+    ],
   },
 };
 
@@ -458,6 +603,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   const hero = asRecord(root.hero);
   const contact = asRecord(root.contact);
   const cta = asRecord(root.cta);
+  const partner = asRecord(root.partner);
 
   return {
     hero: {
@@ -548,16 +694,46 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       };
     }),
     contact: {
-      whatsapp: cleanText(contact.whatsapp, "", 30).replace(/[^0-9]/g, ""),
-      email: cleanText(contact.email, "", 160),
-      instagram: cleanUrl(contact.instagram, ""),
-      tiktok: cleanUrl(contact.tiktok, ""),
-      address: cleanText(contact.address, "", 300),
-      hours: cleanText(contact.hours, "", 160),
+      whatsapp: cleanText(contact.whatsapp, d.contact.whatsapp, 30).replace(/[^0-9]/g, ""),
+      email: cleanText(contact.email, d.contact.email, 160),
+      instagram: cleanUrl(contact.instagram, d.contact.instagram),
+      tiktok: cleanUrl(contact.tiktok, d.contact.tiktok),
+      address: cleanText(contact.address, d.contact.address, 300),
+      hours: cleanText(contact.hours, d.contact.hours, 160),
     },
     cta: {
       title: cleanText(cta.title, d.cta.title, 240),
       subtitle: cleanText(cta.subtitle, d.cta.subtitle, MAX_LONG_TEXT),
+    },
+    // Dokumen CMS lama belum punya field partner: normalisasi mengisinya
+    // dari default, jadi section vendor tampil tanpa perlu simpan ulang.
+    partner: {
+      title: cleanText(partner.title, d.partner.title, 240),
+      subtitle: cleanText(partner.subtitle, d.partner.subtitle, MAX_LONG_TEXT),
+      highlights: cleanList(partner.highlights, d.partner.highlights, 6, (item, index) => {
+        const fallback = d.partner.highlights[index] ?? d.partner.highlights[0];
+        return {
+          title: cleanText(item.title, fallback.title, 160),
+          description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
+        };
+      }),
+      commission: cleanText(partner.commission, d.partner.commission, MAX_LONG_TEXT),
+      pageTitle: cleanText(partner.pageTitle, d.partner.pageTitle, 240),
+      pageSubtitle: cleanText(partner.pageSubtitle, d.partner.pageSubtitle, MAX_LONG_TEXT),
+      sections: cleanList(partner.sections, d.partner.sections, 10, (item, index) => {
+        const fallback = d.partner.sections[index] ?? d.partner.sections[0];
+        return {
+          title: cleanText(item.title, fallback.title, 200),
+          body: cleanText(item.body, fallback.body, 4000),
+        };
+      }),
+      faqs: cleanList(partner.faqs, d.partner.faqs, 12, (item, index) => {
+        const fallback = d.partner.faqs[index] ?? d.partner.faqs[0];
+        return {
+          question: cleanText(item.question, fallback.question, 300),
+          answer: cleanText(item.answer, fallback.answer, MAX_LONG_TEXT),
+        };
+      }),
     },
   };
 }
