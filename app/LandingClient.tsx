@@ -285,30 +285,41 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
                 return (
                 <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
-                  <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
-                    <CatalogPreview version={tpl.version} />
-                  </div>
-                  <div className={styles.templateBody}>
-                    <h3>{tpl.name}</h3>
-                    <div className={styles.templatePills}>
-                      {category && <span className={styles.templatePill}>{category}</span>}
-                      {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
+                  {/* Kartu simple ala galeri SaaS: preview besar memenuhi
+                      area atas dan bisa diklik untuk membuka demo;
+                      di bawahnya hanya nama + pill kategori. */}
+                  {tpl.demoUrl ? (
+                    <a
+                      href={tpl.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Lihat demo template ${tpl.name}`}
+                      className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}
+                    >
+                      <CatalogPreview version={tpl.version} />
+                      <span className={styles.templateDemoChip}>Lihat Demo ↗</span>
+                    </a>
+                  ) : (
+                    <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
+                      <CatalogPreview version={tpl.version} />
                     </div>
-                    <p>{tpl.character}</p>
-                    <div className={styles.templateActions}>
-                      {tpl.demoUrl && (
-                        <a href={tpl.demoUrl} target="_blank" rel="noopener noreferrer" className={styles.btnOutlineSmall}>
-                          Lihat Demo
-                        </a>
-                      )}
+                  )}
+                  <div className={styles.templateBody}>
+                    <div className={styles.templateHead}>
+                      <h3>{tpl.name}</h3>
                       <a
                         href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
                         target={waTarget}
                         rel={waRel}
-                        className={styles.btnPrimarySmall}
+                        aria-label={`Pesan template ${tpl.name} lewat WhatsApp`}
+                        className={styles.templateOrder}
                       >
-                        Pesan Template Ini
+                        Pesan
                       </a>
+                    </div>
+                    <div className={styles.templatePills}>
+                      {category && <span className={styles.templatePill}>{category}</span>}
+                      {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
                     </div>
                   </div>
                 </article>

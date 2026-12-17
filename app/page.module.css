@@ -213,17 +213,18 @@
 .heroFacts li::before { content: "✓"; position: absolute; left: 15px; color: var(--emerald); font-weight: 800; }
 
 /* Katalog */
-.templateGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.templateGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .templateCard {
-  background: #fff; border: 1px solid var(--line); border-radius: 32px; overflow: hidden;
+  background: #fff; border: 1px solid var(--line); border-radius: 28px; overflow: hidden;
   display: flex; flex-direction: column; transition: transform .2s ease, box-shadow .2s ease;
   box-shadow: 0 1px 2px rgba(20,38,27,.05), 0 12px 32px rgba(20,38,27,.06);
 }
-.templateCard:hover { transform: translateY(-5px); box-shadow: 0 28px 52px rgba(20,38,27,.14); }
+.templateCard:hover, .templateCard:focus-within { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(20,38,27,.13); }
 .templateArt {
   position: relative; display: flex; flex-direction: column;
-  align-items: center; color: var(--cream); margin: 10px;
-  border-radius: 22px; padding: 30px 14px 26px; overflow: hidden;
+  align-items: center; justify-content: center; color: var(--cream);
+  margin: 8px; border-radius: 21px; padding: 22px 10px 18px;
+  overflow: hidden; text-decoration: none;
 }
 .templateArt::before {
   /* soft SaaS-gallery glow behind the phone, pola Saaspo/WebInspoo */
@@ -235,12 +236,28 @@
    The stage is rendered at phone width (390px) and scaled by JS;
    inert + pointer-events:none make it a pure showcase. */
 .catalogPhone {
-  position: relative; z-index: 1; width: min(300px, 88%);
+  position: relative; z-index: 1; width: min(322px, 94%);
   box-sizing: border-box; border-radius: 36px; padding: 9px;
   background: #0d2016; box-shadow: 0 30px 56px rgba(11,46,28,.42);
   transition: transform .25s ease;
 }
-.templateCard:hover .catalogPhone { transform: translateY(-4px); }
+.templateCard:hover .catalogPhone, .templateCard:focus-within .catalogPhone { transform: translateY(-4px); }
+/* Chip demo: muncul saat hover/fokus di desktop, selalu tampil di
+   perangkat sentuh agar aksi klik preview tetap terlihat. */
+.templateDemoChip {
+  position: absolute; z-index: 2; right: 14px; bottom: 14px;
+  font-size: 12.5px; font-weight: 700; color: var(--emerald-deep);
+  background: rgba(255,255,255,.94); border: 1px solid rgba(20,38,27,.08);
+  padding: 8px 14px; border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(11,46,28,.22);
+  opacity: 0; transform: translateY(4px);
+  transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+}
+.templateCard:hover .templateDemoChip,
+.templateCard:focus-within .templateDemoChip { opacity: 1; transform: none; }
+@media (hover: none) {
+  .templateDemoChip { opacity: 1; transform: none; }
+}
 .catalogScreen {
   /* The screen itself carries the 390/640 stage ratio (the outer frame
      adds its 9px bezel around it), so the scaled stage fills the screen
@@ -308,10 +325,19 @@
   padding: 6px 14px; border-radius: 999px;
 }
 .templatePillNew { background: var(--emerald); color: #fff; border-color: var(--emerald); }
-.templateBody { padding: 18px 26px 28px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.templateBody h3 { font-size: 23px; margin: 0; color: var(--ink); }
-.templateBody p { color: var(--ink-soft); font-size: 14.5px; line-height: 1.65; margin: 0 0 16px; flex: 1; }
-.templateActions { display: flex; flex-wrap: wrap; gap: 10px; }
+.templateBody { padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+.templateHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.templateBody h3 { font-size: 20px; font-weight: 650; letter-spacing: -.01em; margin: 0; color: var(--ink); min-width: 0; }
+/* Aksi pesan ringkas: satu pill kecil sejajar nama, bukan tombol besar. */
+.templateOrder {
+  flex: 0 0 auto; font-size: 13px; font-weight: 700; color: #fff;
+  background: var(--emerald); padding: 8px 16px; border-radius: 999px;
+  text-decoration: none; transition: background .2s ease;
+}
+.templateOrder:hover { background: var(--emerald-dark); }
+.templateOrder:focus-visible, a.templateArt:focus-visible {
+  outline: 3px solid var(--sage); outline-offset: 3px;
+}
 
 /* Fitur bento ala tastebase: kartu besar teks tebal, potongan tampilan
    produk di dalam kartu, judul dua nada. Isi fitur jujur dari CMS. */
@@ -549,6 +575,7 @@
 }
 @media (max-width: 560px) {
   .templateGrid, .steps { grid-template-columns: 1fr; }
+  .templateGrid { max-width: 440px; margin-left: auto; margin-right: auto; }
   .container, .containerNarrow, .heroInner { padding: 0 20px; }
   .section { padding: 64px 0; }
   .hero { padding: 116px 0 64px; }
