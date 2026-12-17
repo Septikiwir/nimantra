@@ -415,11 +415,12 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         </section>
 
         {/* ─── Cara pesan ─── */}
-        {/* Bahasa visual yang sama dengan bento fitur: judul besar dua
-            nada rata kiri, kartu membulat besar, kartu pertama panel
-            emerald gelap, ikon + nomor langkah, angka hantu dekoratif.
+        {/* Pola contoh user (roommaster): kartu langkah besar bertingkat
+            menurun diagonal, warna pastel bergradasi makin kuat tiap
+            langkah (sage ke emerald), lingkaran nomor di kanan atas,
+            teks serif besar di bawah kartu, latar garis tipis samar.
             Isi langkah tetap dari CMS. */}
-        <section id="cara-pesan" className={`${styles.section} ${styles.sectionSage}`}>
+        <section id="cara-pesan" className={`${styles.section} ${styles.sectionSage} ${styles.stepsSection}`}>
           <div className={styles.container}>
             <p className={`${styles.eyebrow} ${styles.eyebrowLeft}`}>Cara Pesan</p>
             <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Kamu tidak perlu <span>bisa desain.</span></h2>
@@ -428,7 +429,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 <li
                   key={i}
                   data-num={String(i + 1).padStart(2, "0")}
-                  className={`${styles.step} ${i === 0 ? styles.stepDark : ""}`}
+                  className={styles.step}
                 >
                   <div className={styles.stepTop}>
                     <span className={styles.stepIcon}>
