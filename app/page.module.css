@@ -479,9 +479,7 @@
   position: absolute; top: -34px; right: -10px; z-index: 2;
   width: 88px; height: 88px; border-radius: 50%; transform: rotate(10deg);
   display: flex; align-items: center; justify-content: center; text-align: center;
-  background:
-    radial-gradient(circle, #f6e7bd 0 58%, transparent 59%),
-    repeating-conic-gradient(from 0deg, var(--gold) 0 6deg, #96741d 6deg 12deg);
+  background: radial-gradient(circle, #f6e7bd 0 58%, transparent 59%);
   box-shadow: 0 0 0 2px rgba(217,182,74,.65), 0 14px 30px rgba(122,96,14,.35);
 }
 .packageBadge span {
@@ -490,6 +488,38 @@
   display: flex; align-items: center; justify-content: center; padding: 8px;
   font-size: 10.5px; font-weight: 800; line-height: 1.25;
   text-transform: uppercase; letter-spacing: 0.06em; color: #4a3803;
+}
+/* Kartu unggulan + segel berkilau: sapuan kilau emas halus berkala,
+   segel berputar sangat perlahan (hanya lapisan geriginya, teks tetap
+   tegak). pointer-events none, kontras teks tidak berubah. */
+.packageHot::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; z-index: 1;
+  background: linear-gradient(115deg, transparent 30%, rgba(244,234,208,.16) 45%, rgba(217,182,74,.28) 50%, rgba(244,234,208,.16) 55%, transparent 70%);
+  background-size: 260% 100%; background-position: 130% 0;
+  animation: packageShine 5.5s ease-in-out infinite;
+}
+@keyframes packageShine {
+  0%, 55% { background-position: 130% 0; }
+  85%, 100% { background-position: -40% 0; }
+}
+.packageBadge { overflow: visible; }
+.packageBadge::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, var(--gold) 0 6deg, #96741d 6deg 12deg);
+  animation: sealSpin 30s linear infinite;
+}
+.packageBadge::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  pointer-events: none; z-index: 2;
+  background: linear-gradient(115deg, transparent 32%, rgba(255,252,240,.55) 50%, transparent 68%);
+  background-size: 260% 100%; background-position: 130% 0;
+  animation: packageShine 5.5s ease-in-out infinite;
+}
+@keyframes sealSpin { to { transform: rotate(360deg); } }
+.packageBadge span {
+  position: relative; z-index: 1;
+  background: radial-gradient(circle, #f9efce 0 68%, #f1dfae 100%);
 }
 .packageCard h3 { font-size: 21px; margin: 0 0 22px; color: var(--ink); }
 .packageCard h3::after {
@@ -927,6 +957,7 @@
   .orbitCard { animation-play-state: paused; }
   .marqueeTrack { animation: none; }
   .ctaChip { animation: none; }
+  .packageHot::before, .packageBadge::before, .packageBadge::after { animation: none; }
   .footerRibbonAnimated { display: none; }
   .footerRibbonStatic { display: block; }
 }
