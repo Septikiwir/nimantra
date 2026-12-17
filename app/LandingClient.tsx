@@ -325,7 +325,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                     )}
                   </div>
                   <div className={styles.templateBody}>
-                    <span className={styles.templateMark} aria-hidden="true">{tpl.name.charAt(0)}</span>
                     <div className={styles.templateMeta}>
                       <h3>{tpl.name}</h3>
                       <div className={styles.templatePills}>

@@ -330,16 +330,7 @@
   padding: 6px 14px; border-radius: 999px;
 }
 .templatePillNew { background: var(--emerald); color: #fff; border-color: var(--emerald); }
-.templateBody { padding: 14px 20px 20px; display: flex; align-items: flex-start; gap: 14px; }
-/* Ikon kecil di bawah kartu, pola Polar/Bytebase/Notara: inisial
-   template dalam kotak membulat emerald. */
-.templateMark {
-  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--emerald-deep); color: var(--cream);
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
-  font-style: italic; font-size: 22px; line-height: 1;
-}
+.templateBody { padding: 14px 20px 20px; }
 .templateMeta { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .templateBody h3 { font-size: 20px; font-weight: 650; letter-spacing: -.01em; margin: 1px 0 0; color: var(--ink); }
 
