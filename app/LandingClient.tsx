@@ -663,6 +663,13 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             </div>
           </div>
         </div>
+        {/* Tulisan raksasa di bawah footer (pola saaspo): outline
+            putus-putus aksen emas, terpotong di tepi bawah panel. */}
+        <div className={styles.footerGiant} aria-hidden="true">
+          <svg viewBox="0 0 1200 205" preserveAspectRatio="xMidYMax meet" focusable="false">
+            <text x="600" y="292" textAnchor="middle" textLength="1140" lengthAdjust="spacingAndGlyphs">Nimantra</text>
+          </svg>
+        </div>
       </footer>
 
       {whatsapp && (

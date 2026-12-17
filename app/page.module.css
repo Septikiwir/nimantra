@@ -739,7 +739,7 @@
    kolom tautan berkelompok bergaris atas, baris bawah hak cipta. */
 .footer {
   position: relative; background: var(--emerald-dark); color: var(--sage-soft);
-  padding: 168px 0 36px; margin-top: 84px;
+  padding: 168px 0 0; margin-top: 84px; overflow: hidden;
 }
 .footerRibbon {
   position: absolute; top: -72px; left: 0; right: 0; height: 180px;
@@ -808,6 +808,15 @@
 }
 .footerSocials a:hover { background: rgba(217,182,74,.14); border-color: rgba(217,182,74,.7); color: #e6cf9e; }
 .footerSocials svg { width: 19px; height: 19px; }
+
+.footerGiant { margin-top: 44px; line-height: 0; pointer-events: none; user-select: none; }
+.footerGiant svg { display: block; width: 100%; height: auto; }
+.footerGiant text {
+  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  font-size: 300px; font-weight: 800; letter-spacing: -6px;
+  fill: none; stroke: var(--gold-bright); stroke-width: 2.2;
+  stroke-dasharray: 7 6; opacity: .75;
+}
 
 .waFloat {
   position: fixed; right: 22px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 60;
