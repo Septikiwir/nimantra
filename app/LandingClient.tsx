@@ -285,41 +285,45 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
                 return (
                 <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
-                  {/* Kartu simple ala galeri SaaS: preview besar memenuhi
-                      area atas dan bisa diklik untuk membuka demo;
-                      di bawahnya hanya nama + pill kategori. */}
-                  {tpl.demoUrl ? (
+                  {/* Kartu simple pola galeri SaaS (Polar/Bytebase/Notara):
+                      area preview membulat besar bergradasi lembut, preview
+                      template di tengah; tombol lingkaran gelap muncul saat
+                      hover/fokus di sudut bawah — kiri Pesan (WhatsApp),
+                      kanan panah diagonal Lihat Demo. Di perangkat sentuh
+                      tombol selalu tampil. */}
+                  <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
+                    <CatalogPreview version={tpl.version} />
                     <a
-                      href={tpl.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Lihat demo template ${tpl.name}`}
-                      className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}
+                      href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
+                      target={waTarget}
+                      rel={waRel}
+                      aria-label={`Pesan template ${tpl.name} lewat WhatsApp`}
+                      title="Pesan lewat WhatsApp"
+                      className={`${styles.templateFab} ${styles.templateFabLeft}`}
                     >
-                      <CatalogPreview version={tpl.version} />
-                      <span className={styles.templateDemoChip}>Lihat Demo ↗</span>
+                      <Icon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     </a>
-                  ) : (
-                    <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
-                      <CatalogPreview version={tpl.version} />
-                    </div>
-                  )}
-                  <div className={styles.templateBody}>
-                    <div className={styles.templateHead}>
-                      <h3>{tpl.name}</h3>
+                    {tpl.demoUrl && (
                       <a
-                        href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
-                        target={waTarget}
-                        rel={waRel}
-                        aria-label={`Pesan template ${tpl.name} lewat WhatsApp`}
-                        className={styles.templateOrder}
+                        href={tpl.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Lihat demo template ${tpl.name}`}
+                        title="Lihat Demo"
+                        className={`${styles.templateFab} ${styles.templateFabRight}`}
                       >
-                        Pesan
+                        <Icon path="M7 17L17 7M8 7h9v9" />
                       </a>
-                    </div>
-                    <div className={styles.templatePills}>
-                      {category && <span className={styles.templatePill}>{category}</span>}
-                      {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
+                    )}
+                  </div>
+                  <div className={styles.templateBody}>
+                    <span className={styles.templateMark} aria-hidden="true">{tpl.name.charAt(0)}</span>
+                    <div className={styles.templateMeta}>
+                      <h3>{tpl.name}</h3>
+                      <div className={styles.templatePills}>
+                        {category && <span className={styles.templatePill}>{category}</span>}
+                        {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
+                      </div>
                     </div>
                   </div>
                 </article>

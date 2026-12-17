@@ -242,21 +242,27 @@
   transition: transform .25s ease;
 }
 .templateCard:hover .catalogPhone, .templateCard:focus-within .catalogPhone { transform: translateY(-4px); }
-/* Chip demo: muncul saat hover/fokus di desktop, selalu tampil di
-   perangkat sentuh agar aksi klik preview tetap terlihat. */
-.templateDemoChip {
-  position: absolute; z-index: 2; right: 14px; bottom: 14px;
-  font-size: 12.5px; font-weight: 700; color: var(--emerald-deep);
-  background: rgba(255,255,255,.94); border: 1px solid rgba(20,38,27,.08);
-  padding: 8px 14px; border-radius: 999px;
-  box-shadow: 0 10px 24px rgba(11,46,28,.22);
-  opacity: 0; transform: translateY(4px);
-  transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+/* Tombol lingkaran gelap di sudut bawah area preview, pola galeri
+   SaaS: kiri Pesan/WhatsApp, kanan panah diagonal Lihat Demo.
+   Muncul saat hover/fokus; selalu tampil di perangkat sentuh. */
+.templateFab {
+  position: absolute; z-index: 2; bottom: 16px;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #101613; color: #fff; text-decoration: none;
+  box-shadow: 0 12px 28px rgba(8,20,13,.38);
+  opacity: 0; transform: translateY(6px) scale(.94);
+  transition: opacity .2s ease, transform .2s ease, background .2s ease;
 }
-.templateCard:hover .templateDemoChip,
-.templateCard:focus-within .templateDemoChip { opacity: 1; transform: none; }
+.templateFab svg { width: 20px; height: 20px; }
+.templateFabLeft { left: 16px; }
+.templateFabRight { right: 16px; }
+.templateFab:hover { background: var(--emerald-deep); }
+.templateCard:hover .templateFab,
+.templateCard:focus-within .templateFab { opacity: 1; transform: none; }
+.templateFab:focus-visible { outline: 3px solid var(--sage); outline-offset: 3px; opacity: 1; transform: none; }
 @media (hover: none) {
-  .templateDemoChip { opacity: 1; transform: none; }
+  .templateFab { opacity: 1; transform: none; }
 }
 .catalogScreen {
   /* The screen itself carries the 390/640 stage ratio (the outer frame
@@ -325,19 +331,18 @@
   padding: 6px 14px; border-radius: 999px;
 }
 .templatePillNew { background: var(--emerald); color: #fff; border-color: var(--emerald); }
-.templateBody { padding: 12px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
-.templateHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.templateBody h3 { font-size: 20px; font-weight: 650; letter-spacing: -.01em; margin: 0; color: var(--ink); min-width: 0; }
-/* Aksi pesan ringkas: satu pill kecil sejajar nama, bukan tombol besar. */
-.templateOrder {
-  flex: 0 0 auto; font-size: 13px; font-weight: 700; color: #fff;
-  background: var(--emerald); padding: 8px 16px; border-radius: 999px;
-  text-decoration: none; transition: background .2s ease;
+.templateBody { padding: 14px 20px 20px; display: flex; align-items: flex-start; gap: 14px; }
+/* Ikon kecil di bawah kartu, pola Polar/Bytebase/Notara: inisial
+   template dalam kotak membulat emerald. */
+.templateMark {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--emerald-deep); color: var(--cream);
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-style: italic; font-size: 22px; line-height: 1;
 }
-.templateOrder:hover { background: var(--emerald-dark); }
-.templateOrder:focus-visible, a.templateArt:focus-visible {
-  outline: 3px solid var(--sage); outline-offset: 3px;
-}
+.templateMeta { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.templateBody h3 { font-size: 20px; font-weight: 650; letter-spacing: -.01em; margin: 1px 0 0; color: var(--ink); }
 
 /* Fitur bento ala tastebase: kartu besar teks tebal, potongan tampilan
    produk di dalam kartu, judul dua nada. Isi fitur jujur dari CMS. */
