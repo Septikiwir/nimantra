@@ -293,11 +293,11 @@
    inert + pointer-events:none make it a pure showcase. */
 .catalogPhone {
   position: relative; z-index: 1; width: min(322px, 100%);
-  box-sizing: border-box; border-radius: 32px; padding: 8px;
+  box-sizing: border-box; border-radius: 28px; padding: 3px;
   background: #0d2016; box-shadow: 0 10px 24px rgba(11,46,28,.14);
   transition: transform .25s ease, box-shadow .25s ease;
 }
-.templateCard:hover .catalogPhone, .templateCard:focus-within .catalogPhone { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--gold-line), 0 14px 30px rgba(11,46,28,.18); }
+.templateCard:hover .catalogPhone, .templateCard:focus-within .catalogPhone { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--gold-line), 0 14px 30px rgba(11,46,28,.18); }
 /* Tombol lingkaran gelap di sudut bawah area preview, pola galeri
    SaaS: kiri Pesan/WhatsApp, kanan panah diagonal Lihat Demo.
    Muncul saat hover/fokus; selalu tampil di perangkat sentuh. */
@@ -322,7 +322,7 @@
 }
 .catalogScreen {
   /* The screen itself carries the 390/640 stage ratio (the outer frame
-     adds its 9px bezel around it), so the scaled stage fills the screen
+     adds its slim 3px bezel around it), so the scaled stage fills the screen
      exactly with no right/bottom clipping or leftover gap. */
   position: relative; width: 100%; aspect-ratio: 390 / 640;
   border-radius: 25px; overflow: hidden;
@@ -900,7 +900,7 @@
 @media (max-width: 560px) {
   .steps { grid-template-columns: 1fr; }
   .templateGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 16px; }
-  .catalogPhone { border-radius: 24px; padding: 6px; }
+  .catalogPhone { border-radius: 22px; padding: 3px; }
   .catalogScreen { border-radius: 19px; }
   .templateFab { width: 44px; height: 44px; bottom: 10px; }
   .templateFabLeft { left: 10px; }
