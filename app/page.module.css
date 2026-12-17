@@ -367,34 +367,65 @@
 .snippetPin { font-size: 34px; color: var(--emerald); line-height: 1; }
 .snippetLink { font-weight: 700; color: var(--emerald-deep); text-align: center; word-break: break-all; }
 
-/* Harga — kartu unggulan gelap */
-.packageGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+/* Harga — tiga kartu rapat, unggulan lebih tinggi bertepi aksen + segel
+   melingkar di sudut kanan atas (pola pricing WebInspoo, tema hijau). */
+.packageGrid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  align-items: stretch; max-width: 1080px; margin: 56px auto 0;
+}
 .packageCard {
-  background: #fff; border: 1px solid var(--line); border-radius: 32px; padding: 38px 32px;
-  display: flex; flex-direction: column; position: relative;
+  background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 34px 30px;
+  display: flex; flex-direction: column; position: relative; margin: 36px 0;
 }
 .packageHot {
   background: radial-gradient(460px 280px at 50% 0%, rgba(168,195,160,.32), transparent 65%),
     linear-gradient(165deg, var(--emerald-deep), var(--emerald-dark));
-  border: 0; box-shadow: 0 34px 64px rgba(11,46,28,.32); transform: translateY(-10px);
+  border: 2px solid var(--gold); margin: 0; z-index: 1;
+  box-shadow: 0 0 0 1px rgba(184,146,42,.35), 0 34px 64px rgba(11,46,28,.32);
 }
 .packageCard.packageHot h3, .packageCard.packageHot .packagePrice { color: var(--cream); }
-.packageCard.packageHot .packageDesc, .packageCard.packageHot .packageList li { color: var(--sage-soft); }
+.packageCard.packageHot .packageDesc, .packageCard.packageHot .packageList li,
+.packageCard.packageHot .packageInherit { color: var(--sage-soft); }
 .packageCard.packageHot .packageList li::before { color: var(--sage); }
 .packageCard.packageHot .packagePeriod { color: var(--sage); }
 .packageCard.packageHot .btnPrimary { background: var(--cream); color: var(--emerald-deep); box-shadow: none; }
+/* Segel melingkar bergerigi di sudut kanan atas kartu unggulan */
 .packageBadge {
-  position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
-  background: var(--gold); color: #241a02; font-size: 12px; font-weight: 800;
-  padding: 7px 18px; border-radius: 999px; white-space: nowrap;
+  position: absolute; top: -34px; right: -22px; z-index: 2;
+  width: 88px; height: 88px; border-radius: 50%; transform: rotate(10deg);
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background:
+    radial-gradient(circle, #f6e7bd 0 58%, transparent 59%),
+    repeating-conic-gradient(from 0deg, var(--gold) 0 6deg, #96741d 6deg 12deg);
+  box-shadow: 0 14px 30px rgba(122,96,14,.35);
 }
-.packageCard h3 { font-size: 20px; margin: 0 0 18px; color: var(--ink); }
-.packagePrice { font-size: 40px; font-weight: 700; color: var(--ink); margin: 0; letter-spacing: -0.03em; }
-.packagePeriod { color: var(--gold-text); font-size: 12.5px; font-weight: 700; margin: 6px 0 0; text-transform: uppercase; letter-spacing: 0.1em; }
-.packageDesc { color: var(--ink-soft); line-height: 1.65; font-size: 14.5px; margin: 16px 0 20px; }
-.packageList { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 12px; flex: 1; }
-.packageList li { padding-left: 28px; position: relative; font-size: 14.5px; color: var(--ink); }
-.packageList li::before { content: "✓"; position: absolute; left: 0; color: var(--emerald); font-weight: 800; }
+.packageBadge span {
+  width: 68px; height: 68px; border-radius: 50%;
+  border: 1.5px dashed rgba(122,96,14,.65);
+  display: flex; align-items: center; justify-content: center; padding: 8px;
+  font-size: 10.5px; font-weight: 800; line-height: 1.25;
+  text-transform: uppercase; letter-spacing: 0.06em; color: #4a3803;
+}
+.packageCard h3 { font-size: 21px; margin: 0 0 22px; color: var(--ink); }
+.packagePrice {
+  font-size: clamp(34px, 3.4vw, 44px); font-weight: 700; color: var(--ink); margin: 0;
+  letter-spacing: -0.03em; line-height: 1.05;
+  display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px;
+}
+.packagePeriod { color: var(--ink-soft); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.packageDesc { color: var(--ink-soft); line-height: 1.6; font-size: 13.5px; margin: 10px 0 24px; }
+.packageCta { width: 100%; }
+.packageInherit { color: var(--ink-soft); font-size: 14px; margin: 28px 0 0; }
+.packageList { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 13px; align-content: start; }
+.packageInherit + .packageList { margin-top: 14px; }
+.packageList li { padding-left: 30px; position: relative; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.packageList li::before {
+  content: "✓"; position: absolute; left: 0; top: 1px;
+  width: 19px; height: 19px; border-radius: 50%;
+  background: var(--sage-pale); color: var(--emerald);
+  font-size: 11px; font-weight: 800; line-height: 19px; text-align: center;
+}
+.packageCard.packageHot .packageList li::before { background: rgba(168,195,160,.22); }
 
 /* Cara pesan */
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; list-style: none; margin: 52px 0 0; padding: 0; }
@@ -477,7 +508,9 @@
   .featureStrip { flex-direction: column; align-items: stretch; }
   .bentoTitle { text-align: center; margin-left: auto; }
   .packageGrid, .testimonialGrid { max-width: 560px; margin-left: auto; margin-right: auto; }
-  .packageHot { transform: none; }
+  .packageCard { margin: 0; }
+  .packageGrid { gap: 34px; }
+  .packageBadge { right: 12px; }
   .footerGrid { grid-template-columns: 1fr; gap: 38px; }
   .ctaPanel { padding: 64px 26px; border-radius: 32px; }
 }

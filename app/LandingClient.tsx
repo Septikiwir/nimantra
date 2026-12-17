@@ -335,24 +335,37 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <div className={styles.packageGrid}>
               {content.packages.map((pkg, i) => (
                 <article key={i} className={`${styles.packageCard} ${pkg.highlighted ? styles.packageHot : ""}`}>
-                  {pkg.highlighted && <span className={styles.packageBadge}>Paling dipilih</span>}
+                  {pkg.highlighted && (
+                    <span className={styles.packageBadge} aria-label="Paket paling dipilih">
+                      <span>Paling dipilih</span>
+                    </span>
+                  )}
                   <h3>{pkg.name}</h3>
-                  <p className={styles.packagePrice}>{pkg.price}</p>
-                  {pkg.period && <p className={styles.packagePeriod}>{pkg.period}</p>}
+                  <p className={styles.packagePrice}>
+                    {pkg.price}
+                    {pkg.period && <span className={styles.packagePeriod}>{pkg.period}</span>}
+                  </p>
                   <p className={styles.packageDesc}>{pkg.description}</p>
-                  <ul className={styles.packageList}>
-                    {pkg.features.map((f, j) => (
-                      <li key={j}>{f}</li>
-                    ))}
-                  </ul>
                   <a
                     href={waHref(`Halo Nimantra, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)}
                     target={waTarget}
                     rel={waRel}
-                    className={pkg.highlighted ? styles.btnPrimary : styles.btnOutline}
+                    className={`${pkg.highlighted ? styles.btnPrimary : styles.btnOutline} ${styles.packageCta}`}
                   >
-                    Pesan Paket Ini
+                    Pesan Paket Ini <span aria-hidden="true">›</span>
                   </a>
+                  {i > 0 && (
+                    <p className={styles.packageInherit}>
+                      Semua fitur {content.packages[i - 1].name}, plus…
+                    </p>
+                  )}
+                  <ul className={styles.packageList}>
+                    {pkg.features
+                      .filter((f) => i === 0 || !/^semua fitur/i.test(f.trim()))
+                      .map((f, j) => (
+                        <li key={j}>{f}</li>
+                      ))}
+                  </ul>
                 </article>
               ))}
             </div>
