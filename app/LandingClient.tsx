@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { LandingContent } from "@/lib/landing-content";
 import styles from "./page.module.css";
 import CatalogPreview from "./CatalogPreview";
-import { templateLabel } from "@/lib/templates";
+import { getTemplateMeta } from "@/lib/templates";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
 
@@ -20,6 +20,71 @@ const ACCENT_FONT_STYLES = [
   styles.accentSansItalic,
   styles.accentJostCaps,
 ];
+
+// Kartu orbit hero: representasi ringan template (gradasi adegan + nama),
+// bukan render template penuh, supaya hero tetap ringan dan nol media
+// Storage. 12 kartu mengelilingi judul seperti galeri SaaS (pola saaspo).
+const ORBIT_CARDS = [
+  { name: "Sage Romantis", couple: "Alya & Bima", bg: "linear-gradient(160deg,#eef4e6,#a8c3a0)", ink: "#2c4630" },
+  { name: "Sogan Keraton", couple: "Raras & Galih", bg: "linear-gradient(160deg,#f4e8d4,#b08954)", ink: "#2e1f12" },
+  { name: "Noir Sinematik", couple: "Celine & Nathan", bg: "linear-gradient(160deg,#23232a,#111114)", ink: "#f4efe6" },
+  { name: "Kamboja Bali", couple: "Ayu & Made", bg: "linear-gradient(160deg,#faf5ea,#a9c6a4)", ink: "#22392a" },
+  { name: "Hong Emas", couple: "Mei & Kevin", bg: "linear-gradient(160deg,#a31621,#5d0a12)", ink: "#fff6e5" },
+  { name: "Pastel Seoul", couple: "Sasa & Galih", bg: "linear-gradient(160deg,#fdf2f4,#cfe3f5)", ink: "#4a3b47" },
+  { name: "Mihrab Zamrud", couple: "Aisyah & Hamzah", bg: "linear-gradient(160deg,#14532d,#0c3527)", ink: "#f8f3e7" },
+  { name: "Surat Sepia", couple: "Anindya & Bara", bg: "linear-gradient(160deg,#f4ead2,#c2a878)", ink: "#33241b" },
+  { name: "Angin Samudra", couple: "Nayla & Raka", bg: "linear-gradient(160deg,#d9eef2,#1f5f73)", ink: "#123f4e" },
+  { name: "Beludru Burgundy", couple: "Aurelia & Dimas", bg: "linear-gradient(160deg,#6e1423,#3d0a14)", ink: "#f7ead2" },
+  { name: "Taman Kaca", couple: "Luna & Arga", bg: "linear-gradient(160deg,#eef6ee,#7fae94)", ink: "#1e3d34" },
+  { name: "Terakota Rustic", couple: "Rara & Bara", bg: "linear-gradient(160deg,#f6e3d3,#c47b58)", ink: "#4a2c1c" },
+];
+
+// Potongan tampilan produk untuk kartu bento fitur (mock UI jujur,
+// tanpa angka/klaim dummy): RSVP, ucapan, QRIS, galeri, peta, tautan.
+const FEATURE_SNIPPETS = ["rsvp", "wishes", "qris", "gallery", "map", "link"] as const;
+
+function FeatureSnippet({ kind }: { kind: (typeof FEATURE_SNIPPETS)[number] }) {
+  if (kind === "rsvp")
+    return (
+      <div className={styles.snippet} aria-hidden="true">
+        <div className={styles.snippetRow}><span>Keluarga besar</span><b className={styles.snippetOk}>Hadir</b></div>
+        <div className={styles.snippetRow}><span>Teman kantor</span><b className={styles.snippetOk}>Hadir</b></div>
+        <div className={styles.snippetRow}><span>Kerabat jauh</span><b className={styles.snippetWait}>Menunggu</b></div>
+      </div>
+    );
+  if (kind === "wishes")
+    return (
+      <div className={styles.snippet} aria-hidden="true">
+        <div className={styles.snippetWish}>“Selamat menempuh hidup baru!”</div>
+        <div className={styles.snippetWish}>“Semoga lancar sampai hari H.”</div>
+      </div>
+    );
+  if (kind === "qris")
+    return (
+      <div className={`${styles.snippet} ${styles.snippetCenter}`} aria-hidden="true">
+        <span className={styles.snippetQr} />
+        <span className={styles.snippetCaption}>Pindai untuk mengirim tanda kasih</span>
+      </div>
+    );
+  if (kind === "gallery")
+    return (
+      <div className={`${styles.snippet} ${styles.snippetGallery}`} aria-hidden="true">
+        <span /><span /><span /><span />
+      </div>
+    );
+  if (kind === "map")
+    return (
+      <div className={`${styles.snippet} ${styles.snippetCenter}`} aria-hidden="true">
+        <span className={styles.snippetPin}>⌖</span>
+        <span className={styles.snippetCaption}>Petunjuk arah &amp; simpan ke kalender</span>
+      </div>
+    );
+  return (
+    <div className={`${styles.snippet} ${styles.snippetLink}`} aria-hidden="true">
+      <span>nimantra.vercel.app/nama-kalian</span>
+    </div>
+  );
+}
 
 function Icon({ path }: { path: string }) {
   return (
@@ -133,6 +198,24 @@ export default function LandingClient({ content }: { content: LandingContent }) 
       <main>
         {/* ─── Hero ─── */}
         <section className={styles.hero}>
+          <div className={styles.orbit} aria-hidden="true">
+            {ORBIT_CARDS.map((card, i) => (
+              <div
+                key={card.name}
+                className={styles.orbitCard}
+                style={{
+                  background: card.bg,
+                  color: card.ink,
+                  animationDelay: `${(-90 / ORBIT_CARDS.length) * i}s`,
+                }}
+              >
+                <span className={styles.orbitEyebrow}>The Wedding of</span>
+                <span className={styles.orbitCouple}>{card.couple}</span>
+                <span className={styles.orbitRule} />
+                <span className={styles.orbitName}>{card.name}</span>
+              </div>
+            ))}
+          </div>
           <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
               <p className={styles.badge}>{content.hero.badge}</p>
@@ -165,20 +248,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 <li>Dibuatkan sampai jadi</li>
               </ul>
             </div>
-            <div className={styles.phoneWrap} aria-hidden="true">
-              <span className={`${styles.floatChip} ${styles.chipA}`}>RSVP masuk ✓</span>
-              <span className={`${styles.floatChip} ${styles.chipB}`}>Amplop digital QRIS</span>
-              <span className={`${styles.floatChip} ${styles.chipC}`}>Ucapan tamu</span>
-              <div className={styles.phone}>
-                <div className={styles.phoneScreen}>
-                  <p className={styles.phoneEyebrow}>The Wedding of</p>
-                  <p className={styles.phoneNames}>{content.hero.coupleNames}</p>
-                  <span className={styles.phoneRule} />
-                  <p className={styles.phoneEvent}>{content.hero.eventLine}</p>
-                  <span className={styles.phoneBtn}>Buka Undangan</span>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -192,15 +261,20 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               RSVP atau ucapan. Buka demonya untuk merasakan tampilannya di ponselmu.
             </p>
             <div className={styles.templateGrid}>
-              {content.templates.map((tpl, i) => (
+              {content.templates.map((tpl, i) => {
+                const category = getTemplateMeta(tpl.version)?.category;
+                const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
+                return (
                 <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
                   <div className={`${styles.templateArt} ${TEMPLATE_GRADIENTS[i % TEMPLATE_GRADIENTS.length]}`}>
-                    {tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" && <span className={styles.templateBadge}>{tpl.badge}</span>}
-                    <span className={styles.templateVersion}>{templateLabel(tpl.version)}</span>
                     <CatalogPreview version={tpl.version} />
                   </div>
                   <div className={styles.templateBody}>
                     <h3>{tpl.name}</h3>
+                    <div className={styles.templatePills}>
+                      {category && <span className={styles.templatePill}>{category}</span>}
+                      {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
+                    </div>
                     <p>{tpl.character}</p>
                     <div className={styles.templateActions}>
                       {tpl.demoUrl && (
@@ -219,7 +293,8 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                     </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -228,15 +303,23 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         <section id="fitur" className={`${styles.section} ${styles.sectionSage}`}>
           <div className={styles.container}>
             <p className={styles.eyebrow}>Fitur</p>
-            <h2 className={styles.sectionTitle}>Semua yang tamu dan kamu butuhkan, dalam satu tautan.</h2>
+            <h2 className={`${styles.sectionTitle} ${styles.bentoTitle}`}>Semua yang tamu dan kamu butuhkan, <span>dalam satu tautan.</span></h2>
             <div className={styles.bento}>
               {content.features.map((feature, i) => (
-                <article key={i} className={`${styles.featureCard} ${i === 0 ? styles.featureWide : ""}`}>
-                  <span className={styles.featureIcon}>
-                    <Icon path={FEATURE_ICONS[i % FEATURE_ICONS.length]} />
-                  </span>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
+                <article
+                  key={i}
+                  className={`${styles.featureCard} ${i === 0 ? styles.featureDark : ""} ${
+                    i < 2 ? styles.featureHalf : i === content.features.length - 1 ? styles.featureStrip : styles.featureThird
+                  }`}
+                >
+                  <div className={styles.featureCopy}>
+                    <span className={styles.featureIcon}>
+                      <Icon path={FEATURE_ICONS[i % FEATURE_ICONS.length]} />
+                    </span>
+                    <h3>{feature.title}</h3>
+                    <p>{feature.description}</p>
+                  </div>
+                  <FeatureSnippet kind={FEATURE_SNIPPETS[i % FEATURE_SNIPPETS.length]} />
                 </article>
               ))}
             </div>
