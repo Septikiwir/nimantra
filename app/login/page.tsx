@@ -97,25 +97,6 @@ export default function LoginPage() {
         </div>
 
         <div className="admin-card">
-          {signupEnabled && (
-            <>
-              <button
-                type="button"
-                className="admin-btn w-full h-11"
-                onClick={handleGoogle}
-                disabled={googleLoading}
-                style={{ border: "1px solid #cbd5e1", background: "#fff", fontWeight: 600 }}
-              >
-                {googleLoading ? "Mengalihkan ke Google…" : "Lanjut dengan Google"}
-              </button>
-              <p className="text-center text-sm text-slate-500" style={{ margin: "14px 0" }}>
-                Belum punya akun? Daftar otomatis dengan Google.
-              </p>
-              <div className="text-center text-sm text-slate-400" aria-hidden="true">
-                — atau masuk dengan email —
-              </div>
-            </>
-          )}
           <form onSubmit={handleLogin} className="admin-login-form">
             {error && (
               <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-red-600 text-sm font-medium" role="alert">
@@ -163,6 +144,25 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+          {signupEnabled && (
+            <>
+              <div className="text-center text-sm text-slate-400" aria-hidden="true" style={{ margin: "18px 0 14px" }}>
+                — atau —
+              </div>
+              <button
+                type="button"
+                className="admin-btn w-full h-11"
+                onClick={handleGoogle}
+                disabled={googleLoading}
+                style={{ border: "1px solid #cbd5e1", background: "#fff", fontWeight: 600 }}
+              >
+                {googleLoading ? "Mengalihkan ke Google…" : "Lanjut dengan Google"}
+              </button>
+              <p className="text-center text-sm text-slate-500" style={{ margin: "14px 0 0" }}>
+                Belum punya akun? Daftar otomatis dengan Google.
+              </p>
+            </>
+          )}
         </div>
 
         <p className="text-center mt-8 text-sm text-slate-500">
