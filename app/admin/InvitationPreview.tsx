@@ -32,24 +32,42 @@ const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/Fina
 
 type PreviewContent = Partial<InvitationData> & Record<string, unknown>;
 
-/** Elegant inline placeholder so empty photo fields never render broken
- *  images in any template while the invitation is still being typed. */
-const placeholderPhoto = (label: string, from: string, to: string) =>
-  "data:image/svg+xml;utf8," +
+/** Labelled inline placeholder so empty photo fields never render
+ *  broken images — or a photo of real people — in any template while
+ *  the invitation is still being typed. The label names the field the
+ *  operator still has to fill ("Preview", "Gallery 1", …).
+ *  Quotes and parentheses are percent-encoded on top of
+ *  encodeURIComponent: templates V1–V4 drop the value into an unquoted
+ *  CSS url(), where a raw quote makes the whole declaration invalid
+ *  and the template's built-in background photo shows through. */
+const placeholderPhoto = (label: string, sublabel: string, from: string, to: string) =>
+  "data:image/svg+xml;charset=utf-8," +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">` +
       `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
       `<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>` +
       `<rect width="800" height="1000" fill="url(#g)"/>` +
-      `<circle cx="400" cy="420" r="130" fill="rgba(255,255,255,0.35)"/>` +
-      `<text x="400" y="650" text-anchor="middle" font-family="Georgia,serif" font-size="44" fill="rgba(255,255,255,0.92)">${label}</text>` +
+      `<rect x="36" y="36" width="728" height="928" rx="24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-dasharray="14 12"/>` +
+      // Label sits in the upper third: cover names and buttons overlay
+      // the lower half, and landscape crops keep this band visible.
+      `<circle cx="400" cy="205" r="72" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="5"/>` +
+      `<circle cx="374" cy="180" r="13" fill="rgba(255,255,255,0.85)"/>` +
+      `<path d="M346 246 L394 198 L424 228 L444 208 L470 246 Z" fill="rgba(255,255,255,0.85)"/>` +
+      `<text x="400" y="375" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="68" font-weight="700" letter-spacing="2" fill="rgba(255,255,255,0.96)">${label}</text>` +
+      (sublabel
+        ? `<text x="400" y="433" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="30" fill="rgba(255,255,255,0.82)">${sublabel}</text>`
+        : "") +
       `</svg>`
-  );
+  ).replace(/['()]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
 
-const PHOTO_BRIDE = placeholderPhoto("Mempelai Wanita", "#b76e79", "#e8b4b8");
-const PHOTO_GROOM = placeholderPhoto("Mempelai Pria", "#35586c", "#7fa6b8");
-const PHOTO_COUPLE = placeholderPhoto("Foto Pasangan", "#5b7a5e", "#a8c3a0");
-const PHOTO_GALLERY = placeholderPhoto("Galeri", "#8a7a5b", "#cbb98a");
+const PHOTO_PREVIEW = placeholderPhoto("Preview", "", "#0148d2", "#568efd");
+const PHOTO_BRIDE = placeholderPhoto("Foto Wanita", "", "#9d5c6b", "#d9a0ac");
+const PHOTO_GROOM = placeholderPhoto("Foto Pria", "", "#2f4b63", "#7fa6b8");
+const PHOTO_QUOTE = placeholderPhoto("Preview", "", "#5b6b7a", "#9db2c4");
+const galleryPhoto = (index: number) =>
+  placeholderPhoto(`Gallery ${index + 1}`, "", "#6b7a5b", "#b3c49a");
+const storyPhoto = (index: number) =>
+  placeholderPhoto(`Kisah ${index + 1}`, "", "#7a6a8a", "#b8a6cc");
 
 function formatIndonesianDate(iso: string): { displayDate: string; day: string } {
   const d = new Date(`${iso}T00:00:00`);
@@ -75,8 +93,8 @@ function withDefaults(content: PreviewContent): InvitationData {
     fullName: p?.fullName || fullName,
     label: p?.label || label,
     parents: {
-      father: p?.parents?.father || "Bapak Contoh",
-      mother: p?.parents?.mother || "Ibu Contoh",
+      father: p?.parents?.father || "Nama Ayah",
+      mother: p?.parents?.mother || "Nama Ibu",
     },
     instagram: { username: p?.instagram?.username || "", url: p?.instagram?.url || "" },
     photo: p?.photo || photo,
@@ -95,35 +113,35 @@ function withDefaults(content: PreviewContent): InvitationData {
 
   const gallery =
     c.media?.gallery && c.media.gallery.length > 0
-      ? c.media.gallery.map((g) => ({ ...g, src: g.src || PHOTO_GALLERY }))
+      ? c.media.gallery.map((g, i) => ({ ...g, src: g.src || galleryPhoto(i) }))
       : [
-          { src: PHOTO_COUPLE, isLandscape: false },
-          { src: PHOTO_GALLERY, isLandscape: true },
-          { src: PHOTO_BRIDE, isLandscape: false },
-          { src: PHOTO_GROOM, isLandscape: false },
+          { src: galleryPhoto(0), isLandscape: false },
+          { src: galleryPhoto(1), isLandscape: true },
+          { src: galleryPhoto(2), isLandscape: false },
+          { src: galleryPhoto(3), isLandscape: false },
         ];
   const story =
     c.media?.story && c.media.story.length > 0
-      ? c.media.story.map((s) => ({ ...s, src: s.src || PHOTO_COUPLE, subtitle: s.subtitle || "Kisah kami dimulai." }))
+      ? c.media.story.map((s, i) => ({ ...s, src: s.src || storyPhoto(i), subtitle: s.subtitle || `Kisah ${i + 1}` }))
       : [
-          { src: PHOTO_COUPLE, subtitle: "Pertemuan pertama kami." },
-          { src: PHOTO_GALLERY, subtitle: "Hari lamaran yang membahagiakan." },
+          { src: storyPhoto(0), subtitle: "Kisah 1" },
+          { src: storyPhoto(1), subtitle: "Kisah 2" },
         ];
   const payment =
     c.payment && c.payment.length > 0
       ? c.payment.map((p, i) => ({
           ...p,
           id: p.id || String(i),
-          bank: p.bank || "Bank Contoh",
+          bank: p.bank || "Nama Bank",
           holderName: p.holderName || "Nama Penerima",
-          accountNumber: p.accountNumber || "1234567890",
+          accountNumber: p.accountNumber || "Nomor Rekening",
         }))
       : [
           {
             id: "preview-payment",
-            bank: "Bank Contoh",
+            bank: "Nama Bank",
             holderName: "Nama Penerima",
-            accountNumber: "1234567890",
+            accountNumber: "Nomor Rekening",
             isQris: false,
             isAddress: false,
             address: "",
@@ -134,38 +152,36 @@ function withDefaults(content: PreviewContent): InvitationData {
   return {
     dressCode: c.dressCode,
     couple: {
-      bride: person(c.couple?.bride, "Alya", "Alya Contoh, S.Pd.", "Putri dari", PHOTO_BRIDE),
-      groom: person(c.couple?.groom, "Raka", "Raka Contoh, S.T.", "Putra dari", PHOTO_GROOM),
+      bride: person(c.couple?.bride, "Wanita", "Nama Lengkap Wanita", "Putri dari", PHOTO_BRIDE),
+      groom: person(c.couple?.groom, "Pria", "Nama Lengkap Pria", "Putra dari", PHOTO_GROOM),
     },
     event: {
       date,
-      displayDate: c.event?.displayDate || derived.displayDate,
-      day: c.event?.day || derived.day,
-      locationName: c.event?.locationName || "Gedung Contoh",
-      locationCity: c.event?.locationCity || "Kota Contoh",
+      // Until a real date is typed, label the slot instead of
+      // inventing a date; the countdown still needs a future date.
+      displayDate: c.event?.displayDate || (stored || displayIso ? derived.displayDate : "Tanggal"),
+      day: c.event?.day || (stored || displayIso ? derived.day : "Hari"),
+      locationName: c.event?.locationName || "Lokasi",
+      locationCity: c.event?.locationCity || "Kota",
       mapsUrl: c.event?.mapsUrl || "",
-      akad: { time: c.event?.akad?.time || "08.00 WIB - Selesai" },
-      resepsi: { time: c.event?.resepsi?.time || "11.00 - 13.00 WIB" },
+      akad: { time: c.event?.akad?.time || "Waktu Akad" },
+      resepsi: { time: c.event?.resepsi?.time || "Waktu Resepsi" },
       livestream: { time: c.event?.livestream?.time || "", url: c.event?.livestream?.url || "" },
     },
     media: {
       music: "",
       heroVideo: c.media?.heroVideo || "",
       logo: c.media?.logo || "",
-      openingPhoto: c.media?.openingPhoto || PHOTO_COUPLE,
+      openingPhoto: c.media?.openingPhoto || PHOTO_PREVIEW,
       galleryVideo: c.media?.galleryVideo || "",
       qrBannerPhoto: c.media?.qrBannerPhoto || "",
       quote: {
-        text:
-          c.media?.quote?.text ||
-          "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.",
-        ref: c.media?.quote?.ref || "QS. Ar-Rum: 21",
-        background: c.media?.quote?.background || PHOTO_GALLERY,
+        text: c.media?.quote?.text || "Kutipan",
+        ref: c.media?.quote?.ref || "Sumber Kutipan",
+        background: c.media?.quote?.background || PHOTO_QUOTE,
       },
-      greetingText: c.media?.greetingText || "Assalamu'alaikum Warahmatullahi Wabarakatuh",
-      introText:
-        c.media?.introText ||
-        "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
+      greetingText: c.media?.greetingText || "Salam Pembuka",
+      introText: c.media?.introText || "Teks Pembuka",
       ogImage: c.media?.ogImage || "",
       story,
       gallery,
