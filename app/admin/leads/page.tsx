@@ -13,6 +13,8 @@ type Lead = {
   source: string;
   payload: Record<string, string>;
   created_at: string;
+  converted_account_id?: string | null;
+  converted_at?: string | null;
 };
 
 const PAYLOAD_LABELS: Record<string, string> = {
@@ -53,6 +55,7 @@ export default function AdminLeadsPage() {
   const [error, setError] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState<"all" | "order" | "partner">("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [invitingId, setInvitingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -93,6 +96,48 @@ export default function AdminLeadsPage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memperbarui status");
       void load();
+    }
+  }
+
+  async function invite(lead: Lead) {
+    const email = window.prompt(
+      `Undang ${lead.name} menjadi akun. Email tujuan undangan:`
+    );
+    if (!email) return;
+    const reason = window.prompt("Alasan undangan (wajib, tercatat di audit):");
+    if (!reason || reason.trim().length < 3) {
+      setError("Alasan undangan wajib diisi minimal 3 karakter.");
+      return;
+    }
+    if (!window.confirm(`Kirim undangan akun ke ${email}?`)) return;
+    setInvitingId(lead.id);
+    try {
+      const result = await adminFetch<{ invited: boolean; existing: boolean }>(
+        `/api/admin/leads/${lead.id}/invite`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            accountKind: lead.kind === "partner" ? "vendor" : "personal",
+            displayName: lead.name,
+            whatsapp: lead.whatsapp,
+            reason: reason.trim(),
+            idempotencyKey: `lead-invite-${crypto.randomUUID()}`,
+          }),
+        }
+      );
+      setError(null);
+      window.alert(
+        result.existing
+          ? "Email sudah punya akun; lead ditandai terkonversi ke akun itu."
+          : "Undangan akun terkirim ke email tujuan."
+      );
+      void load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal mengundang akun");
+    } finally {
+      setInvitingId(null);
     }
   }
 
@@ -169,6 +214,11 @@ export default function AdminLeadsPage() {
                   {lead.source ? ` · dari ${lead.source}` : ""} · {formatWib(lead.created_at)}
                 </span>
                 <div className="admin-helper" style={{ marginTop: 2 }}>WhatsApp: +{lead.whatsapp}</div>
+                {lead.converted_account_id && (
+                  <div className="admin-helper" style={{ marginTop: 2 }}>
+                    Sudah menjadi akun{lead.converted_at ? ` sejak ${formatWib(lead.converted_at)}` : ""}.
+                  </div>
+                )}
               </div>
               <label style={{ display: "grid", gap: "0.35rem" }}>
                 <span className="admin-label">Status</span>
@@ -202,6 +252,11 @@ export default function AdminLeadsPage() {
               >
                 Chat WhatsApp
               </a>
+              {!lead.converted_account_id && (
+                <button type="button" className="admin-btn admin-btn-ghost" disabled={invitingId !== null} onClick={() => void invite(lead)}>
+                  {invitingId === lead.id ? "Mengundang…" : "Undang Jadi Akun"}
+                </button>
+              )}
               <button type="button" className="admin-btn admin-btn-danger" onClick={() => void remove(lead)}>
                 Hapus
               </button>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSuperAdmin } from "@/lib/server-auth";
+import { validateSensitiveReason } from "@/lib/admin-main";
 import { isUuid, mapRpcError } from "@/lib/vendor-credit";
 import { userPayload } from "../../route";
 
@@ -31,23 +32,18 @@ export async function POST(
     return NextResponse.json({ error: "Aksi tidak valid" }, { status: 400 });
   }
   const value = typeof input.value === "string" ? input.value : null;
-  const reason = typeof input.reason === "string" ? input.reason.trim() : "";
-  if (reason.length > 500) {
-    return NextResponse.json({ error: "Alasan terlalu panjang" }, { status: 400 });
+  const validatedReason = validateSensitiveReason(body);
+  if (!validatedReason.ok) {
+    return NextResponse.json({ error: validatedReason.error }, { status: 400 });
   }
-  if (action === "suspend" && reason.length < 3) {
-    return NextResponse.json(
-      { error: "Alasan suspend wajib diisi" },
-      { status: 400 }
-    );
-  }
+  const reason = validatedReason.reason;
 
   const { data, error } = await auth.supabase.rpc("admin_set_account_state", {
     p_account_id: id,
     p_actor_id: auth.userId,
     p_action: action,
     p_value: value,
-    p_reason: reason || null,
+    p_reason: reason,
   });
   if (error) {
     const mapped = mapRpcError(error);

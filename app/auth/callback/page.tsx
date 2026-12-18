@@ -20,13 +20,44 @@ export default function AuthCallbackPage() {
     (async () => {
       try {
         const params = new URLSearchParams(window.location.search);
-        const providerError = params.get("error_description") || params.get("error");
+        // Tautan undangan/recovery Supabase membawa token atau error di
+        // hash. Baca, bersihkan dari URL segera, dan hanya terima type
+        // yang diharapkan agar token asing tidak memasang sesi.
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const hashError = hash.get("error_description") || hash.get("error");
+        const hashType = hash.get("type");
+        const accessToken = hash.get("access_token");
+        const refreshToken = hash.get("refresh_token");
+        if (window.location.hash) {
+          window.history.replaceState(
+            null, "", window.location.pathname + window.location.search
+          );
+        }
+        const providerError =
+          params.get("error_description") || params.get("error") || hashError;
         if (providerError) throw new Error(providerError);
         const code = params.get("code");
+        let inviteFlow = false;
         if (code) {
           const { error: exchangeError } =
             await supabase.auth.exchangeCodeForSession(code);
           if (exchangeError) throw exchangeError;
+        } else if (accessToken && refreshToken) {
+          if (!["invite", "recovery", "signup", "magiclink"].includes(hashType || "")) {
+            throw new Error("Tautan masuk tidak dikenal. Minta undangan baru.");
+          }
+          inviteFlow = hashType === "invite" || hashType === "recovery";
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (sessionError) throw sessionError;
+        } else {
+          throw new Error("Tautan masuk tidak lengkap atau sudah kedaluwarsa.");
+        }
+        if (inviteFlow) {
+          if (active) router.replace("/auth/set-password");
+          return;
         }
         const account = await provisionAccount();
         if (active) router.replace(destinationForAccount(account, intentFromLocation()));
@@ -64,7 +95,7 @@ export default function AuthCallbackPage() {
                 role="status"
                 aria-label="Memproses login"
               />
-              <p className="admin-p">Memproses login Google…</p>
+              <p className="admin-p">Memproses login…</p>
             </>
           )}
         </div>

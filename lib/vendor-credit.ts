@@ -188,7 +188,7 @@ const RPC_ERRORS: Record<string, { status: number; error: string }> = {
   },
   TARGET_CHANGED: {
     status: 409,
-    error: "Undangan target sudah berubah. Tolak order ini dan buat order baru.",
+    error: "Undangan target sudah berubah atau tidak bisa naik ke paket ini.",
   },
   ORDER_EXPIRED: {
     status: 409,
@@ -216,6 +216,44 @@ const RPC_ERRORS: Record<string, { status: number; error: string }> = {
     status: 409,
     error: "Admin utama terakhir tidak bisa diturunkan atau dinonaktifkan",
   },
+  INVALID_ROLE: { status: 400, error: "Role tidak valid" },
+  INVALID_KIND: { status: 400, error: "Jenis akun tidak valid" },
+  INVALID_STATUS: { status: 400, error: "Status tidak valid" },
+  INVALID_ACTION: { status: 400, error: "Aksi tidak valid" },
+  INVALID_DAYS: { status: 400, error: "Jumlah hari tidak valid" },
+  KIND_CHANGE_BLOCKED: {
+    status: 409,
+    error: "Jenis akun tidak bisa diubah selama kredit atau hak paket masih hidup",
+  },
+  TRIAL_NOT_FOUND: {
+    status: 409,
+    error: "Belum ada undangan trial yang bisa diperpanjang",
+  },
+  TRIAL_UPGRADED: {
+    status: 409,
+    error: "Akun sudah berbayar, trial tidak bisa diubah lagi",
+  },
+  TRIAL_TARGET_UNAVAILABLE: {
+    status: 409,
+    error: "Undangan trial hanya bisa dialihkan ke member yang trialnya masih tersedia",
+  },
+  NOT_MEMBER: { status: 403, error: "Hanya akun member yang memakai trial" },
+  IDEMPOTENCY_CONFLICT: {
+    status: 409,
+    error: "Kunci idempotensi sudah dipakai untuk tindakan berbeda",
+  },
+  INVITATION_EXPIRED: {
+    status: 409,
+    error: "Undangan sudah kedaluwarsa. Perpanjang masa aktifnya terlebih dahulu.",
+  },
+  TRANSFER_KIND_MISMATCH: {
+    status: 409,
+    error: "Jenis akun tujuan tidak cocok dengan entitlement undangan ini",
+  },
+  NO_EXPIRY: {
+    status: 409,
+    error: "Undangan ini tidak punya masa kedaluwarsa",
+  },
 };
 
 export function mapRpcError(error: { code?: string; message?: string } | null): {
@@ -229,7 +267,7 @@ export function mapRpcError(error: { code?: string; message?: string } | null): 
     error?.code === "42P01" ||
     error?.code === "PGRST202" ||
     error?.code === "42883" ||
-    /vendor_credit|orders|account_audit_log|personal|invitation_share/.test(message) &&
+    /vendor_credit|orders|account_audit_log|personal|invitation_share|admin_|lead_submissions/.test(message) &&
       /(does not exist|schema cache|function|relation)/i.test(message)
   ) {
     return {
