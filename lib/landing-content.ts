@@ -548,19 +548,20 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     commissionRate: 20,
     pathsTitle: "Dua jalur kemitraan, pilih yang cocok untuk usahamu",
     pathsSubtitle:
-      "Keduanya tidak dipungut bersamaan pada pesanan yang sama: pilih dibantu tim Nimantra dengan komisi, atau membuat undangan sendiri dengan langganan.",
+      "Keduanya tidak dipungut bersamaan pada pesanan yang sama: pilih dibantu tim Nimantra dengan komisi, atau membuat undangan sendiri dengan kredit prabayar.",
     referralTitle: "Mitra Referral",
     referralDescription:
       "Tanpa langganan. Klien membayar harga retail, tim Nimantra yang membuatkan undangannya, dan kamu menerima komisi 20% dari setiap pesanan yang berhasil.",
     referralFit: "Cocok untuk 1–3 undangan per bulan",
     selfServeTitle: "Vendor Self-Serve",
     selfServeDescription:
-      "Berlangganan bulanan, kamu membuat undangan sendiri untuk klienmu dan menyimpan 100% harga jualnya, tanpa komisi tambahan.",
+      "Beli kredit undangan prabayar yang berlaku 12 bulan dan tidak hangus bulanan. Kamu membuat undangan sendiri untuk klienmu dan menyimpan 100% harga jualnya, tanpa komisi tambahan. Setiap undangan klien aktif 12 bulan dengan galeri 50 foto.",
     selfServeFit: "Mulai sekitar 4 undangan per bulan, jalur ini mengalahkan komisi",
     vendorPlans: [
-      { name: "Bronze", price: "Rp 449.000", quota: "15 undangan/bulan" },
-      { name: "Silver", price: "Rp 799.000", quota: "30 undangan/bulan" },
-      { name: "Gold", price: "Rp 1.199.000", quota: "50 undangan/bulan" },
+      { name: "Starter", price: "Rp 199.000", quota: "5 kredit · berlaku 12 bulan" },
+      { name: "Bronze", price: "Rp 449.000", quota: "15 kredit · berlaku 12 bulan" },
+      { name: "Silver", price: "Rp 799.000", quota: "30 kredit · berlaku 12 bulan" },
+      { name: "Gold", price: "Rp 1.199.000", quota: "50 kredit · berlaku 12 bulan" },
     ],
     pageTitle: "Kemitraan Vendor & Reseller Nimantra",
     pageSubtitle:

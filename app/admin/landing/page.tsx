@@ -654,11 +654,11 @@ export default function LandingCmsPage() {
             >
               <Field label="Nama plan" value={plan.name} onChange={(v) => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.map((x, j) => (j === i ? { ...x, name: v } : x)) })} />
               <Field label="Harga per bulan" value={plan.price} onChange={(v) => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.map((x, j) => (j === i ? { ...x, price: v } : x)) })} placeholder="Rp 449.000" helper="Tampil diikuti tulisan /bulan." />
-              <Field label="Kuota" value={plan.quota} onChange={(v) => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.map((x, j) => (j === i ? { ...x, quota: v } : x)) })} placeholder="15 undangan/bulan" />
+              <Field label="Kredit" value={plan.quota} onChange={(v) => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.map((x, j) => (j === i ? { ...x, quota: v } : x)) })} placeholder="15 kredit · berlaku 12 bulan" />
             </ItemBox>
           ))}
           {content.partner.vendorPlans.length < 6 && (
-            <AddButton label="Tambah Plan Langganan" onClick={() => patch("partner", { ...content.partner, vendorPlans: [...content.partner.vendorPlans, { name: "Plan baru", price: "Rp 0", quota: "0 undangan/bulan" }] })} />
+            <AddButton label="Tambah Paket Kredit" onClick={() => patch("partner", { ...content.partner, vendorPlans: [...content.partner.vendorPlans, { name: "Plan baru", price: "Rp 0", quota: "0 kredit · berlaku 12 bulan" }] })} />
           )}
           <Subhead title="Sorotan kemitraan" description="Kartu keunggulan kemitraan. Tiga sorotan pertama juga tampil sebagai checklist di hero." />
           <Field label="Judul grid sorotan" value={content.partner.highlightsTitle} onChange={(v) => patch("partner", { ...content.partner, highlightsTitle: v })} />

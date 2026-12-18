@@ -127,8 +127,8 @@ export default function OnboardingPage() {
           },
           ...Object.values(VENDOR_PLANS).map((plan) => ({
             value: plan.code as SignupIntent,
-            title: `Plan ${plan.name}`,
-            detail: `${formatRupiah(plan.priceIdr)}/bulan · ${plan.monthlyQuota} undangan/bulan`,
+            title: `Kredit ${plan.name}`,
+            detail: `${formatRupiah(plan.priceIdr)} sekali bayar · ${plan.credits} kredit undangan berlaku 12 bulan`,
           })),
         ];
 

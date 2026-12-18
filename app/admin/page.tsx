@@ -5,7 +5,7 @@ import Link from "next/link";
 import { authHeaders } from "@/lib/client-auth";
 import { fetchMyAccount, type ClientAccount } from "@/lib/account-client";
 import { adminFetch } from "@/lib/admin-client";
-import { VENDOR_PLANS, vendorMonthlyQuota } from "@/lib/plans";
+import VendorCreditPanel from "./VendorCreditPanel";
 import { invitationExpired, trialRemainingLabel } from "@/lib/trial";
 import { TEMPLATES, templateLabel } from "@/lib/templates";
 
@@ -199,10 +199,11 @@ export default function AdminPage() {
               myAccount.accountKind === "vendor"
                 ? "Lihat Plan Vendor"
                 : "Lihat Paket";
-            if (myAccount.currentPlanCode) {
+            if (myAccount.currentPlanCode && !trialInvitation) {
               return (
                 <p className="admin-p" style={{ marginTop: 6 }}>
-                  {`Plan ${VENDOR_PLANS[myAccount.currentPlanCode as keyof typeof VENDOR_PLANS]?.name || myAccount.currentPlanCode}: ${invitations.filter((i) => i.created_at?.startsWith(now.toISOString().slice(0, 7))).length} dari ${vendorMonthlyQuota(myAccount.currentPlanCode, myAccount.quotaOverride) ?? "—"} undangan bulan ini.`}
+                  Kredit vendor aktif. Membuat undangan klien memakai 1 kredit;
+                  kredit habis tidak mematikan undangan lama.
                 </p>
               );
             }
@@ -234,6 +235,18 @@ export default function AdminPage() {
             );
           })()}
         </div>
+      )}
+
+      {myAccount?.role === "member" && myAccount.accountKind === "vendor" && (
+        <VendorCreditPanel
+          trialInvitationId={
+            invitations.find((i) => i.entitlement_type === "trial")?.id || null
+          }
+          onChanged={() => {
+            void fetchUndangan();
+            fetchMyAccount().then(setMyAccount).catch(() => {});
+          }}
+        />
       )}
 
       {/* KPI Stats */}

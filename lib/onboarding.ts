@@ -14,6 +14,7 @@ export const SIGNUP_INTENTS: SignupIntent[] = [
   "sederhana",
   "favorit",
   "premium",
+  "starter",
   "bronze",
   "silver",
   "gold",
@@ -43,7 +44,7 @@ export function intentLabel(intent: SignupIntent | null): string {
   if (intent in PERSONAL_PACKAGES) {
     return PERSONAL_PACKAGES[intent as PersonalPackageCode].name;
   }
-  return `Plan ${VENDOR_PLANS[intent as VendorPlanCode].name}`;
+  return `Kredit ${VENDOR_PLANS[intent as VendorPlanCode].name}`;
 }
 
 export type OnboardingInput = {

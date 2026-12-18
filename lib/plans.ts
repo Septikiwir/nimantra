@@ -65,29 +65,46 @@ export const PERSONAL_PACKAGES = {
 } as const;
 export type PersonalPackageCode = keyof typeof PERSONAL_PACKAGES;
 
+/**
+ * Kredit vendor prabayar (Opsi A, Tahap 4): kredit tidak hangus
+ * bulanan, setiap pembelian berlaku 12 bulan (lot FIFO di database),
+ * undangan klien aktif 12 bulan di semua level, galeri 50 foto.
+ */
 export const VENDOR_PLANS = {
+  starter: {
+    code: "starter",
+    name: "Starter",
+    credits: 5,
+    priceIdr: 199_000,
+    creditValidityMonths: 12,
+    invitationActiveMonths: 12,
+    galleryMax: 50,
+  },
   bronze: {
     code: "bronze",
     name: "Bronze",
-    monthlyQuota: 15,
+    credits: 15,
     priceIdr: 449_000,
-    activeMonths: 12,
+    creditValidityMonths: 12,
+    invitationActiveMonths: 12,
     galleryMax: 50,
   },
   silver: {
     code: "silver",
     name: "Silver",
-    monthlyQuota: 30,
+    credits: 30,
     priceIdr: 799_000,
-    activeMonths: 12,
+    creditValidityMonths: 12,
+    invitationActiveMonths: 12,
     galleryMax: 50,
   },
   gold: {
     code: "gold",
     name: "Gold",
-    monthlyQuota: 50,
+    credits: 50,
     priceIdr: 1_199_000,
-    activeMonths: 12,
+    creditValidityMonths: 12,
+    invitationActiveMonths: 12,
     galleryMax: 50,
   },
 } as const;
@@ -112,15 +129,10 @@ export function isAccountRole(value: unknown): value is AccountRole {
 }
 
 export function isVendorPlanCode(value: unknown): value is VendorPlanCode {
-  return value === "bronze" || value === "silver" || value === "gold";
-}
-
-export function vendorMonthlyQuota(
-  planCode: unknown,
-  quotaOverride?: number | null
-): number | null {
-  if (typeof quotaOverride === "number" && quotaOverride >= 0) {
-    return quotaOverride;
-  }
-  return isVendorPlanCode(planCode) ? VENDOR_PLANS[planCode].monthlyQuota : null;
+  return (
+    value === "starter" ||
+    value === "bronze" ||
+    value === "silver" ||
+    value === "gold"
+  );
 }
