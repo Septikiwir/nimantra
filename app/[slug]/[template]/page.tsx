@@ -41,7 +41,7 @@ const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/Fina
 // generateMetadata and the page share one query per request instead of
 // fetching the same invitation twice. Only the content column is needed.
 type InvitationRow = {
-  content: Record<string, unknown> | null;
+  content: InvitationData | null;
   is_active?: boolean;
   entitlement_type?: string | null;
   expires_at?: string | null;
@@ -128,7 +128,7 @@ export async function generateMetadata(
     return { title: "Undangan Sudah Tidak Aktif" };
   }
 
-  const content = inv.content || {};
+  const content = inv.content || ({} as InvitationData);
   const bride = content.couple?.bride?.shortName || "Bride";
   const groom = content.couple?.groom?.shortName || "Groom";
   const title = `The Wedding of ${bride} & ${groom}`;
