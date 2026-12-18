@@ -377,6 +377,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Masa aktif 6 bulan",
         "RSVP & ucapan tamu",
         "Galeri hingga 10 foto",
+        "Amplop digital transfer & QRIS",
+        "Musik latar pilihan",
+        "Nama tamu di sampul undangan",
         "Peta lokasi & simpan ke kalender",
         "Revisi hingga 2 kali",
       ],
@@ -406,7 +409,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       description: "Pengalaman paling sinematik dengan video latar dan prioritas pengerjaan.",
       features: [
         "Masa aktif 24 bulan",
-        "Galeri hingga 60 foto + video latar",
+        "Galeri hingga 50 foto + video latar",
         "Prioritas pengerjaan 1 hari kerja",
         "Revisi sepuasnya sebelum hari H",
         "Bantuan susun teks undangan",

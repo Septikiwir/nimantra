@@ -4,9 +4,10 @@ import { lotPayload, orderPayload } from "@/lib/server-credit";
 import { isUuid, mapRpcError, validateReason } from "@/lib/vendor-credit";
 
 /**
- * Konfirmasi pembayaran manual: lot kredit terbit atomik, akun menjadi
- * aktif, dan target undangan trial ter-upgrade memakai 1 kredit.
- * Idempoten: konfirmasi ulang order paid tidak menggandakan kredit.
+ * Konfirmasi pembayaran manual oleh admin utama, dispatch per produk:
+ * kredit vendor menerbitkan lot; paket pribadi mengaktifkan target
+ * undangan atau hak buat 1 undangan. Keduanya atomik di RPC dan
+ * idempoten: konfirmasi ulang order paid tidak menggandakan apa pun.
  */
 export async function POST(
   request: Request,
@@ -25,7 +26,23 @@ export async function POST(
   if (!validated.ok) {
     return NextResponse.json({ error: validated.error }, { status: 400 });
   }
-  const { data, error } = await auth.supabase.rpc("confirm_vendor_order", {
+  const { data: orderRow, error: lookupError } = await auth.supabase
+    .from("orders")
+    .select("id, product_type")
+    .eq("id", id)
+    .maybeSingle();
+  if (lookupError) {
+    console.error("[admin-orders] confirm lookup failed:", lookupError.message);
+    return NextResponse.json({ error: "Gagal memeriksa order" }, { status: 500 });
+  }
+  if (!orderRow) {
+    return NextResponse.json({ error: "Order tidak ditemukan" }, { status: 404 });
+  }
+  const rpcName =
+    orderRow.product_type === "personal_package"
+      ? "confirm_personal_order"
+      : "confirm_vendor_order";
+  const { data, error } = await auth.supabase.rpc(rpcName, {
     p_order_id: id,
     p_actor_id: auth.userId,
     p_note: validated.reason || null,
@@ -41,12 +58,14 @@ export async function POST(
     order: Record<string, unknown>;
     lot?: Record<string, unknown>;
     trial_upgraded?: boolean;
+    activated?: boolean;
     idempotent_replay?: boolean;
   };
   return NextResponse.json({
     order: orderPayload(result.order),
     lot: result.lot ? lotPayload(result.lot) : null,
     trialUpgraded: Boolean(result.trial_upgraded),
+    activated: Boolean(result.activated),
     idempotentReplay: Boolean(result.idempotent_replay),
   });
 }

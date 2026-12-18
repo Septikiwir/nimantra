@@ -2,7 +2,12 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { authHeaders } from "@/lib/client-auth";
-import { VENDOR_PLANS, type VendorPlanCode } from "@/lib/plans";
+import {
+  PERSONAL_PACKAGES,
+  VENDOR_PLANS,
+  type PersonalPackageCode,
+  type VendorPlanCode,
+} from "@/lib/plans";
 
 type UserRow = {
   userId: string;
@@ -23,6 +28,7 @@ type UserRow = {
 type OrderRow = {
   id: string;
   accountId: string;
+  productType?: string;
   productCode: string;
   credits: number;
   amountIdr: number;
@@ -176,7 +182,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="animate-fade-in">
-      <h1 className="admin-h1">Pengguna & Kredit Vendor</h1>
+      <h1 className="admin-h1">Pengguna, Kredit Vendor & Paket Pribadi</h1>
       <p className="admin-p" style={{ marginBottom: 16 }}>
         Atur role, status, plan kredit, dan pembayaran order. Setiap perubahan
         tercatat di audit log.
@@ -216,9 +222,11 @@ export default function AdminUsersPage() {
             >
               <span className="admin-p">
                 {order.buyer?.businessName || order.buyer?.email || order.accountId} ·{" "}
-                {VENDOR_PLANS[order.productCode as VendorPlanCode]?.name || order.productCode}{" "}
-                {order.credits} kredit · {formatRupiah(order.amountIdr)}
-                {order.invitationId ? " · termasuk upgrade trial" : ""}
+                {order.productType === "personal_package"
+                  ? `${PERSONAL_PACKAGES[order.productCode as PersonalPackageCode]?.name || order.productCode} (paket pribadi)`
+                  : `${VENDOR_PLANS[order.productCode as VendorPlanCode]?.name || order.productCode} ${order.credits} kredit`}{" "}
+                · {formatRupiah(order.amountIdr)}
+                {order.invitationId ? " · termasuk upgrade undangan" : ""}
                 {order.paymentReference ? ` · ref: ${order.paymentReference}` : ""} ·{" "}
                 {formatDate(order.createdAt)}
               </span>
@@ -232,9 +240,11 @@ export default function AdminUsersPage() {
                         `/api/admin/orders/${order.id}/confirm`,
                         {}
                       );
-                      return payload.trialUpgraded
-                        ? "Pembayaran dikonfirmasi, kredit terbit, undangan trial ter-upgrade."
-                        : "Pembayaran dikonfirmasi, kredit terbit.";
+                      return payload.trialUpgraded || payload.activated
+                        ? "Pembayaran dikonfirmasi dan undangan ter-upgrade."
+                        : order.productType === "personal_package"
+                          ? "Pembayaran dikonfirmasi, paket siap dipakai."
+                          : "Pembayaran dikonfirmasi, kredit terbit.";
                     })
                   }
                 >

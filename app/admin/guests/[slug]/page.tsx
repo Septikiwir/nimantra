@@ -4,10 +4,17 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
+import SharePanel from "./SharePanel";
 
 type Rsvp = { id: string; name: string; attendance: string; created_at?: string };
 type Wish = { id: string; name: string; message: string; created_at?: string };
 type PendingDelete = { type: "rsvp" | "wishes"; id: string; name: string } | null;
+type InvitationMeta = {
+  templateVersion: string | null;
+  entitlementType: string | null;
+  packageCode: string | null;
+  coupleNames: string;
+} | null;
 
 function formatTanggal(iso?: string): string {
   if (!iso) return "";
@@ -45,16 +52,20 @@ export default function GuestsPage() {
   const [filter, setFilter] = useState<"all" | "Hadir" | "Tidak Hadir">("all");
   const [notice, setNotice] = useState("");
   const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
+  const [invitationMeta, setInvitationMeta] = useState<InvitationMeta>(null);
   const [deleting, setDeleting] = useState(false);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const data = await adminFetch<{ rsvp: Rsvp[]; wishes: Wish[] }>(
-        `/api/admin/guests?slug=${encodeURIComponent(slug)}`
-      );
+      const data = await adminFetch<{
+        rsvp: Rsvp[];
+        wishes: Wish[];
+        invitation: InvitationMeta;
+      }>(`/api/admin/guests?slug=${encodeURIComponent(slug)}`);
       setRsvp(data.rsvp); setWishes(data.wishes);
+      setInvitationMeta(data.invitation ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memuat data tamu");
     } finally { setLoading(false); }
@@ -134,6 +145,25 @@ export default function GuestsPage() {
 
       {notice && <div className="admin-alert success" role="status">{notice}</div>}
       {error && <div className="admin-alert error" role="alert"><span>{error}</span><button className="admin-btn admin-btn-ghost" onClick={load}>Coba Lagi</button></div>}
+
+      {invitationMeta?.entitlementType === "trial" && (
+        <div className="admin-alert" role="note">
+          <span>
+            Undangan trial: RSVP dan ucapan belum bisa dikirim tamu, jadi
+            daftar ini masih kosong. Upgrade paket untuk membukanya di
+            undangan yang sama.
+          </span>
+        </div>
+      )}
+
+      {invitationMeta && (
+        <SharePanel
+          slug={slug}
+          templateVersion={invitationMeta.templateVersion}
+          coupleNames={invitationMeta.coupleNames}
+          entitlementType={invitationMeta.entitlementType}
+        />
+      )}
 
       <div className="admin-stat-grid admin-guest-stats" aria-label="Ringkasan tamu">
         {ringkasan.map((s) => (

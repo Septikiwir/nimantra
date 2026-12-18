@@ -6,6 +6,7 @@ import { authHeaders } from "@/lib/client-auth";
 import { fetchMyAccount, type ClientAccount } from "@/lib/account-client";
 import { adminFetch } from "@/lib/admin-client";
 import VendorCreditPanel from "./VendorCreditPanel";
+import PersonalPackagePanel from "./PersonalPackagePanel";
 import { invitationExpired, trialRemainingLabel } from "@/lib/trial";
 import { TEMPLATES, templateLabel } from "@/lib/templates";
 
@@ -53,6 +54,9 @@ export default function AdminPage() {
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [loadError, setLoadError] = useState("");
   const [myAccount, setMyAccount] = useState<ClientAccount | null>(null);
+  const [guestSummary, setGuestSummary] = useState<
+    { slug: string; couple: string; hadir: number; tidakHadir: number; wishes: number }[]
+  >([]);
   const [now, setNow] = useState(() => new Date());
 
   // Hitung mundur trial diperbarui tiap menit.
@@ -106,6 +110,21 @@ export default function AdminPage() {
   useEffect(() => {
     fetchMyAccount().then(setMyAccount).catch(() => setMyAccount(null));
   }, []);
+  // Ringkasan RSVP/ucapan undangan sendiri untuk dashboard member.
+  useEffect(() => {
+    if (myAccount?.role !== "member") return;
+    adminFetch<{
+      perInvitation: {
+        slug: string;
+        couple: string;
+        hadir: number;
+        tidakHadir: number;
+        wishes: number;
+      }[];
+    }>("/api/admin/analytics")
+      .then((data) => setGuestSummary(data.perInvitation || []))
+      .catch(() => setGuestSummary([]));
+  }, [myAccount?.role, invitations.length]);
 
   function showToast(message: string, type: "success" | "error") {
     setToast({ message, type });
@@ -194,7 +213,7 @@ export default function AdminPage() {
               (i) => i.entitlement_type === "trial"
             );
             const upgradeHref =
-              myAccount.accountKind === "vendor" ? "/vendor" : "/";
+              myAccount.accountKind === "vendor" ? "/vendor" : "#paket-pribadi";
             const upgradeLabel =
               myAccount.accountKind === "vendor"
                 ? "Lihat Plan Vendor"
@@ -234,6 +253,48 @@ export default function AdminPage() {
               </p>
             );
           })()}
+        </div>
+      )}
+
+      {myAccount?.role === "member" && myAccount.accountKind === "personal" && (
+        <div id="paket-pribadi">
+          <PersonalPackagePanel
+            invitations={invitations}
+            onChanged={() => {
+              void fetchUndangan();
+              fetchMyAccount().then(setMyAccount).catch(() => {});
+            }}
+          />
+        </div>
+      )}
+
+      {myAccount?.role === "member" && guestSummary.length > 0 && (
+        <div className="admin-card" style={{ marginBottom: 20 }}>
+          <strong>RSVP &amp; ucapan undanganmu</strong>
+          {guestSummary.map((row) => (
+            <div
+              key={row.slug}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 10,
+                flexWrap: "wrap",
+                padding: "8px 0",
+                borderBottom: "1px solid var(--color-admin-border, #e2e8f0)",
+              }}
+            >
+              <span className="admin-p">
+                {row.couple} (/{row.slug}): {row.hadir} hadir ·{" "}
+                {row.tidakHadir} tidak hadir · {row.wishes} ucapan
+              </span>
+              <Link
+                href={`/admin/guests/${row.slug}`}
+                className="admin-btn admin-btn-ghost"
+              >
+                Tamu &amp; Share
+              </Link>
+            </div>
+          ))}
         </div>
       )}
 

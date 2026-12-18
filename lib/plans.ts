@@ -55,7 +55,7 @@ export const PERSONAL_PACKAGES = {
     name: "Paket Premium",
     priceIdr: 249_000,
     activeMonths: 24,
-    galleryMax: 60,
+    galleryMax: 50,
     guestSubmissionsEnabled: true,
     digitalEnvelope: true,
     backgroundMusic: true,
@@ -127,6 +127,19 @@ export const TRIAL = {
 export function isAccountRole(value: unknown): value is AccountRole {
   return value === "super_admin" || value === "member";
 }
+
+export function isPersonalPackageCode(
+  value: unknown
+): value is PersonalPackageCode {
+  return value === "sederhana" || value === "favorit" || value === "premium";
+}
+
+/** Urutan tingkat paket pribadi untuk upgrade antar paket berbayar. */
+export const PERSONAL_PACKAGE_RANK: Record<PersonalPackageCode, number> = {
+  sederhana: 1,
+  favorit: 2,
+  premium: 3,
+};
 
 export function isVendorPlanCode(value: unknown): value is VendorPlanCode {
   return (

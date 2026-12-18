@@ -15,6 +15,7 @@ export async function GET(request: Request) {
   const slug = new URL(request.url).searchParams.get("slug")?.trim() || "";
   if (!slug) return NextResponse.json({ error: "Slug wajib diisi" }, { status: 400 });
 
+  let invitationMeta: Record<string, unknown> | null = null;
   if (slug === LEGACY_SLUG) {
     if (!isSuperAdmin(auth.account)) {
       return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
@@ -22,6 +23,33 @@ export async function GET(request: Request) {
   } else {
     const owned = await requireInvitationOwner(auth, { slug });
     if (!owned.ok) return NextResponse.json({ error: owned.error }, { status: owned.status });
+    const { data: detail } = await auth.supabase
+      .from("invitations")
+      .select("template_version, content")
+      .eq("id", owned.invitation.id)
+      .maybeSingle();
+    const couple = (
+      detail?.content as {
+        couple?: {
+          bride?: { shortName?: string };
+          groom?: { shortName?: string };
+        };
+      } | null
+    )?.couple;
+    invitationMeta = {
+      id: owned.invitation.id,
+      slug: owned.invitation.slug,
+      templateVersion: detail?.template_version ?? null,
+      entitlementType: owned.invitation.entitlement_type ?? null,
+      packageCode: owned.invitation.package_code ?? null,
+      expiresAt: owned.invitation.expires_at ?? null,
+      guestSubmissionsEnabled:
+        owned.invitation.guest_submissions_enabled ?? null,
+      coupleNames:
+        [couple?.bride?.shortName, couple?.groom?.shortName]
+          .filter(Boolean)
+          .join(" & ") || slug,
+    };
   }
 
   const filter = (q: ReturnType<typeof auth.supabase.from>) =>
@@ -38,7 +66,11 @@ export async function GET(request: Request) {
     console.error("[admin/guests] list failed:", failed.error.message);
     return NextResponse.json({ error: "Gagal memuat data tamu" }, { status: 500 });
   }
-  return NextResponse.json({ rsvp: rsvp.data ?? [], wishes: wishes.data ?? [] });
+  return NextResponse.json({
+    rsvp: rsvp.data ?? [],
+    wishes: wishes.data ?? [],
+    invitation: invitationMeta,
+  });
 }
 
 export async function DELETE(request: Request) {

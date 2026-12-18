@@ -5,7 +5,11 @@ import {
   requireInvitationOwner,
   validateInvitationPayload,
 } from "@/lib/server-auth";
-import { validateTrialContent, validateVendorContent } from "@/lib/trial";
+import {
+  validatePersonalContent,
+  validateTrialContent,
+  validateVendorContent,
+} from "@/lib/trial";
 
 async function resolveId(context: { params: Promise<{ id?: string }> }) {
   const params = await context.params;
@@ -56,7 +60,9 @@ export async function PATCH(
         ? validateTrialContent(content)
         : owned.invitation.entitlement_type === "vendor_plan"
           ? validateVendorContent(content, owned.invitation.package_code)
-          : { ok: true as const };
+          : owned.invitation.entitlement_type === "personal_package"
+            ? validatePersonalContent(content, owned.invitation.package_code)
+            : { ok: true as const };
     if (!check.ok) {
       return NextResponse.json({ error: check.error }, { status: 400 });
     }

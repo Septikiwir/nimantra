@@ -1,24 +1,38 @@
 import { NextResponse } from "next/server";
 import { requireAccount } from "@/lib/server-auth";
-import { ORDER_COLUMNS, orderPayload } from "@/lib/server-credit";
+import {
+  ORDER_COLUMNS,
+  ORDER_COLUMNS_LEGACY,
+  orderPayload,
+} from "@/lib/server-credit";
 import {
   isMissingCreditSchema,
   orderSnapshot,
   validateOrderInput,
 } from "@/lib/vendor-credit";
+import {
+  canUpgradeToPackage,
+  personalOrderSnapshot,
+  validatePersonalOrderInput,
+} from "@/lib/personal-package";
 
 /**
- * Checkout kredit vendor (pembayaran manual) + riwayat order sendiri.
+ * Checkout manual + riwayat order sendiri, dua produk:
  *
- * Harga dan kredit adalah snapshot server dari lib/plans.ts; browser
- * hanya memilih plan. Order lahir `pending`; kredit baru terbit saat
- * admin utama mengonfirmasi pembayaran (RPC confirm_vendor_order).
- * Idempotency-Key wajib: retry checkout yang sama tidak membuat order
- * ganda. Akun pending_payment boleh membuat order (itulah jalannya
- * menjadi aktif), akun suspended/pending_onboarding tidak.
+ * - vendor: kredit prabayar (Tahap 4).
+ * - pribadi: paket per undangan (Tahap 5). Target opsional adalah
+ *   undangan trial (upgrade harga penuh) atau paket lebih rendah
+ *   (bayar selisih, masa aktif dihitung ulang). Tanpa target, order
+ *   lunas menjadi hak buat 1 undangan.
+ *
+ * Harga/fitur selalu snapshot server dari lib/plans.ts; browser hanya
+ * memilih produk. Idempotency-Key wajib. Akun pending_payment boleh
+ * membuat order; suspended/pending_onboarding tidak.
  */
 
 const MAX_PENDING_ORDERS = 5;
+const PERSONAL_SQL_HINT =
+  "Fitur paket pribadi belum diaktifkan. Jalankan supabase/personal_packages.sql di Supabase SQL Editor.";
 
 export async function POST(request: Request) {
   const auth = await requireAccount(request, { allowPending: true });
@@ -26,9 +40,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
   const { account } = auth;
-  if (account.role !== "member" || account.account_kind !== "vendor") {
+  if (account.role !== "member") {
     return NextResponse.json(
-      { error: "Hanya akun vendor yang bisa membeli kredit" },
+      { error: "Hanya akun member yang bisa membuat order" },
       { status: 403 }
     );
   }
@@ -43,60 +57,137 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
-  const validated = validateOrderInput(body);
-  if (!validated.ok) {
-    return NextResponse.json({ error: validated.error }, { status: 400 });
+  const isPersonal = account.account_kind === "personal";
+  const isVendor = account.account_kind === "vendor";
+  if (!isPersonal && !isVendor) {
+    return NextResponse.json(
+      { error: "Jenis akun belum ditentukan" },
+      { status: 403 }
+    );
   }
-  const input = validated.value;
 
-  // Target upgrade harus undangan trial milik sendiri.
-  if (input.invitationId) {
+  let productType: "vendor_credit" | "personal_package";
+  let productCode: string;
+  let credits = 0;
+  let amountIdr: number;
+  let invitationId: string | null;
+  let paymentMethod: string;
+  let paymentReference: string | null;
+  let idempotencyKey: string;
+  let personalSnapshot: ReturnType<typeof personalOrderSnapshot> | null = null;
+
+  if (isVendor) {
+    const validated = validateOrderInput(body);
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
+    }
+    const snapshot = orderSnapshot(validated.value.planCode);
+    productType = "vendor_credit";
+    productCode = validated.value.planCode;
+    credits = snapshot.credits;
+    amountIdr = snapshot.amountIdr;
+    invitationId = validated.value.invitationId;
+    paymentMethod = validated.value.paymentMethod;
+    paymentReference = validated.value.paymentReference;
+    idempotencyKey = validated.value.idempotencyKey;
+  } else {
+    const validated = validatePersonalOrderInput(body);
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
+    }
+    productType = "personal_package";
+    productCode = validated.value.packageCode;
+    invitationId = validated.value.invitationId;
+    paymentMethod = validated.value.paymentMethod;
+    paymentReference = validated.value.paymentReference;
+    idempotencyKey = validated.value.idempotencyKey;
+    // Snapshot dihitung setelah target diperiksa (selisih upgrade).
+    amountIdr = 0;
+  }
+
+  // Target upgrade harus undangan milik sendiri yang memang bisa naik.
+  let targetPackageCode: string | null = null;
+  if (invitationId) {
     const { data: invitation, error } = await auth.supabase
       .from("invitations")
-      .select("id, owner_id, entitlement_type, deleted_at")
-      .eq("id", input.invitationId)
+      .select("id, owner_id, entitlement_type, package_code, deleted_at")
+      .eq("id", invitationId)
       .maybeSingle();
     if (error) {
       console.error("[orders] invitation lookup failed:", error.message);
       return NextResponse.json({ error: "Gagal memeriksa undangan" }, { status: 500 });
     }
-    if (
-      !invitation ||
-      invitation.deleted_at ||
-      invitation.owner_id !== auth.userId
-    ) {
-      return NextResponse.json(
-        { error: "Undangan tidak ditemukan" },
-        { status: 404 }
-      );
+    if (!invitation || invitation.deleted_at || invitation.owner_id !== auth.userId) {
+      return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
     }
-    if (invitation.entitlement_type !== "trial") {
+    targetPackageCode = invitation.package_code ?? null;
+    if (isVendor && invitation.entitlement_type !== "trial") {
       return NextResponse.json(
         { error: "Hanya undangan trial yang bisa menjadi target upgrade" },
         { status: 409 }
       );
     }
+    if (
+      isPersonal &&
+      !canUpgradeToPackage(
+        invitation.entitlement_type,
+        invitation.package_code,
+        productCode as Parameters<typeof canUpgradeToPackage>[2]
+      )
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Undangan ini tidak bisa di-upgrade ke paket tersebut. Pilih paket yang lebih tinggi.",
+        },
+        { status: 409 }
+      );
+    }
+  }
+
+  if (isPersonal) {
+    personalSnapshot = personalOrderSnapshot(
+      productCode as Parameters<typeof personalOrderSnapshot>[0],
+      invitationId ? targetPackageCode : null
+    );
+    amountIdr = personalSnapshot.amountIdr;
   }
 
   // Retry idempoten: order dengan kunci yang sama dikembalikan apa adanya.
-  const existing = await auth.supabase
+  let existing = await auth.supabase
     .from("orders")
     .select(ORDER_COLUMNS)
     .eq("account_id", auth.userId)
-    .eq("idempotency_key", input.idempotencyKey)
+    .eq("idempotency_key", idempotencyKey)
     .maybeSingle();
   if (existing.error && isMissingCreditSchema(existing.error)) {
-    return NextResponse.json(
-      {
-        error:
-          "Fitur kredit belum diaktifkan. Jalankan supabase/vendor_credits.sql di Supabase SQL Editor.",
-      },
-      { status: 503 }
-    );
+    existing = await auth.supabase
+      .from("orders")
+      .select(ORDER_COLUMNS_LEGACY)
+      .eq("account_id", auth.userId)
+      .eq("idempotency_key", idempotencyKey)
+      .maybeSingle();
+    if (existing.error && isMissingCreditSchema(existing.error)) {
+      return NextResponse.json(
+        {
+          error: isPersonal
+            ? PERSONAL_SQL_HINT
+            : "Fitur kredit belum diaktifkan. Jalankan supabase/vendor_credits.sql di Supabase SQL Editor.",
+        },
+        { status: 503 }
+      );
+    }
   }
   if (existing.data) {
+    const row = existing.data as Record<string, unknown>;
+    if (row.product_type !== productType || row.product_code !== productCode) {
+      return NextResponse.json(
+        { error: "Kunci idempotensi sudah dipakai untuk order lain" },
+        { status: 409 }
+      );
+    }
     return NextResponse.json({
-      order: orderPayload(existing.data as Record<string, unknown>),
+      order: orderPayload(row),
       idempotentReplay: true,
     });
   }
@@ -120,33 +211,82 @@ export async function POST(request: Request) {
     );
   }
 
-  const snapshot = orderSnapshot(input.planCode);
-  const { data, error } = await auth.supabase
+  // Satu target hanya boleh punya satu order pending: dua order upgrade
+  // untuk undangan yang sama akan saling menabrak saat dikonfirmasi.
+  if (invitationId) {
+    const { count: targetPending, error: targetError } = await auth.supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("account_id", auth.userId)
+      .eq("invitation_id", invitationId)
+      .eq("payment_status", "pending");
+    if (targetError) {
+      console.error("[orders] target pending check failed:", targetError.message);
+      return NextResponse.json({ error: "Gagal membuat order" }, { status: 500 });
+    }
+    if ((targetPending || 0) > 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Sudah ada order menunggu pembayaran untuk undangan ini. Selesaikan atau batalkan dulu.",
+        },
+        { status: 409 }
+      );
+    }
+  }
+
+  const insertRow: Record<string, unknown> = {
+    account_id: auth.userId,
+    product_type: productType,
+    product_code: productCode,
+    credits,
+    amount_idr: amountIdr,
+    invitation_id: invitationId,
+    payment_method: paymentMethod,
+    payment_reference: paymentReference,
+    idempotency_key: idempotencyKey,
+  };
+  if (personalSnapshot) {
+    insertRow.package_active_months = personalSnapshot.activeMonths;
+    insertRow.package_gallery_max = personalSnapshot.galleryMax;
+    insertRow.package_background_video = personalSnapshot.backgroundVideo;
+    insertRow.previous_package_code = personalSnapshot.previousPackageCode;
+  }
+
+  let { data, error } = await auth.supabase
     .from("orders")
-    .insert([
-      {
-        account_id: auth.userId,
-        product_type: "vendor_credit",
-        product_code: input.planCode,
-        credits: snapshot.credits,
-        amount_idr: snapshot.amountIdr,
-        invitation_id: input.invitationId,
-        payment_method: input.paymentMethod,
-        payment_reference: input.paymentReference,
-        idempotency_key: input.idempotencyKey,
-      },
-    ])
+    .insert([insertRow])
     .select(ORDER_COLUMNS)
     .single();
+  if (error && isVendor && isMissingCreditSchema(error)) {
+    // SQL Tahap 5 belum dijalankan: order vendor tetap jalan dengan
+    // kolom lama, snapshot paket pribadi memang belum ada.
+    const legacyRow = { ...insertRow };
+    delete legacyRow.package_active_months;
+    delete legacyRow.package_gallery_max;
+    delete legacyRow.package_background_video;
+    delete legacyRow.previous_package_code;
+    ({ data, error } = await auth.supabase
+      .from("orders")
+      .insert([legacyRow])
+      .select(ORDER_COLUMNS_LEGACY)
+      .single());
+  }
 
   if (error) {
+    if (isMissingCreditSchema(error)) {
+      return NextResponse.json(
+        { error: isPersonal ? PERSONAL_SQL_HINT : "Fitur pembayaran belum diaktifkan." },
+        { status: 503 }
+      );
+    }
     // Balapan dua retry bersamaan: yang kalah membaca order pemenang.
     if (error.code === "23505") {
       const retry = await auth.supabase
         .from("orders")
         .select(ORDER_COLUMNS)
         .eq("account_id", auth.userId)
-        .eq("idempotency_key", input.idempotencyKey)
+        .eq("idempotency_key", idempotencyKey)
         .maybeSingle();
       if (retry.data) {
         return NextResponse.json({
@@ -159,8 +299,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Gagal membuat order" }, { status: 500 });
   }
 
-  // Audit pembuatan order (best-effort tidak boleh menggagalkan order;
-  // ledger/audit keputusan pembayaran tetap transaksional di RPC).
   await auth.supabase.from("account_audit_log").insert([
     {
       actor_id: auth.userId,
@@ -168,9 +306,11 @@ export async function POST(request: Request) {
       action: "order_created",
       after: {
         order_id: (data as { id: string }).id,
-        product_code: input.planCode,
-        credits: snapshot.credits,
-        amount_idr: snapshot.amountIdr,
+        product_type: productType,
+        product_code: productCode,
+        credits,
+        amount_idr: amountIdr,
+        invitation_id: invitationId,
       },
     },
   ]);
@@ -186,12 +326,23 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
-  const { data, error } = await auth.supabase
+  let { data, error }: {
+    data: Record<string, unknown>[] | null;
+    error: { code?: string; message: string } | null;
+  } = await auth.supabase
     .from("orders")
     .select(ORDER_COLUMNS)
     .eq("account_id", auth.userId)
     .order("created_at", { ascending: false })
     .limit(50);
+  if (error && isMissingCreditSchema(error)) {
+    ({ data, error } = await auth.supabase
+      .from("orders")
+      .select(ORDER_COLUMNS_LEGACY)
+      .eq("account_id", auth.userId)
+      .order("created_at", { ascending: false })
+      .limit(50));
+  }
   if (error) {
     if (isMissingCreditSchema(error)) {
       return NextResponse.json({ orders: [], creditSchemaMissing: true });

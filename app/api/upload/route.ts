@@ -61,21 +61,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Trial tanpa video dan tanpa musik: tolak di upload agar form
-    // memberi pesan jelas, bukan diam-diam membuang saat simpan.
-    if (
-      isTrialAccount(auth.account) &&
-      (file.type.startsWith("video/") || file.type.startsWith("audio/"))
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Video dan musik tidak tersedia pada trial. Upgrade untuk memakai fitur ini.",
-        },
-        { status: 403 }
-      );
-    }
-
     const extension = ALLOWED_TYPES[file.type];
     if (!extension) {
       return NextResponse.json(
@@ -108,10 +93,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid upload path" }, { status: 400 });
     }
 
+    let existingEntitlement: string | null = null;
+    let existingPackage: string | null = null;
     if (!isSuperAdmin(auth.account)) {
       const { data: existing, error: existingError } = await auth.supabase
         .from("invitations")
-        .select("id, owner_id, deleted_at")
+        .select("id, owner_id, deleted_at, entitlement_type, package_code")
         .eq("slug", slug)
         .maybeSingle();
       if (existingError) {
@@ -127,6 +114,48 @@ export async function POST(request: Request) {
       const exists = Boolean(existing && !existing.deleted_at);
       if (!canUploadToSlug(auth.account, existing?.owner_id, exists)) {
         return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
+      }
+      if (exists) {
+        existingEntitlement = existing?.entitlement_type ?? null;
+        existingPackage = existing?.package_code ?? null;
+      }
+    }
+
+    // Batas fitur di upload agar form memberi pesan jelas, bukan
+    // diam-diam membuang saat simpan: trial tanpa video/musik; paket
+    // pribadi video hanya Premium (musik terbuka semua paket berbayar).
+    // Undangan yang sudah ada menentukan paketnya; undangan baru
+    // mengikuti plan akun (hak paket lunas tercatat di current_plan).
+    if (!isSuperAdmin(auth.account)) {
+      const isVideo = file.type.startsWith("video/");
+      const isAudio = file.type.startsWith("audio/");
+      const trialInvitation =
+        existingEntitlement === "trial" ||
+        (!existingEntitlement && isTrialAccount(auth.account));
+      if (trialInvitation && (isVideo || isAudio)) {
+        return NextResponse.json(
+          {
+            error:
+              "Video dan musik tidak tersedia pada trial. Upgrade untuk memakai fitur ini.",
+          },
+          { status: 403 }
+        );
+      }
+      const personalPackage =
+        existingEntitlement === "personal_package"
+          ? existingPackage
+          : !existingEntitlement &&
+              auth.account.account_kind === "personal" &&
+              ["sederhana", "favorit", "premium"].includes(
+                auth.account.current_plan_code || ""
+              )
+            ? auth.account.current_plan_code
+            : null;
+      if (isVideo && personalPackage && personalPackage !== "premium") {
+        return NextResponse.json(
+          { error: "Video hanya tersedia di Paket Premium." },
+          { status: 403 }
+        );
       }
     }
 

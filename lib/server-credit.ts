@@ -13,6 +13,9 @@ import {
  */
 
 export const ORDER_COLUMNS =
+  "id, account_id, product_type, product_code, credits, amount_idr, invitation_id, payment_method, payment_status, payment_reference, confirmed_at, rejected_at, decision_note, expires_at, created_at, updated_at, package_active_months, package_gallery_max, package_background_video, previous_package_code, consumed_at, consumed_invitation_id";
+
+export const ORDER_COLUMNS_LEGACY =
   "id, account_id, product_type, product_code, credits, amount_idr, invitation_id, payment_method, payment_status, payment_reference, confirmed_at, rejected_at, decision_note, expires_at, created_at, updated_at";
 
 export const LOT_COLUMNS =
@@ -28,6 +31,7 @@ export function orderPayload(row: Record<string, unknown>) {
   return {
     id: row.id,
     accountId: row.account_id,
+    productType: row.product_type ?? "vendor_credit",
     productCode: row.product_code,
     credits: row.credits,
     amountIdr: row.amount_idr,
@@ -39,6 +43,12 @@ export function orderPayload(row: Record<string, unknown>) {
     rejectedAt: row.rejected_at ?? null,
     decisionNote: row.decision_note ?? null,
     expiresAt: row.expires_at ?? null,
+    packageActiveMonths: row.package_active_months ?? null,
+    packageGalleryMax: row.package_gallery_max ?? null,
+    packageBackgroundVideo: row.package_background_video ?? null,
+    previousPackageCode: row.previous_package_code ?? null,
+    consumedAt: row.consumed_at ?? null,
+    consumedInvitationId: row.consumed_invitation_id ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -89,5 +99,58 @@ export function creditSummaryPayload(summary: CreditSummary) {
     lots: summary.lots.map((lot) =>
       lotPayload(lot as unknown as Record<string, unknown>)
     ),
+  };
+}
+
+export type PersonalEntitlement = {
+  orderId: string;
+  packageCode: string;
+  activeMonths: number | null;
+  galleryMax: number | null;
+  backgroundVideo: boolean | null;
+  confirmedAt: string | null;
+};
+
+/**
+ * Hak paket pribadi yang sudah lunas dan belum dipakai membuat
+ * undangan. Dashboard memakainya untuk menampilkan paket siap pakai;
+ * konsumsi sebenarnya atomik di RPC create_personal_invitation.
+ */
+export async function fetchPersonalEntitlements(
+  supabase: SupabaseClient,
+  accountId: string
+): Promise<
+  | { ok: true; entitlements: PersonalEntitlement[] }
+  | { ok: false; missingSchema: boolean; error: string }
+> {
+  const { data, error } = await supabase
+    .from("orders")
+    .select(
+      "id, product_code, package_active_months, package_gallery_max, package_background_video, confirmed_at"
+    )
+    .eq("account_id", accountId)
+    .eq("product_type", "personal_package")
+    .eq("payment_status", "paid")
+    .is("invitation_id", null)
+    .is("consumed_at", null)
+    .order("created_at", { ascending: true })
+    .limit(50);
+  if (error) {
+    return {
+      ok: false,
+      missingSchema: isMissingCreditSchema(error),
+      error: error.message,
+    };
+  }
+  return {
+    ok: true,
+    entitlements: (data || []).map((row) => ({
+      orderId: String(row.id),
+      packageCode: String(row.product_code),
+      activeMonths: row.package_active_months ?? null,
+      galleryMax: row.package_gallery_max ?? null,
+      backgroundVideo: row.package_background_video ?? null,
+      confirmedAt: row.confirmed_at ?? null,
+    })),
   };
 }

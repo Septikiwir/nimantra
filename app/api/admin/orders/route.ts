@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireSuperAdmin } from "@/lib/server-auth";
-import { ORDER_COLUMNS, orderPayload } from "@/lib/server-credit";
+import {
+  ORDER_COLUMNS,
+  ORDER_COLUMNS_LEGACY,
+  orderPayload,
+} from "@/lib/server-credit";
 import { isMissingCreditSchema } from "@/lib/vendor-credit";
 
 /** Daftar order untuk admin utama, filter status pembayaran. */
@@ -16,13 +20,28 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Filter status tidak valid" }, { status: 400 });
   }
 
-  let query = auth.supabase
-    .from("orders")
-    .select(ORDER_COLUMNS)
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (status !== "all") query = query.eq("payment_status", status);
-  const { data, error } = await query;
+  const buildQuery = (columns: string) => {
+    let query = auth.supabase
+      .from("orders")
+      .select(columns)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (status !== "all") query = query.eq("payment_status", status);
+    return query;
+  };
+  let { data, error }: {
+    data: Record<string, unknown>[] | null;
+    error: { code?: string; message: string } | null;
+  } = (await buildQuery(ORDER_COLUMNS)) as unknown as {
+    data: Record<string, unknown>[] | null;
+    error: { code?: string; message: string } | null;
+  };
+  if (error && isMissingCreditSchema(error)) {
+    ({ data, error } = (await buildQuery(ORDER_COLUMNS_LEGACY)) as unknown as {
+      data: Record<string, unknown>[] | null;
+      error: { code?: string; message: string } | null;
+    });
+  }
   if (error) {
     if (isMissingCreditSchema(error)) {
       return NextResponse.json({ orders: [], creditSchemaMissing: true });
