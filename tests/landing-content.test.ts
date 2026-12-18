@@ -63,12 +63,13 @@ test("normalize sanitizes urls and whatsapp", () => {
   assert.equal(content.templates[0].demoUrl, DEFAULT_LANDING_CONTENT.templates[0].demoUrl);
 });
 
-test("partner dummy defaults are marked and old CMS docs gain them", () => {
+test("partner defaults exist and old CMS docs gain them", () => {
   const partner = DEFAULT_LANDING_CONTENT.partner;
   assert.equal(partner.highlights.length, 3);
   assert.equal(partner.sections.length, 6);
   assert.match(partner.commission, /20%/);
-  assert.match(partner.commission, /dummy/);
+  // Model gabungan referral/self-serve sudah disetujui pemilik, bukan dummy.
+  assert.doesNotMatch(partner.commission, /dummy/);
   assert.equal(partner.faqs.length, 6);
   const oldDoc = normalizeLandingContent({ hero: { title: "Judul lama" } });
   assert.deepEqual(oldDoc.partner, partner);
@@ -118,4 +119,31 @@ test("faq categories and simulator numbers are structured CMS fields", () => {
   });
   assert.equal(edited.partner.commissionRate, 35);
   assert.equal(edited.packages[0].priceValue, 300000);
+});
+
+test("dua jalur kemitraan vendor terisi default dan bisa diedit CMS", () => {
+  const d = DEFAULT_LANDING_CONTENT;
+  assert.equal(d.partner.referralTitle, "Mitra Referral");
+  assert.match(d.partner.referralDescription, /komisi 20%/);
+  assert.match(d.partner.referralFit, /1–3 undangan per bulan/);
+  assert.equal(d.partner.selfServeTitle, "Vendor Self-Serve");
+  assert.match(d.partner.selfServeDescription, /100% harga jualnya/);
+  assert.deepEqual(
+    d.partner.vendorPlans.map((p) => [p.name, p.price, p.quota]),
+    [
+      ["Bronze", "Rp 449.000", "15 undangan/bulan"],
+      ["Silver", "Rp 799.000", "30 undangan/bulan"],
+      ["Gold", "Rp 1.199.000", "50 undangan/bulan"],
+    ]
+  );
+  // Dokumen CMS lama tanpa field dua jalur terisi default tanpa simpan ulang.
+  const old = normalizeLandingContent({ partner: { pageTitle: "Vendor" } });
+  assert.deepEqual(old.partner.vendorPlans, d.partner.vendorPlans);
+  assert.equal(old.partner.pathsTitle, d.partner.pathsTitle);
+  // Harga plan hasil edit CMS dipertahankan.
+  const edited = normalizeLandingContent({
+    partner: { vendorPlans: [{ name: "Bronze", price: "Rp 499.000", quota: "20 undangan/bulan" }] },
+  });
+  assert.equal(edited.partner.vendorPlans[0].price, "Rp 499.000");
+  assert.equal(edited.partner.vendorPlans[0].quota, "20 undangan/bulan");
 });
