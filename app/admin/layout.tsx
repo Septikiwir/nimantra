@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { intentLabel, parseSignupIntent } from "@/lib/onboarding";
 import { supabase } from "@/lib/supabase";
 import "./admin.css";
 
@@ -15,6 +16,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [accountOpen, setAccountOpen] = React.useState(false);
   const [accountRole, setAccountRole] = React.useState<"super_admin" | "member" | null>(null);
+  const [accountStatus, setAccountStatus] = React.useState<string | null>(null);
+  const [signupIntent, setSignupIntent] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     document.body.style.display = "block";
@@ -43,6 +46,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         if (!active) return;
         if (response.ok && payload?.account?.role) {
           setAccountRole(payload.account.role);
+          setAccountStatus(payload.account.status || null);
+          setSignupIntent(payload.account.signupIntent || null);
+          if (
+            payload.account.role === "member" &&
+            payload.account.status === "pending_onboarding"
+          ) {
+            router.replace("/onboarding");
+            return;
+          }
         } else {
           // Gagal membaca role tidak boleh menampilkan menu admin utama.
           setAccountRole("member");
@@ -325,7 +337,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Page Content */}
         <main className="admin-page-content w-full animate-fade-in">
-          {children}
+          {accountRole === "member" &&
+          (accountStatus === "pending_payment" || accountStatus === "suspended") ? (
+            <div className="admin-card" style={{ maxWidth: 640, margin: "40px auto" }}>
+              <h1 className="admin-h1">
+                {accountStatus === "suspended"
+                  ? "Akun dinonaktifkan"
+                  : "Menunggu konfirmasi pembayaran"}
+              </h1>
+              <p className="admin-p">
+                {accountStatus === "suspended"
+                  ? "Akun ini sedang dinonaktifkan. Hubungi admin Nimantra bila ini keliru."
+                  : `${intentLabel(parseSignupIntent(signupIntent))} akan aktif setelah pembayaran dikonfirmasi admin. Undangan berbayar belum bisa diterbitkan sebelum itu.`}
+              </p>
+              <div className="flex gap-3" style={{ marginTop: 20 }}>
+                <Link href="/contact-us" className="admin-btn admin-btn-primary">
+                  Hubungi admin
+                </Link>
+                <button type="button" className="admin-btn" onClick={handleLogout}>
+                  Keluar
+                </button>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
 

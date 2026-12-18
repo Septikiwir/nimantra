@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { LandingContent, LandingFaq } from "@/lib/landing-content";
+import { publicSignupEnabled } from "@/lib/onboarding";
 import styles from "./page.module.css";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
@@ -848,6 +849,14 @@ export function LandingNav({ content }: { content: LandingContent }) {
           </nav>
 
           <div className={styles.navActions}>
+            <Link href="/login" className={styles.navLink} onClick={closeAllMenus}>
+              Masuk
+            </Link>
+            {publicSignupEnabled() && (
+              <Link href="/login?intent=trial" className={styles.btnSmall} onClick={closeAllMenus}>
+                Coba Gratis
+              </Link>
+            )}
             <button
               type="button"
               className={styles.btnSmall}
@@ -1050,6 +1059,14 @@ export function LandingNav({ content }: { content: LandingContent }) {
               onNavigate={closeAllMenus}
             />
 
+            <Link href="/login" className={styles.mobileNavLink} onClick={closeAllMenus}>
+              <span className={styles.mobileItemLeft}><span>Masuk</span></span>
+            </Link>
+            {publicSignupEnabled() && (
+              <Link href="/login?intent=trial" className={styles.mobileNavLink} onClick={closeAllMenus}>
+                <span className={styles.mobileItemLeft}><span>Coba Gratis</span></span>
+              </Link>
+            )}
             <button
               type="button"
               className={styles.btnPrimary}
