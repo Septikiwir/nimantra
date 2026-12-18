@@ -222,7 +222,7 @@ export default async function InvitationPage({
 
   const isTrial = invitation.entitlement_type === "trial";
   const guestContent = guestContentForEntitlement(
-    (invitation.content || {}) as Record<string, unknown>,
+    (invitation.content || {}) as unknown as Record<string, unknown>,
     invitation.entitlement_type
   ) as unknown as InvitationData;
 

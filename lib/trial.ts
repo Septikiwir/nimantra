@@ -115,7 +115,7 @@ export function guestContentForEntitlement<T extends Record<string, unknown>>(
   return {
     ...content,
     media: { ...media, music: "", heroVideo: "", galleryVideo: "", gallery },
-  } as T;
+  } as unknown as T;
 }
 
 /** Akun member tanpa plan berbayar hanya bisa membuat undangan trial. */
