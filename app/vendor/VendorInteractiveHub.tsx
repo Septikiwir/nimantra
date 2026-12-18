@@ -172,13 +172,11 @@ export function VendorPartnerExplorer({
   hasWhatsapp: boolean;
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [viewMode, setViewMode] = useState<"interactive" | "all">("interactive");
 
   if (sections.length === 0) return null;
 
   const safeIdx = Math.min(activeIdx, sections.length - 1);
   const activeSection = sections[safeIdx];
-  const progressPct = Math.round(((safeIdx + 1) / sections.length) * 100);
 
   return (
     <div>
@@ -191,201 +189,94 @@ export function VendorPartnerExplorer({
             Pahami skema kerja sama langkah demi langkah
           </h2>
         </div>
-
-        <div
-          className={styles.faqTabsTrack}
-          role="group"
-          aria-label="Mode tampilan panduan kemitraan"
-          style={{ marginBottom: 0 }}
-        >
-          <button
-            type="button"
-            aria-pressed={viewMode === "interactive"}
-            onClick={() => setViewMode("interactive")}
-            className={`${styles.faqTab} ${
-              viewMode === "interactive" ? styles.faqTabActive : ""
-            }`}
-          >
-            Mode Interaktif
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === "all"}
-            onClick={() => setViewMode("all")}
-            className={`${styles.faqTab} ${
-              viewMode === "all" ? styles.faqTabActive : ""
-            }`}
-          >
-            Lihat Semua ({sections.length})
-          </button>
-        </div>
       </div>
 
-      {viewMode === "interactive" ? (
-        <div className={styles.vendorGuideSplit}>
-          <div className={styles.switcherTabs}>
-            {sections.map((section, i) => {
-              const active = i === safeIdx;
-              return (
-                <div
-                  key={section.title}
-                  className={`${styles.switcherTab} ${
-                    active ? styles.switcherTabActive : ""
-                  }`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={active}
-                    onClick={() => setActiveIdx(i)}
-                    className={styles.switcherTabTrigger}
-                  >
-                    <div className={styles.vendorStepHead}>
-                      <span
-                        className={`${styles.vendorStepBadge} ${
-                          active ? styles.vendorStepBadgeActive : ""
-                        }`}
-                      >
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <h3 className={styles.vendorStepTitle}>{section.title}</h3>
-                    </div>
-                    <p
-                      className={
-                        active ? styles.switcherTabDesc : styles.vendorStepHint
-                      }
-                    >
-                      {summarizeBody(section.body)}
-                    </p>
-                  </button>
-
-                  {active && (
-                    <div
-                      className={`${styles.switcherMobileFrame} ${styles.switcherMobileFramePowder}`}
-                    >
-                      <div className={styles.folderScreen}>
-                        <CmsBody body={section.body} />
-                        <div className={styles.vendorPanelFooter}>
-                          <button
-                            type="button"
-                            className={styles.vendorNavBtn}
-                            disabled={safeIdx === 0}
-                            onClick={() => setActiveIdx((idx) => Math.max(0, idx - 1))}
-                          >
-                            ← Sebelumnya
-                          </button>
-                          {safeIdx < sections.length - 1 ? (
-                            <button
-                              type="button"
-                              className={styles.vendorNavBtnPrimary}
-                              onClick={() =>
-                                setActiveIdx((idx) =>
-                                  Math.min(sections.length - 1, idx + 1)
-                                )
-                              }
-                            >
-                              Tahap Berikutnya →
-                            </button>
-                          ) : (
-                            <a
-                              href={waHref}
-                              target={hasWhatsapp ? "_blank" : undefined}
-                              rel={hasWhatsapp ? "noopener noreferrer" : undefined}
-                              className={styles.vendorNavBtnPrimary}
-                            >
-                              Daftar Sekarang →
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div
-            className={`${styles.folderFrame} ${styles.folderFramePowder} ${styles.switcherDesktopFrame}`}
-            style={{ alignItems: "stretch" }}
-          >
-            <span className={styles.folderTabEar}>
-              Tahap {String(safeIdx + 1).padStart(2, "0")} dari{" "}
-              {String(sections.length).padStart(2, "0")}
-            </span>
-            <div className={styles.folderScreen}>
-              <div className={styles.vendorPanelTop}>
-                <span className={styles.vendorPanelStepText}>
-                  Bagian {safeIdx + 1} / {sections.length}
-                </span>
-                <div className={styles.vendorPanelTrack} aria-hidden="true">
-                  <span
-                    className={styles.vendorPanelProgress}
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-              </div>
-
-              <h3 className={styles.vendorPanelTitle}>{activeSection.title}</h3>
-              <CmsBody body={activeSection.body} />
-
-              <div className={styles.vendorPanelFooter}>
+      <div className={styles.vendorGuideSplit}>
+        <div className={styles.switcherTabs}>
+          {sections.map((section, i) => {
+            const active = i === safeIdx;
+            return (
+              <div
+                key={section.title}
+                className={`${styles.switcherTab} ${
+                  active ? styles.switcherTabActive : ""
+                }`}
+              >
                 <button
                   type="button"
-                  className={styles.vendorNavBtn}
-                  disabled={safeIdx === 0}
-                  onClick={() => setActiveIdx((idx) => Math.max(0, idx - 1))}
+                  aria-expanded={active}
+                  onClick={() => setActiveIdx(i)}
+                  className={styles.switcherTabTrigger}
                 >
-                  ← Sebelumnya
-                </button>
-                <div className={styles.vendorDotGroup} aria-hidden="true">
-                  {sections.map((s, idx) => (
+                  <div className={styles.vendorStepHead}>
                     <span
-                      key={s.title}
-                      className={`${styles.vendorDot} ${
-                        idx === safeIdx ? styles.vendorDotActive : ""
+                      className={`${styles.vendorStepBadge} ${
+                        active ? styles.vendorStepBadgeActive : ""
                       }`}
-                    />
-                  ))}
-                </div>
-                {safeIdx < sections.length - 1 ? (
-                  <button
-                    type="button"
-                    className={styles.vendorNavBtnPrimary}
-                    onClick={() =>
-                      setActiveIdx((idx) => Math.min(sections.length - 1, idx + 1))
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className={styles.vendorStepTitle}>{section.title}</h3>
+                  </div>
+                  <p
+                    className={
+                      active ? styles.switcherTabDesc : styles.vendorStepHint
                     }
                   >
-                    Tahap Berikutnya →
-                  </button>
-                ) : (
-                  <a
-                    href={waHref}
-                    target={hasWhatsapp ? "_blank" : undefined}
-                    rel={hasWhatsapp ? "noopener noreferrer" : undefined}
-                    className={styles.vendorNavBtnPrimary}
+                    {summarizeBody(section.body)}
+                  </p>
+                </button>
+
+                {active && (
+                  <div
+                    className={`${styles.switcherMobileFrame} ${styles.switcherMobileFramePowder}`}
                   >
-                    Daftar Sekarang →
-                  </a>
+                    <div className={styles.folderScreen}>
+                      <CmsBody body={section.body} />
+                      {safeIdx === sections.length - 1 && (
+                        <div className={styles.vendorPanelFooter}>
+                          <a
+                            href={waHref}
+                            target={hasWhatsapp ? "_blank" : undefined}
+                            rel={hasWhatsapp ? "noopener noreferrer" : undefined}
+                            className={styles.vendorNavBtnPrimary}
+                          >
+                            Daftar Sekarang →
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 )}
               </div>
-            </div>
+            );
+          })}
+        </div>
+
+        <div
+          className={`${styles.folderFrame} ${styles.folderFramePowder} ${styles.switcherDesktopFrame}`}
+          style={{ alignItems: "stretch" }}
+        >
+          <div className={styles.folderScreen}>
+
+            <h3 className={styles.vendorPanelTitle}>{activeSection.title}</h3>
+            <CmsBody body={activeSection.body} />
+
+            {safeIdx === sections.length - 1 && (
+              <div className={styles.vendorPanelFooter}>
+                <a
+                  href={waHref}
+                  target={hasWhatsapp ? "_blank" : undefined}
+                  rel={hasWhatsapp ? "noopener noreferrer" : undefined}
+                  className={styles.vendorNavBtnPrimary}
+                >
+                  Daftar Sekarang →
+                </a>
+              </div>
+            )}
           </div>
         </div>
-      ) : (
-        <div className={styles.timelineList}>
-          {sections.map((section, i) => (
-            <article key={i} className={styles.timelineCard}>
-              <span className={styles.stepCircle}>{String(i + 1).padStart(2, "0")}</span>
-              <div>
-                <h3 style={{ fontSize: "1.6rem", margin: "0 0 10px" }}>
-                  {section.title}
-                </h3>
-                <CmsBody body={section.body} />
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }
