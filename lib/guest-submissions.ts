@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { validateRsvpInput, validateWishInput } from "./guest-validation";
+import { invitationExpired } from "./trial";
 
 /**
  * Server-only handling for public guest submissions (RSVP + wishes).
@@ -95,20 +96,57 @@ async function assertInvitationActive(
   slug: string
 ): Promise<NextResponse | null> {
   if (slug === LEGACY_SLUG) return null;
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("invitations")
-    .select("slug")
+    .select(
+      "slug, is_active, entitlement_type, expires_at, guest_submissions_enabled, deleted_at"
+    )
     .eq("slug", slug)
-    .eq("is_active", true)
     .maybeSingle();
+
+  // Database lama sebelum kolom entitlement: perilaku lama dipertahankan.
+  if (
+    error &&
+    (error.code === "42703" ||
+      error.code === "PGRST204" ||
+      /(entitlement_type|expires_at|guest_submissions_enabled|deleted_at)/.test(
+        error.message || ""
+      ))
+  ) {
+    ({ data, error } = await supabase
+      .from("invitations")
+      .select("slug, is_active")
+      .eq("slug", slug)
+      .maybeSingle());
+  }
+
   if (error) {
     console.error(
       `[guest-submissions] invitations lookup failed slug=${slug} code=${error.code ?? "unknown"} message=${error.message}`
     );
     return NextResponse.json({ error: "Failed to verify invitation" }, { status: 500 });
   }
-  if (!data) {
+  const row = data as {
+    is_active?: boolean;
+    entitlement_type?: string | null;
+    expires_at?: string | null;
+    guest_submissions_enabled?: boolean | null;
+    deleted_at?: string | null;
+  } | null;
+  if (!row || row.is_active !== true || row.deleted_at) {
     return NextResponse.json({ error: "Invitation not found" }, { status: 404 });
+  }
+  if (invitationExpired(row.expires_at)) {
+    return NextResponse.json(
+      { error: "Undangan sudah tidak aktif" },
+      { status: 410 }
+    );
+  }
+  if (row.entitlement_type === "trial" || row.guest_submissions_enabled === false) {
+    return NextResponse.json(
+      { error: "RSVP dan ucapan belum dibuka untuk undangan trial" },
+      { status: 403 }
+    );
   }
   return null;
 }

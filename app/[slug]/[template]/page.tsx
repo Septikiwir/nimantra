@@ -1,7 +1,10 @@
 import { Metadata, ResolvingMetadata } from "next";
 import dynamic from "next/dynamic";
 import { cache } from "react";
+import { createClient } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { guestContentForEntitlement, invitationExpired } from "@/lib/trial";
+import TrialGuestShell from "./TrialGuestShell";
 import type { InvitationData } from "@/lib/invitation-data";
 import { isTemplateId } from "@/lib/templates";
 import { notFound } from "next/navigation";
@@ -37,13 +40,60 @@ const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/Fina
 
 // generateMetadata and the page share one query per request instead of
 // fetching the same invitation twice. Only the content column is needed.
-const getInvitation = cache(async (slug: string) => {
-  return supabase
-    .from("invitations")
-    .select("content")
-    .eq("slug", slug)
-    .maybeSingle();
-});
+type InvitationRow = {
+  content: Record<string, unknown> | null;
+  is_active?: boolean;
+  entitlement_type?: string | null;
+  expires_at?: string | null;
+  guest_submissions_enabled?: boolean | null;
+  deleted_at?: string | null;
+};
+
+/**
+ * Baca undangan di server. Service role dipakai bila tersedia agar
+ * halaman bisa membedakan kedaluwarsa (halaman sopan) dari tidak ada,
+ * sementara RLS anon tetap menutup undangan kedaluwarsa dari query
+ * langsung. Tanpa service key (preview), jatuh ke client anon lama.
+ */
+const getInvitation = cache(
+  async (
+    slug: string
+  ): Promise<{ data: InvitationRow | null; error: { code?: string; message: string } | null }> => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const client =
+      url && serviceKey
+        ? createClient(url, serviceKey, {
+            auth: { persistSession: false, autoRefreshToken: false },
+          })
+        : supabase;
+    let result = await client
+      .from("invitations")
+      .select(
+        "content, is_active, entitlement_type, expires_at, guest_submissions_enabled, deleted_at"
+      )
+      .eq("slug", slug)
+      .maybeSingle();
+    if (
+      result.error &&
+      (result.error.code === "42703" ||
+        result.error.code === "PGRST204" ||
+        /(entitlement_type|expires_at|guest_submissions_enabled|deleted_at|is_active)/.test(
+          result.error.message || ""
+        ))
+    ) {
+      result = await client
+        .from("invitations")
+        .select("content")
+        .eq("slug", slug)
+        .maybeSingle();
+    }
+    return {
+      data: (result.data as InvitationRow | null) ?? null,
+      error: result.error,
+    };
+  }
+);
 
 type Props = {
   params: Promise<{ slug: string; template: string }>;
@@ -68,7 +118,12 @@ export async function generateMetadata(
     return { title: "Undangan Pernikahan Digital" };
   }
 
-  if (!inv) return { title: "Undangan Tidak Ditemukan" };
+  if (!inv || inv.is_active === false || inv.deleted_at) {
+    return { title: "Undangan Tidak Ditemukan" };
+  }
+  if (invitationExpired(inv.expires_at)) {
+    return { title: "Undangan Sudah Tidak Aktif" };
+  }
 
   const content = inv.content || {};
   const bride = content.couple?.bride?.shortName || "Bride";
@@ -128,63 +183,107 @@ export default async function InvitationPage({
     );
   }
 
-  // 2b. Undangan memang tidak ada atau tidak aktif: 404 yang sah.
-  if (!invitation) {
+  // 2b. Undangan memang tidak ada, nonaktif, atau terhapus: 404 sah.
+  if (!invitation || invitation.is_active === false || invitation.deleted_at) {
     return notFound();
   }
 
-  // 3. Render template berdasarkan parameter [template] di URL
-  switch (template) {
-    case "v1":
-      return <TemplateV1 data={invitation.content as InvitationData} slug={slug} />;
-    case "v2":
-      return <TemplateV2 data={invitation.content as InvitationData} slug={slug} />;
-    case "v3":
-      return <TemplateV3 data={invitation.content as InvitationData} slug={slug} />;
-    case "v4":
-      return <TemplateV4 data={invitation.content as InvitationData} slug={slug} />;
-    case "editorial-gading":
-      return <TemplateEditorialGading data={invitation.content as InvitationData} slug={slug} />;
-    case "monogram-sakinah":
-      return <TemplateMonogramSakinah data={invitation.content as InvitationData} slug={slug} />;
-    case "sogan-keraton":
-      return <TemplateSoganKeraton data={invitation.content as InvitationData} slug={slug} />;
-    case "priangan-teduh":
-      return <TemplatePrianganTeduh data={invitation.content as InvitationData} slug={slug} />;
-    case "songket-minang":
-      return <TemplateSongketMinang data={invitation.content as InvitationData} slug={slug} />;
-    case "kamboja-bali":
-      return <TemplateKambojaBali data={invitation.content as InvitationData} slug={slug} />;
-    case "ulos-danau":
-      return <TemplateUlosDanau data={invitation.content as InvitationData} slug={slug} />;
-    case "pucuk-melayu":
-      return <TemplatePucukMelayu data={invitation.content as InvitationData} slug={slug} />;
-    case "mihrab-zamrud":
-      return <TemplateMihrabZamrud data={invitation.content as InvitationData} slug={slug} />;
-    case "hong-emas":
-      return <TemplateHongEmas data={invitation.content as InvitationData} slug={slug} />;
-    case "surat-sepia":
-      return <TemplateSuratSepia data={invitation.content as InvitationData} slug={slug} />;
-    case "kapel-putih":
-      return <TemplateKapelPutih data={invitation.content as InvitationData} slug={slug} />;
-    case "angin-samudra":
-      return <TemplateAnginSamudra data={invitation.content as InvitationData} slug={slug} />;
-    case "ilustrasi-berdua":
-      return <TemplateIlustrasiBerdua data={invitation.content as InvitationData} slug={slug} />;
-    case "taman-sage":
-      return <TemplateTamanSage data={invitation.content as InvitationData} slug={slug} />;
-    case "noir-sinematik":
-      return <TemplateNoirSinematik data={invitation.content as InvitationData} slug={slug} />;
-    case "beludru-burgundy":
-      return <TemplateBeludruBurgundy data={invitation.content as InvitationData} slug={slug} />;
-    case "pastel-seoul":
-      return <TemplatePastelSeoul data={invitation.content as InvitationData} slug={slug} />;
-    case "taman-kaca":
-      return <TemplateTamanKaca data={invitation.content as InvitationData} slug={slug} />;
-    case "terakota-rustic":
-      return <TemplateTerakotaRustic data={invitation.content as InvitationData} slug={slug} />;
-    default:
-      return notFound();
+  // 2c. Masa aktif habis (trial 7 hari / paket berakhir): halaman
+  // kedaluwarsa yang sopan, konten tidak dikirim ke tamu. Pemilik
+  // tetap bisa preview/edit dari admin dan upgrade menghidupkan lagi.
+  if (invitationExpired(invitation.expires_at)) {
+    return (
+      <div
+        style={{
+          minHeight: "100dvh",
+          display: "grid",
+          placeItems: "center",
+          padding: 24,
+          fontFamily: "sans-serif",
+          textAlign: "center",
+          background: "#f8fafc",
+          color: "#1e293b",
+        }}
+      >
+        <div style={{ maxWidth: 420 }}>
+          <h1 style={{ fontSize: 24, marginBottom: 12 }}>
+            Undangan Sudah Tidak Aktif
+          </h1>
+          <p style={{ lineHeight: 1.6, color: "#475569" }}>
+            Masa aktif undangan ini telah berakhir. Silakan hubungi pasangan
+            atau penyelenggara acara untuk tautan undangan terbaru.
+          </p>
+        </div>
+      </div>
+    );
   }
+
+  const isTrial = invitation.entitlement_type === "trial";
+  const guestContent = guestContentForEntitlement(
+    (invitation.content || {}) as Record<string, unknown>,
+    invitation.entitlement_type
+  ) as unknown as InvitationData;
+
+
+  // 3. Render template berdasarkan parameter [template] di URL.
+  // Undangan trial dibungkus TrialGuestShell: tanda trial, nama tamu
+  // opening disembunyikan, form RSVP/ucapan tidak bisa dikirim.
+  const element = renderTemplate(template, guestContent, slug);
+  if (!element) return notFound();
+  return isTrial ? <TrialGuestShell>{element}</TrialGuestShell> : element;
 }
 
+function renderTemplate(template: string, data: InvitationData, slug: string) {
+  switch (template) {
+    case "v1":
+      return <TemplateV1 data={data} slug={slug} />;
+    case "v2":
+      return <TemplateV2 data={data} slug={slug} />;
+    case "v3":
+      return <TemplateV3 data={data} slug={slug} />;
+    case "v4":
+      return <TemplateV4 data={data} slug={slug} />;
+    case "editorial-gading":
+      return <TemplateEditorialGading data={data} slug={slug} />;
+    case "monogram-sakinah":
+      return <TemplateMonogramSakinah data={data} slug={slug} />;
+    case "sogan-keraton":
+      return <TemplateSoganKeraton data={data} slug={slug} />;
+    case "priangan-teduh":
+      return <TemplatePrianganTeduh data={data} slug={slug} />;
+    case "songket-minang":
+      return <TemplateSongketMinang data={data} slug={slug} />;
+    case "kamboja-bali":
+      return <TemplateKambojaBali data={data} slug={slug} />;
+    case "ulos-danau":
+      return <TemplateUlosDanau data={data} slug={slug} />;
+    case "pucuk-melayu":
+      return <TemplatePucukMelayu data={data} slug={slug} />;
+    case "mihrab-zamrud":
+      return <TemplateMihrabZamrud data={data} slug={slug} />;
+    case "hong-emas":
+      return <TemplateHongEmas data={data} slug={slug} />;
+    case "surat-sepia":
+      return <TemplateSuratSepia data={data} slug={slug} />;
+    case "kapel-putih":
+      return <TemplateKapelPutih data={data} slug={slug} />;
+    case "angin-samudra":
+      return <TemplateAnginSamudra data={data} slug={slug} />;
+    case "ilustrasi-berdua":
+      return <TemplateIlustrasiBerdua data={data} slug={slug} />;
+    case "taman-sage":
+      return <TemplateTamanSage data={data} slug={slug} />;
+    case "noir-sinematik":
+      return <TemplateNoirSinematik data={data} slug={slug} />;
+    case "beludru-burgundy":
+      return <TemplateBeludruBurgundy data={data} slug={slug} />;
+    case "pastel-seoul":
+      return <TemplatePastelSeoul data={data} slug={slug} />;
+    case "taman-kaca":
+      return <TemplateTamanKaca data={data} slug={slug} />;
+    case "terakota-rustic":
+      return <TemplateTerakotaRustic data={data} slug={slug} />;
+    default:
+      return null;
+  }
+}

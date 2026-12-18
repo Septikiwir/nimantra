@@ -31,9 +31,11 @@ export const PERSONAL_PACKAGES = {
     activeMonths: 6,
     galleryMax: 10,
     guestSubmissionsEnabled: true,
-    digitalEnvelope: false,
-    backgroundMusic: false,
-    guestNameOnCover: false,
+    // Opsi A (riset kompetitor top): fitur dasar lengkap sejak paket
+    // pertama; pembeda paket adalah masa aktif, galeri, dan video.
+    digitalEnvelope: true,
+    backgroundMusic: true,
+    guestNameOnCover: true,
     backgroundVideo: false,
   },
   favorit: {
@@ -69,14 +71,16 @@ export const VENDOR_PLANS = {
     name: "Bronze",
     monthlyQuota: 15,
     priceIdr: 449_000,
-    activeMonths: 3,
+    activeMonths: 12,
+    galleryMax: 50,
   },
   silver: {
     code: "silver",
     name: "Silver",
     monthlyQuota: 30,
     priceIdr: 799_000,
-    activeMonths: 6,
+    activeMonths: 12,
+    galleryMax: 50,
   },
   gold: {
     code: "gold",
@@ -84,6 +88,7 @@ export const VENDOR_PLANS = {
     monthlyQuota: 50,
     priceIdr: 1_199_000,
     activeMonths: 12,
+    galleryMax: 50,
   },
 } as const;
 export type VendorPlanCode = keyof typeof VENDOR_PLANS;
@@ -93,9 +98,13 @@ export const REFERRAL_COMMISSION_RATE = 0.2;
 
 export const TRIAL = {
   invitationLimit: 1,
-  activeHours: 8,
+  activeDays: 7,
   galleryMax: 10,
   guestSubmissionsEnabled: false,
+  digitalEnvelope: true,
+  backgroundMusic: false,
+  guestNameOnCover: false,
+  backgroundVideo: false,
 } as const;
 
 export function isAccountRole(value: unknown): value is AccountRole {
