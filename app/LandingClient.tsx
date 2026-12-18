@@ -1126,15 +1126,30 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                     {pkg.period && <span className={styles.packagePeriod}>{pkg.period}</span>}
                   </p>
                   <p className={styles.packageDesc} style={{ position: "relative", zIndex: 2 }}>{pkg.description}</p>
-                  <a
-                    href={waHref(`Halo Nimantra, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)}
-                    target={waTarget}
-                    rel={waRel}
-                    className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
-                    style={{ position: "relative", zIndex: 2 }}
-                  >
-                    Pesan Paket Ini →
-                  </a>
+                  {(() => {
+                    const intent = ["sederhana", "favorit", "premium"].find(
+                      (code) => pkg.name.toLowerCase().includes(code)
+                    );
+                    return intent ? (
+                      <a
+                        href={`/login?intent=${intent}`}
+                        className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                        style={{ position: "relative", zIndex: 2 }}
+                      >
+                        Pesan Paket Ini →
+                      </a>
+                    ) : (
+                      <a
+                        href={waHref(`Halo Nimantra, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)}
+                        target={waTarget}
+                        rel={waRel}
+                        className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                        style={{ position: "relative", zIndex: 2 }}
+                      >
+                        Pesan Paket Ini →
+                      </a>
+                    );
+                  })()}
                   <ul className={styles.packageList} style={{ position: "relative", zIndex: 2 }}>
                     {pkg.features
                       .filter((f) => i === 0 || !/^semua fitur/i.test(f.trim()))

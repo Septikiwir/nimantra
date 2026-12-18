@@ -43,6 +43,7 @@ type InvitationRow = {
   content: InvitationData | null;
   is_active?: boolean;
   entitlement_type?: string | null;
+  package_code?: string | null;
   expires_at?: string | null;
   guest_submissions_enabled?: boolean | null;
   deleted_at?: string | null;
@@ -72,7 +73,7 @@ const getInvitation = cache(
     } = await client
       .from("invitations")
       .select(
-        "content, is_active, entitlement_type, expires_at, guest_submissions_enabled, deleted_at"
+        "content, is_active, entitlement_type, package_code, expires_at, guest_submissions_enabled, deleted_at"
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -80,7 +81,7 @@ const getInvitation = cache(
       result.error &&
       (result.error.code === "42703" ||
         result.error.code === "PGRST204" ||
-        /(entitlement_type|expires_at|guest_submissions_enabled|deleted_at|is_active)/.test(
+        /(entitlement_type|package_code|expires_at|guest_submissions_enabled|deleted_at|is_active)/.test(
           result.error.message || ""
         ))
     ) {
@@ -223,7 +224,8 @@ export default async function InvitationPage({
   const isTrial = invitation.entitlement_type === "trial";
   const guestContent = guestContentForEntitlement(
     (invitation.content || {}) as unknown as Record<string, unknown>,
-    invitation.entitlement_type
+    invitation.entitlement_type,
+    invitation.package_code
   ) as unknown as InvitationData;
 
 

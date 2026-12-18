@@ -1,4 +1,10 @@
-import { TRIAL, VENDOR_PLANS, isVendorPlanCode } from "./plans.ts";
+import {
+  PERSONAL_PACKAGES,
+  TRIAL,
+  VENDOR_PLANS,
+  isPersonalPackageCode,
+  isVendorPlanCode,
+} from "./plans.ts";
 
 /**
  * Aturan trial Tahap 3 (Opsi A) sebagai fungsi murni agar bisa dites
@@ -98,6 +104,36 @@ export function validateVendorContent(
 }
 
 /**
+ * Batas paket pribadi saat simpan (buat/edit): galeri 10/30/50 foto
+ * (hanya media.gallery yang dihitung), video hero maupun video galeri
+ * 1 slot hanya untuk Premium. Musik, nama tamu, dan QRIS terbuka di
+ * semua paket berbayar (Opsi A).
+ */
+export function validatePersonalContent(
+  content: Record<string, unknown>,
+  packageCode: unknown
+): { ok: true } | { ok: false; error: string } {
+  if (!isPersonalPackageCode(packageCode)) {
+    return { ok: false, error: "Paket pribadi tidak valid" };
+  }
+  const plan = PERSONAL_PACKAGES[packageCode];
+  if (galleryCount(content) > plan.galleryMax) {
+    return {
+      ok: false,
+      error: `Galeri ${plan.name} maksimal ${plan.galleryMax} foto. Upgrade paket untuk menambah foto.`,
+    };
+  }
+  const media = mediaOf(content);
+  if (!plan.backgroundVideo && (hasValue(media.heroVideo) || hasValue(media.galleryVideo))) {
+    return {
+      ok: false,
+      error: `Video hanya tersedia di Paket Premium. ${plan.name} tidak memakai video.`,
+    };
+  }
+  return { ok: true };
+}
+
+/**
  * Isi yang benar-benar dikirim ke tamu untuk undangan trial: musik dan
  * video dibuang di server (pertahanan berlapis bila data lama lolos),
  * galeri dipotong ke batas trial. Nama tamu di opening ditangani
@@ -105,17 +141,38 @@ export function validateVendorContent(
  */
 export function guestContentForEntitlement<T extends Record<string, unknown>>(
   content: T,
-  entitlementType: string | null | undefined
+  entitlementType: string | null | undefined,
+  packageCode?: string | null
 ): T {
-  if (entitlementType !== "trial") return content;
   const media = mediaOf(content);
-  const gallery = Array.isArray(media.gallery)
-    ? media.gallery.slice(0, TRIAL.galleryMax)
-    : media.gallery;
-  return {
-    ...content,
-    media: { ...media, music: "", heroVideo: "", galleryVideo: "", gallery },
-  } as unknown as T;
+  if (entitlementType === "trial") {
+    const gallery = Array.isArray(media.gallery)
+      ? media.gallery.slice(0, TRIAL.galleryMax)
+      : media.gallery;
+    return {
+      ...content,
+      media: { ...media, music: "", heroVideo: "", galleryVideo: "", gallery },
+    } as unknown as T;
+  }
+  if (entitlementType === "personal_package" && isPersonalPackageCode(packageCode)) {
+    // Pertahanan berlapis: data lama yang lolos sebelum batas ditegakkan
+    // tetap tidak menampilkan video di paket tanpa video, dan galeri
+    // dipotong ke batas paket (10/30/50).
+    const plan = PERSONAL_PACKAGES[packageCode];
+    const gallery = Array.isArray(media.gallery)
+      ? media.gallery.slice(0, plan.galleryMax)
+      : media.gallery;
+    return {
+      ...content,
+      media: {
+        ...media,
+        heroVideo: plan.backgroundVideo ? media.heroVideo : "",
+        galleryVideo: plan.backgroundVideo ? media.galleryVideo : "",
+        gallery,
+      },
+    } as unknown as T;
+  }
+  return content;
 }
 
 /** Akun member tanpa plan berbayar hanya bisa membuat undangan trial. */

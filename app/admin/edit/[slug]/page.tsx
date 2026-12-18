@@ -8,6 +8,7 @@ import { FormSection, AdvancedFields, RequiredMark } from "../../FormAccordion";
 import InvitationPreview from "../../InvitationPreview";
 import { getTemplateMeta, photoRequirementLabel, templateLabel, templatesByCategory } from "@/lib/templates";
 import { adminFetch } from "@/lib/admin-client";
+import { PERSONAL_PACKAGES, TRIAL, isPersonalPackageCode } from "@/lib/plans";
 
 type PaymentCard = {
   bank: string;
@@ -139,6 +140,9 @@ export default function EditInvitationPage() {
   const [paymentCards, setPaymentCards] = useState<PaymentCard[]>([]);
   const [manualDateText, setManualDateText] = useState(false);
   const [uploading, setUploading] = useState<{ [key: string]: boolean }>({});
+  const [featureLock, setFeatureLock] = useState<{
+    label: string; video: boolean; music: boolean; galleryMax: number;
+  } | null>(null);
   const [lightbox, setLightbox] = useState<{ src: string; type: "image" | "video" } | null>(null);
 
   const tabs = [
@@ -167,6 +171,16 @@ export default function EditInvitationPage() {
     }
     
     if (data) {
+      const entitlement = (data as { entitlement_type?: string }).entitlement_type;
+      const packageCode = (data as { package_code?: string }).package_code;
+      if (entitlement === "trial") {
+        setFeatureLock({ label: "Trial", video: true, music: true, galleryMax: TRIAL.galleryMax });
+      } else if (entitlement === "personal_package" && isPersonalPackageCode(packageCode)) {
+        const plan = PERSONAL_PACKAGES[packageCode];
+        setFeatureLock({ label: plan.name, video: !plan.backgroundVideo, music: false, galleryMax: plan.galleryMax });
+      } else {
+        setFeatureLock(null);
+      }
       setInvitationId(data.id);
       setSlug(data.slug || "");
       setTemplate(data.template_version || "v1");
@@ -321,12 +335,22 @@ export default function EditInvitationPage() {
        alert("Slug kosong. Foto galeri belum dapat diunggah.");
        return;
     }
+    const allowedFiles = featureLock
+      ? Array.from(files).slice(0, Math.max(0, featureLock.galleryMax - gallery.length))
+      : Array.from(files);
+    if (allowedFiles.length === 0) {
+      alert(`Galeri ${featureLock?.label} maksimal ${featureLock?.galleryMax} foto.`);
+      return;
+    }
+    if (allowedFiles.length < files.length) {
+      alert(`Hanya ${allowedFiles.length} foto ditambahkan: galeri ${featureLock?.label} maksimal ${featureLock?.galleryMax} foto.`);
+    }
     setUploading(prev => ({ ...prev, gallery: true }));
-    const localUrls = Array.from(files).map(f => URL.createObjectURL(f));
+    const localUrls = allowedFiles.map(f => URL.createObjectURL(f));
     setGallery(prev => [...prev, ...localUrls.map(src => ({ src, isLandscape: false }))]);
     const newUrls: string[] = [];
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    for (let i = 0; i < allowedFiles.length; i++) {
+      const file = allowedFiles[i];
       const fileExt = file.name.split('.').pop();
       const fileName = `gallery_${Date.now()}_${i}.${fileExt}`;
       const filePath = `${slug}/gallery/${fileName}`;
@@ -638,13 +662,13 @@ export default function EditInvitationPage() {
             <FormSection {...sectionProps("aset")} title="Berkas Aset"><p className="admin-helper" style={{marginBottom:"1rem"}}>Klik kotak unggah untuk memilih berkas. Gambar JPG/PNG/WebP, video MP4/WebM, audio MP3/WAV — maks. 50 MB per berkas. Pratinjau muncul setelah terunggah.</p>
               <div className="admin-asset-grid">
                 <div>
-                  <label style={labelStyle}>Musik Latar</label>
-                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "music", "media")} />
+                  <label style={labelStyle}>Musik Latar{featureLock?.music ? ` (tidak tersedia di ${featureLock.label})` : ""}</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" disabled={Boolean(featureLock?.music)} onChange={e => handleFileUpload(e, "music", "media")} />
                   {media.music && <div style={{ marginTop: 10 }}><audio src={media.music} controls style={{ width: "100%", height: 32 }} /></div>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Media Utama (Hero)</label>
-                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "heroVideo", "media")} />
+                  <label style={labelStyle}>Media Utama (Hero){featureLock?.video ? " — gambar saja, video hanya Paket Premium" : ""}</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" accept={featureLock?.video ? "image/*" : undefined} onChange={e => handleFileUpload(e, "heroVideo", "media")} />
                   {media.heroVideo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.heroVideo, type: isVideo(media.heroVideo) ? "video" : "image" })}>{isVideo(media.heroVideo) ? <video src={media.heroVideo} style={previewImgStyle} muted loop /> : <img src={media.heroVideo} alt="Preview media hero" style={previewImgStyle} />}</div>}
                 </div>
                 <div>
@@ -658,8 +682,8 @@ export default function EditInvitationPage() {
                   {media.openingPhoto && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.openingPhoto, type: "image" })}><img src={media.openingPhoto} alt="Preview foto pembuka" style={previewImgStyle} /></div>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Video Galeri</label>
-                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "galleryVideo", "media")} />
+                  <label style={labelStyle}>Video Galeri{featureLock?.video ? " (hanya Paket Premium)" : ""}</label>
+                  <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" disabled={Boolean(featureLock?.video)} onChange={e => handleFileUpload(e, "galleryVideo", "media")} />
                   {media.galleryVideo && <div style={previewWrapperStyle} onClick={() => setLightbox({ src: media.galleryVideo, type: "video" })}><video src={media.galleryVideo} style={previewImgStyle} muted loop /></div>}
                 </div>
                 <div>
@@ -715,8 +739,8 @@ export default function EditInvitationPage() {
 
         {/* Gallery & Stories Section */}
         <div className="flex flex-col gap-6 md:gap-8">
-            <FormSection {...sectionProps("galeri")} title="Galeri"><p className="admin-helper" style={{marginBottom:"1rem"}}>Pilih beberapa foto sekaligus (JPG/PNG/WebP, maks. 50 MB per berkas).</p>
-              <input type="file" multiple className="admin-input" onChange={handleMultipleUpload} />
+            <FormSection {...sectionProps("galeri")} title="Galeri"><p className="admin-helper" style={{marginBottom:"1rem"}}>Pilih beberapa foto sekaligus (JPG/PNG/WebP, maks. 50 MB per berkas).{featureLock ? ` Galeri ${featureLock.label} maksimal ${featureLock.galleryMax} foto (${gallery.length}/${featureLock.galleryMax}).` : ""}</p>
+              <input type="file" multiple className="admin-input" disabled={Boolean(featureLock && gallery.length >= featureLock.galleryMax)} onChange={handleMultipleUpload} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: "1rem", marginTop: "1.5rem" }}>
                 {gallery.map((item, idx) => (
                   <div key={idx} style={{ position: "relative", borderRadius: "12px", overflow: "hidden", border: "1px solid #eee", boxShadow: "0 2px 8px rgba(0,0,0,0.05)", backgroundColor: "white", padding: "8px" }}>

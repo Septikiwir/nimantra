@@ -176,7 +176,24 @@ const RPC_ERRORS: Record<string, { status: number; error: string }> = {
     error: "Kredit undangan habis atau kedaluwarsa. Beli kredit untuk melanjutkan.",
   },
   SLUG_TAKEN: { status: 409, error: "Slug sudah dipakai. Pilih slug lain." },
-  GALLERY_LIMIT: { status: 400, error: "Galeri maksimal 50 foto per undangan." },
+  GALLERY_LIMIT: { status: 400, error: "Galeri melebihi batas paket." },
+  VIDEO_NOT_ALLOWED: {
+    status: 403,
+    error: "Video hanya tersedia di Paket Premium.",
+  },
+  NOT_PERSONAL: { status: 403, error: "Hanya akun pribadi yang memakai paket pribadi" },
+  NO_PERSONAL_ENTITLEMENT: {
+    status: 402,
+    error: "Belum ada paket lunas yang bisa dipakai. Beli paket untuk melanjutkan.",
+  },
+  TARGET_CHANGED: {
+    status: 409,
+    error: "Undangan target sudah berubah. Tolak order ini dan buat order baru.",
+  },
+  ORDER_EXPIRED: {
+    status: 409,
+    error: "Order kedaluwarsa. Minta pembeli membuat order baru.",
+  },
   ACCOUNT_NOT_FOUND: { status: 404, error: "Akun tidak ditemukan" },
   ACCOUNT_SUSPENDED: { status: 403, error: "Akun dinonaktifkan" },
   ACCOUNT_NOT_ACTIVE: {
@@ -212,13 +229,13 @@ export function mapRpcError(error: { code?: string; message?: string } | null): 
     error?.code === "42P01" ||
     error?.code === "PGRST202" ||
     error?.code === "42883" ||
-    /vendor_credit|orders|account_audit_log/.test(message) &&
+    /vendor_credit|orders|account_audit_log|personal|invitation_share/.test(message) &&
       /(does not exist|schema cache|function|relation)/i.test(message)
   ) {
     return {
       status: 503,
       error:
-        "Fitur kredit belum diaktifkan. Jalankan supabase/vendor_credits.sql di Supabase SQL Editor.",
+        "Fitur pembayaran belum diaktifkan. Jalankan SQL tahap terkait di Supabase SQL Editor.",
     };
   }
   return { status: 500, error: "Terjadi kesalahan. Coba lagi." };

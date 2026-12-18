@@ -5,10 +5,11 @@ import {
   validateInvitationPayload,
 } from "@/lib/server-auth";
 import { isSuperAdmin } from "@/lib/account-access";
-import { isVendorPlanCode } from "@/lib/plans";
+import { isPersonalPackageCode, isVendorPlanCode } from "@/lib/plans";
 import { isIdempotencyKey, mapRpcError } from "@/lib/vendor-credit";
 import {
   trialExpiresAt,
+  validatePersonalContent,
   validateTrialContent,
   validateVendorContent,
 } from "@/lib/trial";
@@ -22,6 +23,9 @@ import {
  *   galeri maks 50 foto. Kredit habis tidak mematikan undangan lama,
  *   hanya menolak pembuatan baru (402). Hapus undangan tidak
  *   mengembalikan kredit (ledger permanen).
+ * - member pribadi berhak paket lunas: undangan paket lewat RPC yang
+ *   mengonsumsi tepat 1 hak; masa aktif 6/12/24 bulan, galeri
+ *   10/30/50, video hanya Premium.
  * - member tanpa plan: undangan trial satu-satunya — aktif 7 hari,
  *   galeri maks 10 foto, tanpa video/musik, RSVP & ucapan mati.
  *   Trial diklaim atomik di tabel accounts agar dua request bersamaan
@@ -110,6 +114,63 @@ export async function POST(request: Request) {
       data: [invitation],
       idempotentReplay: Boolean(invitation.idempotent_replay),
     });
+  }
+
+  // Jalur paket pribadi: hak lunas tertua yang belum dikonsumsi.
+  if (auth.account.account_kind === "personal") {
+    const { data: entitlement } = await auth.supabase
+      .from("orders")
+      .select("id, product_code")
+      .eq("account_id", auth.userId)
+      .eq("product_type", "personal_package")
+      .eq("payment_status", "paid")
+      .is("invitation_id", null)
+      .is("consumed_at", null)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (entitlement && isPersonalPackageCode(entitlement.product_code)) {
+      const check = validatePersonalContent(content, entitlement.product_code);
+      if (!check.ok) {
+        return NextResponse.json({ error: check.error }, { status: 400 });
+      }
+      const headerKey = request.headers.get("idempotency-key");
+      const idempotencyKey = isIdempotencyKey(headerKey)
+        ? headerKey
+        : `srv-${crypto.randomUUID()}`;
+      const { data, error } = await auth.supabase.rpc(
+        "create_personal_invitation",
+        {
+          p_account_id: auth.userId,
+          p_slug: validated.value.slug,
+          p_template_version: validated.value.template_version,
+          p_content: content,
+          p_is_active: validated.value.is_active ?? true,
+          p_idempotency_key: idempotencyKey,
+        }
+      );
+      if (error) {
+        const mapped = mapRpcError(error);
+        if (mapped.status >= 500) {
+          console.error("[invitations] personal create failed:", error.message);
+        }
+        return NextResponse.json(
+          { error: mapped.error },
+          { status: mapped.status }
+        );
+      }
+      const invitation = data as Record<string, unknown>;
+      if (invitation.deleted_at) {
+        return NextResponse.json(
+          { error: "Undangan dari permintaan ini sudah dihapus. Buat undangan baru." },
+          { status: 409 }
+        );
+      }
+      return NextResponse.json({
+        data: [invitation],
+        idempotentReplay: Boolean(invitation.idempotent_replay),
+      });
+    }
   }
 
   // Jalur trial: hanya sekali per akun.
