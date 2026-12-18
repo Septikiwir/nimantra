@@ -67,7 +67,10 @@ const getInvitation = cache(
             auth: { persistSession: false, autoRefreshToken: false },
           })
         : supabase;
-    let result = await client
+    let result: {
+      data: unknown;
+      error: { code?: string; message: string } | null;
+    } = await client
       .from("invitations")
       .select(
         "content, is_active, entitlement_type, expires_at, guest_submissions_enabled, deleted_at"

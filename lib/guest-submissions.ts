@@ -96,7 +96,10 @@ async function assertInvitationActive(
   slug: string
 ): Promise<NextResponse | null> {
   if (slug === LEGACY_SLUG) return null;
-  let { data, error } = await supabase
+  let { data, error }: {
+    data: Record<string, unknown> | null;
+    error: { code?: string; message: string } | null;
+  } = await supabase
     .from("invitations")
     .select(
       "slug, is_active, entitlement_type, expires_at, guest_submissions_enabled, deleted_at"

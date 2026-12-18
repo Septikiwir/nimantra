@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 
 /**
  * Pembungkus halaman tamu untuk undangan trial.
@@ -18,13 +18,14 @@ export default function TrialGuestShell({
 }: {
   children: React.ReactNode;
 }) {
-  const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState(false);
 
-  useEffect(() => {
+  // Layout effect berjalan sebelum useEffect template yang membaca
+  // nama tamu dari URL, jadi parameter dibuang tepat waktu.
+  useLayoutEffect(() => {
     const url = new URL(window.location.href);
     let changed = false;
-    for (const param of ["to", "guest", "nama"]) {
+    for (const param of ["to", "tamu", "guest", "nama"]) {
       if (url.searchParams.has(param)) {
         url.searchParams.delete(param);
         changed = true;
@@ -33,7 +34,6 @@ export default function TrialGuestShell({
     if (changed) {
       window.history.replaceState(null, "", url.toString());
     }
-    setReady(true);
   }, []);
 
   function blockSubmit(event: React.FormEvent) {
@@ -105,21 +105,7 @@ export default function TrialGuestShell({
           </button>
         </div>
       )}
-      {ready ? (
-        children
-      ) : (
-        <div
-          style={{
-            minHeight: "100dvh",
-            display: "grid",
-            placeItems: "center",
-            fontFamily: "sans-serif",
-            color: "#334155",
-          }}
-        >
-          Memuat undangan…
-        </div>
-      )}
+      {children}
     </div>
   );
 }
