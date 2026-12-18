@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import {
-  requireAuthenticatedAdmin,
+  isMissingInvitationOwnershipColumn,
+  requireAccount,
+  requireInvitationOwner,
   validateInvitationPayload,
 } from "@/lib/server-auth";
 
@@ -15,7 +17,7 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id?: string }> }
 ) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireAccount(request);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -30,6 +32,11 @@ export async function PATCH(
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  const owned = await requireInvitationOwner(auth, { id });
+  if (!owned.ok) {
+    return NextResponse.json({ error: owned.error }, { status: owned.status });
   }
 
   const validated = validateInvitationPayload(body, { partial: true });
@@ -54,7 +61,7 @@ export async function DELETE(
   request: Request,
   context: { params: Promise<{ id?: string }> }
 ) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireAccount(request);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -64,10 +71,20 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid or missing ID" }, { status: 400 });
   }
 
-  const { error } = await auth.supabase
+  const owned = await requireInvitationOwner(auth, { id });
+  if (!owned.ok) {
+    return NextResponse.json({ error: owned.error }, { status: owned.status });
+  }
+
+  // Soft delete: slug tidak langsung dipakai ulang dan jejak kuota/audit
+  // tahap berikutnya tidak hilang. Undangan langsung nonaktif untuk tamu.
+  let { error } = await auth.supabase
     .from("invitations")
-    .delete()
+    .update({ deleted_at: new Date().toISOString(), is_active: false })
     .eq("id", id);
+  if (error && auth.account.legacy && isMissingInvitationOwnershipColumn(error)) {
+    ({ error } = await auth.supabase.from("invitations").delete().eq("id", id));
+  }
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });

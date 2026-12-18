@@ -1,6 +1,10 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { requireAuthenticatedAdmin } from "@/lib/server-auth";
+import {
+  isMissingInvitationOwnershipColumn,
+  requireAccount,
+} from "@/lib/server-auth";
+import { canUploadToSlug, isSuperAdmin } from "@/lib/account-access";
 import sharp from "sharp";
 
 // Only the media types the admin form actually uploads. The stored extension
@@ -39,7 +43,7 @@ const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quot
 const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 
 export async function POST(request: Request) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireAccount(request);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -86,6 +90,28 @@ export async function POST(request: Request) {
       requestedPath.includes("\\")
     ) {
       return NextResponse.json({ error: "Invalid upload path" }, { status: 400 });
+    }
+
+    if (!isSuperAdmin(auth.account)) {
+      const { data: existing, error: existingError } = await auth.supabase
+        .from("invitations")
+        .select("id, owner_id, deleted_at")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (existingError) {
+        if (!isMissingInvitationOwnershipColumn(existingError)) {
+          console.error("[upload] ownership lookup failed:", existingError.message);
+          return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+        }
+        return NextResponse.json(
+          { error: "Kolom kepemilikan undangan belum dibuat" },
+          { status: 503 }
+        );
+      }
+      const exists = Boolean(existing && !existing.deleted_at);
+      if (!canUploadToSlug(auth.account, existing?.owner_id, exists)) {
+        return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
+      }
     }
 
     let buffer: Buffer = Buffer.from(await file.arrayBuffer());
