@@ -21,9 +21,10 @@ export const metadata: Metadata = {
 /*
  * About Us mengikuti pola halaman /vendor: hero berwarna dengan kartu
  * krem berisi form, grid kartu folder untuk nilai, lalu explorer
- * interaktif untuk cerita dan section. Isi tetap dari CMS; tema
- * hijau emerald kontras tinggi dengan aksen emas (kelas aboutHero /
- * aboutExplorer di page.module.css menimpa token biru pola vendor).
+ * interaktif untuk cerita dan section. Isi tetap dari CMS; bahasa
+ * warna biru merek yang sama dengan /vendor (kelas aboutHero /
+ * aboutExplorer di page.module.css mengunci latar dan teks tiap
+ * keadaan aktif agar kontrasnya tinggi).
  */
 export default async function AboutPage() {
   const content = await loadLandingContent();

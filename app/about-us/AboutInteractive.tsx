@@ -11,8 +11,8 @@ import styles from "../page.module.css";
  * kiri, panel folder di kanan (menempel di bawah tab aktif pada
  * mobile), progress, titik penanda, dan navigasi sebelum/berikutnya.
  * Isi tetap sepenuhnya dari CMS: cerita menjadi bagian pertama,
- * disusul section About. Warna emerald/emas diatur lewat pembungkus
- * .aboutExplorer di page.module.css.
+ * disusul section About. Bahasa warna biru yang sama dengan
+ * /vendor diatur lewat pembungkus .aboutExplorer di page.module.css.
  */
 
 type AboutValue = { title: string; description: string };

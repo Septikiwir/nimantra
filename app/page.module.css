@@ -4725,137 +4725,137 @@
 }
 
 /* ─── About Us mengikuti pola /vendor ───
-   Struktur dan interaksi sama dengan halaman vendor (hero berwarna +
-   kartu krem, grid folder, explorer split-tab), tetapi warna dikunci
-   ke tema hijau emerald kontras tinggi dengan aksen emas. Override di
-   bawah hanya berlaku di dalam .aboutHero/.aboutValuesGrid/
-   .aboutExplorer, jadi halaman vendor dan landing lain tidak berubah.
-   Semua keadaan aktif mengunci warna latar dan teks sekaligus agar
-   tidak ada teks putih di latar putih. */
+   Struktur, interaksi, dan bahasa warna sama dengan halaman vendor:
+   biru merek (--rm-blue-*) di atas krem/beige, aksen powder dan
+   kuning muda. Override di bawah hanya berlaku di dalam
+   .aboutHero/.aboutValuesGrid/.aboutExplorer, jadi halaman vendor
+   dan landing lain tidak berubah. Semua keadaan aktif mengunci
+   warna latar dan teks sekaligus agar tidak ada teks putih di
+   latar putih, dan teks kecil dijaga kontras >= 4.5:1. */
 .aboutHero {
-  background: linear-gradient(135deg, #0b3d2a 0%, #14532d 100%);
-  color: #fff8e7;
+  background: linear-gradient(135deg, var(--rm-blue-700) 0%, var(--rm-blue-800) 100%);
+  color: var(--rm-white);
 }
 
 .aboutHero .heroBlueTitle {
-  color: #fff8e7;
+  color: var(--rm-white);
 }
 
 .aboutHero .heroBlueSub {
-  color: #e9e2cf;
+  color: var(--rm-white);
 }
 
 .aboutHero .heroBlueList li {
-  color: #fff8e7;
+  color: var(--rm-white);
 }
 
 .aboutHero .heroBlueIcon {
-  background: #e3c565;
-  color: #0b3d2a;
+  background: var(--rm-white);
+  color: var(--rm-blue-800);
 }
 
 .aboutHero .eyebrowWhite {
-  background: #fff8e7;
-  color: #0b3d2a;
+  background: var(--rm-white);
+  color: var(--rm-blue-800);
 }
 
 .aboutHero .btnSecondary {
-  background: #fff8e7;
-  border-color: #fff8e7;
-  color: #0b3d2a;
+  background: var(--rm-white);
+  border-color: var(--rm-white);
+  color: var(--rm-blue-800);
 }
 
 .aboutHero .btnSecondary:hover {
-  background: #e3c565;
-  border-color: #e3c565;
-  color: #0b3d2a;
+  background: var(--rm-blue-100);
+  border-color: var(--rm-blue-100);
+  color: var(--rm-blue-800);
 }
 
 .aboutHero .btnOutline {
   background: transparent;
-  border-color: #e3c565;
-  color: #fff8e7;
+  border-color: var(--rm-white);
+  color: var(--rm-white);
 }
 
 .aboutHero .btnOutline:hover {
-  background: #e3c565;
-  color: #0b3d2a;
+  background: var(--rm-white);
+  color: var(--rm-blue-800);
 }
 
 .aboutValuesGrid .folderCardNum {
-  color: #a9822a;
+  color: var(--rm-blue-800);
 }
 
 .aboutExplorer .faqTabActive {
-  background: #0b3d2a;
-  color: #fff8e7;
-  box-shadow: inset 0 0 0 2px #a9822a;
+  background: var(--rm-blue-600);
+  color: var(--rm-white);
+  box-shadow: inset 0 0 0 2px var(--rm-blue-800);
 }
 
 .aboutExplorer .switcherTabActive {
-  background: #0b3d2a;
-  color: #fff8e7;
+  background: var(--rm-blue-600);
+  color: var(--rm-white);
 }
 
 .aboutExplorer .switcherTabActive .vendorStepTitle {
-  color: #fff8e7;
+  color: var(--rm-white);
 }
 
 .aboutExplorer .switcherTabDesc {
-  color: #e9e2cf;
+  color: var(--rm-white);
 }
 
 .aboutExplorer .vendorStepBadge {
-  color: #0b3d2a;
-  border-color: rgba(11, 61, 42, 0.22);
+  color: var(--rm-blue-800);
+  border-color: rgba(1, 86, 252, 0.22);
 }
 
 .aboutExplorer .vendorStepBadgeActive {
-  background: #e3c565;
-  color: #0b3d2a;
-  border-color: #e3c565;
+  background: var(--rm-white);
+  color: var(--rm-blue-800);
+  border-color: var(--rm-white);
 }
 
 .aboutExplorer .folderFramePowder,
 .aboutExplorer .switcherMobileFramePowder {
-  background: #e7edda;
+  background: var(--rm-powder-100);
 }
 
 .aboutExplorer .vendorPanelStepText {
-  color: #0b3d2a;
+  color: var(--rm-blue-800);
 }
 
 .aboutExplorer .vendorPanelProgress {
-  background: linear-gradient(90deg, #0b3d2a, #a9822a);
+  background: linear-gradient(90deg, var(--rm-blue-800), var(--rm-blue-600));
 }
 
 .aboutExplorer .vendorNavBtnPrimary {
-  background: #0b3d2a;
-  color: #fff8e7;
+  background: var(--rm-blue-600);
+  color: var(--rm-white);
 }
 
 .aboutExplorer .vendorNavBtnPrimary:hover {
-  background: #14532d;
-  color: #fff8e7;
+  background: var(--rm-blue-700);
+  color: var(--rm-white);
 }
 
 .aboutExplorer .vendorDot {
-  background: #c9d4b8;
+  background: var(--rm-powder-200);
 }
 
 .aboutExplorer .vendorDotActive {
-  background: #a9822a;
+  background: var(--rm-blue-600);
 }
 
 .aboutExplorer .stepCircle {
-  background: #0b3d2a;
-  color: #e3c565;
+  background: var(--rm-yellow-100);
+  color: var(--rm-navy-900);
 }
 
 .aboutExplorer button:focus-visible,
 .aboutExplorer a:focus-visible,
 .aboutHero a:focus-visible {
-  outline: 3px solid #a9822a;
+  outline: 3px solid var(--rm-blue-600);
   outline-offset: 3px;
 }
 
