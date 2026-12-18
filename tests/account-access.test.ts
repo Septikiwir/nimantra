@@ -78,6 +78,6 @@ test("plan definitions match locked quotas, prices, and trial limits", () => {
   assert.equal(PERSONAL_PACKAGES.favorit.priceIdr, 149_000);
   assert.equal(PERSONAL_PACKAGES.premium.priceIdr, 249_000);
   assert.equal(TRIAL.invitationLimit, 1);
-  assert.equal(TRIAL.activeHours, 8);
+  assert.equal(TRIAL.activeDays, 7);
   assert.equal(TRIAL.guestSubmissionsEnabled, false);
 });
