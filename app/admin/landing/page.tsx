@@ -555,6 +555,10 @@ export default function LandingCmsPage() {
           title="Halaman Vendor & Reseller"
           description="Isi halaman khusus /vendor. Komisi dan syarat final belum ditetapkan — isi setelah diputuskan, jangan menjanjikan angka sebelum tertulis di sini."
         >
+          <div style={grid}>
+            <Field label="Judul halaman /vendor" value={content.partner.pageTitle} onChange={(v) => patch("partner", { ...content.partner, pageTitle: v })} />
+          </div>
+          <Field label="Subjudul halaman /vendor" textarea value={content.partner.pageSubtitle} onChange={(v) => patch("partner", { ...content.partner, pageSubtitle: v })} />
           <Field
             label="Komisi & harga khusus (perlu ditetapkan)"
             textarea
@@ -564,10 +568,6 @@ export default function LandingCmsPage() {
           />
           <Field label="Persen komisi untuk simulator (%)" value={String(content.partner.commissionRate)} onChange={(v) => patch("partner", { ...content.partner, commissionRate: Math.min(100, Number(v.replace(/[^0-9]/g, "")) || 0) })} placeholder="20" helper="Angka murni 0-100. Simulator membaca angka ini, bukan teks komisi di atas." />
           <Field label="Judul grid sorotan /vendor" value={content.partner.highlightsTitle} onChange={(v) => patch("partner", { ...content.partner, highlightsTitle: v })} />
-          <div style={grid}>
-            <Field label="Judul halaman /vendor" value={content.partner.pageTitle} onChange={(v) => patch("partner", { ...content.partner, pageTitle: v })} />
-          </div>
-          <Field label="Subjudul halaman /vendor" textarea value={content.partner.pageSubtitle} onChange={(v) => patch("partner", { ...content.partner, pageSubtitle: v })} />
           {content.partner.highlights.map((item, i) => (
             <ItemBox
               key={i}
