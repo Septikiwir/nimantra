@@ -5,6 +5,7 @@ import {
   requireInvitationOwner,
   validateInvitationPayload,
 } from "@/lib/server-auth";
+import { validateTrialContent, validateVendorContent } from "@/lib/trial";
 
 async function resolveId(context: { params: Promise<{ id?: string }> }) {
   const params = await context.params;
@@ -42,6 +43,23 @@ export async function PATCH(
   const validated = validateInvitationPayload(body, { partial: true });
   if (!validated.ok) {
     return NextResponse.json({ error: validated.error }, { status: 400 });
+  }
+
+  // Batas entitlement ditegakkan juga saat edit. Pemilik tetap boleh
+  // preview/edit setelah trial kedaluwarsa; yang berhenti hanya akses
+  // tamu. Entitlement dan expires_at tidak bisa diubah dari browser
+  // karena validateInvitationPayload hanya menerima allowlist field.
+  if (validated.value.content) {
+    const content = validated.value.content as Record<string, unknown>;
+    const check =
+      owned.invitation.entitlement_type === "trial"
+        ? validateTrialContent(content)
+        : owned.invitation.entitlement_type === "vendor_plan"
+          ? validateVendorContent(content, owned.invitation.package_code)
+          : { ok: true as const };
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
+    }
   }
 
   const { data, error } = await auth.supabase

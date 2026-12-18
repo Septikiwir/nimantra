@@ -111,7 +111,7 @@ export default function OnboardingPage() {
           {
             value: "trial",
             title: "Mulai Trial Gratis",
-            detail: "1 undangan seperti Paket Sederhana, aktif 8 jam, tanpa video, RSVP & ucapan belum bisa dikirim.",
+            detail: "1 undangan, aktif 7 hari, galeri 10 foto, tanpa video, musik, dan nama tamu, RSVP & ucapan belum bisa dikirim.",
           },
           ...Object.values(PERSONAL_PACKAGES).map((pkg) => ({
             value: pkg.code as SignupIntent,
@@ -123,7 +123,7 @@ export default function OnboardingPage() {
           {
             value: "trial",
             title: "Mulai Trial Gratis",
-            detail: "1 undangan seperti Paket Sederhana, aktif 8 jam, tanpa video, RSVP & ucapan belum bisa dikirim.",
+            detail: "1 undangan, aktif 7 hari, galeri 10 foto, tanpa video, musik, dan nama tamu, RSVP & ucapan belum bisa dikirim.",
           },
           ...Object.values(VENDOR_PLANS).map((plan) => ({
             value: plan.code as SignupIntent,

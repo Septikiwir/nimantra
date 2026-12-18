@@ -6,6 +6,7 @@ import { authHeaders } from "@/lib/client-auth";
 import { fetchMyAccount, type ClientAccount } from "@/lib/account-client";
 import { adminFetch } from "@/lib/admin-client";
 import { VENDOR_PLANS, vendorMonthlyQuota } from "@/lib/plans";
+import { invitationExpired, trialRemainingLabel } from "@/lib/trial";
 import { TEMPLATES, templateLabel } from "@/lib/templates";
 
 const ITEMS_PER_PAGE = 8;
@@ -16,6 +17,9 @@ type InvitationRow = {
   template_version: string;
   is_active: boolean;
   created_at: string;
+  entitlement_type?: string | null;
+  expires_at?: string | null;
+  guest_submissions_enabled?: boolean | null;
   content: {
     couple?: {
       bride?: { shortName?: string; photo?: string };
@@ -49,6 +53,13 @@ export default function AdminPage() {
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [loadError, setLoadError] = useState("");
   const [myAccount, setMyAccount] = useState<ClientAccount | null>(null);
+  const [now, setNow] = useState(() => new Date());
+
+  // Hitung mundur trial diperbarui tiap menit.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   const fetchUndangan = useCallback(async () => {
     setLoading(true);
@@ -178,13 +189,50 @@ export default function AdminPage() {
             {myAccount.accountKind === "vendor" ? "Dashboard vendor" : "Dashboard pribadi"}
             {myAccount.displayName ? ` — ${myAccount.displayName}` : ""}
           </strong>
-          <p className="admin-p" style={{ marginTop: 6 }}>
-            {myAccount.currentPlanCode
-              ? `Plan ${VENDOR_PLANS[myAccount.currentPlanCode as keyof typeof VENDOR_PLANS]?.name || myAccount.currentPlanCode}: ${invitations.filter((i) => i.created_at?.startsWith(new Date().toISOString().slice(0, 7))).length} dari ${vendorMonthlyQuota(myAccount.currentPlanCode, myAccount.quotaOverride) ?? "—"} undangan bulan ini.`
-              : myAccount.trialState === "available"
-                ? "Trial gratis tersedia: 1 undangan seperti Paket Sederhana, aktif 8 jam sejak dibuat, tanpa video, RSVP & ucapan belum bisa dikirim."
-                : `Status trial: ${myAccount.trialState}. Upgrade untuk membuka masa aktif penuh serta RSVP & ucapan.`}
-          </p>
+          {(() => {
+            const trialInvitation = invitations.find(
+              (i) => i.entitlement_type === "trial"
+            );
+            const upgradeHref =
+              myAccount.accountKind === "vendor" ? "/vendor" : "/";
+            const upgradeLabel =
+              myAccount.accountKind === "vendor"
+                ? "Lihat Plan Vendor"
+                : "Lihat Paket";
+            if (myAccount.currentPlanCode) {
+              return (
+                <p className="admin-p" style={{ marginTop: 6 }}>
+                  {`Plan ${VENDOR_PLANS[myAccount.currentPlanCode as keyof typeof VENDOR_PLANS]?.name || myAccount.currentPlanCode}: ${invitations.filter((i) => i.created_at?.startsWith(now.toISOString().slice(0, 7))).length} dari ${vendorMonthlyQuota(myAccount.currentPlanCode, myAccount.quotaOverride) ?? "—"} undangan bulan ini.`}
+                </p>
+              );
+            }
+            if (trialInvitation) {
+              const expired = invitationExpired(trialInvitation.expires_at, now);
+              return (
+                <>
+                  <p className="admin-p" style={{ marginTop: 6 }}>
+                    {expired
+                      ? "Trial sudah kedaluwarsa. Undangan tidak bisa dibuka tamu, tetapi kamu tetap bisa preview dan edit. Upgrade untuk menghidupkan kembali undangan yang sama serta membuka RSVP & ucapan."
+                      : `Trial aktif: undangan /${trialInvitation.slug} berakhir ${trialRemainingLabel(trialInvitation.expires_at, now)} (aktif 7 hari sejak dibuat, tanpa video, musik, dan nama tamu, RSVP & ucapan belum bisa dikirim). Upgrade sebelum berakhir agar undangan tetap hidup.`}
+                  </p>
+                  <Link
+                    href={upgradeHref}
+                    className="admin-btn admin-btn-primary"
+                    style={{ marginTop: 10 }}
+                  >
+                    Upgrade Sekarang — {upgradeLabel}
+                  </Link>
+                </>
+              );
+            }
+            return (
+              <p className="admin-p" style={{ marginTop: 6 }}>
+                {myAccount.trialState === "available"
+                  ? "Trial gratis tersedia: 1 undangan, aktif 7 hari sejak dibuat, galeri 10 foto, tanpa video, musik, dan nama tamu, RSVP & ucapan belum bisa dikirim."
+                  : `Status trial: ${myAccount.trialState}. Upgrade untuk membuka masa aktif penuh serta RSVP & ucapan.`}
+              </p>
+            );
+          })()}
         </div>
       )}
 

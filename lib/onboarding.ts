@@ -39,7 +39,7 @@ export function intentMatchesKind(intent: SignupIntent, kind: AccountKind): bool
 
 export function intentLabel(intent: SignupIntent | null): string {
   if (!intent) return "Trial gratis";
-  if (intent === "trial") return "Trial gratis 8 jam";
+  if (intent === "trial") return "Trial gratis 7 hari";
   if (intent in PERSONAL_PACKAGES) {
     return PERSONAL_PACKAGES[intent as PersonalPackageCode].name;
   }

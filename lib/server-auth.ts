@@ -323,6 +323,10 @@ export type OwnedInvitation = {
   slug: string;
   owner_id: string | null;
   deleted_at?: string | null;
+  entitlement_type?: string | null;
+  package_code?: string | null;
+  expires_at?: string | null;
+  guest_submissions_enabled?: boolean | null;
 };
 
 /**
@@ -343,7 +347,7 @@ export async function requireInvitationOwner(
 
   let result = await auth.supabase
     .from("invitations")
-    .select("id, slug, owner_id, deleted_at")
+    .select("id, slug, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled")
     .eq(column, value)
     .maybeSingle();
 
@@ -376,6 +380,10 @@ export async function requireInvitationOwner(
     slug: row.slug,
     owner_id: row.owner_id ?? null,
     deleted_at: row.deleted_at ?? null,
+    entitlement_type: row.entitlement_type ?? null,
+    package_code: row.package_code ?? null,
+    expires_at: row.expires_at ?? null,
+    guest_submissions_enabled: row.guest_submissions_enabled ?? null,
   };
   if (!canAccessInvitation(auth.account, invitation.owner_id)) {
     return { ok: false, status: 404, error: "Undangan tidak ditemukan" };

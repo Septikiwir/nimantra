@@ -5,6 +5,7 @@ import {
   requireAccount,
 } from "@/lib/server-auth";
 import { canUploadToSlug, isSuperAdmin } from "@/lib/account-access";
+import { isTrialAccount } from "@/lib/trial";
 import sharp from "sharp";
 
 // Only the media types the admin form actually uploads. The stored extension
@@ -57,6 +58,21 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Missing file or path" },
         { status: 400 }
+      );
+    }
+
+    // Trial tanpa video dan tanpa musik: tolak di upload agar form
+    // memberi pesan jelas, bukan diam-diam membuang saat simpan.
+    if (
+      isTrialAccount(auth.account) &&
+      (file.type.startsWith("video/") || file.type.startsWith("audio/"))
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Video dan musik tidak tersedia pada trial. Upgrade untuk memakai fitur ini.",
+        },
+        { status: 403 }
       );
     }
 
