@@ -78,7 +78,7 @@ export function accountGate(
 }
 
 /** Menu admin yang hanya untuk admin utama. */
-export const SUPER_ADMIN_ONLY_PATHS = ["/admin/leads", "/admin/landing"] as const;
+export const SUPER_ADMIN_ONLY_PATHS = ["/admin/leads", "/admin/landing", "/admin/users"] as const;
 
 export function canSeeAdminPath(
   account: Pick<AccountRecord, "role">,

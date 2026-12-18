@@ -7,7 +7,7 @@ import {
   canUploadToSlug,
   type AccountRecord,
 } from "../lib/account-access.ts";
-import { PERSONAL_PACKAGES, TRIAL, VENDOR_PLANS, vendorMonthlyQuota } from "../lib/plans.ts";
+import { PERSONAL_PACKAGES, TRIAL, VENDOR_PLANS } from "../lib/plans.ts";
 
 function account(overrides: Partial<AccountRecord> = {}): AccountRecord {
   return {
@@ -63,17 +63,23 @@ test("CMS and leads paths are super-admin only", () => {
   assert.equal(canSeeAdminPath(member, "/admin/analytics"), true);
   assert.equal(canSeeAdminPath(member, "/admin/leads"), false);
   assert.equal(canSeeAdminPath(member, "/admin/landing"), false);
+  assert.equal(canSeeAdminPath(member, "/admin/users"), false);
+  assert.equal(canSeeAdminPath(superAdmin, "/admin/users"), true);
   assert.equal(canSeeAdminPath(superAdmin, "/admin/leads"), true);
   assert.equal(canSeeAdminPath(superAdmin, "/admin/landing"), true);
 });
 
-test("plan definitions match locked quotas, prices, and trial limits", () => {
-  assert.equal(VENDOR_PLANS.bronze.monthlyQuota, 15);
-  assert.equal(VENDOR_PLANS.silver.monthlyQuota, 30);
-  assert.equal(VENDOR_PLANS.gold.monthlyQuota, 50);
-  assert.equal(vendorMonthlyQuota("bronze"), 15);
-  assert.equal(vendorMonthlyQuota("bronze", 20), 20);
-  assert.equal(vendorMonthlyQuota(null), null);
+test("plan definitions match locked credits, prices, and trial limits", () => {
+  assert.equal(VENDOR_PLANS.starter.credits, 5);
+  assert.equal(VENDOR_PLANS.starter.priceIdr, 199_000);
+  assert.equal(VENDOR_PLANS.bronze.credits, 15);
+  assert.equal(VENDOR_PLANS.silver.credits, 30);
+  assert.equal(VENDOR_PLANS.gold.credits, 50);
+  for (const plan of Object.values(VENDOR_PLANS)) {
+    assert.equal(plan.creditValidityMonths, 12);
+    assert.equal(plan.invitationActiveMonths, 12);
+    assert.equal(plan.galleryMax, 50);
+  }
   assert.equal(PERSONAL_PACKAGES.sederhana.priceIdr, 99_000);
   assert.equal(PERSONAL_PACKAGES.favorit.priceIdr, 149_000);
   assert.equal(PERSONAL_PACKAGES.premium.priceIdr, 249_000);

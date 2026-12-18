@@ -5,7 +5,8 @@ import {
   validateInvitationPayload,
 } from "@/lib/server-auth";
 import { isSuperAdmin } from "@/lib/account-access";
-import { isVendorPlanCode, VENDOR_PLANS } from "@/lib/plans";
+import { isVendorPlanCode } from "@/lib/plans";
+import { isIdempotencyKey, mapRpcError } from "@/lib/vendor-credit";
 import {
   trialExpiresAt,
   validateTrialContent,
@@ -16,8 +17,11 @@ import {
  * Buat undangan. Pemilik dan entitlement selalu ditentukan server:
  *
  * - super_admin: internal, tanpa masa kedaluwarsa.
- * - member vendor berplan: vendor_plan, undangan klien aktif 12 bulan,
- *   galeri maks 50 foto. Kuota/kredit ditegakkan Tahap 4.
+ * - member vendor berplan/kredit: vendor_plan lewat RPC transaksional
+ *   yang memotong tepat 1 kredit FIFO; undangan klien aktif 12 bulan,
+ *   galeri maks 50 foto. Kredit habis tidak mematikan undangan lama,
+ *   hanya menolak pembuatan baru (402). Hapus undangan tidak
+ *   mengembalikan kredit (ledger permanen).
  * - member tanpa plan: undangan trial satu-satunya — aktif 7 hari,
  *   galeri maks 10 foto, tanpa video/musik, RSVP & ucapan mati.
  *   Trial diklaim atomik di tabel accounts agar dua request bersamaan
@@ -68,31 +72,44 @@ export async function POST(request: Request) {
   }
 
   const planCode = auth.account.current_plan_code;
-  if (isVendorPlanCode(planCode)) {
+  if (auth.account.account_kind === "vendor" && (isVendorPlanCode(planCode) || planCode === "manual")) {
     const check = validateVendorContent(content, planCode);
     if (!check.ok) {
       return NextResponse.json({ error: check.error }, { status: 400 });
     }
-    const expires = new Date(now);
-    expires.setMonth(expires.getMonth() + VENDOR_PLANS[planCode].activeMonths);
-    const { data, error } = await auth.supabase
-      .from("invitations")
-      .insert([
-        {
-          ...validated.value,
-          owner_id: auth.userId,
-          entitlement_type: "vendor_plan",
-          package_code: planCode,
-          expires_at: expires.toISOString(),
-          published_at: now.toISOString(),
-          guest_submissions_enabled: true,
-        },
-      ])
-      .select();
+    // Kunci idempotensi dari klien: retry pembuatan yang sama tidak
+    // memotong kredit dua kali. Tanpa kunci, server membuatkan satu
+    // untuk request ini saja (tetap atomik, hanya tidak bisa di-retry).
+    const headerKey = request.headers.get("idempotency-key");
+    const idempotencyKey = isIdempotencyKey(headerKey)
+      ? headerKey
+      : `srv-${crypto.randomUUID()}`;
+    const { data, error } = await auth.supabase.rpc("create_vendor_invitation", {
+      p_account_id: auth.userId,
+      p_slug: validated.value.slug,
+      p_template_version: validated.value.template_version,
+      p_content: content,
+      p_is_active: validated.value.is_active ?? true,
+      p_idempotency_key: idempotencyKey,
+    });
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      const mapped = mapRpcError(error);
+      if (mapped.status >= 500) {
+        console.error("[invitations] vendor credit create failed:", error.message);
+      }
+      return NextResponse.json({ error: mapped.error }, { status: mapped.status });
     }
-    return NextResponse.json({ data });
+    const invitation = data as Record<string, unknown>;
+    if (invitation.deleted_at) {
+      return NextResponse.json(
+        { error: "Undangan dari permintaan ini sudah dihapus. Buat undangan baru." },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json({
+      data: [invitation],
+      idempotentReplay: Boolean(invitation.idempotent_replay),
+    });
   }
 
   // Jalur trial: hanya sekali per akun.

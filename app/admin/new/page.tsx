@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -21,6 +21,9 @@ type PaymentCard = {
 
 export default function NewInvitationPage() {
   const router = useRouter();
+  // Satu kunci idempotensi per sesi form: klik ganda/retry pembuatan
+  // undangan vendor tidak memotong kredit dua kali.
+  const createIdempotencyKey = useRef(`create-${crypto.randomUUID()}`);
   const [activeSection, setActiveSection] = useState("konfigurasi");
   const [openSections, setOpenSections] = useState<string[]>(["konfigurasi"]);
   const toggleSection = (id: string) => setOpenSections(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
@@ -253,7 +256,7 @@ export default function NewInvitationPage() {
     try {
       const response = await fetch('/api/invitations', {
         method: 'POST',
-        headers: await authHeaders({ 'Content-Type': 'application/json' }),
+        headers: await authHeaders({ 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey.current }),
         body: JSON.stringify({ slug, template_version: template, content, is_active: isActive }),
       });
 
