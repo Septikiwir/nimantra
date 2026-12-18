@@ -915,6 +915,18 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   font-size: 0.875rem; color: var(--color-admin-text);
 }
 .admin-preview-head span { font-size: 0.75rem; color: var(--color-admin-text-muted); }
+/* Status chips for assets with no in-template placeholder slot
+   (hero/gallery video, logo, QR banner) while they are still empty. */
+.admin-preview-missing {
+  display: flex; flex-wrap: wrap; gap: 0.375rem;
+  margin: 0.375rem 0 0; padding: 0; list-style: none;
+}
+.admin-preview-missing li {
+  font-size: 0.6875rem; font-weight: 600; line-height: 1.2;
+  color: #92400e; background: #fef3c7;
+  border: 1px dashed #f59e0b; border-radius: 999px;
+  padding: 0.1875rem 0.5rem;
+}
 .admin-preview-phone {
   width: min(400px, 100%); margin: 0 auto;
   border: 1px solid var(--color-admin-border); border-radius: 28px;
