@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import {
-  requireAuthenticatedAdmin,
+  isMissingInvitationOwnershipColumn,
+  requireAccount,
   validateInvitationPayload,
 } from "@/lib/server-auth";
+import { isSuperAdmin } from "@/lib/account-access";
 
 export async function POST(request: Request) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireAccount(request);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -22,10 +24,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: validated.error }, { status: 400 });
   }
 
-  const { data, error } = await auth.supabase
+  // Pemilik dan entitlement selalu ditentukan server, bukan payload browser.
+  const ownedValue = {
+    ...validated.value,
+    owner_id: auth.userId,
+    entitlement_type: isSuperAdmin(auth.account) ? "internal" : "legacy",
+    guest_submissions_enabled: true,
+  };
+  let { data, error } = await auth.supabase
     .from("invitations")
-    .insert([validated.value])
+    .insert([ownedValue])
     .select();
+  if (error && auth.account.legacy && isMissingInvitationOwnershipColumn(error)) {
+    ({ data, error } = await auth.supabase
+      .from("invitations")
+      .insert([validated.value])
+      .select());
+  }
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });

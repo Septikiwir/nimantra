@@ -1,15 +1,28 @@
 import { NextResponse } from "next/server";
-import { requireAuthenticatedAdmin } from "@/lib/server-auth";
+import {
+  requireAccount,
+  requireInvitationOwner,
+} from "@/lib/server-auth";
+import { isSuperAdmin } from "@/lib/account-access";
 
 const LEGACY_SLUG = "fizah-hanif";
 
 /** RSVP + wishes for one invitation, plus spam moderation delete. */
 export async function GET(request: Request) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireAccount(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const slug = new URL(request.url).searchParams.get("slug")?.trim() || "";
   if (!slug) return NextResponse.json({ error: "Slug wajib diisi" }, { status: 400 });
+
+  if (slug === LEGACY_SLUG) {
+    if (!isSuperAdmin(auth.account)) {
+      return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
+    }
+  } else {
+    const owned = await requireInvitationOwner(auth, { slug });
+    if (!owned.ok) return NextResponse.json({ error: owned.error }, { status: owned.status });
+  }
 
   const filter = (q: ReturnType<typeof auth.supabase.from>) =>
     slug === LEGACY_SLUG
@@ -29,7 +42,7 @@ export async function GET(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireAccount(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   let body: unknown;
@@ -39,6 +52,27 @@ export async function DELETE(request: Request) {
   const { type, id } = (body ?? {}) as { type?: unknown; id?: unknown };
   if ((type !== "rsvp" && type !== "wishes") || typeof id !== "string" || !id) {
     return NextResponse.json({ error: "type/id tidak valid" }, { status: 400 });
+  }
+  const { data: row, error: rowError } = await auth.supabase
+    .from(type)
+    .select("id, invitation_slug")
+    .eq("id", id)
+    .maybeSingle();
+  if (rowError) {
+    console.error("[admin/guests] lookup failed:", rowError.message);
+    return NextResponse.json({ error: "Gagal menghapus data tamu" }, { status: 500 });
+  }
+  if (!row) return NextResponse.json({ success: true });
+  const rowSlug = (row as { invitation_slug?: string | null }).invitation_slug;
+  if (!rowSlug || rowSlug === LEGACY_SLUG) {
+    if (!isSuperAdmin(auth.account)) {
+      return NextResponse.json({ error: "Data tamu tidak ditemukan" }, { status: 404 });
+    }
+  } else {
+    const owned = await requireInvitationOwner(auth, { slug: rowSlug });
+    if (!owned.ok) {
+      return NextResponse.json({ error: "Data tamu tidak ditemukan" }, { status: 404 });
+    }
   }
   const { error } = await auth.supabase.from(type).delete().eq("id", id);
   if (error) {

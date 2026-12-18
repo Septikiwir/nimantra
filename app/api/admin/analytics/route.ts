@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { requireAuthenticatedAdmin } from "@/lib/server-auth";
+import {
+  isMissingInvitationOwnershipColumn,
+  requireAccount,
+} from "@/lib/server-auth";
+import { isSuperAdmin } from "@/lib/account-access";
 
 type InvitationRow = {
   id: string; slug: string; template_version: string; is_active: boolean;
@@ -11,20 +15,41 @@ type WishRow = { invitation_slug?: string | null; created_at?: string };
 
 /** Real analytics from invitations/rsvp/wishes — no dummy numbers. */
 export async function GET(request: Request) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireAccount(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
-  const [inv, rsvp, wishes] = await Promise.all([
-    auth.supabase.from("invitations")
+  const superAdmin = isSuperAdmin(auth.account);
+  let invQuery = auth.supabase.from("invitations")
+    .select("id, slug, template_version, is_active, created_at, content, owner_id")
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+  if (!superAdmin) invQuery = invQuery.eq("owner_id", auth.userId);
+  let inv: { data: InvitationRow[] | null; error: { code?: string; message: string } | null } = await invQuery;
+  if (inv.error && auth.account.legacy && isMissingInvitationOwnershipColumn(inv.error)) {
+    inv = await auth.supabase.from("invitations")
       .select("id, slug, template_version, is_active, created_at, content")
-      .order("created_at", { ascending: false }),
-    auth.supabase.from("rsvp").select("invitation_slug, attendance, created_at")
-      .order("created_at", { ascending: false }).limit(2000),
-    auth.supabase.from("wishes").select("invitation_slug, created_at")
-      .order("created_at", { ascending: false }).limit(2000),
-  ]);
+      .order("created_at", { ascending: false });
+  }
+  if (inv.error) {
+    console.error("[admin/analytics] failed:", inv.error.message);
+    return NextResponse.json({ error: "Gagal memuat analitik" }, { status: 500 });
+  }
 
-  const failed = [inv, rsvp, wishes].find((r) => r.error);
+  const ownSlugs = ((inv.data ?? []) as InvitationRow[]).map((i) => i.slug);
+  let rsvpQuery = auth.supabase.from("rsvp")
+    .select("invitation_slug, attendance, created_at")
+    .order("created_at", { ascending: false }).limit(2000);
+  let wishesQuery = auth.supabase.from("wishes")
+    .select("invitation_slug, created_at")
+    .order("created_at", { ascending: false }).limit(2000);
+  if (!superAdmin) {
+    // Member tanpa undangan tidak boleh menerima baris tamu siapa pun.
+    rsvpQuery = rsvpQuery.in("invitation_slug", ownSlugs.length ? ownSlugs : ["__none__"]);
+    wishesQuery = wishesQuery.in("invitation_slug", ownSlugs.length ? ownSlugs : ["__none__"]);
+  }
+  const [rsvp, wishes] = await Promise.all([rsvpQuery, wishesQuery]);
+
+  const failed = [rsvp, wishes].find((r) => r.error);
   if (failed?.error) {
     console.error("[admin/analytics] failed:", failed.error.message);
     return NextResponse.json({ error: "Gagal memuat analitik" }, { status: 500 });

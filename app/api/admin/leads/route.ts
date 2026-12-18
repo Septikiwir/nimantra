@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { requireAuthenticatedAdmin } from "@/lib/server-auth";
+import { requireSuperAdmin } from "@/lib/server-auth";
 import { LEAD_STATUSES } from "@/lib/lead-validation";
 
 /** Lead submissions inbox: list, update status, delete. Admin-only. */
 export async function GET(request: Request) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { data, error } = await auth.supabase
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   let body: unknown;
   try { body = await request.json(); } catch {
@@ -55,7 +55,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await requireAuthenticatedAdmin(request);
+  const auth = await requireSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   let body: unknown;
   try { body = await request.json(); } catch {
