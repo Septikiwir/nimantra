@@ -2,7 +2,6 @@ import { Metadata, ResolvingMetadata } from "next";
 import dynamic from "next/dynamic";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase";
 import { guestContentForEntitlement, invitationExpired } from "@/lib/trial";
 import TrialGuestShell from "./TrialGuestShell";
 import type { InvitationData } from "@/lib/invitation-data";
@@ -61,12 +60,12 @@ const getInvitation = cache(
   ): Promise<{ data: InvitationRow | null; error: { code?: string; message: string } | null }> => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const client =
-      url && serviceKey
-        ? createClient(url, serviceKey, {
-            auth: { persistSession: false, autoRefreshToken: false },
-          })
-        : supabase;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const client = createClient(
+      url || "https://placeholder.supabase.co",
+      serviceKey || anonKey || "placeholder-anon-key",
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    );
     let result: {
       data: unknown;
       error: { code?: string; message: string } | null;
