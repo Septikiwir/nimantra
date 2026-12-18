@@ -63,6 +63,13 @@ export type LandingPartnerSection = {
   body: string;
 };
 
+/** Plan langganan Vendor Self-Serve di halaman /vendor, diedit di CMS. */
+export type LandingVendorPlan = {
+  name: string;
+  price: string;
+  quota: string;
+};
+
 export type LandingBlogArticle = {
   slug: string;
   category: string;
@@ -107,6 +114,16 @@ export type LandingContent = {
     commission: string;
     /** Persen komisi numerik untuk simulator; teks commission hanya tampilan. */
     commissionRate: number;
+    /** Dua jalur kemitraan di /vendor: Mitra Referral vs Vendor Self-Serve. */
+    pathsTitle: string;
+    pathsSubtitle: string;
+    referralTitle: string;
+    referralDescription: string;
+    referralFit: string;
+    selfServeTitle: string;
+    selfServeDescription: string;
+    selfServeFit: string;
+    vendorPlans: LandingVendorPlan[];
     pageTitle: string;
     pageSubtitle: string;
     sections: LandingPartnerSection[];
@@ -523,12 +540,28 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       {
         title: "Komisi yang jelas",
         description:
-          "Komisi 20% dari harga paket untuk setiap pesanan yang berhasil, dibayarkan berkala via transfer. Angka contoh — sesuaikan di CMS.",
+          "Komisi 20% dari harga paket untuk setiap pesanan yang berhasil, dibayarkan berkala via transfer.",
       },
     ],
     commission:
-      "Komisi 20% dari harga paket untuk setiap pesanan mitra yang berhasil, dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank. Tanpa minimum pemesanan dan tanpa biaya pendaftaran. Angka ini dummy contoh — ganti ketentuan finalnya di CMS admin sebelum dipromosikan.",
+      "Komisi 20% dari harga paket untuk setiap pesanan Mitra Referral yang berhasil. Tanpa minimum pemesanan dan tanpa biaya pendaftaran.",
     commissionRate: 20,
+    pathsTitle: "Dua jalur kemitraan, pilih yang cocok untuk usahamu",
+    pathsSubtitle:
+      "Keduanya tidak dipungut bersamaan pada pesanan yang sama: pilih dibantu tim Nimantra dengan komisi, atau membuat undangan sendiri dengan langganan.",
+    referralTitle: "Mitra Referral",
+    referralDescription:
+      "Tanpa langganan. Klien membayar harga retail, tim Nimantra yang membuatkan undangannya, dan kamu menerima komisi 20% dari setiap pesanan yang berhasil.",
+    referralFit: "Cocok untuk 1–3 undangan per bulan",
+    selfServeTitle: "Vendor Self-Serve",
+    selfServeDescription:
+      "Berlangganan bulanan, kamu membuat undangan sendiri untuk klienmu dan menyimpan 100% harga jualnya, tanpa komisi tambahan.",
+    selfServeFit: "Mulai sekitar 4 undangan per bulan, jalur ini mengalahkan komisi",
+    vendorPlans: [
+      { name: "Bronze", price: "Rp 449.000", quota: "15 undangan/bulan" },
+      { name: "Silver", price: "Rp 799.000", quota: "30 undangan/bulan" },
+      { name: "Gold", price: "Rp 1.199.000", quota: "50 undangan/bulan" },
+    ],
     pageTitle: "Kemitraan Vendor & Reseller Nimantra",
     pageSubtitle:
       "Halaman ini menjelaskan cara kerja sama, pembagian peran, dan hal-hal yang perlu disepakati sebelum kamu menawarkan undangan digital Nimantra ke klienmu.",
@@ -563,7 +596,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         category: "Komisi & Alur",
         question: "Berapa komisi untuk vendor atau reseller?",
         answer:
-          "Komisi contohnya 20% dari harga paket untuk setiap pesanan yang berhasil. Angka ini dummy dan bisa kamu ganti dengan skema final di CMS admin.",
+          "Untuk Mitra Referral, komisinya 20% dari harga paket untuk setiap pesanan yang berhasil. Vendor Self-Serve tidak menerima komisi karena menyimpan 100% harga jual ke kliennya.",
       },
       {
         category: "Ketentuan",
@@ -913,6 +946,24 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       }),
       commission: cleanText(partner.commission, d.partner.commission, MAX_LONG_TEXT),
       commissionRate: cleanNumber(partner.commissionRate, d.partner.commissionRate, 0, 100),
+      // Dokumen CMS lama belum punya dua jalur kemitraan: terisi default
+      // model gabungan yang disetujui pemilik, tanpa simpan ulang.
+      pathsTitle: cleanText(partner.pathsTitle, d.partner.pathsTitle, 240) || d.partner.pathsTitle,
+      pathsSubtitle: cleanText(partner.pathsSubtitle, d.partner.pathsSubtitle, MAX_LONG_TEXT) || d.partner.pathsSubtitle,
+      referralTitle: cleanText(partner.referralTitle, d.partner.referralTitle, 120) || d.partner.referralTitle,
+      referralDescription: cleanText(partner.referralDescription, d.partner.referralDescription, MAX_LONG_TEXT) || d.partner.referralDescription,
+      referralFit: cleanText(partner.referralFit, d.partner.referralFit, 200) || d.partner.referralFit,
+      selfServeTitle: cleanText(partner.selfServeTitle, d.partner.selfServeTitle, 120) || d.partner.selfServeTitle,
+      selfServeDescription: cleanText(partner.selfServeDescription, d.partner.selfServeDescription, MAX_LONG_TEXT) || d.partner.selfServeDescription,
+      selfServeFit: cleanText(partner.selfServeFit, d.partner.selfServeFit, 200) || d.partner.selfServeFit,
+      vendorPlans: cleanList(partner.vendorPlans, d.partner.vendorPlans, 6, (item, index) => {
+        const fallback = d.partner.vendorPlans[index] ?? d.partner.vendorPlans[0];
+        return {
+          name: cleanText(item.name, fallback.name, 80) || fallback.name,
+          price: cleanText(item.price, fallback.price, 60) || fallback.price,
+          quota: cleanText(item.quota, fallback.quota, 80) || fallback.quota,
+        };
+      }),
       pageTitle: cleanText(partner.pageTitle, d.partner.pageTitle, 240),
       pageSubtitle: cleanText(partner.pageSubtitle, d.partner.pageSubtitle, MAX_LONG_TEXT),
       sections: cleanList(partner.sections, d.partner.sections, 10, (item, index) => {

@@ -55,7 +55,7 @@ export function VendorCommissionSimulator({
   return (
     <div className={styles.vendorCommissionCard}>
       <div className={styles.vendorCommissionCopy}>
-        <p className={styles.vendorCommissionEyebrow}>Komisi &amp; Skema Mitra</p>
+        <p className={styles.vendorCommissionEyebrow}>Komisi Mitra Referral</p>
         <h2 className={styles.vendorCommissionTitle}>
           Simulasi penghasilan dari setiap undangan klienmu
         </h2>

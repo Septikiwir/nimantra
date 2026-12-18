@@ -77,7 +77,50 @@ export default async function VendorPage() {
           </div>
         </section>
 
-        <section className={styles.section}>
+        <section className={styles.section} aria-labelledby="vendor-dua-jalur">
+          <div className={styles.container}>
+            <h2 id="vendor-dua-jalur" className={styles.sectionTitle}>{partner.pathsTitle}</h2>
+            <p className={styles.sectionSub}>{partner.pathsSubtitle}</p>
+            <div className={styles.partnerPathsGrid}>
+              <article className={styles.partnerPathCard}>
+                <span className={styles.partnerPathBadge}>{partner.referralFit}</span>
+                <h3 className={styles.partnerPathTitle}>{partner.referralTitle}</h3>
+                <p className={styles.partnerPathBig}>
+                  {partner.commissionRate}%
+                  <span>komisi per pesanan berhasil</span>
+                </p>
+                <p className={styles.partnerPathDesc}>{partner.referralDescription}</p>
+                <ul className={styles.partnerPathList}>
+                  <li>Tanpa biaya langganan</li>
+                  <li>Klien membayar harga retail</li>
+                  <li>Tim Nimantra yang membuatkan undangan</li>
+                </ul>
+              </article>
+
+              <article className={`${styles.partnerPathCard} ${styles.partnerPathCardFeatured}`}>
+                <span className={`${styles.partnerPathBadge} ${styles.partnerPathBadgeFeatured}`}>{partner.selfServeFit}</span>
+                <h3 className={styles.partnerPathTitle}>{partner.selfServeTitle}</h3>
+                <p className={styles.partnerPathDesc}>{partner.selfServeDescription}</p>
+                <ul className={styles.partnerPlanList}>
+                  {partner.vendorPlans.map((plan) => (
+                    <li key={plan.name} className={styles.partnerPlanRow}>
+                      <span className={styles.partnerPlanName}>
+                        {plan.name}
+                        <small>{plan.quota}</small>
+                      </span>
+                      <span className={styles.partnerPlanPrice}>
+                        {plan.price}
+                        <small>/bulan</small>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className={`${styles.section} ${styles.sectionWhite}`}>
           <div className={styles.container}>
             <h2 className={styles.sectionTitle}>{partner.highlightsTitle}</h2>
             <div className={styles.folderGrid4} style={{ marginTop: 28 }}>
@@ -98,7 +141,7 @@ export default async function VendorPage() {
           </div>
         </section>
 
-        <section className={`${styles.section} ${styles.sectionWhite}`}>
+        <section className={styles.section}>
           <div className={styles.container}>
             <VendorPartnerExplorer
               sections={partner.sections}
