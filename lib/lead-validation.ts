@@ -1,0 +1,113 @@
+// Pure validation for public lead submissions (order + partner forms),
+// split out so it can be unit-tested without Supabase/Next. Mirrors the
+// guest RSVP/wishes pattern: allowlist fields, honeypot, length caps.
+
+export const LEAD_KINDS = ["order", "partner"] as const;
+export type LeadKind = (typeof LEAD_KINDS)[number];
+
+export const BUSINESS_TYPES = [
+  "Wedding Organizer",
+  "Fotografer / Videografer",
+  "MUA",
+  "Dekorasi / Catering / Venue",
+  "Percetakan / Suvenir",
+  "Reseller Undangan Digital",
+  "Lainnya",
+] as const;
+
+const MAX = { name: 100, phone: 30, short: 120, note: 600 } as const;
+
+export type LeadInput = {
+  kind: LeadKind;
+  name: string;
+  whatsapp: string;
+  source: string;
+  payload: Record<string, string>;
+};
+
+type Result = { ok: true; value: LeadInput } | { ok: false; error: string };
+
+function text(
+  input: Record<string, unknown>,
+  key: string,
+  max: number,
+  required: boolean
+): { ok: true; value: string } | { ok: false; error: string } {
+  const raw = input[key];
+  if (raw === undefined || raw === null || raw === "") {
+    return required
+      ? { ok: false, error: `${key} wajib diisi` }
+      : { ok: true, value: "" };
+  }
+  if (typeof raw !== "string") return { ok: false, error: `${key} tidak valid` };
+  const value = raw.trim();
+  if (required && !value) return { ok: false, error: `${key} wajib diisi` };
+  if (value.length > max)
+    return { ok: false, error: `${key} maksimal ${max} karakter` };
+  return { ok: true, value };
+}
+
+function phoneDigits(value: string): string {
+  let digits = value.replace(/[^0-9]/g, "");
+  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
+  return digits;
+}
+
+const FIELDS: Record<LeadKind, { required: string[]; optional: string[] }> = {
+  order: {
+    required: ["name", "whatsapp"],
+    optional: ["couple", "eventDate", "themeCategory", "packageName", "note"],
+  },
+  partner: {
+    required: ["name", "whatsapp", "businessName", "city", "businessType"],
+    optional: ["monthlyClients", "note"],
+  },
+};
+
+export function validateLeadInput(input: Record<string, unknown>): Result {
+  // Honeypot: real visitors never fill the hidden `website` field.
+  if (typeof input.website === "string" && input.website.trim() !== "") {
+    return { ok: false, error: "Submission rejected" };
+  }
+  if (
+    typeof input.kind !== "string" ||
+    !(LEAD_KINDS as readonly string[]).includes(input.kind)
+  ) {
+    return { ok: false, error: "kind tidak valid" };
+  }
+  const kind = input.kind as LeadKind;
+  const spec = FIELDS[kind];
+  const allowed = new Set(["kind", "source", "website", ...spec.required, ...spec.optional]);
+  for (const key of Object.keys(input)) {
+    if (!allowed.has(key)) return { ok: false, error: `Unexpected field: ${key}` };
+  }
+
+  const payload: Record<string, string> = {};
+  let name = "";
+  let whatsapp = "";
+  for (const key of [...spec.required, ...spec.optional]) {
+    const max = key === "note" ? MAX.note : key === "whatsapp" ? MAX.phone : MAX.short;
+    const field = text(input, key, max, spec.required.includes(key));
+    if (!field.ok) return field;
+    if (key === "name") name = field.value;
+    else if (key === "whatsapp") whatsapp = phoneDigits(field.value);
+    else if (field.value) payload[key] = field.value;
+  }
+  if (whatsapp.length < 9 || whatsapp.length > 15) {
+    return { ok: false, error: "Nomor WhatsApp tidak valid" };
+  }
+  if (kind === "partner" && !(BUSINESS_TYPES as readonly string[]).includes(payload.businessType)) {
+    return { ok: false, error: "businessType tidak valid" };
+  }
+  if (payload.eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(payload.eventDate)) {
+    return { ok: false, error: "eventDate tidak valid" };
+  }
+  const source = text(input, "source", 60, false);
+  if (!source.ok) return source;
+  return {
+    ok: true,
+    value: { kind, name, whatsapp, source: source.value || kind, payload },
+  };
+}
+
+export const LEAD_STATUSES = ["baru", "dihubungi", "selesai", "arsip"] as const;

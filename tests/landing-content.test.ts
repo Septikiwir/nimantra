@@ -98,3 +98,24 @@ test("blog/about/contact dummy defaults exist and old CMS docs gain them", () =>
   assert.equal(edited.blog.articles[0].slug, "artikel-baru");
   assert.equal(edited.blog.title, d.blog.title);
 });
+
+test("faq categories and simulator numbers are structured CMS fields", () => {
+  const d = DEFAULT_LANDING_CONTENT;
+  assert.ok(d.faqs.every((f) => ["Pembuatan", "Fitur & Revisi"].includes(f.category)));
+  assert.ok(d.partner.faqs.every((f) => ["Komisi & Alur", "Ketentuan"].includes(f.category)));
+  assert.deepEqual(d.packages.map((p) => p.priceValue), [99000, 149000, 249000]);
+  assert.equal(d.partner.commissionRate, 20);
+  assert.ok(d.partner.highlightsTitle.length > 0);
+  assert.ok(d.about.valuesTitle.length > 0);
+  // Dokumen lama tanpa field baru terisi default; teks komisi bebas tidak
+  // mengubah angka simulator.
+  const old = normalizeLandingContent({ partner: { commission: "Komisi besar sekali!" } });
+  assert.equal(old.partner.commissionRate, 20);
+  assert.equal(old.faqs[0].category, d.faqs[0].category);
+  const edited = normalizeLandingContent({
+    partner: { commissionRate: 35 },
+    packages: [{ name: "X", price: "hubungi kami", priceValue: 300000 }],
+  });
+  assert.equal(edited.partner.commissionRate, 35);
+  assert.equal(edited.packages[0].priceValue, 300000);
+});

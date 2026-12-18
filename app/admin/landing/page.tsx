@@ -317,7 +317,7 @@ export default function LandingCmsPage() {
                 onClick={() =>
                   patch("packages", [
                     ...content.packages,
-                    { name: "Paket baru", price: "Rp 000.000", period: "", description: "", features: [""], highlighted: false },
+                    { name: "Paket baru", price: "Rp 000.000", priceValue: 0, period: "", description: "", features: [""], highlighted: false },
                   ])
                 }
               >
@@ -335,6 +335,7 @@ export default function LandingCmsPage() {
               <div style={grid}>
                 <Field label="Nama paket" value={pkg.name} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, name: v } : p)))} />
                 <Field label="Harga" value={pkg.price} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, price: v } : p)))} placeholder="Rp 149.000" />
+                <Field label="Harga numerik untuk simulator (rupiah)" value={String(pkg.priceValue)} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, priceValue: Number(v.replace(/[^0-9]/g, "")) || 0 } : p)))} placeholder="149000" helper="Angka murni, dipakai simulator komisi vendor. Teks harga di atas hanya tampilan." />
                 <Field label="Keterangan harga" value={pkg.period} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, period: v } : p)))} placeholder="sekali bayar" />
               </div>
               <Field label="Deskripsi" textarea value={pkg.description} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, description: v } : p)))} />
@@ -402,7 +403,7 @@ export default function LandingCmsPage() {
           description="Pertanyaan yang sering ditanyakan calon pelanggan."
           action={
             content.faqs.length < 12 ? (
-              <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("faqs", [...content.faqs, { question: "", answer: "" }])}>
+              <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("faqs", [...content.faqs, { category: "Pembuatan", question: "", answer: "" }])}>
                 + Tambah FAQ
               </button>
             ) : undefined
@@ -414,6 +415,7 @@ export default function LandingCmsPage() {
               title={`FAQ ${i + 1}`}
               onRemove={content.faqs.length > 1 ? () => patch("faqs", content.faqs.filter((_, j) => j !== i)) : undefined}
             >
+              <Field label="Kategori tab (Pembuatan / Fitur & Revisi)" value={faq.category} onChange={(v) => patch("faqs", content.faqs.map((x, j) => (j === i ? { ...x, category: v } : x)))} />
               <Field label="Pertanyaan" value={faq.question} onChange={(v) => patch("faqs", content.faqs.map((x, j) => (j === i ? { ...x, question: v } : x)))} />
               <Field label="Jawaban" textarea value={faq.answer} onChange={(v) => patch("faqs", content.faqs.map((x, j) => (j === i ? { ...x, answer: v } : x)))} />
             </ItemBox>
@@ -433,6 +435,8 @@ export default function LandingCmsPage() {
             onChange={(v) => patch("partner", { ...content.partner, commission: v })}
             helper="Tampil di kotak hijau halaman /vendor. Ganti placeholder ini dengan besaran komisi/harga khusus final setelah disepakati."
           />
+          <Field label="Persen komisi untuk simulator (%)" value={String(content.partner.commissionRate)} onChange={(v) => patch("partner", { ...content.partner, commissionRate: Math.min(100, Number(v.replace(/[^0-9]/g, "")) || 0) })} placeholder="20" helper="Angka murni 0-100. Simulator membaca angka ini, bukan teks komisi di atas." />
+          <Field label="Judul grid sorotan /vendor" value={content.partner.highlightsTitle} onChange={(v) => patch("partner", { ...content.partner, highlightsTitle: v })} />
           <div style={grid}>
             <Field label="Judul halaman /vendor" value={content.partner.pageTitle} onChange={(v) => patch("partner", { ...content.partner, pageTitle: v })} />
           </div>
@@ -479,12 +483,13 @@ export default function LandingCmsPage() {
               title={`FAQ kemitraan ${i + 1}`}
               onRemove={content.partner.faqs.length > 1 ? () => patch("partner", { ...content.partner, faqs: content.partner.faqs.filter((_, j) => j !== i) }) : undefined}
             >
+              <Field label="Kategori tab (Komisi & Alur / Ketentuan)" value={faq.category} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, category: v } : x)) })} />
               <Field label="Pertanyaan" value={faq.question} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, question: v } : x)) })} />
               <Field label="Jawaban" textarea value={faq.answer} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, answer: v } : x)) })} />
             </ItemBox>
           ))}
           {content.partner.faqs.length < 12 && (
-            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("partner", { ...content.partner, faqs: [...content.partner.faqs, { question: "", answer: "" }] })}>
+            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("partner", { ...content.partner, faqs: [...content.partner.faqs, { category: "Komisi & Alur", question: "", answer: "" }] })}>
               + Tambah FAQ Kemitraan
             </button>
           )}
@@ -538,6 +543,7 @@ export default function LandingCmsPage() {
             helper="Baris kosong memisah paragraf. Baris diawali - menjadi daftar."
             onChange={(v) => patch("about", { ...content.about, story: v })}
           />
+          <Field label="Judul grid nilai /about-us" value={content.about.valuesTitle} onChange={(v) => patch("about", { ...content.about, valuesTitle: v })} />
           {content.about.values.map((item, i) => (
             <ItemBox
               key={i}

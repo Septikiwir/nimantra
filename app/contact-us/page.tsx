@@ -101,7 +101,7 @@ export default async function ContactPage() {
               <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 18px" }}>
                 Lengkapi detail singkat di bawah agar tim kami bisa langsung menyiapkan rekomendasinya.
               </p>
-              <NimantraOrderForm content={content} />
+              <NimantraOrderForm content={content} source="contact-us" />
             </div>
           </div>
         </section>

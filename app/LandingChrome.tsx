@@ -38,17 +38,117 @@ function Icon({ path }: { path: string }) {
 }
 
 /**
- * Reusable 6-field consultation/order form used both inside the Quick Modal
- * and on the dedicated /contact-us and /vendor conversion hero cards.
+ * Lead forms (order + partner). Submit stores the submission through the
+ * validated /api/leads route (admin reads it at /admin/leads); WhatsApp is
+ * the follow-up channel when a number is configured. If storage is not
+ * active yet the form says so honestly and offers copying the summary —
+ * it never claims data was recorded when it was not.
  */
+type LeadState =
+  | { phase: "idle" }
+  | { phase: "sending" }
+  | { phase: "saved"; summary: string }
+  | { phase: "failed"; summary: string; message: string };
+
+async function submitLead(
+  payload: Record<string, string>
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const response = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const body = (await response.json().catch(() => null)) as { error?: string } | null;
+    if (!response.ok) {
+      return { ok: false, message: body?.error || "Gagal menyimpan kiriman. Coba lagi." };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "Koneksi bermasalah. Kiriman belum tersimpan." };
+  }
+}
+
+function LeadResult({
+  state,
+  whatsapp,
+  waHref,
+}: {
+  state: LeadState;
+  whatsapp: string;
+  waHref: (message?: string) => string;
+}) {
+  const [copied, setCopied] = useState(false);
+  if (state.phase === "idle" || state.phase === "sending") return null;
+  const summary = state.summary;
+  return (
+    <div style={{ marginTop: 14, display: "grid", gap: 10 }} role="status">
+      <p
+        style={{
+          margin: 0,
+          fontSize: "0.9rem",
+          fontWeight: 600,
+          color: state.phase === "saved" ? "#0b5d2b" : "#b91c1c",
+        }}
+      >
+        {state.phase === "saved"
+          ? whatsapp
+            ? "Terima kasih, datamu sudah tersimpan. Lanjutkan lewat WhatsApp agar langsung terhubung dengan tim kami."
+            : "Terima kasih, datamu sudah tersimpan. Tim kami akan menghubungimu lewat nomor WhatsApp yang kamu isi."
+          : state.message}
+      </p>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {whatsapp && (
+          <a
+            className={styles.btnPrimary}
+            href={waHref(summary)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Lanjut via WhatsApp →
+          </a>
+        )}
+        <button
+          type="button"
+          className={styles.btnOutline}
+          onClick={() => {
+            void navigator.clipboard?.writeText(summary).then(() => setCopied(true));
+          }}
+        >
+          {copied ? "Ringkasan tersalin ✓" : "Salin ringkasan"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Honeypot({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1, overflow: "hidden" }}>
+      <label>
+        Website
+        <input type="text" tabIndex={-1} autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
+      </label>
+    </div>
+  );
+}
+
 export function NimantraOrderForm({
   content,
   submitLabel = "Jadwalkan Konsultasi Gratis",
   defaultPackage = "Premium",
+  source = "landing",
 }: {
   content: LandingContent;
   submitLabel?: string;
   defaultPackage?: string;
+  source?: string;
 }) {
   const { whatsapp, waHref } = useWhatsapp(content);
   const [name, setName] = useState("");
@@ -57,10 +157,11 @@ export function NimantraOrderForm({
   const [eventDate, setEventDate] = useState("");
   const [themeCategory, setThemeCategory] = useState("Modern Minimalis");
   const [pkg, setPkg] = useState(defaultPackage);
-  const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
+  const [website, setWebsite] = useState("");
+  const [state, setState] = useState<LeadState>({ phase: "idle" });
   const baseId = useId();
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const summary = [
       `Halo Nimantra, saya ingin membuat undangan digital.`,
@@ -73,69 +174,48 @@ export function NimantraOrderForm({
     ]
       .filter(Boolean)
       .join("\n");
-
-    if (whatsapp) {
-      window.open(waHref(summary), "_blank", "noopener,noreferrer");
-    }
-    setSubmittedMsg(summary);
+    setState({ phase: "sending" });
+    const result = await submitLead({
+      kind: "order",
+      source,
+      name,
+      whatsapp: phone,
+      couple,
+      eventDate,
+      themeCategory,
+      packageName: pkg,
+      website,
+    });
+    setState(
+      result.ok
+        ? { phase: "saved", summary }
+        : { phase: "failed", summary, message: result.message }
+    );
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} style={{ position: "relative" }}>
+      <Honeypot value={website} onChange={setWebsite} />
       <div className={styles.formGrid}>
         <div>
           <label className={styles.formLabel} htmlFor={`${baseId}-name`}>Nama Lengkap</label>
-          <input
-            id={`${baseId}-name`}
-            className={styles.formInput}
-            type="text"
-            required
-            placeholder="Contoh: Alya Putri"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+          <input id={`${baseId}-name`} className={styles.formInput} type="text" required placeholder="Contoh: Alya Putri" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>
           <label className={styles.formLabel} htmlFor={`${baseId}-phone`}>Nomor WhatsApp</label>
-          <input
-            id={`${baseId}-phone`}
-            className={styles.formInput}
-            type="tel"
-            required
-            placeholder="+62 812-xxxx-xxxx"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
+          <input id={`${baseId}-phone`} className={styles.formInput} type="tel" required placeholder="+62 812-xxxx-xxxx" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </div>
         <div>
           <label className={styles.formLabel} htmlFor={`${baseId}-couple`}>Nama Mempelai</label>
-          <input
-            id={`${baseId}-couple`}
-            className={styles.formInput}
-            type="text"
-            placeholder="Alya & Bima"
-            value={couple}
-            onChange={(e) => setCouple(e.target.value)}
-          />
+          <input id={`${baseId}-couple`} className={styles.formInput} type="text" placeholder="Alya & Bima" value={couple} onChange={(e) => setCouple(e.target.value)} />
         </div>
         <div>
           <label className={styles.formLabel} htmlFor={`${baseId}-date`}>Tanggal Acara</label>
-          <input
-            id={`${baseId}-date`}
-            className={styles.formInput}
-            type="date"
-            value={eventDate}
-            onChange={(e) => setEventDate(e.target.value)}
-          />
+          <input id={`${baseId}-date`} className={styles.formInput} type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
         </div>
         <div>
           <label className={styles.formLabel} htmlFor={`${baseId}-theme`}>Gaya Tema</label>
-          <select
-            id={`${baseId}-theme`}
-            className={styles.formSelect}
-            value={themeCategory}
-            onChange={(e) => setThemeCategory(e.target.value)}
-          >
+          <select id={`${baseId}-theme`} className={styles.formSelect} value={themeCategory} onChange={(e) => setThemeCategory(e.target.value)}>
             <option value="Modern Minimalis">Modern Minimalis</option>
             <option value="Adat Nusantara">Adat Nusantara</option>
             <option value="Floral Romantis">Floral Romantis</option>
@@ -146,32 +226,129 @@ export function NimantraOrderForm({
         </div>
         <div>
           <label className={styles.formLabel} htmlFor={`${baseId}-pkg`}>Pilihan Paket</label>
-          <select
-            id={`${baseId}-pkg`}
-            className={styles.formSelect}
-            value={pkg}
-            onChange={(e) => setPkg(e.target.value)}
-          >
+          <select id={`${baseId}-pkg`} className={styles.formSelect} value={pkg} onChange={(e) => setPkg(e.target.value)}>
             {content.packages.map((p) => (
-              <option key={p.name} value={p.name}>
-                {p.name} ({p.price})
-              </option>
+              <option key={p.name} value={p.name}>{p.name} ({p.price})</option>
             ))}
           </select>
         </div>
         <div className={styles.formFieldFull}>
-          <button type="submit" className={styles.btnPrimary} style={{ width: "100%" }}>
-            {submitLabel}
+          <button type="submit" className={styles.btnPrimary} style={{ width: "100%" }} disabled={state.phase === "sending"}>
+            {state.phase === "sending" ? "Menyimpan…" : submitLabel}
           </button>
         </div>
       </div>
-      {submittedMsg && (
-        <p style={{ marginTop: 12, fontSize: "0.875rem", color: "#0b5d2b" }} role="status">
-          {whatsapp
-            ? "Ringkasan pesanan telah dibuka di WhatsApp. Tim kami siap merespons."
-            : "Data tercatat. Silakan hubungi tim Nimantra melalui saluran kontak di bawah untuk tindak lanjut."}
-        </p>
-      )}
+      <LeadResult state={state} whatsapp={whatsapp} waHref={waHref} />
+    </form>
+  );
+}
+
+const BUSINESS_TYPES = [
+  "Wedding Organizer",
+  "Fotografer / Videografer",
+  "MUA",
+  "Dekorasi / Catering / Venue",
+  "Percetakan / Suvenir",
+  "Reseller Undangan Digital",
+  "Lainnya",
+];
+
+/** Partner application form for /vendor — business data, stored as a lead. */
+export function NimantraPartnerForm({ content }: { content: LandingContent }) {
+  const { whatsapp, waHref } = useWhatsapp(content);
+  const [businessName, setBusinessName] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
+  const [businessType, setBusinessType] = useState(BUSINESS_TYPES[0]);
+  const [monthlyClients, setMonthlyClients] = useState("1–5 klien");
+  const [note, setNote] = useState("");
+  const [website, setWebsite] = useState("");
+  const [state, setState] = useState<LeadState>({ phase: "idle" });
+  const baseId = useId();
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const summary = [
+      `Halo Nimantra, saya ingin mengajukan kemitraan vendor/reseller.`,
+      `Nama Usaha: ${businessName || "-"}`,
+      `Penanggung Jawab: ${name || "-"}`,
+      `Jenis Usaha: ${businessType}`,
+      `Kota Layanan: ${city || "-"}`,
+      `Perkiraan Klien/Bulan: ${monthlyClients}`,
+      phone ? `No. WhatsApp: ${phone}` : "",
+      note ? `Catatan: ${note}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    setState({ phase: "sending" });
+    const result = await submitLead({
+      kind: "partner",
+      source: "vendor",
+      name,
+      whatsapp: phone,
+      businessName,
+      city,
+      businessType,
+      monthlyClients,
+      note,
+      website,
+    });
+    setState(
+      result.ok
+        ? { phase: "saved", summary }
+        : { phase: "failed", summary, message: result.message }
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} style={{ position: "relative" }}>
+      <Honeypot value={website} onChange={setWebsite} />
+      <div className={styles.formGrid}>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-business`}>Nama Usaha / WO</label>
+          <input id={`${baseId}-business`} className={styles.formInput} type="text" required placeholder="Contoh: Kirana Wedding Organizer" value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-name`}>Nama Penanggung Jawab</label>
+          <input id={`${baseId}-name`} className={styles.formInput} type="text" required placeholder="Contoh: Kirana Putri" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-phone`}>Nomor WhatsApp</label>
+          <input id={`${baseId}-phone`} className={styles.formInput} type="tel" required placeholder="+62 812-xxxx-xxxx" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-city`}>Kota Layanan</label>
+          <input id={`${baseId}-city`} className={styles.formInput} type="text" required placeholder="Contoh: Jakarta & sekitarnya" value={city} onChange={(e) => setCity(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-type`}>Jenis Usaha</label>
+          <select id={`${baseId}-type`} className={styles.formSelect} value={businessType} onChange={(e) => setBusinessType(e.target.value)}>
+            {BUSINESS_TYPES.map((type) => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-clients`}>Perkiraan Klien per Bulan</label>
+          <select id={`${baseId}-clients`} className={styles.formSelect} value={monthlyClients} onChange={(e) => setMonthlyClients(e.target.value)}>
+            <option value="1–5 klien">1–5 klien</option>
+            <option value="6–10 klien">6–10 klien</option>
+            <option value="11–20 klien">11–20 klien</option>
+            <option value="Lebih dari 20 klien">Lebih dari 20 klien</option>
+          </select>
+        </div>
+        <div className={styles.formFieldFull}>
+          <label className={styles.formLabel} htmlFor={`${baseId}-note`}>Catatan (opsional)</label>
+          <textarea id={`${baseId}-note`} className={styles.formInput} rows={2} placeholder="Kanal promosi yang biasa kamu pakai, pertanyaan soal skema, dll." value={note} onChange={(e) => setNote(e.target.value)} />
+        </div>
+        <div className={styles.formFieldFull}>
+          <button type="submit" className={styles.btnPrimary} style={{ width: "100%" }} disabled={state.phase === "sending"}>
+            {state.phase === "sending" ? "Menyimpan…" : "Kirim Pengajuan Mitra"}
+          </button>
+        </div>
+      </div>
+      <LeadResult state={state} whatsapp={whatsapp} waHref={waHref} />
     </form>
   );
 }
@@ -1026,10 +1203,9 @@ export function LandingFaqSection({
   const [faqTab, setFaqTab] = useState<"all" | "first" | "second">("all");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const filteredFaqs = faqs.filter((_, i) => {
+  const filteredFaqs = faqs.filter((faq) => {
     if (faqTab === "all") return true;
-    if (faqTab === "first") return i % 2 === 0;
-    return i % 2 === 1;
+    return faq.category === (faqTab === "first" ? tabLabels[1] : tabLabels[2]);
   });
 
   const tabs: Array<{ key: "all" | "first" | "second"; label: string }> = [

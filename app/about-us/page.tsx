@@ -69,6 +69,7 @@ export default async function AboutPage() {
                 content={content}
                 submitLabel="Mulai Buat Undangan"
                 defaultPackage={content.packages.find((p) => p.highlighted)?.name}
+                source="about-us"
               />
             </div>
           </div>
@@ -76,7 +77,8 @@ export default async function AboutPage() {
 
         <section className={styles.section}>
           <div className={styles.container}>
-            <div className={`${styles.folderGrid4} ${styles.aboutValuesGrid}`}>
+            <h2 className={styles.sectionTitle}>{about.valuesTitle}</h2>
+            <div className={`${styles.folderGrid4} ${styles.aboutValuesGrid}`} style={{ marginTop: 28 }}>
               {about.values.map((value, i) => (
                 <article key={i} className={styles.folderCard}>
                   <span className={styles.folderCardNum}>{String(i + 1).padStart(2, "0")}</span>
