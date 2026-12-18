@@ -11,6 +11,7 @@ import {
   VendorCommissionSimulator,
   VendorPartnerExplorer,
 } from "./VendorInteractiveHub";
+import { publicSignupEnabled } from "@/lib/onboarding";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
@@ -111,6 +112,14 @@ export default async function VendorPage() {
                       <span className={styles.partnerPlanPrice}>
                         {plan.price}
                         <small>/bulan</small>
+                        {publicSignupEnabled() && (
+                          <Link
+                            href={`/login?intent=${plan.name.trim().toLowerCase()}`}
+                            style={{ display: "block", fontSize: "0.85rem", fontWeight: 700 }}
+                          >
+                            Pilih Plan
+                          </Link>
+                        )}
                       </span>
                     </li>
                   ))}

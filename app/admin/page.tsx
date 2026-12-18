@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { authHeaders } from "@/lib/client-auth";
+import { fetchMyAccount, type ClientAccount } from "@/lib/account-client";
 import { adminFetch } from "@/lib/admin-client";
+import { VENDOR_PLANS, vendorMonthlyQuota } from "@/lib/plans";
 import { TEMPLATES, templateLabel } from "@/lib/templates";
 
 const ITEMS_PER_PAGE = 8;
@@ -46,6 +48,7 @@ export default function AdminPage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [loadError, setLoadError] = useState("");
+  const [myAccount, setMyAccount] = useState<ClientAccount | null>(null);
 
   const fetchUndangan = useCallback(async () => {
     setLoading(true);
@@ -89,6 +92,9 @@ export default function AdminPage() {
   }
 
   useEffect(() => { fetchUndangan(); }, [fetchUndangan]);
+  useEffect(() => {
+    fetchMyAccount().then(setMyAccount).catch(() => setMyAccount(null));
+  }, []);
 
   function showToast(message: string, type: "success" | "error") {
     setToast({ message, type });
@@ -163,6 +169,22 @@ export default function AdminPage() {
         <div className="admin-alert error" role="alert">
           <span>{loadError}. Daftar undangan belum tentu kosong — ini kegagalan memuat.</span>
           <button className="admin-btn admin-btn-ghost" onClick={fetchUndangan}>Coba Lagi</button>
+        </div>
+      )}
+
+      {myAccount?.role === "member" && (
+        <div className="admin-card" style={{ marginBottom: 20 }}>
+          <strong>
+            {myAccount.accountKind === "vendor" ? "Dashboard vendor" : "Dashboard pribadi"}
+            {myAccount.displayName ? ` — ${myAccount.displayName}` : ""}
+          </strong>
+          <p className="admin-p" style={{ marginTop: 6 }}>
+            {myAccount.currentPlanCode
+              ? `Plan ${VENDOR_PLANS[myAccount.currentPlanCode as keyof typeof VENDOR_PLANS]?.name || myAccount.currentPlanCode}: ${invitations.filter((i) => i.created_at?.startsWith(new Date().toISOString().slice(0, 7))).length} dari ${vendorMonthlyQuota(myAccount.currentPlanCode, myAccount.quotaOverride) ?? "—"} undangan bulan ini.`
+              : myAccount.trialState === "available"
+                ? "Trial gratis tersedia: 1 undangan seperti Paket Sederhana, aktif 8 jam sejak dibuat, tanpa video, RSVP & ucapan belum bisa dikirim."
+                : `Status trial: ${myAccount.trialState}. Upgrade untuk membuka masa aktif penuh serta RSVP & ucapan.`}
+          </p>
         </div>
       )}
 

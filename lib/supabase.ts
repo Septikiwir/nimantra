@@ -19,5 +19,14 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // until the env vars are configured for that environment.
 export const supabase = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder-anon-key'
+  supabaseAnonKey || 'placeholder-anon-key',
+  {
+    auth: {
+      // OAuth Google memakai PKCE; /auth/callback menukar code menjadi
+      // session secara eksplisit, jadi deteksi URL otomatis dimatikan
+      // agar tidak terjadi penukaran ganda.
+      flowType: 'pkce',
+      detectSessionInUrl: false,
+    },
+  }
 );

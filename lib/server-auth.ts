@@ -74,36 +74,32 @@ function legacySuperAdmin(userId: string, email: string): AccountRecord {
   };
 }
 
-/**
- * Verifikasi token, lalu baca role dari tabel `accounts` (sumber kebenaran,
- * bukan user_metadata yang bisa diubah pengguna).
- *
- * Transisi aman: selama SQL fondasi belum dijalankan, atau tabel accounts
- * ada tetapi belum ada satu pun super_admin hasil backfill, akun lama yang
- * sudah bisa login tetap berfungsi sebagai admin utama (mode legacy).
- * Begitu satu super_admin tercatat, akun login tanpa baris accounts
- * ditolak dari admin. Pendaftaran publik belum dibuka pada tahap ini.
- */
-export async function requireAccount(
-  request: Request,
-  options: { allowPending?: boolean } = {}
-): Promise<AdminAuthResult> {
+export type AuthUserResult =
+  | {
+      ok: true;
+      supabase: SupabaseClient;
+      user: {
+        id: string;
+        email: string;
+        provider: string;
+        displayName: string;
+      };
+    }
+  | { ok: false; status: number; error: string };
+
+/** Verifikasi access token Supabase Auth; belum memeriksa baris accounts. */
+export async function verifyAuthUser(request: Request): Promise<AuthUserResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
   if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceKey) {
     return { ok: false, status: 500, error: "Supabase configuration missing" };
   }
-
   const authorization = request.headers.get("authorization") || "";
   const token = authorization.startsWith("Bearer ")
     ? authorization.slice("Bearer ".length).trim()
     : "";
-
-  if (!token) {
-    return { ok: false, status: 401, error: "Unauthorized" };
-  }
+  if (!token) return { ok: false, status: 401, error: "Unauthorized" };
 
   const authClient = createClient(supabaseUrl, supabaseAnonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -112,24 +108,154 @@ export async function requireAccount(
     data: { user },
     error,
   } = await authClient.auth.getUser(token);
+  if (error || !user) return { ok: false, status: 401, error: "Unauthorized" };
 
-  if (error || !user) {
-    return { ok: false, status: 401, error: "Unauthorized" };
-  }
+  const metadata = (user.user_metadata || {}) as Record<string, unknown>;
+  const displayName =
+    typeof metadata.full_name === "string"
+      ? metadata.full_name
+      : typeof metadata.name === "string"
+        ? metadata.name
+        : "";
+  return {
+    ok: true,
+    supabase: createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    }),
+    user: {
+      id: user.id,
+      email: user.email || "",
+      provider:
+        typeof user.app_metadata?.provider === "string"
+          ? user.app_metadata.provider
+          : "email",
+      displayName,
+    },
+  };
+}
 
-  const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const userEmail = user.email || "";
+const ACCOUNT_COLUMNS =
+  "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, quota_override, whatsapp, business_name, service_city, signup_intent";
+const ACCOUNT_COLUMNS_BASE =
+  "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, quota_override";
 
-  const { data, error: accountError } = await supabase
+function isMissingOnboardingColumn(error: { code?: string; message?: string } | null) {
+  return Boolean(
+    error &&
+      (error.code === "42703" ||
+        error.code === "PGRST204" ||
+        (/signup_intent/.test(error.message || "") &&
+          /(does not exist|schema cache|column)/i.test(error.message || "")))
+  );
+}
+
+export async function fetchAccountRow(supabase: SupabaseClient, userId: string) {
+  let result = await supabase
     .from("accounts")
-    .select(
-      "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, quota_override"
-    )
-    .eq("user_id", user.id)
+    .select(ACCOUNT_COLUMNS)
+    .eq("user_id", userId)
     .maybeSingle();
+  if (result.error && isMissingOnboardingColumn(result.error)) {
+    result = await supabase
+      .from("accounts")
+      .select(ACCOUNT_COLUMNS_BASE)
+      .eq("user_id", userId)
+      .maybeSingle();
+  }
+  return result;
+}
 
+export function toAccountRecord(
+  data: Record<string, unknown>,
+  fallbackEmail = ""
+): AccountRecord {
+  return {
+    user_id: String(data.user_id),
+    email: typeof data.email === "string" && data.email ? data.email : fallbackEmail,
+    display_name: typeof data.display_name === "string" ? data.display_name : "",
+    account_kind:
+      data.account_kind === "personal" || data.account_kind === "vendor"
+        ? data.account_kind
+        : null,
+    role: isAccountRole(data.role) ? data.role : "member",
+    status:
+      data.status === "pending_onboarding" ||
+      data.status === "pending_payment" ||
+      data.status === "active" ||
+      data.status === "suspended"
+        ? data.status
+        : "pending_onboarding",
+    trial_state: typeof data.trial_state === "string" ? data.trial_state : "available",
+    current_plan_code:
+      typeof data.current_plan_code === "string" ? data.current_plan_code : null,
+    plan_expires_at:
+      typeof data.plan_expires_at === "string" ? data.plan_expires_at : null,
+    quota_override:
+      typeof data.quota_override === "number" ? data.quota_override : null,
+    whatsapp: typeof data.whatsapp === "string" ? data.whatsapp : null,
+    business_name:
+      typeof data.business_name === "string" ? data.business_name : null,
+    service_city: typeof data.service_city === "string" ? data.service_city : null,
+    signup_intent:
+      typeof data.signup_intent === "string" ? data.signup_intent : null,
+  };
+}
+
+/** Bentuk akun yang aman dikirim ke browser pemiliknya. */
+export function accountPayload(account: AccountRecord) {
+  return {
+    userId: account.user_id,
+    email: account.email,
+    displayName: account.display_name,
+    accountKind: account.account_kind,
+    role: account.role,
+    status: account.status,
+    trialState: account.trial_state,
+    currentPlanCode: account.current_plan_code,
+    planExpiresAt: account.plan_expires_at,
+    quotaOverride: account.quota_override,
+    whatsapp: account.whatsapp ?? null,
+    businessName: account.business_name ?? null,
+    serviceCity: account.service_city ?? null,
+    signupIntent: account.signup_intent ?? null,
+    legacy: Boolean(account.legacy),
+  };
+}
+
+export async function hasSuperAdmin(supabase: SupabaseClient): Promise<boolean | null> {
+  const { data, error } = await supabase
+    .from("accounts")
+    .select("user_id")
+    .eq("role", "super_admin")
+    .limit(1);
+  if (error) {
+    if (isMissingAccountsTable(error)) return false;
+    console.error("[account-auth] super admin lookup failed:", error.message);
+    return null;
+  }
+  return Boolean(data && data.length > 0);
+}
+
+/**
+ * Verifikasi token, lalu baca role dari tabel `accounts` (sumber kebenaran,
+ * bukan user_metadata yang bisa diubah pengguna).
+ *
+ * Transisi aman: selama SQL fondasi belum dijalankan, atau tabel accounts
+ * ada tetapi belum ada satu pun super_admin hasil backfill, akun lama yang
+ * sudah bisa login tetap berfungsi sebagai admin utama (mode legacy).
+ * Begitu satu super_admin tercatat, akun login tanpa baris accounts
+ * ditolak dari admin sampai provisioning membuatkannya baris member.
+ */
+export async function requireAccount(
+  request: Request,
+  options: { allowPending?: boolean } = {}
+): Promise<AdminAuthResult> {
+  const auth = await verifyAuthUser(request);
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+  const userEmail = user.email;
+
+  const { data, error: accountError } = await fetchAccountRow(supabase, user.id);
   if (accountError) {
     if (isMissingAccountsTable(accountError)) {
       return {
@@ -145,16 +271,11 @@ export async function requireAccount(
   }
 
   if (!data) {
-    const { data: superAdmins, error: superError } = await supabase
-      .from("accounts")
-      .select("user_id")
-      .eq("role", "super_admin")
-      .limit(1);
-    if (superError && !isMissingAccountsTable(superError)) {
-      console.error("[account-auth] super admin lookup failed:", superError.message);
+    const superAdminExists = await hasSuperAdmin(supabase);
+    if (superAdminExists === null) {
       return { ok: false, status: 500, error: "Gagal memeriksa akun" };
     }
-    if (!superAdmins || superAdmins.length === 0) {
+    if (!superAdminExists) {
       return {
         ok: true,
         supabase,
@@ -170,31 +291,9 @@ export async function requireAccount(
     };
   }
 
-  const account: AccountRecord = {
-    user_id: data.user_id,
-    email: data.email || userEmail,
-    display_name: data.display_name || "",
-    account_kind:
-      data.account_kind === "personal" || data.account_kind === "vendor"
-        ? data.account_kind
-        : null,
-    role: isAccountRole(data.role) ? data.role : "member",
-    status:
-      data.status === "pending_onboarding" ||
-      data.status === "pending_payment" ||
-      data.status === "active" ||
-      data.status === "suspended"
-        ? data.status
-        : "pending_onboarding",
-    trial_state: data.trial_state || "available",
-    current_plan_code: data.current_plan_code ?? null,
-    plan_expires_at: data.plan_expires_at ?? null,
-    quota_override: data.quota_override ?? null,
-  };
-
+  const account = toAccountRecord(data as Record<string, unknown>, userEmail);
   const gate = accountGate(account, options);
   if (!gate.ok) return gate;
-
   return { ok: true, supabase, userId: user.id, userEmail, account };
 }
 

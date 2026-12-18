@@ -16,6 +16,10 @@ export type AccountRecord = {
   current_plan_code: string | null;
   plan_expires_at: string | null;
   quota_override: number | null;
+  whatsapp?: string | null;
+  business_name?: string | null;
+  service_city?: string | null;
+  signup_intent?: string | null;
   /** True hanya selama transisi sebelum SQL/backfill super admin selesai. */
   legacy?: boolean;
 };
