@@ -16,12 +16,25 @@ type LoadResult = {
   updatedAt?: string | null;
 };
 
+type PageId = "landing" | "katalog" | "vendor" | "blog" | "about" | "contact" | "umum";
+
+const PAGES: { id: PageId; label: string; path: string; pathLabel?: string; description: string }[] = [
+  { id: "landing", label: "Landing", path: "/", description: "Halaman utama: hero, fitur, harga, cara pesan, testimoni, FAQ, section vendor, dan CTA penutup." },
+  { id: "katalog", label: "Katalog", path: "/katalog", description: "Nama jual, badge, karakter desain, dan tautan demo tiap template. Template yang sama juga tampil di section katalog landing." },
+  { id: "vendor", label: "Vendor", path: "/vendor", description: "Halaman kemitraan /vendor: judul, komisi, sorotan, panduan bertahap, dan FAQ kemitraan." },
+  { id: "blog", label: "Blog", path: "/blog", description: "Judul halaman blog dan artikel-artikelnya." },
+  { id: "about", label: "About Us", path: "/about-us", description: "Cerita, nilai, dan bagian tambahan halaman /about-us." },
+  { id: "contact", label: "Contact Us", path: "/contact-us", description: "Judul, checklist sebelum chat, dan catatan halaman /contact-us. Kanal kontaknya ada di tab Pengaturan Umum." },
+  { id: "umum", label: "Pengaturan Umum", path: "/", pathLabel: "semua halaman", description: "Kontak dan media sosial yang dipakai semua halaman: tombol WhatsApp, footer, dan halaman kontak." },
+];
+
 const grid: React.CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-  gap: "1rem",
+  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+  gap: "1.1rem 1.25rem",
+  alignItems: "start",
 };
-const stack: React.CSSProperties = { display: "grid", gap: "1.25rem" };
+const stack: React.CSSProperties = { display: "grid", gap: "1.5rem" };
 
 function Field({
   label,
@@ -30,6 +43,8 @@ function Field({
   placeholder,
   helper,
   textarea,
+  optional,
+  rows = 3,
 }: {
   label: string;
   value: string;
@@ -37,16 +52,25 @@ function Field({
   placeholder?: string;
   helper?: string;
   textarea?: boolean;
+  optional?: boolean;
+  rows?: number;
 }) {
   return (
     <label style={{ display: "grid", gap: "0.4rem" }}>
-      <span className="admin-label">{label}</span>
+      <span className="admin-label">
+        {label}
+        {optional && (
+          <span style={{ fontWeight: 400, color: "var(--color-admin-text-muted, #94a3b8)" }}>
+            {" "}(boleh kosong)
+          </span>
+        )}
+      </span>
       {textarea ? (
         <textarea
           className="admin-input"
           value={value}
           placeholder={placeholder}
-          rows={3}
+          rows={rows}
           onChange={(e) => onChange(e.target.value)}
         />
       ) : (
@@ -67,12 +91,15 @@ function Section({
   description,
   children,
   action,
+  show = true,
 }: {
   title: string;
   description: string;
   children: React.ReactNode;
   action?: React.ReactNode;
+  show?: boolean;
 }) {
+  if (!show) return null;
   return (
     <section className="admin-card" style={{ padding: "1.5rem" }}>
       <div
@@ -82,12 +109,14 @@ function Section({
           alignItems: "flex-start",
           gap: "1rem",
           flexWrap: "wrap",
-          marginBottom: "1.25rem",
+          marginBottom: "1.4rem",
+          paddingBottom: "1rem",
+          borderBottom: "1px solid var(--color-admin-border, #e2e8f0)",
         }}
       >
-        <div>
-          <h2 className="admin-h2" style={{ margin: 0 }}>{title}</h2>
-          <p className="admin-p" style={{ margin: "0.35rem 0 0" }}>{description}</p>
+        <div style={{ maxWidth: 720 }}>
+          <h2 className="admin-h2" style={{ margin: 0, fontSize: "1.05rem" }}>{title}</h2>
+          <p className="admin-p" style={{ margin: "0.35rem 0 0", lineHeight: 1.55 }}>{description}</p>
         </div>
         {action}
       </div>
@@ -100,31 +129,98 @@ function ItemBox({
   title,
   onRemove,
   children,
+  collapsible,
+  defaultOpen = true,
 }: {
   title: string;
   onRemove?: () => void;
   children: React.ReactNode;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
 }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const expanded = !collapsible || open;
   return (
     <div
       style={{
         border: "1px solid var(--color-admin-border, #e2e8f0)",
         borderRadius: 14,
-        padding: "1.1rem",
+        background: "#fbfcfe",
+        padding: "1.1rem 1.15rem",
         display: "grid",
-        gap: "1rem",
+        gap: "1.1rem",
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <strong>{title}</strong>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
+        {collapsible ? (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setOpen((v) => !v)}
+            style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", font: "inherit" }}
+          >
+            <span style={{ display: "inline-flex", alignItems: "baseline", gap: "0.5rem", fontSize: "0.9rem", fontWeight: 650, color: "var(--color-admin-text, #0f172a)" }}>
+              <span aria-hidden="true" style={{ color: "var(--color-admin-text-muted, #94a3b8)", fontSize: "0.75rem" }}>{expanded ? "▾" : "▸"}</span>
+              {title}
+            </span>
+          </button>
+        ) : (
+          <span style={{ fontSize: "0.9rem", fontWeight: 650, color: "var(--color-admin-text, #0f172a)" }}>{title}</span>
+        )}
         {onRemove && (
           <button type="button" className="admin-btn admin-btn-danger" onClick={onRemove}>
             Hapus
           </button>
         )}
       </div>
-      {children}
+      {expanded && children}
     </div>
+  );
+}
+
+function Subhead({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "flex-start",
+        gap: "1rem",
+        flexWrap: "wrap",
+        marginTop: "0.5rem",
+      }}
+    >
+      <div style={{ maxWidth: 720 }}>
+        <h3 style={{ margin: 0, fontSize: "0.92rem", fontWeight: 700, color: "var(--color-admin-text, #0f172a)" }}>
+          {title}
+        </h3>
+        {description && (
+          <p className="admin-p" style={{ margin: "0.25rem 0 0", lineHeight: 1.55 }}>{description}</p>
+        )}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="admin-btn admin-btn-ghost"
+      style={{ justifySelf: "start" }}
+      onClick={onClick}
+    >
+      + {label}
+    </button>
   );
 }
 
@@ -135,12 +231,16 @@ export default function LandingCmsPage() {
   const [notice, setNotice] = useState<Notice>(null);
   const [setupRequired, setSetupRequired] = useState(false);
   const [savedOnce, setSavedOnce] = useState(false);
+  const [activePage, setActivePage] = useState<PageId>("landing");
+  const [baseline, setBaseline] = useState<LandingContent>(DEFAULT_LANDING_CONTENT);
+  const [templateQuery, setTemplateQuery] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const result = await adminFetch<LoadResult>("/api/admin/landing");
       setContent(result.data);
+      setBaseline(result.data);
       setSavedOnce(result.saved);
       setSetupRequired(Boolean(result.setupRequired));
     } catch (error) {
@@ -166,6 +266,7 @@ export default function LandingCmsPage() {
         body: JSON.stringify(content),
       });
       setContent(result.data);
+      setBaseline(result.data);
       setSavedOnce(true);
       setSetupRequired(false);
       setNotice({
@@ -184,12 +285,48 @@ export default function LandingCmsPage() {
   const patch = <K extends keyof LandingContent>(key: K, value: LandingContent[K]) =>
     setContent((prev) => ({ ...prev, [key]: value }));
 
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const pageDirty = (page: PageId): boolean => {
+    switch (page) {
+      case "landing":
+        return !(
+          same(content.hero, baseline.hero) && same(content.features, baseline.features) &&
+          same(content.packages, baseline.packages) && same(content.steps, baseline.steps) &&
+          same(content.testimonials, baseline.testimonials) && same(content.faqs, baseline.faqs) &&
+          same(content.cta, baseline.cta) &&
+          content.partner.title === baseline.partner.title &&
+          content.partner.subtitle === baseline.partner.subtitle
+        );
+      case "katalog":
+        return !same(content.templates, baseline.templates);
+      case "vendor":
+        return !same(
+          [content.partner.commission, content.partner.commissionRate, content.partner.highlightsTitle,
+           content.partner.pageTitle, content.partner.pageSubtitle, content.partner.highlights,
+           content.partner.sections, content.partner.faqs],
+          [baseline.partner.commission, baseline.partner.commissionRate, baseline.partner.highlightsTitle,
+           baseline.partner.pageTitle, baseline.partner.pageSubtitle, baseline.partner.highlights,
+           baseline.partner.sections, baseline.partner.faqs]
+        );
+      case "blog":
+        return !same(content.blog, baseline.blog);
+      case "about":
+        return !same(content.about, baseline.about);
+      case "contact":
+        return !same(content.contactPage, baseline.contactPage);
+      case "umum":
+        return !same(content.contact, baseline.contact);
+    }
+  };
+  const dirty = PAGES.some((page) => pageDirty(page.id));
+  const active = PAGES.find((page) => page.id === activePage) ?? PAGES[0];
+
   if (loading) {
     return (
       <div className="animate-fade-in">
         <header className="admin-page-head">
           <div>
-            <h1 className="admin-h1">Konten Landing</h1>
+            <h1 className="admin-h1">Konten Website</h1>
             <p className="admin-p">Memuat konten…</p>
           </div>
         </header>
@@ -201,20 +338,21 @@ export default function LandingCmsPage() {
     <div className="animate-fade-in" style={{ paddingBottom: "6rem" }}>
       <header className="admin-page-head">
         <div>
-          <h1 className="admin-h1">Konten Landing</h1>
+          <h1 className="admin-h1">Konten Website</h1>
           <p className="admin-p">
-            Edit isi halaman utama di sini. Perubahan tampil di landing tanpa perlu deploy ulang.
+            Pilih tab halaman, isi field-nya, lalu simpan sekali untuk semua halaman.
+            Berpindah tab tidak menghapus editan yang belum disimpan.
           </p>
         </div>
-        <a href="/" target="_blank" rel="noopener noreferrer" className="admin-btn admin-btn-ghost">
-          Lihat Landing
+        <a href={active.path} target="_blank" rel="noopener noreferrer" className="admin-btn admin-btn-ghost">
+          Lihat Halaman {active.label}
         </a>
       </header>
 
       <div className="admin-alert" role="note" style={{ background: "#fef9c3", borderColor: "#fde68a", color: "#713f12" }}>
         <span>
-          Data awal di bawah ini adalah <strong>dummy/contoh</strong> (harga Rp 000.000, testimoni
-          contoh, nama template contoh). Ganti dengan data asli sebelum landing dipromosikan.
+          Isi awal masih <strong>dummy/contoh</strong> (harga, testimoni, komisi, artikel).
+          Ganti dengan data asli sebelum dipromosikan.
           {!savedOnce && " Konten belum pernah disimpan, jadi landing masih memakai data dummy bawaan."}
         </span>
       </div>
@@ -238,29 +376,68 @@ export default function LandingCmsPage() {
         </div>
       )}
 
+      <nav aria-label="Pilih halaman yang diedit" className="admin-card" style={{ padding: "0.75rem", marginBottom: "1.25rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+          {PAGES.map((page) => {
+            const selected = page.id === activePage;
+            return (
+              <button
+                key={page.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setActivePage(page.id)}
+                className={`admin-btn ${selected ? "admin-btn-primary" : "admin-btn-ghost"}`}
+                style={{ display: "grid", gap: "0.1rem", textAlign: "left", padding: "0.55rem 0.9rem" }}
+              >
+                <span>
+                  {page.label}
+                  {pageDirty(page.id) && <span aria-label="ada perubahan belum disimpan" title="Ada perubahan belum disimpan"> •</span>}
+                </span>
+                <span style={{ fontSize: "0.72rem", opacity: 0.75 }}>{page.pathLabel ?? page.path}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="admin-p" style={{ margin: "0.75rem 0 0" }}>
+          <strong>{active.label}</strong> — {active.description}
+        </p>
+      </nav>
+
       <div style={stack}>
-        <Section title="Hero" description="Bagian paling atas landing dan mockup ponselnya.">
+        <Section show={activePage === "landing"} title="Hero" description="Bagian teratas landing: judul besar dan mockup ponsel di sampingnya.">
           <div style={grid}>
-            <Field label="Badge" value={content.hero.badge} onChange={(v) => patch("hero", { ...content.hero, badge: v })} />
+            <Field label="Label kecil" helper="Tampil di atas judul, contoh: 24 template pilihan." value={content.hero.badge} onChange={(v) => patch("hero", { ...content.hero, badge: v })} />
             <Field label="Judul" value={content.hero.title} onChange={(v) => patch("hero", { ...content.hero, title: v })} />
-            <Field label="Judul aksen (hijau miring)" value={content.hero.titleAccent} onChange={(v) => patch("hero", { ...content.hero, titleAccent: v })} />
-            <Field label="Nama di mockup ponsel" value={content.hero.coupleNames} onChange={(v) => patch("hero", { ...content.hero, coupleNames: v })} placeholder="Contoh: Alya & Bima" />
-            <Field label="Baris acara di mockup" value={content.hero.eventLine} onChange={(v) => patch("hero", { ...content.hero, eventLine: v })} placeholder="Contoh: Sabtu, 12 Desember 2026" />
+            <Field label="Judul aksen" helper="Frasa penutup judul yang berganti gaya font setiap 1,5 detik." value={content.hero.titleAccent} onChange={(v) => patch("hero", { ...content.hero, titleAccent: v })} />
+            <Field label="Nama mempelai di mockup" value={content.hero.coupleNames} onChange={(v) => patch("hero", { ...content.hero, coupleNames: v })} placeholder="Contoh: Alya & Bima" />
+            <Field label="Tanggal & kota di mockup" value={content.hero.eventLine} onChange={(v) => patch("hero", { ...content.hero, eventLine: v })} placeholder="Contoh: Sabtu, 12 Desember 2026" />
           </div>
           <Field label="Subjudul" textarea value={content.hero.subtitle} onChange={(v) => patch("hero", { ...content.hero, subtitle: v })} />
         </Section>
 
-        <Section title="Katalog Template" description="Nama jual dan tautan demo untuk template di registry (V1–V4 dan template baru). ID template tidak bisa diubah dari CMS.">
-          {content.templates.map((tpl, i) => (
-            <ItemBox key={i} title={templateLabel(tpl.version)}>
+        <Section show={activePage === "katalog"} title="Katalog Template" description="Nama jual, label, dan tautan demo tiap template. Template yang sama tampil di katalog landing dan halaman /katalog.">
+          <Field
+            label="Cari template"
+            value={templateQuery}
+            onChange={setTemplateQuery}
+            placeholder="Ketik nama template, contoh: Taman"
+            helper={`${content.templates.length} template. Klik nama template untuk membuka field-nya; yang lain tetap tertutup agar ringkas.`}
+          />
+          {content.templates
+            .map((tpl, i) => ({ tpl, i }))
+            .filter(({ tpl }) =>
+              `${tpl.name} ${templateLabel(tpl.version)}`.toLowerCase().includes(templateQuery.trim().toLowerCase())
+            )
+            .map(({ tpl, i }) => (
+            <ItemBox key={tpl.version} title={tpl.name || templateLabel(tpl.version)} collapsible defaultOpen={false}>
               <div style={grid}>
                 <Field
-                  label="Nama template"
+                  label="Nama jual template"
                   value={tpl.name}
                   onChange={(v) => patch("templates", content.templates.map((t, j) => (j === i ? { ...t, name: v } : t)))}
                 />
                 <Field
-                  label="Badge (boleh kosong)"
+                  label="Label" optional
                   value={tpl.badge}
                   onChange={(v) => patch("templates", content.templates.map((t, j) => (j === i ? { ...t, badge: v } : t)))}
                   placeholder="Contoh: Baru"
@@ -274,18 +451,21 @@ export default function LandingCmsPage() {
                 />
               </div>
               <Field
-                label="Karakter desain"
+                label="Deskripsi karakter desain"
                 textarea
                 value={tpl.character}
                 onChange={(v) => patch("templates", content.templates.map((t, j) => (j === i ? { ...t, character: v } : t)))}
               />
             </ItemBox>
-          ))}
+            ))}
+          {content.templates.every(
+            (tpl) => !`${tpl.name} ${templateLabel(tpl.version)}`.toLowerCase().includes(templateQuery.trim().toLowerCase())
+          ) && <p className="admin-p">Tidak ada template yang cocok dengan pencarian itu.</p>}
         </Section>
 
         <Section
-          title="Fitur"
-          description="Kartu fitur bento. Kartu pertama tampil lebar berwarna hijau gelap."
+          show={activePage === "landing"} title="Fitur Unggulan"
+          description="Kartu-kartu fitur di landing. Kartu pertama tampil lebih lebar dari yang lain."
           action={
             content.features.length < 9 ? (
               <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("features", [...content.features, { title: "Fitur baru", description: "" }])}>
@@ -300,15 +480,15 @@ export default function LandingCmsPage() {
               title={`Fitur ${i + 1}`}
               onRemove={content.features.length > 1 ? () => patch("features", content.features.filter((_, j) => j !== i)) : undefined}
             >
-              <Field label="Judul manfaat" value={feature.title} onChange={(v) => patch("features", content.features.map((f, j) => (j === i ? { ...f, title: v } : f)))} />
+              <Field label="Judul fitur" value={feature.title} onChange={(v) => patch("features", content.features.map((f, j) => (j === i ? { ...f, title: v } : f)))} />
               <Field label="Penjelasan" textarea value={feature.description} onChange={(v) => patch("features", content.features.map((f, j) => (j === i ? { ...f, description: v } : f)))} />
             </ItemBox>
           ))}
         </Section>
 
         <Section
-          title="Harga / Paket"
-          description="Harga dummy Rp 000.000 wajib diganti harga asli, termasuk masa aktif dan revisi."
+          show={activePage === "landing"} title="Paket & Harga"
+          description="Pilihan paket beserta harga, masa aktif, dan isi paketnya."
           action={
             content.packages.length < 4 ? (
               <button
@@ -334,11 +514,11 @@ export default function LandingCmsPage() {
             >
               <div style={grid}>
                 <Field label="Nama paket" value={pkg.name} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, name: v } : p)))} />
-                <Field label="Harga" value={pkg.price} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, price: v } : p)))} placeholder="Rp 149.000" />
-                <Field label="Harga numerik untuk simulator (rupiah)" value={String(pkg.priceValue)} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, priceValue: Number(v.replace(/[^0-9]/g, "")) || 0 } : p)))} placeholder="149000" helper="Angka murni, dipakai simulator komisi vendor. Teks harga di atas hanya tampilan." />
-                <Field label="Keterangan harga" value={pkg.period} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, period: v } : p)))} placeholder="sekali bayar" />
+                <Field label="Harga tampil" value={pkg.price} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, price: v } : p)))} placeholder="Rp 149.000" />
+                <Field label="Harga untuk simulator (Rp)" value={String(pkg.priceValue)} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, priceValue: Number(v.replace(/[^0-9]/g, "")) || 0 } : p)))} placeholder="149000" helper="Angka murni tanpa titik, dipakai simulator komisi di halaman vendor." />
+                <Field label="Keterangan di bawah harga" value={pkg.period} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, period: v } : p)))} placeholder="sekali bayar" />
               </div>
-              <Field label="Deskripsi" textarea value={pkg.description} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, description: v } : p)))} />
+              <Field label="Deskripsi paket" textarea value={pkg.description} onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, description: v } : p)))} />
               <Field
                 label="Isi paket (satu baris per poin)"
                 textarea
@@ -346,7 +526,7 @@ export default function LandingCmsPage() {
                 onChange={(v) => patch("packages", content.packages.map((p, j) => (j === i ? { ...p, features: v.split("\n") } : p)))}
                 helper="Contoh baris: Masa aktif 1 tahun"
               />
-              <label style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+              <label style={{ display: "flex", gap: "0.6rem", alignItems: "center", padding: "0.7rem 0.9rem", border: "1px solid var(--color-admin-border, #e2e8f0)", borderRadius: 10, background: "#ffffff", cursor: "pointer", fontSize: "0.85rem" }}>
                 <input
                   type="checkbox"
                   checked={pkg.highlighted}
@@ -363,18 +543,18 @@ export default function LandingCmsPage() {
           ))}
         </Section>
 
-        <Section title="Cara Pesan" description="Langkah-langkah pemesanan.">
+        <Section show={activePage === "landing"} title="Cara Pesan" description="Langkah-langkah pemesanan yang tampil berurutan di landing.">
           {content.steps.map((step, i) => (
             <ItemBox key={i} title={`Langkah ${i + 1}`}>
-              <Field label="Judul" value={step.title} onChange={(v) => patch("steps", content.steps.map((s, j) => (j === i ? { ...s, title: v } : s)))} />
-              <Field label="Penjelasan" textarea value={step.description} onChange={(v) => patch("steps", content.steps.map((s, j) => (j === i ? { ...s, description: v } : s)))} />
+              <Field label="Judul langkah" value={step.title} onChange={(v) => patch("steps", content.steps.map((s, j) => (j === i ? { ...s, title: v } : s)))} />
+              <Field label="Penjelasan langkah" textarea value={step.description} onChange={(v) => patch("steps", content.steps.map((s, j) => (j === i ? { ...s, description: v } : s)))} />
             </ItemBox>
           ))}
         </Section>
 
         <Section
-          title="Testimoni"
-          description="Hanya tampilkan testimoni asli yang sudah mendapat izin. Yang ada sekarang dummy."
+          show={activePage === "landing"} title="Testimoni"
+          description="Kutipan dari pasangan yang sudah memakai Nimantra. Tampilkan hanya yang asli dan sudah mendapat izin."
           action={
             content.testimonials.length < 9 ? (
               <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("testimonials", [...content.testimonials, { name: "", detail: "", quote: "" }])}>
@@ -391,16 +571,16 @@ export default function LandingCmsPage() {
             >
               <div style={grid}>
                 <Field label="Nama pasangan" value={t.name} onChange={(v) => patch("testimonials", content.testimonials.map((x, j) => (j === i ? { ...x, name: v } : x)))} />
-                <Field label="Keterangan" value={t.detail} onChange={(v) => patch("testimonials", content.testimonials.map((x, j) => (j === i ? { ...x, detail: v } : x)))} placeholder="Kota / template yang dipakai" />
+                <Field label="Kota & template" value={t.detail} onChange={(v) => patch("testimonials", content.testimonials.map((x, j) => (j === i ? { ...x, detail: v } : x)))} placeholder="Kota / template yang dipakai" />
               </div>
-              <Field label="Isi testimoni" textarea value={t.quote} onChange={(v) => patch("testimonials", content.testimonials.map((x, j) => (j === i ? { ...x, quote: v } : x)))} />
+              <Field label="Kutipan testimoni" textarea value={t.quote} onChange={(v) => patch("testimonials", content.testimonials.map((x, j) => (j === i ? { ...x, quote: v } : x)))} />
             </ItemBox>
           ))}
         </Section>
 
         <Section
-          title="FAQ"
-          description="Pertanyaan yang sering ditanyakan calon pelanggan."
+          show={activePage === "landing"} title="FAQ Landing"
+          description="Pertanyaan calon pelanggan, dikelompokkan per kategori tab."
           action={
             content.faqs.length < 12 ? (
               <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("faqs", [...content.faqs, { category: "Pembuatan", question: "", answer: "" }])}>
@@ -412,35 +592,47 @@ export default function LandingCmsPage() {
           {content.faqs.map((faq, i) => (
             <ItemBox
               key={i}
-              title={`FAQ ${i + 1}`}
+              collapsible
+              defaultOpen={false}
+              title={faq.question ? `FAQ ${i + 1}: ${faq.question}` : `FAQ ${i + 1}`}
               onRemove={content.faqs.length > 1 ? () => patch("faqs", content.faqs.filter((_, j) => j !== i)) : undefined}
             >
-              <Field label="Kategori tab (Pembuatan / Fitur & Revisi)" value={faq.category} onChange={(v) => patch("faqs", content.faqs.map((x, j) => (j === i ? { ...x, category: v } : x)))} />
+              <Field label="Kategori" helper="Menentukan tab FAQ, contoh: Pembuatan atau Fitur & Revisi." value={faq.category} onChange={(v) => patch("faqs", content.faqs.map((x, j) => (j === i ? { ...x, category: v } : x)))} />
               <Field label="Pertanyaan" value={faq.question} onChange={(v) => patch("faqs", content.faqs.map((x, j) => (j === i ? { ...x, question: v } : x)))} />
               <Field label="Jawaban" textarea value={faq.answer} onChange={(v) => patch("faqs", content.faqs.map((x, j) => (j === i ? { ...x, answer: v } : x)))} />
             </ItemBox>
           ))}
         </Section>
 
-                <Section
-          title="Vendor & Reseller"
-          description="Section kemitraan di landing dan halaman khusus /vendor. Komisi dan syarat final belum ditetapkan — isi setelah diputuskan, jangan menjanjikan angka sebelum tertulis di sini."
+        <Section
+          show={activePage === "landing"}
+          title="Section Vendor di Landing"
+          description="Blok kemitraan di halaman utama yang mengantar pengunjung ke /vendor. Isi halaman vendornya ada di tab Vendor."
         >
-          <Field label="Judul section landing" value={content.partner.title} onChange={(v) => patch("partner", { ...content.partner, title: v })} />
-          <Field label="Subjudul section landing" textarea value={content.partner.subtitle} onChange={(v) => patch("partner", { ...content.partner, subtitle: v })} />
+          <Field label="Judul section" value={content.partner.title} onChange={(v) => patch("partner", { ...content.partner, title: v })} />
+          <Field label="Subjudul section" textarea value={content.partner.subtitle} onChange={(v) => patch("partner", { ...content.partner, subtitle: v })} />
+        </Section>
+
+        <Section
+          show={activePage === "vendor"}
+          title="Halaman Vendor"
+          description="Seluruh isi halaman kemitraan /vendor, dari judul sampai FAQ."
+        >
+          <Subhead title="Judul halaman" description="Tampil di bagian teratas halaman vendor." />
+          <Field label="Judul" value={content.partner.pageTitle} onChange={(v) => patch("partner", { ...content.partner, pageTitle: v })} />
+          <Field label="Subjudul" textarea value={content.partner.pageSubtitle} onChange={(v) => patch("partner", { ...content.partner, pageSubtitle: v })} />
+          <Subhead title="Komisi kemitraan" description="Besaran komisi yang dijanjikan ke mitra dan angka untuk simulatornya." />
           <Field
-            label="Komisi & harga khusus (perlu ditetapkan)"
+            label="Teks komisi"
             textarea
+            rows={4}
             value={content.partner.commission}
             onChange={(v) => patch("partner", { ...content.partner, commission: v })}
-            helper="Tampil di kotak hijau halaman /vendor. Ganti placeholder ini dengan besaran komisi/harga khusus final setelah disepakati."
+            helper="Tampil di kotak komisi halaman vendor. Isi besaran dan syarat final setelah disepakati."
           />
-          <Field label="Persen komisi untuk simulator (%)" value={String(content.partner.commissionRate)} onChange={(v) => patch("partner", { ...content.partner, commissionRate: Math.min(100, Number(v.replace(/[^0-9]/g, "")) || 0) })} placeholder="20" helper="Angka murni 0-100. Simulator membaca angka ini, bukan teks komisi di atas." />
-          <Field label="Judul grid sorotan /vendor" value={content.partner.highlightsTitle} onChange={(v) => patch("partner", { ...content.partner, highlightsTitle: v })} />
-          <div style={grid}>
-            <Field label="Judul halaman /vendor" value={content.partner.pageTitle} onChange={(v) => patch("partner", { ...content.partner, pageTitle: v })} />
-          </div>
-          <Field label="Subjudul halaman /vendor" textarea value={content.partner.pageSubtitle} onChange={(v) => patch("partner", { ...content.partner, pageSubtitle: v })} />
+          <Field label="Persen komisi simulator (%)" value={String(content.partner.commissionRate)} onChange={(v) => patch("partner", { ...content.partner, commissionRate: Math.min(100, Number(v.replace(/[^0-9]/g, "")) || 0) })} placeholder="20" helper="Angka 0–100. Simulator membaca angka ini, bukan teks komisi di atas." />
+          <Subhead title="Sorotan kemitraan" description="Kartu keunggulan kemitraan. Tiga sorotan pertama juga tampil sebagai checklist di hero." />
+          <Field label="Judul grid sorotan" value={content.partner.highlightsTitle} onChange={(v) => patch("partner", { ...content.partner, highlightsTitle: v })} />
           {content.partner.highlights.map((item, i) => (
             <ItemBox
               key={i}
@@ -452,20 +644,20 @@ export default function LandingCmsPage() {
             </ItemBox>
           ))}
           {content.partner.highlights.length < 6 && (
-            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("partner", { ...content.partner, highlights: [...content.partner.highlights, { title: "Sorotan baru", description: "" }] })}>
-              + Tambah Sorotan
-            </button>
-          )}
+            <AddButton label="Tambah Sorotan" onClick={() => patch("partner", { ...content.partner, highlights: [...content.partner.highlights, { title: "Sorotan baru", description: "" }] })} />
+            )}
+          <Subhead title="Panduan bertahap" description="Bagian-bagian panduan yang dibuka lewat tab di halaman vendor. Klik judul bagian untuk mengedit isinya." />
           {content.partner.sections.map((section, i) => (
             <ItemBox
               key={i}
-              title={`Bagian halaman vendor ${i + 1}`}
+              collapsible defaultOpen={false} title={`Bagian ${i + 1}: ${section.title}`}
               onRemove={content.partner.sections.length > 1 ? () => patch("partner", { ...content.partner, sections: content.partner.sections.filter((_, j) => j !== i) }) : undefined}
             >
               <Field label="Judul bagian" value={section.title} onChange={(v) => patch("partner", { ...content.partner, sections: content.partner.sections.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
               <Field
                 label="Isi bagian"
                 textarea
+                rows={7}
                 value={section.body}
                 onChange={(v) => patch("partner", { ...content.partner, sections: content.partner.sections.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
                 helper="Satu baris per paragraf. Baris diawali '- ' tampil sebagai daftar poin."
@@ -473,50 +665,50 @@ export default function LandingCmsPage() {
             </ItemBox>
           ))}
           {content.partner.sections.length < 10 && (
-            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("partner", { ...content.partner, sections: [...content.partner.sections, { title: "Bagian baru", body: "" }] })}>
-              + Tambah Bagian
-            </button>
-          )}
+            <AddButton label="Tambah Bagian" onClick={() => patch("partner", { ...content.partner, sections: [...content.partner.sections, { title: "Bagian baru", body: "" }] })} />
+            )}
+          <Subhead title="FAQ kemitraan" description="Pertanyaan calon mitra, dikelompokkan per kategori tab." />
           {content.partner.faqs.map((faq, i) => (
             <ItemBox
               key={i}
-              title={`FAQ kemitraan ${i + 1}`}
+              collapsible defaultOpen={false} title={faq.question ? `FAQ kemitraan ${i + 1}: ${faq.question}` : `FAQ kemitraan ${i + 1}`}
               onRemove={content.partner.faqs.length > 1 ? () => patch("partner", { ...content.partner, faqs: content.partner.faqs.filter((_, j) => j !== i) }) : undefined}
             >
-              <Field label="Kategori tab (Komisi & Alur / Ketentuan)" value={faq.category} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, category: v } : x)) })} />
+              <Field label="Kategori" helper="Menentukan tab FAQ, contoh: Komisi & Alur atau Ketentuan." value={faq.category} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, category: v } : x)) })} />
               <Field label="Pertanyaan" value={faq.question} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, question: v } : x)) })} />
               <Field label="Jawaban" textarea value={faq.answer} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, answer: v } : x)) })} />
             </ItemBox>
           ))}
           {content.partner.faqs.length < 12 && (
-            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("partner", { ...content.partner, faqs: [...content.partner.faqs, { category: "Komisi & Alur", question: "", answer: "" }] })}>
-              + Tambah FAQ Kemitraan
-            </button>
-          )}
+            <AddButton label="Tambah FAQ Kemitraan" onClick={() => patch("partner", { ...content.partner, faqs: [...content.partner.faqs, { category: "Komisi & Alur", question: "", answer: "" }] })} />
+            )}
         </Section>
 
         <Section
-          title="Blog"
-          description="Halaman /blog dan artikelnya. Artikel default adalah dummy realistis siap diganti. Slug menjadi alamat artikel, contoh /blog/memilih-template-undangan-digital."
+          show={activePage === "blog"} title="Halaman Blog"
+          description="Judul halaman /blog dan artikel-artikelnya."
         >
-          <Field label="Judul halaman /blog" value={content.blog.title} onChange={(v) => patch("blog", { ...content.blog, title: v })} />
-          <Field label="Subjudul halaman /blog" textarea value={content.blog.subtitle} onChange={(v) => patch("blog", { ...content.blog, subtitle: v })} />
+          <Subhead title="Judul halaman" description="Tampil di bagian teratas halaman blog." />
+          <Field label="Judul" value={content.blog.title} onChange={(v) => patch("blog", { ...content.blog, title: v })} />
+          <Field label="Subjudul" textarea value={content.blog.subtitle} onChange={(v) => patch("blog", { ...content.blog, subtitle: v })} />
+          <Subhead title="Artikel" description="Klik judul artikel untuk membuka field-nya. Artikel pertama tampil menonjol di halaman blog." />
           {content.blog.articles.map((article, i) => (
             <ItemBox
               key={i}
-              title={`Artikel ${i + 1}`}
+              collapsible defaultOpen={false} title={`Artikel ${i + 1}: ${article.title}`}
               onRemove={content.blog.articles.length > 1 ? () => patch("blog", { ...content.blog, articles: content.blog.articles.filter((_, j) => j !== i) }) : undefined}
             >
               <div style={grid}>
-                <Field label="Slug (alamat artikel)" value={article.slug} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, slug: v } : x)) })} />
+                <Field label="Slug" helper="Alamat artikel, contoh: memilih-template-undangan." value={article.slug} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, slug: v } : x)) })} />
                 <Field label="Kategori" value={article.category} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, category: v } : x)) })} />
-                <Field label="Tanggal tampil" value={article.date} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, date: v } : x)) })} />
+                <Field label="Tanggal" value={article.date} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, date: v } : x)) })} />
               </div>
               <Field label="Judul artikel" value={article.title} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
-              <Field label="Ringkasan" textarea value={article.excerpt} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, excerpt: v } : x)) })} />
+              <Field label="Ringkasan" helper="Tampil di kartu artikel dan awal halaman artikel." textarea value={article.excerpt} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, excerpt: v } : x)) })} />
               <Field
                 label="Isi artikel"
                 textarea
+                rows={7}
                 value={article.body}
                 helper="Baris kosong memisah paragraf. Gunakan ## untuk subjudul, ### untuk sub-poin, - untuk daftar poin, 1. untuk daftar bernomor, dan > untuk sorotan."
                 onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
@@ -524,26 +716,28 @@ export default function LandingCmsPage() {
             </ItemBox>
           ))}
           {content.blog.articles.length < 24 && (
-            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("blog", { ...content.blog, articles: [...content.blog.articles, { slug: `artikel-baru-${content.blog.articles.length + 1}`, category: "Panduan", title: "Judul artikel baru", excerpt: "", date: "", body: "" }] })}>
-              + Tambah Artikel
-            </button>
-          )}
+            <AddButton label="Tambah Artikel" onClick={() => patch("blog", { ...content.blog, articles: [...content.blog.articles, { slug: `artikel-baru-${content.blog.articles.length + 1}`, category: "Panduan", title: "Judul artikel baru", excerpt: "", date: "", body: "" }] })} />
+            )}
         </Section>
 
         <Section
-          title="About Us"
-          description="Halaman /about-us: cerita, nilai, dan bagian tambahan. Teks default dummy jujur siap direvisi."
+          show={activePage === "about"} title="Halaman About Us"
+          description="Cerita, nilai, dan bagian tambahan di halaman /about-us."
         >
-          <Field label="Judul halaman /about-us" value={content.about.title} onChange={(v) => patch("about", { ...content.about, title: v })} />
-          <Field label="Subjudul halaman /about-us" textarea value={content.about.subtitle} onChange={(v) => patch("about", { ...content.about, subtitle: v })} />
+          <Subhead title="Judul halaman" description="Tampil di bagian teratas halaman about us." />
+          <Field label="Judul" value={content.about.title} onChange={(v) => patch("about", { ...content.about, title: v })} />
+          <Field label="Subjudul" textarea value={content.about.subtitle} onChange={(v) => patch("about", { ...content.about, subtitle: v })} />
+          <Subhead title="Cerita kami" description="Cerita awal berdirinya Nimantra." />
           <Field
-            label="Cerita kami"
+            label="Isi cerita"
             textarea
+            rows={6}
             value={content.about.story}
             helper="Baris kosong memisah paragraf. Baris diawali - menjadi daftar."
             onChange={(v) => patch("about", { ...content.about, story: v })}
           />
-          <Field label="Judul grid nilai /about-us" value={content.about.valuesTitle} onChange={(v) => patch("about", { ...content.about, valuesTitle: v })} />
+          <Subhead title="Nilai yang dipegang" description="Kartu nilai di halaman about us. Tiga nilai pertama juga tampil sebagai checklist di hero." />
+          <Field label="Judul grid nilai" value={content.about.valuesTitle} onChange={(v) => patch("about", { ...content.about, valuesTitle: v })} />
           {content.about.values.map((item, i) => (
             <ItemBox
               key={i}
@@ -555,20 +749,20 @@ export default function LandingCmsPage() {
             </ItemBox>
           ))}
           {content.about.values.length < 8 && (
-            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("about", { ...content.about, values: [...content.about.values, { title: "Nilai baru", description: "" }] })}>
-              + Tambah Nilai
-            </button>
-          )}
+            <AddButton label="Tambah Nilai" onClick={() => patch("about", { ...content.about, values: [...content.about.values, { title: "Nilai baru", description: "" }] })} />
+            )}
+          <Subhead title="Bagian tambahan" description="Bagian lanjutan seperti cara kerja dan kemitraan, dibuka lewat tab. Klik judul bagian untuk mengedit isinya." />
           {content.about.sections.map((section, i) => (
             <ItemBox
               key={i}
-              title={`Bagian ${i + 1}`}
+              collapsible defaultOpen={false} title={`Bagian ${i + 1}: ${section.title}`}
               onRemove={content.about.sections.length > 1 ? () => patch("about", { ...content.about, sections: content.about.sections.filter((_, j) => j !== i) }) : undefined}
             >
               <Field label="Judul bagian" value={section.title} onChange={(v) => patch("about", { ...content.about, sections: content.about.sections.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
               <Field
                 label="Isi bagian"
                 textarea
+                rows={7}
                 value={section.body}
                 helper="Baris kosong memisah paragraf. Gunakan ## untuk subjudul, ### untuk sub-poin, - untuk daftar poin, 1. untuk daftar bernomor, dan > untuk sorotan."
                 onChange={(v) => patch("about", { ...content.about, sections: content.about.sections.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
@@ -576,18 +770,18 @@ export default function LandingCmsPage() {
             </ItemBox>
           ))}
           {content.about.sections.length < 10 && (
-            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("about", { ...content.about, sections: [...content.about.sections, { title: "Bagian baru", body: "" }] })}>
-              + Tambah Bagian
-            </button>
-          )}
+            <AddButton label="Tambah Bagian" onClick={() => patch("about", { ...content.about, sections: [...content.about.sections, { title: "Bagian baru", body: "" }] })} />
+            )}
         </Section>
 
         <Section
-          title="Contact Us"
-          description="Halaman /contact-us. Kanal kontaknya mengikuti section Kontak & Media Sosial di bawah; di sini judul, checklist sebelum chat, dan catatannya."
+          show={activePage === "contact"} title="Halaman Contact Us"
+          description="Judul, checklist sebelum chat, dan catatan penutup. Kanal kontaknya diatur di tab Pengaturan Umum."
         >
-          <Field label="Judul halaman /contact-us" value={content.contactPage.title} onChange={(v) => patch("contactPage", { ...content.contactPage, title: v })} />
-          <Field label="Subjudul halaman /contact-us" textarea value={content.contactPage.subtitle} onChange={(v) => patch("contactPage", { ...content.contactPage, subtitle: v })} />
+          <Subhead title="Judul halaman" description="Tampil di bagian teratas halaman contact us." />
+          <Field label="Judul" value={content.contactPage.title} onChange={(v) => patch("contactPage", { ...content.contactPage, title: v })} />
+          <Field label="Subjudul" textarea value={content.contactPage.subtitle} onChange={(v) => patch("contactPage", { ...content.contactPage, subtitle: v })} />
+          <Subhead title="Checklist sebelum chat" description="Hal yang diminta disiapkan pengunjung sebelum menghubungi lewat WhatsApp." />
           {content.contactPage.checklist.map((item, i) => (
             <ItemBox
               key={i}
@@ -599,31 +793,29 @@ export default function LandingCmsPage() {
             </ItemBox>
           ))}
           {content.contactPage.checklist.length < 8 && (
-            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("contactPage", { ...content.contactPage, checklist: [...content.contactPage.checklist, { title: "Poin baru", description: "" }] })}>
-              + Tambah Checklist
-            </button>
-          )}
-          <Field label="Catatan bawah checklist" textarea value={content.contactPage.note} onChange={(v) => patch("contactPage", { ...content.contactPage, note: v })} />
+            <AddButton label="Tambah Checklist" onClick={() => patch("contactPage", { ...content.contactPage, checklist: [...content.contactPage.checklist, { title: "Poin baru", description: "" }] })} />
+            )}
+          <Field label="Catatan penutup" textarea value={content.contactPage.note} onChange={(v) => patch("contactPage", { ...content.contactPage, note: v })} />
         </Section>
 
-        <Section title="Kontak & Media Sosial" description="Nomor WhatsApp di sini mengisi semua tombol chat di landing. Kosongkan bila belum siap; tombol akan mengarah ke bagian Cara Pesan.">
+        <Section show={activePage === "umum"} title="Kontak & Media Sosial" description="Dipakai di semua halaman: tombol WhatsApp, footer, dan halaman kontak.">
           <div style={grid}>
             <Field
               label="Nomor WhatsApp"
               value={content.contact.whatsapp}
               onChange={(v) => patch("contact", { ...content.contact, whatsapp: v })}
               placeholder="6281234567890"
-              helper="Format internasional tanpa tanda +, contoh 62812…"
+              helper="Format internasional tanpa tanda +, contoh 62812… Kosongkan bila belum siap; tombol chat mengarah ke Cara Pesan."
             />
             <Field label="Email" value={content.contact.email} onChange={(v) => patch("contact", { ...content.contact, email: v })} placeholder="halo@contoh.id" />
-            <Field label="URL Instagram" value={content.contact.instagram} onChange={(v) => patch("contact", { ...content.contact, instagram: v })} placeholder="https://instagram.com/…" />
-            <Field label="URL TikTok" value={content.contact.tiktok} onChange={(v) => patch("contact", { ...content.contact, tiktok: v })} placeholder="https://tiktok.com/@…" />
-            <Field label="Alamat (boleh kosong)" value={content.contact.address} onChange={(v) => patch("contact", { ...content.contact, address: v })} />
-            <Field label="Jam operasional (boleh kosong)" value={content.contact.hours} onChange={(v) => patch("contact", { ...content.contact, hours: v })} placeholder="Senin–Sabtu 09.00–21.00 WIB" />
+            <Field label="Instagram" value={content.contact.instagram} onChange={(v) => patch("contact", { ...content.contact, instagram: v })} placeholder="https://instagram.com/…" />
+            <Field label="TikTok" value={content.contact.tiktok} onChange={(v) => patch("contact", { ...content.contact, tiktok: v })} placeholder="https://tiktok.com/@…" />
+            <Field label="Alamat" optional value={content.contact.address} onChange={(v) => patch("contact", { ...content.contact, address: v })} />
+            <Field label="Jam operasional" optional value={content.contact.hours} onChange={(v) => patch("contact", { ...content.contact, hours: v })} placeholder="Senin–Sabtu 09.00–21.00 WIB" />
           </div>
         </Section>
 
-        <Section title="CTA Penutup" description="Panel hijau besar di bagian bawah landing.">
+        <Section show={activePage === "landing"} title="CTA Penutup" description="Panel ajakan besar di bagian bawah landing dan halaman lain.">
           <Field label="Judul" value={content.cta.title} onChange={(v) => patch("cta", { ...content.cta, title: v })} />
           <Field label="Subjudul" textarea value={content.cta.subtitle} onChange={(v) => patch("cta", { ...content.cta, subtitle: v })} />
         </Section>
@@ -635,18 +827,28 @@ export default function LandingCmsPage() {
           bottom: 0,
           marginTop: "1.5rem",
           padding: "1rem 0",
+          borderTop: "1px solid var(--color-admin-border, #e2e8f0)",
           background: "var(--color-admin-bg, #f8fafc)",
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
           gap: "0.75rem",
         }}
       >
-        <button type="button" className="admin-btn admin-btn-ghost" onClick={load} disabled={saving}>
-          Muat Ulang
-        </button>
-        <button type="button" className="admin-btn admin-btn-primary" onClick={save} disabled={saving}>
-          {saving ? "Menyimpan…" : "Simpan Konten Landing"}
-        </button>
+        <span className="admin-p" role="status">
+          {dirty
+            ? "Ada perubahan belum disimpan (tanda • di tab halaman). Simpan sekali untuk semua halaman."
+            : "Semua perubahan sudah tersimpan."}
+        </span>
+        <span style={{ display: "flex", gap: "0.75rem" }}>
+          <button type="button" className="admin-btn admin-btn-ghost" onClick={load} disabled={saving}>
+            Muat Ulang
+          </button>
+          <button type="button" className="admin-btn admin-btn-primary" onClick={save} disabled={saving}>
+            {saving ? "Menyimpan…" : "Simpan Semua Perubahan"}
+          </button>
+        </span>
       </div>
     </div>
   );
