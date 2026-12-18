@@ -202,6 +202,18 @@ export default function InvitationPreview({
   uploading?: boolean;
 }) {
   const data = withDefaults(content);
+  // Video, logo, and QR banner have no labelled placeholder slot inside
+  // the templates (an empty hero video falls back to the opening-photo
+  // placeholder, an empty gallery video renders nothing), so name the
+  // still-empty assets in the preview head instead. Preview-only: this
+  // reads the form values and is never written back or saved.
+  const media = (content as InvitationData).media;
+  const missingAssets = [
+    !media?.heroVideo && "Video Hero belum diisi",
+    !media?.galleryVideo && "Video Galeri belum diisi",
+    !media?.logo && "Logo belum diisi",
+    !media?.qrBannerPhoto && "Banner QR belum diisi",
+  ].filter(Boolean) as string[];
   // Never hand the real slug to a template in preview: guest data must
   // not be fetched or submitted from the admin form.
   void slug;
@@ -264,6 +276,13 @@ export default function InvitationPreview({
       <div className="admin-preview-head">
         <strong>Pratinjau Langsung</strong>
         <span>{`${templateLabel(template)} · berubah saat form diisi`}</span>
+        {missingAssets.length > 0 && (
+          <ul className="admin-preview-missing" aria-label="Aset belum diisi">
+            {missingAssets.map((label) => (
+              <li key={label}>{label}</li>
+            ))}
+          </ul>
+        )}
         <div className="admin-preview-controls">
           {opened && (
             <button type="button" className="admin-preview-full-btn" onClick={() => setOpened(false)}>
