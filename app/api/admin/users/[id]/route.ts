@@ -10,6 +10,8 @@ import { isUuid } from "@/lib/vendor-credit";
 import { userPayload } from "../route";
 
 const USER_COLUMNS =
+  "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, onboarding_completed_at, trial_started_at, trial_invitation_id, source_lead_id, invited_at, notes, suspend_reason, created_at, updated_at";
+const USER_COLUMNS_LEGACY =
   "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, notes, suspend_reason, created_at, updated_at";
 
 /**
@@ -29,11 +31,21 @@ export async function GET(
     return NextResponse.json({ error: "Akun tidak valid" }, { status: 400 });
   }
 
-  const { data: account, error } = await auth.supabase
+  let { data: account, error } = await auth.supabase
     .from("accounts")
     .select(USER_COLUMNS)
     .eq("user_id", id)
     .maybeSingle();
+  if (
+    error &&
+    /(onboarding_completed_at|trial_started_at|source_lead_id|invited_at)/.test(error.message || "")
+  ) {
+    ({ data: account, error } = await auth.supabase
+      .from("accounts")
+      .select(USER_COLUMNS_LEGACY)
+      .eq("user_id", id)
+      .maybeSingle());
+  }
   if (error) {
     console.error("[admin-users] detail failed:", error.message);
     return NextResponse.json({ error: "Gagal memuat akun" }, { status: 500 });
@@ -42,7 +54,7 @@ export async function GET(
     return NextResponse.json({ error: "Akun tidak ditemukan" }, { status: 404 });
   }
 
-  const [credit, orders, invitations, ledger, audit] = await Promise.all([
+  const [credit, orders, invitations, ledger, audit, trialQuery, entitlementQuery] = await Promise.all([
     fetchCreditSummary(auth.supabase, id),
     auth.supabase
       .from("orders")
@@ -68,7 +80,58 @@ export async function GET(
       .eq("account_id", id)
       .order("created_at", { ascending: false })
       .limit(30),
+    auth.supabase
+      .from("invitations")
+      .select("id, slug, is_active, expires_at, deleted_at")
+      .eq("owner_id", id)
+      .eq("entitlement_type", "trial")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    auth.supabase
+      .from("orders")
+      .select(ORDER_COLUMNS)
+      .eq("account_id", id)
+      .eq("product_type", "personal_package")
+      .eq("payment_status", "paid")
+      .is("invitation_id", null)
+      .is("consumed_at", null)
+      .order("created_at", { ascending: true })
+      .limit(50),
   ]);
+
+  const detailError =
+    orders.error || invitations.error || ledger.error || audit.error ||
+    trialQuery.error || entitlementQuery.error;
+  if (detailError) {
+    console.error("[admin-users] detail parts failed:", detailError.message);
+    return NextResponse.json(
+      { error: "Gagal memuat detail akun secara lengkap" },
+      { status: 500 }
+    );
+  }
+
+  // Identitas aktor audit agar admin utama tahu siapa mengubah apa.
+  const actorIds = [
+    ...new Set(
+      (audit.data || [])
+        .map((row) => row.actor_id)
+        .filter((value): value is string => typeof value === "string")
+    ),
+  ];
+  const actorEmails = new Map<string, string>();
+  if (actorIds.length > 0) {
+    const { data: actors } = await auth.supabase
+      .from("accounts")
+      .select("user_id, email")
+      .in("user_id", actorIds);
+    for (const actor of actors || []) {
+      actorEmails.set(String(actor.user_id), String(actor.email || ""));
+    }
+  }
+  const trialInvitation = trialQuery.data || null;
+  const entitlements = entitlementQuery.data || [];
 
   return NextResponse.json({
     user: {
@@ -101,9 +164,22 @@ export async function GET(
       orderId: row.order_id,
       createdAt: row.created_at,
     })),
+    trialInvitation: trialInvitation
+      ? {
+          id: trialInvitation.id,
+          slug: trialInvitation.slug,
+          isActive: trialInvitation.is_active,
+          expiresAt: trialInvitation.expires_at,
+          deletedAt: trialInvitation.deleted_at,
+        }
+      : null,
+    entitlements: entitlements.map((row) =>
+      orderPayload(row as Record<string, unknown>)
+    ),
     audit: (audit.data || []).map((row) => ({
       id: row.id,
       actorId: row.actor_id,
+      actorEmail: row.actor_id ? actorEmails.get(String(row.actor_id)) || null : null,
       action: row.action,
       before: row.before,
       after: row.after,

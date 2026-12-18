@@ -7,11 +7,27 @@ export async function GET(request: Request) {
   const auth = await requireSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
-  const { data, error } = await auth.supabase
+  let { data, error }: {
+    data: Record<string, unknown>[] | null;
+    error: { code?: string; message: string } | null;
+  } = await auth.supabase
     .from("lead_submissions")
-    .select("id, kind, status, name, whatsapp, source, payload, created_at")
+    .select("id, kind, status, name, whatsapp, source, payload, created_at, converted_account_id, converted_at")
     .order("created_at", { ascending: false })
-    .limit(500);
+    .limit(500) as unknown as {
+      data: Record<string, unknown>[] | null;
+      error: { code?: string; message: string } | null;
+    };
+  if (error && /converted_/.test(error.message || "")) {
+    ({ data, error } = await auth.supabase
+      .from("lead_submissions")
+      .select("id, kind, status, name, whatsapp, source, payload, created_at")
+      .order("created_at", { ascending: false })
+      .limit(500)) as unknown as {
+        data: Record<string, unknown>[] | null;
+        error: { code?: string; message: string } | null;
+      };
+  }
   if (error) {
     console.error("[admin/leads] list failed:", error.message);
     const missing = error.code === "42P01" || /lead_submissions/.test(error.message);

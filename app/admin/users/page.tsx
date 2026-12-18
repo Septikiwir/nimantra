@@ -35,12 +35,30 @@ type OrderRow = {
   paymentStatus: string;
   invitationId: string | null;
   paymentReference: string | null;
+  paymentMethod?: string;
+  consumedAt?: string | null;
   createdAt: string;
   buyer?: { email?: string; businessName?: string; whatsapp?: string } | null;
 };
 
+type InvitationRow = {
+  id: string;
+  slug: string;
+  entitlementType: string;
+  packageCode: string | null;
+  isActive?: boolean;
+  expiresAt: string | null;
+  deletedAt: string | null;
+};
+
 type Detail = {
-  user: UserRow & { notes: string | null; suspendReason: string | null };
+  user: UserRow & {
+    notes: string | null;
+    suspendReason: string | null;
+    onboardingCompletedAt?: string | null;
+    trialStartedAt?: string | null;
+    invitedAt?: string | null;
+  };
   credit: {
     available: number;
     expired: number;
@@ -55,42 +73,102 @@ type Detail = {
     }[];
   } | null;
   orders: OrderRow[];
-  invitations: {
-    id: string;
-    slug: string;
-    entitlementType: string;
-    packageCode: string | null;
-    expiresAt: string | null;
-    deletedAt: string | null;
-  }[];
+  entitlements?: OrderRow[];
+  invitations: InvitationRow[];
+  trialInvitation: InvitationRow | null;
   ledger: { id: string; delta: number; source: string; reason: string | null; createdAt: string }[];
-  audit: { id: string; action: string; reason: string | null; createdAt: string }[];
+  audit: {
+    id: string;
+    actorId: string | null;
+    actorEmail: string | null;
+    action: string;
+    reason: string | null;
+    createdAt: string;
+  }[];
+};
+
+type Funnel = {
+  counts: {
+    registered: number;
+    onboardingCompleted: number;
+    trialStarted: number;
+    trialActive: number;
+    trialExpiredNotUpgraded: number;
+    upgraded: number;
+    paidOrders: number;
+    pendingOrders: number;
+    suspended: number;
+  };
+  rates: {
+    onboardingRate: number;
+    trialRate: number;
+    upgradeRate: number;
+    overallRate: number;
+  };
+  registered30d: number;
+  byKind: { kind: string; registered: number; upgraded: number }[];
+  trialExpiringSoon: TrialAlert[];
+  trialExpiredNotUpgraded: TrialAlert[];
+};
+
+type TrialAlert = {
+  invitationId: string;
+  slug: string;
+  expiresAt: string | null;
+  ownerId: string | null;
+  ownerEmail: string | null;
+  ownerName: string | null;
+  accountKind: string | null;
+  whatsapp: string | null;
 };
 
 function formatRupiah(value: number): string {
   return `Rp ${value.toLocaleString("id-ID")}`;
 }
-function formatDate(value: string | null): string {
+function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
   return new Date(value).toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Jakarta",
   });
+}
+function formatDateTime(value: string | null | undefined): string {
+  if (!value) return "—";
+  return (
+    new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(value)) + " WIB"
+  );
 }
 
 /**
- * Admin utama: daftar akun, order menunggu pembayaran, detail akun,
- * sesuaikan kredit, beri plan, suspend/aktifkan, ubah role/jenis,
- * dan audit log. Semua mutasi lewat API super_admin + RPC transaksional.
+ * Admin utama lengkap (Tahap 6): corong konversi, daftar akun berpaginasi
+ * dengan filter, ekspor CSV, undang akun, detail lengkap, dan semua
+ * perubahan hak (trial, kredit, paket, role, jenis, suspend, undangan,
+ * alih kepemilikan) dengan konfirmasi + alasan wajib + audit log.
  */
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<UserRow[]>([]);
+  const [pagination, setPagination] = useState({
+    total: 0, page: 1, pageSize: 25, totalPages: 1, from: 0, to: 0,
+  });
+  const [funnel, setFunnel] = useState<Funnel | null>(null);
   const [pendingOrders, setPendingOrders] = useState<OrderRow[]>([]);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("all");
   const [status, setStatus] = useState("all");
+  const [role, setRole] = useState("all");
+  const [trial, setTrial] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -100,31 +178,58 @@ export default function AdminUsersPage() {
   const [creditReason, setCreditReason] = useState("");
   const [grantPlan, setGrantPlan] = useState<VendorPlanCode>("starter");
   const [grantReason, setGrantReason] = useState("");
+  const [grantPackage, setGrantPackage] = useState<PersonalPackageCode>("sederhana");
+  const [grantPackageTarget, setGrantPackageTarget] = useState("");
+  const [grantPackageReason, setGrantPackageReason] = useState("");
+  const [trialDays, setTrialDays] = useState("7");
+  const [notes, setNotes] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteKind, setInviteKind] = useState<"personal" | "vendor">("vendor");
+  const [inviteName, setInviteName] = useState("");
+  const [inviteReason, setInviteReason] = useState("");
   const actionKeys = React.useRef<Record<string, string>>({});
+  const loadSeq = React.useRef(0);
+
+  const filterParams = useCallback(
+    () =>
+      new URLSearchParams({
+        q: search, kind, status, role, trial,
+        page: String(page), pageSize: String(pageSize),
+      }),
+    [search, kind, status, role, trial, page, pageSize]
+  );
 
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
     setLoading(true);
     try {
       const headers = await authHeaders();
-      const params = new URLSearchParams({ q: search, kind, status });
-      const [usersRes, ordersRes] = await Promise.all([
-        fetch(`/api/admin/users?${params}`, { headers }),
+      const [usersRes, ordersRes, funnelRes] = await Promise.all([
+        fetch(`/api/admin/users?${filterParams()}`, { headers }),
         fetch("/api/admin/orders?status=pending", { headers }),
+        fetch("/api/admin/users/funnel", { headers }),
       ]);
       const usersPayload = await usersRes.json().catch(() => null);
       const ordersPayload = await ordersRes.json().catch(() => null);
+      const funnelPayload = await funnelRes.json().catch(() => null);
+      if (seq !== loadSeq.current) return;
       if (!usersRes.ok) throw new Error(usersPayload?.error || "Gagal memuat akun");
+      setError("");
       setUsers(usersPayload.users || []);
+      if (usersPayload.pagination) setPagination(usersPayload.pagination);
       setPendingOrders(ordersPayload?.orders || []);
+      if (funnelRes.ok) setFunnel(funnelPayload as Funnel);
       setSchemaMissing(
         Boolean(usersPayload.creditSchemaMissing || ordersPayload?.creditSchemaMissing)
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat akun");
+      if (seq === loadSeq.current) {
+        setError(err instanceof Error ? err.message : "Gagal memuat akun");
+      }
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
-  }, [search, kind, status]);
+  }, [filterParams]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), 250);
@@ -141,6 +246,8 @@ export default function AdminUsersPage() {
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal memuat detail");
       setDetail(payload as Detail);
+      setNotes((payload as Detail).user.notes || "");
+      setGrantPackageTarget((payload as Detail).trialInvitation?.id || "");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memuat detail");
     } finally {
@@ -180,12 +287,69 @@ export default function AdminUsersPage() {
     return actionKeys.current[intent];
   }
 
+  /** Konfirmasi tindakan sensitif + alasan wajib (tercatat di audit). */
+  function confirmReason(label: string): string | null {
+    if (!window.confirm(`${label}\n\nTindakan ini tercatat di audit log.`)) return null;
+    const reason = window.prompt("Alasan tindakan (wajib, tercatat di audit):");
+    if (!reason || reason.trim().length < 3) {
+      setError("Alasan wajib diisi minimal 3 karakter.");
+      return null;
+    }
+    return reason.trim();
+  }
+
+  async function exportCsv() {
+    setBusy("export");
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/users/export?${filterParams()}`, {
+        headers: await authHeaders(),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.error || "Ekspor gagal");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `nimantra-akun-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      const truncated = response.headers.get("X-Export-Truncated") === "1";
+      const exported = response.headers.get("X-Export-Rows");
+      setMessage(
+        truncated
+          ? `Ekspor CSV terpotong di ${exported} baris (batas ekspor) dan tercatat di audit log. Persempit filter untuk data lengkap.`
+          : `Ekspor CSV ${exported || ""} akun diunduh dan tercatat di audit log.`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ekspor gagal");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const funnelCards = funnel
+    ? [
+        { label: "Terdaftar", value: funnel.counts.registered, sub: `+${funnel.registered30d} / 30 hari` },
+        { label: "Onboarding selesai", value: funnel.counts.onboardingCompleted, sub: `${funnel.rates.onboardingRate}% dari terdaftar` },
+        { label: "Trial dimulai", value: funnel.counts.trialStarted, sub: `${funnel.rates.trialRate}% dari onboarding` },
+        { label: "Trial aktif", value: funnel.counts.trialActive, sub: "sedang berjalan" },
+        { label: "Trial habis belum upgrade", value: funnel.counts.trialExpiredNotUpgraded, sub: "perlu ditindaklanjuti" },
+        { label: "Upgrade berbayar", value: funnel.counts.upgraded, sub: `${funnel.rates.upgradeRate}% dari trial` },
+        { label: "Order lunas", value: funnel.counts.paidOrders, sub: `${funnel.counts.pendingOrders} menunggu` },
+        { label: "Dinonaktifkan", value: funnel.counts.suspended, sub: "akun suspend" },
+      ]
+    : [];
+
   return (
     <div className="animate-fade-in">
       <h1 className="admin-h1">Pengguna, Kredit Vendor & Paket Pribadi</h1>
       <p className="admin-p" style={{ marginBottom: 16 }}>
-        Atur role, status, plan kredit, dan pembayaran order. Setiap perubahan
-        tercatat di audit log.
+        Admin utama: corong konversi, role, status, trial, kredit, paket,
+        pembayaran, dan alih kepemilikan. Setiap perubahan hak tercatat di
+        audit log (siapa, kapan, alasannya).
       </p>
 
       {schemaMissing && (
@@ -195,13 +359,61 @@ export default function AdminUsersPage() {
         </div>
       )}
       {message && (
-        <div className="admin-alert" role="status" style={{ marginBottom: 16 }}>
-          {message}
-        </div>
+        <div className="admin-alert" role="status" style={{ marginBottom: 16 }}>{message}</div>
       )}
       {error && (
-        <div className="admin-alert error" role="alert" style={{ marginBottom: 16 }}>
-          {error}
+        <div className="admin-alert error" role="alert" style={{ marginBottom: 16 }}>{error}</div>
+      )}
+
+      {funnel && (
+        <div className="admin-card" style={{ marginBottom: 20 }}>
+          <strong>Corong konversi: daftar → onboarding → trial → upgrade</strong>
+          <p className="admin-p" style={{ marginTop: 4 }}>
+            Konversi keseluruhan {funnel.rates.overallRate}% ·{" "}
+            {funnel.byKind.map((row) => `${row.kind}: ${row.registered} terdaftar, ${row.upgraded} upgrade`).join(" · ")}
+          </p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginTop: 12 }}>
+            {funnelCards.map((card) => (
+              <div key={card.label} style={{ border: "1px solid var(--color-admin-border, #e2e8f0)", borderRadius: 12, padding: 12 }}>
+                <div className="admin-p">{card.label}</div>
+                <strong style={{ fontSize: 24 }}>{card.value}</strong>
+                <div className="admin-p">{card.sub}</div>
+              </div>
+            ))}
+          </div>
+          {(funnel.trialExpiringSoon.length > 0 || funnel.trialExpiredNotUpgraded.length > 0) && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 16 }}>
+              <div>
+                <strong>Trial hampir habis (≤48 jam)</strong>
+                {funnel.trialExpiringSoon.map((row) => (
+                  <p key={row.invitationId} className="admin-p">
+                    {row.ownerName || row.ownerEmail || row.slug} · /{row.slug} · habis {formatDateTime(row.expiresAt)}{" "}
+                    {row.ownerId && (
+                      <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+                        onClick={() => openDetail(row.ownerId as string)}>Detail</button>
+                    )}
+                  </p>
+                ))}
+                {funnel.trialExpiringSoon.length === 0 && <p className="admin-p">Tidak ada.</p>}
+              </div>
+              <div>
+                <strong>Trial habis, belum upgrade</strong>
+                {funnel.trialExpiredNotUpgraded.map((row) => (
+                  <p key={row.invitationId} className="admin-p">
+                    {row.ownerName || row.ownerEmail || row.slug} · /{row.slug} · habis {formatDateTime(row.expiresAt)}{" "}
+                    {row.whatsapp && (
+                      <a href={`https://wa.me/${row.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    )}{" "}
+                    {row.ownerId && (
+                      <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+                        onClick={() => openDetail(row.ownerId as string)}>Detail</button>
+                    )}
+                  </p>
+                ))}
+                {funnel.trialExpiredNotUpgraded.length === 0 && <p className="admin-p">Tidak ada.</p>}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -209,17 +421,7 @@ export default function AdminUsersPage() {
         <div className="admin-card" style={{ marginBottom: 20 }}>
           <strong>Order menunggu pembayaran ({pendingOrders.length})</strong>
           {pendingOrders.map((order) => (
-            <div
-              key={order.id}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: 10,
-                flexWrap: "wrap",
-                padding: "10px 0",
-                borderBottom: "1px solid var(--color-admin-border, #e2e8f0)",
-              }}
-            >
+            <div key={order.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid var(--color-admin-border, #e2e8f0)" }}>
               <span className="admin-p">
                 {order.buyer?.businessName || order.buyer?.email || order.accountId} ·{" "}
                 {order.productType === "personal_package"
@@ -227,41 +429,33 @@ export default function AdminUsersPage() {
                   : `${VENDOR_PLANS[order.productCode as VendorPlanCode]?.name || order.productCode} ${order.credits} kredit`}{" "}
                 · {formatRupiah(order.amountIdr)}
                 {order.invitationId ? " · termasuk upgrade undangan" : ""}
-                {order.paymentReference ? ` · ref: ${order.paymentReference}` : ""} ·{" "}
-                {formatDate(order.createdAt)}
+                {order.paymentReference ? ` · ref: ${order.paymentReference}` : ""} · {formatDate(order.createdAt)}
               </span>
               <span style={{ display: "flex", gap: 8 }}>
-                <button
-                  className="admin-btn admin-btn-primary"
-                  disabled={busy !== null}
-                  onClick={() =>
-                    act(`confirm:${order.id}`, async () => {
-                      const payload = await postJson(
-                        `/api/admin/orders/${order.id}/confirm`,
-                        {}
-                      );
+                <button className="admin-btn admin-btn-primary" disabled={busy !== null}
+                  onClick={() => {
+                    const reason = confirmReason("Konfirmasi pembayaran ini sebagai lunas?");
+                    if (!reason) return;
+                    void act(`confirm:${order.id}`, async () => {
+                      const payload = await postJson(`/api/admin/orders/${order.id}/confirm`, { reason });
                       return payload.trialUpgraded || payload.activated
                         ? "Pembayaran dikonfirmasi dan undangan ter-upgrade."
                         : order.productType === "personal_package"
                           ? "Pembayaran dikonfirmasi, paket siap dipakai."
                           : "Pembayaran dikonfirmasi, kredit terbit.";
-                    })
-                  }
-                >
+                    });
+                  }}>
                   Konfirmasi Lunas
                 </button>
-                <button
-                  className="admin-btn admin-btn-ghost"
-                  disabled={busy !== null}
+                <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
                   onClick={() => {
-                    const reason = window.prompt("Alasan penolakan pembayaran:");
+                    const reason = confirmReason("Tolak order ini?");
                     if (!reason) return;
                     void act(`reject:${order.id}`, async () => {
                       await postJson(`/api/admin/orders/${order.id}/reject`, { reason });
                       return "Order ditolak.";
                     });
-                  }}
-                >
+                  }}>
                   Tolak
                 </button>
               </span>
@@ -270,40 +464,94 @@ export default function AdminUsersPage() {
         </div>
       )}
 
+      <div className="admin-card" style={{ marginBottom: 20 }}>
+        <strong>Undang akun manual</strong>
+        <p className="admin-p" style={{ marginTop: 4 }}>
+          Email undangan dikirim Supabase Auth; akun dibuat member dan
+          menyelesaikan onboarding sendiri. Kata sandi tidak diketahui admin.
+        </p>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+          <input className="admin-input" style={{ flex: "1 1 220px" }} type="email"
+            placeholder="Email tujuan" value={inviteEmail}
+            onChange={(e) => setInviteEmail(e.target.value)} />
+          <input className="admin-input" style={{ flex: "1 1 180px" }}
+            placeholder="Nama (boleh kosong)" value={inviteName}
+            onChange={(e) => setInviteName(e.target.value)} />
+          <select className="admin-input" style={{ width: "auto" }} value={inviteKind}
+            onChange={(e) => setInviteKind(e.target.value as "personal" | "vendor")}>
+            <option value="vendor">Vendor</option>
+            <option value="personal">Pribadi</option>
+          </select>
+          <input className="admin-input" style={{ flex: "1 1 220px" }}
+            placeholder="Alasan undangan (wajib)" value={inviteReason}
+            onChange={(e) => setInviteReason(e.target.value)} />
+          <button className="admin-btn admin-btn-primary" disabled={busy !== null}
+            onClick={() => act("invite", async () => {
+              const intent = `invite:${inviteEmail}:${inviteKind}`;
+              const payload = await postJson("/api/admin/users/invite", {
+                email: inviteEmail, accountKind: inviteKind,
+                displayName: inviteName, reason: inviteReason,
+                idempotencyKey: keyFor(intent),
+              });
+              delete actionKeys.current[intent];
+              setInviteEmail(""); setInviteName(""); setInviteReason("");
+              return payload.existing
+                ? "Email sudah punya akun, tidak diundang ulang."
+                : "Undangan akun terkirim ke email tujuan.";
+            })}>
+            Kirim Undangan
+          </button>
+        </div>
+      </div>
+
       <div className="admin-card" style={{ marginBottom: 20, padding: "0.75rem 1rem" }}>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <input
-            className="admin-input"
-            style={{ flex: "1 1 220px" }}
-            placeholder="Cari email, nama, atau usaha…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select className="admin-input" style={{ width: "auto" }} value={kind} onChange={(e) => setKind(e.target.value)}>
+          <input className="admin-input" style={{ flex: "1 1 220px" }}
+            placeholder="Cari email, nama, usaha, WhatsApp…" value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          <select className="admin-input" style={{ width: "auto" }} value={kind} onChange={(e) => { setKind(e.target.value); setPage(1); }}>
             <option value="all">Semua jenis</option>
             <option value="vendor">Vendor</option>
             <option value="personal">Pribadi</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className="admin-input" style={{ width: "auto" }} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
             <option value="all">Semua status</option>
             <option value="active">Aktif</option>
             <option value="pending_payment">Menunggu pembayaran</option>
             <option value="pending_onboarding">Onboarding</option>
             <option value="suspended">Dinonaktifkan</option>
           </select>
+          <select className="admin-input" style={{ width: "auto" }} value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }}>
+            <option value="all">Semua role</option>
+            <option value="member">Member</option>
+            <option value="super_admin">Admin utama</option>
+          </select>
+          <select className="admin-input" style={{ width: "auto" }} value={trial} onChange={(e) => { setTrial(e.target.value); setPage(1); }}>
+            <option value="all">Semua trial</option>
+            <option value="available">Trial tersedia</option>
+            <option value="active">Trial aktif</option>
+            <option value="expired">Trial habis</option>
+            <option value="upgraded">Sudah upgrade</option>
+            <option value="revoked">Trial dicabut</option>
+          </select>
+          <select className="admin-input" style={{ width: "auto" }} value={pageSize}
+            onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
+            {[10, 25, 50, 100].map((size) => (
+              <option key={size} value={size}>{size}/halaman</option>
+            ))}
+          </select>
+          <button className="admin-btn admin-btn-ghost" disabled={busy !== null} onClick={() => void exportCsv()}>
+            Ekspor CSV
+          </button>
         </div>
       </div>
 
-      <div className="admin-table-container" style={{ marginBottom: 20 }}>
+      <div className="admin-table-container" style={{ marginBottom: 12 }}>
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Akun</th>
-              <th>Jenis / Role</th>
-              <th>Status</th>
-              <th>Plan / Trial</th>
-              <th>Kredit</th>
-              <th>Undangan</th>
+              <th>Akun</th><th>Jenis / Role</th><th>Status</th>
+              <th>Plan / Trial</th><th>Kredit</th><th>Undangan</th>
               <th style={{ textAlign: "right" }}>Aksi</th>
             </tr>
           </thead>
@@ -318,6 +566,7 @@ export default function AdminUsersPage() {
                   <td>
                     <strong>{user.businessName || user.displayName || "—"}</strong>
                     <div className="admin-p">{user.email}</div>
+                    <div className="admin-p">daftar {formatDate(user.createdAt)}</div>
                   </td>
                   <td>{user.accountKind || "—"} / {user.role}</td>
                   <td>{user.status}</td>
@@ -325,13 +574,8 @@ export default function AdminUsersPage() {
                   <td>{user.accountKind === "vendor" ? user.creditBalance : "—"}</td>
                   <td>{user.invitationCount}</td>
                   <td style={{ textAlign: "right" }}>
-                    <button
-                      className="admin-btn admin-btn-ghost"
-                      disabled={busy !== null}
-                      onClick={() => openDetail(user.userId)}
-                    >
-                      Detail
-                    </button>
+                    <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+                      onClick={() => openDetail(user.userId)}>Detail</button>
                   </td>
                 </tr>
               ))
@@ -339,92 +583,156 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
       </div>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
+        <button className="admin-btn admin-btn-ghost" disabled={busy !== null || page <= 1}
+          onClick={() => setPage((value) => Math.max(1, value - 1))}>Sebelumnya</button>
+        <span className="admin-p">
+          Menampilkan {pagination.from}–{pagination.to} dari {pagination.total} akun ·
+          halaman {pagination.page} dari {pagination.totalPages}
+        </span>
+        <button className="admin-btn admin-btn-ghost"
+          disabled={busy !== null || page >= pagination.totalPages}
+          onClick={() => setPage((value) => value + 1)}>Berikutnya</button>
+      </div>
 
       {detail && (
         <div className="admin-card">
-          <strong>
-            {detail.user.businessName || detail.user.displayName || detail.user.email}
-          </strong>
+          <strong>{detail.user.businessName || detail.user.displayName || detail.user.email}</strong>
           <p className="admin-p" style={{ marginTop: 6 }}>
             {detail.user.email} · {detail.user.accountKind || "jenis belum dipilih"} ·{" "}
             {detail.user.role} · {detail.user.status} · trial {detail.user.trialState}
+            {detail.trialInvitation
+              ? ` · undangan trial /${detail.trialInvitation.slug} s.d. ${formatDateTime(detail.trialInvitation.expiresAt)}`
+              : ""}
             {detail.user.whatsapp ? ` · WA ${detail.user.whatsapp}` : ""}
             {detail.user.suspendReason ? ` · suspend: ${detail.user.suspendReason}` : ""}
+            {detail.user.invitedAt ? ` · diundang ${formatDate(detail.user.invitedAt)}` : ""}
           </p>
           <p className="admin-p">
             Saldo kredit: <strong>{detail.credit?.available ?? 0}</strong>
             {detail.credit?.nextExpiryAt
               ? ` · kedaluwarsa terdekat ${formatDate(detail.credit.nextExpiryAt)}`
               : ""}
+            {(detail.entitlements?.length || 0) > 0
+              ? ` · hak paket belum terpakai: ${detail.entitlements?.map((row) => row.productCode).join(", ")}`
+              : ""}
           </p>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0" }}>
             {detail.user.status === "suspended" ? (
               <button className="admin-btn admin-btn-primary" disabled={busy !== null}
-                onClick={() => act("activate", async () => {
-                  await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "activate" });
-                  return "Akun diaktifkan kembali.";
-                })}>
-                Aktifkan Akun
-              </button>
+                onClick={() => {
+                  const reason = confirmReason("Aktifkan kembali akun ini?");
+                  if (!reason) return;
+                  void act("activate", async () => {
+                    await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "activate", reason });
+                    return "Akun diaktifkan kembali.";
+                  });
+                }}>Aktifkan Akun</button>
             ) : (
               <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
                 onClick={() => {
-                  const reason = window.prompt("Alasan menonaktifkan akun:");
+                  const reason = confirmReason("Nonaktifkan akun ini? Pemilik tidak bisa masuk admin.");
                   if (!reason) return;
                   void act("suspend", async () => {
                     await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "suspend", reason });
                     return "Akun dinonaktifkan.";
                   });
-                }}>
-                Nonaktifkan Akun
-              </button>
+                }}>Nonaktifkan Akun</button>
             )}
             <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-              onClick={() => act("role", async () => {
+              onClick={() => {
                 const next = detail.user.role === "super_admin" ? "member" : "super_admin";
-                await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "set_role", value: next });
-                return `Role diubah menjadi ${next}.`;
-              })}>
+                const reason = confirmReason(
+                  next === "super_admin"
+                    ? "Jadikan akun ini admin utama? Ia mendapat akses penuh."
+                    : "Turunkan admin utama ini menjadi member?"
+                );
+                if (!reason) return;
+                void act("role", async () => {
+                  await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "set_role", value: next, reason });
+                  return `Role diubah menjadi ${next}.`;
+                });
+              }}>
               {detail.user.role === "super_admin" ? "Turunkan ke Member" : "Jadikan Admin Utama"}
             </button>
             <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-              onClick={() => act("kind", async () => {
+              onClick={() => {
                 const next = detail.user.accountKind === "vendor" ? "personal" : "vendor";
-                await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "set_kind", value: next });
-                return `Jenis akun diubah menjadi ${next}.`;
-              })}>
-              Ubah Jenis Akun
-            </button>
+                const reason = confirmReason(`Ubah jenis akun menjadi ${next}?`);
+                if (!reason) return;
+                void act("kind", async () => {
+                  await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "set_kind", value: next, reason });
+                  return `Jenis akun diubah menjadi ${next}.`;
+                });
+              }}>Ubah Jenis Akun</button>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
             <div>
-              <strong>Sesuaikan kredit</strong>
+              <strong>Trial</strong>
+              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                <input className="admin-input" inputMode="numeric" style={{ width: 90 }}
+                  aria-label="Hari perpanjangan trial" value={trialDays}
+                  onChange={(e) => setTrialDays(e.target.value)} />
+                <button className="admin-btn admin-btn-primary" disabled={busy !== null}
+                  onClick={() => {
+                    const reason = confirmReason(`Perpanjang trial ${trialDays} hari? RSVP/ucapan tetap mati.`);
+                    if (!reason) return;
+                    void act("trial-extend", async () => {
+                      const intent = `trial-extend:${detail.user.userId}:${trialDays}:${reason}`;
+                      const payload = await postJson(`/api/admin/users/${detail.user.userId}/trial`, {
+                        action: "extend", days: Number(trialDays), reason,
+                        idempotencyKey: keyFor(intent),
+                      });
+                      delete actionKeys.current[intent];
+                      return `Trial diperpanjang sampai ${formatDateTime(payload.expiresAt)}.`;
+                    });
+                  }}>Perpanjang Trial</button>
+              </div>
+              <button className="admin-btn admin-btn-ghost" style={{ marginTop: 8 }} disabled={busy !== null}
+                onClick={() => {
+                  const reason = confirmReason(
+                    "Beri trial ulang? Undangan trial lama diarsipkan dan akun boleh membuat satu trial baru."
+                  );
+                  if (!reason) return;
+                  void act("trial-reset", async () => {
+                    const intent = `trial-reset:${detail.user.userId}:${reason}`;
+                    await postJson(`/api/admin/users/${detail.user.userId}/trial`, {
+                      action: "reset", reason, idempotencyKey: keyFor(intent),
+                    });
+                    delete actionKeys.current[intent];
+                    return "Trial ulang diberikan, akun bisa membuat undangan trial baru.";
+                  });
+                }}>Beri Trial Ulang</button>
+            </div>
+
+            <div>
+              <strong>Sesuaikan kredit vendor</strong>
               <input className="admin-input" style={{ marginTop: 8 }} inputMode="numeric"
                 placeholder="Delta, mis. 5 atau -2" value={creditDelta}
                 onChange={(e) => setCreditDelta(e.target.value)} />
               <input className="admin-input" style={{ marginTop: 8 }}
                 placeholder="Alasan (wajib)" value={creditReason}
                 onChange={(e) => setCreditReason(e.target.value)} />
-              <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }}
-                disabled={busy !== null}
-                onClick={() => act("credit", async () => {
-                  const intent = `credit:${detail.user.userId}:${creditDelta}:${creditReason}`;
-                  const payload = await postJson(`/api/admin/users/${detail.user.userId}/credit`, {
-                    delta: Number(creditDelta),
-                    reason: creditReason,
-                    idempotencyKey: keyFor(intent),
+              <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
+                onClick={() => {
+                  if (!window.confirm("Terapkan penyesuaian kredit ini?")) return;
+                  void act("credit", async () => {
+                    const intent = `credit:${detail.user.userId}:${creditDelta}:${creditReason}`;
+                    const payload = await postJson(`/api/admin/users/${detail.user.userId}/credit`, {
+                      delta: Number(creditDelta), reason: creditReason,
+                      idempotencyKey: keyFor(intent),
+                    });
+                    delete actionKeys.current[intent];
+                    setCreditDelta(""); setCreditReason("");
+                    return `Kredit disesuaikan. Saldo sekarang ${payload.balance}.`;
                   });
-                  delete actionKeys.current[intent];
-                  setCreditDelta(""); setCreditReason("");
-                  return `Kredit disesuaikan. Saldo sekarang ${payload.balance}.`;
-                })}>
-                Terapkan Penyesuaian
-              </button>
+                }}>Terapkan Penyesuaian</button>
             </div>
+
             <div>
-              <strong>Beri plan manual</strong>
+              <strong>Beri plan kredit manual</strong>
               <select className="admin-input" style={{ marginTop: 8 }} value={grantPlan}
                 onChange={(e) => setGrantPlan(e.target.value as VendorPlanCode)}>
                 {Object.values(VENDOR_PLANS).map((plan) => (
@@ -436,25 +744,155 @@ export default function AdminUsersPage() {
               <input className="admin-input" style={{ marginTop: 8 }}
                 placeholder="Alasan (wajib)" value={grantReason}
                 onChange={(e) => setGrantReason(e.target.value)} />
-              <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }}
-                disabled={busy !== null}
-                onClick={() => act("grant", async () => {
-                  const intent = `grant:${detail.user.userId}:${grantPlan}:${grantReason}`;
-                  const payload = await postJson(`/api/admin/users/${detail.user.userId}/plan`, {
-                    planCode: grantPlan,
-                    reason: grantReason,
-                    idempotencyKey: keyFor(intent),
+              <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
+                onClick={() => {
+                  if (!window.confirm(`Beri plan ${grantPlan} tanpa pembayaran?`)) return;
+                  void act("grant", async () => {
+                    const intent = `grant:${detail.user.userId}:${grantPlan}:${grantReason}`;
+                    const payload = await postJson(`/api/admin/users/${detail.user.userId}/plan`, {
+                      planCode: grantPlan, reason: grantReason,
+                      idempotencyKey: keyFor(intent),
+                    });
+                    delete actionKeys.current[intent];
+                    setGrantReason("");
+                    return `Plan ${grantPlan} diberikan. Saldo sekarang ${payload.balance}.`;
                   });
-                  delete actionKeys.current[intent];
-                  setGrantReason("");
-                  return `Plan ${grantPlan} diberikan. Saldo sekarang ${payload.balance}.`;
-                })}>
-                Beri Plan
-              </button>
+                }}>Beri Plan</button>
+            </div>
+
+            <div>
+              <strong>Beri paket pribadi manual</strong>
+              <select className="admin-input" style={{ marginTop: 8 }} value={grantPackage}
+                onChange={(e) => setGrantPackage(e.target.value as PersonalPackageCode)}>
+                {Object.values(PERSONAL_PACKAGES).map((plan) => (
+                  <option key={plan.code} value={plan.code}>
+                    {plan.name} — {formatRupiah(plan.priceIdr)} · {plan.activeMonths} bulan · galeri {plan.galleryMax}
+                  </option>
+                ))}
+              </select>
+              <select className="admin-input" style={{ marginTop: 8 }} value={grantPackageTarget}
+                onChange={(e) => setGrantPackageTarget(e.target.value)}>
+                <option value="">Tanpa target (hak buat 1 undangan)</option>
+                {detail.invitations
+                  .filter((inv) => !inv.deletedAt && ["trial", "personal_package"].includes(inv.entitlementType))
+                  .map((inv) => (
+                    <option key={inv.id} value={inv.id}>
+                      Upgrade /{inv.slug} ({inv.packageCode || inv.entitlementType})
+                    </option>
+                  ))}
+              </select>
+              <input className="admin-input" style={{ marginTop: 8 }}
+                placeholder="Alasan (wajib)" value={grantPackageReason}
+                onChange={(e) => setGrantPackageReason(e.target.value)} />
+              <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
+                onClick={() => {
+                  if (!window.confirm(`Beri ${PERSONAL_PACKAGES[grantPackage].name} tanpa pembayaran?`)) return;
+                  void act("grant-package", async () => {
+                    const intent = `grant-package:${detail.user.userId}:${grantPackage}:${grantPackageTarget}:${grantPackageReason}`;
+                    const payload = await postJson(`/api/admin/users/${detail.user.userId}/package`, {
+                      packageCode: grantPackage,
+                      invitationId: grantPackageTarget || null,
+                      reason: grantPackageReason,
+                      idempotencyKey: keyFor(intent),
+                    });
+                    delete actionKeys.current[intent];
+                    setGrantPackageReason("");
+                    return payload.activated
+                      ? "Paket diberikan dan undangan ter-upgrade."
+                      : "Paket diberikan sebagai hak buat 1 undangan.";
+                  });
+                }}>Beri Paket</button>
+            </div>
+
+            <div>
+              <strong>Catatan internal</strong>
+              <textarea className="admin-input" style={{ marginTop: 8, minHeight: 76 }}
+                placeholder="Catatan admin utama (tidak terlihat member)" value={notes}
+                onChange={(e) => setNotes(e.target.value)} />
+              <button className="admin-btn admin-btn-ghost" style={{ marginTop: 8 }} disabled={busy !== null}
+                onClick={() => act("notes", async () => {
+                  const response = await fetch(`/api/admin/users/${detail.user.userId}`, {
+                    method: "PATCH",
+                    headers: await authHeaders({ "Content-Type": "application/json" }),
+                    body: JSON.stringify({ notes }),
+                  });
+                  const payload = await response.json().catch(() => null);
+                  if (!response.ok) throw new Error(payload?.error || "Gagal menyimpan catatan");
+                  return "Catatan internal tersimpan.";
+                })}>Simpan Catatan</button>
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, marginTop: 20 }}>
+          <div style={{ marginTop: 20 }}>
+            <strong>Undangan akun ini</strong>
+            {detail.invitations.map((inv) => (
+              <div key={inv.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "8px 0", borderBottom: "1px solid var(--color-admin-border, #e2e8f0)" }}>
+                <span className="admin-p">
+                  /{inv.slug} · {inv.entitlementType}
+                  {inv.packageCode ? ` (${inv.packageCode})` : ""} ·{" "}
+                  {inv.isActive === false ? "nonaktif" : "aktif"} · s.d. {formatDate(inv.expiresAt)}
+                  {inv.deletedAt ? " · terhapus" : ""}
+                </span>
+                {!inv.deletedAt && (
+                  <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+                      onClick={() => {
+                        const action = inv.isActive === false ? "activate" : "deactivate";
+                        const reason = confirmReason(`${action === "activate" ? "Aktifkan" : "Nonaktifkan"} undangan /${inv.slug}?`);
+                        if (!reason) return;
+                        void act(`inv-${action}:${inv.id}`, async () => {
+                          const intent = `inv:${inv.id}:${action}:${reason}`;
+                          await postJson(`/api/admin/users/${detail.user.userId}/invitations/${inv.id}`, {
+                            action, reason, idempotencyKey: keyFor(intent),
+                          });
+                          delete actionKeys.current[intent];
+                          return action === "activate" ? "Undangan diaktifkan." : "Undangan dinonaktifkan.";
+                        });
+                      }}>
+                      {inv.isActive === false ? "Aktifkan" : "Nonaktifkan"}
+                    </button>
+                    <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+                      onClick={() => {
+                        const daysText = window.prompt("Perpanjang masa aktif berapa hari? (1-366)", "30");
+                        if (!daysText) return;
+                        const reason = confirmReason(`Perpanjang /${inv.slug} ${daysText} hari?`);
+                        if (!reason) return;
+                        void act(`inv-extend:${inv.id}`, async () => {
+                          const intent = `inv-extend:${inv.id}:${daysText}:${reason}`;
+                          const payload = await postJson(`/api/admin/users/${detail.user.userId}/invitations/${inv.id}`, {
+                            action: "extend", days: Number(daysText), reason,
+                            idempotencyKey: keyFor(intent),
+                          });
+                          delete actionKeys.current[intent];
+                          return `Undangan diperpanjang sampai ${formatDateTime(payload.invitation?.expiresAt)}.`;
+                        });
+                      }}>Perpanjang</button>
+                    <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+                      onClick={() => {
+                        const targetEmail = window.prompt(
+                          "Alihkan kepemilikan ke email akun terdaftar:\n(RSVP, ucapan, dan daftar share ikut berpindah)"
+                        );
+                        if (!targetEmail) return;
+                        const reason = confirmReason(`Alihkan /${inv.slug} ke ${targetEmail}?`);
+                        if (!reason) return;
+                        void act(`inv-transfer:${inv.id}`, async () => {
+                          const intent = `inv-transfer:${inv.id}:${targetEmail}:${reason}`;
+                          await postJson(`/api/admin/users/${detail.user.userId}/invitations/${inv.id}`, {
+                            action: "transfer", targetEmail, reason,
+                            idempotencyKey: keyFor(intent),
+                          });
+                          delete actionKeys.current[intent];
+                          return `Kepemilikan /${inv.slug} dialihkan ke ${targetEmail}.`;
+                        });
+                      }}>Alihkan Pemilik</button>
+                  </span>
+                )}
+              </div>
+            ))}
+            {detail.invitations.length === 0 && <p className="admin-p">Belum ada undangan.</p>}
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 20 }}>
             <div>
               <strong>Lot kredit</strong>
               {(detail.credit?.lots || []).map((lot) => (
@@ -463,22 +901,23 @@ export default function AdminUsersPage() {
                 </p>
               ))}
               {(detail.credit?.lots || []).length === 0 && <p className="admin-p">Belum ada lot kredit.</p>}
-              <strong style={{ display: "block", marginTop: 12 }}>Undangan</strong>
-              {detail.invitations.map((inv) => (
-                <p key={inv.id} className="admin-p">
-                  /{inv.slug} · {inv.entitlementType}
-                  {inv.packageCode ? ` (${inv.packageCode})` : ""} · aktif s.d. {formatDate(inv.expiresAt)}
-                  {inv.deletedAt ? " · terhapus" : ""}
+              <strong style={{ display: "block", marginTop: 12 }}>Order terakhir</strong>
+              {detail.orders.map((order) => (
+                <p key={order.id} className="admin-p">
+                  {order.productType === "personal_package" ? "Paket" : "Kredit"} {order.productCode} ·{" "}
+                  {formatRupiah(order.amountIdr)} · {order.paymentStatus}
+                  {order.paymentMethod === "manual_grant" ? " · pemberian admin" : ""}
+                  {order.consumedAt ? " · hak terpakai" : ""} · {formatDate(order.createdAt)}
                 </p>
               ))}
-              {detail.invitations.length === 0 && <p className="admin-p">Belum ada undangan.</p>}
+              {detail.orders.length === 0 && <p className="admin-p">Belum ada order.</p>}
             </div>
             <div>
               <strong>Ledger kredit</strong>
               {detail.ledger.map((row) => (
                 <p key={row.id} className="admin-p">
                   {row.delta > 0 ? `+${row.delta}` : row.delta} · {row.source}
-                  {row.reason ? ` · ${row.reason}` : ""} · {formatDate(row.createdAt)}
+                  {row.reason ? ` · ${row.reason}` : ""} · {formatDateTime(row.createdAt)}
                 </p>
               ))}
               {detail.ledger.length === 0 && <p className="admin-p">Belum ada mutasi kredit.</p>}
@@ -486,7 +925,8 @@ export default function AdminUsersPage() {
               {detail.audit.map((row) => (
                 <p key={row.id} className="admin-p">
                   {row.action}
-                  {row.reason ? ` · ${row.reason}` : ""} · {formatDate(row.createdAt)}
+                  {row.actorEmail ? ` · oleh ${row.actorEmail}` : ""}
+                  {row.reason ? ` · ${row.reason}` : ""} · {formatDateTime(row.createdAt)}
                 </p>
               ))}
               {detail.audit.length === 0 && <p className="admin-p">Belum ada audit.</p>}
