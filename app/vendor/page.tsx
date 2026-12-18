@@ -5,7 +5,7 @@ import {
   LandingFaqSection,
   LandingFooter,
   LandingNav,
-  NimantraOrderForm,
+  NimantraPartnerForm,
 } from "../LandingChrome";
 import {
   VendorCommissionSimulator,
@@ -72,18 +72,15 @@ export default async function VendorPage() {
               <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 18px" }}>
                 Isi data usaha atau WO kamu di bawah untuk mendapatkan skema harga mitra.
               </p>
-              <NimantraOrderForm
-                content={content}
-                submitLabel="Kirim Pengajuan Mitra"
-                defaultPackage={content.packages[content.packages.length - 1]?.name}
-              />
+              <NimantraPartnerForm content={content} />
             </div>
           </div>
         </section>
 
         <section className={styles.section}>
           <div className={styles.container}>
-            <div className={styles.folderGrid4}>
+            <h2 className={styles.sectionTitle}>{partner.highlightsTitle}</h2>
+            <div className={styles.folderGrid4} style={{ marginTop: 28 }}>
               {partner.highlights.map((item, i) => (
                 <article key={i} className={styles.folderCard}>
                   <span className={styles.folderCardNum}>{String(i + 1).padStart(2, "0")}</span>
@@ -95,6 +92,7 @@ export default async function VendorPage() {
 
             <VendorCommissionSimulator
               commissionText={partner.commission}
+              commissionRate={partner.commissionRate}
               packages={content.packages}
             />
           </div>

@@ -27,6 +27,8 @@ export type LandingTemplate = {
 export type LandingPackage = {
   name: string;
   price: string;
+  /** Harga numerik (rupiah) untuk simulator; teks price hanya tampilan. */
+  priceValue: number;
   period: string;
   description: string;
   features: string[];
@@ -40,6 +42,8 @@ export type LandingTestimonial = {
 };
 
 export type LandingFaq = {
+  /** Kategori tab FAQ, diedit di CMS (bukan dari urutan). */
+  category: string;
   question: string;
   answer: string;
 };
@@ -98,8 +102,11 @@ export type LandingContent = {
   partner: {
     title: string;
     subtitle: string;
+    highlightsTitle: string;
     highlights: LandingFeature[];
     commission: string;
+    /** Persen komisi numerik untuk simulator; teks commission hanya tampilan. */
+    commissionRate: number;
     pageTitle: string;
     pageSubtitle: string;
     sections: LandingPartnerSection[];
@@ -117,6 +124,7 @@ export type LandingContent = {
     title: string;
     subtitle: string;
     story: string;
+    valuesTitle: string;
     values: LandingFeature[];
     sections: LandingPartnerSection[];
   };
@@ -344,6 +352,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       name: "Paket Sederhana",
       price: "Rp 99.000",
+      priceValue: 99000,
       period: "sekali bayar",
       description: "Untuk pasangan yang ingin undangan digital rapi dan siap bagikan tanpa ribet.",
       features: [
@@ -359,6 +368,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       name: "Paket Favorit",
       price: "Rp 149.000",
+      priceValue: 149000,
       period: "sekali bayar",
       description: "Paket paling lengkap untuk kebanyakan pasangan, dengan amplop digital dan musik latar.",
       features: [
@@ -374,6 +384,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       name: "Paket Premium",
       price: "Rp 249.000",
+      priceValue: 249000,
       period: "sekali bayar",
       description: "Pengalaman paling sinematik dengan video latar dan prioritas pengerjaan.",
       features: [
@@ -430,41 +441,49 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   ],
   faqs: [
     {
+      category: "Pembuatan",
       question: "Berapa lama undangan saya aktif?",
       answer:
         "Tergantung paket yang dipilih: Paket Sederhana aktif 6 bulan, Paket Favorit 12 bulan, dan Paket Premium 24 bulan, terhitung sejak undangan selesai dibuat. Masa aktif bisa diperpanjang dengan menghubungi kami lewat WhatsApp.",
     },
     {
+      category: "Pembuatan",
       question: "Berapa lama proses pembuatannya?",
       answer:
         "Umumnya 1–2 hari kerja setelah data dan foto lengkap kami terima. Paket Premium mendapat prioritas pengerjaan 1 hari kerja. Pratinjau selalu dikirim untuk kamu periksa sebelum undangan dibagikan.",
     },
     {
+      category: "Fitur & Revisi",
       question: "Bisakah saya meminta revisi?",
       answer:
         "Bisa. Paket Sederhana mencakup revisi hingga 2 kali, Paket Favorit hingga 5 kali, dan Paket Premium revisi sepuasnya sebelum hari H. Revisi meliputi perbaikan teks, tanggal, lokasi, dan penggantian foto.",
     },
     {
+      category: "Pembuatan",
       question: "Data apa saja yang perlu saya siapkan?",
       answer:
         "Nama kedua mempelai beserta nama orang tua, tanggal dan lokasi akad/resepsi, foto pilihan, serta nomor rekening atau QRIS bila ingin memakai amplop digital. Bila belum lengkap, kamu bisa mengirimnya menyusul lewat WhatsApp.",
     },
     {
+      category: "Fitur & Revisi",
       question: "Bagaimana tamu membuka undangannya?",
       answer:
         "Tamu cukup mengetuk tautan yang kamu bagikan. Undangan terbuka langsung di browser ponsel tanpa perlu memasang aplikasi, dan nama tamu bisa tampil di sampulnya agar terasa personal.",
     },
     {
+      category: "Pembuatan",
       question: "Bagaimana cara pembayarannya?",
       answer:
         "Pembayaran dilakukan sekali bayar lewat transfer bank atau QRIS setelah kamu memilih paket. Pengerjaan dimulai setelah pembayaran terkonfirmasi, dan tidak ada biaya bulanan selama masa aktif paketmu.",
     },
     {
+      category: "Fitur & Revisi",
       question: "Saya tidak punya foto prewedding, bisa tetap pesan?",
       answer:
         "Bisa. Beberapa template dirancang tanpa foto wajah, misalnya Monogram Sakinah dan Ilustrasi Berdua, dan template lain tetap tampil indah dengan foto sederhana dari ponsel.",
     },
     {
+      category: "Fitur & Revisi",
       question: "Bisakah mengganti template setelah undangan jadi?",
       answer:
         "Bisa, selama masih dalam masa revisi paketmu. Sampaikan template pengganti yang kamu inginkan lewat WhatsApp, dan kami pindahkan isi undanganmu ke desain baru tersebut.",
@@ -489,6 +508,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     title: "Punya klien yang akan menikah? Tawarkan Nimantra.",
     subtitle:
       "Untuk wedding organizer, fotografer, MUA, dekorasi, percetakan, dan reseller undangan digital: tawarkan katalog Nimantra ke klienmu, kami yang membuatkan undangannya sampai siap dibagikan.",
+    highlightsTitle: "Keuntungan menjadi mitra Nimantra",
     highlights: [
       {
         title: "Katalog siap ditunjukkan",
@@ -508,6 +528,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     ],
     commission:
       "Komisi 20% dari harga paket untuk setiap pesanan mitra yang berhasil, dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank. Tanpa minimum pemesanan dan tanpa biaya pendaftaran. Angka ini dummy contoh — ganti ketentuan finalnya di CMS admin sebelum dipromosikan.",
+    commissionRate: 20,
     pageTitle: "Kemitraan Vendor & Reseller Nimantra",
     pageSubtitle:
       "Halaman ini menjelaskan cara kerja sama, pembagian peran, dan hal-hal yang perlu disepakati sebelum kamu menawarkan undangan digital Nimantra ke klienmu.",
@@ -539,31 +560,37 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     ],
     faqs: [
       {
+        category: "Komisi & Alur",
         question: "Berapa komisi untuk vendor atau reseller?",
         answer:
           "Komisi contohnya 20% dari harga paket untuk setiap pesanan yang berhasil. Angka ini dummy dan bisa kamu ganti dengan skema final di CMS admin.",
       },
       {
+        category: "Ketentuan",
         question: "Apakah ada jumlah minimum pemesanan?",
         answer:
           "Tidak ada. Kamu bisa mulai dari satu pesanan klien pertamamu, tanpa biaya pendaftaran dan tanpa target bulanan.",
       },
       {
+        category: "Komisi & Alur",
         question: "Siapa yang membuatkan undangannya?",
         answer:
           "Nimantra yang membuatkan undangan dari data klien yang kamu kirim lewat WhatsApp, lalu pratinjaunya dikirim untuk diperiksa sebelum dibagikan.",
       },
       {
+        category: "Ketentuan",
         question: "Apakah undangan bisa memakai nama usaha saya?",
         answer:
           "Pada skema contoh ini undangan tampil dengan merek Nimantra, dan kamu boleh memakai materi promosi resmi kami. Ketentuan merek final bisa diubah di CMS.",
       },
       {
+        category: "Komisi & Alur",
         question: "Bagaimana cara pembayaran komisinya?",
         answer:
           "Komisi direkap setiap bulan dan dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank, disertai rincian pesanan yang menjadi dasar perhitungan.",
       },
       {
+        category: "Ketentuan",
         question: "Apakah saya boleh menentukan harga sendiri?",
         answer:
           "Harga jual ke klien mengikuti harga paket di halaman ini agar penawaran tetap konsisten. Skema harga khusus vendor bisa disepakati tertulis dan dicatat di CMS.",
@@ -637,6 +664,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       "Nimantra membantu calon pengantin membagikan kabar bahagia lewat satu tautan yang indah di ponsel tamu — tanpa harus bisa desain, tanpa bolak-balik mengurus cetakan.",
     story:
       "Nimantra berangkat dari pengamatan sederhana: undangan adalah kesan pertama pernikahan kalian, tetapi mengurusnya sering menjadi beban terakhir di tengah persiapan yang sudah padat.\n\nKarena itu kami memilih jalan yang berbeda. Kalian memilih desain dari katalog yang bisa dilihat langsung demonya, mengirim data lewat WhatsApp, dan kami yang membuatkan undangannya sampai siap dibagikan — lengkap dengan RSVP, ucapan, galeri, peta lokasi, hitung mundur, dan amplop digital.\n\nSetiap template dirancang sebagai dunia kecilnya sendiri: satu adegan, satu benda ikonik, satu material. Ada gerbang kaca taman yang membuka, sulur yang terurai, sampai tenun dan ukiran adat — agar sampul undangan terasa seperti memasuki hari itu, bukan sekadar membuka halaman.\n\nTeks halaman ini contoh awal dan siap direvisi pemilik dari CMS.",
+    valuesTitle: "Yang kami pegang",
     values: [
       {
         title: "Dibuatkan sampai jadi",
@@ -703,6 +731,12 @@ function cleanText(value: unknown, fallback: string, max = MAX_TEXT): string {
   if (typeof value !== "string") return fallback;
   const trimmed = value.trim().slice(0, max);
   return trimmed;
+}
+
+function cleanNumber(value: unknown, fallback: number, min: number, max: number): number {
+  const n = typeof value === "number" ? value : typeof value === "string" ? Number(value.replace(/[^0-9.]/g, "")) : NaN;
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
 }
 
 function cleanUrl(value: unknown, fallback: string): string {
@@ -822,6 +856,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       return {
         name: cleanText(item.name, fallback.name, 120),
         price: cleanText(item.price, fallback.price, 60),
+        priceValue: cleanNumber(item.priceValue, fallback.priceValue, 0, 100_000_000),
         period: cleanText(item.period, fallback.period, 80),
         description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
         features: features.length > 0 ? features : fallback.features,
@@ -846,6 +881,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     faqs: cleanList(root.faqs, d.faqs, 12, (item, index) => {
       const fallback = d.faqs[index] ?? d.faqs[0];
       return {
+        category: cleanText(item.category, fallback.category, 80) || fallback.category,
         question: cleanText(item.question, fallback.question, 300),
         answer: cleanText(item.answer, fallback.answer, MAX_LONG_TEXT),
       };
@@ -867,6 +903,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     partner: {
       title: cleanText(partner.title, d.partner.title, 240),
       subtitle: cleanText(partner.subtitle, d.partner.subtitle, MAX_LONG_TEXT),
+      highlightsTitle: cleanText(partner.highlightsTitle, d.partner.highlightsTitle, 200) || d.partner.highlightsTitle,
       highlights: cleanList(partner.highlights, d.partner.highlights, 6, (item, index) => {
         const fallback = d.partner.highlights[index] ?? d.partner.highlights[0];
         return {
@@ -875,6 +912,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         };
       }),
       commission: cleanText(partner.commission, d.partner.commission, MAX_LONG_TEXT),
+      commissionRate: cleanNumber(partner.commissionRate, d.partner.commissionRate, 0, 100),
       pageTitle: cleanText(partner.pageTitle, d.partner.pageTitle, 240),
       pageSubtitle: cleanText(partner.pageSubtitle, d.partner.pageSubtitle, MAX_LONG_TEXT),
       sections: cleanList(partner.sections, d.partner.sections, 10, (item, index) => {
@@ -887,7 +925,8 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       faqs: cleanList(partner.faqs, d.partner.faqs, 12, (item, index) => {
         const fallback = d.partner.faqs[index] ?? d.partner.faqs[0];
         return {
-          question: cleanText(item.question, fallback.question, 300),
+          category: cleanText(item.category, fallback.category, 80) || fallback.category,
+        question: cleanText(item.question, fallback.question, 300),
           answer: cleanText(item.answer, fallback.answer, MAX_LONG_TEXT),
         };
       }),
@@ -917,6 +956,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       title: cleanText(about.title, d.about.title, 300),
       subtitle: cleanText(about.subtitle, d.about.subtitle, MAX_LONG_TEXT),
       story: cleanText(about.story, d.about.story, 8000),
+      valuesTitle: cleanText(about.valuesTitle, d.about.valuesTitle, 200) || d.about.valuesTitle,
       values: cleanList(about.values, d.about.values, 8, (item, index) => {
         const fallback = d.about.values[index] ?? d.about.values[0];
         return {

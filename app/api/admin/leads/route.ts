@@ -1,0 +1,74 @@
+import { NextResponse } from "next/server";
+import { requireAuthenticatedAdmin } from "@/lib/server-auth";
+import { LEAD_STATUSES } from "@/lib/lead-validation";
+
+/** Lead submissions inbox: list, update status, delete. Admin-only. */
+export async function GET(request: Request) {
+  const auth = await requireAuthenticatedAdmin(request);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+
+  const { data, error } = await auth.supabase
+    .from("lead_submissions")
+    .select("id, kind, status, name, whatsapp, source, payload, created_at")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) {
+    console.error("[admin/leads] list failed:", error.message);
+    const missing = error.code === "42P01" || /lead_submissions/.test(error.message);
+    return NextResponse.json(
+      {
+        error: missing
+          ? "Tabel lead_submissions belum ada. Jalankan supabase/lead_submissions.sql di Supabase SQL Editor."
+          : "Gagal memuat kiriman masuk",
+        setupRequired: missing,
+      },
+      { status: missing ? 503 : 500 }
+    );
+  }
+  return NextResponse.json({ leads: data ?? [] });
+}
+
+export async function PATCH(request: Request) {
+  const auth = await requireAuthenticatedAdmin(request);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  let body: unknown;
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const { id, status } = (body ?? {}) as { id?: unknown; status?: unknown };
+  if (
+    typeof id !== "string" || !id ||
+    typeof status !== "string" ||
+    !(LEAD_STATUSES as readonly string[]).includes(status)
+  ) {
+    return NextResponse.json({ error: "id/status tidak valid" }, { status: 400 });
+  }
+  const { error } = await auth.supabase
+    .from("lead_submissions")
+    .update({ status })
+    .eq("id", id);
+  if (error) {
+    console.error("[admin/leads] update failed:", error.message);
+    return NextResponse.json({ error: "Gagal memperbarui status" }, { status: 500 });
+  }
+  return NextResponse.json({ success: true });
+}
+
+export async function DELETE(request: Request) {
+  const auth = await requireAuthenticatedAdmin(request);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  let body: unknown;
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const { id } = (body ?? {}) as { id?: unknown };
+  if (typeof id !== "string" || !id) {
+    return NextResponse.json({ error: "id tidak valid" }, { status: 400 });
+  }
+  const { error } = await auth.supabase.from("lead_submissions").delete().eq("id", id);
+  if (error) {
+    console.error("[admin/leads] delete failed:", error.message);
+    return NextResponse.json({ error: "Gagal menghapus kiriman" }, { status: 500 });
+  }
+  return NextResponse.json({ success: true });
+}

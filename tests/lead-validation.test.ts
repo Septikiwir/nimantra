@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { validateLeadInput } from "../lib/lead-validation.ts";
+
+test("order lead validates and normalizes whatsapp", () => {
+  const result = validateLeadInput({
+    kind: "order",
+    source: "about-us",
+    name: "Alya",
+    whatsapp: "0812-3456-7890",
+    couple: "Alya & Bima",
+    eventDate: "2026-09-26",
+    themeCategory: "Floral Romantis",
+    packageName: "Paket Favorit",
+    website: "",
+  });
+  assert.ok(result.ok);
+  if (result.ok) {
+    assert.equal(result.value.whatsapp, "6281234567890");
+    assert.equal(result.value.payload.packageName, "Paket Favorit");
+  }
+});
+
+test("partner lead requires business fields and known type", () => {
+  const ok = validateLeadInput({
+    kind: "partner",
+    name: "Kirana",
+    whatsapp: "+62 812 3456 7890",
+    businessName: "Kirana WO",
+    city: "Jakarta",
+    businessType: "Wedding Organizer",
+    monthlyClients: "6–10 klien",
+  });
+  assert.ok(ok.ok);
+  const badType = validateLeadInput({
+    kind: "partner",
+    name: "Kirana",
+    whatsapp: "081234567890",
+    businessName: "Kirana WO",
+    city: "Jakarta",
+    businessType: "Apa saja",
+  });
+  assert.equal(badType.ok, false);
+  const missing = validateLeadInput({ kind: "partner", name: "Kirana", whatsapp: "081234567890" });
+  assert.equal(missing.ok, false);
+});
+
+test("honeypot and unexpected fields are rejected", () => {
+  assert.equal(
+    validateLeadInput({ kind: "order", name: "Bot", whatsapp: "081234567890", website: "spam" }).ok,
+    false
+  );
+  assert.equal(
+    validateLeadInput({ kind: "order", name: "A", whatsapp: "081234567890", status: "selesai" }).ok,
+    false
+  );
+  assert.equal(
+    validateLeadInput({ kind: "order", name: "A", whatsapp: "123" }).ok,
+    false
+  );
+});

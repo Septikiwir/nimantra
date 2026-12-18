@@ -8,28 +8,18 @@ import type {
 import CmsBody from "../CmsBody";
 import styles from "../page.module.css";
 
-function parseIdrPrice(raw: string): number {
-  const digits = raw.replace(/[^0-9]/g, "");
-  const num = Number.parseInt(digits, 10);
-  return Number.isFinite(num) ? num : 0;
-}
-
-function parsePercentRate(text: string): number {
-  const match = text.match(/(\d+(?:[.,]\d+)?)\s*%/);
-  if (!match) return 20;
-  const parsed = Number.parseFloat(match[1].replace(",", "."));
-  return Number.isFinite(parsed) && parsed > 0 && parsed <= 100 ? parsed : 20;
-}
-
 function formatRupiah(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
 export function VendorCommissionSimulator({
   commissionText,
+  commissionRate,
   packages,
 }: {
   commissionText: string;
+  /** Persen komisi numerik dari CMS; teks hanya untuk ditampilkan. */
+  commissionRate: number;
   packages: LandingPackage[];
 }) {
   const safePackages = useMemo(
@@ -40,6 +30,7 @@ export function VendorCommissionSimulator({
             {
               name: "Paket Favorit",
               price: "Rp 149.000",
+              priceValue: 149000,
               period: "12 bulan",
               description: "",
               features: [],
@@ -56,13 +47,8 @@ export function VendorCommissionSimulator({
   const [selectedPkgIdx, setSelectedPkgIdx] = useState(highlightedIdx);
   const [clientCount, setClientCount] = useState(5);
 
-  const commissionRate = useMemo(
-    () => parsePercentRate(commissionText),
-    [commissionText]
-  );
-
   const currentPkg = safePackages[selectedPkgIdx] ?? safePackages[0];
-  const pkgPrice = parseIdrPrice(currentPkg.price);
+  const pkgPrice = currentPkg.priceValue;
   const perOrderCommission = Math.round((pkgPrice * commissionRate) / 100);
   const monthlyCommission = perOrderCommission * clientCount;
 

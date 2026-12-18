@@ -1,0 +1,214 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { adminFetch } from "@/lib/admin-client";
+import { LEAD_STATUSES } from "@/lib/lead-validation";
+
+type Lead = {
+  id: string;
+  kind: "order" | "partner";
+  status: string;
+  name: string;
+  whatsapp: string;
+  source: string;
+  payload: Record<string, string>;
+  created_at: string;
+};
+
+const PAYLOAD_LABELS: Record<string, string> = {
+  couple: "Nama mempelai",
+  eventDate: "Tanggal acara",
+  themeCategory: "Gaya tema",
+  packageName: "Paket",
+  businessName: "Nama usaha",
+  city: "Kota layanan",
+  businessType: "Jenis usaha",
+  monthlyClients: "Perkiraan klien/bulan",
+  note: "Catatan",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  baru: "Baru",
+  dihubungi: "Dihubungi",
+  selesai: "Selesai",
+  arsip: "Arsip",
+};
+
+function formatWib(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date) + " WIB";
+}
+
+export default function AdminLeadsPage() {
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [kindFilter, setKindFilter] = useState<"all" | "order" | "partner">("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await adminFetch<{ leads: Lead[] }>("/api/admin/leads");
+      setLeads(data.leads);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal memuat kiriman masuk");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const visible = useMemo(
+    () =>
+      leads.filter(
+        (lead) =>
+          (kindFilter === "all" || lead.kind === kindFilter) &&
+          (statusFilter === "all" || lead.status === statusFilter)
+      ),
+    [leads, kindFilter, statusFilter]
+  );
+  const newCount = leads.filter((lead) => lead.status === "baru").length;
+
+  async function setStatus(lead: Lead, status: string) {
+    setLeads((prev) => prev.map((l) => (l.id === lead.id ? { ...l, status } : l)));
+    try {
+      await adminFetch("/api/admin/leads", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id, status }),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal memperbarui status");
+      void load();
+    }
+  }
+
+  async function remove(lead: Lead) {
+    if (!window.confirm(`Hapus kiriman dari ${lead.name}?`)) return;
+    setLeads((prev) => prev.filter((l) => l.id !== lead.id));
+    try {
+      await adminFetch("/api/admin/leads", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id }),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menghapus kiriman");
+      void load();
+    }
+  }
+
+  return (
+    <div style={{ display: "grid", gap: "1.25rem", padding: "1.5rem", maxWidth: 1100, margin: "0 auto", width: "100%" }}>
+      <div>
+        <h1 className="admin-h1">Kiriman Masuk</h1>
+        <p className="admin-p" style={{ margin: "0.35rem 0 0" }}>
+          Pengajuan dari form pesanan dan form kemitraan vendor tersimpan di sini
+          {newCount > 0 ? ` — ${newCount} belum ditindaklanjuti.` : "."}
+        </p>
+      </div>
+
+      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+        <label style={{ display: "grid", gap: "0.35rem" }}>
+          <span className="admin-label">Jenis</span>
+          <select className="admin-input" value={kindFilter} onChange={(e) => setKindFilter(e.target.value as typeof kindFilter)}>
+            <option value="all">Semua</option>
+            <option value="order">Pesanan undangan</option>
+            <option value="partner">Kemitraan vendor</option>
+          </select>
+        </label>
+        <label style={{ display: "grid", gap: "0.35rem" }}>
+          <span className="admin-label">Status</span>
+          <select className="admin-input" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="all">Semua</option>
+            {LEAD_STATUSES.map((status) => (
+              <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+            ))}
+          </select>
+        </label>
+        <button type="button" className="admin-btn admin-btn-ghost" style={{ alignSelf: "end" }} onClick={() => void load()}>
+          Muat ulang
+        </button>
+      </div>
+
+      {error && (
+        <div className="admin-card" style={{ padding: "1rem 1.25rem", color: "#b91c1c" }} role="alert">
+          {error}
+        </div>
+      )}
+      {loading ? (
+        <p className="admin-p">Memuat kiriman…</p>
+      ) : visible.length === 0 && !error ? (
+        <div className="admin-card" style={{ padding: "2rem", textAlign: "center" }}>
+          <p className="admin-p" style={{ margin: 0 }}>
+            Belum ada kiriman{kindFilter !== "all" || statusFilter !== "all" ? " untuk filter ini" : ""}.
+            Kiriman baru dari form pesanan dan kemitraan akan muncul di sini.
+          </p>
+        </div>
+      ) : (
+        visible.map((lead) => (
+          <article key={lead.id} className="admin-card" style={{ padding: "1.25rem", display: "grid", gap: "0.75rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", alignItems: "flex-start" }}>
+              <div>
+                <strong style={{ fontSize: "1.05rem" }}>{lead.name}</strong>{" "}
+                <span className="admin-helper">
+                  {lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"}
+                  {lead.source ? ` · dari ${lead.source}` : ""} · {formatWib(lead.created_at)}
+                </span>
+                <div className="admin-helper" style={{ marginTop: 2 }}>WhatsApp: +{lead.whatsapp}</div>
+              </div>
+              <label style={{ display: "grid", gap: "0.35rem" }}>
+                <span className="admin-label">Status</span>
+                <select className="admin-input" value={lead.status} onChange={(e) => void setStatus(lead, e.target.value)}>
+                  {LEAD_STATUSES.map((status) => (
+                    <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {Object.keys(lead.payload).length > 0 && (
+              <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.5rem 1.5rem", margin: 0 }}>
+                {Object.entries(lead.payload).map(([key, value]) => (
+                  <div key={key}>
+                    <dt className="admin-helper">{PAYLOAD_LABELS[key] ?? key}</dt>
+                    <dd style={{ margin: 0, fontWeight: 600 }}>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+              <a
+                className="admin-btn admin-btn-primary"
+                href={`https://wa.me/${lead.whatsapp}?text=${encodeURIComponent(
+                  lead.kind === "partner"
+                    ? `Halo ${lead.name}, terima kasih sudah mengajukan kemitraan vendor Nimantra. Kami tindak lanjuti di sini ya.`
+                    : `Halo ${lead.name}, terima kasih sudah mengisi form pesanan undangan Nimantra. Kami bantu lanjutkan di sini ya.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Chat WhatsApp
+              </a>
+              <button type="button" className="admin-btn admin-btn-danger" onClick={() => void remove(lead)}>
+                Hapus
+              </button>
+            </div>
+          </article>
+        ))
+      )}
+    </div>
+  );
+}
