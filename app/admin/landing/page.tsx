@@ -16,6 +16,18 @@ type LoadResult = {
   updatedAt?: string | null;
 };
 
+type PageId = "landing" | "katalog" | "vendor" | "blog" | "about" | "contact" | "umum";
+
+const PAGES: { id: PageId; label: string; path: string; description: string }[] = [
+  { id: "landing", label: "Landing", path: "/", description: "Halaman utama: hero, fitur, harga, cara pesan, testimoni, FAQ, section vendor, dan CTA penutup." },
+  { id: "katalog", label: "Katalog", path: "/katalog", description: "Nama jual, badge, karakter desain, dan tautan demo tiap template. Template yang sama juga tampil di section katalog landing." },
+  { id: "vendor", label: "Vendor", path: "/vendor", description: "Halaman kemitraan /vendor: judul, komisi, sorotan, panduan bertahap, dan FAQ kemitraan." },
+  { id: "blog", label: "Blog", path: "/blog", description: "Judul halaman blog dan artikel-artikelnya." },
+  { id: "about", label: "About Us", path: "/about-us", description: "Cerita, nilai, dan bagian tambahan halaman /about-us." },
+  { id: "contact", label: "Contact Us", path: "/contact-us", description: "Judul, checklist sebelum chat, dan catatan halaman /contact-us. Kanal kontaknya ada di tab Pengaturan Umum." },
+  { id: "umum", label: "Pengaturan Umum", path: "/", description: "Kontak dan media sosial yang dipakai semua halaman: tombol WhatsApp, footer, dan halaman kontak." },
+];
+
 const grid: React.CSSProperties = {
   display: "grid",
   gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
@@ -67,12 +79,15 @@ function Section({
   description,
   children,
   action,
+  show = true,
 }: {
   title: string;
   description: string;
   children: React.ReactNode;
   action?: React.ReactNode;
+  show?: boolean;
 }) {
+  if (!show) return null;
   return (
     <section className="admin-card" style={{ padding: "1.5rem" }}>
       <div
@@ -100,11 +115,17 @@ function ItemBox({
   title,
   onRemove,
   children,
+  collapsible,
+  defaultOpen = true,
 }: {
   title: string;
   onRemove?: () => void;
   children: React.ReactNode;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
 }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const expanded = !collapsible || open;
   return (
     <div
       style={{
@@ -115,15 +136,26 @@ function ItemBox({
         gap: "1rem",
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <strong>{title}</strong>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
+        {collapsible ? (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setOpen((v) => !v)}
+            style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left", font: "inherit" }}
+          >
+            <strong>{expanded ? "▾" : "▸"} {title}</strong>
+          </button>
+        ) : (
+          <strong>{title}</strong>
+        )}
         {onRemove && (
           <button type="button" className="admin-btn admin-btn-danger" onClick={onRemove}>
             Hapus
           </button>
         )}
       </div>
-      {children}
+      {expanded && children}
     </div>
   );
 }
@@ -135,12 +167,16 @@ export default function LandingCmsPage() {
   const [notice, setNotice] = useState<Notice>(null);
   const [setupRequired, setSetupRequired] = useState(false);
   const [savedOnce, setSavedOnce] = useState(false);
+  const [activePage, setActivePage] = useState<PageId>("landing");
+  const [baseline, setBaseline] = useState<LandingContent>(DEFAULT_LANDING_CONTENT);
+  const [templateQuery, setTemplateQuery] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const result = await adminFetch<LoadResult>("/api/admin/landing");
       setContent(result.data);
+      setBaseline(result.data);
       setSavedOnce(result.saved);
       setSetupRequired(Boolean(result.setupRequired));
     } catch (error) {
@@ -166,6 +202,7 @@ export default function LandingCmsPage() {
         body: JSON.stringify(content),
       });
       setContent(result.data);
+      setBaseline(result.data);
       setSavedOnce(true);
       setSetupRequired(false);
       setNotice({
@@ -184,12 +221,48 @@ export default function LandingCmsPage() {
   const patch = <K extends keyof LandingContent>(key: K, value: LandingContent[K]) =>
     setContent((prev) => ({ ...prev, [key]: value }));
 
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const pageDirty = (page: PageId): boolean => {
+    switch (page) {
+      case "landing":
+        return !(
+          same(content.hero, baseline.hero) && same(content.features, baseline.features) &&
+          same(content.packages, baseline.packages) && same(content.steps, baseline.steps) &&
+          same(content.testimonials, baseline.testimonials) && same(content.faqs, baseline.faqs) &&
+          same(content.cta, baseline.cta) &&
+          content.partner.title === baseline.partner.title &&
+          content.partner.subtitle === baseline.partner.subtitle
+        );
+      case "katalog":
+        return !same(content.templates, baseline.templates);
+      case "vendor":
+        return !same(
+          [content.partner.commission, content.partner.commissionRate, content.partner.highlightsTitle,
+           content.partner.pageTitle, content.partner.pageSubtitle, content.partner.highlights,
+           content.partner.sections, content.partner.faqs],
+          [baseline.partner.commission, baseline.partner.commissionRate, baseline.partner.highlightsTitle,
+           baseline.partner.pageTitle, baseline.partner.pageSubtitle, baseline.partner.highlights,
+           baseline.partner.sections, baseline.partner.faqs]
+        );
+      case "blog":
+        return !same(content.blog, baseline.blog);
+      case "about":
+        return !same(content.about, baseline.about);
+      case "contact":
+        return !same(content.contactPage, baseline.contactPage);
+      case "umum":
+        return !same(content.contact, baseline.contact);
+    }
+  };
+  const dirty = PAGES.some((page) => pageDirty(page.id));
+  const active = PAGES.find((page) => page.id === activePage) ?? PAGES[0];
+
   if (loading) {
     return (
       <div className="animate-fade-in">
         <header className="admin-page-head">
           <div>
-            <h1 className="admin-h1">Konten Landing</h1>
+            <h1 className="admin-h1">Konten Website</h1>
             <p className="admin-p">Memuat konten…</p>
           </div>
         </header>
@@ -201,13 +274,15 @@ export default function LandingCmsPage() {
     <div className="animate-fade-in" style={{ paddingBottom: "6rem" }}>
       <header className="admin-page-head">
         <div>
-          <h1 className="admin-h1">Konten Landing</h1>
+          <h1 className="admin-h1">Konten Website</h1>
           <p className="admin-p">
-            Edit isi halaman utama di sini. Perubahan tampil di landing tanpa perlu deploy ulang.
+            Pilih halaman di bawah, isi field halaman itu saja, lalu simpan sekali untuk semua
+            halaman. Perubahan tampil tanpa perlu deploy ulang; berpindah tab tidak menghapus editan
+            yang belum disimpan.
           </p>
         </div>
-        <a href="/" target="_blank" rel="noopener noreferrer" className="admin-btn admin-btn-ghost">
-          Lihat Landing
+        <a href={active.path} target="_blank" rel="noopener noreferrer" className="admin-btn admin-btn-ghost">
+          Lihat Halaman {active.label}
         </a>
       </header>
 
@@ -238,21 +313,60 @@ export default function LandingCmsPage() {
         </div>
       )}
 
+      <nav aria-label="Pilih halaman yang diedit" className="admin-card" style={{ padding: "0.75rem", marginBottom: "1.25rem" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+          {PAGES.map((page) => {
+            const selected = page.id === activePage;
+            return (
+              <button
+                key={page.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setActivePage(page.id)}
+                className={`admin-btn ${selected ? "admin-btn-primary" : "admin-btn-ghost"}`}
+                style={{ display: "grid", gap: "0.1rem", textAlign: "left", padding: "0.55rem 0.9rem" }}
+              >
+                <span>
+                  {page.label}
+                  {pageDirty(page.id) && <span aria-label="ada perubahan belum disimpan" title="Ada perubahan belum disimpan"> •</span>}
+                </span>
+                <span style={{ fontSize: "0.72rem", opacity: 0.75 }}>{page.path}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="admin-p" style={{ margin: "0.75rem 0 0" }}>
+          <strong>{active.label}</strong> — {active.description}
+        </p>
+      </nav>
+
       <div style={stack}>
-        <Section title="Hero" description="Bagian paling atas landing dan mockup ponselnya.">
+        <Section show={activePage === "landing"} title="Hero" description="Bagian paling atas landing dan mockup ponselnya.">
           <div style={grid}>
-            <Field label="Badge" value={content.hero.badge} onChange={(v) => patch("hero", { ...content.hero, badge: v })} />
+            <Field label="Badge" helper="Label kecil di atas judul, contoh: 24 template pilihan." value={content.hero.badge} onChange={(v) => patch("hero", { ...content.hero, badge: v })} />
             <Field label="Judul" value={content.hero.title} onChange={(v) => patch("hero", { ...content.hero, title: v })} />
-            <Field label="Judul aksen (hijau miring)" value={content.hero.titleAccent} onChange={(v) => patch("hero", { ...content.hero, titleAccent: v })} />
+            <Field label="Judul aksen (bagian judul yang berganti gaya font)" helper="Frasa penutup judul yang dianimasikan di hero." value={content.hero.titleAccent} onChange={(v) => patch("hero", { ...content.hero, titleAccent: v })} />
             <Field label="Nama di mockup ponsel" value={content.hero.coupleNames} onChange={(v) => patch("hero", { ...content.hero, coupleNames: v })} placeholder="Contoh: Alya & Bima" />
             <Field label="Baris acara di mockup" value={content.hero.eventLine} onChange={(v) => patch("hero", { ...content.hero, eventLine: v })} placeholder="Contoh: Sabtu, 12 Desember 2026" />
           </div>
           <Field label="Subjudul" textarea value={content.hero.subtitle} onChange={(v) => patch("hero", { ...content.hero, subtitle: v })} />
         </Section>
 
-        <Section title="Katalog Template" description="Nama jual dan tautan demo untuk template di registry (V1–V4 dan template baru). ID template tidak bisa diubah dari CMS.">
-          {content.templates.map((tpl, i) => (
-            <ItemBox key={i} title={templateLabel(tpl.version)}>
+        <Section show={activePage === "katalog"} title="Katalog Template" description="Nama jual dan tautan demo untuk template di registry (V1–V4 dan template baru). ID template tidak bisa diubah dari CMS.">
+          <Field
+            label="Cari template"
+            value={templateQuery}
+            onChange={setTemplateQuery}
+            placeholder="Ketik nama template, contoh: Taman"
+            helper={`${content.templates.length} template. Klik nama template untuk membuka field-nya; yang lain tetap tertutup agar ringkas.`}
+          />
+          {content.templates
+            .map((tpl, i) => ({ tpl, i }))
+            .filter(({ tpl }) =>
+              `${tpl.name} ${templateLabel(tpl.version)}`.toLowerCase().includes(templateQuery.trim().toLowerCase())
+            )
+            .map(({ tpl, i }) => (
+            <ItemBox key={tpl.version} title={tpl.name || templateLabel(tpl.version)} collapsible defaultOpen={false}>
               <div style={grid}>
                 <Field
                   label="Nama template"
@@ -280,11 +394,14 @@ export default function LandingCmsPage() {
                 onChange={(v) => patch("templates", content.templates.map((t, j) => (j === i ? { ...t, character: v } : t)))}
               />
             </ItemBox>
-          ))}
+            ))}
+          {content.templates.every(
+            (tpl) => !`${tpl.name} ${templateLabel(tpl.version)}`.toLowerCase().includes(templateQuery.trim().toLowerCase())
+          ) && <p className="admin-p">Tidak ada template yang cocok dengan pencarian itu.</p>}
         </Section>
 
         <Section
-          title="Fitur"
+          show={activePage === "landing"} title="Fitur"
           description="Kartu fitur bento. Kartu pertama tampil lebar berwarna hijau gelap."
           action={
             content.features.length < 9 ? (
@@ -307,7 +424,7 @@ export default function LandingCmsPage() {
         </Section>
 
         <Section
-          title="Harga / Paket"
+          show={activePage === "landing"} title="Harga / Paket"
           description="Harga dummy Rp 000.000 wajib diganti harga asli, termasuk masa aktif dan revisi."
           action={
             content.packages.length < 4 ? (
@@ -363,7 +480,7 @@ export default function LandingCmsPage() {
           ))}
         </Section>
 
-        <Section title="Cara Pesan" description="Langkah-langkah pemesanan.">
+        <Section show={activePage === "landing"} title="Cara Pesan" description="Langkah-langkah pemesanan.">
           {content.steps.map((step, i) => (
             <ItemBox key={i} title={`Langkah ${i + 1}`}>
               <Field label="Judul" value={step.title} onChange={(v) => patch("steps", content.steps.map((s, j) => (j === i ? { ...s, title: v } : s)))} />
@@ -373,7 +490,7 @@ export default function LandingCmsPage() {
         </Section>
 
         <Section
-          title="Testimoni"
+          show={activePage === "landing"} title="Testimoni"
           description="Hanya tampilkan testimoni asli yang sudah mendapat izin. Yang ada sekarang dummy."
           action={
             content.testimonials.length < 9 ? (
@@ -399,7 +516,7 @@ export default function LandingCmsPage() {
         </Section>
 
         <Section
-          title="FAQ"
+          show={activePage === "landing"} title="FAQ"
           description="Pertanyaan yang sering ditanyakan calon pelanggan."
           action={
             content.faqs.length < 12 ? (
@@ -412,7 +529,9 @@ export default function LandingCmsPage() {
           {content.faqs.map((faq, i) => (
             <ItemBox
               key={i}
-              title={`FAQ ${i + 1}`}
+              collapsible
+              defaultOpen={false}
+              title={faq.question ? `FAQ ${i + 1}: ${faq.question}` : `FAQ ${i + 1}`}
               onRemove={content.faqs.length > 1 ? () => patch("faqs", content.faqs.filter((_, j) => j !== i)) : undefined}
             >
               <Field label="Kategori tab (Pembuatan / Fitur & Revisi)" value={faq.category} onChange={(v) => patch("faqs", content.faqs.map((x, j) => (j === i ? { ...x, category: v } : x)))} />
@@ -422,12 +541,20 @@ export default function LandingCmsPage() {
           ))}
         </Section>
 
-                <Section
-          title="Vendor & Reseller"
-          description="Section kemitraan di landing dan halaman khusus /vendor. Komisi dan syarat final belum ditetapkan — isi setelah diputuskan, jangan menjanjikan angka sebelum tertulis di sini."
+        <Section
+          show={activePage === "landing"}
+          title="Section Vendor di Landing"
+          description="Blok kemitraan di halaman utama yang mengantar ke /vendor. Isi halaman vendornya sendiri ada di tab Vendor."
         >
-          <Field label="Judul section landing" value={content.partner.title} onChange={(v) => patch("partner", { ...content.partner, title: v })} />
-          <Field label="Subjudul section landing" textarea value={content.partner.subtitle} onChange={(v) => patch("partner", { ...content.partner, subtitle: v })} />
+          <Field label="Judul section" value={content.partner.title} onChange={(v) => patch("partner", { ...content.partner, title: v })} />
+          <Field label="Subjudul section" textarea value={content.partner.subtitle} onChange={(v) => patch("partner", { ...content.partner, subtitle: v })} />
+        </Section>
+
+        <Section
+          show={activePage === "vendor"}
+          title="Halaman Vendor & Reseller"
+          description="Isi halaman khusus /vendor. Komisi dan syarat final belum ditetapkan — isi setelah diputuskan, jangan menjanjikan angka sebelum tertulis di sini."
+        >
           <Field
             label="Komisi & harga khusus (perlu ditetapkan)"
             textarea
@@ -459,7 +586,7 @@ export default function LandingCmsPage() {
           {content.partner.sections.map((section, i) => (
             <ItemBox
               key={i}
-              title={`Bagian halaman vendor ${i + 1}`}
+              collapsible defaultOpen={false} title={`Bagian ${i + 1}: ${section.title}`}
               onRemove={content.partner.sections.length > 1 ? () => patch("partner", { ...content.partner, sections: content.partner.sections.filter((_, j) => j !== i) }) : undefined}
             >
               <Field label="Judul bagian" value={section.title} onChange={(v) => patch("partner", { ...content.partner, sections: content.partner.sections.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
@@ -480,7 +607,7 @@ export default function LandingCmsPage() {
           {content.partner.faqs.map((faq, i) => (
             <ItemBox
               key={i}
-              title={`FAQ kemitraan ${i + 1}`}
+              collapsible defaultOpen={false} title={faq.question ? `FAQ kemitraan ${i + 1}: ${faq.question}` : `FAQ kemitraan ${i + 1}`}
               onRemove={content.partner.faqs.length > 1 ? () => patch("partner", { ...content.partner, faqs: content.partner.faqs.filter((_, j) => j !== i) }) : undefined}
             >
               <Field label="Kategori tab (Komisi & Alur / Ketentuan)" value={faq.category} onChange={(v) => patch("partner", { ...content.partner, faqs: content.partner.faqs.map((x, j) => (j === i ? { ...x, category: v } : x)) })} />
@@ -496,7 +623,7 @@ export default function LandingCmsPage() {
         </Section>
 
         <Section
-          title="Blog"
+          show={activePage === "blog"} title="Blog"
           description="Halaman /blog dan artikelnya. Artikel default adalah dummy realistis siap diganti. Slug menjadi alamat artikel, contoh /blog/memilih-template-undangan-digital."
         >
           <Field label="Judul halaman /blog" value={content.blog.title} onChange={(v) => patch("blog", { ...content.blog, title: v })} />
@@ -504,7 +631,7 @@ export default function LandingCmsPage() {
           {content.blog.articles.map((article, i) => (
             <ItemBox
               key={i}
-              title={`Artikel ${i + 1}`}
+              collapsible defaultOpen={false} title={`Artikel ${i + 1}: ${article.title}`}
               onRemove={content.blog.articles.length > 1 ? () => patch("blog", { ...content.blog, articles: content.blog.articles.filter((_, j) => j !== i) }) : undefined}
             >
               <div style={grid}>
@@ -531,7 +658,7 @@ export default function LandingCmsPage() {
         </Section>
 
         <Section
-          title="About Us"
+          show={activePage === "about"} title="About Us"
           description="Halaman /about-us: cerita, nilai, dan bagian tambahan. Teks default dummy jujur siap direvisi."
         >
           <Field label="Judul halaman /about-us" value={content.about.title} onChange={(v) => patch("about", { ...content.about, title: v })} />
@@ -562,7 +689,7 @@ export default function LandingCmsPage() {
           {content.about.sections.map((section, i) => (
             <ItemBox
               key={i}
-              title={`Bagian ${i + 1}`}
+              collapsible defaultOpen={false} title={`Bagian ${i + 1}: ${section.title}`}
               onRemove={content.about.sections.length > 1 ? () => patch("about", { ...content.about, sections: content.about.sections.filter((_, j) => j !== i) }) : undefined}
             >
               <Field label="Judul bagian" value={section.title} onChange={(v) => patch("about", { ...content.about, sections: content.about.sections.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
@@ -583,7 +710,7 @@ export default function LandingCmsPage() {
         </Section>
 
         <Section
-          title="Contact Us"
+          show={activePage === "contact"} title="Contact Us"
           description="Halaman /contact-us. Kanal kontaknya mengikuti section Kontak & Media Sosial di bawah; di sini judul, checklist sebelum chat, dan catatannya."
         >
           <Field label="Judul halaman /contact-us" value={content.contactPage.title} onChange={(v) => patch("contactPage", { ...content.contactPage, title: v })} />
@@ -606,7 +733,7 @@ export default function LandingCmsPage() {
           <Field label="Catatan bawah checklist" textarea value={content.contactPage.note} onChange={(v) => patch("contactPage", { ...content.contactPage, note: v })} />
         </Section>
 
-        <Section title="Kontak & Media Sosial" description="Nomor WhatsApp di sini mengisi semua tombol chat di landing. Kosongkan bila belum siap; tombol akan mengarah ke bagian Cara Pesan.">
+        <Section show={activePage === "umum"} title="Kontak & Media Sosial" description="Nomor WhatsApp di sini mengisi semua tombol chat di landing. Kosongkan bila belum siap; tombol akan mengarah ke bagian Cara Pesan.">
           <div style={grid}>
             <Field
               label="Nomor WhatsApp"
@@ -623,7 +750,7 @@ export default function LandingCmsPage() {
           </div>
         </Section>
 
-        <Section title="CTA Penutup" description="Panel hijau besar di bagian bawah landing.">
+        <Section show={activePage === "landing"} title="CTA Penutup" description="Panel hijau besar di bagian bawah landing.">
           <Field label="Judul" value={content.cta.title} onChange={(v) => patch("cta", { ...content.cta, title: v })} />
           <Field label="Subjudul" textarea value={content.cta.subtitle} onChange={(v) => patch("cta", { ...content.cta, subtitle: v })} />
         </Section>
@@ -637,16 +764,25 @@ export default function LandingCmsPage() {
           padding: "1rem 0",
           background: "var(--color-admin-bg, #f8fafc)",
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
           gap: "0.75rem",
         }}
       >
-        <button type="button" className="admin-btn admin-btn-ghost" onClick={load} disabled={saving}>
-          Muat Ulang
-        </button>
-        <button type="button" className="admin-btn admin-btn-primary" onClick={save} disabled={saving}>
-          {saving ? "Menyimpan…" : "Simpan Konten Landing"}
-        </button>
+        <span className="admin-p" role="status">
+          {dirty
+            ? "Ada perubahan belum disimpan (tanda • di tab halaman). Simpan sekali untuk semua halaman."
+            : "Semua perubahan sudah tersimpan."}
+        </span>
+        <span style={{ display: "flex", gap: "0.75rem" }}>
+          <button type="button" className="admin-btn admin-btn-ghost" onClick={load} disabled={saving}>
+            Muat Ulang
+          </button>
+          <button type="button" className="admin-btn admin-btn-primary" onClick={save} disabled={saving}>
+            {saving ? "Menyimpan…" : "Simpan Semua Perubahan"}
+          </button>
+        </span>
       </div>
     </div>
   );
