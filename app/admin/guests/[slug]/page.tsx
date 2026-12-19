@@ -8,6 +8,7 @@ import { adminFetch } from "@/lib/admin-client";
 import SharePanel from "./SharePanel";
 import { useToast } from "../../../Toast";
 import { attendanceRate } from "@/lib/member-guest-analytics";
+import { csvCell } from "@/lib/csv";
 
 type Rsvp = { id: string; name: string; attendance: string; created_at?: string };
 type Wish = { id: string; name: string; message: string; created_at?: string };
@@ -36,9 +37,8 @@ function formatTanggal(iso?: string): string {
   );
 }
 
-function csvCell(value: string): string {
-  return '"' + value.replace(/"/g, '""') + '"';
-}
+// csvCell bersama (lib/csv) menetralkan formula spreadsheet dari
+// nama/pesan tamu publik sebelum diunduh sebagai CSV.
 
 function unduhCsv(namaBerkas: string, baris: string[][]) {
   const isi = "﻿" + baris.map((r) => r.map(csvCell).join(";")).join("\r\n");

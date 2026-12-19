@@ -1,4 +1,7 @@
 import { isIdempotencyKey, isUuid } from "./vendor-credit.ts";
+import { csvCell } from "./csv.ts";
+
+export { csvCell };
 
 /**
  * Aturan admin utama Tahap 6 sebagai fungsi murni: pagination/filter
@@ -253,16 +256,6 @@ export function funnelRates(counts: FunnelCounts) {
     upgradeRate: rate(counts.upgraded, counts.trialStarted),
     overallRate: rate(counts.upgraded, counts.registered),
   };
-}
-
-/**
- * Sel CSV aman: kutip selalu, kutip ganda digandakan, dan awalan
- * = + - @ (formula spreadsheet) dinetralkan dengan apostrof.
- */
-export function csvCell(value: unknown): string {
-  let text = value === null || value === undefined ? "" : String(value);
-  if (/^\s*[=+\-@]/.test(text) || /^[\t\r]/.test(text)) text = `'${text}`;
-  return `"${text.replace(/"/g, '""')}"`;
 }
 
 export function buildAccountsCsv(rows: Record<string, unknown>[]): string {

@@ -1,7 +1,6 @@
 "use client";
 
-import { supabase } from "@/lib/supabase";
-import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
+import { fetchGuestWishes, submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
 import { parseWeddingDate, googleCalendarUrl, withInvitationDefaults } from "@/lib/event-date";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
@@ -432,28 +431,17 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
 
   const fetchWishes = useCallback(async () => {
     if (preview) { setWishes([{ id: "preview-1", name: "Tamu Contoh", message: "Selamat! Semoga lancar sampai hari bahagia.", created_at: new Date().toISOString() }, { id: "preview-2", name: "Keluarga Contoh", message: "Turut berbahagia untuk kedua mempelai.", created_at: new Date().toISOString() }]); return; }
-    const { data: list, error } = await supabase.from("wishes").select("id, name, message, created_at").eq("invitation_slug", slug).order("created_at", { ascending: false }).limit(100);
-    if (!error && list) {
-      setWishes(list);
-      // Attendance indicator only needs RSVP rows matching the wish
-      // authors on screen, not every guest's RSVP.
-      const names = [...new Set(list.map((w) => w.name))];
-      if (names.length > 0) {
-        const { data: matches } = await supabase.from("rsvp").select("name, attendance").eq("invitation_slug", slug).in("name", names);
-        if (matches) setRsvpList(matches);
-      }
-    }
+    // Baca lewat server per slug; anon key tidak lagi bisa
+    // mengunduh ucapan/RSVP semua undangan sekaligus. Indikator
+    // kehadiran hanya untuk penulis ucapan yang tampil.
+    const { wishes: list, rsvpAttendance } = await fetchGuestWishes(slug);
+    setWishes(list);
+    setRsvpList(rsvpAttendance);
   }, [slug, preview]);
   const fetchRSVPStats = useCallback(async () => {
     if (preview) { setRsvpStats({ hadir: 12, tidakHadir: 3 }); return; }
-    // Count-only queries: guests never download other guests' RSVP rows.
-    const [hadirRes, tidakRes] = await Promise.all([
-      supabase.from("rsvp").select("*", { count: "exact", head: true }).eq("invitation_slug", slug).eq("attendance", "Hadir"),
-      supabase.from("rsvp").select("*", { count: "exact", head: true }).eq("invitation_slug", slug).eq("attendance", "Tidak Hadir"),
-    ]);
-    if (!hadirRes.error && !tidakRes.error) {
-      setRsvpStats({ hadir: hadirRes.count ?? 0, tidakHadir: tidakRes.count ?? 0 });
-    }
+    const { stats } = await fetchGuestWishes(slug);
+    setRsvpStats(stats);
   }, [slug, preview]);
 
   useEffect(() => {

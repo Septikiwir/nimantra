@@ -126,14 +126,14 @@ export async function generateMetadata(
     console.error(
       `[invitation] metadata lookup failed slug=${slug} code=${error.code ?? "unknown"} message=${error.message}`
     );
-    return { title: "Undangan Pernikahan Digital" };
+    return { title: "Undangan Pernikahan Digital", robots: { index: false, follow: false } };
   }
 
   if (!inv || inv.is_active === false || inv.deleted_at) {
-    return { title: "Undangan Tidak Ditemukan" };
+    return { title: "Undangan Tidak Ditemukan", robots: { index: false, follow: false } };
   }
   if (invitationExpired(inv.expires_at)) {
-    return { title: "Undangan Sudah Tidak Aktif" };
+    return { title: "Undangan Sudah Tidak Aktif", robots: { index: false, follow: false } };
   }
 
   const content = inv.content || ({} as InvitationData);
@@ -148,6 +148,9 @@ export async function generateMetadata(
   return {
     title,
     description,
+    // Undangan pribadi: privasi bergantung kerahasiaan slug, jangan
+    // diindeks mesin pencari. Pratinjau tautan (OG/Twitter) tetap jalan.
+    robots: { index: false, follow: false },
     openGraph: {
       title,
       description,

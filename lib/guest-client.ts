@@ -66,16 +66,18 @@ export type GuestWish = {
 export async function fetchGuestWishes(slug: string): Promise<{
   wishes: GuestWish[];
   stats: { hadir: number; tidakHadir: number };
+  rsvpAttendance: { name: string; attendance: string }[];
 }> {
   try {
     const response = await fetch(
       `/api/wishes?slug=${encodeURIComponent(slug)}`,
       { cache: "no-store" }
     );
-    if (!response.ok) return { wishes: [], stats: { hadir: 0, tidakHadir: 0 } };
+    if (!response.ok) return { wishes: [], stats: { hadir: 0, tidakHadir: 0 }, rsvpAttendance: [] };
     const data = (await response.json()) as {
       wishes?: GuestWish[];
       stats?: { hadir?: number; tidakHadir?: number };
+      rsvpAttendance?: { name: string; attendance: string }[];
     };
     return {
       wishes: Array.isArray(data.wishes) ? data.wishes : [],
@@ -83,8 +85,11 @@ export async function fetchGuestWishes(slug: string): Promise<{
         hadir: data.stats?.hadir ?? 0,
         tidakHadir: data.stats?.tidakHadir ?? 0,
       },
+      rsvpAttendance: Array.isArray(data.rsvpAttendance)
+        ? data.rsvpAttendance
+        : [],
     };
   } catch {
-    return { wishes: [], stats: { hadir: 0, tidakHadir: 0 } };
+    return { wishes: [], stats: { hadir: 0, tidakHadir: 0 }, rsvpAttendance: [] };
   }
 }
