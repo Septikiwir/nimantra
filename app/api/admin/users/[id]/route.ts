@@ -7,6 +7,7 @@ import {
   orderPayload,
 } from "@/lib/server-credit";
 import { isUuid } from "@/lib/vendor-credit";
+import { fetchOwnClaim } from "@/lib/server-whatsapp";
 import { userPayload } from "../route";
 
 const USER_COLUMNS =
@@ -131,6 +132,23 @@ export async function GET(
     }
   }
   const trialInvitation = trialQuery.data || null;
+  // Status klaim nomor trial (tersamar; hash tidak pernah dipilih).
+  const claimResult = await fetchOwnClaim(auth.supabase, id);
+  const whatsappClaim = claimResult.ok
+    ? claimResult.claim
+      ? {
+          status: claimResult.claim.status,
+          source: claimResult.claim.source,
+          claimedAt: claimResult.claim.claimed_at,
+          releasedAt: claimResult.claim.released_at,
+        }
+      : { status: "none", source: null, claimedAt: null, releasedAt: null }
+    : {
+        status: claimResult.missingSchema ? "schema_missing" : "unknown",
+        source: null,
+        claimedAt: null,
+        releasedAt: null,
+      };
   const entitlements = entitlementQuery.data || [];
 
   return NextResponse.json({
@@ -139,6 +157,7 @@ export async function GET(
       notes: (account as Record<string, unknown>).notes ?? null,
       suspendReason: (account as Record<string, unknown>).suspend_reason ?? null,
     },
+    whatsappClaim,
     credit: credit.ok ? creditSummaryPayload(credit.summary) : null,
     creditSchemaMissing: !credit.ok && credit.missingSchema,
     orders: (orders.data || []).map((row) =>

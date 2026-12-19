@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { statusAfterOnboarding, validateOnboarding } from "@/lib/onboarding";
+import { enforceRateLimits } from "@/lib/server-whatsapp";
+import { RATE_LIMITS } from "@/lib/whatsapp-claim";
 import {
   accountPayload,
   fetchAccountRow,
@@ -33,6 +35,30 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: validated.error }, { status: 400 });
   }
   const value = validated.value;
+
+  // Rate limit persisten submit onboarding. Klaim nomor TIDAK dibuat
+  // di sini (hanya saat undangan trial dibuat) dan konflik nomor
+  // tidak diperiksa di sini agar onboarding bukan alat enumerasi.
+  // Sebelum SQL Tahap 7 dijalankan, onboarding tetap jalan.
+  const limited = await enforceRateLimits(
+    auth.supabase,
+    request,
+    "onboarding",
+    auth.userId,
+    RATE_LIMITS.onboardingAccount,
+    RATE_LIMITS.onboardingIp
+  );
+  if (!limited.ok && !limited.missingSchema) {
+    return NextResponse.json(
+      { error: limited.error },
+      {
+        status: limited.status,
+        headers: limited.retryAfterSeconds
+          ? { "Retry-After": String(limited.retryAfterSeconds) }
+          : undefined,
+      }
+    );
+  }
 
   const update: Record<string, unknown> = {
     account_kind: value.accountKind,

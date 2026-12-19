@@ -8,7 +8,17 @@ import { isSuperAdmin } from "@/lib/account-access";
 import { isPersonalPackageCode, isVendorPlanCode } from "@/lib/plans";
 import { isIdempotencyKey, mapRpcError } from "@/lib/vendor-credit";
 import {
-  trialExpiresAt,
+  enforceRateLimits,
+  hashWhatsappClaim,
+  isMissingStage7Schema,
+  whatsappPepper,
+} from "@/lib/server-whatsapp";
+import {
+  RATE_LIMITS,
+  WHATSAPP_CLAIM_CONFLICT_MESSAGE,
+  normalizeIndonesianWhatsapp,
+} from "@/lib/whatsapp-claim";
+import {
   validatePersonalContent,
   validateTrialContent,
   validateVendorContent,
@@ -28,8 +38,9 @@ import {
  *   10/30/50, video hanya Premium.
  * - member tanpa plan: undangan trial satu-satunya — aktif 7 hari,
  *   galeri maks 10 foto, tanpa video/musik, RSVP & ucapan mati.
- *   Trial diklaim atomik di tabel accounts agar dua request bersamaan
- *   tidak menghasilkan dua undangan trial.
+ *   Klaim trial + klaim nomor WhatsApp (satu nomor satu trial,
+ *   tanpa OTP) + undangan dibuat atomik di RPC agar dua request
+ *   bersamaan tidak menghasilkan dua undangan/klaim.
  * - member yang trialnya sudah terpakai: ditolak sampai upgrade.
  */
 export async function POST(request: Request) {
@@ -50,7 +61,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: validated.error }, { status: 400 });
   }
   const content = (validated.value.content || {}) as Record<string, unknown>;
-  const now = new Date();
 
   if (isSuperAdmin(auth.account)) {
     const ownedValue = {
@@ -173,8 +183,38 @@ export async function POST(request: Request) {
     }
   }
 
-  // Jalur trial: hanya sekali per akun.
+  // Jalur trial: hanya sekali per akun DAN satu nomor WhatsApp hanya
+  // sekali trial lintas pribadi/vendor (Tahap 7, tanpa OTP/biaya).
+  // Klaim nomor + klaim trial + pembuatan undangan atomik di RPC
+  // create_trial_invitation. Jalur berbayar di atas tidak wajib klaim.
   if (auth.account.trial_state !== "available") {
+    // Retry persis pembuatan trial yang sudah berhasil ditangani RPC
+    // (idempotent_replay); selain itu trial memang sudah terpakai.
+    // Pemeriksaan slug yang sama dilakukan di RPC agar tidak ada
+    // celah menebak slug akun lain dari sini.
+    const pepper = whatsappPepper();
+    const normalized = normalizeIndonesianWhatsapp(auth.account.whatsapp || "");
+    if (pepper && normalized) {
+      const { data, error } = await auth.supabase.rpc(
+        "create_trial_invitation",
+        {
+          p_account_id: auth.userId,
+          p_phone_hash: hashWhatsappClaim(normalized, pepper),
+          p_slug: validated.value.slug,
+          p_template_version: validated.value.template_version,
+          p_content: content,
+          p_is_active: validated.value.is_active ?? true,
+        }
+      );
+      if (!error && data) {
+        return NextResponse.json({
+          data: [data],
+          idempotentReplay: Boolean(
+            (data as Record<string, unknown>).idempotent_replay
+          ),
+        });
+      }
+    }
     return NextResponse.json(
       {
         error:
@@ -188,68 +228,112 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: check.error }, { status: 400 });
   }
 
-  // Klaim trial atomik: hanya request yang mengubah available -> active
-  // yang boleh lanjut membuat undangan.
-  const { data: claimed, error: claimError } = await auth.supabase
-    .from("accounts")
-    .update({
-      trial_state: "active",
-      trial_started_at: now.toISOString(),
-      updated_at: now.toISOString(),
-    })
-    .eq("user_id", auth.userId)
-    .eq("trial_state", "available")
-    .select("user_id");
-  if (claimError) {
-    console.error("[invitations] trial claim failed:", claimError.message);
+  const normalizedWhatsapp = normalizeIndonesianWhatsapp(
+    auth.account.whatsapp || ""
+  );
+  if (!normalizedWhatsapp) {
+    return NextResponse.json(
+      {
+        error:
+          "Trial membutuhkan nomor WhatsApp seluler Indonesia yang valid (mis. 081234567890). Perbarui nomor di dashboard, lalu buat undangan trial. Paket/plan berbayar tidak wajib klaim nomor.",
+      },
+      { status: 400 }
+    );
+  }
+  const pepper = whatsappPepper();
+  if (!pepper) {
+    return NextResponse.json(
+      {
+        error:
+          "Klaim nomor trial belum diaktifkan di server (WHATSAPP_CLAIM_PEPPER belum diatur). Hubungi admin Nimantra; jalur berbayar tetap bisa dipakai.",
+      },
+      { status: 503 }
+    );
+  }
+
+  const limited = await enforceRateLimits(
+    auth.supabase,
+    request,
+    "trial_create",
+    auth.userId,
+    RATE_LIMITS.trialCreateAccount,
+    RATE_LIMITS.trialCreateIp
+  );
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: limited.error },
+      {
+        status: limited.status,
+        headers: limited.retryAfterSeconds
+          ? { "Retry-After": String(limited.retryAfterSeconds) }
+          : undefined,
+      }
+    );
+  }
+
+  const { data, error } = await auth.supabase.rpc("create_trial_invitation", {
+    p_account_id: auth.userId,
+    p_phone_hash: hashWhatsappClaim(normalizedWhatsapp, pepper),
+    p_slug: validated.value.slug,
+    p_template_version: validated.value.template_version,
+    p_content: content,
+    p_is_active: validated.value.is_active ?? true,
+  });
+  if (error) {
+    const message = error.message || "";
+    if (isMissingStage7Schema(error)) {
+      return NextResponse.json(
+        {
+          error:
+            "Klaim nomor trial belum diaktifkan. Jalankan supabase/stage7_whatsapp_notifications.sql di Supabase SQL Editor.",
+        },
+        { status: 503 }
+      );
+    }
+    if (message.startsWith("WHATSAPP_CLAIM_CONFLICT")) {
+      return NextResponse.json(
+        { error: WHATSAPP_CLAIM_CONFLICT_MESSAGE },
+        { status: 409 }
+      );
+    }
+    if (message.startsWith("SLUG_TAKEN")) {
+      return NextResponse.json(
+        { error: "Slug sudah dipakai. Pilih slug lain." },
+        { status: 409 }
+      );
+    }
+    if (message.startsWith("TRIAL_USED")) {
+      return NextResponse.json(
+        {
+          error:
+            "Trial sudah terpakai. Upgrade ke paket atau plan untuk membuat undangan berikutnya.",
+        },
+        { status: 403 }
+      );
+    }
+    if (
+      message.startsWith("GALLERY_LIMIT") ||
+      message.startsWith("TRIAL_CONTENT")
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Isi undangan melebihi batas trial (galeri maks 10 foto, tanpa video dan musik).",
+        },
+        { status: 400 }
+      );
+    }
+    console.error("[invitations] trial create failed:", message);
     return NextResponse.json(
       { error: "Gagal memulai trial. Coba lagi." },
       { status: 500 }
     );
   }
-  if (!claimed || claimed.length === 0) {
-    return NextResponse.json(
-      {
-        error:
-          "Trial sudah terpakai. Upgrade ke paket atau plan untuk membuat undangan berikutnya.",
-      },
-      { status: 403 }
-    );
-  }
-
-  const { data, error } = await auth.supabase
-    .from("invitations")
-    .insert([
-      {
-        ...validated.value,
-        owner_id: auth.userId,
-        entitlement_type: "trial",
-        package_code: "trial",
-        expires_at: trialExpiresAt(now),
-        published_at: now.toISOString(),
-        guest_submissions_enabled: false,
-      },
-    ])
-    .select();
-
-  if (error) {
-    // Kembalikan klaim agar kegagalan simpan (mis. slug bentrok) tidak
-    // membakar trial pengguna.
-    await auth.supabase
-      .from("accounts")
-      .update({ trial_state: "available", trial_started_at: null })
-      .eq("user_id", auth.userId)
-      .eq("trial_state", "active")
-      .is("trial_invitation_id", null);
-    return NextResponse.json({ error: error.message }, { status: 400 });
-  }
-
-  const invitationId = (data?.[0] as { id?: string } | undefined)?.id;
-  if (invitationId) {
-    await auth.supabase
-      .from("accounts")
-      .update({ trial_invitation_id: invitationId })
-      .eq("user_id", auth.userId);
-  }
-  return NextResponse.json({ data });
+  return NextResponse.json({
+    data: [data],
+    idempotentReplay: Boolean(
+      (data as Record<string, unknown>)?.idempotent_replay
+    ),
+  });
 }
+

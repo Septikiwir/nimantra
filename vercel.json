@@ -4,5 +4,11 @@
       "main": true,
       "**": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/notifications",
+      "schedule": "0 1 * * *"
+    }
+  ]
 }

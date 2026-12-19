@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import NotificationBell from "./NotificationBell";
 import "./admin.css";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -186,6 +187,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <span className="admin-logo-text" style={{ fontSize: "1rem" }}>Nimantra</span>
         </div>
         <div className="flex items-center gap-2">
+          <NotificationBell />
           <Link href="/admin/settings" aria-label="Pengaturan akun" title={userEmail || "Pengaturan akun"} className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold" style={{ marginRight: 4 }}>
             {(userEmail?.[0] || "A").toUpperCase()}
           </Link>
@@ -316,8 +318,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          {/* Right side: account menu */}
-          <div className="admin-topbar-account">
+          {/* Right side: notifications + account menu */}
+          <div className="admin-topbar-account" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <NotificationBell />
             <button type="button" className="admin-topbar-avatar" onClick={() => setAccountOpen(!accountOpen)} aria-haspopup="menu" aria-expanded={accountOpen} title={userEmail || "Akun"} aria-label="Menu akun">
               {(userEmail?.[0] || "A").toUpperCase()}
             </button>

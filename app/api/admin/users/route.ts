@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { parseAdminListFilters, paginationMeta, searchOrFilter } from "@/lib/admin-main";
 import { requireSuperAdmin } from "@/lib/server-auth";
 import { isMissingCreditSchema, summarizeCredits, type CreditLot } from "@/lib/vendor-credit";
+import { maskWhatsapp } from "@/lib/whatsapp-claim";
 
 export const USER_COLUMNS =
   "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, onboarding_completed_at, trial_started_at, trial_invitation_id, source_lead_id, invited_at, created_at, updated_at";
@@ -17,7 +18,9 @@ export function userPayload(row: Record<string, unknown>) {
     trialState: row.trial_state,
     currentPlanCode: row.current_plan_code ?? null,
     planExpiresAt: row.plan_expires_at ?? null,
-    whatsapp: row.whatsapp ?? null,
+    // Nomor tersamar untuk admin utama: 4 digit terakhir saja.
+    whatsapp: maskWhatsapp(row.whatsapp),
+    hasWhatsapp: Boolean(row.whatsapp),
     businessName: row.business_name ?? null,
     serviceCity: row.service_city ?? null,
     signupIntent: row.signup_intent ?? null,
