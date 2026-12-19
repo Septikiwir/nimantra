@@ -3,7 +3,6 @@ import { publicSignupEnabled } from "@/lib/onboarding";
 import {
   accountPayload,
   fetchAccountRow,
-  hasSuperAdmin,
   toAccountRecord,
   verifyAuthUser,
 } from "@/lib/server-auth";
@@ -30,31 +29,6 @@ export async function POST(request: Request) {
       account: accountPayload(
         toAccountRecord(existing.data as Record<string, unknown>, user.email)
       ),
-      created: false,
-    });
-  }
-
-  // Sebelum backfill super admin, akun lama adalah admin utama transisi;
-  // jangan kunci mereka menjadi member pending.
-  const superAdminExists = await hasSuperAdmin(supabase);
-  if (superAdminExists === null) {
-    return NextResponse.json({ error: "Gagal memeriksa akun" }, { status: 500 });
-  }
-  if (!superAdminExists) {
-    return NextResponse.json({
-      account: accountPayload({
-        user_id: user.id,
-        email: user.email,
-        display_name: user.displayName,
-        account_kind: null,
-        role: "super_admin",
-        status: "active",
-        trial_state: "available",
-        current_plan_code: null,
-        plan_expires_at: null,
-        quota_override: null,
-        legacy: true,
-      }),
       created: false,
     });
   }

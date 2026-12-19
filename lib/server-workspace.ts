@@ -15,6 +15,7 @@ import {
   IMPERSONATION_HEADER,
   WORKSPACE_HEADER,
   inviteClaimable,
+  maskEmail,
   teamCan,
   teamSeatLimit,
   type TeamMemberRole,
@@ -552,7 +553,11 @@ export async function listWorkspaces(auth: AuthOk) {
     if (!owner || owner.account_kind !== "vendor") continue;
     staff.push({
       ownerId: owner.user_id,
-      label: owner.business_name || owner.display_name || owner.email || "Vendor",
+      label:
+        owner.business_name ||
+        owner.display_name ||
+        maskEmail(owner.email) ||
+        "Vendor",
       accountKind: owner.account_kind,
       planCode: owner.current_plan_code,
       role: String(row.role),

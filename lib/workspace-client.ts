@@ -70,6 +70,17 @@ export function setImpersonationSession(session: ImpersonationSession | null) {
   window.dispatchEvent(new Event(WORKSPACE_CHANGED_EVENT));
 }
 
+/**
+ * Bersihkan konteks workspace + impersonasi. Wajib dipanggil di
+ * setiap sign-out dan pergantian sesi agar akun berikutnya di
+ * browser yang sama tidak mewarisi workspace/label target akun
+ * sebelumnya (lockout loop + kebocoran label).
+ */
+export function clearWorkspaceContext() {
+  setImpersonationSession(null);
+  setSelectedWorkspace(null);
+}
+
 /** Header konteks untuk semua fetch admin terautentikasi. */
 export function workspaceHeaders(): Record<string, string> {
   const headers: Record<string, string> = {};

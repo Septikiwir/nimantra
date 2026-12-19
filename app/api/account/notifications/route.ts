@@ -50,10 +50,16 @@ export async function GET(request: Request) {
     }
   }
 
+  // Notifikasi adalah data akun, bukan workspace: staf vendor
+  // (viewer/editor/admin) tidak membaca notifikasi pemilik.
+  // Satu-satunya pengecualian impersonasi admin utama ke target.
+  const notificationAccountId = workspace.impersonation
+    ? workspace.ownerId
+    : auth.userId;
   const { data, error } = await auth.supabase
     .from("account_notifications")
     .select("id, kind, severity, title, body, href, read_at, created_at")
-    .eq("account_id", workspace.ownerId)
+    .eq("account_id", notificationAccountId)
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) {

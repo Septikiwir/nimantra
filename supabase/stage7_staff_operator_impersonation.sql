@@ -674,7 +674,7 @@ begin
     where owner_account_id = p_owner_account_id
       and member_user_id = p_actor_id
       and status = 'active';
-    if v_role not in ('admin', 'editor') then
+    if v_role is null or v_role not in ('admin', 'editor') then
       raise exception 'FORBIDDEN: hanya editor/admin staf yang membuat undangan workspace';
     end if;
   end if;

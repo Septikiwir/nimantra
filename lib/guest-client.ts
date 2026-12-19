@@ -54,3 +54,37 @@ export function submitGuestWish(
 ): Promise<GuestResult> {
   return postGuest("/api/wishes", payload, event);
 }
+
+export type GuestWish = {
+  id: string;
+  name: string;
+  message: string;
+  created_at: string;
+};
+
+/** Baca ucapan + hitungan RSVP lewat route server per slug. */
+export async function fetchGuestWishes(slug: string): Promise<{
+  wishes: GuestWish[];
+  stats: { hadir: number; tidakHadir: number };
+}> {
+  try {
+    const response = await fetch(
+      `/api/wishes?slug=${encodeURIComponent(slug)}`,
+      { cache: "no-store" }
+    );
+    if (!response.ok) return { wishes: [], stats: { hadir: 0, tidakHadir: 0 } };
+    const data = (await response.json()) as {
+      wishes?: GuestWish[];
+      stats?: { hadir?: number; tidakHadir?: number };
+    };
+    return {
+      wishes: Array.isArray(data.wishes) ? data.wishes : [],
+      stats: {
+        hadir: data.stats?.hadir ?? 0,
+        tidakHadir: data.stats?.tidakHadir ?? 0,
+      },
+    };
+  } catch {
+    return { wishes: [], stats: { hadir: 0, tidakHadir: 0 } };
+  }
+}

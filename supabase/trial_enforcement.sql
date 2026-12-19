@@ -36,15 +36,13 @@ begin
   end loop;
 end $$;
 
-create policy "public can read active unexpired invitations"
-on public.invitations
-for select
-to anon
-using (
-  is_active = true
-  and deleted_at is null
-  and (expires_at is null or expires_at > now())
-);
+-- Isolasi antar pengguna: halaman tamu membaca undangan lewat
+-- server (service role), jadi anon/authenticated tidak perlu SELECT
+-- langsung. Policy SELECT anon seluas ini memungkinkan unduh massal
+-- semua undangan aktif termasuk owner_id dan content; dicabut.
+-- Pengerasan lengkap: supabase/isolation_hardening.sql.
+revoke all on public.invitations from public, anon, authenticated;
+grant all on public.invitations to service_role;
 
 -- 3. Satu trial per akun.
 create unique index if not exists invitations_one_trial_per_owner_idx

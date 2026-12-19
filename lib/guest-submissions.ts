@@ -254,3 +254,87 @@ export async function handleGuestWish(request: Request): Promise<NextResponse> {
   }
   return NextResponse.json({ ok: true }, { status: 201 });
 }
+
+const READ_RATE_LIMIT_MAX = 60;
+const readRateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function isReadRateLimited(key: string): boolean {
+  const now = Date.now();
+  const bucket = readRateLimitBuckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    readRateLimitBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > READ_RATE_LIMIT_MAX;
+}
+
+/**
+ * Baca ucapan + hitungan RSVP satu undangan untuk tamu, lewat server.
+ * Menggantikan query anon langsung dari browser yang bisa dihilangkan
+ * filternya untuk mengunduh ucapan semua undangan. Trial/kiriman
+ * ditutup mengembalikan daftar kosong, bukan baris lama per slug.
+ */
+export async function handleGuestWishesRead(
+  request: Request
+): Promise<NextResponse> {
+  const slug = new URL(request.url).searchParams.get("slug")?.trim() || "";
+  if (!slug || slug.length > 80) {
+    return NextResponse.json({ error: "Slug tidak valid" }, { status: 400 });
+  }
+  if (isReadRateLimited(`wishes-read:${getClientIp(request)}:${slug}`)) {
+    return NextResponse.json(
+      { error: "Too many requests, please try again later" },
+      { status: 429 }
+    );
+  }
+  const supabase = getServiceClient();
+  if (!supabase) {
+    return NextResponse.json(
+      { error: "Supabase configuration missing" },
+      { status: 500 }
+    );
+  }
+  const inactive = await assertInvitationActive(supabase, slug);
+  if (inactive) {
+    if (inactive.status === 403) {
+      return NextResponse.json({
+        wishes: [],
+        stats: { hadir: 0, tidakHadir: 0 },
+        closed: true,
+      });
+    }
+    return inactive;
+  }
+  const [wishRes, hadirRes, tidakRes] = await Promise.all([
+    supabase
+      .from("wishes")
+      .select("id, name, message, created_at")
+      .eq("invitation_slug", slug)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase
+      .from("rsvp")
+      .select("*", { count: "exact", head: true })
+      .eq("invitation_slug", slug)
+      .eq("attendance", "Hadir"),
+    supabase
+      .from("rsvp")
+      .select("*", { count: "exact", head: true })
+      .eq("invitation_slug", slug)
+      .eq("attendance", "Tidak Hadir"),
+  ]);
+  if (wishRes.error || hadirRes.error || tidakRes.error) {
+    console.error(
+      `[guest-submissions] wishes read failed slug=${slug} code=${
+        wishRes.error?.code ?? hadirRes.error?.code ?? tidakRes.error?.code ?? "unknown"
+      }`
+    );
+    return NextResponse.json({ error: "Failed to load wishes" }, { status: 500 });
+  }
+  return NextResponse.json({
+    wishes: wishRes.data ?? [],
+    stats: { hadir: hadirRes.count ?? 0, tidakHadir: tidakRes.count ?? 0 },
+    closed: false,
+  });
+}

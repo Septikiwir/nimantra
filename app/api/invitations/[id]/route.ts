@@ -214,6 +214,32 @@ export async function PATCH(
     return NextResponse.json({ error: "No updatable fields provided" }, { status: 400 });
   }
 
+  // Ganti slug: slug tujuan tidak boleh dipakai undangan lain
+  // (termasuk yang terhapus), dan RSVP/ucapan yang terikat string
+  // slug lama ikut pindah agar tidak diwarisi akun lain yang kelak
+  // membuat undangan dengan slug lama.
+  const slugRenamed =
+    Boolean(value.slug) && value.slug !== ownedInvitation.slug;
+  if (slugRenamed) {
+    const { data: conflict, error: conflictError } = await auth.supabase
+      .from("invitations")
+      .select("id")
+      .eq("slug", value.slug as string)
+      .neq("id", id)
+      .limit(1)
+      .maybeSingle();
+    if (conflictError) {
+      console.error("[invitations] slug conflict check failed:", conflictError.message);
+      return NextResponse.json({ error: "Gagal memeriksa slug" }, { status: 500 });
+    }
+    if (conflict) {
+      return NextResponse.json(
+        { error: "Slug sudah dipakai. Pilih slug lain." },
+        { status: 409 }
+      );
+    }
+  }
+
   const { data, error } = await auth.supabase
     .from("invitations")
     .update(value)
@@ -233,6 +259,28 @@ export async function PATCH(
       );
     }
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+
+  if (slugRenamed) {
+    for (const table of ["rsvp", "wishes"] as const) {
+      const { error: migrateError } = await auth.supabase
+        .from(table)
+        .update({ invitation_slug: value.slug as string })
+        .eq("invitation_slug", ownedInvitation.slug);
+      if (migrateError) {
+        console.error(
+          `[invitations] slug rename migrate ${table} failed:`,
+          migrateError.message
+        );
+        return NextResponse.json(
+          {
+            error:
+              "Slug berubah tetapi data tamu gagal dipindahkan. Hubungi admin Nimantra.",
+          },
+          { status: 500 }
+        );
+      }
+    }
   }
 
   if (workspace.ownerId !== auth.userId) {

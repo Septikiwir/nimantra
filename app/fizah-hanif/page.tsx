@@ -1,7 +1,10 @@
 "use client";
 
-import { supabase } from "@/lib/supabase";
-import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
+import {
+  fetchGuestWishes,
+  submitGuestRsvp,
+  submitGuestWish,
+} from "@/lib/guest-client";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -553,21 +556,14 @@ export default function Home() {
   );
 
   const fetchWishes = async () => {
-    const { data, error } = await supabase
-      .from("wishes")
-      .select("id,name,message,created_at")
-      .eq("invitation_slug", "fizah-hanif")
-      .order("created_at", { ascending: false });
-    if (!error && data) setWishes(data);
+    const { wishes: list, stats } = await fetchGuestWishes("fizah-hanif");
+    setWishes(list);
+    setRsvpStats(stats);
   };
 
   const fetchRSVPStats = async () => {
-    const { data, error } = await supabase.from("rsvp").select("attendance").eq("invitation_slug", "fizah-hanif");
-    if (!error && data) {
-      const hadir = data.filter((r) => r.attendance === "Hadir").length;
-      const tidakHadir = data.filter((r) => r.attendance === "Tidak Hadir").length;
-      setRsvpStats({ hadir, tidakHadir });
-    }
+    const { stats } = await fetchGuestWishes("fizah-hanif");
+    setRsvpStats(stats);
   };
 
   useEffect(() => {

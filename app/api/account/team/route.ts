@@ -12,6 +12,7 @@ import {
   type TeamMemberRow,
 } from "@/lib/server-workspace";
 import { isIdempotencyKey, isUuid, mapRpcError } from "@/lib/vendor-credit";
+import { enforceRateLimits } from "@/lib/server-whatsapp";
 import {
   TEAM_INVITE_TTL_DAYS,
   isTeamMemberRole,
@@ -35,7 +36,9 @@ const SITE_URL = "https://nimantra.vercel.app";
 function memberPayload(row: TeamMemberRow, canSeeEmail: boolean) {
   return {
     id: row.id,
-    memberUserId: row.member_user_id,
+    // UUID akun anggota hanya untuk pengelola tim (owner/admin staf);
+    // viewer/editor tidak perlu identitas akun anggota lain.
+    memberUserId: canSeeEmail ? row.member_user_id : null,
     email: canSeeEmail ? row.invited_email : maskEmail(row.invited_email),
     role: row.role,
     status: row.status,
@@ -134,6 +137,73 @@ export async function POST(request: Request) {
   const idempotencyKey = isIdempotencyKey(input.idempotencyKey)
     ? input.idempotencyKey
     : `team-${crypto.randomUUID()}`;
+
+  // Undangan tim membuat akun Auth + mengirim email: batasi per
+  // aktor/IP agar tidak bisa mencetak akun/email massal.
+  const limited = await enforceRateLimits(
+    auth.supabase,
+    request,
+    "team_invite",
+    auth.userId,
+    { limit: 20, windowSeconds: 3600 },
+    { limit: 40, windowSeconds: 3600 }
+  );
+  if (!limited.ok && !limited.missingSchema) {
+    return NextResponse.json(
+      { error: limited.error },
+      {
+        status: limited.status,
+        headers: limited.retryAfterSeconds
+          ? { "Retry-After": String(limited.retryAfterSeconds) }
+          : undefined,
+      }
+    );
+  }
+
+  // Seat diperiksa SEBELUM akun Auth dibuat/email dikirim, agar
+  // undangan melebihi seat tidak meninggalkan akun yatim yang bisa
+  // login dan onboarding sendiri melewati signup tertutup. RPC
+  // invite_team_member tetap penegak atomik terakhir.
+  const { data: memberRows, error: memberError } = await auth.supabase
+    .from("vendor_team_members")
+    .select("status, expires_at, invited_email")
+    .eq("owner_account_id", workspace.ownerId);
+  if (memberError) {
+    return NextResponse.json(
+      {
+        error: isMissingBatch3Schema(memberError)
+          ? BATCH3_SQL_HINT
+          : "Gagal memeriksa seat tim",
+        schemaMissing: isMissingBatch3Schema(memberError),
+      },
+      { status: isMissingBatch3Schema(memberError) ? 503 : 500 }
+    );
+  }
+  const rows = (memberRows ?? []) as {
+    status: string;
+    expires_at: string | null;
+    invited_email: string;
+  }[];
+  const alreadyMember = rows.some(
+    (row) =>
+      row.invited_email.trim().toLowerCase() === email &&
+      (row.status === "active" ||
+        (row.status === "invited" &&
+          (!row.expires_at || new Date(row.expires_at).getTime() > Date.now())))
+  );
+  const seatLimit = teamSeatLimit("vendor", workspace.owner.current_plan_code);
+  if (
+    !alreadyMember &&
+    seatsUsed(rows.map((row) => ({ status: row.status, expiresAt: row.expires_at }))) >=
+      seatLimit
+  ) {
+    return NextResponse.json(
+      {
+        error: `Seat tim penuh (${seatLimit} termasuk owner). Cabut staf lama atau upgrade plan vendor.`,
+      },
+      { status: 409 }
+    );
+  }
 
   // Akun tujuan yang sudah ada: staf internal tidak boleh menjadi
   // staf vendor (campur hak), akun suspended tidak bisa diundang.

@@ -63,22 +63,6 @@ export function isMissingInvitationOwnershipColumn(
   );
 }
 
-function legacySuperAdmin(userId: string, email: string): AccountRecord {
-  return {
-    user_id: userId,
-    email,
-    display_name: "",
-    account_kind: null,
-    role: "super_admin",
-    status: "active",
-    trial_state: "available",
-    current_plan_code: null,
-    plan_expires_at: null,
-    quota_override: null,
-    legacy: true,
-  };
-}
-
 export type AuthUserResult =
   | {
       ok: true;
@@ -227,29 +211,15 @@ export function accountPayload(account: AccountRecord) {
   };
 }
 
-export async function hasSuperAdmin(supabase: SupabaseClient): Promise<boolean | null> {
-  const { data, error } = await supabase
-    .from("accounts")
-    .select("user_id")
-    .eq("role", "super_admin")
-    .limit(1);
-  if (error) {
-    if (isMissingAccountsTable(error)) return false;
-    console.error("[account-auth] super admin lookup failed:", error.message);
-    return null;
-  }
-  return Boolean(data && data.length > 0);
-}
-
 /**
  * Verifikasi token, lalu baca role dari tabel `accounts` (sumber kebenaran,
  * bukan user_metadata yang bisa diubah pengguna).
  *
- * Transisi aman: selama SQL fondasi belum dijalankan, atau tabel accounts
- * ada tetapi belum ada satu pun super_admin hasil backfill, akun lama yang
- * sudah bisa login tetap berfungsi sebagai admin utama (mode legacy).
- * Begitu satu super_admin tercatat, akun login tanpa baris accounts
- * ditolak dari admin sampai provisioning membuatkannya baris member.
+ * Fail-closed: akun login tanpa baris accounts selalu ditolak,
+ * termasuk bila tabel accounts belum ada atau belum ada super_admin.
+ * Mode transisi legacy (login mana pun = admin utama) sudah dimatikan
+ * setelah backfill super_admin produksi terkonfirmasi; bootstrap
+ * admin baru lewat SQL backfill, bukan fallback login.
  */
 export function hasImpersonationHeader(request: Request): boolean {
   return Boolean(request.headers.get(IMPERSONATION_HEADER)?.trim());
@@ -283,11 +253,10 @@ export async function requireAccount(
   if (accountError) {
     if (isMissingAccountsTable(accountError)) {
       return {
-        ok: true,
-        supabase,
-        userId: user.id,
-        userEmail,
-        account: legacySuperAdmin(user.id, userEmail),
+        ok: false,
+        status: 503,
+        error:
+          "Tabel akun belum dibuat. Jalankan supabase/accounts_foundation.sql di Supabase SQL Editor.",
       };
     }
     console.error("[account-auth] account lookup failed:", accountError.message);
@@ -295,19 +264,6 @@ export async function requireAccount(
   }
 
   if (!data) {
-    const superAdminExists = await hasSuperAdmin(supabase);
-    if (superAdminExists === null) {
-      return { ok: false, status: 500, error: "Gagal memeriksa akun" };
-    }
-    if (!superAdminExists) {
-      return {
-        ok: true,
-        supabase,
-        userId: user.id,
-        userEmail,
-        account: legacySuperAdmin(user.id, userEmail),
-      };
-    }
     return {
       ok: false,
       status: 403,
@@ -353,6 +309,16 @@ export async function requireSuperAdmin(
 export async function requireInternalStaff(
   request: Request
 ): Promise<AdminAuthResult> {
+  // Scope impersonasi hanya data target: API staf internal (leads)
+  // tidak tersedia selama header impersonasi terpasang.
+  if (hasImpersonationHeader(request)) {
+    return {
+      ok: false,
+      status: 403,
+      error:
+        "Mode impersonasi baca-saja: API staf internal tidak tersedia. Akhiri impersonasi terlebih dahulu.",
+    };
+  }
   const auth = await requireAccount(request);
   if (!auth.ok) return auth;
   if (!isSuperAdmin(auth.account) && !isOperator(auth.account)) {
@@ -448,6 +414,26 @@ export async function requireInvitationOwner(
 }
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
+
+/**
+ * Slug rute sistem + legacy tidak boleh diklaim undangan pengguna:
+ * fizah-hanif adalah halaman legacy hardcoded yang kiriman tamunya
+ * melewati cek trial/aktif, slug lain menabrak rute aplikasi.
+ */
+export const RESERVED_SLUGS = new Set([
+  "fizah-hanif",
+  "admin",
+  "dashboard",
+  "login",
+  "katalog",
+  "vendor",
+  "blog",
+  "about-us",
+  "contact-us",
+  "api",
+  "auth",
+  "onboarding",
+]);
 const MAX_CONTENT_BYTES = 200_000;
 
 export type InvitationPayload = {
@@ -477,6 +463,9 @@ export function validateInvitationPayload(
       return { ok: false, error: "slug must be a string" };
     }
     const slug = input.slug.trim().toLowerCase();
+    if (RESERVED_SLUGS.has(slug)) {
+      return { ok: false, error: "slug tersebut dicadangkan sistem, pilih slug lain" };
+    }
     if (slug.length < 3 || slug.length > 80 || !SLUG_PATTERN.test(slug)) {
       return {
         ok: false,
