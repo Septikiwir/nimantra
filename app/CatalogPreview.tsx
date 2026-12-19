@@ -884,7 +884,8 @@ function renderTemplate(
   v: string,
   data: InvitationData,
   opened: boolean,
-  onOpenedChange?: (opened: boolean) => void
+  onOpenedChange?: (opened: boolean) => void,
+  demo = false
 ) {
   return (
     v === "sogan-keraton" ? (
@@ -912,7 +913,7 @@ function renderTemplate(
 ) : v === "ilustrasi-berdua" ? (
   <TemplateIlustrasiBerdua data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "taman-sage" ? (
-  <TemplateTamanSage data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateTamanSage data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "noir-sinematik" ? (
   <TemplateNoirSinematik data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "beludru-burgundy" ? (
@@ -920,7 +921,7 @@ function renderTemplate(
 ) : v === "pastel-seoul" ? (
   <TemplatePastelSeoul data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "taman-kaca" ? (
-  <TemplateTamanKaca data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateTamanKaca data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "terakota-rustic" ? (
   <TemplateTerakotaRustic data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "editorial-gading" ? (
@@ -942,7 +943,9 @@ function renderTemplate(
 /**
  * Undangan demo publik: data pasangan fiktif dari dummy katalog,
  * mode pratinjau sehingga RSVP/ucapan tidak pernah terkirim dan
- * amplop digital tidak menampilkan rekening sungguhan.
+ * amplop digital tidak menampilkan rekening sungguhan. Template
+ * Tembus Ambang (Taman Kaca/Sage) memainkan animasi pembukanya
+ * sungguhan di demo; kartu katalog tetap statik-inert.
  */
 export function DemoInvitation({ version }: { version: string }) {
   const v = version.toLowerCase();
@@ -952,36 +955,51 @@ export function DemoInvitation({ version }: { version: string }) {
     return { ...dummy, payment: [] };
   });
   return (
-    <div style={{ maxWidth: 430, margin: "0 auto", position: "relative" }}>
-      {renderTemplate(v, data, opened, setOpened)}
+    <div
+      style={{
+        minHeight: "100dvh",
+        background:
+          "radial-gradient(90% 60% at 50% 0%, rgba(217,184,120,0.22), transparent 60%), linear-gradient(180deg, #173524, #0f2a1c 55%, #173524)",
+      }}
+    >
+    <div
+      style={{
+        maxWidth: 430,
+        margin: "0 auto",
+        position: "relative",
+        boxShadow: "0 0 70px rgba(0,0,0,0.5)",
+      }}
+    >
+      {renderTemplate(v, data, opened, setOpened, true)}
       <div
         role="note"
         style={{
           position: "fixed",
           left: "50%",
           transform: "translateX(-50%)",
-          bottom: 14,
+          bottom: 10,
           zIndex: 9999,
           display: "flex",
           gap: 10,
           alignItems: "center",
-          maxWidth: "calc(100vw - 24px)",
-          padding: "9px 14px",
+          maxWidth: "calc(100vw - 24px)", whiteSpace: "nowrap",
+          padding: "7px 12px",
           borderRadius: 999,
           background: "rgba(1, 57, 168, 0.94)",
           color: "#ffffff",
-          fontSize: 12.5,
+          fontSize: 11.5,
           fontWeight: 600,
           boxShadow: "0 10px 30px rgba(1, 40, 120, 0.35)",
           textAlign: "center",
           lineHeight: 1.35,
         }}
       >
-        <span>Undangan contoh · data fiktif · RSVP &amp; ucapan tidak dikirim</span>
+        <span>Contoh · data fiktif · RSVP &amp; ucapan tidak dikirim</span>
         <Link href="/katalog" style={{ color: "#ffffff", textDecoration: "underline" }}>
           Katalog
         </Link>
       </div>
+    </div>
     </div>
   );
 }

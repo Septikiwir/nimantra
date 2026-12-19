@@ -90,6 +90,13 @@ export interface TemplateProps {
    * controlled from outside via previewOpened.
    */
   preview?: boolean;
+  /**
+   * Public catalog demo: still preview-safe (no fetch/submit/music,
+   * fictional data) but the opening animation really plays and the
+   * cover stays locked until Buka Undangan, like the guest surface.
+   * Catalog cards and admin preview never set this — they stay static.
+   */
+  demo?: boolean;
   previewOpened?: boolean;
   onPreviewOpenedChange?: (opened: boolean) => void;
 }

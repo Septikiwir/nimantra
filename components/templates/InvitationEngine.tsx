@@ -31,6 +31,7 @@ import { googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/l
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
 import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
 import styles from "./pilots.module.css";
+import { TaButterflyProto, TaCorner, TaDefs, TaFore, TaForeNear, TaGate, TaMedallion, TaMid, TaPanelRings, TaSky, TaVineDivider } from "./TamanScene";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 
 export type AdatVariant =
@@ -154,7 +155,7 @@ const SCENE_THEMES: Record<SceneVariant, SceneTheme> = {
   },
   "taman-sage": {
     className: "tamanSage",
-    coverEyebrow: "Pernikahan di Taman",
+    coverEyebrow: "The Wedding Of",
     eventTitles: ["Akad Nikah", "Resepsi"],
   },
   "noir-sinematik": {
@@ -183,7 +184,7 @@ const SCENE_THEMES: Record<SceneVariant, SceneTheme> = {
   },
   "taman-kaca": {
     className: "tamanKaca",
-    coverEyebrow: "Pernikahan di Taman Kaca",
+    coverEyebrow: "The Wedding Of",
     eventTitles: ["Akad Nikah", "Resepsi"],
   },
   "terakota-rustic": {
@@ -1412,10 +1413,11 @@ const MONTHS_ID = [
  * threshold gate (opens fully first, then passes the camera at +190%
  * through the exact centre of the opening) → foreground (dark, DOF
  * blur, exits frame first) → ornate oval panel + kinetic type.
- * Beat map (±6.1s): cover lifts fast 150–700ms, gate opens fully as
- * its own readable beat 550–2050ms and holds, camera enters only then
- * 2250–3850ms, foreground fully exits by 3850ms, panel+names land
- * 4100–5700ms over a clear stage, settle 6100ms.
+ * Beat map (Kaca ±4.6s, Sage ±4.8s): cover lifts fast, gate opens
+ * fully as its own readable beat and holds, camera enters only then
+ * through the centre, near foreground exits first while the framing
+ * foreground returns around the panel, panel+names land over a clear
+ * stage. Demo plays the same beats; catalog/admin preview is static.
  * Preview/reduced-motion render the settled composition statically.
  */
 export type TaPhase = "cover" | "playing" | "settled";
@@ -1435,379 +1437,6 @@ function TaKineticName({ name, delay }: { name: string; delay: number }) {
         </span>
       ))}
     </span>
-  );
-}
-
-function TaButterfly({ className }: { className: string }) {
-  return (
-    <div className={`${styles.taBfly} ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 64 52" fill="none">
-        <g className={styles.taWingL}>
-          <path d="M30 24 C14 4 2 8 5 20 C7 29 20 30 30 28 C16 30 8 36 13 44 C17 50 27 40 31 32 Z" fill="#e8a7b8" stroke="#8a4a5e" strokeWidth="1.4" />
-          <path d="M30 26 C20 18 12 15 7 17 M30 29 C21 30 15 34 14 40" stroke="#8a4a5e" strokeWidth="1" opacity="0.7" />
-          <circle cx="15" cy="20" r="3.2" fill="#7d6530" />
-          <circle cx="15" cy="20" r="1.4" fill="#f7f2e4" />
-        </g>
-        <g className={styles.taWingR}>
-          <path d="M34 24 C50 4 62 8 59 20 C57 29 44 30 34 28 C48 30 56 36 51 44 C47 50 37 40 33 32 Z" fill="#e8a7b8" stroke="#8a4a5e" strokeWidth="1.4" />
-          <path d="M34 26 C44 18 52 15 57 17 M34 29 C43 30 49 34 50 40" stroke="#8a4a5e" strokeWidth="1" opacity="0.7" />
-          <circle cx="49" cy="20" r="3.2" fill="#7d6530" />
-          <circle cx="49" cy="20" r="1.4" fill="#f7f2e4" />
-        </g>
-        <ellipse cx="32" cy="29" rx="2.6" ry="11" fill="#4a3428" />
-        <path d="M31 19 C27 12 22 9 18 9 M33 19 C37 12 42 9 46 9" stroke="#4a3428" strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="18" cy="9" r="1.8" fill="#4a3428" />
-        <circle cx="46" cy="9" r="1.8" fill="#4a3428" />
-      </svg>
-    </div>
-  );
-}
-
-function TaDoor({ side, uid }: { side: "l" | "r"; uid: string }) {
-  const dew = Array.from({ length: 22 }, (_, i) => ({
-    cx: 12 + ((i * 37) % 86),
-    cy: 18 + ((i * 53) % 290),
-    r: 1 + (i % 3) * 0.7,
-  }));
-  return (
-    <div className={`${styles.taDoor} ${side === "l" ? styles.taDoorL : styles.taDoorR}`} aria-hidden="true">
-      <svg viewBox="0 0 110 330" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id={`${uid}-pane${side}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#dff0e2" stopOpacity="0.72" />
-            <stop offset="0.45" stopColor="#a9cbb2" stopOpacity="0.38" />
-            <stop offset="1" stopColor="#6f9a7d" stopOpacity="0.55" />
-          </linearGradient>
-        </defs>
-        <rect x="2" y="2" width="106" height="326" fill={`url(#${uid}-pane${side})`} />
-        {[82, 164, 246].map((y) => (
-          <rect key={y} x="2" y={y} width="106" height="7" fill="#2c4a36" />
-        ))}
-        <rect x="52" y="2" width="6" height="326" fill="#2c4a36" opacity="0.85" />
-        {/* wrought-iron scrollwork, centre pane */}
-        <g stroke="#24452f" strokeWidth="2.6" fill="none" strokeLinecap="round">
-          <path d="M18 150 C18 118 44 112 44 134 C44 150 28 150 30 138 M92 150 C92 118 66 112 66 134 C66 150 82 150 80 138" />
-          <path d="M18 196 C18 228 44 234 44 212 C44 196 28 196 30 208 M92 196 C92 228 66 234 66 212 C66 196 82 196 80 208" />
-          <path d="M55 104 C44 122 44 140 55 154 C66 140 66 122 55 104 M55 242 C44 224 44 206 55 192 C66 206 66 224 55 242" />
-          <circle cx="55" cy="173" r="13" />
-          <circle cx="55" cy="173" r="6" stroke="#b98a3e" />
-        </g>
-        <use href={`#${uid}-flower`} transform="translate(55 173) scale(0.85)" color="#c98a96" />
-        {/* carved lower panel */}
-        <rect x="12" y="258" width="86" height="58" fill="#33583f" stroke="#b98a3e" strokeWidth="1.6" />
-        <use href={`#${uid}-acanthus`} transform="translate(34 310) rotate(-24) scale(0.9)" color="#7fae94" />
-        <use href={`#${uid}-acanthus`} transform="translate(76 310) rotate(24) scale(-0.9 0.9)" color="#7fae94" />
-        <use href={`#${uid}-medallion`} transform="translate(55 287) scale(0.55)" color="#d9b878" />
-        {/* frame + rivets + hinges */}
-        <rect x="2" y="2" width="106" height="326" fill="none" stroke="#1d3a2a" strokeWidth="5" />
-        <rect x="9" y="9" width="92" height="312" fill="none" stroke="#b98a3e" strokeWidth="1.4" opacity="0.8" />
-        {[24, 96, 168, 240, 306].map((y) => (
-          <g key={y} fill="#d9b878">
-            <circle cx="7" cy={y} r="2.6" />
-            <circle cx="103" cy={y} r="2.6" />
-          </g>
-        ))}
-        {[58, 172, 286].map((y) => (
-          <g key={y}>
-            <rect x={side === "l" ? 0 : 96} y={y} width="14" height="22" rx="3" fill="#8a6a2a" stroke="#5d4718" />
-            <circle cx={side === "l" ? 7 : 103} cy={y + 11} r="3" fill="#3a2c10" />
-          </g>
-        ))}
-        {/* ring handle on the meeting stile */}
-        <g className={styles.taRing}>
-          <circle cx={side === "l" ? 96 : 14} cy="158" r="7" fill="#8a6a2a" stroke="#5d4718" strokeWidth="1.6" />
-          <circle cx={side === "l" ? 96 : 14} cy="178" r="15" fill="none" stroke="#b98a3e" strokeWidth="4.4" />
-          <circle cx={side === "l" ? 96 : 14} cy="178" r="15" fill="none" stroke="#e8cf9a" strokeWidth="1.4" strokeDasharray="8 14" />
-        </g>
-        {dew.map((d, i) => (
-          <circle key={i} cx={d.cx} cy={d.cy} r={d.r} fill="#ffffff" opacity="0.55" />
-        ))}
-        <polygon className={styles.taDoorSheen} points="-24,330 44,-10 76,-10 8,330" fill="#ffffff" opacity="0.3" />
-        <polygon className={styles.taDoorSheen} points="34,330 88,20 100,20 46,330" fill="#fff6d8" opacity="0.2" />
-      </svg>
-    </div>
-  );
-}
-
-/* ── Taman Sage world (batch 1B): vine gate, petals, leaf-arch panel ──
- * Same Tembus Ambang beats, different world from Taman Kaca: morning
- * sage garden, intertwined vine trellis doors (no glass), a garden
- * bench + leaf medallion in the midground, petals as the main particle,
- * and a leaf-arch panel. No butterflies — that is Taman Kaca's signature. */
-function TaSageSky({ uid }: { uid: string }) {
-  return (
-    <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id={`${uid}-sageSky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f7f3df" />
-          <stop offset="0.5" stopColor="#e4ecd4" />
-          <stop offset="1" stopColor="#bfd2ae" />
-        </linearGradient>
-      </defs>
-      <rect width="360" height="640" fill={`url(#${uid}-sageSky)`} />
-      <circle cx="74" cy="118" r="58" fill="#fff3cf" opacity="0.8" />
-      <circle cx="74" cy="118" r="30" fill="#ffe9ad" opacity="0.95" />
-      <g fill="#ffffff" opacity="0.55">
-        <ellipse cx="238" cy="104" rx="62" ry="17" />
-        <ellipse cx="272" cy="92" rx="40" ry="14" />
-        <ellipse cx="118" cy="176" rx="52" ry="13" opacity="0.7" />
-      </g>
-      {/* distant tree line, fogged and low-detail */}
-      <g fill="#9db98f" opacity="0.72">
-        <ellipse cx="26" cy="438" rx="66" ry="104" />
-        <ellipse cx="338" cy="430" rx="70" ry="112" />
-        <ellipse cx="104" cy="474" rx="72" ry="66" />
-        <ellipse cx="262" cy="474" rx="72" ry="66" />
-        <path d="M0 640 V520 C80 486 150 506 210 492 C272 478 322 494 360 482 V640 Z" opacity="0.8" />
-      </g>
-      <g stroke="#7d9a72" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.85">
-        <path d="M196 138 q7 -7 14 0 q7 -7 14 0 M252 178 q5 -5 10 0 q5 -5 10 0 M150 96 q5 -5 10 0 q5 -5 10 0" />
-      </g>
-    </svg>
-  );
-}
-
-function TaSageMid({ uid }: { uid: string }) {
-  const stones = Array.from({ length: 9 }, (_, i) => {
-    const t = i / 8;
-    return { cy: 478 + t * 158, w: 30 + t * 92, h: 8 + t * 13, o: 0.55 + t * 0.42, dx: Math.sin(i * 1.15) * 14 };
-  });
-  const bedFlowers = Array.from({ length: 34 }, (_, i) => ({
-    x: (i % 2 === 0 ? 22 : 296) + ((i * 23) % 46),
-    y: 506 + ((i * 37) % 116),
-    s: 0.5 + (i % 4) * 0.24,
-    c: ["#e8c8c4", "#f4ead2", "#c9d6ae", "#d9a7a0"][i % 4],
-    d: (i % 6) * 0.5,
-  }));
-  const hedgeDots = Array.from({ length: 72 }, (_, i) => ({
-    cx: (i % 2 === 0 ? 16 : 298) + ((i * 29) % 48),
-    cy: 424 + ((i * 41) % 124),
-    r: 3 + (i % 4),
-    o: 0.35 + (i % 5) * 0.12,
-  }));
-  return (
-    <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-      <ellipse cx="180" cy="614" rx="192" ry="52" fill="#2c4630" opacity="0.34" />
-      {/* distant trellis arch + leaf medallion above the bench */}
-      <g fill="none" stroke="#5c7a52" strokeWidth="4" strokeLinecap="round">
-        <path d="M104 452 V300 C104 224 136 182 180 172 C224 182 256 224 256 300 V452" />
-        <path d="M122 452 V306 C122 240 146 204 180 196 C214 204 238 240 238 306 V452" strokeWidth="2.4" opacity="0.75" />
-        <path d="M104 268 C140 250 220 250 256 268 M104 344 C140 328 220 328 256 344" strokeWidth="2.2" opacity="0.65" />
-      </g>
-      <use href={`#${uid}-fern`} transform="translate(108 250) rotate(-24) scale(0.95)" color="#5c7a52" />
-      <use href={`#${uid}-fern`} transform="translate(252 250) rotate(24) scale(-0.95 0.95)" color="#4c6a44" />
-      <use href={`#${uid}-flower`} transform="translate(126 206) scale(0.8)" color="#d9a7a0" />
-      <use href={`#${uid}-flower`} transform="translate(234 206) scale(0.8)" color="#e8c8c4" />
-      <g>
-        <circle cx="180" cy="168" r="27" fill="#fbf7ec" stroke="#a98a4b" strokeWidth="2" />
-        <circle cx="180" cy="168" r="21" fill="none" stroke="#a98a4b" strokeWidth="3" strokeDasharray="0.1 5.6" strokeLinecap="round" />
-        <path d="M180 186 C180 172 180 158 180 148" stroke="#4c6a44" strokeWidth="2.4" strokeLinecap="round" />
-        {[-14, -4, 6].map((dy, i) => (
-          <g key={dy} fill="#6d8a5e" opacity={0.95 - i * 0.14}>
-            <ellipse cx={168 - i} cy={168 + dy} rx="11" ry="4.6" transform={`rotate(-36 ${168 - i} ${168 + dy})`} />
-            <ellipse cx={192 + i} cy={168 + dy} rx="11" ry="4.6" transform={`rotate(36 ${192 + i} ${168 + dy})`} />
-          </g>
-        ))}
-      </g>
-      {/* garden bench — the midground focus */}
-      <g>
-        <ellipse cx="180" cy="466" rx="86" ry="14" fill="#22391f" opacity="0.3" />
-        {[352, 372, 392].map((y) => (
-          <rect key={y} x="112" y={y} width="136" height="11" rx="5" fill="#7a5c3e" stroke="#5d452c" strokeWidth="1.4" />
-        ))}
-        {[120, 180, 240].map((x) => (
-          <rect key={x} x={x - 5} y="340" width="10" height="76" rx="4" fill="#5d452c" />
-        ))}
-        <use href={`#${uid}-flower`} transform="translate(180 372) scale(0.72)" color="#e8c8c4" />
-        <rect x="104" y="414" width="152" height="13" rx="6" fill="#8a6a48" stroke="#5d452c" strokeWidth="1.6" />
-        <path d="M112 420 H248" stroke="#c9a86a" strokeWidth="2" strokeDasharray="7 6" />
-        {[118, 242].map((x) => (
-          <g key={x} stroke="#3f3428" strokeWidth="6" strokeLinecap="round">
-            <path d={`M${x} 427 V458 M${x} 440 C${x + (x < 180 ? -12 : 12)} 446 ${x + (x < 180 ? -14 : 14)} 452 ${x + (x < 180 ? -16 : 16)} 458`} fill="none" />
-          </g>
-        ))}
-        <path d="M104 404 C92 398 88 388 94 380 M256 404 C268 398 272 388 266 380" stroke="#3f3428" strokeWidth="6" fill="none" strokeLinecap="round" />
-      </g>
-      {/* hedges + topiary */}
-      <path d="M0 640 V446 C34 422 66 430 84 466 C96 518 92 590 104 640 Z" fill="#405c3a" />
-      <path d="M360 640 V446 C326 422 294 430 276 466 C264 518 268 590 256 640 Z" fill="#405c3a" />
-      {hedgeDots.map((d, i) => (
-        <circle key={i} cx={d.cx} cy={d.cy} r={d.r} fill="#93ad7e" opacity={d.o} />
-      ))}
-      {[62, 298].map((x) => (
-        <g key={x}>
-          <path d={`M${x - 23} 552 H${x + 23} L${x + 15} 594 H${x - 15} Z`} fill="#a9714b" stroke="#c9a86a" strokeWidth="1.8" />
-          <circle cx={x} cy="500" r="34" fill="#4c6a44" />
-          <circle cx={x} cy="462" r="24" fill="#5c7a52" />
-          <circle cx={x} cy="500" r="34" fill="none" stroke="#93ad7e" strokeWidth="4" strokeDasharray="3 10" opacity="0.8" />
-        </g>
-      ))}
-      {/* curving stepping-stone path */}
-      {stones.map((s, i) => (
-        <g key={i} opacity={s.o}>
-          <ellipse cx={180 + s.dx} cy={s.cy} rx={s.w} ry={s.h} fill="#e9dfc6" stroke="#a08c62" strokeWidth="1.6" />
-          <path d={`M${180 + s.dx - s.w * 0.45} ${s.cy} q${s.w * 0.4} ${-s.h * 0.5} ${s.w * 0.8} 0`} stroke="#bfae86" strokeWidth="1.4" fill="none" />
-          <circle cx={180 + s.dx + s.w * 0.4} cy={s.cy + 2} r="2.4" fill="#93ad7e" opacity="0.8" />
-        </g>
-      ))}
-      {bedFlowers.map((f, i) => (
-        <g key={i} className={styles.taSway} style={{ animationDelay: `${f.d}s` }}>
-          <use href={`#${uid}-flower`} transform={`translate(${f.x} ${f.y}) scale(${f.s})`} color={f.c} />
-        </g>
-      ))}
-      <path d="M0 640 C90 598 270 598 360 640 Z" fill="#22391f" opacity="0.5" />
-    </svg>
-  );
-}
-
-function TaVineDoor({ side, uid }: { side: "l" | "r"; uid: string }) {
-  const leaves: Array<[number, number, number, number, string]> = [
-    [22, 44, -30, 0.85, "#5c7a52"], [58, 30, 18, 0.7, "#6d8a5e"], [88, 58, 34, 0.8, "#4c6a44"],
-    [18, 118, -42, 0.95, "#4c6a44"], [52, 104, -8, 0.75, "#7d9a6a"], [90, 128, 40, 0.9, "#5c7a52"],
-    [26, 196, -26, 0.9, "#6d8a5e"], [62, 182, 14, 0.8, "#4c6a44"], [92, 210, 44, 0.85, "#7d9a6a"],
-    [20, 272, -38, 0.95, "#5c7a52"], [56, 262, 6, 0.78, "#93ad7e"], [88, 288, 36, 0.9, "#4c6a44"],
-  ];
-  const roses: Array<[number, number, number, string]> = [
-    [36, 76, 0.72, "#d9a7a0"], [78, 160, 0.85, "#e8c8c4"], [34, 232, 0.8, "#e3b7b0"], [72, 306, 0.7, "#f0d9c8"],
-  ];
-  return (
-    <div className={`${styles.taDoor} ${styles.taVineDoor} ${side === "l" ? styles.taDoorL : styles.taDoorR}`} aria-hidden="true">
-      <svg viewBox="0 0 110 330" preserveAspectRatio="none">
-        {/* intertwined vine stems — open trellis, garden shows through */}
-        <g fill="none" strokeLinecap="round">
-          <path d="M14 330 C8 240 22 150 12 60 C8 30 14 10 22 0" stroke="#4a3a28" strokeWidth="7" />
-          <path d="M96 330 C102 240 88 150 98 60 C102 30 96 10 88 0" stroke="#4a3a28" strokeWidth="7" />
-          <path d="M14 330 C40 260 70 200 96 130 M96 330 C70 260 40 200 14 130 M14 200 C44 150 66 100 96 40 M96 200 C66 150 44 100 14 40" stroke="#6b543a" strokeWidth="4.4" />
-          <path d="M55 330 C48 240 62 140 52 40 C50 18 54 6 58 0" stroke="#5c7a52" strokeWidth="4" />
-          <path d="M8 96 C36 82 74 82 102 96 M8 238 C36 224 74 224 102 238" stroke="#5c7a52" strokeWidth="3.6" />
-          <path d="M30 150 C22 132 34 118 44 128 C52 136 44 148 36 143 M80 150 C88 132 76 118 66 128 C58 136 66 148 74 143" stroke="#7d9a6a" strokeWidth="2.6" />
-          <path d="M30 282 C22 264 34 250 44 260 C52 268 44 280 36 275 M80 282 C88 264 76 250 66 260 C58 268 66 280 74 275" stroke="#7d9a6a" strokeWidth="2.6" />
-        </g>
-        {leaves.map(([x, y, r, s, c], i) => (
-          <use key={i} href={`#${uid}-broadLeaf`} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} color={c} />
-        ))}
-        {roses.map(([x, y, s, c], i) => (
-          <use key={i} href={`#${uid}-flower`} transform={`translate(${x} ${y}) scale(${s})`} color={c} />
-        ))}
-        <use href={`#${uid}-fern`} transform="translate(55 330) scale(0.9)" color="#405c3a" />
-        {/* wooden meeting stile + brass ring handle */}
-        <rect x={side === "l" ? 100 : 2} y="0" width="8" height="330" rx="3" fill="#5d452c" />
-        <g className={styles.taRing}>
-          <circle cx={side === "l" ? 96 : 14} cy="152" r="7" fill="#8a6a2a" stroke="#5d4718" strokeWidth="1.6" />
-          <circle cx={side === "l" ? 96 : 14} cy="172" r="14" fill="none" stroke="#a98a4b" strokeWidth="4.2" />
-          <circle cx={side === "l" ? 96 : 14} cy="172" r="14" fill="none" stroke="#e8cf9a" strokeWidth="1.3" strokeDasharray="8 14" />
-        </g>
-        {[52, 166, 280].map((y) => (
-          <g key={y}>
-            <rect x={side === "l" ? 0 : 96} y={y} width="14" height="22" rx="3" fill="#8a6a2a" stroke="#5d4718" />
-            <circle cx={side === "l" ? 7 : 103} cy={y + 11} r="3" fill="#3a2c10" />
-          </g>
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-function TaSageGate({ uid }: { uid: string }) {
-  const archLeaves: Array<[number, number, number, number, string]> = [
-    [70, 168, -52, 1.05, "#4c6a44"], [92, 104, -38, 1.1, "#5c7a52"], [128, 56, -20, 1.05, "#6d8a5e"],
-    [180, 34, 0, 1.15, "#5c7a52"], [232, 56, 20, 1.05, "#6d8a5e"], [268, 104, 38, 1.1, "#5c7a52"],
-    [290, 168, 52, 1.05, "#4c6a44"], [104, 76, -30, 0.8, "#93ad7e"], [256, 76, 30, 0.8, "#93ad7e"],
-  ];
-  return (
-    <>
-      <svg className={styles.taFacade} viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-        {/* wooden posts + stone bases */}
-        {[58, 290].map((x) => (
-          <g key={x}>
-            <rect x={x} y="150" width="14" height="490" rx="5" fill="#5d452c" />
-            <path d={`M${x + 4} 160 V630 M${x + 10} 160 V630`} stroke="#7a5c3e" strokeWidth="2" />
-            <path d={`M${x - 12} 640 L${x - 6} 586 H${x + 20} L${x + 26} 640 Z`} fill="#cfc4a8" stroke="#a08c62" strokeWidth="1.8" />
-            <path d={`M${x - 6} 606 H${x + 20} M${x - 9} 624 H${x + 23}`} stroke="#a08c62" strokeWidth="1.6" />
-          </g>
-        ))}
-        {/* vine arch — passes over the frame, never hit */}
-        <g className={styles.taFanlight}>
-          <g fill="none" strokeLinecap="round">
-            <path d="M62 220 C62 96 112 30 180 20 C248 30 298 96 298 220" stroke="#4a3a28" strokeWidth="9" />
-            <path d="M76 220 C76 108 120 48 180 38 C240 48 284 108 284 220" stroke="#5c7a52" strokeWidth="5" />
-            <path d="M62 220 C96 120 140 66 180 58 C220 66 264 120 298 220" stroke="#7d9a6a" strokeWidth="3.4" />
-            <path d="M96 96 C118 74 148 60 180 58 C212 60 242 74 264 96" stroke="#93ad7e" strokeWidth="2.6" />
-          </g>
-          {archLeaves.map(([x, y, r, s, c], i) => (
-            <use key={i} href={`#${uid}-broadLeaf`} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} color={c} />
-          ))}
-          <use href={`#${uid}-flower`} transform="translate(112 82) scale(0.95)" color="#d9a7a0" />
-          <use href={`#${uid}-flower`} transform="translate(248 82) scale(0.95)" color="#e8c8c4" />
-          <use href={`#${uid}-flower`} transform="translate(180 52) scale(1.05)" color="#f0d9c8" />
-          {/* hanging blossom strands */}
-          {[86, 118, 242, 274].map((x, i) => (
-            <g key={x} className={styles.taSwaySlow} style={{ animationDelay: `${i * 0.7}s` }}>
-              <path d={`M${x} ${i % 2 ? 96 : 128} C${x - 6} ${i % 2 ? 150 : 182} ${x + 6} ${i % 2 ? 196 : 228} ${x} ${i % 2 ? 238 : 270}`} stroke="#7d9a6a" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-              {[0, 1, 2, 3].map((j) => (
-                <circle key={j} cx={x + (j % 2 ? 7 : -7)} cy={(i % 2 ? 122 : 154) + j * 34} r={6.5 - j} fill={j % 2 ? "#e8c8c4" : "#d9a7a0"} opacity="0.92" />
-              ))}
-            </g>
-          ))}
-          {/* leaf medallion at the arch crown */}
-          <g>
-            <circle cx="180" cy="104" r="24" fill="#fbf7ec" stroke="#a98a4b" strokeWidth="2" />
-            <circle cx="180" cy="104" r="18" fill="none" stroke="#a98a4b" strokeWidth="3" strokeDasharray="0.1 5.2" strokeLinecap="round" />
-            <path d="M180 120 C180 108 180 96 180 88" stroke="#4c6a44" strokeWidth="2.2" strokeLinecap="round" />
-            {[-10, 0, 8].map((dy, i) => (
-              <g key={dy} fill="#6d8a5e" opacity={0.95 - i * 0.14}>
-                <ellipse cx={170 - i} cy={104 + dy} rx="9" ry="4" transform={`rotate(-36 ${170 - i} ${104 + dy})`} />
-                <ellipse cx={190 + i} cy={104 + dy} rx="9" ry="4" transform={`rotate(36 ${190 + i} ${104 + dy})`} />
-              </g>
-            ))}
-          </g>
-        </g>
-        <use href={`#${uid}-flourish`} transform="translate(30 548) scale(0.95)" color="#5c7a52" />
-        <use href={`#${uid}-flourish`} transform="translate(330 548) scale(-0.95 0.95)" color="#5c7a52" />
-      </svg>
-      <TaVineDoor side="l" uid={uid} />
-      <TaVineDoor side="r" uid={uid} />
-    </>
-  );
-}
-
-function TaSageFore({ uid, near }: { uid: string; near?: boolean }) {
-  if (near) {
-    return (
-      <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-        <use href={`#${uid}-broadLeaf`} transform="translate(-40 676) rotate(-36) scale(3.4)" color="#2c4630" />
-        <use href={`#${uid}-fern`} transform="translate(4 682) rotate(-18) scale(3.7)" color="#334f36" />
-        <use href={`#${uid}-broadLeaf`} transform="translate(400 676) rotate(36) scale(-3.4 3.4)" color="#2c4630" />
-        <use href={`#${uid}-fern`} transform="translate(356 682) rotate(18) scale(-3.7 3.7)" color="#334f36" />
-        <path d="M-10 120 C40 160 30 230 66 268 M370 120 C320 160 330 230 294 268" stroke="#2c4630" strokeWidth="10" fill="none" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-      <g className={styles.taSwaySlow}>
-        <path d="M6 -6 C44 60 34 140 72 196 C92 226 84 262 58 282" stroke="#405c3a" strokeWidth="7" fill="none" strokeLinecap="round" />
-        <use href={`#${uid}-broadLeaf`} transform="translate(38 74) rotate(-42) scale(1.5)" color="#405c3a" />
-        <use href={`#${uid}-fern`} transform="translate(58 168) rotate(-24) scale(1.35)" color="#4c6a44" />
-        <use href={`#${uid}-flower`} transform="translate(66 238) scale(0.9)" color="#d9a7a0" />
-      </g>
-      <g className={`${styles.taSwaySlow} ${styles.taSwayDelay}`}>
-        <path d="M354 -6 C316 60 326 140 288 196 C268 226 276 262 302 282" stroke="#405c3a" strokeWidth="7" fill="none" strokeLinecap="round" />
-        <use href={`#${uid}-broadLeaf`} transform="translate(322 74) rotate(42) scale(-1.5 1.5)" color="#405c3a" />
-        <use href={`#${uid}-fern`} transform="translate(302 168) rotate(24) scale(-1.35 1.35)" color="#4c6a44" />
-        <use href={`#${uid}-flower`} transform="translate(294 238) scale(0.9)" color="#e8c8c4" />
-      </g>
-      <g className={styles.taSway}>
-        <use href={`#${uid}-fern`} transform="translate(12 650) rotate(-28) scale(2)" color="#334f36" />
-        <use href={`#${uid}-broadLeaf`} transform="translate(58 654) rotate(-13) scale(1.55)" color="#405c3a" />
-        <use href={`#${uid}-acanthus`} transform="translate(106 656) rotate(7) scale(1.35)" color="#5c7a52" />
-      </g>
-      <g className={`${styles.taSway} ${styles.taSwayDelay}`}>
-        <use href={`#${uid}-fern`} transform="translate(348 650) rotate(28) scale(-2 2)" color="#334f36" />
-        <use href={`#${uid}-broadLeaf`} transform="translate(302 654) rotate(13) scale(-1.55 1.55)" color="#405c3a" />
-        <use href={`#${uid}-acanthus`} transform="translate(254 656) rotate(-7) scale(-1.35 1.35)" color="#5c7a52" />
-      </g>
-    </svg>
   );
 }
 
@@ -1834,34 +1463,25 @@ function TembusAmbangStage(props: TaStageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const { phase } = props;
   const sage = props.opening?.threshold === "vine-gate";
-  const hedgeDots = Array.from({ length: 72 }, (_, i) => ({
-    cx: (i % 2 === 0 ? 18 : 296) + ((i * 29) % 46),
-    cy: 430 + ((i * 41) % 120),
-    r: 3 + (i % 4),
-    o: 0.35 + (i % 5) * 0.12,
-  }));
-  const stones = Array.from({ length: 9 }, (_, i) => {
-    const t = i / 8;
-    return { cy: 470 + t * 165, w: 34 + t * 96, h: 9 + t * 13, o: 0.55 + t * 0.4 };
-  });
-  const bedFlowers = Array.from({ length: 28 }, (_, i) => ({
-    x: (i % 2 === 0 ? 26 : 292) + ((i * 23) % 44),
-    y: 520 + ((i * 37) % 104),
-    s: 0.55 + (i % 4) * 0.22,
-    c: ["#c98a96", "#e3b7c2", "#d9b878", "#a9cbb2"][i % 4],
-    d: (i % 6) * 0.45,
-  }));
-  const petals = Array.from({ length: sage ? 12 : 10 }, (_, i) => ({
-    left: `${8 + ((i * 83) % 84)}%`,
-    delay: `${(sage ? 2.9 : 2.6) + (i % 5) * 0.55}s`,
-    dur: `${(sage ? 4.2 : 3.4) + (i % 4) * 0.8}s`,
-    size: 9 + (i % 3) * 4,
-  }));
-  const dust = Array.from({ length: sage ? 6 : 10 }, (_, i) => ({
-    left: `${12 + ((i * 67) % 76)}%`,
-    top: `${18 + ((i * 43) % 58)}%`,
-    delay: `${2.3 + (i % 6) * 0.4}s`,
-  }));
+  /* Partikel prototipe: 12 kelopak jatuh berputar + 10 serbuk emas. */
+  const petals = [
+    { x: 14, s: 4.6, d: 1.65, dur: 3.0 }, { x: 30, s: 3.8, d: 1.95, dur: 3.2 },
+    { x: 46, s: 5.2, d: 1.5, dur: 3.3 }, { x: 60, s: 4.0, d: 2.15, dur: 3.0 },
+    { x: 74, s: 4.8, d: 1.75, dur: 3.15 }, { x: 86, s: 3.6, d: 2.3, dur: 2.9 },
+    { x: 22, s: 3.4, d: 2.55, dur: 2.8 }, { x: 54, s: 3.6, d: 2.65, dur: 2.75 },
+    { x: 68, s: 4.2, d: 2.85, dur: 2.6 }, { x: 38, s: 3.2, d: 3.0, dur: 2.5 },
+    { x: 92, s: 3.8, d: 2.05, dur: 3.05 }, { x: 8, s: 4.0, d: 2.4, dur: 2.85 },
+  ];
+  const dust = [
+    { x: 18, y: 82, s: 2.0, d: 1.5 }, { x: 32, y: 90, s: 1.4, d: 1.7 },
+    { x: 46, y: 84, s: 1.8, d: 1.58 }, { x: 58, y: 92, s: 1.3, d: 1.85 },
+    { x: 70, y: 82, s: 2.2, d: 1.62 }, { x: 84, y: 88, s: 1.5, d: 1.78 },
+    { x: 26, y: 68, s: 1.2, d: 2.05 }, { x: 76, y: 66, s: 1.2, d: 2.15 },
+    { x: 50, y: 96, s: 1.7, d: 1.68 }, { x: 40, y: 74, s: 1.1, d: 2.3 },
+  ];
+  const petalColors = sage
+    ? ["#e8c8c4", "#f0d9c8", "#f4ead2", "#d9a7a0"]
+    : ["#e8b4b8", "#f0c9cd", "#f3e3c2", "#dfa0a8"];
 
   return (
     <section
@@ -1871,289 +1491,77 @@ function TembusAmbangStage(props: TaStageProps) {
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
-      {/* carved ornament symbols, reused with variation */}
-      <svg className={styles.taDefs} aria-hidden="true">
-        <defs>
-          <symbol id={`${uid}-acanthus`} viewBox="-30 -64 60 68">
-            <path d="M0 0 C-16 -8 -24 -26 -18 -44 C-10 -34 -4 -34 -6 -48 C2 -38 4 -30 2 -20 C10 -30 12 -40 8 -52 C18 -38 16 -16 6 -4 C4 -1 2 0 0 0 Z" fill="currentColor" />
-            <path d="M0 -2 C-2 -20 -2 -38 2 -54 M-2 -16 C-10 -22 -14 -30 -15 -40 M1 -24 C8 -30 10 -38 9 -48" stroke="rgba(20,40,26,.45)" strokeWidth="1.6" fill="none" />
-            <path d="M2 -54 C8 -60 16 -58 17 -51 C18 -45 11 -43 8 -47" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-          </symbol>
-          <symbol id={`${uid}-fern`} viewBox="-34 -70 68 74">
-            <path d="M0 0 C-3 -24 -2 -48 4 -68" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-            {[-58, -46, -34, -22, -11].map((y, i) => (
-              <g key={y} fill="currentColor" opacity={0.95 - i * 0.08}>
-                <ellipse cx={-13 + i * 1.6} cy={y} rx={15 - i * 1.7} ry="4.4" transform={`rotate(-32 ${-13 + i * 1.6} ${y})`} />
-                <ellipse cx={14 - i * 1.4} cy={y - 3} rx={14 - i * 1.6} ry="4.2" transform={`rotate(30 ${14 - i * 1.4} ${y - 3})`} />
-              </g>
-            ))}
-          </symbol>
-          <symbol id={`${uid}-broadLeaf`} viewBox="-42 -76 84 80">
-            <path d="M0 0 C-30 -6 -42 -34 -34 -58 C-22 -50 -18 -56 -20 -70 C-6 -60 2 -64 4 -76 C12 -62 22 -64 30 -72 C34 -52 28 -44 36 -50 C38 -26 22 -6 0 0 Z" fill="currentColor" />
-            <path d="M0 -2 C0 -26 1 -50 3 -72 M0 -22 C-14 -30 -24 -42 -29 -54 M1 -34 C14 -42 24 -52 29 -64 M0 -12 C-10 -16 -20 -24 -26 -34" stroke="rgba(16,36,22,.5)" strokeWidth="1.8" fill="none" />
-          </symbol>
-          <symbol id={`${uid}-flower`} viewBox="-22 -22 44 44">
-            {[0, 60, 120, 180, 240, 300].map((deg) => (
-              <path key={deg} d="M0 0 C-6 -8 -6 -16 0 -21 C6 -16 6 -8 0 0 Z" fill="currentColor" opacity="0.92" transform={`rotate(${deg})`} />
-            ))}
-            {[30, 90, 150, 210, 270, 330].map((deg) => (
-              <path key={deg} d="M0 0 C-4 -6 -4 -11 0 -15 C4 -11 4 -6 0 0 Z" fill="#f7e8ee" opacity="0.9" transform={`rotate(${deg})`} />
-            ))}
-            {[0, 72, 144, 216, 288].map((deg) => (
-              <g key={deg} transform={`rotate(${deg})`}>
-                <path d="M0 0 V-8" stroke="#b98a3e" strokeWidth="1.3" />
-                <circle cy="-9" r="1.9" fill="#b98a3e" />
-              </g>
-            ))}
-            <circle r="3" fill="#8a6a2a" />
-          </symbol>
-          <symbol id={`${uid}-flourish`} viewBox="0 0 92 92">
-            <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <path d="M6 86 C6 44 22 22 52 14 C74 8 86 18 84 32 C82 44 68 44 66 34 C64 26 72 22 76 27" />
-              <path d="M86 6 C44 6 22 22 14 52 C8 74 18 86 32 84 C44 82 44 68 34 66 C26 64 22 72 27 76" opacity="0.75" />
-            </g>
-            <use href={`#${uid}-acanthus`} transform="translate(24 66) rotate(-38) scale(0.62)" color="currentColor" />
-            <use href={`#${uid}-flower`} transform="translate(58 30) scale(0.62)" color="currentColor" />
-            {[18, 34, 50].map((v) => (
-              <circle key={v} cx={v} cy={88 - v * 0.55} r="2.2" fill="currentColor" />
-            ))}
-          </symbol>
-          <symbol id={`${uid}-medallion`} viewBox="-34 -34 68 68">
-            <circle r="31" fill="none" stroke="currentColor" strokeWidth="2" />
-            <circle r="25" fill="none" stroke="currentColor" strokeWidth="3.4" strokeDasharray="0.1 6.4" strokeLinecap="round" />
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-              <path key={deg} d="M0 -13 C-4 -19 -4 -24 0 -28 C4 -24 4 -19 0 -13 Z" fill="currentColor" opacity="0.85" transform={`rotate(${deg})`} />
-            ))}
-            <path d="M0 -9 L3.4 0 L0 9 L-3.4 0 Z" fill="currentColor" />
-            <circle r="2.4" fill="currentColor" />
-          </symbol>
-          <symbol id={`${uid}-hanging`} viewBox="-30 0 60 118">
-            <path d="M0 0 V34 M-16 8 L0 34 L16 8" stroke="#8a6a2a" strokeWidth="2" fill="none" />
-            {[6, 14, 22].map((y) => (
-              <circle key={y} cy={y} r="3" fill="none" stroke="#b98a3e" strokeWidth="1.6" />
-            ))}
-            <path d="M-24 40 C-20 62 -10 72 0 72 C10 72 20 62 24 40 Z" fill="#33583f" stroke="#b98a3e" strokeWidth="1.8" />
-            <path d="M-24 40 H24 M-19 54 C-8 60 8 60 19 54" stroke="#d9b878" strokeWidth="1.6" fill="none" />
-            <use href={`#${uid}-fern`} transform="translate(-12 44) rotate(-24) scale(0.62)" color="#416f50" />
-            <use href={`#${uid}-fern`} transform="translate(12 44) rotate(24) scale(-0.62 0.62)" color="#33583f" />
-            <path d="M-14 68 C-18 86 -12 98 -18 112 M14 68 C18 86 12 98 18 112 M0 72 C-3 90 3 102 0 116" stroke="#416f50" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-            <use href={`#${uid}-flower`} transform="translate(-17 104) scale(0.5)" color="#c98a96" />
-            <use href={`#${uid}-flower`} transform="translate(17 104) scale(0.5)" color="#e3b7c2" />
-          </symbol>
-        </defs>
-      </svg>
+      <TaDefs uid={uid} />
 
       <div className={styles.taWorld} aria-hidden="true">
-        {/* BACKGROUND — pale, fogged, slowest */}
+        {/* BACKGROUND — pucat berkabut, parallax paling lambat */}
         <div className={`${styles.taLayer} ${styles.taSky}`}>
-          {sage ? <TaSageSky uid={uid} /> : (
-          <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#eef6e9" />
-                <stop offset="0.55" stopColor="#d9ead6" />
-                <stop offset="1" stopColor="#bcd6bd" />
-              </linearGradient>
-            </defs>
-            <rect width="360" height="640" fill={`url(#${uid}-sky)`} />
-            <circle cx="180" cy="150" r="86" fill="#fff6d8" opacity="0.75" />
-            <circle cx="180" cy="150" r="44" fill="#ffedb8" opacity="0.9" />
-            <g stroke="#9dbfa6" strokeWidth="3" fill="none" opacity="0.8">
-              <path d="M28 470 V300 C28 170 96 84 180 62 C264 84 332 170 332 300 V470" />
-              <path d="M62 470 V312 C62 200 116 122 180 104 C244 122 298 200 298 312 V470" opacity="0.65" />
-              <path d="M180 62 V470 M96 96 C120 220 124 350 118 470 M264 96 C240 220 236 350 242 470" opacity="0.55" />
-            </g>
-            <g fill="#a9c8ae" opacity="0.75">
-              <ellipse cx="42" cy="452" rx="58" ry="86" />
-              <ellipse cx="322" cy="446" rx="62" ry="94" />
-              <ellipse cx="104" cy="486" rx="66" ry="62" />
-              <ellipse cx="262" cy="486" rx="66" ry="62" />
-            </g>
-            <g stroke="#7d9a86" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.8">
-              <path d="M84 132 q7 -7 14 0 q7 -7 14 0 M238 104 q6 -6 12 0 q6 -6 12 0 M196 168 q5 -5 10 0 q5 -5 10 0" />
-            </g>
-          </svg>
-          )}
+          <span className={styles.taSun} />
+          <span className={styles.taSunCore} />
+          <TaSky uid={uid} sage={sage} />
         </div>
-
-        <div className={`${styles.taLayer} ${styles.taRays}`}>
-          <i /><i /><i /><i /><i />
-        </div>
-
-        {/* MIDGROUND — sharp focus, garden + gazebo */}
-        <div className={`${styles.taLayer} ${styles.taMid}`}>
-          {/* No operator video/photo backdrop here: the approved prototype
-              scene is pure layered SVG. Hero video renders framed in the
-              countdown section below the stage instead. */}
-          {sage ? <TaSageMid uid={uid} /> : (
-          <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-            <ellipse cx="180" cy="612" rx="190" ry="52" fill="#24452f" opacity="0.34" />
-            {/* gazebo */}
-            <g>
-              <path d="M104 300 C112 226 142 186 180 176 C218 186 248 226 256 300 Z" fill="#cfe4d2" opacity="0.72" stroke="#416f50" strokeWidth="3" />
-              <path d="M180 176 V300 M132 202 C142 238 144 270 142 300 M228 202 C218 238 216 270 218 300 M104 252 C140 236 220 236 256 252" stroke="#416f50" strokeWidth="2" fill="none" opacity="0.75" />
-              <use href={`#${uid}-medallion`} transform="translate(180 164) scale(0.62)" color="#b98a3e" />
-              <path d="M180 132 V148" stroke="#8a6a2a" strokeWidth="3" strokeLinecap="round" />
-              <rect x="96" y="298" width="168" height="14" rx="4" fill="#33583f" />
-              <path d="M104 305 H256" stroke="#d9b878" strokeWidth="2" strokeDasharray="7 6" />
-              {[112, 148, 212, 248].map((x) => (
-                <g key={x}>
-                  <rect x={x - 6} y="312" width="12" height="118" fill="#f3ecd9" stroke="#9a8a68" strokeWidth="1.4" />
-                  <path d={`M${x - 2} 318 V424 M${x + 2} 318 V424`} stroke="#c9b992" strokeWidth="1.4" />
-                  <rect x={x - 9} y="308" width="18" height="9" rx="2" fill="#b98a3e" />
-                  <rect x={x - 9} y="424" width="18" height="10" rx="2" fill="#b98a3e" />
-                </g>
-              ))}
-              <g className={styles.taSwaySlow}>
-                <path d="M180 312 V344" stroke="#8a6a2a" strokeWidth="2.4" />
-                <circle cx="180" cy="366" r="30" fill="#ffedb8" opacity="0.42" className={styles.taLanternGlow} />
-                <path d="M164 350 H196 L190 384 H170 Z" fill="#24452f" stroke="#b98a3e" strokeWidth="2" />
-                <rect x="172" y="356" width="16" height="22" rx="3" fill="#ffe9a8" />
-                <path d="M180 384 v10" stroke="#b98a3e" strokeWidth="2.4" strokeLinecap="round" />
-              </g>
-              {[124, 140, 156, 204, 220, 236].map((x) => (
-                <path key={x} d={`M${x} 434 v-26`} stroke="#416f50" strokeWidth="4" strokeLinecap="round" />
-              ))}
-              <rect x="102" y="404" width="156" height="7" rx="3" fill="#33583f" />
-              <path d="M126 434 H234 L246 452 H114 Z M112 452 H248 L262 472 H98 Z" fill="#d8cdb2" stroke="#9a8a68" strokeWidth="1.6" />
-            </g>
-            {/* hedges + topiary */}
-            <path d="M0 640 V452 C34 428 66 436 84 470 C96 520 92 590 104 640 Z" fill="#33583f" />
-            <path d="M360 640 V452 C326 428 294 436 276 470 C264 520 268 590 256 640 Z" fill="#33583f" />
-            {hedgeDots.map((d, i) => (
-              <circle key={i} cx={d.cx} cy={d.cy} r={d.r} fill="#7fae94" opacity={d.o} />
-            ))}
-            {[64, 296].map((x) => (
-              <g key={x}>
-                <path d={`M${x - 22} 548 H${x + 22} L${x + 15} 590 H${x - 15} Z`} fill="#8a5a3c" stroke="#b98a3e" strokeWidth="1.8" />
-                <path d={`M${x} 548 C${x - 26} 520 ${x + 24} 500 ${x} 478 C${x - 22} 458 ${x + 20} 442 ${x} 424`} stroke="#416f50" strokeWidth="17" fill="none" strokeLinecap="round" />
-                <path d={`M${x} 548 C${x - 26} 520 ${x + 24} 500 ${x} 478 C${x - 22} 458 ${x + 20} 442 ${x} 424`} stroke="#7fae94" strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray="3 11" />
-              </g>
-            ))}
-            {/* stone path */}
-            {stones.map((s, i) => (
-              <g key={i} opacity={s.o}>
-                <ellipse cx={180 + (i % 2 ? 7 : -7)} cy={s.cy} rx={s.w} ry={s.h} fill="#e6dcc2" stroke="#9a8a68" strokeWidth="1.6" />
-                <path d={`M${180 - s.w * 0.45} ${s.cy} q${s.w * 0.4} ${-s.h * 0.5} ${s.w * 0.8} 0`} stroke="#b7a67f" strokeWidth="1.4" fill="none" />
-              </g>
-            ))}
-            {bedFlowers.map((f, i) => (
-              <g key={i} className={styles.taSway} style={{ animationDelay: `${f.d}s` }}>
-                <use href={`#${uid}-flower`} transform={`translate(${f.x} ${f.y}) scale(${f.s})`} color={f.c} />
-              </g>
-            ))}
-            <path d="M0 640 C90 596 270 596 360 640 Z" fill="#173524" opacity="0.5" />
-          </svg>
-          )}
-        </div>
-
         <div className={`${styles.taLayer} ${styles.taFog}`}><i /><i /><i /></div>
-        <div className={`${styles.taLayer} ${styles.taMidHaze}`}><i /><i /></div>
-
-        {/* THRESHOLD — glass gate, doors open fully before camera moves */}
-        <div className={`${styles.taLayer} ${styles.taGate}`}>
-          {sage ? <TaSageGate uid={uid} /> : (<>
-          <svg className={styles.taFacade} viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-            <g fill="#a9cbb2" opacity="0.34" stroke="#2c4a36" strokeWidth="3">
-              <path d="M0 640 V150 C0 84 34 40 70 24 V640 Z" />
-              <path d="M360 640 V150 C360 84 326 40 290 24 V640 Z" />
-            </g>
-            <g stroke="#2c4a36" strokeWidth="2.2" opacity="0.8">
-              <path d="M24 640 V120 M48 640 V70 M312 640 V70 M336 640 V120" />
-              <path d="M0 240 H70 M0 390 H70 M290 240 H360 M290 390 H360" />
-            </g>
-            {/* fanlight above the doors — passes over the frame, never hit */}
-            <g className={styles.taFanlight}>
-              <path d="M70 196 V150 C70 78 118 34 180 26 C242 34 290 78 290 150 V196 Z" fill="#dff0e2" opacity="0.62" stroke="#1d3a2a" strokeWidth="5" />
-              <g stroke="#2c4a36" strokeWidth="2.4">
-                <path d="M180 196 V28 M180 196 L104 58 M180 196 L256 58 M180 196 L76 122 M180 196 L284 122" />
-                <path d="M96 196 C96 118 132 66 180 58 C228 66 264 118 264 196 M124 196 C124 140 148 100 180 94 C212 100 236 140 236 196" fill="none" />
-              </g>
-              <use href={`#${uid}-medallion`} transform="translate(180 128) scale(0.9)" color="#b98a3e" />
-              <rect x="64" y="192" width="232" height="14" rx="4" fill="#1d3a2a" />
-              <path d="M72 199 H288" stroke="#d9b878" strokeWidth="2" strokeDasharray="8 7" />
-            </g>
-            <path d="M62 640 V168 C62 76 112 22 180 14 C248 22 298 76 298 168 V640" fill="none" stroke="#1d3a2a" strokeWidth="7" />
-            <path d="M74 640 V172 C74 88 118 38 180 30 C242 38 286 88 286 172 V640" fill="none" stroke="#b98a3e" strokeWidth="2" opacity="0.85" />
-            <use href={`#${uid}-flourish`} transform="translate(38 560) scale(0.9)" color="#416f50" />
-            <use href={`#${uid}-flourish`} transform="translate(322 560) scale(-0.9 0.9)" color="#416f50" />
-            <use href={`#${uid}-acanthus`} transform="translate(180 44) scale(0.8)" color="#b98a3e" />
-          </svg>
-          <TaDoor side="l" uid={uid} />
-          <TaDoor side="r" uid={uid} />
-          </>)}
+        {/* MIDGROUND — fokus tajam: gazebo/bangku, jalan batu, petak bunga */}
+        <div className={`${styles.taLayer} ${styles.taMid}`}>
+          <TaMid uid={uid} sage={sage} />
         </div>
-
+        <div className={`${styles.taLayer} ${styles.taMidHaze}`}><i /><i /></div>
+        <div className={`${styles.taLayer} ${styles.taDim}`} />
+        <div className={`${styles.taLayer} ${styles.taRays}`}>
+          <div className={styles.taRaysInner}><i /><i /><i /><i /><i /></div>
+        </div>
+        {/* THRESHOLD — pintu membuka penuh dulu, kamera masuk di tengah */}
+        <div className={`${styles.taLayer} ${styles.taGate}`}>
+          <TaGate uid={uid} sage={sage} />
+        </div>
         <div className={`${styles.taLayer} ${styles.taBloom}`}><i /><i className={styles.taBloomCore} /></div>
       </div>
 
-      {/* particles + butterflies (budget: 10 petals, 10 dust, 2 butterflies) */}
       <div className={styles.taParticles} aria-hidden="true">
         {petals.map((p, i) => (
           <span
             key={`p${i}`}
             className={styles.taPetal}
-            style={{ left: p.left, width: p.size, height: p.size * 0.72, animationDelay: p.delay, animationDuration: p.dur }}
-          />
+            style={{ left: `${p.x}%`, width: `${p.s}cqw`, animationDelay: `${p.d}s`, animationDuration: `${p.dur}s` }}
+          >
+            <svg viewBox="-16 -34 32 38"><use href={`#${uid}-petalP`} color={petalColors[i % petalColors.length]} /></svg>
+          </span>
         ))}
         {dust.map((d, i) => (
-          <span key={`d${i}`} className={styles.taDust} style={{ left: d.left, top: d.top, animationDelay: d.delay }} />
+          <span
+            key={`d${i}`}
+            className={styles.taDust}
+            style={{ left: `${d.x}%`, top: `${d.y}%`, width: `${d.s}cqw`, height: `${d.s}cqw`, animationDelay: `${d.d}s` }}
+          />
         ))}
         {sage ? petals.slice(0, 6).map((p, i) => (
           <span
             key={`l${i}`}
             className={styles.taLeafFall}
-            style={{ left: p.left, animationDelay: `${3.4 + i * 0.6}s`, animationDuration: `${5 + (i % 3)}s` }}
+            style={{ left: `${p.x}%`, animationDelay: `${2.5 + i * 0.5}s`, animationDuration: `${5 + (i % 3)}s` }}
           />
         )) : null}
       </div>
-      {!sage ? (<>
-        <TaButterfly className={styles.taBflyMain} />
-        <TaButterfly className={styles.taBflyFar} />
-      </>) : null}
+      {!sage ? <TaButterflyProto uid={uid} far /> : null}
+      <span className={styles.taBflyShadow} aria-hidden="true" />
 
-      {/* HERO PANEL — ornate oval, kinetic type */}
+      {/* HERO PANEL — oval lebar berukir prototipe, kinetic type */}
       <div className={styles.taPanel} aria-hidden={phase === "cover"}>
         <div className={styles.taPanelShadow} aria-hidden="true" />
         <div className={`${styles.taPanelFace} ${sage ? styles.taLeafPanelFace : ""}`}><span className={styles.taGoldSheen} aria-hidden="true" /></div>
-        <svg className={styles.taPanelRings} viewBox="0 0 300 400" aria-hidden="true">
-          {sage ? (<>
-            <path className={styles.taRingDraw} pathLength={1065} d="M150 6 C196 34 262 92 276 176 C288 252 248 344 184 382 C164 394 136 394 116 382 C52 344 12 252 24 176 C38 92 104 34 150 6 Z" fill="none" stroke="#7d9a6a" strokeWidth="2.4" />
-            <path d="M150 20 C190 46 248 98 261 176 C272 244 236 328 179 362 C161 373 139 373 121 362 C64 328 28 244 39 176 C52 98 110 46 150 20 Z" fill="none" stroke="#a98a4b" strokeWidth="3.2" strokeDasharray="0.1 6.4" strokeLinecap="round" />
-            <path d="M150 34 C182 58 234 106 246 176 C256 238 224 312 174 344 C159 354 141 354 126 344 C76 312 44 238 54 176 C66 106 118 58 150 34 Z" fill="none" stroke="#93ad7e" strokeWidth="1.8" strokeDasharray="5 4" opacity="0.9" />
-            <g transform="translate(150 6)">
-              <path d="M0 14 C-14 2 -16 -16 -6 -30 C-2 -20 2 -20 6 -30 C16 -16 14 2 0 14 Z" fill="#5c7a52" stroke="#a98a4b" strokeWidth="1.6" />
-              <path d="M0 12 V-24" stroke="#334f36" strokeWidth="1.8" strokeLinecap="round" />
-            </g>
-            <use href={`#${uid}-flourish`} transform="translate(38 70) rotate(-38) scale(0.58)" color="#7d9a6a" />
-            <use href={`#${uid}-flourish`} transform="translate(262 70) rotate(38) scale(-0.58 0.58)" color="#7d9a6a" />
-            <use href={`#${uid}-flourish`} transform="translate(44 340) rotate(28) scale(0.58 -0.58)" color="#a98a4b" />
-            <use href={`#${uid}-flourish`} transform="translate(256 340) rotate(-28) scale(-0.58 -0.58)" color="#a98a4b" />
-            <use href={`#${uid}-flower`} transform="translate(150 392) scale(0.72)" color="#d9a7a0" />
-          </>) : (<>
-          <ellipse className={styles.taRingDraw} cx="150" cy="200" rx="143" ry="193" fill="none" stroke="#b98a3e" strokeWidth="2.2" />
-          <ellipse cx="150" cy="200" rx="136" ry="186" fill="none" stroke="#b98a3e" strokeWidth="3.4" strokeDasharray="0.1 6.4" strokeLinecap="round" />
-          <ellipse cx="150" cy="200" rx="126" ry="176" fill="none" stroke="#d9b878" strokeWidth="1.8" strokeDasharray="5 4" opacity="0.85" />
-          {[[150, 7], [150, 393], [7, 200], [293, 200]].map(([cx, cy], i) => (
-            <g key={i} transform={`translate(${cx} ${cy})`}>
-              <path d="M0 -9 L6 0 L0 9 L-6 0 Z" fill="#d9b878" stroke="#b98a3e" strokeWidth="1.4" />
-              <circle r="2" fill="#fbf7ec" />
-            </g>
-          ))}
-          <use href={`#${uid}-flourish`} transform="translate(40 34) rotate(-30) scale(0.6)" color="#b98a3e" />
-          <use href={`#${uid}-flourish`} transform="translate(260 34) rotate(30) scale(-0.6 0.6)" color="#b98a3e" />
-          <use href={`#${uid}-flourish`} transform="translate(40 366) rotate(30) scale(0.6 -0.6)" color="#b98a3e" />
-          <use href={`#${uid}-flourish`} transform="translate(260 366) rotate(-30) scale(-0.6 -0.6)" color="#b98a3e" />
-          </>)}
-        </svg>
+        <TaPanelRings uid={uid} sage={sage} />
         <div className={styles.taPanelContent}>
           <div className={styles.taMono} aria-hidden="true">
-            <svg viewBox="-34 -34 68 68"><use href={`#${uid}-medallion`} color="#b98a3e" /></svg>
+            <TaMedallion uid={uid} />
             <b>{props.monogram}</b>
           </div>
           <p className={styles.taSave}><span>Save The Date</span></p>
           <div className={styles.taOrn} aria-hidden="true">
-            <span className={styles.taOrnLine} /><span className={styles.taOrnDia} /><span className={`${styles.taOrnLine} ${styles.taOrnLineR}`} />
+            <span className={styles.taOrnLine} />
+            <svg className={styles.taOrnVine} viewBox="-8 -52 120 62"><use href={`#${uid}-vineScroll`} color="#b98a3e" /></svg>
+            <span className={styles.taOrnDia} />
+            <svg className={`${styles.taOrnVine} ${styles.taOrnVineR}`} viewBox="-8 -52 120 62"><use href={`#${uid}-vineScroll`} color="#b98a3e" /></svg>
+            <span className={`${styles.taOrnLine} ${styles.taOrnLineR}`} />
           </div>
           <h2
             ref={props.headingRef}
@@ -2161,9 +1569,9 @@ function TembusAmbangStage(props: TaStageProps) {
             className={styles.taHeroNames}
             aria-label={`${props.brideName} dan ${props.groomName}`}
           >
-            <TaKineticName name={props.brideName} delay={sage ? 4820 : 4450} />
+            <TaKineticName name={props.brideName} delay={sage ? 4540 : 4340} />
             <span className={styles.taAmp} aria-hidden="true">&amp;</span>
-            <TaKineticName name={props.groomName} delay={sage ? 5220 : 4850} />
+            <TaKineticName name={props.groomName} delay={sage ? 4860 : 4660} />
           </h2>
           <div className={styles.taDateRow}>
             <span className={styles.taDateLine} aria-hidden="true" />
@@ -2174,49 +1582,34 @@ function TembusAmbangStage(props: TaStageProps) {
         </div>
       </div>
 
-      {/* FOREGROUND — dark, DOF blur, fastest, exits first */}
+      {/* FOREGROUND bingkai dalam taman + terdekat blur yang keluar dulu */}
       <div className={`${styles.taLayer} ${styles.taFore}`} aria-hidden="true">
-        {sage ? <TaSageFore uid={uid} /> : (
-        <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-          <g className={styles.taSwaySlow}><use href={`#${uid}-hanging`} transform="translate(42 -6) scale(1.05)" /></g>
-          <g className={`${styles.taSwaySlow} ${styles.taSwayDelay}`}><use href={`#${uid}-hanging`} transform="translate(318 -6) scale(-1.05 1.05)" /></g>
-          <g className={styles.taSway}>
-            <use href={`#${uid}-fern`} transform="translate(14 648) rotate(-28) scale(1.9)" color="#24452f" />
-            <use href={`#${uid}-broadLeaf`} transform="translate(56 652) rotate(-13) scale(1.45)" color="#2f5c40" />
-            <use href={`#${uid}-acanthus`} transform="translate(102 654) rotate(7) scale(1.3)" color="#416f50" />
-          </g>
-          <g className={`${styles.taSway} ${styles.taSwayDelay}`}>
-            <use href={`#${uid}-fern`} transform="translate(346 648) rotate(28) scale(-1.9 1.9)" color="#24452f" />
-            <use href={`#${uid}-broadLeaf`} transform="translate(304 652) rotate(13) scale(-1.45 1.45)" color="#2f5c40" />
-            <use href={`#${uid}-acanthus`} transform="translate(258 654) rotate(-7) scale(-1.3 1.3)" color="#416f50" />
-          </g>
-        </svg>
-        )}
+        <TaFore uid={uid} sage={sage} />
       </div>
       <div className={`${styles.taLayer} ${styles.taForeNear}`} aria-hidden="true">
-        {sage ? <TaSageFore uid={uid} near /> : (
-        <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
-          <use href={`#${uid}-broadLeaf`} transform="translate(-34 668) rotate(-34) scale(3.1)" color="#173524" />
-          <use href={`#${uid}-fern`} transform="translate(8 674) rotate(-17) scale(3.4)" color="#1d3a2a" />
-          <use href={`#${uid}-broadLeaf`} transform="translate(394 668) rotate(34) scale(-3.1 3.1)" color="#173524" />
-          <use href={`#${uid}-fern`} transform="translate(352 674) rotate(17) scale(-3.4 3.4)" color="#1d3a2a" />
-        </svg>
-        )}
+        <TaForeNear uid={uid} />
       </div>
       <div className={styles.taVignette} aria-hidden="true" />
+      {!sage ? <TaButterflyProto uid={uid} /> : null}
 
-      {/* COVER POSTER — locked until Buka Undangan */}
+      {/* COVER POSTER — terkunci sampai Buka Undangan */}
       <div className={styles.taCover} inert={phase !== "cover"} aria-hidden={phase !== "cover"}>
-        <p className={styles.taCoverEyebrow}>{props.eyebrow}</p>
+        <span className={styles.taCoverGlow} aria-hidden="true" />
         <div className={styles.taCoverSeal} aria-hidden="true">
-          <svg viewBox="-34 -34 68 68"><use href={`#${uid}-medallion`} color="#b98a3e" /></svg>
+          <TaMedallion uid={uid} />
           <b>{props.monogram}</b>
         </div>
+        <p className={styles.taCoverEyebrow}>{props.eyebrow}</p>
         <h1 className={styles.taCoverNames}>
           {props.brideName} <span className={styles.taCoverAmp}>&amp;</span> {props.groomName}
         </h1>
-        <p className={styles.taCoverDate}>{props.day} · {props.displayDate}</p>
+        <TaVineDivider uid={uid} className={styles.taCoverDivider} />
+        <p className={styles.taCoverDate}>{props.displayDate}</p>
         <div className={styles.taGuestCard}>
+          <TaCorner uid={uid} className={`${styles.taGuestCorner} ${styles.taGuestTl}`} />
+          <TaCorner uid={uid} className={`${styles.taGuestCorner} ${styles.taGuestTr}`} />
+          <TaCorner uid={uid} className={`${styles.taGuestCorner} ${styles.taGuestBl}`} />
+          <TaCorner uid={uid} className={`${styles.taGuestCorner} ${styles.taGuestBr}`} />
           <small>Kepada Yth. Bapak/Ibu/Saudara/i</small>
           <strong>{props.guestName}</strong>
           <span>*Mohon maaf jika ada kesalahan dalam penulisan nama / gelar.</span>
@@ -2241,7 +1634,6 @@ function TembusAmbangStage(props: TaStageProps) {
     </section>
   );
 }
-
 
 function parseDateParts(value: string): { year: number; month: number; day: number } | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
@@ -2386,6 +1778,7 @@ export default function InvitationEngine({
   data: rawData,
   slug,
   preview = false,
+  demo = false,
   previewOpened,
   onPreviewOpenedChange,
 }: TemplateProps & { variant: EngineVariant }) {
@@ -2437,7 +1830,7 @@ export default function InvitationEngine({
 
   const [taPhase, setTaPhase] = useState<TaPhase>("cover");
   const [taUnlocked, setTaUnlocked] = useState(false);
-  const taStagePhase: TaPhase = preview ? (opened ? "settled" : "cover") : taPhase;
+  const taStagePhase: TaPhase = preview && !demo ? (opened ? "settled" : "cover") : taPhase;
   const clearTaTimers = useCallback(() => {
     taTimersRef.current.forEach((t) => window.clearTimeout(t));
     taTimersRef.current = [];
@@ -2450,7 +1843,7 @@ export default function InvitationEngine({
   }, [clearTaTimers]);
   const handleOpen = useCallback(() => {
     setOpened(true);
-    if (!ta || preview) return;
+    if (!ta || (preview && !demo)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       settleTa();
       return;
@@ -2463,7 +1856,7 @@ export default function InvitationEngine({
       window.setTimeout(() => setTaUnlocked(true), 5100 / tempo),
       window.setTimeout(settleTa, 6100 / tempo),
     ];
-  }, [ta, preview, opening?.tempo, setOpened, settleTa, clearTaTimers]);
+  }, [ta, preview, demo, opening?.tempo, setOpened, settleTa, clearTaTimers]);
   useEffect(() => clearTaTimers, [clearTaTimers]);
 
   const [guestName, setGuestName] = useState("Tamu Undangan");
@@ -2542,7 +1935,7 @@ export default function InvitationEngine({
   // document-wide queries that could touch other surfaces).
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || preview) return;
+    if (!root || (preview && !demo)) return;
     const els = root.querySelectorAll("[data-reveal]");
     const io = new IntersectionObserver(
       (entries) => {
@@ -2557,13 +1950,13 @@ export default function InvitationEngine({
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [preview, opened]);
+  }, [preview, demo, opened]);
 
   // Sampul terkunci di permukaan tamu: halaman tidak bisa di-scroll
   // sebelum Buka Undangan ditekan. Preview katalog/admin tidak dikunci
   // agar frame pratinjau tetap bisa digeser di dalam bingkainya.
   useEffect(() => {
-    if (preview || (opened && (!ta || taUnlocked))) return;
+    if ((preview && !demo) || (opened && (!ta || taUnlocked))) return;
     const html = document.documentElement;
     const body = document.body;
     const prevHtml = html.style.overflow;
@@ -2578,7 +1971,7 @@ export default function InvitationEngine({
       body.style.overflow = prevBody;
       body.style.overscrollBehavior = prevOverscroll;
     };
-  }, [preview, opened, ta, taUnlocked]);
+  }, [preview, demo, opened, ta, taUnlocked]);
 
   // Music + hero video start only after the cover opens, never in preview.
   useEffect(() => {
@@ -2811,9 +2204,10 @@ export default function InvitationEngine({
       className={`${styles.root} ${materialClass} ${sakinah ? styles.sakinah : adat ? styles[adat.className] : styles.editorial}`}
       data-nimantra-template={variant}
       data-preview={preview ? "true" : "false"}
+      data-demo={demo ? "true" : "false"}
       data-opened={opened ? "true" : "false"}
       data-ta={ta ? "true" : "false"}
-      data-ta-locked={ta && !preview && !taUnlocked ? "true" : "false"}
+      data-ta-locked={ta && (!preview || demo) && !taUnlocked ? "true" : "false"}
     >
       {data.media.music && !preview && (
         <audio ref={audioRef} src={data.media.music} preload="none" loop />

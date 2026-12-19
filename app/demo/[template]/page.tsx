@@ -24,7 +24,7 @@ export default async function DemoPage({
   const version = template.toLowerCase();
   if (!isTemplateId(version)) notFound();
   return (
-    <main aria-label={`Demo template ${templateLabel(version)}`}>
+    <main aria-label={`Demo template ${templateLabel(version)}`} style={{ maxWidth: "none", width: "100%", margin: 0 }}>
       <DemoInvitation version={version} />
     </main>
   );

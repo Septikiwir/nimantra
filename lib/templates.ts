@@ -428,7 +428,7 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
-      opening: { threshold: "vine-gate", tempo: 0.92, particle: "petals", panel: "leaf-arch" },
+      opening: { threshold: "vine-gate", tempo: 1.05, particle: "petals", panel: "leaf-arch" },
       iconicObject: "Medali daun sage",
       scene: "Gerbang taman bersulur dengan pagar tanaman berlapis dan jalan setapak bunga.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Taman Pagi"], events: ["Waktu & Tempat", "Berjumpa di Taman"], calendar: ["Penanda Tanggal", "Hari Taman Bermekaran"], story: ["Kisah Kami", "Tumbuh Bersama"], gallery: ["Galeri", "Kolase Taman Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan di Bangku Taman"] },
@@ -493,7 +493,7 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "kaca",
-      opening: { threshold: "glass-door", tempo: 1, particle: "butterfly", panel: "oval" },
+      opening: { threshold: "glass-door", tempo: 1.09, particle: "butterfly", panel: "oval" },
       iconicObject: "Kubah kaca bunga",
       scene: "Rumah kaca melengkung dengan panel bening, tanaman gantung, dan kupu-kupu.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Rumah Kaca"], events: ["Waktu & Tempat", "Berjumpa di Taman Kaca"], calendar: ["Penanda Tanggal", "Hari Kelopak Jatuh"], story: ["Kisah Kami", "Mekar Perlahan"], gallery: ["Galeri", "Mosaik Bunga Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan pada Kelopak"] },
