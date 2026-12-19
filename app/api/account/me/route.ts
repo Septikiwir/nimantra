@@ -5,24 +5,39 @@ import {
   fetchCreditSummary,
   fetchPersonalEntitlements,
 } from "@/lib/server-credit";
+import { requireWorkspace, writeWorkspaceAudit } from "@/lib/server-workspace";
+import { maskAccountContact } from "@/lib/workspace-access";
 
 /**
- * Profil akun login untuk sidebar/dashboard. Role dibaca dari tabel
- * accounts di server; browser tidak bisa menentukan role sendiri.
- * Akun pending tetap boleh membaca profilnya untuk onboarding/status,
- * tetapi API data admin menolaknya sampai status active.
- * Vendor menerima ringkasan saldo kredit (lot FIFO) untuk dashboard;
- * akun pribadi menerima hak paket lunas yang belum dipakai.
+ * Profil akun efektif untuk sidebar/dashboard.
+ * - Normal: akun login sendiri (+ kredit/hak paket sendiri).
+ * - Workspace staf: akun aktor tetap dirinya; kredit owner hanya
+ *   untuk admin staf/owner (editor/viewer tidak melihat kredit).
+ * - Impersonasi: akun target dengan email/WhatsApp tersamar +
+ *   kredit target baca-saja; aktor asli dilaporkan terpisah dan
+ *   akses kredit/order dicatat audit.
  */
 export async function GET(request: Request) {
   const auth = await requireAccount(request, { allowPending: true });
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
+  const resolved = await requireWorkspace(auth, request);
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+  const { workspace } = resolved;
+  const effective = workspace.impersonation ? workspace.owner : auth.account;
+
   let credit = null;
   let creditSchemaMissing = false;
-  if (auth.account.account_kind === "vendor") {
-    const result = await fetchCreditSummary(auth.supabase, auth.userId);
+  const canSeeCredit =
+    workspace.role === "owner" ||
+    workspace.role === "admin" ||
+    workspace.role === "impersonation" ||
+    workspace.role === "super_admin";
+  if (workspace.owner.account_kind === "vendor" && canSeeCredit) {
+    const result = await fetchCreditSummary(auth.supabase, workspace.ownerId);
     if (result.ok) {
       credit = creditSummaryPayload(result.summary);
     } else {
@@ -34,7 +49,7 @@ export async function GET(request: Request) {
   }
   let personalEntitlements = null;
   let personalSchemaMissing = false;
-  if (auth.account.account_kind === "personal") {
+  if (effective.account_kind === "personal" && workspace.isOwnWorkspace) {
     const result = await fetchPersonalEntitlements(auth.supabase, auth.userId);
     if (result.ok) {
       personalEntitlements = result.entitlements;
@@ -45,8 +60,36 @@ export async function GET(request: Request) {
       }
     }
   }
+  if (workspace.impersonation) {
+    await writeWorkspaceAudit(auth.supabase, {
+      actorId: auth.userId,
+      ownerAccountId: workspace.ownerId,
+      action: "impersonation_sensitive_read",
+      role: "impersonation",
+      after: { scope: "dashboard_credit" },
+      reason: workspace.impersonation.reason,
+    });
+  }
+  const payload = accountPayload(effective);
   return NextResponse.json({
-    account: accountPayload(auth.account),
+    account: workspace.impersonation ? maskAccountContact(payload) : payload,
+    actor: workspace.impersonation
+      ? { userId: auth.userId, role: auth.account.role }
+      : null,
+    workspace: {
+      ownerId: workspace.ownerId,
+      role: workspace.role,
+      isOwnWorkspace: workspace.isOwnWorkspace,
+      ownerKind: workspace.owner.account_kind,
+      ownerPlanCode: workspace.owner.current_plan_code,
+    },
+    impersonation: workspace.impersonation
+      ? {
+          targetId: workspace.impersonation.targetId,
+          expiresAt: workspace.impersonation.expiresAt,
+          readOnly: true,
+        }
+      : null,
     credit,
     creditSchemaMissing,
     personalEntitlements,

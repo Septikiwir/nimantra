@@ -12,6 +12,7 @@ import {
   isMissingBatch2Schema,
   resolveAccountPlan,
 } from "@/lib/server-entitlements";
+import { requireWorkspace, writeWorkspaceAudit } from "@/lib/server-workspace";
 
 /**
  * Profil branding vendor milik akun login. Profil ini hanya sumber
@@ -24,8 +25,12 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
-  const plan = await resolveAccountPlan(auth.supabase, auth.account);
-  const result = await fetchBrandingProfile(auth.supabase, auth.userId);
+  const resolved = await requireWorkspace(auth, request, "branding:read");
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+  const plan = await resolveAccountPlan(auth.supabase, resolved.workspace.owner);
+  const result = await fetchBrandingProfile(auth.supabase, resolved.workspace.ownerId);
   if (!result.ok) {
     return NextResponse.json({
       profile: null,
@@ -49,7 +54,12 @@ export async function PUT(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
-  if (auth.account.account_kind !== "vendor") {
+  const resolved = await requireWorkspace(auth, request, "branding:write");
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+  const { workspace } = resolved;
+  if (workspace.owner.account_kind !== "vendor") {
     return NextResponse.json(
       { error: "Profil branding hanya untuk akun vendor." },
       { status: 403 }
@@ -88,7 +98,7 @@ export async function PUT(request: Request) {
         { status: isMissingBatch2Schema(error) ? 503 : 500 }
       );
     }
-    if (!object || object.account_id !== auth.userId || object.status !== "committed") {
+    if (!object || object.account_id !== workspace.ownerId || object.status !== "committed") {
       return NextResponse.json(
         { error: "Logo brand bukan file unggahan akun ini. Unggah ulang logo di panel Branding Vendor." },
         { status: 403 }
@@ -100,7 +110,7 @@ export async function PUT(request: Request) {
     .from("vendor_branding_profiles")
     .upsert(
       {
-        account_id: auth.userId,
+        account_id: workspace.ownerId,
         brand_name: profile.brandName,
         logo_url: profile.logoUrl,
         accent_color: profile.accentColor,
@@ -117,7 +127,16 @@ export async function PUT(request: Request) {
       { status: isMissingBatch2Schema(error) ? 503 : 500 }
     );
   }
-  const plan = await resolveAccountPlan(auth.supabase, auth.account);
+  const plan = await resolveAccountPlan(auth.supabase, workspace.owner);
+  if (workspace.ownerId !== auth.userId) {
+    await writeWorkspaceAudit(auth.supabase, {
+      actorId: auth.userId,
+      ownerAccountId: workspace.ownerId,
+      action: "branding_updated_by_actor",
+      role: workspace.role,
+      after: { brand_name: profile.brandName },
+    });
+  }
   return NextResponse.json({
     profile: {
       brandName: data.brand_name,

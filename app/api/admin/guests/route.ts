@@ -1,11 +1,35 @@
 import { NextResponse } from "next/server";
+import { requireAccount } from "@/lib/server-auth";
+import { isInternalStaff, isSuperAdmin } from "@/lib/account-access";
 import {
-  requireAccount,
-  requireInvitationOwner,
-} from "@/lib/server-auth";
-import { isSuperAdmin } from "@/lib/account-access";
+  workspaceForInvitationOwner,
+  writeWorkspaceAudit,
+} from "@/lib/server-workspace";
+import type { WorkspacePermission } from "@/lib/workspace-access";
 
 const LEGACY_SLUG = "fizah-hanif";
+
+async function resolveGuestInvitation(
+  auth: Extract<Awaited<ReturnType<typeof requireAccount>>, { ok: true }>,
+  request: Request,
+  slug: string,
+  permission: WorkspacePermission
+) {
+  const { data: row, error } = await auth.supabase
+    .from("invitations")
+    .select("id, slug, template_version, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error || !row || row.deleted_at) return null;
+  const resolved = await workspaceForInvitationOwner(
+    auth,
+    request,
+    row.owner_id ?? null,
+    permission
+  );
+  if (!resolved.ok) return null;
+  return { invitation: row, workspace: resolved.workspace };
+}
 
 /** RSVP + wishes for one invitation, plus spam moderation delete. */
 export async function GET(request: Request) {
@@ -17,12 +41,24 @@ export async function GET(request: Request) {
 
   let invitationMeta: Record<string, unknown> | null = null;
   if (slug === LEGACY_SLUG) {
-    if (!isSuperAdmin(auth.account)) {
+    if (!isInternalStaff(auth.account)) {
       return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
     }
   } else {
-    const owned = await requireInvitationOwner(auth, { slug });
-    if (!owned.ok) return NextResponse.json({ error: owned.error }, { status: owned.status });
+    const owned = await resolveGuestInvitation(auth, request, slug, "guests:read");
+    if (!owned) {
+      return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
+    }
+    if (owned.workspace.impersonation) {
+      await writeWorkspaceAudit(auth.supabase, {
+        actorId: auth.userId,
+        ownerAccountId: owned.workspace.ownerId,
+        action: "impersonation_sensitive_read",
+        role: "impersonation",
+        after: { scope: "guests", slug },
+        reason: owned.workspace.impersonation.reason,
+      });
+    }
     const { data: detail } = await auth.supabase
       .from("invitations")
       .select("template_version, content")
@@ -96,20 +132,31 @@ export async function DELETE(request: Request) {
   }
   if (!row) return NextResponse.json({ success: true });
   const rowSlug = (row as { invitation_slug?: string | null }).invitation_slug;
+  let auditWorkspace: { ownerId: string; role: string } | null = null;
   if (!rowSlug || rowSlug === LEGACY_SLUG) {
     if (!isSuperAdmin(auth.account)) {
       return NextResponse.json({ error: "Data tamu tidak ditemukan" }, { status: 404 });
     }
   } else {
-    const owned = await requireInvitationOwner(auth, { slug: rowSlug });
-    if (!owned.ok) {
+    const owned = await resolveGuestInvitation(auth, request, rowSlug, "guests:moderate");
+    if (!owned) {
       return NextResponse.json({ error: "Data tamu tidak ditemukan" }, { status: 404 });
     }
+    auditWorkspace = { ownerId: owned.workspace.ownerId, role: owned.workspace.role };
   }
   const { error } = await auth.supabase.from(type).delete().eq("id", id);
   if (error) {
     console.error("[admin/guests] delete failed:", error.message);
     return NextResponse.json({ error: "Gagal menghapus data tamu" }, { status: 500 });
+  }
+  if (auditWorkspace && auditWorkspace.ownerId !== auth.userId) {
+    await writeWorkspaceAudit(auth.supabase, {
+      actorId: auth.userId,
+      ownerAccountId: auditWorkspace.ownerId,
+      action: "guest_moderated",
+      role: auditWorkspace.role,
+      after: { type, guest_row_id: id, slug: rowSlug },
+    });
   }
   return NextResponse.json({ success: true });
 }

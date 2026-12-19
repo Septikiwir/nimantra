@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import {
   isMissingInvitationOwnershipColumn,
   requireAccount,
-  requireInvitationOwner,
   validateInvitationPayload,
 } from "@/lib/server-auth";
+import {
+  workspaceForInvitationOwner,
+  writeWorkspaceAudit,
+} from "@/lib/server-workspace";
 import { isSuperAdmin } from "@/lib/account-access";
 import {
   validatePersonalContent,
@@ -19,6 +22,19 @@ import {
   buildBrandingSnapshot,
   verifyContentStorageOwnership,
 } from "@/lib/server-entitlements";
+
+async function loadInvitation(
+  auth: Extract<Awaited<ReturnType<typeof requireAccount>>, { ok: true }>,
+  id: string
+) {
+  const { data, error } = await auth.supabase
+    .from("invitations")
+    .select("id, slug, template_version, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled")
+    .eq("id", id)
+    .maybeSingle();
+  if (error || !data || data.deleted_at) return null;
+  return data;
+}
 
 async function resolveId(context: { params: Promise<{ id?: string }> }) {
   const params = await context.params;
@@ -48,11 +64,21 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const owned = await requireInvitationOwner(auth, { id });
+  const invitationRow = await loadInvitation(auth, id);
+  if (!invitationRow) {
+    return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
+  }
+  const owned = await workspaceForInvitationOwner(
+    auth,
+    request,
+    invitationRow.owner_id ?? null,
+    "invitation:edit"
+  );
   if (!owned.ok) {
     return NextResponse.json({ error: owned.error }, { status: owned.status });
   }
-
+  const workspace = owned.workspace;
+  const ownedInvitation = invitationRow;
   const validated = validateInvitationPayload(body, { partial: true });
   const brandingChoice =
     body && typeof body === "object" && "brandingEnabled" in body
@@ -62,9 +88,20 @@ export async function PATCH(
     return NextResponse.json({ error: validated.error }, { status: 400 });
   }
   const value = validated.ok ? { ...validated.value } : {};
+  if (
+    value.slug &&
+    value.slug !== ownedInvitation.slug &&
+    workspace.role !== "owner" &&
+    workspace.role !== "super_admin"
+  ) {
+    return NextResponse.json(
+      { error: "Mengubah slug hanya boleh pemilik workspace atau admin utama." },
+      { status: 403 }
+    );
+  }
   const plan = planKeyForInvitation(
-    owned.invitation.entitlement_type,
-    owned.invitation.package_code
+    ownedInvitation.entitlement_type,
+    ownedInvitation.package_code
   );
 
   // Tier template saat GANTI template. Template yang sama selalu
@@ -75,7 +112,7 @@ export async function PATCH(
   if (value.template_version) {
     const access = canChangeTemplate(
       plan,
-      owned.invitation.template_version,
+      ownedInvitation.template_version,
       value.template_version
     );
     if (!access.allowed) {
@@ -115,12 +152,12 @@ export async function PATCH(
     // tamu. Entitlement dan expires_at tidak bisa diubah dari browser
     // karena validateInvitationPayload hanya menerima allowlist field.
     const check =
-      owned.invitation.entitlement_type === "trial"
+      ownedInvitation.entitlement_type === "trial"
         ? validateTrialContent(content)
-        : owned.invitation.entitlement_type === "vendor_plan"
-          ? validateVendorContent(content, owned.invitation.package_code)
-          : owned.invitation.entitlement_type === "personal_package"
-            ? validatePersonalContent(content, owned.invitation.package_code)
+        : ownedInvitation.entitlement_type === "vendor_plan"
+          ? validateVendorContent(content, ownedInvitation.package_code)
+          : ownedInvitation.entitlement_type === "personal_package"
+            ? validatePersonalContent(content, ownedInvitation.package_code)
             : { ok: true as const };
     if (!check.ok) {
       return NextResponse.json({ error: check.error }, { status: 400 });
@@ -129,7 +166,7 @@ export async function PATCH(
     if (!isSuperAdmin(auth.account)) {
       const ownership = await verifyContentStorageOwnership(
         auth.supabase,
-        auth.account,
+        workspace.owner,
         content,
         existingContent
       );
@@ -145,13 +182,17 @@ export async function PATCH(
     // vendor saat ini; false = lepas branding; tidak dikirim =
     // snapshot lama dipertahankan apa adanya.
     if (brandingChoice === true) {
-      if (isSuperAdmin(auth.account) && owned.invitation.owner_id !== auth.userId) {
+      if (
+        workspace.role !== "owner" &&
+        workspace.role !== "admin" &&
+        !(workspace.role === "super_admin" && workspace.isOwnWorkspace)
+      ) {
         return NextResponse.json(
-          { error: "Branding hanya bisa dipilih pemilik vendor undangan ini." },
+          { error: "Branding hanya bisa dipilih pemilik atau admin staf vendor undangan ini." },
           { status: 403 }
         );
       }
-      const branding = await buildBrandingSnapshot(auth.supabase, auth.account, plan);
+      const branding = await buildBrandingSnapshot(auth.supabase, workspace.owner, plan);
       if (!branding.ok) {
         return NextResponse.json(
           { error: branding.error },
@@ -183,7 +224,7 @@ export async function PATCH(
     if ((error.message || "").includes("TEMPLATE_TIER_LOCKED")) {
       const access = canChangeTemplate(
         plan,
-        owned.invitation.template_version,
+        ownedInvitation.template_version,
         value.template_version || ""
       );
       return NextResponse.json(
@@ -194,6 +235,15 @@ export async function PATCH(
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
+  if (workspace.ownerId !== auth.userId) {
+    await writeWorkspaceAudit(auth.supabase, {
+      actorId: auth.userId,
+      ownerAccountId: workspace.ownerId,
+      action: "invitation_edited_by_actor",
+      role: workspace.role,
+      after: { invitation_id: id, slug: ownedInvitation.slug, fields: Object.keys(value) },
+    });
+  }
   return NextResponse.json({ data });
 }
 
@@ -211,7 +261,16 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid or missing ID" }, { status: 400 });
   }
 
-  const owned = await requireInvitationOwner(auth, { id });
+  const invitationRow = await loadInvitation(auth, id);
+  if (!invitationRow) {
+    return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
+  }
+  const owned = await workspaceForInvitationOwner(
+    auth,
+    request,
+    invitationRow.owner_id ?? null,
+    "invitation:delete"
+  );
   if (!owned.ok) {
     return NextResponse.json({ error: owned.error }, { status: owned.status });
   }
@@ -231,6 +290,15 @@ export async function DELETE(
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+  if (owned.workspace.ownerId !== auth.userId) {
+    await writeWorkspaceAudit(auth.supabase, {
+      actorId: auth.userId,
+      ownerAccountId: owned.workspace.ownerId,
+      action: "invitation_deleted_by_actor",
+      role: owned.workspace.role,
+      after: { invitation_id: id, slug: invitationRow.slug },
+    });
   }
 
   return NextResponse.json({ success: true });

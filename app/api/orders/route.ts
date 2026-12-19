@@ -13,6 +13,7 @@ import {
   orderSnapshot,
   validateOrderInput,
 } from "@/lib/vendor-credit";
+import { requireWorkspace, writeWorkspaceAudit } from "@/lib/server-workspace";
 import {
   canUpgradeToPackage,
   personalOrderSnapshot,
@@ -49,6 +50,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
   const { account } = auth;
+  const workspaceResolved = await requireWorkspace(auth, request, "checkout");
+  if (!workspaceResolved.ok || !workspaceResolved.workspace.isOwnWorkspace) {
+    return NextResponse.json(
+      { error: "Checkout hanya boleh pemilik workspace. Admin staf hanya melihat order/kredit." },
+      { status: 403 }
+    );
+  }
   if (account.role !== "member") {
     return NextResponse.json(
       { error: "Hanya akun member yang bisa membuat order" },
@@ -388,20 +396,25 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
+  const resolved = await requireWorkspace(auth, request, "orders:read");
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+  const { workspace } = resolved;
   let { data, error }: {
     data: Record<string, unknown>[] | null;
     error: { code?: string; message: string } | null;
   } = await auth.supabase
     .from("orders")
     .select(ORDER_COLUMNS_GATEWAY)
-    .eq("account_id", auth.userId)
+    .eq("account_id", workspace.ownerId)
     .order("created_at", { ascending: false })
     .limit(50);
   if (error && isMissingCreditSchema(error)) {
     ({ data, error } = await auth.supabase
       .from("orders")
       .select(ORDER_COLUMNS)
-      .eq("account_id", auth.userId)
+      .eq("account_id", workspace.ownerId)
       .order("created_at", { ascending: false })
       .limit(50));
   }
@@ -409,7 +422,7 @@ export async function GET(request: Request) {
     ({ data, error } = await auth.supabase
       .from("orders")
       .select(ORDER_COLUMNS_LEGACY)
-      .eq("account_id", auth.userId)
+      .eq("account_id", workspace.ownerId)
       .order("created_at", { ascending: false })
       .limit(50));
   }
@@ -420,9 +433,25 @@ export async function GET(request: Request) {
     console.error("[orders] list failed:", error.message);
     return NextResponse.json({ error: "Gagal memuat order" }, { status: 500 });
   }
+  if (workspace.impersonation) {
+    await writeWorkspaceAudit(auth.supabase, {
+      actorId: auth.userId,
+      ownerAccountId: workspace.ownerId,
+      action: "impersonation_sensitive_read",
+      role: "impersonation",
+      after: { scope: "orders" },
+      reason: workspace.impersonation.reason,
+    });
+  }
+  const hidePaymentLink = !workspace.isOwnWorkspace;
   return NextResponse.json({
-    orders: (data || []).map((row) =>
-      orderPayload(row as Record<string, unknown>)
-    ),
+    orders: (data || []).map((row) => {
+      const payload = orderPayload(row as Record<string, unknown>);
+      // Admin staf/impersonasi melihat order tanpa tautan bayar dan
+      // referensi pembayaran (checkout tetap milik owner).
+      return hidePaymentLink
+        ? { ...payload, gatewayInvoiceUrl: null, paymentReference: null }
+        : payload;
+    }),
   });
 }
