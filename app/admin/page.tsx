@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useDashboardBase } from "@/lib/use-dashboard-base";
+import { useToast } from "../Toast";
 import { authHeaders } from "@/lib/client-auth";
 import {
   fetchMyAccount,
@@ -50,6 +52,7 @@ function CoupleAvatar({ photo, bride, groom, className }: { photo?: string; brid
 }
 
 export default function AdminPage() {
+  const base = useDashboardBase();
   const [invitations, setUndangan] = useState<InvitationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -57,7 +60,7 @@ export default function AdminPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; slug: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const { showToast: showSharedToast, toastNode } = useToast();
   const [filterOpen, setFilterOpen] = useState(false);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -147,8 +150,7 @@ export default function AdminPage() {
   }, [myAccount?.role, invitations.length]);
 
   function showToast(message: string, type: "success" | "error") {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+    showSharedToast(type, message);
   }
 
   async function handleDelete(id: string, slug: string) {
@@ -223,17 +225,7 @@ export default function AdminPage() {
 
   return (
     <div className="animate-fade-in">
-      {/* Toast */}
-      {toast && (
-        <div className={`admin-toast ${toast.type}`}>
-          {toast.type === "success" ? (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          ) : (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-          )}
-          {toast.message}
-        </div>
-      )}
+      {toastNode}
 
       {loadError && !loading && (
         <div className="admin-alert error" role="alert">
@@ -307,11 +299,12 @@ export default function AdminPage() {
         </div>
       )}
 
-      {showTeamPanel && <TeamPanel />}
+      {showTeamPanel && (<div id="tim" style={{ scrollMarginTop: 88 }}><TeamPanel /></div>)}
 
       {myAccount?.role === "member" && !isStaffWorkspace && !impersonating && <WhatsappTrialPanel />}
 
       {myAccount && myAccount.role !== "operator" && (
+        <div id="branding" style={{ scrollMarginTop: 88 }}>
         <StorageBrandingPanel
           readOnly={
             impersonating ||
@@ -326,10 +319,11 @@ export default function AdminPage() {
                 : null
           }
         />
+        </div>
       )}
 
       {myAccount?.role === "member" && myAccount.accountKind === "personal" && !isStaffWorkspace && !impersonating && (
-        <div id="paket-pribadi">
+        <div id="paket-pribadi" style={{ scrollMarginTop: 88 }}>
           <PersonalPackagePanel
             invitations={invitations}
             onChanged={() => {
@@ -360,7 +354,7 @@ export default function AdminPage() {
                 {row.tidakHadir} tidak hadir · {row.wishes} ucapan
               </span>
               <Link
-                href={`/admin/guests/${row.slug}`}
+                href={`${base}/guests/${row.slug}`}
                 className="admin-btn admin-btn-ghost"
               >
                 Tamu &amp; Share
@@ -371,6 +365,7 @@ export default function AdminPage() {
       )}
 
       {myAccount?.role === "member" && myAccount.accountKind === "vendor" && !isStaffWorkspace && !impersonating && (
+        <div id="kredit" style={{ scrollMarginTop: 88 }}>
         <VendorCreditPanel
           trialInvitationId={
             invitations.find((i) => i.entitlement_type === "trial")?.id || null
@@ -380,10 +375,11 @@ export default function AdminPage() {
             fetchMyAccount().then(setMyAccount).catch(() => {});
           }}
         />
+        </div>
       )}
 
       {/* KPI Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+      <div id="undangan" style={{ scrollMarginTop: 88 }} className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
         {[
           { label: "Total Undangan", value: metrics.total, sub: "Semua undangan tersimpan", color: "text-blue-600", bg: "bg-blue-50", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg> },
           { label: "Aktif", value: metrics.active, sub: "Bisa dibuka tamu", color: "text-emerald-600", bg: "bg-emerald-50", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> },
@@ -415,7 +411,7 @@ export default function AdminPage() {
           <p className="admin-p">Kelola undangan, salin link, dan pantau tamu.</p>
         </div>
         {canEditInvitations && myAccount?.role !== "operator" && (
-        <Link href="/admin/new" className="admin-btn admin-btn-primary">
+        <Link href={`${base}/new`} className="admin-btn admin-btn-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Buat Undangan
         </Link>
@@ -483,7 +479,7 @@ export default function AdminPage() {
                 <h3 className="text-sm font-semibold text-admin-text mb-1">{invitations.length === 0 ? "Belum ada undangan" : "Tidak ada hasil"}</h3>
                 <p className="text-xs text-admin-text-muted mb-3">{invitations.length === 0 ? "Buat undangan pertama untuk mulai mengelola tamu." : "Tidak ada undangan yang cocok dengan pencarian/filter saat ini."}</p>
                 {invitations.length === 0 ? (
-                  <Link href="/admin/new" className="admin-btn admin-btn-primary text-xs">Buat Undangan</Link>
+                  <Link href={`${base}/new`} className="admin-btn admin-btn-primary text-xs">Buat Undangan</Link>
                 ) : (
                   <button className="admin-btn admin-btn-ghost text-xs" onClick={clearFilters}>Bersihkan Pencarian &amp; Filter</button>
                 )}
@@ -492,7 +488,7 @@ export default function AdminPage() {
           ) : (
             paginatedUndangan.map((inv) => (
               <div key={inv.id} className="admin-card-item relative group">
-                <Link href={`/admin/edit/${inv.slug}`} className="block flex-1">
+                <Link href={`${base}/edit/${inv.slug}`} className="block flex-1">
                   <div className="admin-card-item-header pr-8">
                     <CoupleAvatar photo={inv.content.couple?.bride?.photo} bride={inv.content.couple?.bride?.shortName} groom={inv.content.couple?.groom?.shortName} className="admin-card-item-avatar shadow-sm overflow-hidden" />
                     <div className="admin-card-item-body">
@@ -530,7 +526,7 @@ export default function AdminPage() {
                       Lihat
                     </Link>
                     <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); copyLink(inv); }} className="admin-btn admin-btn-ghost flex-1 text-xs justify-center" style={{ minHeight: 36, padding: "0 0.5rem" }}>Salin Link</button>
-                    <Link href={`/admin/guests/${inv.slug}`} className="admin-btn admin-btn-ghost flex-1 text-xs justify-center" style={{ minHeight: 36, padding: "0 0.5rem" }}>Tamu</Link>
+                    <Link href={`${base}/guests/${inv.slug}`} className="admin-btn admin-btn-ghost flex-1 text-xs justify-center" style={{ minHeight: 36, padding: "0 0.5rem" }}>Tamu</Link>
                     <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleDelete(inv.id, inv.slug); }} className="admin-btn flex-1 text-xs justify-center bg-red-50 text-red-600 hover:bg-red-100" style={{ minHeight: 36, padding: "0 0.5rem", border: "none" }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
                       Hapus
@@ -578,7 +574,7 @@ export default function AdminPage() {
                     <h3 className="text-sm font-semibold text-admin-text mb-1">{invitations.length === 0 ? "Belum ada undangan" : "Tidak ada hasil"}</h3>
                     <p className="text-xs text-admin-text-muted mb-4">{invitations.length === 0 ? "Buat undangan pertama untuk mulai mengelola tamu." : "Tidak ada undangan yang cocok dengan pencarian/filter saat ini."}</p>
                     {invitations.length === 0 ? (
-                      <Link href="/admin/new" className="admin-btn admin-btn-primary text-xs">
+                      <Link href={`${base}/new`} className="admin-btn admin-btn-primary text-xs">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         Buat Undangan
                       </Link>
@@ -615,13 +611,13 @@ export default function AdminPage() {
                       <Link href={`/${inv.slug}/${inv.template_version}`} target="_blank" className="admin-btn-icon" title="Lihat undangan" aria-label="Lihat undangan">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                       </Link>
-                      <Link href={`/admin/edit/${inv.slug}`} className="admin-btn-icon" title="Ubah undangan" aria-label="Ubah undangan">
+                      <Link href={`${base}/edit/${inv.slug}`} className="admin-btn-icon" title="Ubah undangan" aria-label="Ubah undangan">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                       </Link>
                       <button onClick={() => copyLink(inv)} className="admin-btn-icon" title="Salin link undangan" aria-label="Salin link undangan">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                       </button>
-                      <Link href={`/admin/guests/${inv.slug}`} className="admin-btn-icon" title="RSVP & ucapan" aria-label="RSVP dan ucapan">
+                      <Link href={`${base}/guests/${inv.slug}`} className="admin-btn-icon" title="RSVP & ucapan" aria-label="RSVP dan ucapan">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
                       </Link>
                       <button onClick={() => toggleActive(inv)} className="admin-btn-icon" title={inv.is_active ? "Nonaktifkan" : "Aktifkan"} aria-label={inv.is_active ? "Nonaktifkan undangan" : "Aktifkan undangan"}>

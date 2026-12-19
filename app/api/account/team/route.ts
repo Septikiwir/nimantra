@@ -259,7 +259,7 @@ export async function POST(request: Request) {
         body: `Kamu diundang menjadi ${input.role} di workspace ${
           workspace.owner.business_name || "vendor"
         }. Login dengan email ini untuk mengaktifkan akses.`,
-        href: "/admin",
+        href: "/dashboard",
         dedupe_key: `team-invited:${member.id}`,
       },
     ]);
@@ -342,7 +342,7 @@ async function mutateMember(
         severity: "warning",
         title: "Akses staf dicabut",
         body: `Aksesmu ke workspace ${workspace.owner.business_name || "vendor"} telah dicabut dan berlaku segera.`,
-        href: "/admin",
+        href: "/dashboard",
         dedupe_key: `team-revoked:${member.id}:${member.revoked_at || ""}`,
       },
     ]);

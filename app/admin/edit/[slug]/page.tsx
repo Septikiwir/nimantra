@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
+import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { authHeaders } from "@/lib/client-auth";
 import { FormSection, AdvancedFields, RequiredMark } from "../../FormAccordion";
 import InvitationPreview from "../../InvitationPreview";
@@ -48,6 +49,7 @@ type InvitationContent = {
 };
 
 export default function EditInvitationPage() {
+  const base = useDashboardBase();
   const router = useRouter();
   const [activeSection, setActiveSection] = useState("konfigurasi");
   const [openSections, setOpenSections] = useState<string[]>(["konfigurasi"]);
@@ -170,7 +172,7 @@ export default function EditInvitationPage() {
       ));
     } catch (err) {
       alert("Gagal memuat undangan: " + (err instanceof Error ? err.message : String(err)));
-      router.push("/admin");
+      router.push(base);
       return;
     } finally {
       setLoading(false);
@@ -468,7 +470,7 @@ export default function EditInvitationPage() {
       }
 
       alert("Perubahan berhasil disimpan."); 
-      router.push("/admin");
+      router.push(base);
     } catch (err) {
       setSaving(false);
       console.error("API Error:", err);
@@ -544,7 +546,7 @@ export default function EditInvitationPage() {
             <p className="admin-p text-xs md:text-sm">Mengubah <strong className="text-admin-text">/{slug}</strong></p>
           </div>
           <div className="hidden md:flex gap-3">
-            <a href={`/${slug}/${template}`} target="_blank" rel="noreferrer" className="admin-btn admin-btn-ghost">Lihat Undangan</a><Link href="/admin" className="admin-btn admin-btn-ghost">Batal</Link>
+            <a href={`/${slug}/${template}`} target="_blank" rel="noreferrer" className="admin-btn admin-btn-ghost">Lihat Undangan</a><Link href={base} className="admin-btn admin-btn-ghost">Batal</Link>
             <button onClick={handleSubmit} disabled={saving || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary">
               {saving ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Simpan Perubahan</>)}
             </button>
@@ -886,7 +888,7 @@ export default function EditInvitationPage() {
       {/* Sticky Action Bar */}
       <div className="admin-sticky-bar">
          <span className="admin-required-summary" role="status">{requiredMissing > 0 ? `${requiredMissing} field wajib belum terisi` : "Semua field wajib terisi"}</span>
-         <Link href="/admin" className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }}>
+         <Link href={base} className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }}>
            Batal
          </Link>
          <button type="button" onClick={handleSubmit} disabled={saving || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary" style={{ minHeight: 44, width: "100%", maxWidth: "300px" }}>

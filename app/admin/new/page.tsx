@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/client-auth";
 import { FormSection, AdvancedFields, RequiredMark } from "../FormAccordion";
@@ -23,6 +24,7 @@ type PaymentCard = {
 };
 
 export default function NewInvitationPage() {
+  const base = useDashboardBase();
   const router = useRouter();
   // Satu kunci idempotensi per sesi form: klik ganda/retry pembuatan
   // undangan vendor tidak memotong kredit dua kali.
@@ -395,7 +397,7 @@ export default function NewInvitationPage() {
       }
 
       alert("Undangan berhasil dibuat."); 
-      router.push("/admin");
+      router.push(base);
     } catch (err) {
       setLoading(false);
       console.error("API Error:", err);
@@ -464,7 +466,7 @@ export default function NewInvitationPage() {
             <p className="admin-p text-xs md:text-sm">Isi detail undangan, lalu simpan. Bagian form dapat dilompat lewat navigasi di bawah.</p>
           </div>
           <div className="hidden md:flex gap-3">
-            <Link href="/admin" className="admin-btn admin-btn-ghost">Batal</Link>
+            <Link href={base} className="admin-btn admin-btn-ghost">Batal</Link>
             <button onClick={handleSubmit} disabled={loading || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary">
               {loading ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Buat Undangan</>)}
             </button>
@@ -804,7 +806,7 @@ export default function NewInvitationPage() {
       {/* Sticky Action Bar */}
       <div className="admin-sticky-bar">
          <span className="admin-required-summary" role="status">{requiredMissing > 0 ? `${requiredMissing} field wajib belum terisi` : "Semua field wajib terisi"}</span>
-         <Link href="/admin" className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }}>
+         <Link href={base} className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }}>
            Batal
          </Link>
          <button type="button" onClick={handleSubmit} disabled={loading || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary" style={{ minHeight: 44, width: "100%", maxWidth: "300px" }}>

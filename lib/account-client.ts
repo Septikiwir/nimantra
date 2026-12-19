@@ -1,4 +1,5 @@
 import { parseSignupIntent, type SignupIntent } from "@/lib/onboarding";
+import { destinationForRole } from "@/lib/dashboard-routes";
 import { supabase } from "@/lib/supabase";
 import { workspaceHeaders } from "@/lib/workspace-client";
 
@@ -62,10 +63,7 @@ export function destinationForAccount(
   account: ClientAccount,
   intent?: SignupIntent | null
 ): string {
-  if (account.role === "member" && account.status === "pending_onboarding") {
-    return intent ? `/onboarding?intent=${intent}` : "/onboarding";
-  }
-  return "/admin";
+  return destinationForRole(account.role, account.status, intent);
 }
 
 export function intentFromLocation(): SignupIntent | null {

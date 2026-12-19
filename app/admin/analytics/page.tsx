@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { adminFetch } from "@/lib/admin-client";
 
 type Analytics = {
@@ -10,6 +11,7 @@ type Analytics = {
 };
 
 export default function AnalyticsPage() {
+  const base = useDashboardBase();
   const [data, setData] = useState<Analytics | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -73,7 +75,7 @@ export default function AnalyticsPage() {
               <div className="admin-empty-state">
                 <h3>Belum ada undangan</h3>
                 <p>Buat undangan pertama untuk mulai melihat RSVP dan ucapan.</p>
-                <Link href="/admin/new" className="admin-btn admin-btn-primary">Buat Undangan</Link>
+                <Link href={`${base}/new`} className="admin-btn admin-btn-primary">Buat Undangan</Link>
               </div>
             ) : (
               <div className="admin-table-wrap">
@@ -86,7 +88,7 @@ export default function AnalyticsPage() {
                         <td><span className={`admin-badge ${row.isActive ? "admin-badge-success" : "admin-badge-gray"}`}>{row.isActive ? "Aktif" : "Nonaktif"}</span></td>
                         <td>{row.hadir.toLocaleString("id-ID")}</td><td>{row.tidakHadir.toLocaleString("id-ID")}</td><td>{row.wishes.toLocaleString("id-ID")}</td>
                         <td>{row.hadir + row.tidakHadir === 0 ? <span className="admin-cell-sub">Belum ada RSVP</span> : (<><div className="admin-analytics-bar" aria-label={`${Math.round((row.hadir/(row.hadir+row.tidakHadir))*100)} persen hadir`}><span className="admin-analytics-bar-hadir" style={{width:`${(row.hadir/(row.hadir+row.tidakHadir))*100}%`}} /><span className="admin-analytics-bar-tidak" style={{width:`${(row.tidakHadir/(row.hadir+row.tidakHadir))*100}%`}} /></div><div className="admin-cell-sub">{Math.round((row.hadir/(row.hadir+row.tidakHadir))*100)}% hadir</div></>)}</td>
-                        <td><div className="admin-analytics-actions"><Link className="admin-btn admin-btn-ghost" href={`/admin/guests/${row.slug}`}>Lihat Tamu</Link><Link className="admin-btn admin-btn-ghost" href={`/admin/edit/${row.slug}`}>Ubah</Link></div></td>
+                        <td><div className="admin-analytics-actions"><Link className="admin-btn admin-btn-ghost" href={`${base}/guests/${row.slug}`}>Lihat Tamu</Link><Link className="admin-btn admin-btn-ghost" href={`${base}/edit/${row.slug}`}>Ubah</Link></div></td>
                       </tr>
                     ))}
                   </tbody>
