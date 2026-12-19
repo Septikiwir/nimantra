@@ -85,13 +85,13 @@ export default function AnalyticsPage() {
 
       {error && (
         <div className="admin-alert error" role="alert">
-          <span>{error}. Periksa koneksi dan konfigurasi server, lalu coba lagi.</span>
+          <span>{error}. {isMember ? "Periksa koneksi internetmu, lalu coba lagi." : "Periksa koneksi dan konfigurasi server, lalu coba lagi."}</span>
           <button className="admin-btn admin-btn-ghost" onClick={load}>Coba Lagi</button>
         </div>
       )}
 
       {loading && !data ? (
-        <div className="admin-stat-grid">{Array.from({ length: 6 }).map((_, i) => (
+        <div className="admin-stat-grid">{Array.from({ length: isMember ? 4 : 6 }).map((_, i) => (
           <div key={i} className="admin-card"><div className="admin-skeleton h-8 w-16 mb-2" /><div className="admin-skeleton h-3 w-24" /></div>
         ))}</div>
       ) : data && isMember ? (

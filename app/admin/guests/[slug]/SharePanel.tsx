@@ -224,7 +224,9 @@ export default function SharePanel({
       {member && toastNode}
       <div className="admin-guest-section-head">
         <h2 className="admin-h2">
-          Share Terpersonalisasi ({sentCount}/{guests.length} terkirim)
+          {member
+            ? "Share Terpersonalisasi"
+            : `Share Terpersonalisasi (${sentCount}/${guests.length} terkirim)`}
         </h2>
         <button
           className="admin-btn admin-btn-ghost"

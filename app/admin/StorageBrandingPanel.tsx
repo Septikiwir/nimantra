@@ -113,8 +113,8 @@ export default function StorageBrandingPanel({
       showToast(
         "warning",
         level === 2
-          ? `Storage hampir penuh (${pct}%). Unggahan baru bisa gagal — naikkan paket/plan atau hapus media lama.`
-          : `Storage sudah ${pct}% terpakai. Pertimbangkan naik paket/plan sebelum penuh.`
+          ? `Storage hampir penuh (${pct}%). Unggahan baru bisa gagal — naikkan paket atau hapus media lama.`
+          : `Storage sudah ${pct}% terpakai. Pertimbangkan naik paket sebelum penuh.`
       );
     }
   }, [member, storage, showToast]);
@@ -194,8 +194,9 @@ export default function StorageBrandingPanel({
           <p className="admin-p" style={{ marginTop: 6 }}>Memuat pemakaian storage…</p>
         ) : storage.schemaMissing ? (
           <p className="admin-p" style={{ marginTop: 6 }}>
-            Pencatatan storage belum diaktifkan di server. Undangan lama
-            tetap tampil; upload baru menunggu aktivasi admin Nimantra.
+            {member
+              ? "Pencatatan storage belum aktif. Undangan lama tetap tampil; unggahan baru menunggu aktivasi admin Nimantra."
+              : "Pencatatan storage belum diaktifkan di server. Undangan lama tetap tampil; upload baru menunggu aktivasi admin Nimantra."}
           </p>
         ) : (
           <>
@@ -254,10 +255,13 @@ export default function StorageBrandingPanel({
               </p>
             )}
             <p className="admin-p" style={{ marginTop: 8, fontSize: 12 }}>
-              Yang dihitung adalah ukuran file aktual setelah kompresi
-              WebP. URL media eksternal tidak dihitung.
+              {member
+                ? "Yang dihitung adalah ukuran file setelah dikompresi otomatis. Media dari tautan luar tidak dihitung."
+                : "Yang dihitung adalah ukuran file aktual setelah kompresi WebP. URL media eksternal tidak dihitung."}
               {storage.legacyCount > 0
-                ? ` ${storage.legacyCount} media lama (${formatBytes(storage.legacyBytes)}) tercatat sebagai legacy dan tidak dihitung kuota.`
+                ? member
+                  ? ` ${storage.legacyCount} media lama (${formatBytes(storage.legacyBytes)}) tidak dihitung ke kuota.`
+                  : ` ${storage.legacyCount} media lama (${formatBytes(storage.legacyBytes)}) tercatat sebagai legacy dan tidak dihitung kuota.`
                 : ""}
             </p>
           </>
@@ -269,11 +273,11 @@ export default function StorageBrandingPanel({
           <strong className={member ? "member-panel-title" : undefined}>Branding vendor</strong>
           {member && (
             <p className="admin-p" style={{ marginTop: 6 }}>
-              Profil ini adalah sumber snapshot: undangan klien baru yang
-              memilih branding membekukan nama, logo, warna, dan tautan saat
-              dibuat. Mengubah profil tidak mengubah undangan klien lama.
-              Starter/Bronze menampilkan branding berdampingan kredit kecil
-              Nimantra; Silver/Gold white-label penuh tanpa kredit Nimantra.
+              Nama, logo, warna, dan tautan di sini dipakai undangan klien
+              baru yang memilih branding. Mengubah profil tidak mengubah
+              undangan klien yang sudah dibuat. Starter/Bronze menampilkan
+              branding berdampingan kredit kecil Nimantra; Silver/Gold
+              white-label penuh tanpa kredit Nimantra.
             </p>
           )}
           <p className="admin-p" style={{ marginTop: 6 }}>
@@ -281,7 +285,9 @@ export default function StorageBrandingPanel({
           </p>
           {branding?.schemaMissing ? (
             <p className="admin-p" style={{ marginTop: 6 }}>
-              Branding belum diaktifkan di server.
+              {member
+                ? "Branding belum aktif. Hubungi admin Nimantra untuk mengaktifkannya."
+                : "Branding belum diaktifkan di server."}
             </p>
           ) : (
             <>
@@ -357,12 +363,14 @@ export default function StorageBrandingPanel({
                         style={{ objectFit: "contain", borderRadius: 8, border: "1px solid #e2e8f0" }}
                       />
                     ) : null}
-                    <label className="admin-btn admin-btn-ghost" style={{ cursor: "pointer" }}>
+                    <label className={member ? "admin-btn admin-btn-ghost member-logo-upload" : "admin-btn admin-btn-ghost"} style={{ cursor: "pointer" }}>
                       {busy === "logo" ? "Mengunggah…" : logoUrl ? "Ganti Logo" : "Unggah Logo"}
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp,image/avif"
-                        hidden
+                        aria-label="Unggah logo brand"
+                        className={member ? "member-file-sr" : undefined}
+                        hidden={!member}
                         disabled={readOnly || busy !== ""}
                         onChange={(e) => {
                           const file = e.target.files?.[0];
@@ -382,7 +390,9 @@ export default function StorageBrandingPanel({
                     )}
                   </span>
                   <span className="admin-helper">
-                    Logo dikompresi WebP dan dihitung storage akun ini.
+                    {member
+                      ? "Logo dikompresi otomatis dan dihitung ke storage akun ini."
+                      : "Logo dikompresi WebP dan dihitung storage akun ini."}
                   </span>
                 </div>
               </div>

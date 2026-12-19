@@ -23,6 +23,17 @@
   --member-amber-bg: #fff7e8;
   --member-amber-ink: #7a4b00;
   --member-amber-border: #f3d9a4;
+  --member-danger: #b42318;
+  --member-danger-strong: #d92d20;
+  --member-danger-bg: #fef3f2;
+  --member-danger-border: #fecdca;
+  --member-success: #047857;
+  --member-success-bg: #ecfdf5;
+  --member-success-border: #a7f3d0;
+  --member-neutral-bg: #f1f5f9;
+  --member-neutral-ink: #475569;
+  --member-neutral-border: #e2e8f0;
+  --member-surface-soft: #fbfdff;
   --member-radius: 24px;
   --member-sidebar: 260px;
 
@@ -372,17 +383,17 @@
     padding: 0 0 12px;
   }
 
-  .shellCollapsed .brandText,
-  .shellCollapsed .navLabel,
-  .shellCollapsed .navLink span,
-  .shellCollapsed .navDot,
-  .shellCollapsed .createBtn span,
-  .shellCollapsed .statusCard,
-  .shellCollapsed .accountMeta {
+  .shellCollapsed .sidebar .brandText,
+  .shellCollapsed .sidebar .navLabel,
+  .shellCollapsed .sidebar .navLink span,
+  .shellCollapsed .sidebar .navDot,
+  .shellCollapsed .sidebar .createBtn span,
+  .shellCollapsed .sidebar .statusCard,
+  .shellCollapsed .sidebar .accountMeta {
     display: none;
   }
 
-  .shellCollapsed .navLink {
+  .shellCollapsed .sidebar .navLink {
     justify-content: center;
     padding: 8px 0;
     min-height: 50px;
@@ -494,6 +505,7 @@
 }
 
 .bannerAction {
+  transition: background-color 160ms ease;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -506,9 +518,14 @@
   text-decoration: none;
 }
 
+.bannerAction:hover {
+  background: var(--member-blue-700);
+}
+
 .bannerClose {
-  width: 40px;
-  height: 40px;
+  transition: background-color 160ms ease;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: none;
@@ -517,6 +534,18 @@
   color: inherit;
   font-size: 1.1rem;
   cursor: pointer;
+}
+
+.bannerClose:hover {
+  background: rgba(1, 57, 168, 0.08);
+}
+
+.topbarAvatar {
+  transition: filter 160ms ease;
+}
+
+.topbarAvatar:hover {
+  filter: brightness(1.12);
 }
 
 .skipLink {
@@ -582,7 +611,7 @@
   border-radius: 24px;
   background: var(--member-surface);
   box-shadow: 0 24px 60px -18px rgba(11, 27, 58, 0.4);
-  animation: memberRise 200ms ease both;
+  animation: memberRise 200ms ease backwards;
 }
 
 .sheetTitle {
@@ -611,11 +640,24 @@
   background: var(--member-blue-600);
   border-color: var(--member-blue-600);
   color: #fff;
+  box-shadow: 0 2px 8px rgba(1, 86, 252, 0.25);
 }
 
 .shell :global(.admin-btn-primary:hover) {
   background: var(--member-blue-700);
   border-color: var(--member-blue-700);
+  box-shadow: 0 4px 12px rgba(1, 86, 252, 0.32);
+}
+
+.shell :global(.admin-btn-ghost:hover) {
+  background: var(--member-blue-50);
+  color: var(--member-blue-800);
+  border-color: var(--member-blue-200);
+}
+
+.shell :global(.admin-skeleton) {
+  background: linear-gradient(90deg, var(--member-blue-50), var(--member-blue-100), var(--member-blue-50));
+  background-size: 200% 100%;
 }
 
 .shell :global(.admin-btn:focus-visible) {
@@ -717,17 +759,19 @@
     padding: 0 0 16px;
   }
 
-  .brandText,
-  .navLabel,
-  .navLink span,
-  .navDot,
-  .createBtn span,
-  .statusCard,
-  .accountMeta {
+  /* Hanya sidebar rail yang ikon-saja; sheet Menu mobile memakai
+     kelas navLink yang sama dan labelnya harus tetap tampil. */
+  .sidebar .brandText,
+  .sidebar .navLabel,
+  .sidebar .navLink span,
+  .sidebar .navDot,
+  .sidebar .createBtn span,
+  .sidebar .statusCard,
+  .sidebar .accountMeta {
     display: none;
   }
 
-  .navLink {
+  .sidebar .navLink {
     justify-content: center;
     padding: 10px 0;
     min-height: 50px;
@@ -825,6 +869,15 @@
     height: 21px;
   }
 
+  .bottomItem {
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .bottomItem:active {
+    background: var(--member-blue-50);
+    color: var(--member-blue-800);
+  }
+
   .bottomItemActive {
     color: var(--member-blue-700);
     background: var(--member-blue-50);
@@ -843,6 +896,14 @@
     text-decoration: none;
   }
 
+  .bottomFab {
+    transition: background-color 160ms ease;
+  }
+
+  .bottomFab:active {
+    background: var(--member-blue-700);
+  }
+
   .bottomFab svg {
     width: 24px;
     height: 24px;
@@ -854,6 +915,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shell :global(.admin-skeleton) {
+    animation: none;
+  }
+
   .content,
   .sheet {
     animation: none;
@@ -1043,7 +1108,7 @@
 .shell :global(.admin-advanced) {
   border-color: var(--member-blue-200);
   border-radius: 16px;
-  background: #fbfdff;
+  background: var(--member-surface-soft);
 }
 
 .shell :global(.admin-advanced summary) {
@@ -1060,11 +1125,6 @@
   border-radius: 12px;
 }
 
-.shell :global(.admin-input[aria-invalid="true"]) {
-  border-color: #d97706;
-  box-shadow: 0 0 0 3px var(--member-amber-bg);
-}
-
 .shell :global(textarea.admin-input) {
   min-height: 96px;
   padding-top: 0.7rem;
@@ -1076,7 +1136,7 @@
   min-height: 48px;
   border-color: var(--member-blue-200);
   border-radius: 16px;
-  background: #fbfdff;
+  background: var(--member-surface-soft);
   color: var(--member-muted);
 }
 
@@ -1434,7 +1494,7 @@
 .shell :global(.member-analytics .admin-empty-state) {
   border-radius: 18px;
   border-color: var(--member-blue-200);
-  background: #fbfdff;
+  background: var(--member-surface-soft);
 }
 
 .shell :global(.member-guests .admin-modal),
@@ -1485,18 +1545,7 @@
   padding: 12px;
   border: 1px solid var(--member-border);
   border-radius: 18px;
-  background: #fbfdff;
-}
-
-.shell :global(.member-field-warning) {
-  margin-top: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--member-amber-border);
-  border-radius: 12px;
-  background: var(--member-amber-bg);
-  color: var(--member-amber-ink);
-  font-size: 0.86rem;
-  font-weight: 600;
+  background: var(--member-surface-soft);
 }
 
 .shell :global(.member-field-hint) {
@@ -1535,7 +1584,7 @@
   padding: 18px;
   border: 1px solid var(--member-border);
   border-radius: 20px;
-  background: #fbfdff;
+  background: var(--member-surface-soft);
 }
 
 .shell :global(.member-analytics-card-head) {
@@ -1766,12 +1815,18 @@
 .shell :global(.member-page-head) {
   margin-bottom: 16px;
 }
-.shell :global(.member-page-title) {
-  margin: 0 0 6px;
-  font-size: clamp(1.55rem, 3vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--member-ink);
+/* Judul halaman sudah tampil di topbar shell; H1 tetap ada untuk
+   pembaca layar tanpa mengulang judul yang sama secara visual. */
+.shell :global(.member-page-title),
+.shell :global(.member-guests .admin-h1),
+.shell :global(.member-analytics .admin-h1) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 .shell :global(.member-page-card) {
   padding: 24px;
@@ -1783,15 +1838,21 @@
   letter-spacing: -0.01em;
   color: var(--member-ink);
 }
+/* Satu bahasa validasi field member: error merah lembut tepat di
+   bawah field (toast warning cokelat tetap jadi pendamping). */
 .shell :global(.member-field-warning) {
   margin: 6px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--member-danger-border);
+  border-radius: 12px;
+  background: var(--member-danger-bg);
   font-size: 0.84rem;
   font-weight: 600;
   line-height: 1.45;
-  color: #b42318;
+  color: var(--member-danger);
 }
 .shell :global(.admin-input[aria-invalid="true"]) {
-  border-color: #d92d20;
+  border-color: var(--member-danger-strong);
   box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.14);
 }
 
@@ -1822,7 +1883,7 @@
   padding: 22px 18px 18px;
   border: 1px solid var(--member-border);
   border-radius: 22px;
-  background: #fbfdff;
+  background: var(--member-surface-soft);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 .shell :global(.member-price-card:hover) {
@@ -2285,4 +2346,19 @@
   .shell :global(.member-price-card-featured:hover) {
     transform: none;
   }
+}
+
+/* Unggah logo branding: input file tetap bisa difokus keyboard,
+   ring fokus tampil pada label tombolnya (member saja). */
+.shell :global(.member-file-sr) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.shell :global(.member-logo-upload:focus-within) {
+  outline: 2px solid var(--member-blue-600);
+  outline-offset: 2px;
 }

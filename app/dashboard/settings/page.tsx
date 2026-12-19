@@ -14,6 +14,7 @@ import { clearWorkspaceContext } from "@/lib/workspace-client";
 import { useToast } from "../../Toast";
 import WhatsappTrialPanel from "../../admin/WhatsappTrialPanel";
 import { useMemberContext } from "../useMemberContext";
+import { planDisplayName } from "@/lib/member-plan-display";
 
 function formatWib(value: string) {
   if (!value) return "—";
@@ -202,8 +203,10 @@ export default function MemberSettingsPage() {
                     ? "Aktif"
                     : account.status === "pending_payment"
                       ? "Menunggu pembayaran"
-                      : account.status}
-                  {account.currentPlanCode ? ` · ${account.currentPlanCode}` : ""}
+                      : account.status === "suspended"
+                        ? "Dinonaktifkan"
+                        : "Menyiapkan akun"}
+                  {account.currentPlanCode ? ` · ${planDisplayName(account.currentPlanCode)}` : ""}
                 </dd>
               </div>
             </dl>
@@ -234,7 +237,6 @@ export default function MemberSettingsPage() {
           ) : (
             <dl className="member-settings-dl">
               <div><dt>Email</dt><dd>{email || account?.email || "—"}</dd></div>
-              <div><dt>Jenis akun</dt><dd>{kindLabel}</dd></div>
               <div><dt>Terdaftar sejak</dt><dd>{formatWib(createdAt)}</dd></div>
               <div><dt>Login terakhir</dt><dd>{formatWib(lastSignIn)}</dd></div>
             </dl>
@@ -252,7 +254,6 @@ export default function MemberSettingsPage() {
         <section className="admin-card member-settings-card" aria-labelledby="member-password-title">
           <h2 className="member-panel-title" id="member-password-title">Ganti Kata Sandi</h2>
           <p className="admin-p">
-            Kata sandi diganti langsung melalui Supabase Auth untuk akun ini.
             Setelah berhasil, gunakan kata sandi baru saat masuk berikutnya.
           </p>
           <form onSubmit={changePassword} className="member-settings-form" noValidate>

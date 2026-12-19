@@ -17,6 +17,22 @@ export function formatRupiahDisplay(value: number): string {
   return `Rp ${Math.round(value).toLocaleString("id-ID")}`;
 }
 
+/**
+ * Nama tampilan paket/plan dari kode mentah database ("favorit" ->
+ * "Paket Favorit", "silver" -> "Silver") agar kode internal tidak
+ * tampil ke pengguna. Kode tak dikenal dirapikan seperlunya.
+ */
+export function planDisplayName(code: string | null | undefined): string {
+  if (!code) return "—";
+  const personal = PERSONAL_PACKAGES[code as PersonalPackageCode];
+  if (personal) return personal.name;
+  const vendor = VENDOR_PLANS[code as VendorPlanCode];
+  if (vendor) return vendor.name;
+  if (code === "trial") return "Trial";
+  if (code === "manual") return "Manual";
+  return code.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 const PERSONAL_TIER: Record<PersonalPackageCode, string> = {
   sederhana: "Template Standard",
   favorit: "Template Standard + Premium",

@@ -6,6 +6,7 @@ import {
   orderStatusChipClass,
   orderStatusLabel,
   personalPackageFeatures,
+  planDisplayName,
   storageWarningLevel,
   vendorPlanFeatures,
 } from "../lib/member-plan-display.ts";
@@ -57,4 +58,16 @@ test("validasi klien WhatsApp dan email sederhana", () => {
   assert.equal(isLikelyEmail("staf@usaha.co.id"), true);
   assert.equal(isLikelyEmail("staf@usaha"), false);
   assert.equal(isLikelyEmail(""), false);
+});
+
+test("nama tampilan plan tidak menampilkan kode mentah", () => {
+  assert.equal(planDisplayName("sederhana"), "Paket Sederhana");
+  assert.equal(planDisplayName("favorit"), "Paket Favorit");
+  assert.equal(planDisplayName("premium"), "Paket Premium");
+  assert.equal(planDisplayName("silver"), "Silver");
+  assert.equal(planDisplayName("gold"), "Gold");
+  assert.equal(planDisplayName("trial"), "Trial");
+  assert.equal(planDisplayName("manual"), "Manual");
+  assert.equal(planDisplayName(null), "—");
+  assert.equal(planDisplayName(undefined), "—");
 });
