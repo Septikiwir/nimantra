@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { destinationForAccount, provisionAccount } from "@/lib/account-client";
 import { supabase } from "@/lib/supabase";
+import { useToast } from "../../Toast";
 import "../../admin/admin.css";
 
 /**
@@ -17,16 +18,19 @@ export default function SetPasswordPage() {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const { showToast, toastNode } = useToast();
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
     if (password.length < 8) {
       setError("Kata sandi minimal 8 karakter.");
+      showToast("warning", "Kata sandi minimal 8 karakter.");
       return;
     }
     if (password !== confirm) {
       setError("Konfirmasi kata sandi tidak sama.");
+      showToast("warning", "Konfirmasi kata sandi tidak sama.");
       return;
     }
     setBusy(true);
@@ -40,9 +44,12 @@ export default function SetPasswordPage() {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
       const account = await provisionAccount();
+      showToast("success", "Kata sandi tersimpan.");
       router.replace(destinationForAccount(account));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengatur kata sandi");
+      const message = err instanceof Error ? err.message : "Gagal mengatur kata sandi";
+      setError(message);
+      showToast("error", message);
     } finally {
       setBusy(false);
     }
@@ -50,6 +57,7 @@ export default function SetPasswordPage() {
 
   return (
     <div className="admin-body admin-login-shell">
+      {toastNode}
       <div className="admin-login-card-wrap animate-fade-in">
         <div className="admin-card">
           <h1 className="admin-h1">Atur Kata Sandi</h1>

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import LoginForm from "../login/LoginForm";
 import NotificationBell from "./NotificationBell";
 import WorkspaceChrome from "./WorkspaceChrome";
 import {
@@ -18,6 +19,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const [authChecked, setAuthChecked] = React.useState(false);
+  // Pintu masuk terpisah: /admin tanpa sesi menampilkan login admin di
+  // tempat (bukan redirect ke /login pengguna). phase "admin-login"
+  // berarti sesi yang baru muncul berasal dari form admin itu, sehingga
+  // akun member tidak ditampilkan dashboard lewat pintu admin.
+  const [phase, setPhase] = React.useState<"checking" | "admin-login" | "dashboard">("checking");
+  const phaseRef = React.useRef(phase);
+  React.useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+  const leavingRef = React.useRef(false);
   const [userEmail, setUserEmail] = React.useState("");
   const [isCollapsed, setIsCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -38,12 +49,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     };
   }, []);
 
-  // Client-side admin guard: without a Supabase Auth session, go to /login.
-  // (Server-side enforcement via @supabase/ssr + middleware is the next step;
-  // the mutation APIs already verify the session token on the server.)
+  // Client-side guard: /admin tanpa sesi menampilkan login admin;
+  // /login adalah halaman pengguna. (Server-side enforcement via
+  // @supabase/ssr + middleware is the next step; the mutation APIs
+  // already verify the session token on the server.)
   React.useEffect(() => {
     let active = true;
-    const loadAccount = async (accessToken: string) => {
+    const loadAccount = async (accessToken: string, viaAdminLogin: boolean) => {
+      let role: "super_admin" | "operator" | "member" = "member";
       try {
         const response = await fetch("/api/account/me", {
           headers: {
@@ -54,11 +67,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         const payload = await response.json().catch(() => null);
         if (!active) return;
         if (response.ok && payload?.account?.role) {
-          setAccountRole(payload.account.role);
+          role = payload.account.role;
+          setAccountRole(role);
           setAccountStatus(payload.account.status || null);
           if (
-            payload.account.role === "member" &&
-            payload.account.status === "pending_onboarding"
+            role === "member" &&
+            payload.account.status === "pending_onboarding" &&
+            !viaAdminLogin
           ) {
             router.replace("/onboarding");
             return;
@@ -70,6 +85,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       } catch {
         if (active) setAccountRole("member");
       }
+      if (viaAdminLogin && role === "member") {
+        // Akun pengguna masuk lewat pintu admin: tetap di form admin.
+        // LoginForm melepas sesi dan mengarahkan ke /login.
+        return;
+      }
       // Klaim undangan tim yang emailnya cocok dengan sesi login.
       // Gagal/kedaluwarsa tidak memblokir dashboard sendiri.
       try {
@@ -80,25 +100,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       } catch {
         // Diabaikan: klaim dicoba lagi pada login berikutnya.
       }
-      if (active) setAuthChecked(true);
+      if (active) {
+        setPhase("dashboard");
+        setAuthChecked(true);
+      }
     };
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!active) return;
       if (!session) {
-        router.replace("/login");
+        setPhase("admin-login");
         return;
       }
       setUserEmail(session.user.email || "");
-      void loadAccount(session.access_token);
+      void loadAccount(session.access_token, false);
     });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) {
-        router.replace("/login");
+        if (leavingRef.current) return;
+        setAuthChecked(false);
+        setAccountRole(null);
+        setAccountStatus(null);
+        setUserEmail("");
+        setPhase("admin-login");
       } else {
         setUserEmail(session.user.email || "");
-        void loadAccount(session.access_token);
+        void loadAccount(session.access_token, phaseRef.current === "admin-login");
       }
     });
     return () => {
@@ -108,10 +136,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [router]);
 
   const handleLogout = async () => {
+    const wasMember = accountRole === "member";
+    if (wasMember) leavingRef.current = true;
     setImpersonationSession(null);
     setSelectedWorkspace(null);
     await supabase.auth.signOut();
-    router.replace("/login");
+    // Pengguna kembali ke halaman masuk pengguna; admin/operator
+    // kembali ke pintu admin di /admin.
+    router.replace(wasMember ? "/login" : "/admin");
     router.refresh();
   };
 
@@ -191,6 +223,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [pathname]);
 
   const sidebarWidth = isCollapsed ? "72px" : "260px";
+
+  if (phase === "admin-login") {
+    return <LoginForm variant="admin" />;
+  }
 
   if (!authChecked) {
     return (

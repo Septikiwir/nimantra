@@ -16,6 +16,7 @@ import {
 } from "@/lib/onboarding";
 import { PERSONAL_PACKAGES, VENDOR_PLANS } from "@/lib/plans";
 import { supabase } from "@/lib/supabase";
+import { useToast } from "../Toast";
 import "../admin/admin.css";
 
 type AccountKind = "personal" | "vendor";
@@ -36,6 +37,7 @@ export default function OnboardingPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const { showToast, toastNode } = useToast();
 
   useEffect(() => {
     let active = true;
@@ -67,7 +69,9 @@ export default function OnboardingPage() {
         }
       } catch (err) {
         if (active) {
-          setError(err instanceof Error ? err.message : "Gagal memuat akun");
+          const message = err instanceof Error ? err.message : "Gagal memuat akun";
+          setError(message);
+          showToast("error", message);
         }
       } finally {
         if (active) setLoading(false);
@@ -98,9 +102,12 @@ export default function OnboardingPage() {
         serviceCity,
         intent,
       });
+      showToast("success", "Profil tersimpan. Selamat datang di Nimantra.");
       router.replace(destinationForAccount(updated));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan onboarding");
+      const message = err instanceof Error ? err.message : "Gagal menyimpan onboarding";
+      setError(message);
+      showToast("error", message);
       setSubmitting(false);
     }
   };
@@ -134,6 +141,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="admin-body admin-login-shell">
+      {toastNode}
       <div className="admin-login-card-wrap animate-fade-in" style={{ maxWidth: 640 }}>
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-2xl font-bold rounded-2xl shadow-lg mb-4">

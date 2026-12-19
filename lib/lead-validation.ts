@@ -64,7 +64,40 @@ const FIELDS: Record<LeadKind, { required: string[]; optional: string[] }> = {
   },
 };
 
-export function validateLeadInput(input: Record<string, unknown>): Result {
+/** Tanggal hari ini menurut WIB (Asia/Jakarta) sebagai YYYY-MM-DD. */
+export function todayInJakarta(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+export const PAST_EVENT_DATE_MESSAGE =
+  "Tanggal acara tidak boleh sebelum hari ini. Pilih tanggal hari ini atau setelahnya.";
+
+/** True bila value adalah tanggal kalender valid sebelum hari ini (WIB). */
+export function isPastEventDate(value: string, today: string = todayInJakarta()): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && value < today;
+}
+
+function isRealCalendarDate(value: string): boolean {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return false;
+  const [, y, m, d] = match;
+  const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+  return (
+    date.getUTCFullYear() === Number(y) &&
+    date.getUTCMonth() === Number(m) - 1 &&
+    date.getUTCDate() === Number(d)
+  );
+}
+
+export function validateLeadInput(
+  input: Record<string, unknown>,
+  today: string = todayInJakarta()
+): Result {
   // Honeypot: real visitors never fill the hidden `website` field.
   if (typeof input.website === "string" && input.website.trim() !== "") {
     return { ok: false, error: "Submission rejected" };
@@ -99,8 +132,11 @@ export function validateLeadInput(input: Record<string, unknown>): Result {
   if (kind === "partner" && !(BUSINESS_TYPES as readonly string[]).includes(payload.businessType)) {
     return { ok: false, error: "businessType tidak valid" };
   }
-  if (payload.eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(payload.eventDate)) {
-    return { ok: false, error: "eventDate tidak valid" };
+  if (payload.eventDate && !isRealCalendarDate(payload.eventDate)) {
+    return { ok: false, error: "Tanggal acara tidak valid." };
+  }
+  if (payload.eventDate && isPastEventDate(payload.eventDate, today)) {
+    return { ok: false, error: PAST_EVENT_DATE_MESSAGE };
   }
   const source = text(input, "source", 60, false);
   if (!source.ok) return source;

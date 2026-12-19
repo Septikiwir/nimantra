@@ -4,7 +4,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { LandingContent, LandingFaq } from "@/lib/landing-content";
+import {
+  isPastEventDate,
+  PAST_EVENT_DATE_MESSAGE,
+  todayInJakarta,
+} from "@/lib/lead-validation";
 import { publicSignupEnabled } from "@/lib/onboarding";
+import { useToast } from "./Toast";
 import styles from "./page.module.css";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
@@ -79,46 +85,17 @@ function LeadResult({
   whatsapp: string;
   waHref: (message?: string) => string;
 }) {
-  const [copied, setCopied] = useState(false);
-  if (state.phase === "idle" || state.phase === "sending") return null;
-  const summary = state.summary;
+  if (state.phase === "idle" || state.phase === "sending" || !whatsapp) return null;
   return (
-    <div style={{ marginTop: 14, display: "grid", gap: 10 }} role="status">
-      <p
-        style={{
-          margin: 0,
-          fontSize: "0.9rem",
-          fontWeight: 600,
-          color: state.phase === "saved" ? "#0b5d2b" : "#b91c1c",
-        }}
+    <div style={{ marginTop: 14, display: "flex", gap: 10, flexWrap: "wrap" }}>
+      <a
+        className={styles.btnPrimary}
+        href={waHref(state.summary)}
+        target="_blank"
+        rel="noopener noreferrer"
       >
-        {state.phase === "saved"
-          ? whatsapp
-            ? "Terima kasih, datamu sudah tersimpan. Lanjutkan lewat WhatsApp agar langsung terhubung dengan tim kami."
-            : "Terima kasih, datamu sudah tersimpan. Tim kami akan menghubungimu lewat nomor WhatsApp yang kamu isi."
-          : state.message}
-      </p>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        {whatsapp && (
-          <a
-            className={styles.btnPrimary}
-            href={waHref(summary)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Lanjut via WhatsApp →
-          </a>
-        )}
-        <button
-          type="button"
-          className={styles.btnOutline}
-          onClick={() => {
-            void navigator.clipboard?.writeText(summary).then(() => setCopied(true));
-          }}
-        >
-          {copied ? "Ringkasan tersalin ✓" : "Salin ringkasan"}
-        </button>
-      </div>
+        Lanjut via WhatsApp →
+      </a>
     </div>
   );
 }
@@ -160,10 +137,25 @@ export function NimantraOrderForm({
   const [pkg, setPkg] = useState(defaultPackage);
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<LeadState>({ phase: "idle" });
+  const { showToast, toastNode } = useToast();
   const baseId = useId();
+  const today = todayInJakarta();
+  const dateWarning = eventDate && isPastEventDate(eventDate, today)
+    ? PAST_EVENT_DATE_MESSAGE
+    : "";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!name.trim() || !phone.trim()) {
+      showToast("warning", "Nama lengkap dan nomor WhatsApp wajib diisi.");
+      document.getElementById(`${baseId}-${name.trim() ? "phone" : "name"}`)?.focus();
+      return;
+    }
+    if (dateWarning) {
+      showToast("warning", dateWarning);
+      document.getElementById(`${baseId}-date`)?.focus();
+      return;
+    }
     const summary = [
       `Halo Nimantra, saya ingin membuat undangan digital.`,
       `Nama: ${name || "-"}`,
@@ -187,15 +179,23 @@ export function NimantraOrderForm({
       packageName: pkg,
       website,
     });
-    setState(
-      result.ok
-        ? { phase: "saved", summary }
-        : { phase: "failed", summary, message: result.message }
-    );
+    if (result.ok) {
+      setState({ phase: "saved", summary });
+      showToast(
+        "success",
+        whatsapp
+          ? "Terima kasih, datamu sudah tersimpan. Lanjutkan lewat WhatsApp agar langsung terhubung dengan tim kami."
+          : "Terima kasih, datamu sudah tersimpan. Tim kami akan menghubungimu lewat nomor WhatsApp yang kamu isi."
+      );
+    } else {
+      setState({ phase: "failed", summary, message: result.message });
+      showToast("error", result.message);
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ position: "relative" }}>
+    <form onSubmit={handleSubmit} noValidate style={{ position: "relative" }}>
+      {toastNode}
       <Honeypot value={website} onChange={setWebsite} />
       <div className={styles.formGrid}>
         <div>
@@ -212,7 +212,21 @@ export function NimantraOrderForm({
         </div>
         <div>
           <label className={styles.formLabel} htmlFor={`${baseId}-date`}>Tanggal Acara</label>
-          <input id={`${baseId}-date`} className={styles.formInput} type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+          <input
+            id={`${baseId}-date`}
+            className={`${styles.formInput}${dateWarning ? ` ${styles.formInputWarning}` : ""}`}
+            type="date"
+            min={today}
+            value={eventDate}
+            aria-invalid={dateWarning ? true : undefined}
+            aria-describedby={dateWarning ? `${baseId}-date-warning` : undefined}
+            onChange={(e) => setEventDate(e.target.value)}
+          />
+          {dateWarning && (
+            <p id={`${baseId}-date-warning`} className={styles.formFieldWarning} role="alert">
+              {dateWarning}
+            </p>
+          )}
         </div>
         <div>
           <label className={styles.formLabel} htmlFor={`${baseId}-theme`}>Gaya Tema</label>
@@ -239,7 +253,7 @@ export function NimantraOrderForm({
           </button>
         </div>
       </div>
-      <LeadResult state={state} whatsapp={whatsapp} waHref={waHref} />
+      <LeadResult state={state} whatsapp={whatsapp} waHref={waHref}/>
     </form>
   );
 }
@@ -266,10 +280,23 @@ export function NimantraPartnerForm({ content }: { content: LandingContent }) {
   const [note, setNote] = useState("");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<LeadState>({ phase: "idle" });
+  const { showToast, toastNode } = useToast();
   const baseId = useId();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const requiredFields: Array<[string, string, string]> = [
+      [businessName, "business", "Nama usaha"],
+      [name, "name", "Nama penanggung jawab"],
+      [phone, "phone", "Nomor WhatsApp"],
+      [city, "city", "Kota layanan"],
+    ];
+    const missing = requiredFields.find(([value]) => !value.trim());
+    if (missing) {
+      showToast("warning", `${missing[2]} wajib diisi.`);
+      document.getElementById(`${baseId}-${missing[1]}`)?.focus();
+      return;
+    }
     const summary = [
       `Halo Nimantra, saya ingin mengajukan kemitraan vendor/reseller.`,
       `Nama Usaha: ${businessName || "-"}`,
@@ -295,15 +322,23 @@ export function NimantraPartnerForm({ content }: { content: LandingContent }) {
       note,
       website,
     });
-    setState(
-      result.ok
-        ? { phase: "saved", summary }
-        : { phase: "failed", summary, message: result.message }
-    );
+    if (result.ok) {
+      setState({ phase: "saved", summary });
+      showToast(
+        "success",
+        whatsapp
+          ? "Terima kasih, pengajuanmu sudah tersimpan. Lanjutkan lewat WhatsApp agar langsung terhubung dengan tim kami."
+          : "Terima kasih, pengajuanmu sudah tersimpan. Tim kami akan menghubungimu lewat nomor WhatsApp yang kamu isi."
+      );
+    } else {
+      setState({ phase: "failed", summary, message: result.message });
+      showToast("error", result.message);
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ position: "relative" }}>
+    <form onSubmit={handleSubmit} noValidate style={{ position: "relative" }}>
+      {toastNode}
       <Honeypot value={website} onChange={setWebsite} />
       <div className={styles.formGrid}>
         <div>
@@ -349,7 +384,7 @@ export function NimantraPartnerForm({ content }: { content: LandingContent }) {
           </button>
         </div>
       </div>
-      <LeadResult state={state} whatsapp={whatsapp} waHref={waHref} />
+      <LeadResult state={state} whatsapp={whatsapp} waHref={waHref}/>
     </form>
   );
 }

@@ -9,11 +9,13 @@ import {
   provisionAccount,
 } from "@/lib/account-client";
 import { supabase } from "@/lib/supabase";
+import { useToast } from "../../Toast";
 import "../../admin/admin.css";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
   const [error, setError] = useState("");
+  const { showToast, toastNode } = useToast();
 
   useEffect(() => {
     let active = true;
@@ -63,11 +65,12 @@ export default function AuthCallbackPage() {
         if (active) router.replace(destinationForAccount(account, intentFromLocation()));
       } catch (err) {
         if (active) {
-          setError(
+          const message =
             err instanceof Error
               ? err.message
-              : "Login Google gagal. Silakan coba lagi."
-          );
+              : "Login Google gagal. Silakan coba lagi.";
+          setError(message);
+          showToast("error", message);
         }
       }
     })();
@@ -78,6 +81,7 @@ export default function AuthCallbackPage() {
 
   return (
     <div className="admin-body admin-login-shell">
+      {toastNode}
       <div className="admin-login-card-wrap animate-fade-in">
         <div className="admin-card text-center">
           {error ? (
