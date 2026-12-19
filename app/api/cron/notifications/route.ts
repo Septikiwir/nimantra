@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { generateNotificationsForAll } from "@/lib/server-notifications";
 import { sweepExpiredOrders } from "@/lib/server-manual-payment";
 import { secretMatches } from "@/lib/server-whatsapp";
+import { logEvent, reportServerError } from "@/lib/observability";
 
 /**
  * Generator notifikasi berkala untuk semua member.
@@ -40,7 +41,10 @@ async function handle(request: Request) {
   const sweep = await sweepExpiredOrders(supabase, null, 500);
   const result = await generateNotificationsForAll(supabase);
   if (!result.ok) {
-    console.error("[cron-notifications] generate failed:", result.error);
+    await reportServerError("cron.notifications.failed", result.error, {
+      missingSchema: result.missingSchema,
+      expiredOrders: sweep.expired,
+    });
     return NextResponse.json(
       {
         error: result.missingSchema
@@ -50,6 +54,12 @@ async function handle(request: Request) {
       { status: result.missingSchema ? 503 : 500 }
     );
   }
+  logEvent("info", "cron.notifications.done", {
+    expiredOrders: sweep.expired,
+    accounts: result.accounts,
+    inserted: result.inserted,
+    truncated: result.truncated,
+  });
   return NextResponse.json({
     success: true,
     expiredOrders: sweep.expired,

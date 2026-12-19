@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 
 test("hook dialog bersama: trap Tab, Escape, fokus kembali", () => {
   const hook = read("lib/use-dialog.ts");
-  assert.match(hook, /event\.key === "Tab"/);
+  assert.match(hook, /event\.key !== "Tab"/);
   assert.match(hook, /event\.key === "Escape"/);
   assert.match(hook, /previouslyFocused\?\.focus\(\)/);
   assert.match(hook, /prefers-reduced-motion/);

@@ -185,44 +185,55 @@ export async function generateNotificationsForAccount(
 
 /**
  * Generate untuk semua member aktif/menunggu pembayaran (cron).
- * Dibatasi per jalan agar satu invocation tidak tak terbatas; sisa
- * akun tertangani jalan berikutnya/oportunistik saat mereka login.
+ * Batch 6 (C-10): dipaginasi per `pageSize` akun dengan urutan
+ * stabil user_id sampai habis (maks `maxPages` halaman per jalan),
+ * bukan lagi 500 akun teratas menurut updated_at — akun lama tidak
+ * lagi kelaparan selamanya. `truncated` jujur bila batas halaman
+ * tercapai; sisa tertangani jalan cron berikutnya.
  */
 export async function generateNotificationsForAll(
   supabase: SupabaseClient,
-  limit = 500,
-  now: Date = new Date()
+  pageSize = 500,
+  now: Date = new Date(),
+  maxPages = 20
 ): Promise<GenerateResult> {
-  const { data, error } = await supabase
-    .from("accounts")
-    .select("user_id, account_kind, role, status, current_plan_code")
-    .eq("role", "member")
-    .in("status", ["active", "pending_payment"])
-    .order("updated_at", { ascending: false })
-    .limit(limit + 1);
-  if (error) {
-    return {
-      ok: false,
-      missingSchema: isMissingStage7Schema(error),
-      error: error.message,
-    };
-  }
-  const accounts = (data || []) as AccountRow[];
-  const truncated = accounts.length > limit;
-  const batch = accounts.slice(0, limit);
+  let accounts = 0;
+  let inserted = 0;
+  let truncated = false;
   try {
-    const snapshots = await buildSnapshots(supabase, batch);
-    let inserted = 0;
-    for (const account of batch) {
-      const snapshot = snapshots.get(account.user_id);
-      if (!snapshot) continue;
-      inserted += await upsertDrafts(
-        supabase,
-        account.user_id,
-        evaluateNotifications(snapshot, now)
-      );
+    for (let page = 0; page < maxPages; page += 1) {
+      const from = page * pageSize;
+      const { data, error } = await supabase
+        .from("accounts")
+        .select("user_id, account_kind, role, status, current_plan_code")
+        .eq("role", "member")
+        .in("status", ["active", "pending_payment"])
+        .order("user_id", { ascending: true })
+        .range(from, from + pageSize - 1);
+      if (error) {
+        return {
+          ok: false,
+          missingSchema: isMissingStage7Schema(error),
+          error: error.message,
+        };
+      }
+      const batch = (data || []) as AccountRow[];
+      if (batch.length === 0) break;
+      const snapshots = await buildSnapshots(supabase, batch);
+      for (const account of batch) {
+        const snapshot = snapshots.get(account.user_id);
+        if (!snapshot) continue;
+        inserted += await upsertDrafts(
+          supabase,
+          account.user_id,
+          evaluateNotifications(snapshot, now)
+        );
+      }
+      accounts += batch.length;
+      if (batch.length < pageSize) break;
+      if (page === maxPages - 1) truncated = true;
     }
-    return { ok: true, accounts: batch.length, inserted, truncated };
+    return { ok: true, accounts, inserted, truncated };
   } catch (err) {
     const error = err as { code?: string; message?: string };
     return {
