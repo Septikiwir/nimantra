@@ -859,7 +859,7 @@ export default function LandingCmsPage() {
             helper="Tampil di kotak komisi halaman vendor. Isi besaran dan syarat final setelah disepakati."
           />
           <Field label="Persen komisi simulator (%)" value={String(content.partner.commissionRate)} onChange={(v) => patch("partner", { ...content.partner, commissionRate: Math.min(100, Number(v.replace(/[^0-9]/g, "")) || 0) })} placeholder="20" helper="Angka 0–100. Simulator membaca angka ini, bukan teks komisi di atas." />
-          <Subhead title="Dua jalur kemitraan" description="Kartu Mitra Referral dan Vendor Self-Serve di halaman vendor, termasuk harga dan kuota plan langganannya." />
+          <Subhead title="Dua jalur kemitraan" description="Kartu Mitra Referral dan Vendor Self-Serve di halaman vendor dan ringkasannya di landing, termasuk harga paket kreditnya." />
           <Field label="Judul dua jalur" value={content.partner.pathsTitle} onChange={(v) => patch("partner", { ...content.partner, pathsTitle: v })} />
           <Field label="Subjudul dua jalur" textarea value={content.partner.pathsSubtitle} onChange={(v) => patch("partner", { ...content.partner, pathsSubtitle: v })} />
           <Field label="Judul jalur referral" value={content.partner.referralTitle} onChange={(v) => patch("partner", { ...content.partner, referralTitle: v })} />
@@ -871,11 +871,11 @@ export default function LandingCmsPage() {
           {content.partner.vendorPlans.map((plan, i) => (
             <ItemBox
               key={i}
-              title={`Plan langganan ${i + 1}: ${plan.name}`}
+              title={`Paket kredit ${i + 1}: ${plan.name}`}
               onRemove={content.partner.vendorPlans.length > 1 ? () => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.filter((_, j) => j !== i) }) : undefined}
             >
               <Field label="Nama plan" value={plan.name} onChange={(v) => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.map((x, j) => (j === i ? { ...x, name: v } : x)) })} />
-              <Field label="Harga per bulan" value={plan.price} onChange={(v) => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.map((x, j) => (j === i ? { ...x, price: v } : x)) })} placeholder="Rp 449.000" helper="Tampil diikuti tulisan /bulan." />
+              <Field label="Harga paket kredit" value={plan.price} onChange={(v) => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.map((x, j) => (j === i ? { ...x, price: v } : x)) })} placeholder="Rp 449.000" helper="Sekali bayar; masa berlaku kredit ditulis di kolom Kredit." />
               <Field label="Kredit" value={plan.quota} onChange={(v) => patch("partner", { ...content.partner, vendorPlans: content.partner.vendorPlans.map((x, j) => (j === i ? { ...x, quota: v } : x)) })} placeholder="15 kredit · berlaku 12 bulan" />
             </ItemBox>
           ))}

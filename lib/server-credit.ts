@@ -26,6 +26,10 @@ export const ORDER_COLUMNS_PROMO =
   ORDER_COLUMNS_GATEWAY +
   ", subtotal_idr, prorata_credit_idr, discount_idr, coupon_id, coupon_code_snapshot, value_basis_idr, quote_snapshot, conversion_snapshot, refund_review_required";
 
+/** Kolom klaim transfer manual (supabase/batch3_manual_payment_expiry.sql). */
+export const ORDER_COLUMNS_BATCH3 =
+  ORDER_COLUMNS_PROMO + ", manual_payment_claimed_at, manual_payment_claim_note";
+
 export const ORDER_COLUMNS_LEGACY =
   "id, account_id, product_type, product_code, credits, amount_idr, invitation_id, payment_method, payment_status, payment_reference, confirmed_at, rejected_at, decision_note, expires_at, created_at, updated_at";
 
@@ -75,6 +79,7 @@ export function orderPayload(row: Record<string, unknown>) {
     quoteSnapshot: row.quote_snapshot ?? null,
     conversionSnapshot: row.conversion_snapshot ?? null,
     refundReviewRequired: row.refund_review_required ?? false,
+    manualPaymentClaimedAt: row.manual_payment_claimed_at ?? null,
     consumedAt: row.consumed_at ?? null,
     consumedInvitationId: row.consumed_invitation_id ?? null,
     createdAt: row.created_at,

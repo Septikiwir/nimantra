@@ -31,7 +31,7 @@ test("notifikasi staf vendor tidak membaca notifikasi pemilik", () => {
 
 test("seat tim diperiksa sebelum akun Auth undangan dibuat", () => {
   const route = read("app/api/account/team/route.ts");
-  const seatCheck = route.indexOf("Seat tim penuh");
+  const seatCheck = route.indexOf('rpc("invite_team_member"');
   const invite = route.indexOf("inviteUserByEmail");
   assert.ok(seatCheck > 0 && invite > seatCheck);
   assert.match(route, /enforceRateLimits\(/);
@@ -57,8 +57,9 @@ test("ganti slug memeriksa konflik dan memindahkan RSVP/ucapan", () => {
 test("SQL pengerasan mencabut anon invitations dan membatasi rsvp/wishes", () => {
   const sql = read("supabase/isolation_hardening.sql");
   assert.match(sql, /revoke all on public\.invitations from public, anon, authenticated/);
-  assert.match(sql, /guest read wishes of open invitation/);
-  assert.match(sql, /coalesce\(i\.entitlement_type, ''\) <> 'trial'/);
+  assert.match(sql, /revoke all on public\.rsvp from public, anon, authenticated/);
+  assert.match(sql, /revoke all on public\.wishes from public, anon, authenticated/);
+  assert.equal(sql.includes("guest read wishes of open invitation"), false);
   assert.match(sql, /invitations_slug_unique_idx/);
   assert.match(sql, /v_role is null or v_role not in \('admin', 'editor'\)/);
   const trial = read("supabase/trial_enforcement.sql");

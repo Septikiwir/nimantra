@@ -94,6 +94,11 @@ export function MemberLimitBar({
           >
             {featureLock.music ? "Musik terkunci" : "Musik terbuka"}
           </span>
+          {featureLock.label === "Trial" && (
+            <span className="member-limit-chip member-limit-chip-warn">
+              Amplop digital aktif selama trial
+            </span>
+          )}
         </>
       )}
       {storage && !storage.schemaMissing && storage.quotaBytes !== null && (

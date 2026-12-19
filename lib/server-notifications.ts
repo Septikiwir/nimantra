@@ -125,6 +125,7 @@ async function buildSnapshots(
           createdAt: String(row.created_at),
           expiresAt: row.expires_at ?? null,
           productCode: row.product_code ? String(row.product_code) : null,
+          productType: row.product_type ? String(row.product_type) : null,
         });
       }
     }

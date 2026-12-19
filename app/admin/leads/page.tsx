@@ -22,6 +22,8 @@ const PAYLOAD_LABELS: Record<string, string> = {
   eventDate: "Tanggal acara",
   themeCategory: "Gaya tema",
   packageName: "Paket",
+  templateName: "Template pilihan",
+  partnerPath: "Jalur kemitraan",
   businessName: "Nama usaha",
   city: "Kota layanan",
   businessType: "Jenis usaha",

@@ -8,6 +8,10 @@ import CheckoutQuote, {
   type Breakdown,
 } from "./CheckoutQuote";
 import { useToast } from "../Toast";
+import ManualPaymentInstructions from "./ManualPaymentInstructions";
+import type { ManualPaymentInstructions as ManualInstructions } from "@/lib/manual-payment";
+import { isManualPaymentMethod } from "@/lib/manual-payment";
+
 import {
   orderStatusChipClass,
   orderStatusLabel,
@@ -31,6 +35,9 @@ type OrderRow = {
   discountIdr?: number;
   couponCode?: string | null;
   paymentStatus: string;
+  paymentMethod?: string | null;
+  expiresAt?: string | null;
+  manualPaymentClaimedAt?: string | null;
   invitationId: string | null;
   createdAt: string;
 };
@@ -85,6 +92,7 @@ export default function VendorCreditPanel({
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [schemaMissing, setSchemaMissing] = useState(false);
   const [xenditEnabled, setXenditEnabled] = useState(false);
+  const [manualPayment, setManualPayment] = useState<ManualInstructions | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -112,6 +120,7 @@ export default function VendorCreditPanel({
       if (me?.account?.currentPlanCode) setLoadedPlanCode(me.account.currentPlanCode);
       setSchemaMissing(Boolean(me?.creditSchemaMissing || orderPayload?.creditSchemaMissing));
       setXenditEnabled(orderPayload?.xenditEnabled === true);
+      setManualPayment(orderPayload?.manualPayment ?? null);
       if (Array.isArray(orderPayload?.orders)) setOrders(orderPayload.orders);
     } catch {
       setError("Gagal memuat saldo kredit");
@@ -154,6 +163,10 @@ export default function VendorCreditPanel({
         throw new Error(payload?.error || "Gagal membuat order");
       }
       delete checkoutKeys.current[intentKey];
+      if (payload.manualPayment) setManualPayment(payload.manualPayment);
+      if (["expired", "cancelled", "rejected"].includes(payload.order?.paymentStatus)) {
+        throw new Error("Order sebelumnya sudah kedaluwarsa/dibatalkan. Buat order baru untuk membayar.");
+      }
       if (payload.paymentUrl) {
         toast("success", "Pembayaran Xendit siap — mengalihkan ke halaman bayar.");
         window.location.assign(payload.paymentUrl);
@@ -168,7 +181,8 @@ export default function VendorCreditPanel({
         `Order kredit ${VENDOR_PLANS[planCode].name} dibuat (${formatRupiah(payload.order.amountIdr)}). ` +
           (payload.paymentError
             ? `${payload.paymentError} Order tetap tercatat; selesaikan pembayaran manual atau coba tombol Bayar Xendit pada order.`
-            : "Selesaikan pembayaran manual, lalu admin utama mengonfirmasi dan kredit langsung terbit.")
+            : "Selesaikan pembayaran manual, lalu admin utama mengonfirmasi dan kredit langsung terbit.") +
+          " Ikuti instruksi dan batas pembayaran pada order di bawah, lalu tandai Sudah Transfer sebelum batas itu."
       );
       await load();
       onChanged();
@@ -518,6 +532,14 @@ export default function VendorCreditPanel({
                     )}
                     {order.invitationId ? " · termasuk upgrade trial" : ""}
                   </span>
+                  {member && order.paymentStatus === "pending" && isManualPaymentMethod(order.paymentMethod) && (
+                    <ManualPaymentInstructions
+                      order={order}
+                      instructions={manualPayment}
+                      productLabel={VENDOR_PLANS[order.productCode as VendorPlanCode]?.name || order.productCode}
+                      onChanged={() => { void load(); onChanged(); }}
+                    />
+                  )}
                   {order.paymentStatus === "pending" && (
                     <span style={{ display: "flex", gap: 6 }}>
                       {xenditEnabled && (

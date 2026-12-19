@@ -2,11 +2,17 @@ import { NextResponse } from "next/server";
 import { requireAccount } from "@/lib/server-auth";
 import {
   ORDER_COLUMNS,
+  ORDER_COLUMNS_BATCH3,
   ORDER_COLUMNS_GATEWAY,
   ORDER_COLUMNS_LEGACY,
   ORDER_COLUMNS_PROMO,
   orderPayload,
 } from "@/lib/server-credit";
+import { isManualPaymentMethod } from "@/lib/manual-payment";
+import {
+  readManualPaymentInstructions,
+  sweepExpiredOrders,
+} from "@/lib/server-manual-payment";
 import { readXenditConfig } from "@/lib/xendit";
 import { ensureXenditInvoice, XENDIT_SQL_HINT } from "@/lib/server-xendit";
 import {
@@ -136,7 +142,13 @@ export async function POST(request: Request) {
   const authEmail = auth.account.email;
   async function withPayment(row: Record<string, unknown>) {
     if (paymentMethod !== "xendit" || row.payment_status !== "pending" || Number(row.amount_idr) <= 0) {
-      return { order: orderPayload(row), breakdown };
+      return {
+        order: orderPayload(row),
+        breakdown,
+        ...(isManualPaymentMethod(paymentMethod) && row.payment_status === "pending"
+          ? { manualPayment: readManualPaymentInstructions() }
+          : {}),
+      };
     }
     const ensured = await ensureXenditInvoice({
       supabase: authSupabase,
@@ -362,7 +374,12 @@ export async function GET(request: Request) {
   const resolved = await requireWorkspace(auth, request, "orders:read");
   if (!resolved.ok) return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   const { workspace } = resolved;
-  const columnSets = [ORDER_COLUMNS_PROMO, ORDER_COLUMNS_GATEWAY, ORDER_COLUMNS, ORDER_COLUMNS_LEGACY];
+  // Order pending yang melewati deadline dikedaluwarsakan sebelum daftar
+  // dibaca (kecuali impersonasi baca-saja; cron/admin tetap menyapu).
+  if (!workspace.impersonation) {
+    await sweepExpiredOrders(auth.supabase, workspace.ownerId);
+  }
+  const columnSets = [ORDER_COLUMNS_BATCH3, ORDER_COLUMNS_PROMO, ORDER_COLUMNS_GATEWAY, ORDER_COLUMNS, ORDER_COLUMNS_LEGACY];
   let data: Record<string, unknown>[] | null = null;
   let error: { code?: string; message: string } | null = null;
   for (const columns of columnSets) {
@@ -395,6 +412,8 @@ export async function GET(request: Request) {
   const hidePaymentLink = !workspace.isOwnWorkspace;
   return NextResponse.json({
     xenditEnabled: readXenditConfig().ok,
+    // Tujuan transfer hanya untuk owner workspace sendiri, bukan staf.
+    manualPayment: hidePaymentLink ? null : readManualPaymentInstructions(),
     orders: (data || []).map((row) => {
       const payload = orderPayload(row);
       return hidePaymentLink

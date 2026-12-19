@@ -85,8 +85,14 @@ export default function CatalogGrid({
       : templates.filter((tpl) => getTemplateMeta(tpl.version)?.category === active);
   const shown = limit ? filtered.slice(0, limit) : filtered;
 
-  const waHref = (message: string) =>
-    whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}` : "/contact-us";
+  // Tanpa nomor WhatsApp, konsultasi template membawa konteks template
+  // pilihan ke form order (Batch 3), bukan /contact-us polos.
+  const waHref = (message: string, templateVersion?: string) =>
+    whatsapp
+      ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`
+      : templateVersion
+        ? `/contact-us?template=${encodeURIComponent(templateVersion)}`
+        : "/contact-us";
   const waTarget = whatsapp ? "_blank" : undefined;
   const waRel = whatsapp ? "noopener noreferrer" : undefined;
 
@@ -127,7 +133,7 @@ export default function CatalogGrid({
               <div className={styles.templateArt}>
                 <CatalogPreview version={tpl.version} />
                 <a
-                  href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
+                  href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`, tpl.version)}
                   target={waTarget}
                   rel={waRel}
                   aria-label={whatsapp ? `Pesan template ${tpl.name} lewat WhatsApp` : `Konsultasi template ${tpl.name}`}

@@ -419,7 +419,7 @@ function BentoFeatureVisual({ index }: { index: number }) {
             <strong>84%</strong>
           </div>
           <div className={styles.bentoBarRow}>
-            <span>Masih Ragu</span>
+            <span>Berhalangan</span>
             <div className={styles.bentoBarTrack}>
               <motion.div
                 className={styles.bentoBarFillWarn}
@@ -1157,14 +1157,88 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                     );
                   })()}
                   <ul className={styles.packageList} style={{ position: "relative", zIndex: 2 }}>
-                    {pkg.features
-                      .filter((f) => i === 0 || !/^semua fitur/i.test(f.trim()))
-                      .map((f, j) => (
+                    {pkg.features.map((f, j) => (
                         <li key={j}>{f}</li>
                       ))}
                   </ul>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Batch 3: pilihan dibuatkan tim vs buat sendiri ─── */}
+        <section id="pilih-cara" className={styles.section}>
+          <div className={styles.container}>
+            <div style={{ textAlign: "center" }}>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowDot} /> Pilih Caramu
+              </p>
+              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                Dibuatkan tim, atau buat sendiri
+              </h2>
+              <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
+                Pasangan dan vendor bisa memilih dibantu tim Nimantra, atau mengatur undangan
+                sendiri dari dashboard. Ketentuan harga, revisi, komisi, dan merek mengikuti
+                jalur yang dipilih.
+              </p>
+            </div>
+            <div className={styles.partnerPathsGrid}>
+              <article className={styles.partnerPathCard}>
+                <span className={styles.partnerPathBadge}>Tanpa perlu mengatur sendiri</span>
+                <h3 className={styles.partnerPathTitle}>Dibuatkan Tim Nimantra</h3>
+                <ul className={styles.partnerPathList}>
+                  <li>Pasangan: kirim data lewat form konsultasi, tim menyusun undangan dan mengirim pratinjau untuk diperiksa.</li>
+                  <li>Pasangan: revisi mengikuti paket yang dipilih.</li>
+                  <li>Vendor — {content.partner.referralTitle}: klien membayar harga retail, tim membuatkan, mitra menerima komisi per pesanan berhasil.</li>
+                  <li>{content.partner.referralFit}.</li>
+                </ul>
+                <div className={styles.partnerPathCta}>
+                  <a
+                    href={waHref("Halo Nimantra, saya ingin undangan saya dibuatkan tim.")}
+                    target={whatsapp ? waTarget : undefined}
+                    rel={whatsapp ? waRel : undefined}
+                    className={styles.btnPrimary}
+                  >
+                    {whatsapp ? "Konsultasi via WhatsApp" : "Isi Form Konsultasi"}
+                  </a>
+                  <Link href="/vendor#vendor-dua-jalur" className={styles.btnOutline}>
+                    Lihat {content.partner.referralTitle}
+                  </Link>
+                </div>
+              </article>
+              <article className={`${styles.partnerPathCard} ${styles.partnerPathCardFeatured}`}>
+                <span className={`${styles.partnerPathBadge} ${styles.partnerPathBadgeFeatured}`}>
+                  Atur sendiri di dashboard
+                </span>
+                <h3 className={styles.partnerPathTitle}>Buat Sendiri</h3>
+                <ul className={`${styles.partnerPathList} ${styles.partnerPathListFeatured}`}>
+                  <li>Pasangan: buat akun pribadi dan susun undangan sendiri dengan Paket Sederhana, Favorit, atau Premium.</li>
+                  <li>Vendor — {content.partner.selfServeTitle}: beli kredit prabayar, buat undangan klien sendiri, simpan 100% harga jual tanpa komisi tambahan.</li>
+                  <li>Vendor: logo/nama usaha atau white-label mengikuti plan kredit yang dipilih.</li>
+                  <li>{content.partner.selfServeFit}.</li>
+                </ul>
+                <div className={styles.partnerPathCta}>
+                  {publicSignupEnabled() ? (
+                    <Link href="/login?intent=trial" className={styles.btnSecondary}>
+                      Coba Gratis 7 Hari
+                    </Link>
+                  ) : (
+                    <Link href="/contact-us" className={styles.btnSecondary}>
+                      Tanya Jalur Buat Sendiri
+                    </Link>
+                  )}
+                  <Link href="/vendor#vendor-dua-jalur" className={styles.btnOutline}>
+                    Lihat Kredit Vendor
+                  </Link>
+                </div>
+                {publicSignupEnabled() && (
+                  <p className={styles.serviceChoiceNote}>
+                    Trial 7 hari untuk 1 undangan. Selama trial RSVP dan ucapan belum bisa
+                    dikirim tamu, tetapi amplop digital yang kamu isi sudah aktif.
+                  </p>
+                )}
+              </article>
             </div>
           </div>
         </section>

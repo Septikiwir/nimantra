@@ -207,6 +207,15 @@ const RPC_ERRORS: Record<string, { status: number; error: string }> = {
     status: 409,
     error: "Order kedaluwarsa. Minta pembeli membuat order baru.",
   },
+  ORDER_NOT_FOUND: { status: 404, error: "Order tidak ditemukan" },
+  ORDER_NOT_PENDING: {
+    status: 409,
+    error: "Order ini sudah diputuskan. Buat order baru untuk membayar.",
+  },
+  ORDER_NOT_MANUAL: {
+    status: 409,
+    error: "Order ini bukan pembayaran manual.",
+  },
   ACCOUNT_NOT_FOUND: { status: 404, error: "Akun tidak ditemukan" },
   ACCOUNT_SUSPENDED: { status: 403, error: "Akun dinonaktifkan" },
   ACCOUNT_NOT_ACTIVE: {
@@ -219,8 +228,6 @@ const RPC_ERRORS: Record<string, { status: number; error: string }> = {
     status: 409,
     error: "Hanya undangan trial yang bisa di-upgrade dengan kredit",
   },
-  ORDER_NOT_FOUND: { status: 404, error: "Order tidak ditemukan" },
-  ORDER_NOT_PENDING: { status: 409, error: "Order sudah diputuskan" },
   REASON_REQUIRED: { status: 400, error: "Alasan wajib diisi" },
   INVALID_DELTA: { status: 400, error: "Penyesuaian kredit tidak valid" },
   INVALID_PLAN: { status: 400, error: "Plan tidak valid" },

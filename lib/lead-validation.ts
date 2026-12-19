@@ -56,11 +56,11 @@ function phoneDigits(value: string): string {
 const FIELDS: Record<LeadKind, { required: string[]; optional: string[] }> = {
   order: {
     required: ["name", "whatsapp"],
-    optional: ["couple", "eventDate", "themeCategory", "packageName", "note"],
+    optional: ["couple", "eventDate", "themeCategory", "packageName", "templateName", "note"],
   },
   partner: {
     required: ["name", "whatsapp", "businessName", "city", "businessType"],
-    optional: ["monthlyClients", "note"],
+    optional: ["monthlyClients", "partnerPath", "note"],
   },
   newsletter: {
     required: ["email"],

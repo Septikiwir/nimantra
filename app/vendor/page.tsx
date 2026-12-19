@@ -31,7 +31,15 @@ export default async function VendorPage() {
     "Halo Nimantra, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital.";
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(waMessage)}`
-    : "/contact-us";
+    : "#form-kemitraan";
+  // Rincian plan dari lib/plans.ts + lib/entitlements.ts (tier, branding,
+  // seat, storage) agar kartu kredit tidak hanya menampilkan harga.
+  const planDetail: Record<string, string> = {
+    starter: "Template Standard + Premium · logo vendor + kredit Nimantra · 2 seat tim · storage 2 GB",
+    bronze: "Template Standard + Premium · logo vendor + kredit Nimantra · 5 seat tim · storage 5 GB",
+    silver: "Semua template termasuk Signature · white-label penuh · 10 seat tim · storage 10 GB",
+    gold: "Semua template termasuk Signature · white-label penuh · 20 seat tim · storage 20 GB",
+  };
 
   return (
     <div className={styles.root}>
@@ -68,10 +76,10 @@ export default async function VendorPage() {
               </div>
             </div>
 
-            <div className={styles.heroCreamCard}>
+            <div className={styles.heroCreamCard} id="form-kemitraan">
               <h2 style={{ fontSize: "1.75rem", margin: "0 0 8px" }}>Ajukan Kemitraan</h2>
               <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 18px" }}>
-                Isi data usaha atau WO kamu di bawah untuk mendapatkan skema harga mitra.
+                Isi data usaha atau WO kamu dan pilih jalur Mitra Referral atau Vendor Self-Serve.
               </p>
               <NimantraPartnerForm content={content} />
             </div>
@@ -96,6 +104,16 @@ export default async function VendorPage() {
                   <li>Klien membayar harga retail</li>
                   <li>Tim Nimantra yang membuatkan undangan</li>
                 </ul>
+                <div className={styles.partnerPathCta}>
+                  <a
+                    href={waHref}
+                    target={whatsapp ? "_blank" : undefined}
+                    rel={whatsapp ? "noopener noreferrer" : undefined}
+                    className={styles.btnPrimary}
+                  >
+                    {whatsapp ? "Daftar Mitra Referral via WhatsApp" : "Isi Form Kemitraan"}
+                  </a>
+                </div>
               </article>
 
               <article className={`${styles.partnerPathCard} ${styles.partnerPathCardFeatured}`}>
@@ -108,6 +126,9 @@ export default async function VendorPage() {
                       <span className={styles.partnerPlanName}>
                         {plan.name}
                         <small>{plan.quota}</small>
+                        {planDetail[plan.name.trim().toLowerCase()] && (
+                          <small>{planDetail[plan.name.trim().toLowerCase()]}</small>
+                        )}
                       </span>
                       <span className={styles.partnerPlanPrice}>
                         {plan.price}
@@ -124,7 +145,44 @@ export default async function VendorPage() {
                     </li>
                   ))}
                 </ul>
+                {!publicSignupEnabled() && (
+                  <div className={styles.partnerPathCta}>
+                    <a href="#form-kemitraan" className={styles.btnSecondary}>
+                      Tanya Vendor Self-Serve
+                    </a>
+                  </div>
+                )}
               </article>
+            </div>
+
+            <div className={styles.partnerCompareWrap}>
+              <table className={styles.partnerCompareTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Aspek</th>
+                    <th scope="col">{partner.referralTitle}</th>
+                    <th scope="col">{partner.selfServeTitle}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["Siapa membuat undangan", "Tim Nimantra dari data klien yang dikirim mitra", "Vendor sendiri dari dashboard"],
+                    ["Yang dibayar", "Tanpa langganan; klien membayar harga retail paket", "Kredit undangan prabayar; tidak hangus bulanan, berlaku 12 bulan"],
+                    ["Penghasilan vendor", `Komisi ${partner.commissionRate}% per pesanan berhasil`, "Menyimpan 100% harga jual ke klien; tanpa komisi tambahan"],
+                    ["Harga ke klien", "Mengikuti harga paket/retail yang berlaku", "Ditentukan vendor sendiri"],
+                    ["Merek di undangan", "Merek Nimantra", "Starter/Bronze: logo dan nama vendor, kredit Nimantra tetap tampil. Silver/Gold: white-label penuh"],
+                    ["Masa aktif undangan klien", "Mengikuti paket yang dipilih klien", "12 bulan, galeri 50 foto"],
+                    ["Cocok untuk", partner.referralFit, partner.selfServeFit],
+                    ["Cara mulai", "Isi form kemitraan dan sepakati skema sebelum menjual", publicSignupEnabled() ? "Pilih plan kredit, lalu buat undangan dari dashboard" : "Isi form kemitraan dan sebutkan minat Vendor Self-Serve"],
+                  ].map(([aspect, referral, selfServe]) => (
+                    <tr key={aspect}>
+                      <th scope="row">{aspect}</th>
+                      <td data-path={partner.referralTitle}>{referral}</td>
+                      <td data-path={partner.selfServeTitle}>{selfServe}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -164,7 +222,7 @@ export default async function VendorPage() {
           id="faq-kemitraan"
           eyebrow="FAQ Kemitraan"
           title="Pertanyaan seputar program mitra"
-          subtitle="Pelajari pembagian peran, perhitungan komisi, merek undangan, dan cara kerja sama vendor maupun reseller Nimantra."
+          subtitle="Pelajari beda Mitra Referral dan Vendor Self-Serve: siapa yang membuatkan, komisi vs kredit, harga jual, dan merek undangan."
           contactTitle="Tertarik menjadi mitra?"
           contactSubtitle="Tim kami siap menjelaskan skema kemitraan dan membantu proses pendaftaranmu."
           faqs={partner.faqs}
@@ -174,7 +232,7 @@ export default async function VendorPage() {
         <LandingCta
           content={content}
           title="Siap menawarkan Nimantra ke klienmu?"
-          subtitle={whatsapp ? "Ceritakan kebutuhanmu lewat WhatsApp. Tanpa biaya pendaftaran, tanpa minimum pemesanan." : "Ceritakan kebutuhanmu lewat form kemitraan. Tanpa biaya pendaftaran, tanpa minimum pemesanan."}
+          subtitle="Ceritakan volume klien dan cara kerja yang kamu inginkan. Kami bantu tentukan jalur Mitra Referral atau Vendor Self-Serve yang paling cocok."
           message="Halo Nimantra, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital."
         />
       </main>

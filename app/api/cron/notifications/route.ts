@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { generateNotificationsForAll } from "@/lib/server-notifications";
+import { sweepExpiredOrders } from "@/lib/server-manual-payment";
 import { secretMatches } from "@/lib/server-whatsapp";
 
 /**
@@ -34,6 +35,9 @@ async function handle(request: Request) {
   const supabase = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  // Batch 3: kedaluwarsakan order pending melewati deadline dulu
+  // (kecuali klaim manual tepat waktu), baru buat notifikasi.
+  const sweep = await sweepExpiredOrders(supabase, null, 500);
   const result = await generateNotificationsForAll(supabase);
   if (!result.ok) {
     console.error("[cron-notifications] generate failed:", result.error);
@@ -48,6 +52,7 @@ async function handle(request: Request) {
   }
   return NextResponse.json({
     success: true,
+    expiredOrders: sweep.expired,
     accounts: result.accounts,
     inserted: result.inserted,
     truncated: result.truncated,

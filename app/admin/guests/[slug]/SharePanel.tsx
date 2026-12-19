@@ -244,7 +244,10 @@ export default function SharePanel({
       {entitlementType === "trial" && (
         <p className="admin-p" role="note" style={{ marginTop: 6 }}>
           Selama trial nama tamu belum tampil di sampul dan RSVP/ucapan belum
-          bisa dikirim. Link tetap bisa disiapkan; upgrade membuka semuanya.
+          bisa dikirim, <strong>tetapi amplop digital (rekening/QRIS yang
+          kamu isi) sudah aktif dan bisa dipakai tamu untuk transfer</strong>.
+          Periksa nomor rekening sebelum membagikan link. Link tetap bisa
+          disiapkan; upgrade membuka semuanya.
         </p>
       )}
       {member && guests.length > 0 && (
