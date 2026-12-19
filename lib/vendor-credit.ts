@@ -64,7 +64,7 @@ export function isIdempotencyKey(value: unknown): value is string {
 
 export type OrderInput = {
   planCode: VendorPlanCode;
-  paymentMethod: "manual_transfer" | "qris_manual";
+  paymentMethod: "manual_transfer" | "qris_manual" | "xendit";
   paymentReference: string | null;
   invitationId: string | null;
   idempotencyKey: string;
@@ -92,7 +92,11 @@ export function validateOrderInput(
     return { ok: false, error: "Pilih paket kredit terlebih dahulu" };
   }
   const paymentMethod =
-    input.paymentMethod === "qris_manual" ? "qris_manual" : "manual_transfer";
+    input.paymentMethod === "xendit"
+      ? "xendit"
+      : input.paymentMethod === "qris_manual"
+        ? "qris_manual"
+        : "manual_transfer";
   const paymentReference =
     typeof input.paymentReference === "string"
       ? input.paymentReference.trim().slice(0, 120) || null

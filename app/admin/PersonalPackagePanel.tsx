@@ -57,6 +57,7 @@ const STATUS_LABEL: Record<string, string> = {
   rejected: "Ditolak",
   cancelled: "Dibatalkan",
   expired: "Kedaluwarsa",
+  refunded: "Dikembalikan (refund)",
 };
 
 /**
@@ -134,8 +135,8 @@ export default function PersonalPackagePanel({
     void load();
   }, [load]);
 
-  async function buyPackage(packageCode: PersonalPackageCode) {
-    const intentKey = `${packageCode}:${target?.id || "new"}`;
+  async function buyPackage(packageCode: PersonalPackageCode, method: "xendit" | "manual_transfer" = "xendit") {
+    const intentKey = `${packageCode}:${target?.id || "new"}:${method}`;
     checkoutKeys.current[intentKey] ||= `checkout-${crypto.randomUUID()}`;
     setBusy(intentKey);
     setError("");
@@ -146,7 +147,7 @@ export default function PersonalPackagePanel({
         headers: await authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           packageCode,
-          paymentMethod: "manual_transfer",
+          paymentMethod: method,
           invitationId: target?.id || null,
           idempotencyKey: checkoutKeys.current[intentKey],
         }),
@@ -154,16 +155,45 @@ export default function PersonalPackagePanel({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal membuat order");
       delete checkoutKeys.current[intentKey];
+      if (payload.paymentUrl) {
+        window.location.assign(payload.paymentUrl);
+        return;
+      }
       setMessage(
         `Order ${PERSONAL_PACKAGES[packageCode].name} dibuat (${formatRupiah(payload.order.amountIdr)}). ` +
-          (target
-            ? "Selesaikan pembayaran manual; setelah admin utama mengonfirmasi, undangan yang sama langsung ter-upgrade dan RSVP & ucapan terbuka."
-            : "Selesaikan pembayaran manual; setelah admin utama mengonfirmasi, paket siap dipakai membuat undangan.")
+          (payload.paymentError
+            ? `${payload.paymentError} Order tetap tercatat; selesaikan pembayaran manual atau coba tombol Bayar Xendit pada order.`
+            : target
+              ? "Selesaikan pembayaran manual; setelah admin utama mengonfirmasi, undangan yang sama langsung ter-upgrade dan RSVP & ucapan terbuka."
+              : "Selesaikan pembayaran manual; setelah admin utama mengonfirmasi, paket siap dipakai membuat undangan.")
       );
       await load();
       onChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal membuat order");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function payOrder(orderId: string) {
+    setBusy(orderId);
+    setError("");
+    try {
+      const response = await fetch(`/api/orders/${orderId}/pay`, {
+        method: "POST",
+        headers: await authHeaders(),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || "Gagal membuat tautan pembayaran");
+      if (payload.paymentUrl) {
+        window.location.assign(payload.paymentUrl);
+        return;
+      }
+      await load();
+      onChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal membuat tautan pembayaran");
     } finally {
       setBusy(null);
     }
@@ -328,18 +358,28 @@ export default function PersonalPackagePanel({
                     {plan.backgroundVideo ? " · video" : " · tanpa video"}
                   </p>
                   <button
-                    className="admin-btn admin-btn-ghost"
+                    className="admin-btn admin-btn-primary"
                     disabled={busy !== null || !allowed}
-                    onClick={() => buyPackage(plan.code)}
+                    onClick={() => buyPackage(plan.code, "xendit")}
                   >
                     {busy?.startsWith(plan.code)
-                      ? "Membuat order…"
+                      ? "Menyiapkan pembayaran…"
                       : allowed
                         ? target
-                          ? "Upgrade ke Paket Ini"
-                          : "Beli Paket"
+                          ? "Bayar Xendit, Upgrade Paket"
+                          : "Bayar dengan Xendit"
                         : "Tidak Bisa Turun Paket"}
                   </button>
+                  {allowed && (
+                    <button
+                      className="admin-btn admin-btn-ghost"
+                      style={{ marginTop: 6 }}
+                      disabled={busy !== null}
+                      onClick={() => buyPackage(plan.code, "manual_transfer")}
+                    >
+                      Order Manual
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -372,13 +412,22 @@ export default function PersonalPackagePanel({
                     · {formatDate(order.createdAt)}
                   </span>
                   {order.paymentStatus === "pending" && (
-                    <button
-                      className="admin-btn admin-btn-ghost"
-                      disabled={busy !== null}
-                      onClick={() => cancelOrder(order.id)}
-                    >
-                      Batalkan
-                    </button>
+                    <span style={{ display: "flex", gap: 6 }}>
+                      <button
+                        className="admin-btn admin-btn-primary"
+                        disabled={busy !== null}
+                        onClick={() => payOrder(order.id)}
+                      >
+                        Bayar Xendit
+                      </button>
+                      <button
+                        className="admin-btn admin-btn-ghost"
+                        disabled={busy !== null}
+                        onClick={() => cancelOrder(order.id)}
+                      >
+                        Batalkan
+                      </button>
+                    </span>
                   )}
                 </div>
               ))}

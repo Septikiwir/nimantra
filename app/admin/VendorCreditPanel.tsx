@@ -40,10 +40,11 @@ const STATUS_LABEL: Record<string, string> = {
   rejected: "Ditolak",
   cancelled: "Dibatalkan",
   expired: "Kedaluwarsa",
+  refunded: "Dikembalikan (refund)",
 };
 
 /**
- * Panel kredit vendor di dashboard: saldo, beli kredit (checkout manual),
+ * Panel kredit vendor di dashboard: saldo, beli kredit (Xendit atau manual),
  * order terakhir, dan upgrade undangan trial memakai kredit.
  * Harga/kredit yang tampil hanya cerminan lib/plans.ts; snapshot order
  * selalu ditentukan server.
@@ -89,8 +90,8 @@ export default function VendorCreditPanel({
     void load();
   }, [load]);
 
-  async function buyCredit(planCode: VendorPlanCode, upgradeTrial: boolean) {
-    const intentKey = `${planCode}:${upgradeTrial ? trialInvitationId : "topup"}`;
+  async function buyCredit(planCode: VendorPlanCode, upgradeTrial: boolean, method: "xendit" | "manual_transfer" = "xendit") {
+    const intentKey = `${planCode}:${upgradeTrial ? trialInvitationId : "topup"}:${method}`;
     checkoutKeys.current[intentKey] ||=
       `checkout-${crypto.randomUUID()}`;
     setBusy(intentKey);
@@ -102,7 +103,7 @@ export default function VendorCreditPanel({
         headers: await authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           planCode,
-          paymentMethod: "manual_transfer",
+          paymentMethod: method,
           invitationId: upgradeTrial ? trialInvitationId : null,
           idempotencyKey: checkoutKeys.current[intentKey],
         }),
@@ -110,14 +111,43 @@ export default function VendorCreditPanel({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal membuat order");
       delete checkoutKeys.current[intentKey];
+      if (payload.paymentUrl) {
+        window.location.assign(payload.paymentUrl);
+        return;
+      }
       setMessage(
         `Order kredit ${VENDOR_PLANS[planCode].name} dibuat (${formatRupiah(payload.order.amountIdr)}). ` +
-          "Selesaikan pembayaran manual, lalu admin utama mengonfirmasi dan kredit langsung terbit."
+          (payload.paymentError
+            ? `${payload.paymentError} Order tetap tercatat; selesaikan pembayaran manual atau coba tombol Bayar Xendit pada order.`
+            : "Selesaikan pembayaran manual, lalu admin utama mengonfirmasi dan kredit langsung terbit.")
       );
       await load();
       onChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal membuat order");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function payOrder(orderId: string) {
+    setBusy(orderId);
+    setError("");
+    try {
+      const response = await fetch(`/api/orders/${orderId}/pay`, {
+        method: "POST",
+        headers: await authHeaders(),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || "Gagal membuat tautan pembayaran");
+      if (payload.paymentUrl) {
+        window.location.assign(payload.paymentUrl);
+        return;
+      }
+      await load();
+      onChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal membuat tautan pembayaran");
     } finally {
       setBusy(null);
     }
@@ -230,15 +260,23 @@ export default function VendorCreditPanel({
                   {plan.credits} kredit · {formatRupiah(plan.priceIdr)}
                 </p>
                 <button
-                  className="admin-btn admin-btn-ghost"
+                  className="admin-btn admin-btn-primary"
                   disabled={busy !== null}
-                  onClick={() => buyCredit(plan.code, Boolean(trialInvitationId))}
+                  onClick={() => buyCredit(plan.code, Boolean(trialInvitationId), "xendit")}
                 >
                   {busy?.startsWith(plan.code)
-                    ? "Membuat order…"
+                    ? "Menyiapkan pembayaran…"
                     : trialInvitationId
-                      ? "Beli + Upgrade Trial"
-                      : "Beli Kredit"}
+                      ? "Bayar Xendit + Upgrade Trial"
+                      : "Bayar dengan Xendit"}
+                </button>
+                <button
+                  className="admin-btn admin-btn-ghost"
+                  style={{ marginTop: 6 }}
+                  disabled={busy !== null}
+                  onClick={() => buyCredit(plan.code, Boolean(trialInvitationId), "manual_transfer")}
+                >
+                  Order Manual
                 </button>
               </div>
             ))}
@@ -267,13 +305,22 @@ export default function VendorCreditPanel({
                     {order.invitationId ? " · termasuk upgrade trial" : ""}
                   </span>
                   {order.paymentStatus === "pending" && (
-                    <button
-                      className="admin-btn admin-btn-ghost"
-                      disabled={busy !== null}
-                      onClick={() => cancelOrder(order.id)}
-                    >
-                      Batalkan
-                    </button>
+                    <span style={{ display: "flex", gap: 6 }}>
+                      <button
+                        className="admin-btn admin-btn-primary"
+                        disabled={busy !== null}
+                        onClick={() => payOrder(order.id)}
+                      >
+                        Bayar Xendit
+                      </button>
+                      <button
+                        className="admin-btn admin-btn-ghost"
+                        disabled={busy !== null}
+                        onClick={() => cancelOrder(order.id)}
+                      >
+                        Batalkan
+                      </button>
+                    </span>
                   )}
                 </div>
               ))}

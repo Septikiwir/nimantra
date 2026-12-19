@@ -15,6 +15,11 @@ import {
 export const ORDER_COLUMNS =
   "id, account_id, product_type, product_code, credits, amount_idr, invitation_id, payment_method, payment_status, payment_reference, confirmed_at, rejected_at, decision_note, expires_at, created_at, updated_at, package_active_months, package_gallery_max, package_background_video, previous_package_code, consumed_at, consumed_invitation_id";
 
+/** Kolom gateway Xendit (supabase/xendit_gateway.sql); dicoba lebih dulu
+ *  di route order dan jatuh ke ORDER_COLUMNS bila SQL belum dijalankan. */
+export const ORDER_COLUMNS_GATEWAY =
+  "id, account_id, product_type, product_code, credits, amount_idr, invitation_id, payment_method, payment_status, payment_reference, confirmed_at, rejected_at, decision_note, expires_at, created_at, updated_at, package_active_months, package_gallery_max, package_background_video, previous_package_code, consumed_at, consumed_invitation_id, gateway, gateway_invoice_id, gateway_external_id, gateway_invoice_url, gateway_status, gateway_paid_amount_idr, gateway_payment_method, gateway_payment_channel, gateway_expires_at, refunded_at, refund_amount_idr";
+
 export const ORDER_COLUMNS_LEGACY =
   "id, account_id, product_type, product_code, credits, amount_idr, invitation_id, payment_method, payment_status, payment_reference, confirmed_at, rejected_at, decision_note, expires_at, created_at, updated_at";
 
@@ -47,6 +52,16 @@ export function orderPayload(row: Record<string, unknown>) {
     packageGalleryMax: row.package_gallery_max ?? null,
     packageBackgroundVideo: row.package_background_video ?? null,
     previousPackageCode: row.previous_package_code ?? null,
+    gateway: row.gateway ?? null,
+    gatewayInvoiceId: row.gateway_invoice_id ?? null,
+    gatewayInvoiceUrl: row.gateway_invoice_url ?? null,
+    gatewayStatus: row.gateway_status ?? null,
+    gatewayPaidAmountIdr: row.gateway_paid_amount_idr ?? null,
+    gatewayPaymentMethod: row.gateway_payment_method ?? null,
+    gatewayPaymentChannel: row.gateway_payment_channel ?? null,
+    gatewayExpiresAt: row.gateway_expires_at ?? null,
+    refundedAt: row.refunded_at ?? null,
+    refundAmountIdr: row.refund_amount_idr ?? null,
     consumedAt: row.consumed_at ?? null,
     consumedInvitationId: row.consumed_invitation_id ?? null,
     createdAt: row.created_at,
