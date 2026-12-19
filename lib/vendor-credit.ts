@@ -1,4 +1,5 @@
 import { VENDOR_PLANS, isVendorPlanCode, type VendorPlanCode } from "./plans.ts";
+import { validateCheckoutExtras } from "./promo-prorata.ts";
 
 /**
  * Aturan kredit vendor Tahap 4 sebagai fungsi murni: validasi order,
@@ -68,6 +69,9 @@ export type OrderInput = {
   paymentReference: string | null;
   invitationId: string | null;
   idempotencyKey: string;
+  couponCode: string | null;
+  expectedTotalIdr: number | null;
+  vendorMode: "upgrade" | "topup";
 };
 
 const UUID_PATTERN =
@@ -111,6 +115,8 @@ export function validateOrderInput(
   if (!isIdempotencyKey(input.idempotencyKey)) {
     return { ok: false, error: "Kunci idempotensi order tidak valid" };
   }
+  const extras = validateCheckoutExtras(input);
+  if (!extras.ok) return extras;
   return {
     ok: true,
     value: {
@@ -119,6 +125,9 @@ export function validateOrderInput(
       paymentReference,
       invitationId,
       idempotencyKey: input.idempotencyKey,
+      couponCode: extras.couponCode,
+      expectedTotalIdr: extras.expectedTotalIdr,
+      vendorMode: extras.vendorMode,
     },
   };
 }
@@ -254,6 +263,43 @@ const RPC_ERRORS: Record<string, { status: number; error: string }> = {
     status: 409,
     error: "Jenis akun tujuan tidak cocok dengan entitlement undangan ini",
   },
+  COUPON_UNUSABLE: {
+    status: 400,
+    error: "Kode promo tidak dapat digunakan untuk order ini.",
+  },
+  COUPON_MIN_SPEND: { status: 400, error: "Sisa bayar belum mencapai minimum kode promo." },
+  COUPON_QUOTA_EXHAUSTED: { status: 409, error: "Kuota kode promo ini sudah habis." },
+  COUPON_ACCOUNT_LIMIT: {
+    status: 409,
+    error: "Kode promo ini sudah mencapai batas pemakaian untuk akunmu.",
+  },
+  COUPON_ZERO_PAYABLE: {
+    status: 400,
+    error: "Sisa bayar sudah Rp0, kode promo tidak diperlukan.",
+  },
+  QUOTE_STALE: {
+    status: 409,
+    error:
+      "Harga, nilai prorata, atau saldo kredit berubah sejak quote dibuat. Muat ulang rincian lalu coba lagi.",
+  },
+  PRICE_MISMATCH: { status: 400, error: "Nominal order tidak cocok dengan harga server." },
+  PENDING_CONVERSION_EXISTS: {
+    status: 409,
+    error:
+      "Sudah ada order upgrade kredit menunggu pembayaran. Selesaikan atau batalkan dulu agar kredit lama tidak terkonversi dua kali.",
+  },
+  TOO_MANY_PENDING_ORDERS: {
+    status: 429,
+    error: "Terlalu banyak order menunggu pembayaran. Selesaikan atau batalkan order sebelumnya.",
+  },
+  TARGET_PENDING_EXISTS: {
+    status: 409,
+    error: "Sudah ada order menunggu pembayaran untuk undangan ini. Selesaikan atau batalkan dulu.",
+  },
+  COUPON_CODE_TAKEN: { status: 409, error: "Kode kupon sudah dipakai kupon lain." },
+  NOT_SUPER_ADMIN: { status: 403, error: "Khusus admin utama" },
+  INVALID_COUPON: { status: 400, error: "Definisi kupon tidak valid" },
+  COUPON_NOT_FOUND: { status: 404, error: "Kupon tidak ditemukan" },
   NO_EXPIRY: {
     status: 409,
     error: "Undangan ini tidak punya masa kedaluwarsa",
@@ -271,7 +317,7 @@ export function mapRpcError(error: { code?: string; message?: string } | null): 
     error?.code === "42P01" ||
     error?.code === "PGRST202" ||
     error?.code === "42883" ||
-    /vendor_credit|orders|account_audit_log|personal|invitation_share|admin_|lead_submissions/.test(message) &&
+    /vendor_credit|orders|account_audit_log|personal|invitation_share|admin_|lead_submissions|promo_|create_checkout_order|subtotal_idr|prorata|coupon/.test(message) &&
       /(does not exist|schema cache|function|relation)/i.test(message)
   ) {
     return {

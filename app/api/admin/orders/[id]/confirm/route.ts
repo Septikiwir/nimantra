@@ -60,7 +60,17 @@ export async function POST(
     trial_upgraded?: boolean;
     activated?: boolean;
     idempotent_replay?: boolean;
+    result?: string;
   };
+  if (result.result === "expired") {
+    return NextResponse.json(
+      {
+        error: "Order kedaluwarsa dan reservasi kuponnya dilepas. Minta pembeli membuat order baru.",
+        order: orderPayload(result.order),
+      },
+      { status: 409 }
+    );
+  }
   return NextResponse.json({
     order: orderPayload(result.order),
     lot: result.lot ? lotPayload(result.lot) : null,
