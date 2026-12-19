@@ -12,6 +12,7 @@ import {
 import { publicSignupEnabled } from "@/lib/onboarding";
 import { useToast } from "./Toast";
 import styles from "./page.module.css";
+import "@/lib/display-fonts";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
 

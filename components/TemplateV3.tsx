@@ -223,24 +223,25 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
     return () => clearTimeout(timer);
   }, []);
 
-  const fetchWishes = useCallback(async () => {
+  const fetchWishes = useCallback(async (fresh = false) => {
     if (preview) { setWishes([{ id: "preview-1", name: "Tamu Contoh", message: "Selamat! Semoga lancar sampai hari bahagia.", created_at: new Date().toISOString() }, { id: "preview-2", name: "Keluarga Contoh", message: "Turut berbahagia untuk kedua mempelai.", created_at: new Date().toISOString() }]); return; }
     // Baca lewat server per slug; anon key tidak lagi bisa
     // mengunduh ucapan semua undangan sekaligus.
-    const { wishes: list } = await fetchGuestWishes(slug);
+    const { wishes: list, stats } = await fetchGuestWishes(slug, { fresh });
+    setRsvpStats(stats);
     setWishes(list);
   }, [slug]);
 
   const fetchRSVPStats = useCallback(async () => {
     if (preview) { setRsvpStats({ hadir: 12, tidakHadir: 3 }); return; }
-    const { stats } = await fetchGuestWishes(slug);
+    const { stats } = await fetchGuestWishes(slug, { fresh: true });
     setRsvpStats(stats);
   }, [slug, preview]);
 
   useEffect(() => {
-    fetchWishes();
-    fetchRSVPStats();
-  }, [fetchWishes, fetchRSVPStats]);
+    if (!preview && !isInvitationOpen) return;
+    void fetchWishes();
+  }, [fetchWishes, preview, isInvitationOpen]);
 
   useEffect(() => {
     if (guestName !== "Tamu Undangan") { setRsvpName(guestName); setWishName(guestName); }
@@ -355,7 +356,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
     if (error) showToast("Gagal mengirim ucapan.");
     else {
       setWishText("");
-      fetchWishes();
+      fetchWishes(true);
       showToast("Ucapan terkirim!");
     }
   };

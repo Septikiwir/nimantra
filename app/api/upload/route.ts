@@ -24,6 +24,18 @@ import {
 } from "@/lib/server-entitlements";
 import { isIdempotencyKey } from "@/lib/vendor-credit";
 import sharp from "sharp";
+import {
+  MEDIA_LIMITS,
+  detectMediaType,
+  mediaByteLimit,
+  mediaKindOf,
+  mediaTooLargeMessage,
+} from "@/lib/media-limits";
+import { transcodeMedia } from "@/lib/server-media";
+
+// Beban server terkendali: satu utas libvips, tanpa cache antar-request.
+sharp.concurrency(1);
+sharp.cache(false);
 
 // Only the media types the admin form actually uploads. The stored extension
 // is derived from the MIME type, never from the client-supplied filename.
@@ -44,13 +56,14 @@ const ALLOWED_TYPES: Record<string, string> = {
   "audio/x-m4a": "m4a",
 };
 
-const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
+// Batas per jenis ada di lib/media-limits (foto 15 MB, GIF 8 MB,
+// video 25 MB/60 dtk, musik 12 MB/10 mnt) — bukan lagi 50 MB rata.
 // Cached egress is billed per byte served to guests, so photos are stored
 // as resized WebP instead of the camera original. Gallery/story photos are
 // shown small (quality 80, max 1200px); cover/hero/couple photos get
 // quality 88, max 1600px. Payment/QRIS images stay PNG (lossless, scannable)
 // and are only capped at 1200px. GIFs (possibly animated) pass through.
-const CONVERTIBLE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const CONVERTIBLE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
 
 function imageProfile(folder: string, hint: string) {
   if (folder === "gallery" || folder === "story") return { maxWidth: 1200, quality: 80 };
@@ -79,18 +92,28 @@ export async function POST(request: Request) {
       );
     }
 
-    const extension = ALLOWED_TYPES[file.type];
-    if (!extension) {
+    if (!ALLOWED_TYPES[file.type]) {
       return NextResponse.json(
-        { error: `File type not allowed: ${file.type || "unknown"}` },
+        { error: `Jenis file tidak didukung: ${file.type || "tidak dikenal"}` },
         { status: 400 }
       );
     }
-
-    if (file.size === 0 || file.size > MAX_FILE_BYTES) {
+    // Tipe ditentukan isi file (magic bytes), bukan klaim MIME klien:
+    // file menyamar ditolak sebelum menyentuh storage.
+    const head = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+    const detectedType = detectMediaType(head);
+    const extension = detectedType ? ALLOWED_TYPES[detectedType] : undefined;
+    const kind = detectedType ? mediaKindOf(detectedType) : null;
+    if (!detectedType || !extension || !kind) {
       return NextResponse.json(
-        { error: "File must be between 1 byte and 50 MB" },
+        { error: "Isi file tidak dikenali sebagai foto, video, atau musik yang didukung." },
         { status: 400 }
+      );
+    }
+    if (file.size === 0 || file.size > mediaByteLimit(kind)) {
+      return NextResponse.json(
+        { error: mediaTooLargeMessage(kind, file.size) },
+        { status: 413 }
       );
     }
 
@@ -133,14 +156,14 @@ export async function POST(request: Request) {
           { status: 403 }
         );
       }
-      if (!file.type.startsWith("image/") || file.type === "image/gif") {
+      if (!detectedType.startsWith("image/") || detectedType === "image/gif") {
         return NextResponse.json(
           { error: "Logo brand harus gambar JPG, PNG, WebP, atau AVIF." },
           { status: 400 }
         );
       }
     }
-    if (isBlogUpload && (!file.type.startsWith("image/") || file.type === "image/gif")) {
+    if (isBlogUpload && (!detectedType.startsWith("image/") || detectedType === "image/gif")) {
       return NextResponse.json(
         { error: "Foto artikel harus gambar JPG, PNG, WebP, atau AVIF." },
         { status: 400 }
@@ -221,8 +244,8 @@ export async function POST(request: Request) {
     // Undangan yang sudah ada menentukan paketnya; undangan baru
     // mengikuti plan akun (hak paket lunas tercatat di current_plan).
     if (!isBrandingUpload && !isBlogUpload && workspace?.role !== "super_admin") {
-      const isVideo = file.type.startsWith("video/");
-      const isAudio = file.type.startsWith("audio/");
+      const isVideo = kind === "video";
+      const isAudio = kind === "audio";
       const trialInvitation =
         existingEntitlement === "trial" ||
         (!existingEntitlement && isTrialAccount(storageAccount));
@@ -254,23 +277,46 @@ export async function POST(request: Request) {
     }
 
     let buffer: Buffer = Buffer.from(await file.arrayBuffer());
+    const originalBytes = buffer.length;
     let storedExtension = extension;
-    let storedContentType = file.type;
+    let storedContentType = detectedType;
+    let processed = false;
 
-    if (CONVERTIBLE_TYPES.includes(file.type)) {
+    if (kind === "video" || kind === "audio") {
+      const transcoded = await transcodeMedia({
+        buffer,
+        kind,
+        sourceExtension: extension,
+        sourceContentType: detectedType,
+      });
+      if (!transcoded.ok) {
+        return NextResponse.json(
+          { error: transcoded.error },
+          { status: transcoded.status }
+        );
+      }
+      buffer = transcoded.buffer;
+      storedExtension = transcoded.extension;
+      storedContentType = transcoded.contentType;
+      processed = transcoded.processed;
+    } else if (CONVERTIBLE_TYPES.includes(detectedType)) {
       try {
         const hint = (segments[2] || "").toLowerCase();
-        if (folder === "payment") {
+        const sharpOptions = {
+          limitInputPixels: MEDIA_LIMITS.imageMaxPixels,
+          animated: detectedType === "image/gif",
+        };
+        if (folder === "payment" && detectedType !== "image/gif") {
           // QRIS/bank images must stay crisp and scannable: keep PNG,
           // only cap the width losslessly.
-          if (file.type === "image/png") {
-            buffer = await sharp(buffer)
+          if (detectedType === "image/png") {
+            buffer = await sharp(buffer, sharpOptions)
               .rotate()
               .resize({ width: 1200, withoutEnlargement: true })
               .png({ compressionLevel: 9 })
               .toBuffer();
           } else {
-            buffer = await sharp(buffer)
+            buffer = await sharp(buffer, sharpOptions)
               .rotate()
               .resize({ width: 1200, withoutEnlargement: true })
               .webp({ quality: 95 })
@@ -281,8 +327,10 @@ export async function POST(request: Request) {
         } else {
           const { maxWidth, quality } = isBrandingUpload
             ? { maxWidth: 800, quality: 90 }
-            : imageProfile(folder, hint);
-          buffer = await sharp(buffer)
+            : detectedType === "image/gif"
+              ? { maxWidth: 800, quality: 80 }
+              : imageProfile(folder, hint);
+          buffer = await sharp(buffer, sharpOptions)
             .rotate()
             .resize({ width: maxWidth, withoutEnlargement: true })
             .webp({ quality })
@@ -290,13 +338,19 @@ export async function POST(request: Request) {
           storedExtension = "webp";
           storedContentType = "image/webp";
         }
+        processed = true;
       } catch (conversionError) {
-        // A corrupt/unsupported image must not block the admin entirely;
-        // store the original and log for follow-up.
-        console.error("Image conversion failed, storing original:", conversionError);
-        buffer = Buffer.from(await file.arrayBuffer());
-        storedExtension = extension;
-        storedContentType = file.type;
+        // File rusak/terlalu besar pikselnya ditolak jujur, bukan
+        // disimpan mentah memenuhi storage.
+        console.error("Image conversion failed:", conversionError);
+        return NextResponse.json(
+          {
+            error:
+              "Foto tidak bisa diproses (rusak atau resolusi terlalu besar). " +
+              "Kecilkan ke maksimal 4000px lalu coba lagi.",
+          },
+          { status: 400 }
+        );
       }
     }
 
@@ -414,6 +468,8 @@ export async function POST(request: Request) {
       publicUrl,
       path,
       bytes: buffer.length,
+      originalBytes,
+      processed,
       storageMetered: metered,
     });
   } catch (err) {

@@ -2517,7 +2517,9 @@ export default function InvitationEngine({
   // (bukan query anon langsung yang filternya bisa dihilangkan).
   // Preview/catalog never fetch: dummy slug, dummy data above.
   useEffect(() => {
-    if (preview) return;
+    // Ucapan baru diambil setelah cover dibuka: tamu yang tidak
+    // membuka tidak membayar fetch + query database.
+    if (preview || !opened) return;
     let cancelled = false;
     (async () => {
       const { wishes: list, stats: counts } = await fetchGuestWishes(slug);
@@ -2528,7 +2530,7 @@ export default function InvitationEngine({
     return () => {
       cancelled = true;
     };
-  }, [preview, slug]);
+  }, [preview, slug, opened]);
 
   // Reveal-on-scroll, scoped to this template root (legacy templates used
   // document-wide queries that could touch other surfaces).

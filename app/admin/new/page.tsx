@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/client-auth";
+import { prepareUploadFile } from "@/lib/client-media";
 import { FormSection, AdvancedFields, RequiredMark } from "../FormAccordion";
 import InvitationPreview from "../InvitationPreview";
 import { templateLabel } from "@/lib/templates";
@@ -290,8 +291,10 @@ export default function NewInvitationPage() {
     const fileName = `${field}_${Math.random().toString(36).substring(2)}.${fileExt}`;
     const filePath = `${slug}/${folder}/${fileName}`;
     try {
+      const prepared = await prepareUploadFile(file, folder);
+      if (!prepared.ok) throw new Error(prepared.error);
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', prepared.file);
       formData.append('path', filePath);
 
       const response = await fetch('/api/upload', {
@@ -305,7 +308,7 @@ export default function NewInvitationPage() {
       
       const publicUrl = result.publicUrl;
       applyUploadedUrl(field, publicUrl);
-      if (isMember) notify("success", "Berkas terunggah. Foto otomatis dikompresi ke WebP; QRIS tetap PNG tajam.");
+      if (isMember) notify("success", result.processed ? "Berkas terunggah dan dikompresi agar storage hemat; QRIS tetap PNG tajam." : "Berkas terunggah apa adanya (sudah dalam batas ukuran).");
       URL.revokeObjectURL(localPreviewUrl);
     } catch (err) { notify("error", "Gagal mengunggah: " + (err instanceof Error ? err.message : String(err))); }
     finally { setUploading(prev => ({ ...prev, [field]: false })); }
@@ -339,8 +342,10 @@ export default function NewInvitationPage() {
       const fileName = `gallery_${Date.now()}_${i}.${fileExt}`;
       const filePath = `${slug}/gallery/${fileName}`;
       try {
+        const prepared = await prepareUploadFile(file, "gallery");
+        if (!prepared.ok) throw new Error(prepared.error);
         const formData = new FormData();
-        formData.append('file', file);
+        formData.append('file', prepared.file);
         formData.append('path', filePath);
 
         const response = await fetch('/api/upload', {
@@ -588,7 +593,7 @@ export default function NewInvitationPage() {
                 </div>
                 <AdvancedFields><div><label style={labelStyle}>Instagram<input type="text" className="admin-input" placeholder="username tanpa @" value={bride.igUser || ""} onChange={e => setBride({...bride, igUser: e.target.value})}  style={{ fontWeight: 400 }} /></label></div></AdvancedFields>
                 <div>
-                  <label style={labelStyle}>Foto<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "bridePhoto", "couple")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Foto<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "bridePhoto", "couple")}  style={{ fontWeight: 400 }} /></label>
                   {bride.photo && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: bride.photo, type: "image" })}><img src={bride.photo} alt="Preview foto mempelai wanita" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                 </div>
               </div>
@@ -605,7 +610,7 @@ export default function NewInvitationPage() {
                 </div>
                 <AdvancedFields><div><label style={labelStyle}>Instagram<input type="text" className="admin-input" placeholder="username tanpa @" value={groom.igUser || ""} onChange={e => setGroom({...groom, igUser: e.target.value})}  style={{ fontWeight: 400 }} /></label></div></AdvancedFields>
                 <div>
-                  <label style={labelStyle}>Foto<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "groomPhoto", "couple")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Foto<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "groomPhoto", "couple")}  style={{ fontWeight: 400 }} /></label>
                   {groom.photo && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: groom.photo, type: "image" })}><img src={groom.photo} alt="Preview foto mempelai pria" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                 </div>
               </div>
@@ -668,34 +673,34 @@ export default function NewInvitationPage() {
 
         {/* Media & Assets Section */}
         <div className="flex flex-col gap-6 md:gap-8">
-            <FormSection {...sectionProps("aset")} title="Berkas Aset"><p className="admin-helper" style={{marginBottom:"1rem"}}>Klik kotak unggah untuk memilih berkas. Gambar JPG/PNG/WebP, video MP4/WebM, audio MP3/WAV — maks. 50 MB per berkas. Pratinjau muncul setelah terunggah.</p>
+            <FormSection {...sectionProps("aset")} title="Berkas Aset"><p className="admin-helper" style={{marginBottom:"1rem"}}>Klik kotak unggah untuk memilih berkas. Gambar JPG/PNG/WebP dikompresi otomatis ke WebP (QRIS tetap PNG tajam), video MP4/WebM/MOV maks. 60 detik, musik MP3/WAV maks. 10 menit. Pratinjau muncul setelah terunggah.</p>
               <div className="admin-asset-grid">
                 <div>
-                  <label style={labelStyle}>Musik Latar{featureLock?.music ? ` (tidak tersedia di ${featureLock.label})` : ""}<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" disabled={Boolean(featureLock?.music)} onChange={e => handleFileUpload(e, "music", "media")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Musik Latar{featureLock?.music ? ` (tidak tersedia di ${featureLock.label})` : ""}<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" disabled={Boolean(featureLock?.music)} onChange={e => handleFileUpload(e, "music", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.music && <div style={{ marginTop: 10 }}><audio src={media.music} controls style={{ width: "100%", height: 32 }} /></div>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Media Utama (Hero){featureLock?.video ? " — gambar saja, video hanya Paket Premium" : ""}<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" accept={featureLock?.video ? "image/*" : undefined} onChange={e => handleFileUpload(e, "heroVideo", "media")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Media Utama (Hero){featureLock?.video ? " — gambar saja, video hanya Paket Premium" : ""}<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" accept={featureLock?.video ? "image/*" : undefined} onChange={e => handleFileUpload(e, "heroVideo", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.heroVideo && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: media.heroVideo, type: isVideo(media.heroVideo) ? "video" : "image" })}>{isVideo(media.heroVideo) ? <video src={media.heroVideo} style={previewImgStyle} muted loop /> : <img src={media.heroVideo} alt="Preview media hero" style={previewImgStyle} />}</button>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Logo<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "logo", "media")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Logo<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "logo", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.logo && <button type="button" aria-label="Perbesar pratinjau" style={{...previewWrapperStyle, backgroundColor:"#334155", padding:8}} onClick={() => setLightbox({ src: media.logo, type: "image" })}><img src={media.logo} alt="Preview logo pasangan" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Foto Pembuka<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "openingPhoto", "media")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Foto Pembuka<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "openingPhoto", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.openingPhoto && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: media.openingPhoto, type: "image" })}><img src={media.openingPhoto} alt="Preview foto pembuka" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Video Galeri{featureLock?.video ? " (hanya Paket Premium)" : ""}<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" disabled={Boolean(featureLock?.video)} onChange={e => handleFileUpload(e, "galleryVideo", "media")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Video Galeri{featureLock?.video ? " (hanya Paket Premium)" : ""}<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" disabled={Boolean(featureLock?.video)} onChange={e => handleFileUpload(e, "galleryVideo", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.galleryVideo && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: media.galleryVideo, type: "video" })}><video src={media.galleryVideo} style={previewImgStyle} muted loop /></button>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Banner QR<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "qrBannerPhoto", "media")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Banner QR<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "qrBannerPhoto", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.qrBannerPhoto && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: media.qrBannerPhoto, type: "image" })}><img src={media.qrBannerPhoto} alt="Preview foto banner QR" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                 </div>
                 <div>
-                  <label style={labelStyle}>Gambar Pratinjau Tautan<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, "ogImage", "media")}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Gambar Pratinjau Tautan<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "ogImage", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.ogImage && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: media.ogImage, type: "image" })}><img src={media.ogImage} alt="Preview gambar Open Graph" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                   <span className="admin-helper">Gambar ini tampil saat tautan dibagikan ke WhatsApp/Instagram.</span>
                 </div>
@@ -721,7 +726,7 @@ export default function NewInvitationPage() {
                 <div>
                   <label style={labelStyle}>Gambar Latar Kutipan</label>
                   <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
-                    <input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" accept="image/*" onChange={e => handleFileUpload(e, "quoteBackground", "quote")} />
+                    <input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" accept="image/*" onChange={e => handleFileUpload(e, "quoteBackground", "quote")} />
                     {uploading.quoteBackground && <span style={{ fontSize: "12px", color: "var(--primary)" }}>Mengunggah...</span>}
                     {media.quoteBackground && <span style={{ fontSize: "12px", color: "green" }}>✓ Terunggah</span>}
                   </div>
@@ -737,7 +742,7 @@ export default function NewInvitationPage() {
 
         {/* Gallery & Stories Section */}
         <div className="flex flex-col gap-6 md:gap-8">
-            <FormSection {...sectionProps("galeri")} title="Galeri"><p className="admin-helper" style={{marginBottom:"1rem"}}>Pilih beberapa foto sekaligus (JPG/PNG/WebP, maks. 50 MB per berkas).{featureLock ? ` Galeri ${featureLock.label} maksimal ${featureLock.galleryMax} foto (${gallery.length}/${featureLock.galleryMax}).` : ""}</p>
+            <FormSection {...sectionProps("galeri")} title="Galeri"><p className="admin-helper" style={{marginBottom:"1rem"}}>Pilih beberapa foto sekaligus (JPG/PNG/WebP, foto dikompresi otomatis; video maks. 60 detik, musik maks. 10 menit).{featureLock ? ` Galeri ${featureLock.label} maksimal ${featureLock.galleryMax} foto (${gallery.length}/${featureLock.galleryMax}).` : ""}</p>
               <input type="file" multiple className="admin-input" disabled={Boolean(featureLock && gallery.length >= featureLock.galleryMax)} onChange={handleMultipleUpload} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: "1rem", marginTop: "1.5rem" }}>
                 {gallery.map((item, idx) => (
@@ -769,7 +774,7 @@ export default function NewInvitationPage() {
                 {stories.map((s, i) => (
                   <div key={i} className="grid grid-cols-1 md:grid-cols-[140px_minmax(0,1fr)_auto] gap-4 md:gap-6" style={{ border: "1px solid #eee", padding: "1rem", borderRadius: "16px", backgroundColor: "#f9fafb" }}>
                     <div>
-                      <div className="admin-story-title">Kisah {i + 1}</div><label style={labelStyle}>Foto<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `storyPhoto_${i}`, "story")} style={{ fontWeight: 400, fontSize: "11px", marginBottom: 8 }} /></label>
+                      <div className="admin-story-title">Kisah {i + 1}</div><label style={labelStyle}>Foto<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, `storyPhoto_${i}`, "story")} style={{ fontWeight: 400, fontSize: "11px", marginBottom: 8 }} /></label>
                       {s.src && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, width: "100%", height: 100, cursor: "zoom-in", padding: 0 }} onClick={() => setLightbox({ src: s.src, type: "image" })}><img src={s.src} alt={`Preview foto love story ${i + 1}`} loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                     </div>
                     <div>
@@ -803,25 +808,25 @@ export default function NewInvitationPage() {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 15, marginTop: 15 }}>
                    {!p.isAddress && (
                      <div>
-                       <label style={labelStyle}>Logo Bank<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `paymentLogo_${i}`, "payment")}  style={{ fontWeight: 400 }} /></label>
+                       <label style={labelStyle}>Logo Bank<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, `paymentLogo_${i}`, "payment")}  style={{ fontWeight: 400 }} /></label>
                        {p.images?.logo && <button type="button" aria-label="Perbesar pratinjau" style={{...previewWrapperStyle, backgroundColor:"#334155", padding:8}} onClick={() => setLightbox({ src: p.images.logo, type: "image" })}><img src={p.images.logo} alt="Preview logo bank" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                      </div>
                    )}
                    {p.isQris && (
                      <>
                        <div>
-                         <label style={labelStyle}>Logo QRIS<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `paymentLogoLeft_${i}`, "payment")}  style={{ fontWeight: 400 }} /></label>
+                         <label style={labelStyle}>Logo QRIS<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, `paymentLogoLeft_${i}`, "payment")}  style={{ fontWeight: 400 }} /></label>
                          {p.images?.logoLeft && <button type="button" aria-label="Perbesar pratinjau" style={{...previewWrapperStyle, backgroundColor:"#334155", padding:8}} onClick={() => setLightbox({ src: p.images.logoLeft, type: "image" })}><img src={p.images.logoLeft} alt="Preview logo QRIS" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                        </div>
                        <div>
-                         <label style={labelStyle}>Gambar Kode QRIS<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `paymentQris_${i}`, "payment")}  style={{ fontWeight: 400 }} /></label>
+                         <label style={labelStyle}>Gambar Kode QRIS<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, `paymentQris_${i}`, "payment")}  style={{ fontWeight: 400 }} /></label>
                          {p.images?.qrisImage && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: p.images.qrisImage, type: "image" })}><img src={p.images.qrisImage} alt="Preview kode QRIS" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                        </div>
                      </>
                    )}
                    {!p.isAddress && (
                      <div>
-                       <label style={labelStyle}>Gambar Chip Kartu<input type="file" className="admin-file-input" title="Pilih berkas (maks. 50 MB)" onChange={e => handleFileUpload(e, `paymentChip_${i}`, "payment")}  style={{ fontWeight: 400 }} /></label>
+                       <label style={labelStyle}>Gambar Chip Kartu<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, `paymentChip_${i}`, "payment")}  style={{ fontWeight: 400 }} /></label>
                        {p.images?.chipImage && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: p.images.chipImage, type: "image" })}><img src={p.images.chipImage} alt="Preview chip kartu" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
                      </div>
                    )}

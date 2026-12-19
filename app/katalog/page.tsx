@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import CatalogGrid from "../CatalogGrid";
+import KatalogGridWithCategory from "./KatalogGridWithCategory";
 import { LandingCta, LandingFooter, LandingNav } from "../LandingChrome";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
@@ -12,12 +14,8 @@ export const metadata: Metadata = {
     "Semua template undangan pernikahan digital Nimantra. Saring per kategori, lihat pratinjau langsungnya, dan buka demonya.",
 };
 
-export default async function KatalogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ kategori?: string }>;
-}) {
-  const [content, params] = await Promise.all([loadLandingContent(), searchParams]);
+export default async function KatalogPage() {
+  const content = await loadLandingContent();
   const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
 
   return (
@@ -40,11 +38,16 @@ export default async function KatalogPage({
 
         <section className={`${styles.section} ${styles.sectionWhite}`}>
           <div className={styles.container}>
-            <CatalogGrid
-              templates={content.templates}
-              whatsapp={whatsapp}
-              initialCategory={params.kategori}
-            />
+            <Suspense
+              fallback={
+                <CatalogGrid templates={content.templates} whatsapp={whatsapp} />
+              }
+            >
+              <KatalogGridWithCategory
+                templates={content.templates}
+                whatsapp={whatsapp}
+              />
+            </Suspense>
           </div>
         </section>
 

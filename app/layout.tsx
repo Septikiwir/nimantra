@@ -3,18 +3,11 @@ import type { Metadata } from "next";
 // agar build tidak bergantung pada unduhan Google Fonts saat deployment.
 // Keluarga, weight, dan nama variabel CSS sama persis seperti sebelumnya;
 // variabel didefinisikan di globals.css.
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/eb-garamond";
-import "@fontsource-variable/eb-garamond/wght-italic.css";
-import "@fontsource-variable/cormorant-garamond";
-import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+// Batch 4: root hanya font UI. Font display/template dimuat per
+// permukaan (lib/display-fonts, lib/template-fonts) agar login,
+// admin, dan onboarding tidak membayar font undangan.
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
-import "@fontsource/cormorant-sc/latin-300.css";
-import "@fontsource/cormorant-sc/latin-400.css";
-import "@fontsource/cormorant-sc/latin-500.css";
-import "@fontsource-variable/jost";
-import "@fontsource-variable/jost/wght-italic.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

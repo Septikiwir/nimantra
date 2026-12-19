@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
 import { authHeaders } from "@/lib/client-auth";
+import { prepareUploadFile } from "@/lib/client-media";
 import {
   contrastOnWhite,
   formatBytes,
@@ -124,8 +125,10 @@ export default function StorageBrandingPanel({
     setError("");
     setMessage("");
     try {
+      const prepared = await prepareUploadFile(file, "branding");
+      if (!prepared.ok) throw new Error(prepared.error);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", prepared.file);
       formData.append("path", `branding/branding/logo-${file.name}`);
       const response = await fetch("/api/upload", {
         method: "POST",

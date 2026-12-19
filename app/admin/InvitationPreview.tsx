@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import "@/lib/template-fonts";
 import dynamic from "next/dynamic";
 import type { InvitationData } from "@/lib/invitation-data";
 import { TEMPLATE_TIER_LABEL, templateLabel, templateTier } from "@/lib/templates";

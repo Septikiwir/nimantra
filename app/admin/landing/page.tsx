@@ -5,6 +5,7 @@ import { useToast } from "@/app/Toast";
 import { adminFetch } from "@/lib/admin-client";
 import { buildCmsImageMarkdown, parseCmsBlocks } from "@/lib/blog-seo";
 import { authHeaders } from "@/lib/client-auth";
+import { prepareUploadFile } from "@/lib/client-media";
 import {
   DEFAULT_LANDING_CONTENT,
   type LandingContent,
@@ -256,14 +257,16 @@ function BlogBodyEditor({
       showToast("warning", "Foto artikel harus gambar JPG, PNG, WebP, atau AVIF.");
       return;
     }
-    if (file.size === 0 || file.size > 50 * 1024 * 1024) {
-      showToast("warning", "Ukuran foto harus antara 1 byte dan 50 MB.");
+    if (file.size === 0) {
+      showToast("warning", "Foto kosong, pilih berkas lain.");
       return;
     }
     setUploading(true);
     try {
+      const prepared = await prepareUploadFile(file, "blog");
+      if (!prepared.ok) throw new Error(prepared.error);
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", prepared.file);
       formData.append("path", `blog/blog/${file.name}`);
       const response = await fetch("/api/upload", {
         method: "POST",
