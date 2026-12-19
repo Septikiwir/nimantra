@@ -867,3 +867,383 @@
     animation-duration: 2s;
   }
 }
+
+/* ── Tahap C: form buat/edit undangan (member saja) ─────────
+   Bungkus visual baru bahasa landing biru. Semua ter-scope .shell
+   sehingga form yang sama di /admin tampil persis seperti semula. */
+.shell :global(.admin-form-page) {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.shell :global(.admin-form-page) h1 {
+  color: var(--member-ink);
+  letter-spacing: -0.01em;
+}
+
+.shell :global(.member-limit-bar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--member-border);
+  border-radius: 20px;
+  background: var(--member-surface);
+  box-shadow: 0 10px 30px -22px rgba(11, 27, 58, 0.35);
+}
+
+.shell :global(.member-limit-chip) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--member-blue-50);
+  color: var(--member-blue-800);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shell :global(.member-limit-chip-strong) {
+  background: var(--member-blue-600);
+  color: #fff;
+}
+
+.shell :global(.member-limit-chip-locked) {
+  background: #f1f5f9;
+  color: var(--member-muted);
+}
+
+.shell :global(.member-limit-chip-warn) {
+  background: var(--member-amber-bg);
+  color: var(--member-amber-ink);
+  border: 1px solid var(--member-amber-border);
+}
+
+.shell :global(.member-limit-meter) {
+  display: inline-block;
+  width: 72px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--member-blue-100);
+  overflow: hidden;
+}
+
+.shell :global(.member-limit-meter) > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--member-blue-600);
+}
+
+.shell :global(.member-limit-chip-warn .member-limit-meter) {
+  background: var(--member-amber-border);
+}
+
+.shell :global(.member-limit-chip-warn .member-limit-meter) > span {
+  background: #d97706;
+}
+
+.shell :global(.member-limit-upgrade) {
+  margin-left: auto;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--member-blue-600);
+  color: var(--member-blue-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shell :global(.member-limit-upgrade:hover) {
+  background: var(--member-blue-600);
+  color: #fff;
+}
+
+.shell :global(.admin-form-nav) {
+  border-radius: 999px;
+  border-color: var(--member-border);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 12px 32px -24px rgba(11, 27, 58, 0.4);
+}
+
+.shell :global(.admin-form-nav a) {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--member-muted);
+}
+
+.shell :global(.admin-form-nav a:hover) {
+  background: var(--member-blue-50);
+  color: var(--member-blue-800);
+}
+
+.shell :global(.admin-form-nav a.active) {
+  background: var(--member-blue-600);
+  color: #fff;
+}
+
+.shell :global(.admin-form-section) {
+  border-radius: 24px;
+  border-color: var(--member-border);
+  box-shadow: 0 14px 36px -28px rgba(11, 27, 58, 0.4);
+}
+
+.shell :global(.admin-accordion-head) {
+  min-height: 60px;
+  padding: 1rem 1.35rem;
+}
+
+.shell :global(.admin-accordion-head:hover) {
+  background: var(--member-blue-50);
+}
+
+.shell :global(.admin-accordion-title) {
+  color: var(--member-ink);
+}
+
+.shell :global(.admin-accordion-summary) {
+  color: var(--member-muted);
+}
+
+.shell :global(.admin-accordion-missing) {
+  background: var(--member-amber-bg);
+  color: var(--member-amber-ink);
+  border: 1px solid var(--member-amber-border);
+}
+
+.shell :global(.admin-accordion-chevron) {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--member-blue-50);
+  color: var(--member-blue-700);
+}
+
+.shell :global(.admin-accordion-body) {
+  padding: 0 1.35rem 1.35rem;
+}
+
+.shell :global(.admin-advanced) {
+  border-color: var(--member-blue-200);
+  border-radius: 16px;
+  background: #fbfdff;
+}
+
+.shell :global(.admin-advanced summary) {
+  color: var(--member-blue-800);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.shell :global(.admin-form-warning) {
+  background: var(--member-amber-bg);
+  border-color: var(--member-amber-border);
+  color: var(--member-amber-ink);
+  border-radius: 12px;
+}
+
+.shell :global(.admin-input[aria-invalid="true"]) {
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px var(--member-amber-bg);
+}
+
+.shell :global(textarea.admin-input) {
+  min-height: 96px;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  line-height: 1.55;
+}
+
+.shell :global(.admin-file-input) {
+  min-height: 48px;
+  border-color: var(--member-blue-200);
+  border-radius: 16px;
+  background: #fbfdff;
+  color: var(--member-muted);
+}
+
+.shell :global(.admin-file-input:hover) {
+  border-color: var(--member-blue-600);
+  background: var(--member-blue-50);
+}
+
+.shell :global(.admin-file-input::file-selector-button) {
+  min-height: 36px;
+  border-radius: 999px;
+  background: var(--member-blue-600);
+}
+
+.shell :global(.admin-file-input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.shell :global(.admin-toggle-track) {
+  flex: none;
+}
+
+.shell :global(.admin-toggle input:checked + .admin-toggle-track) {
+  background: var(--member-blue-600);
+}
+
+.shell :global(.admin-toggle-label) {
+  color: var(--member-ink);
+}
+
+.shell :global(.admin-story-title) {
+  color: var(--member-blue-800);
+}
+
+.shell :global(.admin-delete-btn) {
+  border-radius: 999px;
+}
+
+.shell :global(.admin-sticky-bar) {
+  border: 1px solid var(--member-border);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 44px -22px rgba(11, 27, 58, 0.45);
+}
+
+.shell :global(.member-saved-status) {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #15803d;
+  white-space: nowrap;
+}
+
+.shell :global(.member-saved-dirty) {
+  color: var(--member-amber-ink);
+}
+
+/* Pratinjau: frame ponsel bahasa katalog, hanya di shell member. */
+.shell :global(.admin-preview-head) {
+  color: var(--member-ink);
+}
+
+.shell :global(.admin-preview-missing li) {
+  border-color: var(--member-amber-border);
+  background: var(--member-amber-bg);
+  color: var(--member-amber-ink);
+}
+
+.shell :global(.admin-preview-phone) {
+  border-radius: 40px;
+  background: #0b1b3a;
+  box-shadow: 0 30px 60px -28px rgba(11, 27, 58, 0.55);
+}
+
+.shell :global(.admin-preview-full-btn) {
+  border-radius: 999px;
+  border-color: var(--member-border);
+  color: var(--member-blue-800);
+  min-height: 38px;
+}
+
+.shell :global(.admin-preview-full-btn:hover) {
+  background: var(--member-blue-50);
+}
+
+.shell :global(.admin-preview-toggle) {
+  background: var(--member-blue-600);
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: 0 16px 34px -14px rgba(1, 86, 252, 0.65);
+}
+
+.shell :global(.admin-preview-spinner) {
+  border-top-color: var(--member-blue-600);
+}
+
+@media (max-width: 767px) {
+  .shell :global(.admin-form-page) h1 {
+    font-size: 1.3rem;
+  }
+
+  .shell :global(.member-limit-bar) {
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .shell :global(.member-limit-upgrade) {
+    margin-left: 0;
+  }
+
+  .shell :global(.admin-form-nav) {
+    border-radius: 20px;
+  }
+
+  .shell :global(.admin-accordion-body) {
+    padding: 0 1rem 1.1rem;
+  }
+
+  .shell :global(.admin-accordion-head) {
+    padding: 0.9rem 1rem;
+  }
+
+  /* Input 16px di mobile agar tidak zoom paksa; field tetap 44px. */
+  .shell :global(.admin-input),
+  .shell :global(.admin-select),
+  .shell :global(.admin-textarea) {
+    font-size: 16px;
+  }
+
+  /* Bar simpan melayang di atas bottom navigation member. */
+  .shell :global(.admin-sticky-bar) {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .shell :global(.member-saved-status) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell :global(.admin-form-nav a),
+  .shell :global(.admin-accordion-head),
+  .shell :global(.member-limit-upgrade) {
+    transition: none;
+  }
+}
+
+/* Perbaikan hasil screenshot Tahap C: chip tidak terpotong di
+   mobile, bar simpan melayang rapi di atas bottom nav, tombol
+   Pratinjau tidak bertabrakan dengan keduanya. */
+.shell :global(.member-limit-chip) {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.shell :global(.member-limit-storage) {
+  flex-wrap: wrap;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+@media (max-width: 767px) {
+  .shell :global(.admin-sticky-bar) {
+    left: 10px;
+    right: 10px;
+  }
+
+  .shell :global(.admin-preview-toggle) {
+    right: 14px;
+    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+    z-index: 56;
+  }
+}
