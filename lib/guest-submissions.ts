@@ -3,6 +3,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { validateRsvpInput, validateWishInput } from "./guest-validation";
 import { invitationExpired } from "./trial";
+import { clientIp, consumeRateLimit, hashIp } from "./server-whatsapp";
+import { createHmac } from "node:crypto";
 
 /**
  * Server-only handling for public guest submissions (RSVP + wishes).
@@ -13,10 +15,10 @@ import { invitationExpired } from "./trial";
  * the anon key. Once the RLS policies in the PR description are applied,
  * the anon role can only read, and this route is the only way in.
  *
- * Rate limiting is an in-memory fixed window per IP + slug + kind. On
- * serverless each instance has its own map, so the effective limit is
- * per-instance rather than global; it still stops naive spam floods from a
- * single source. Move to a shared store (e.g. Upstash) if abuse appears.
+ * Rate limit persisten per IP-hash + slug + kind lewat RPC
+ * consume_rate_limit (berbagi antar instance serverless). IP mentah
+ * tidak disimpan. Bila RPC/skema belum tersedia, fallback in-memory
+ * per instance tetap menahan banjir spam naif.
  */
 
 /** Hardcoded legacy invitation page; it has no row in `invitations`. */
@@ -26,26 +28,51 @@ const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
 
-function getClientIp(request: Request): string {
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const parts = forwarded.split(",").map((part) => part.trim()).filter(Boolean);
-    if (parts.length > 0) return parts[parts.length - 1];
-  }
-  return "unknown";
-}
-
-function isRateLimited(key: string): boolean {
+function isRateLimitedMemory(key: string, max: number): boolean {
   const now = Date.now();
   const bucket = rateLimitBuckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
+    // Pembersihan berkala agar Map tidak tumbuh tanpa batas.
+    if (rateLimitBuckets.size > 5000) {
+      for (const [k, v] of rateLimitBuckets) {
+        if (v.resetAt <= now) rateLimitBuckets.delete(k);
+      }
+    }
     rateLimitBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return false;
   }
   bucket.count += 1;
-  return bucket.count > RATE_LIMIT_MAX;
+  return bucket.count > max;
+}
+
+/** Hash IP dengan kunci server yang selalu ada (service key). */
+function publicIpHash(request: Request): string {
+  const ip = clientIp(request) || "unknown";
+  const pepper = process.env.WHATSAPP_CLAIM_PEPPER || "";
+  if (pepper.length >= 32) return hashIp(ip, pepper);
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "nimantra-rate-limit";
+  return createHmac("sha256", key)
+    .update(`nimantra:public-rate-limit-ip:v1:${ip}`)
+    .digest("hex");
+}
+
+async function isRateLimited(
+  supabase: SupabaseClient,
+  request: Request,
+  action: string,
+  slug: string,
+  max: number
+): Promise<boolean> {
+  const bucket = `${action}:${slug}:${publicIpHash(request)}`.slice(0, 200);
+  const result = await consumeRateLimit(
+    supabase,
+    bucket,
+    max,
+    RATE_LIMIT_WINDOW_MS / 1000
+  );
+  if (result.ok) return !result.allowed;
+  console.error(`[guest-submissions] persistent rate limit unavailable: ${result.error}`);
+  return isRateLimitedMemory(bucket, max);
 }
 
 function getServiceClient(): SupabaseClient | null {
@@ -179,18 +206,17 @@ export async function handleGuestRsvp(request: Request): Promise<NextResponse> {
   }
   const common = validated.value;
 
-  if (isRateLimited(`rsvp:${getClientIp(request)}:${common.slug}`)) {
-    return NextResponse.json(
-      { error: "Too many submissions, please try again later" },
-      { status: 429 }
-    );
-  }
-
   const supabase = getServiceClient();
   if (!supabase) {
     return NextResponse.json(
       { error: "Supabase configuration missing" },
       { status: 500 }
+    );
+  }
+  if (await isRateLimited(supabase, request, "rsvp", common.slug, RATE_LIMIT_MAX)) {
+    return NextResponse.json(
+      { error: "Terlalu banyak kiriman. Coba lagi beberapa menit lagi." },
+      { status: 429 }
     );
   }
   const inactive = await assertInvitationActive(supabase, common.slug);
@@ -226,18 +252,17 @@ export async function handleGuestWish(request: Request): Promise<NextResponse> {
   const common = validated.value;
   const message = common.message;
 
-  if (isRateLimited(`wishes:${getClientIp(request)}:${common.slug}`)) {
-    return NextResponse.json(
-      { error: "Too many submissions, please try again later" },
-      { status: 429 }
-    );
-  }
-
   const supabase = getServiceClient();
   if (!supabase) {
     return NextResponse.json(
       { error: "Supabase configuration missing" },
       { status: 500 }
+    );
+  }
+  if (await isRateLimited(supabase, request, "wishes", common.slug, RATE_LIMIT_MAX)) {
+    return NextResponse.json(
+      { error: "Terlalu banyak kiriman. Coba lagi beberapa menit lagi." },
+      { status: 429 }
     );
   }
   const inactive = await assertInvitationActive(supabase, common.slug);
@@ -256,18 +281,6 @@ export async function handleGuestWish(request: Request): Promise<NextResponse> {
 }
 
 const READ_RATE_LIMIT_MAX = 60;
-const readRateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
-
-function isReadRateLimited(key: string): boolean {
-  const now = Date.now();
-  const bucket = readRateLimitBuckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    readRateLimitBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return false;
-  }
-  bucket.count += 1;
-  return bucket.count > READ_RATE_LIMIT_MAX;
-}
 
 /**
  * Baca ucapan + hitungan RSVP satu undangan untuk tamu, lewat server.
@@ -282,12 +295,6 @@ export async function handleGuestWishesRead(
   if (!slug || slug.length > 80) {
     return NextResponse.json({ error: "Slug tidak valid" }, { status: 400 });
   }
-  if (isReadRateLimited(`wishes-read:${getClientIp(request)}:${slug}`)) {
-    return NextResponse.json(
-      { error: "Too many requests, please try again later" },
-      { status: 429 }
-    );
-  }
   const supabase = getServiceClient();
   if (!supabase) {
     return NextResponse.json(
@@ -295,15 +302,26 @@ export async function handleGuestWishesRead(
       { status: 500 }
     );
   }
+  // Cache CDN menangani mayoritas baca; rate limit persisten ini
+  // hanya menahan origin dari banjir slug/IP yang sama.
+  if (await isRateLimited(supabase, request, "wishes-read", slug, READ_RATE_LIMIT_MAX)) {
+    return NextResponse.json(
+      { error: "Terlalu banyak permintaan. Coba lagi beberapa menit lagi." },
+      { status: 429, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   const inactive = await assertInvitationActive(supabase, slug);
   if (inactive) {
     if (inactive.status === 403) {
-      return NextResponse.json({
-        wishes: [],
-        stats: { hadir: 0, tidakHadir: 0 },
-        rsvpAttendance: [],
-        closed: true,
-      });
+      return NextResponse.json(
+        {
+          wishes: [],
+          stats: { hadir: 0, tidakHadir: 0 },
+          rsvpAttendance: [],
+          closed: true,
+        },
+        { headers: { "Cache-Control": "no-store" } }
+      );
     }
     return inactive;
   }
@@ -352,10 +370,20 @@ export async function handleGuestWishesRead(
     }
     rsvpAttendance = matches ?? [];
   }
-  return NextResponse.json({
-    wishes,
-    stats: { hadir: hadirRes.count ?? 0, tidakHadir: tidakRes.count ?? 0 },
-    rsvpAttendance,
-    closed: false,
-  });
+  return NextResponse.json(
+    {
+      wishes,
+      stats: { hadir: hadirRes.count ?? 0, tidakHadir: tidakRes.count ?? 0 },
+      rsvpAttendance,
+      closed: false,
+    },
+    {
+      headers: {
+        // Data publik per slug: CDN menahan 30 detik, stale 2 menit
+        // sambil revalidasi. Status tertutup/trial di atas no-store
+        // agar perubahan hak tidak tertahan cache.
+        "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120",
+      },
+    }
+  );
 }

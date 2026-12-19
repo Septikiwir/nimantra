@@ -6,6 +6,7 @@ import {
   submitGuestWish,
 } from "@/lib/guest-client";
 import Image from "next/image";
+import "@/lib/template-fonts";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
@@ -555,24 +556,16 @@ export default function Home() {
     currentPage * ITEMS_PER_PAGE
   );
 
-  const fetchWishes = async () => {
-    const { wishes: list, stats } = await fetchGuestWishes("fizah-hanif");
+  const fetchWishes = async (fresh = false) => {
+    const { wishes: list, stats } = await fetchGuestWishes("fizah-hanif", { fresh });
     setWishes(list);
     setRsvpStats(stats);
   };
 
   const fetchRSVPStats = async () => {
-    const { stats } = await fetchGuestWishes("fizah-hanif");
+    const { stats } = await fetchGuestWishes("fizah-hanif", { fresh: true });
     setRsvpStats(stats);
   };
-
-  useEffect(() => {
-    const initData = async () => {
-      await fetchWishes();
-      await fetchRSVPStats();
-    };
-    void initData();
-  }, []);
 
   const handleRSVPSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -601,7 +594,7 @@ export default function Home() {
     } else {
       setWishName("");
       setWishText("");
-      fetchWishes();
+      fetchWishes(true);
       showToast("Ucapan berhasil dikirim!");
       setCurrentPage(1);
     }
@@ -615,6 +608,11 @@ export default function Home() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const [isInvitationOpen, setIsInvitationOpen] = useState(false);
+  useEffect(() => {
+    if (!isInvitationOpen) return;
+    void fetchWishes();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInvitationOpen]);
   const [isOpeningReady, setIsOpeningReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showGifts] = useState(false);

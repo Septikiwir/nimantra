@@ -13,6 +13,7 @@ import {
 } from "@/lib/workspace-client";
 import MemberShell, { type MemberCredit } from "./MemberShell";
 import styles from "./member.module.css";
+import "@/lib/display-fonts";
 // Halaman bersama (daftar/form/tamu/analitik/pengaturan) masih memakai
 // kelas admin-*; gaya biru member menimpanya hanya di scope shell
 // member (member.module.css), dashboard admin tidak berubah.

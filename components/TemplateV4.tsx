@@ -429,25 +429,28 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
     return rsvp?.attendance || null;
   }, [rsvpList]);
 
-  const fetchWishes = useCallback(async () => {
+  const fetchWishes = useCallback(async (fresh = false) => {
     if (preview) { setWishes([{ id: "preview-1", name: "Tamu Contoh", message: "Selamat! Semoga lancar sampai hari bahagia.", created_at: new Date().toISOString() }, { id: "preview-2", name: "Keluarga Contoh", message: "Turut berbahagia untuk kedua mempelai.", created_at: new Date().toISOString() }]); return; }
     // Baca lewat server per slug; anon key tidak lagi bisa
     // mengunduh ucapan/RSVP semua undangan sekaligus. Indikator
     // kehadiran hanya untuk penulis ucapan yang tampil.
-    const { wishes: list, rsvpAttendance } = await fetchGuestWishes(slug);
+    const { wishes: list, stats, rsvpAttendance } = await fetchGuestWishes(slug, { fresh });
+    setRsvpStats(stats);
     setWishes(list);
     setRsvpList(rsvpAttendance);
   }, [slug, preview]);
   const fetchRSVPStats = useCallback(async () => {
     if (preview) { setRsvpStats({ hadir: 12, tidakHadir: 3 }); return; }
-    const { stats } = await fetchGuestWishes(slug);
+    const { stats } = await fetchGuestWishes(slug, { fresh: true });
     setRsvpStats(stats);
   }, [slug, preview]);
 
   useEffect(() => {
-    const initData = async () => { await fetchWishes(); await fetchRSVPStats(); };
-    void initData();
-  }, [fetchWishes, fetchRSVPStats]);
+    // Ucapan diambil setelah Buka Undangan, satu request untuk
+    // ucapan + statistik (bukan dua request yang sama).
+    if (!preview && !isInvitationOpen) return;
+    void fetchWishes();
+  }, [fetchWishes, preview, isInvitationOpen]);
 
   useEffect(() => {
     if (guestName !== "Tamu Undangan") { setRsvpName(guestName); setWishName(guestName); }
@@ -644,7 +647,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, previ
     e.preventDefault(); if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.", "error"); if (!wishName || !wishText) return showToast("Mohon isi nama dan ucapan.", "error");
     setIsSubmittingWishes(true); const { error } = await submitGuestWish({ name: wishName, message: wishText, slug }, e);
     setIsSubmittingWishes(false); if (error) { showToast("Gagal mengirim ucapan.", "error"); }
-    else { setWishName(""); setWishText(""); fetchWishes(); showToast("Ucapan berhasil dikirim!"); setCurrentPage(1); }
+    else { setWishName(""); setWishText(""); fetchWishes(true); showToast("Ucapan berhasil dikirim!"); setCurrentPage(1); }
   };
 
   const handleCombinedSubmit = async (e: React.FormEvent) => {

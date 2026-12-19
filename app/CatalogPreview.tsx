@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import "@/lib/template-fonts";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { InvitationData } from "@/lib/invitation-data";

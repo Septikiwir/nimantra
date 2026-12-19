@@ -17,6 +17,12 @@ import {
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
 export const revalidate = 60;
+// Artikel CMS diprarender + ISR; slug baru tetap dilayani dinamis
+// lalu ikut ter-cache (dynamicParams bawaan true).
+export async function generateStaticParams() {
+  const content = await loadLandingContent();
+  return content.blog.articles.map((article) => ({ slug: article.slug }));
+}
 
 export async function generateMetadata({
   params,

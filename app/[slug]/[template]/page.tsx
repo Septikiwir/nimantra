@@ -13,6 +13,7 @@ import {
 import type { InvitationData } from "@/lib/invitation-data";
 import { isTemplateId } from "@/lib/templates";
 import { notFound, redirect } from "next/navigation";
+import "@/lib/template-fonts";
 
 // Only the template named in the URL is loaded for a guest; importing all
 // of them statically would ship every template in one bundle. The valid

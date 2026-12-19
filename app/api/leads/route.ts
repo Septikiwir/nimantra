@@ -2,36 +2,30 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { validateLeadInput } from "@/lib/lead-validation";
 import { IMPERSONATION_HEADER } from "@/lib/workspace-access";
+import { clientIp, consumeRateLimit, hashIp } from "@/lib/server-whatsapp";
+import { createHmac } from "node:crypto";
 
 /**
  * Public write path for landing lead forms (order + partner).
  * Same pattern as guest RSVP/wishes: validated server-side, honeypot,
- * in-memory rate limit per IP+kind, inserted with the service-role
+ * persistent rate limit per IP-hash+kind, inserted with the service-role
  * client. The `lead_submissions` table has RLS on with no anon
  * policies, so this route is the only way in and only the admin API
  * (authenticated) can read submissions back.
  */
 
 const RATE_LIMIT_MAX = 5;
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_WINDOW_SECONDS = 10 * 60;
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
-function clientIp(request: Request): string {
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const parts = forwarded.split(",").map((p) => p.trim()).filter(Boolean);
-    if (parts.length > 0) return parts[parts.length - 1];
-  }
-  return "unknown";
-}
-
-function rateLimited(key: string): boolean {
+function rateLimitedMemory(key: string): boolean {
   const now = Date.now();
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    if (buckets.size > 5000) {
+      for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
+    }
+    buckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_SECONDS * 1000 });
     return false;
   }
   bucket.count += 1;
@@ -60,13 +54,6 @@ export async function POST(request: Request) {
   }
   const lead = validated.value;
 
-  if (rateLimited(`lead:${clientIp(request)}:${lead.kind}`)) {
-    return NextResponse.json(
-      { error: "Terlalu banyak kiriman, coba lagi beberapa menit lagi." },
-      { status: 429 }
-    );
-  }
-
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) {
@@ -79,6 +66,32 @@ export async function POST(request: Request) {
   const supabase = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  // Rate limit persisten bersama antar instance; IP mentah tidak
+  // disimpan, hanya hash. Fallback in-memory bila RPC belum ada.
+  const ip = clientIp(request) || "unknown";
+  const pepper = process.env.WHATSAPP_CLAIM_PEPPER || "";
+  const ipHash =
+    pepper.length >= 32
+      ? hashIp(ip, pepper)
+      : createHmac("sha256", serviceKey)
+          .update(`nimantra:public-rate-limit-ip:v1:${ip}`)
+          .digest("hex");
+  const bucket = `lead:${lead.kind}:${ipHash}`.slice(0, 200);
+  const limited = await consumeRateLimit(
+    supabase,
+    bucket,
+    RATE_LIMIT_MAX,
+    RATE_LIMIT_WINDOW_SECONDS
+  );
+  const isLimited = limited.ok
+    ? !limited.allowed
+    : rateLimitedMemory(bucket);
+  if (isLimited) {
+    return NextResponse.json(
+      { error: "Terlalu banyak kiriman, coba lagi beberapa menit lagi." },
+      { status: 429 }
+    );
+  }
   const { error } = await supabase.from("lead_submissions").insert([
     {
       kind: lead.kind,

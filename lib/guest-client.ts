@@ -63,15 +63,21 @@ export type GuestWish = {
 };
 
 /** Baca ucapan + hitungan RSVP lewat route server per slug. */
-export async function fetchGuestWishes(slug: string): Promise<{
+export async function fetchGuestWishes(
+  slug: string,
+  options: { fresh?: boolean } = {}
+): Promise<{
   wishes: GuestWish[];
   stats: { hadir: number; tidakHadir: number };
   rsvpAttendance: { name: string; attendance: string }[];
 }> {
   try {
+    // Respons boleh di-cache CDN 30 detik per slug; setelah tamu
+    // mengirim ucapan/RSVP, fresh melewati cache agar kirimannya
+    // langsung terlihat.
     const response = await fetch(
-      `/api/wishes?slug=${encodeURIComponent(slug)}`,
-      { cache: "no-store" }
+      `/api/wishes?slug=${encodeURIComponent(slug)}${options.fresh ? `&fresh=${Date.now()}` : ""}`,
+      options.fresh ? { cache: "no-store" } : undefined
     );
     if (!response.ok) return { wishes: [], stats: { hadir: 0, tidakHadir: 0 }, rsvpAttendance: [] };
     const data = (await response.json()) as {
