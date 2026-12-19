@@ -13,7 +13,12 @@ export const metadata: Metadata = {
     "Hubungi Nimantra lewat WhatsApp, email, Instagram, atau TikTok untuk bertanya dan memesan undangan pernikahan digital.",
 };
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ paket?: string }>;
+}) {
+  const { paket } = await searchParams;
   const content = await loadLandingContent();
   const { contact, contactPage } = content;
   const whatsapp = contact.whatsapp || ENV_WHATSAPP;
@@ -101,7 +106,15 @@ export default async function ContactPage() {
               <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 18px" }}>
                 Lengkapi detail singkat di bawah agar tim kami bisa langsung menyiapkan rekomendasinya.
               </p>
-              <NimantraOrderForm content={content} source="contact-us" />
+              <NimantraOrderForm
+                content={content}
+                source="contact-us"
+                defaultPackage={
+                  content.packages.find(
+                    (p) => p.name.toLowerCase() === (paket || "").toLowerCase()
+                  )?.name ?? content.packages[0]?.name
+                }
+              />
             </div>
           </div>
         </section>

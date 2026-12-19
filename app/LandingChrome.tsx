@@ -409,7 +409,7 @@ const PLATFORM_GROUPS: NavGroup[] = [
     items: [
       {
         href: "/#fitur",
-        label: "RSVP Real-Time",
+        label: "RSVP Tamu",
         iconPath:
           "M9 11l3 3L21 5M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10",
       },
@@ -432,7 +432,7 @@ const PLATFORM_GROUPS: NavGroup[] = [
     items: [
       {
         href: "/katalog",
-        label: "24+ Tema Eksklusif",
+        label: "24 Tema Pilihan",
         iconPath: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
       },
       {
@@ -733,7 +733,7 @@ export function LandingNav({ content }: { content: LandingContent }) {
             <span className={styles.announcePrefix}>Pembaruan Terbaru</span>
             <span className={styles.announceDivider} aria-hidden="true">|</span>
             <span>
-              <strong>Nimantra Studio:</strong> {content.templates.length} Tema Eksklusif Siap Pakai —{" "}
+              <strong>Nimantra Studio:</strong> {content.templates.length} Template Pilihan —{" "}
               <strong>Lihat Katalog →</strong>
             </span>
           </Link>
@@ -900,7 +900,7 @@ export function LandingNav({ content }: { content: LandingContent }) {
                 setModalOpen(true);
               }}
             >
-              Pesan Gratis
+              Konsultasi Gratis
             </button>
             <button
               type="button"
@@ -1111,7 +1111,7 @@ export function LandingNav({ content }: { content: LandingContent }) {
                 setModalOpen(true);
               }}
             >
-              Pesan Gratis
+              Konsultasi Gratis
             </button>
           </nav>
         )}
@@ -1161,7 +1161,7 @@ export function LandingCta({
   title,
   subtitle,
   message = "Halo Nimantra, saya ingin membuat undangan digital.",
-  chips = ["Aktif instan", "Bebas revisi data", "Support WhatsApp"],
+  chips,
 }: {
   content: LandingContent;
   title?: string;
@@ -1170,6 +1170,13 @@ export function LandingCta({
   chips?: [string, string, string];
 }) {
   const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
+  const shownChips =
+    chips ??
+    ([
+      "Dibantu sampai jadi",
+      "Revisi sesuai paket",
+      whatsapp ? "Support WhatsApp" : "Konsultasi via form",
+    ] as [string, string, string]);
   return (
     <section className={styles.preFooterWrap}>
       <div className={styles.preFooterStage}>
@@ -1218,9 +1225,9 @@ export function LandingCta({
                 <path d="M320 48 L323 56 L331 59 L323 62 L320 70 L317 62 L309 59 L317 56 Z" fill="rgba(255, 255, 255, 0.75)" stroke="none" />
                 <path d="M102 68 L104 74 L110 76 L104 78 L102 84 L100 78 L94 76 L100 74 Z" fill="rgba(255, 255, 255, 0.65)" stroke="none" />
               </svg>
-              <span className={styles.preFooterPill}>✓ {chips[0]}</span>
-              <span className={styles.preFooterPill}>★ {chips[1]}</span>
-              <span className={styles.preFooterPill}>💬 {chips[2]}</span>
+              <span className={styles.preFooterPill}>✓ {shownChips[0]}</span>
+              <span className={styles.preFooterPill}>★ {shownChips[1]}</span>
+              <span className={styles.preFooterPill}>💬 {shownChips[2]}</span>
             </div>
           </div>
         </div>
@@ -1347,7 +1354,8 @@ export function LandingFaqSection({
 export function LandingFooter({ content }: { content: LandingContent }) {
   const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
   const [subInput, setSubInput] = useState("");
-  const [subStatus, setSubStatus] = useState(false);
+  const [subStatus, setSubStatus] = useState<"idle" | "sending" | "saved" | "failed">("idle");
+  const [subMessage, setSubMessage] = useState("");
 
   return (
     <>
@@ -1362,9 +1370,24 @@ export function LandingFooter({ content }: { content: LandingContent }) {
               <h2 className={styles.footerNewsletterTitle}>Dapatkan inspirasi tema &amp; promo</h2>
               <form
                 className={styles.footerNewsletterForm}
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  if (subInput.trim()) setSubStatus(true);
+                  const email = subInput.trim();
+                  if (!email || subStatus === "sending") return;
+                  setSubStatus("sending");
+                  const result = await submitLead({
+                    kind: "newsletter",
+                    source: "footer",
+                    email,
+                  });
+                  if (result.ok) {
+                    setSubStatus("saved");
+                    setSubMessage("Terima kasih! Email kamu sudah tersimpan.");
+                    setSubInput("");
+                  } else {
+                    setSubStatus("failed");
+                    setSubMessage(result.message);
+                  }
                 }}
               >
                 <input
@@ -1374,13 +1397,16 @@ export function LandingFooter({ content }: { content: LandingContent }) {
                   value={subInput}
                   onChange={(e) => setSubInput(e.target.value)}
                 />
-                <button type="submit" className={styles.btnSmall} style={{ padding: "8px 18px" }}>
-                  Langganan
+                <button type="submit" className={styles.btnSmall} style={{ padding: "8px 18px" }} disabled={subStatus === "sending"}>
+                  {subStatus === "sending" ? "Menyimpan…" : "Langganan"}
                 </button>
               </form>
-              {subStatus && (
-                <p style={{ margin: 0, fontSize: "0.82rem", color: "#daffe3" }} role="status">
-                  Terima kasih! Email kamu sudah dicatat.
+              {(subStatus === "saved" || subStatus === "failed") && (
+                <p
+                  style={{ margin: 0, fontSize: "0.82rem", color: subStatus === "saved" ? "#daffe3" : "#ffd9d9" }}
+                  role={subStatus === "saved" ? "status" : "alert"}
+                >
+                  {subMessage}
                 </p>
               )}
               <div className={styles.footerSpecialLinks}>
@@ -1414,7 +1440,7 @@ export function LandingFooter({ content }: { content: LandingContent }) {
             <div className={styles.footerMatrix}>
               <nav className={styles.footerCol} aria-label="Platform">
                 <h3>Platform</h3>
-                <Link href="/#fitur">RSVP Real-Time</Link>
+                <Link href="/#fitur">RSVP Tamu</Link>
                 <Link href="/#fitur">Amplop QRIS</Link>
                 <Link href="/#fitur">Ucapan &amp; Doa</Link>
                 <Link href="/#fitur">Galeri Foto &amp; Video</Link>
@@ -1442,21 +1468,25 @@ export function LandingFooter({ content }: { content: LandingContent }) {
                 <Link href="/blog">Blog &amp; Panduan</Link>
                 <Link href="/#faq">FAQ</Link>
                 <Link href="/contact-us">Hubungi Kami</Link>
-                <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>
-                  Chat WhatsApp
-                </a>
+                {whatsapp ? (
+                  <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>
+                    Chat WhatsApp
+                  </a>
+                ) : (
+                  <Link href="/contact-us">Form Konsultasi</Link>
+                )}
               </nav>
             </div>
           </div>
 
           <div className={styles.footerUtility}>
             <div className={styles.footerAddresses}>
-              {content.contact.address || "Studio Nimantra Indonesia"}
+              {content.contact.address}
               {content.contact.hours ? ` • ${content.contact.hours}` : ""}
             </div>
             <div className={styles.footerBadges}>
               <span className={styles.footerBadge}>SSL Secured</span>
-              <span className={styles.footerBadge}>QRIS Ready</span>
+              <span className={styles.footerBadge}>Amplop QRIS</span>
               <span className={styles.footerBadge}>Mobile First</span>
               <span className={styles.footerBadge}>Cloud CDN</span>
             </div>

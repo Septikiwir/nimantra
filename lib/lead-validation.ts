@@ -2,7 +2,7 @@
 // split out so it can be unit-tested without Supabase/Next. Mirrors the
 // guest RSVP/wishes pattern: allowlist fields, honeypot, length caps.
 
-export const LEAD_KINDS = ["order", "partner"] as const;
+export const LEAD_KINDS = ["order", "partner", "newsletter"] as const;
 export type LeadKind = (typeof LEAD_KINDS)[number];
 
 export const BUSINESS_TYPES = [
@@ -61,6 +61,10 @@ const FIELDS: Record<LeadKind, { required: string[]; optional: string[] }> = {
   partner: {
     required: ["name", "whatsapp", "businessName", "city", "businessType"],
     optional: ["monthlyClients", "note"],
+  },
+  newsletter: {
+    required: ["email"],
+    optional: [],
   },
 };
 
@@ -126,7 +130,12 @@ export function validateLeadInput(
     else if (key === "whatsapp") whatsapp = phoneDigits(field.value);
     else if (field.value) payload[key] = field.value;
   }
-  if (whatsapp.length < 9 || whatsapp.length > 15) {
+  if (kind === "newsletter") {
+    const email = payload.email || "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      return { ok: false, error: "Alamat email tidak valid" };
+    }
+  } else if (whatsapp.length < 9 || whatsapp.length > 15) {
     return { ok: false, error: "Nomor WhatsApp tidak valid" };
   }
   if (kind === "partner" && !(BUSINESS_TYPES as readonly string[]).includes(payload.businessType)) {

@@ -10,17 +10,17 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
   // Harga/testimoni/FAQ dummy terisi penuh, bukan placeholder kosong.
   assert.deepEqual(d.packages.map((pkg) => pkg.price), ["Rp 99.000", "Rp 149.000", "Rp 249.000"]);
   assert.equal(d.packages.filter((pkg) => pkg.highlighted).length, 1);
-  assert.equal(d.testimonials.length, 3);
-  assert.ok(d.testimonials.every((t) => t.detail.includes("(contoh)")));
+  // Testimoni contoh tidak tampil publik; kosong sampai ada yang asli.
+  assert.equal(d.testimonials.length, 0);
   assert.equal(d.faqs.length, 8);
   assert.ok(d.faqs.every((f) => f.answer.length > 40));
   // Kontak/sosial dummy terisi; WhatsApp sengaja kosong agar tombol chat
   // tidak mengarah ke nomor dummy milik orang lain.
   assert.equal(d.contact.whatsapp, "");
-  assert.match(d.contact.email, /@/);
-  assert.match(d.contact.instagram, /^https:\/\/instagram\.com\//);
-  assert.match(d.contact.tiktok, /^https:\/\/tiktok\.com\//);
-  assert.match(d.contact.address, /dummy/);
+  assert.equal(d.contact.email, "");
+  assert.equal(d.contact.instagram, "");
+  assert.equal(d.contact.tiktok, "");
+  assert.equal(d.contact.address, "");
   assert.ok(d.contact.hours.length > 0);
   const text = JSON.stringify(DEFAULT_LANDING_CONTENT).toLowerCase();
   assert.equal(text.includes("4.000"), false);
@@ -34,11 +34,15 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
 });
 
 test("normalize falls back to dummy for malformed input", () => {
-  assert.deepEqual(normalizeLandingContent(null), DEFAULT_LANDING_CONTENT);
-  assert.deepEqual(normalizeLandingContent("x"), DEFAULT_LANDING_CONTENT);
+  // Selama WhatsApp kosong, copy default yang menyebut WhatsApp
+  // diluruskan ke form konsultasi saat normalisasi.
+  const normalized = normalizeLandingContent(null);
+  assert.equal(normalized.hero.title, DEFAULT_LANDING_CONTENT.hero.title);
+  assert.doesNotMatch(normalized.hero.subtitle, /lewat WhatsApp/);
+  assert.equal(normalizeLandingContent("x").hero.title, DEFAULT_LANDING_CONTENT.hero.title);
   const partial = normalizeLandingContent({ hero: { title: "Judul baru" } });
   assert.equal(partial.hero.title, "Judul baru");
-  assert.equal(partial.hero.subtitle, DEFAULT_LANDING_CONTENT.hero.subtitle);
+  assert.doesNotMatch(partial.hero.subtitle, /lewat WhatsApp/);
 });
 
 test("normalize sanitizes urls and whatsapp", () => {
@@ -72,7 +76,9 @@ test("partner defaults exist and old CMS docs gain them", () => {
   assert.doesNotMatch(partner.commission, /dummy/);
   assert.equal(partner.faqs.length, 6);
   const oldDoc = normalizeLandingContent({ hero: { title: "Judul lama" } });
-  assert.deepEqual(oldDoc.partner, partner);
+  assert.equal(oldDoc.partner.title, partner.title);
+  assert.equal(oldDoc.partner.sections.length, partner.sections.length);
+  assert.doesNotMatch(JSON.stringify(oldDoc.partner), /di CMS|dummy contoh/);
   const edited = normalizeLandingContent({
     partner: { commission: "Komisi 20% per pesanan.", sections: [{ title: "Syarat", body: "- Poin" }] },
   });
@@ -91,7 +97,7 @@ test("blog/about/contact dummy defaults exist and old CMS docs gain them", () =>
   assert.equal(d.contactPage.checklist.length, 4);
   const oldDoc = normalizeLandingContent({ hero: { title: "Judul lama" } });
   assert.deepEqual(oldDoc.blog, d.blog);
-  assert.deepEqual(oldDoc.about, d.about);
+  assert.doesNotMatch(oldDoc.about.story, /contoh awal|di CMS/);
   assert.deepEqual(oldDoc.contactPage, d.contactPage);
   const edited = normalizeLandingContent({
     blog: { articles: [{ slug: "Artikel Baru!", title: "Baru", body: "Isi" }] },
@@ -147,4 +153,33 @@ test("dua jalur kemitraan vendor terisi default dan bisa diedit CMS", () => {
   });
   assert.equal(edited.partner.vendorPlans[0].price, "Rp 499.000");
   assert.equal(edited.partner.vendorPlans[0].quota, "20 undangan/bulan");
+});
+
+test("batch 1: demo fiktif, dummy CMS dan klaim WhatsApp diluruskan", () => {
+  const content = normalizeLandingContent({
+    templates: [{ version: "taman-kaca", demoUrl: "/raymond-lusi/taman-kaca" }],
+    testimonials: [
+      { name: "A & B", detail: "Jakarta (contoh)", quote: "Bagus" },
+      { name: "C & D", detail: "Bandung", quote: "Asli" },
+    ],
+    contact: {
+      email: "halo@nimantra.id",
+      instagram: "https://instagram.com/nimantra.id",
+      address: "Jakarta (alamat dummy — ganti di CMS)",
+    },
+    partner: {
+      vendorPlans: [{ name: "Bronze", price: "Rp 449.000/bulan", quota: "15 kredit" }],
+      sections: [{ title: "Syarat", body: "Isi resmi. Ketentuan contoh ini bisa diubah di CMS." }],
+    },
+  });
+  assert.equal(content.templates[0].demoUrl, "/demo/taman-kaca");
+  assert.deepEqual(content.testimonials.map((t) => t.name), ["C & D"]);
+  assert.equal(content.contact.email, "");
+  assert.equal(content.contact.instagram, "");
+  assert.equal(content.contact.address, "");
+  assert.equal(content.partner.vendorPlans[0].price, "Rp 449.000");
+  assert.equal(content.partner.sections[0].body, "Isi resmi.");
+  assert.ok(
+    DEFAULT_LANDING_CONTENT.templates.every((t) => t.demoUrl === `/demo/${t.version}`)
+  );
 });

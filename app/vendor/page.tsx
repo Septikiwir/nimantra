@@ -60,7 +60,7 @@ export default async function VendorPage() {
                   rel={whatsapp ? "noopener noreferrer" : undefined}
                   className={styles.btnSecondary}
                 >
-                  Daftar via WhatsApp →
+                  {whatsapp ? "Daftar via WhatsApp" : "Isi Form Kemitraan"} →
                 </a>
                 <Link href="/katalog" className={styles.btnOutline}>
                   Lihat Katalog
@@ -111,7 +111,7 @@ export default async function VendorPage() {
                       </span>
                       <span className={styles.partnerPlanPrice}>
                         {plan.price}
-                        <small>/bulan</small>
+                        <small>sekali bayar</small>
                         {publicSignupEnabled() && (
                           <Link
                             href={`/login?intent=${plan.name.trim().toLowerCase()}`}
@@ -174,7 +174,7 @@ export default async function VendorPage() {
         <LandingCta
           content={content}
           title="Siap menawarkan Nimantra ke klienmu?"
-          subtitle="Ceritakan kebutuhanmu lewat WhatsApp. Tanpa biaya pendaftaran, tanpa minimum pemesanan."
+          subtitle={whatsapp ? "Ceritakan kebutuhanmu lewat WhatsApp. Tanpa biaya pendaftaran, tanpa minimum pemesanan." : "Ceritakan kebutuhanmu lewat form kemitraan. Tanpa biaya pendaftaran, tanpa minimum pemesanan."}
           message="Halo Nimantra, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital."
         />
       </main>

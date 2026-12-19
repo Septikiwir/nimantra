@@ -19,6 +19,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import type { InvitationData } from "@/lib/invitation-data";
 import styles from "./page.module.css";
 
@@ -876,6 +877,114 @@ function dummyData(version: string): InvitationData {
   };
 }
 
+
+/** Render satu template dalam mode pratinjau (kiriman tamu mati). */
+function renderTemplate(
+  v: string,
+  data: InvitationData,
+  opened: boolean,
+  onOpenedChange?: (opened: boolean) => void
+) {
+  return (
+    v === "sogan-keraton" ? (
+  <TemplateSoganKeraton data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "priangan-teduh" ? (
+  <TemplatePrianganTeduh data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "songket-minang" ? (
+  <TemplateSongketMinang data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "kamboja-bali" ? (
+  <TemplateKambojaBali data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "ulos-danau" ? (
+  <TemplateUlosDanau data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "pucuk-melayu" ? (
+  <TemplatePucukMelayu data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "mihrab-zamrud" ? (
+  <TemplateMihrabZamrud data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "hong-emas" ? (
+  <TemplateHongEmas data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "surat-sepia" ? (
+  <TemplateSuratSepia data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "kapel-putih" ? (
+  <TemplateKapelPutih data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "angin-samudra" ? (
+  <TemplateAnginSamudra data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "ilustrasi-berdua" ? (
+  <TemplateIlustrasiBerdua data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "taman-sage" ? (
+  <TemplateTamanSage data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "noir-sinematik" ? (
+  <TemplateNoirSinematik data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "beludru-burgundy" ? (
+  <TemplateBeludruBurgundy data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "pastel-seoul" ? (
+  <TemplatePastelSeoul data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "taman-kaca" ? (
+  <TemplateTamanKaca data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "terakota-rustic" ? (
+  <TemplateTerakotaRustic data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "editorial-gading" ? (
+  <TemplateEditorialGading data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "monogram-sakinah" ? (
+  <TemplateMonogramSakinah data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "v2" ? (
+  <TemplateV2 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "v3" ? (
+  <TemplateV3 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : v === "v4" ? (
+  <TemplateV4 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+) : (
+  <TemplateV1 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+)
+  );
+}
+
+/**
+ * Undangan demo publik: data pasangan fiktif dari dummy katalog,
+ * mode pratinjau sehingga RSVP/ucapan tidak pernah terkirim dan
+ * amplop digital tidak menampilkan rekening sungguhan.
+ */
+export function DemoInvitation({ version }: { version: string }) {
+  const v = version.toLowerCase();
+  const [opened, setOpened] = useState(false);
+  const [data] = useState<InvitationData>(() => {
+    const dummy = dummyData(v);
+    return { ...dummy, payment: [] };
+  });
+  return (
+    <div style={{ maxWidth: 430, margin: "0 auto", position: "relative" }}>
+      {renderTemplate(v, data, opened, setOpened)}
+      <div
+        role="note"
+        style={{
+          position: "fixed",
+          left: "50%",
+          transform: "translateX(-50%)",
+          bottom: 14,
+          zIndex: 9999,
+          display: "flex",
+          gap: 10,
+          alignItems: "center",
+          maxWidth: "calc(100vw - 24px)",
+          padding: "9px 14px",
+          borderRadius: 999,
+          background: "rgba(1, 57, 168, 0.94)",
+          color: "#ffffff",
+          fontSize: 12.5,
+          fontWeight: 600,
+          boxShadow: "0 10px 30px rgba(1, 40, 120, 0.35)",
+          textAlign: "center",
+          lineHeight: 1.35,
+        }}
+      >
+        <span>Undangan contoh · data fiktif · RSVP &amp; ucapan tidak dikirim</span>
+        <Link href="/katalog" style={{ color: "#ffffff", textDecoration: "underline" }}>
+          Katalog
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function CatalogPreview({ version }: { version: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -933,55 +1042,7 @@ export default function CatalogPreview({ version }: { version: string }) {
               transform: `scale(${scale})`,
             }}
           >
-            {v === "sogan-keraton" ? (
-              <TemplateSoganKeraton data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "priangan-teduh" ? (
-              <TemplatePrianganTeduh data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "songket-minang" ? (
-              <TemplateSongketMinang data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "kamboja-bali" ? (
-              <TemplateKambojaBali data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "ulos-danau" ? (
-              <TemplateUlosDanau data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "pucuk-melayu" ? (
-              <TemplatePucukMelayu data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "mihrab-zamrud" ? (
-              <TemplateMihrabZamrud data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "hong-emas" ? (
-              <TemplateHongEmas data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "surat-sepia" ? (
-              <TemplateSuratSepia data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "kapel-putih" ? (
-              <TemplateKapelPutih data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "angin-samudra" ? (
-              <TemplateAnginSamudra data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "ilustrasi-berdua" ? (
-              <TemplateIlustrasiBerdua data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "taman-sage" ? (
-              <TemplateTamanSage data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "noir-sinematik" ? (
-              <TemplateNoirSinematik data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "beludru-burgundy" ? (
-              <TemplateBeludruBurgundy data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "pastel-seoul" ? (
-              <TemplatePastelSeoul data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "taman-kaca" ? (
-              <TemplateTamanKaca data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "terakota-rustic" ? (
-              <TemplateTerakotaRustic data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "editorial-gading" ? (
-              <TemplateEditorialGading data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "monogram-sakinah" ? (
-              <TemplateMonogramSakinah data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "v2" ? (
-              <TemplateV2 data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "v3" ? (
-              <TemplateV3 data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : v === "v4" ? (
-              <TemplateV4 data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            ) : (
-              <TemplateV1 data={data} slug="pratinjau-katalog" preview previewOpened={false} />
-            )}
+            {renderTemplate(v, data, false)}
           </div>
         ) : (
           <div className={styles.catalogSkeleton}>

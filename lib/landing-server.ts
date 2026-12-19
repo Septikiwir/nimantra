@@ -24,10 +24,11 @@ export const loadLandingContent = cache(async (): Promise<LandingContent> => {
     );
 
     const result = await Promise.race([query, timeout]);
-    if (!result || result.error || !result.data) return DEFAULT_LANDING_CONTENT;
+    if (!result || result.error || !result.data)
+      return normalizeLandingContent(DEFAULT_LANDING_CONTENT);
     return normalizeLandingContent(result.data.content);
   } catch {
-    return DEFAULT_LANDING_CONTENT;
+    return normalizeLandingContent(DEFAULT_LANDING_CONTENT);
   }
 });
 
