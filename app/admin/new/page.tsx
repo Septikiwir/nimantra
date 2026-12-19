@@ -10,6 +10,12 @@ import { FormSection, AdvancedFields, RequiredMark } from "../FormAccordion";
 import InvitationPreview from "../InvitationPreview";
 import { templateLabel } from "@/lib/templates";
 import TemplateTierField from "../TemplateTierField";
+import {
+  MemberLimitBar,
+  nowWibTime,
+  todayWib,
+  useMemberFormNotify,
+} from "../MemberFormChrome";
 import { brandingRight, type PlanKey } from "@/lib/entitlements";
 import { PERSONAL_PACKAGES, TRIAL, isPersonalPackageCode } from "@/lib/plans";
 
@@ -26,6 +32,24 @@ type PaymentCard = {
 export default function NewInvitationPage() {
   const base = useDashboardBase();
   const router = useRouter();
+  // Permukaan member (/dashboard): toast kanan atas + chip batas +
+  // warning field. Permukaan admin tetap alert() dan tampilan lama.
+  const isMember = base === "/dashboard";
+  const { notify, toastNode } = useMemberFormNotify(isMember);
+  const [slugWarning, setSlugWarning] = useState("");
+  const [savedAt, setSavedAt] = useState("");
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!isMember || !dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isMember, dirty]);
+  const confirmLeave = (e: React.MouseEvent) => {
+    if (isMember && dirty && !window.confirm("Perubahan belum tersimpan. Tetap tinggalkan halaman ini?")) {
+      e.preventDefault();
+    }
+  };
   // Satu kunci idempotensi per sesi form: klik ganda/retry pembuatan
   // undangan vendor tidak memotong kredit dua kali.
   const createIdempotencyKey = useRef(`create-${crypto.randomUUID()}`);
@@ -248,7 +272,7 @@ export default function NewInvitationPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!slug) {
-      alert("Please enter a Slug URL in the 'Basic Info' tab before uploading media.");
+      notify("warning", "Isi Slug URL di bagian Konfigurasi sebelum mengunggah media.");
       return;
     }
     setUploading(prev => ({ ...prev, [field]: true }));
@@ -273,8 +297,9 @@ export default function NewInvitationPage() {
       
       const publicUrl = result.publicUrl;
       applyUploadedUrl(field, publicUrl);
+      if (isMember) notify("success", "Berkas terunggah. Foto otomatis dikompresi ke WebP; QRIS tetap PNG tajam.");
       URL.revokeObjectURL(localPreviewUrl);
-    } catch (err) { alert("Gagal mengunggah: " + (err instanceof Error ? err.message : String(err))); }
+    } catch (err) { notify("error", "Gagal mengunggah: " + (err instanceof Error ? err.message : String(err))); }
     finally { setUploading(prev => ({ ...prev, [field]: false })); }
   };
 
@@ -282,23 +307,24 @@ export default function NewInvitationPage() {
     const files = e.target.files;
     if (!files) return;
     if (!slug) {
-      alert("Please enter a Slug URL in the 'Basic Info' tab before uploading gallery photos.");
+      notify("warning", "Isi Slug URL di bagian Konfigurasi sebelum mengunggah foto galeri.");
       return;
     }
     const allowedFiles = featureLock
       ? Array.from(files).slice(0, Math.max(0, featureLock.galleryMax - gallery.length))
       : Array.from(files);
     if (allowedFiles.length === 0) {
-      alert(`Galeri ${featureLock?.label} maksimal ${featureLock?.galleryMax} foto.`);
+      notify("warning", `Galeri ${featureLock?.label} maksimal ${featureLock?.galleryMax} foto.`);
       return;
     }
     if (allowedFiles.length < files.length) {
-      alert(`Hanya ${allowedFiles.length} foto ditambahkan: galeri ${featureLock?.label} maksimal ${featureLock?.galleryMax} foto.`);
+      notify("warning", `Hanya ${allowedFiles.length} foto ditambahkan: galeri ${featureLock?.label} maksimal ${featureLock?.galleryMax} foto.`);
     }
     setUploading(prev => ({ ...prev, gallery: true }));
     const localUrls = allowedFiles.map(f => URL.createObjectURL(f));
     setGallery(prev => [...prev, ...localUrls.map(src => ({ src, isLandscape: false }))]);
     const newUrls: string[] = [];
+    let galleryFailures = 0;
     for (let i = 0; i < allowedFiles.length; i++) {
       const file = allowedFiles[i];
       const fileExt = file.name.split('.').pop();
@@ -318,11 +344,16 @@ export default function NewInvitationPage() {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Gagal mengunggah');
         newUrls.push(result.publicUrl);
-      } catch (err) { console.error(err); }
+      } catch (err) { console.error(err); galleryFailures += 1; }
     }
     setGallery(prev => { const kept = prev.filter(g => !localUrls.includes(g.src)); return [...kept, ...newUrls.map(src => ({ src, isLandscape: false }))]; });
     localUrls.forEach(u => URL.revokeObjectURL(u));
     setUploading(prev => ({ ...prev, gallery: false }));
+    if (isMember && galleryFailures > 0) {
+      notify("error", `${galleryFailures} foto galeri gagal diunggah. Foto lain yang berhasil tetap ditambahkan.`);
+    } else if (isMember && newUrls.length > 0) {
+      notify("success", `${newUrls.length} foto galeri terunggah dan otomatis dikompresi ke WebP.`);
+    }
   };
 
   // Hapus foto galeri: file Nimantra dihapus permanen dari storage
@@ -342,16 +373,23 @@ export default function NewInvitationPage() {
         const payload = await response.json().catch(() => null);
         if (!response.ok) throw new Error(payload?.error || "Gagal menghapus foto");
       } catch (err) {
-        alert("Gagal menghapus foto: " + (err instanceof Error ? err.message : String(err)));
+        notify("error", "Gagal menghapus foto: " + (err instanceof Error ? err.message : String(err)));
         return;
       }
     }
     setGallery(prev => prev.filter((_, i) => i !== idx));
+    if (isMember) notify("success", "Foto galeri dihapus.");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!slug) return alert("Slug URL wajib diisi.");
+    if (!slug.trim()) {
+      setSlugWarning("Slug URL wajib diisi sebelum undangan dibuat.");
+      notify("warning", "Slug URL wajib diisi.");
+      setOpenSections(prev => prev.includes("konfigurasi") ? prev : [...prev, "konfigurasi"]);
+      requestAnimationFrame(() => document.getElementById("form-slug-input")?.focus());
+      return;
+    }
     setLoading(true);
     const content = {
       couple: {
@@ -396,12 +434,19 @@ export default function NewInvitationPage() {
         throw new Error(result.error || 'Gagal membuat undangan');
       }
 
-      alert("Undangan berhasil dibuat."); 
-      router.push(base);
+      setDirty(false);
+      setSavedAt(nowWibTime());
+      notify("success", "Undangan berhasil dibuat.");
+      if (isMember) {
+        // Beri waktu toast kanan atas terbaca sebelum pindah halaman.
+        setTimeout(() => router.push(base), 1200);
+      } else {
+        router.push(base);
+      }
     } catch (err) {
       setLoading(false);
       console.error("API Error:", err);
-      alert("Error: " + (err instanceof Error ? err.message : String(err)));
+      notify("error", err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -457,7 +502,8 @@ export default function NewInvitationPage() {
   };
 
   return (
-    <div className="admin-form-page w-full animate-fade-in">
+    <div className="admin-form-page w-full animate-fade-in" onInput={() => { if (isMember) setDirty(true); }}>
+      {toastNode}
       {/* Header */}
       <header className="mb-4 md:mb-6">
         <div className="flex items-start justify-between">
@@ -466,7 +512,7 @@ export default function NewInvitationPage() {
             <p className="admin-p text-xs md:text-sm">Isi detail undangan, lalu simpan. Bagian form dapat dilompat lewat navigasi di bawah.</p>
           </div>
           <div className="hidden md:flex gap-3">
-            <Link href={base} className="admin-btn admin-btn-ghost">Batal</Link>
+            <Link href={base} className="admin-btn admin-btn-ghost" onClick={confirmLeave}>Batal</Link>
             <button onClick={handleSubmit} disabled={loading || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary">
               {loading ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Buat Undangan</>)}
             </button>
@@ -486,6 +532,7 @@ export default function NewInvitationPage() {
           </p>
         </div>
       )}
+      {isMember && <MemberLimitBar featureLock={featureLock} galleryCount={gallery.length} />}
       <nav className="admin-form-nav" aria-label="Navigasi bagian form">
         {[["konfigurasi","Konfigurasi"],["mempelai","Mempelai"],["acara","Acara"],["aset","Aset"],["kutipan","Kutipan"],["galeri","Galeri"],["kisah","Kisah"],["pembayaran","Pembayaran"]].map(([id,label]) => (
           <a key={id} href={`#form-${id}`} onClick={(e) => goToSection(e, id)} className={activeSection === id ? "active" : undefined} aria-current={activeSection === id ? "true" : undefined}>{label}</a>
@@ -501,8 +548,9 @@ export default function NewInvitationPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               <div className="admin-form-group">
                 <label className="admin-label">Slug URL<RequiredMark /></label>
-                <input type="text" className="admin-input" value={slug || ""} onChange={e => setSlug(e.target.value)} />
+                <input id="form-slug-input" type="text" className="admin-input" value={slug || ""} aria-invalid={isMember && slugWarning ? true : undefined} aria-describedby={isMember && slugWarning ? "slug-warning" : undefined} onChange={e => { setSlug(e.target.value); if (slugWarning) setSlugWarning(""); }} />
                 <span className="admin-helper">nimantra.vercel.app/<strong>{slug || '...'}</strong> — huruf kecil, angka, dan tanda hubung.</span>
+                {isMember && slugWarning && <p className="admin-form-warning" id="slug-warning" role="alert">{slugWarning}</p>}
               </div>
               <TemplateTierField plan={planKey} value={template} onChange={setTemplate} />
             </div>
@@ -560,7 +608,7 @@ export default function NewInvitationPage() {
         {/* Event Section */}
         <FormSection {...sectionProps("acara")} title="Detail Acara">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6">
-              <div><label style={labelStyle}>Tanggal Acara<RequiredMark /></label><input type="date" className="admin-input" value={event.date || ""} onChange={e => handleEventDate(e.target.value)} /></div>
+              <div><label style={labelStyle}>Tanggal Acara<RequiredMark /></label><input type="date" className="admin-input" value={event.date || ""} aria-invalid={isMember && event.date && event.date < todayWib() ? true : undefined} aria-describedby={isMember && event.date && event.date < todayWib() ? "event-date-warning" : undefined} onChange={e => handleEventDate(e.target.value)} />{isMember && event.date && event.date < todayWib() && <p className="admin-form-warning" id="event-date-warning" role="alert">Tanggal acara sudah lewat. Hitung mundur akan menunjukkan 00 sampai tanggal diperbarui.</p>}</div>
               <div><label style={labelStyle}>Tanggal Tampil</label><input type="text" className="admin-input" value={event.displayDate || ""} readOnly={!manualDateText} onChange={e => setEvent({...event, displayDate: e.target.value})} /></div>
               <div><label style={labelStyle}>Hari</label><input type="text" className="admin-input" value={event.day || ""} readOnly={!manualDateText} onChange={e => setEvent({...event, day: e.target.value})} /></div>
             </div>
@@ -805,8 +853,10 @@ export default function NewInvitationPage() {
 
       {/* Sticky Action Bar */}
       <div className="admin-sticky-bar">
+         {isMember && savedAt && !dirty && <span className="member-saved-status" role="status">Tersimpan {savedAt} WIB</span>}
+         {isMember && dirty && <span className="member-saved-status member-saved-dirty" role="status">Perubahan belum tersimpan</span>}
          <span className="admin-required-summary" role="status">{requiredMissing > 0 ? `${requiredMissing} field wajib belum terisi` : "Semua field wajib terisi"}</span>
-         <Link href={base} className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }}>
+         <Link href={base} className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }} onClick={confirmLeave}>
            Batal
          </Link>
          <button type="button" onClick={handleSubmit} disabled={loading || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary" style={{ minHeight: 44, width: "100%", maxWidth: "300px" }}>
