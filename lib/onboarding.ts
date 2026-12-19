@@ -1,3 +1,4 @@
+import { normalizeIndonesianWhatsapp } from "./whatsapp-claim.ts";
 import {
   PERSONAL_PACKAGES,
   VENDOR_PLANS,
@@ -60,11 +61,13 @@ function cleanText(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
 }
 
-/** Normalisasi WhatsApp Indonesia ke format internasional tanpa +. */
+/**
+ * Normalisasi ketat WhatsApp seluler Indonesia ke digit E.164 tanpa
+ * "+" (08.../628.../+628...). Nomor rumah/asing/terlalu pendek
+ * menghasilkan "" agar validasi menolaknya, bukan menebak.
+ */
 export function normalizeWhatsapp(value: unknown): string {
-  let digits = typeof value === "string" ? value.replace(/[^0-9]/g, "") : "";
-  if (digits.startsWith("0")) digits = `62${digits.slice(1)}`;
-  return digits;
+  return normalizeIndonesianWhatsapp(value) || "";
 }
 
 export function validateOnboarding(
@@ -84,8 +87,12 @@ export function validateOnboarding(
   if (displayName.length < 2) return { ok: false, error: "Nama tampilan wajib diisi" };
 
   const whatsapp = normalizeWhatsapp(input.whatsapp);
-  if (!/^62[0-9]{8,13}$/.test(whatsapp)) {
-    return { ok: false, error: "Nomor WhatsApp tidak valid" };
+  if (!whatsapp) {
+    return {
+      ok: false,
+      error:
+        "Nomor WhatsApp tidak valid. Gunakan nomor seluler Indonesia, mis. 081234567890.",
+    };
   }
 
   const businessName = cleanText(input.businessName, 100);

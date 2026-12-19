@@ -128,7 +128,20 @@ export default function NewInvitationPage() {
         const payload = await response.json().catch(() => null);
         if (!active || !response.ok || !payload?.account) return;
         const account = payload.account;
-        if (account.role !== "member" || account.accountKind === "vendor") return;
+        if (account.role !== "member") return;
+        if (account.accountKind === "vendor") {
+          // Vendor tanpa plan yang trialnya tersedia membuat undangan
+          // trial: kunci fitur trial + tampilkan aturan klaim nomor.
+          if (!account.currentPlanCode && account.trialState === "available") {
+            setFeatureLock({
+              label: "Trial",
+              video: true,
+              music: true,
+              galleryMax: TRIAL.galleryMax,
+            });
+          }
+          return;
+        }
         const entitlement = Array.isArray(payload.personalEntitlements)
           ? payload.personalEntitlements[0]
           : null;
@@ -397,6 +410,19 @@ export default function NewInvitationPage() {
           </div>
         </div>
       </header>
+      {featureLock?.label === "Trial" && (
+        <div className="admin-card" style={{ marginBottom: 16 }} role="note">
+          <strong>Undangan trial</strong>
+          <p className="admin-p" style={{ marginTop: 6 }}>
+            Aktif 7 hari, galeri maks 10 foto, tanpa video, musik, dan
+            nama tamu di opening, RSVP &amp; ucapan belum bisa dikirim.
+            Menyimpan undangan ini mengklaim nomor WhatsApp akunmu untuk
+            trial: satu nomor hanya satu trial lintas akun pribadi dan
+            vendor, tanpa kode OTP. Periksa nomor di dashboard sebelum
+            menyimpan bila ragu.
+          </p>
+        </div>
+      )}
       <nav className="admin-form-nav" aria-label="Navigasi bagian form">
         {[["konfigurasi","Konfigurasi"],["mempelai","Mempelai"],["acara","Acara"],["aset","Aset"],["kutipan","Kutipan"],["galeri","Galeri"],["kisah","Kisah"],["pembayaran","Pembayaran"]].map(([id,label]) => (
           <a key={id} href={`#form-${id}`} onClick={(e) => goToSection(e, id)} className={activeSection === id ? "active" : undefined} aria-current={activeSection === id ? "true" : undefined}>{label}</a>

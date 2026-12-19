@@ -218,7 +218,13 @@ export default function OnboardingPage() {
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   required
+                  aria-describedby="whatsapp-help"
                 />
+                <p id="whatsapp-help" className="text-sm text-slate-500" style={{ marginTop: 6 }}>
+                  {intent === "trial"
+                    ? "Satu nomor WhatsApp hanya bisa dipakai satu kali trial, lintas akun pribadi dan vendor. Kami tidak mengirim kode OTP: nomor dicatat sebagai klaim unik saat undangan trial dibuat, jadi gunakan nomor milikmu sendiri dan periksa kembali ketikannya."
+                    : "Nomor ini untuk kontak layanan. Membeli paket/plan berbayar tidak wajib klaim nomor; klaim satu nomor satu trial hanya berlaku bila nanti kamu mengambil trial."}
+                </p>
               </div>
 
               {kind === "vendor" && (

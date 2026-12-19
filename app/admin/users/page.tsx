@@ -73,6 +73,12 @@ type Detail = {
     }[];
   } | null;
   orders: OrderRow[];
+  whatsappClaim?: {
+    status: string;
+    source: string | null;
+    claimedAt: string | null;
+    releasedAt: string | null;
+  };
   entitlements?: OrderRow[];
   invitations: InvitationRow[];
   trialInvitation: InvitationRow | null;
@@ -607,6 +613,42 @@ export default function AdminUsersPage() {
             {detail.user.whatsapp ? ` · WA ${detail.user.whatsapp}` : ""}
             {detail.user.suspendReason ? ` · suspend: ${detail.user.suspendReason}` : ""}
             {detail.user.invitedAt ? ` · diundang ${formatDate(detail.user.invitedAt)}` : ""}
+          </p>
+          <p className="admin-p">
+            Klaim nomor WhatsApp trial:{" "}
+            <strong>
+              {detail.whatsappClaim?.status === "active"
+                ? `aktif sejak ${formatDate(detail.whatsappClaim.claimedAt)} (${detail.whatsappClaim.source || "trial"})`
+                : detail.whatsappClaim?.status === "released"
+                  ? `sudah dilepas ${formatDate(detail.whatsappClaim.releasedAt)}`
+                  : detail.whatsappClaim?.status === "schema_missing"
+                    ? "belum diaktifkan (SQL Tahap 7 belum dijalankan)"
+                    : "belum ada klaim"}
+            </strong>
+            {detail.whatsappClaim?.status === "active" && (
+              <>
+                {" "}
+                <button
+                  className="admin-btn admin-btn-ghost"
+                  disabled={busy !== null}
+                  onClick={() => {
+                    const reason = window.prompt(
+                      "Alasan melepas klaim nomor (wajib, tercatat di audit). Melepas klaim tidak mengembalikan jatah trial akun ini:"
+                    );
+                    if (!reason || reason.trim().length < 3) return;
+                    void act("whatsapp-release", async () => {
+                      await postJson(
+                        `/api/admin/users/${detail.user.userId}/whatsapp-claim/release`,
+                        { reason: reason.trim() }
+                      );
+                      return "Klaim nomor dilepas dan tercatat di audit.";
+                    });
+                  }}
+                >
+                  Lepas Klaim Nomor
+                </button>
+              </>
+            )}
           </p>
           <p className="admin-p">
             Saldo kredit: <strong>{detail.credit?.available ?? 0}</strong>
