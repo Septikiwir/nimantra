@@ -1,0 +1,134 @@
+import { NextResponse } from "next/server";
+import { requireAccount } from "@/lib/server-auth";
+import {
+  brandingRight,
+  extractInvitationStoragePath,
+  validateBrandingProfile,
+  PLAN_LABEL,
+} from "@/lib/entitlements";
+import {
+  BATCH2_SQL_HINT,
+  fetchBrandingProfile,
+  isMissingBatch2Schema,
+  resolveAccountPlan,
+} from "@/lib/server-entitlements";
+
+/**
+ * Profil branding vendor milik akun login. Profil ini hanya sumber
+ * snapshot: undangan yang sudah dibuat tidak berubah saat profil
+ * diubah. Hak tampil ditentukan plan undangan (Starter/Bronze
+ * branded + kredit Nimantra; Silver/Gold white-label).
+ */
+export async function GET(request: Request) {
+  const auth = await requireAccount(request, { allowPending: true });
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+  const plan = await resolveAccountPlan(auth.supabase, auth.account);
+  const result = await fetchBrandingProfile(auth.supabase, auth.userId);
+  if (!result.ok) {
+    return NextResponse.json({
+      profile: null,
+      plan,
+      planLabel: PLAN_LABEL[plan],
+      right: brandingRight(plan),
+      schemaMissing: result.schemaMissing,
+    });
+  }
+  return NextResponse.json({
+    profile: result.profile,
+    plan,
+    planLabel: PLAN_LABEL[plan],
+    right: brandingRight(plan),
+    schemaMissing: false,
+  });
+}
+
+export async function PUT(request: Request) {
+  const auth = await requireAccount(request);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+  if (auth.account.account_kind !== "vendor") {
+    return NextResponse.json(
+      { error: "Profil branding hanya untuk akun vendor." },
+      { status: 403 }
+    );
+  }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const validated = validateBrandingProfile(body);
+  if (!validated.ok) {
+    return NextResponse.json({ error: validated.error }, { status: 400 });
+  }
+  const profile = validated.value;
+
+  // Logo harus file branding hasil unggahan akun ini sendiri yang
+  // sudah terkonfirmasi storage (dihitung kuota akun ini).
+  if (profile.logoUrl) {
+    const path = extractInvitationStoragePath(profile.logoUrl);
+    if (!path || !path.includes("/branding/")) {
+      return NextResponse.json(
+        { error: "Logo brand harus diunggah lewat panel Branding Vendor, bukan URL eksternal." },
+        { status: 400 }
+      );
+    }
+    const { data: object, error } = await auth.supabase
+      .from("storage_objects")
+      .select("account_id, status")
+      .eq("path", path)
+      .maybeSingle();
+    if (error) {
+      return NextResponse.json(
+        { error: isMissingBatch2Schema(error) ? BATCH2_SQL_HINT : "Gagal memeriksa logo brand" },
+        { status: isMissingBatch2Schema(error) ? 503 : 500 }
+      );
+    }
+    if (!object || object.account_id !== auth.userId || object.status !== "committed") {
+      return NextResponse.json(
+        { error: "Logo brand bukan file unggahan akun ini. Unggah ulang logo di panel Branding Vendor." },
+        { status: 403 }
+      );
+    }
+  }
+
+  const { data, error } = await auth.supabase
+    .from("vendor_branding_profiles")
+    .upsert(
+      {
+        account_id: auth.userId,
+        brand_name: profile.brandName,
+        logo_url: profile.logoUrl,
+        accent_color: profile.accentColor,
+        link_url: profile.linkUrl,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "account_id" }
+    )
+    .select("brand_name, logo_url, accent_color, link_url, updated_at")
+    .single();
+  if (error) {
+    return NextResponse.json(
+      { error: isMissingBatch2Schema(error) ? BATCH2_SQL_HINT : "Gagal menyimpan profil branding" },
+      { status: isMissingBatch2Schema(error) ? 503 : 500 }
+    );
+  }
+  const plan = await resolveAccountPlan(auth.supabase, auth.account);
+  return NextResponse.json({
+    profile: {
+      brandName: data.brand_name,
+      logoUrl: data.logo_url,
+      accentColor: data.accent_color,
+      linkUrl: data.link_url,
+      updatedAt: data.updated_at,
+    },
+    plan,
+    planLabel: PLAN_LABEL[plan],
+    right: brandingRight(plan),
+    schemaMissing: false,
+  });
+}

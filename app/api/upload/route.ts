@@ -6,6 +6,17 @@ import {
 } from "@/lib/server-auth";
 import { canUploadToSlug, isSuperAdmin } from "@/lib/account-access";
 import { isTrialAccount } from "@/lib/trial";
+import {
+  extractInvitationStoragePath,
+  formatBytes,
+} from "@/lib/entitlements";
+import {
+  BATCH2_SQL_HINT,
+  fetchStorageUsage,
+  isMissingBatch2Schema,
+  resolveAccountPlan,
+} from "@/lib/server-entitlements";
+import { isIdempotencyKey } from "@/lib/vendor-credit";
 import sharp from "sharp";
 
 // Only the media types the admin form actually uploads. The stored extension
@@ -40,7 +51,7 @@ function imageProfile(folder: string, hint: string) {
   if (hint.includes("logo")) return { maxWidth: 800, quality: 90 };
   return { maxWidth: 1600, quality: 88 };
 }
-const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quote"];
+const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quote", "branding"];
 const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 
 export async function POST(request: Request) {
@@ -80,11 +91,30 @@ export async function POST(request: Request) {
     // final path so uploads cannot escape the invitation folder or overwrite
     // existing files.
     const segments = requestedPath.split("/").filter(Boolean);
-    const slug = (segments[0] || "").toLowerCase();
     const folder = segments[1] || "";
+    const isBrandingUpload = folder === "branding";
+    // Logo branding tidak terikat slug undangan: folder akun ditentukan
+    // server dari sesi, segmen slug dari browser diabaikan (anti-IDOR).
+    const slug = isBrandingUpload
+      ? `account-${auth.userId}`
+      : (segments[0] || "").toLowerCase();
+    if (isBrandingUpload) {
+      if (auth.account.account_kind !== "vendor" || isSuperAdmin(auth.account)) {
+        return NextResponse.json(
+          { error: "Logo branding hanya untuk akun vendor." },
+          { status: 403 }
+        );
+      }
+      if (!file.type.startsWith("image/") || file.type === "image/gif") {
+        return NextResponse.json(
+          { error: "Logo brand harus gambar JPG, PNG, WebP, atau AVIF." },
+          { status: 400 }
+        );
+      }
+    }
     if (
       segments.length < 2 ||
-      slug.length > 80 ||
+      slug.length > 120 ||
       !SLUG_PATTERN.test(slug) ||
       !ALLOWED_FOLDERS.includes(folder) ||
       requestedPath.includes("..") ||
@@ -95,7 +125,8 @@ export async function POST(request: Request) {
 
     let existingEntitlement: string | null = null;
     let existingPackage: string | null = null;
-    if (!isSuperAdmin(auth.account)) {
+    let existingInvitationId: string | null = null;
+    if (!isSuperAdmin(auth.account) && !isBrandingUpload) {
       const { data: existing, error: existingError } = await auth.supabase
         .from("invitations")
         .select("id, owner_id, deleted_at, entitlement_type, package_code")
@@ -118,6 +149,7 @@ export async function POST(request: Request) {
       if (exists) {
         existingEntitlement = existing?.entitlement_type ?? null;
         existingPackage = existing?.package_code ?? null;
+        existingInvitationId = existing?.id ?? null;
       }
     }
 
@@ -126,7 +158,7 @@ export async function POST(request: Request) {
     // pribadi video hanya Premium (musik terbuka semua paket berbayar).
     // Undangan yang sudah ada menentukan paketnya; undangan baru
     // mengikuti plan akun (hak paket lunas tercatat di current_plan).
-    if (!isSuperAdmin(auth.account)) {
+    if (!isSuperAdmin(auth.account) && !isBrandingUpload) {
       const isVideo = file.type.startsWith("video/");
       const isAudio = file.type.startsWith("audio/");
       const trialInvitation =
@@ -185,7 +217,9 @@ export async function POST(request: Request) {
             storedContentType = "image/webp";
           }
         } else {
-          const { maxWidth, quality } = imageProfile(folder, hint);
+          const { maxWidth, quality } = isBrandingUpload
+            ? { maxWidth: 800, quality: 90 }
+            : imageProfile(folder, hint);
           buffer = await sharp(buffer)
             .rotate()
             .resize({ width: maxWidth, withoutEnlargement: true })
@@ -206,6 +240,75 @@ export async function POST(request: Request) {
 
     const path = `${slug}/${folder}/${Date.now()}-${randomUUID()}.${storedExtension}`;
 
+    // Kuota storage per akun (Batch 2): byte AKTUAL setelah konversi
+    // WebP/kompresi direservasi atomik sebelum file naik. Upload
+    // bersamaan tidak bisa menembus kuota; kegagalan upload/commit
+    // melepas reservasi sehingga kuota tidak terbakar.
+    const plan = await resolveAccountPlan(auth.supabase, auth.account);
+    const usage = await fetchStorageUsage(auth.supabase, auth.account, plan);
+    const quotaBytes = usage.quotaBytes;
+    const headerKey = request.headers.get("idempotency-key");
+    const idempotencyKey = isIdempotencyKey(headerKey)
+      ? headerKey
+      : `upload-${randomUUID()}`;
+    let metered = false;
+
+    const reserve = await auth.supabase.rpc("reserve_storage", {
+      p_account_id: auth.userId,
+      p_invitation_id: existingInvitationId,
+      p_slug: slug,
+      p_path: path,
+      p_bytes: buffer.length,
+      p_mime_type: storedContentType,
+      p_idempotency_key: idempotencyKey,
+      p_quota_bytes: quotaBytes,
+      p_source: isBrandingUpload ? "branding" : "upload",
+    });
+    if (reserve.error) {
+      const message = reserve.error.message || "";
+      if (message.startsWith("STORAGE_QUOTA_EXCEEDED")) {
+        const used = usage.committedBytes + usage.reservedBytes;
+        return NextResponse.json(
+          {
+            error:
+              `Storage penuh: terpakai ${formatBytes(used)}` +
+              (quotaBytes !== null ? ` dari ${formatBytes(quotaBytes)}` : "") +
+              `, sisa ${formatBytes(Math.max(0, (quotaBytes ?? used) - used))}, ` +
+              `file ini ${formatBytes(buffer.length)} setelah kompresi. ` +
+              "Hapus media lama di form/dashboard atau upgrade paket untuk menambah ruang.",
+            storage: {
+              usedBytes: used,
+              quotaBytes,
+              remainingBytes: Math.max(0, (quotaBytes ?? used) - used),
+              fileBytes: buffer.length,
+            },
+          },
+          { status: 413 }
+        );
+      }
+      if (isMissingBatch2Schema(reserve.error) || message.startsWith("ACCOUNT_NOT_FOUND")) {
+        // Pra-SQL: member gagal tertutup dengan petunjuk jujur;
+        // admin utama lama tetap bisa upload (tidak terukur) agar
+        // operasional tidak berhenti sebelum SQL dijalankan.
+        if (!isSuperAdmin(auth.account)) {
+          return NextResponse.json({ error: BATCH2_SQL_HINT }, { status: 503 });
+        }
+      } else {
+        console.error("[upload] reserve failed:", message);
+        return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+      }
+    } else {
+      metered = true;
+    }
+
+    const releaseReservation = async () => {
+      if (!metered) return;
+      await auth.supabase.rpc("release_storage", {
+        p_account_id: auth.userId,
+        p_path: path,
+      });
+    };
+
     const { error } = await auth.supabase.storage
       .from("invitations")
       .upload(path, buffer, {
@@ -217,16 +320,136 @@ export async function POST(request: Request) {
       });
 
     if (error) {
+      await releaseReservation();
       return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    if (metered) {
+      const commit = await auth.supabase.rpc("commit_storage", {
+        p_account_id: auth.userId,
+        p_path: path,
+        p_bytes: buffer.length,
+        p_quota_bytes: quotaBytes,
+      });
+      if (commit.error) {
+        // File tidak boleh hidup tanpa metadata: hapus dari bucket,
+        // lepas reservasi, laporkan gagal.
+        await auth.supabase.storage.from("invitations").remove([path]);
+        await releaseReservation();
+        console.error("[upload] commit failed:", commit.error.message);
+        return NextResponse.json(
+          { error: "Upload gagal dicatat kuotanya. Coba lagi." },
+          { status: 500 }
+        );
+      }
     }
 
     const {
       data: { publicUrl },
     } = auth.supabase.storage.from("invitations").getPublicUrl(path);
 
-    return NextResponse.json({ publicUrl, path });
+    return NextResponse.json({
+      publicUrl,
+      path,
+      bytes: buffer.length,
+      storageMetered: metered,
+    });
   } catch (err) {
     console.error("Upload API Error:", err);
     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
   }
+}
+
+/**
+ * Hapus media Nimantra dan bebaskan kuota SETELAH file terkonfirmasi
+ * terhapus dari bucket. Hanya pemilik metadata (atau pemilik undangan
+ * untuk media legacy tanpa metadata) dan admin utama. URL eksternal
+ * ditolak: bukan file Nimantra, tidak dihitung, tidak dihapus server.
+ */
+export async function DELETE(request: Request) {
+  const auth = await requireAccount(request);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const input = (body || {}) as Record<string, unknown>;
+  const path =
+    extractInvitationStoragePath(input.url) ||
+    (typeof input.path === "string" &&
+    extractInvitationStoragePath(
+      `https://storage.invalid/storage/v1/object/public/invitations/${input.path}`
+    ));
+  if (!path) {
+    return NextResponse.json(
+      { error: "Hanya file storage Nimantra yang bisa dihapus lewat sini." },
+      { status: 400 }
+    );
+  }
+
+  const { data: object, error: objectError } = await auth.supabase
+    .from("storage_objects")
+    .select("account_id, bytes, status, slug")
+    .eq("path", path)
+    .maybeSingle();
+  if (objectError && !isMissingBatch2Schema(objectError)) {
+    console.error("[upload-delete] lookup failed:", objectError.message);
+    return NextResponse.json({ error: "Gagal memeriksa media" }, { status: 500 });
+  }
+
+  let ownerId: string | null = object?.account_id ?? null;
+  if (!object) {
+    // Media legacy tanpa metadata: kepemilikan dari slug undangan.
+    const slug = path.split("/")[0];
+    if (slug.startsWith("account-")) {
+      ownerId = slug.slice("account-".length);
+    } else {
+      const { data: invitation } = await auth.supabase
+        .from("invitations")
+        .select("owner_id")
+        .eq("slug", slug)
+        .maybeSingle();
+      ownerId = invitation?.owner_id ?? null;
+    }
+  }
+  if (!isSuperAdmin(auth.account) && ownerId !== auth.userId) {
+    return NextResponse.json({ error: "Media tidak ditemukan" }, { status: 404 });
+  }
+  if (object?.status === "deleted") {
+    return NextResponse.json({ success: true, freedBytes: 0, alreadyDeleted: true });
+  }
+
+  const { error: removeError } = await auth.supabase.storage
+    .from("invitations")
+    .remove([path]);
+  if (removeError) {
+    return NextResponse.json(
+      { error: "File belum terhapus dari storage; kuota belum dibebaskan. Coba lagi." },
+      { status: 502 }
+    );
+  }
+
+  let freedBytes = 0;
+  if (object && ownerId) {
+    const marked = await auth.supabase.rpc("mark_storage_deleted", {
+      p_account_id: ownerId,
+      p_path: path,
+    });
+    if (marked.error) {
+      console.error("[upload-delete] mark failed:", marked.error.message);
+      return NextResponse.json(
+        {
+          error:
+            "File sudah terhapus tetapi catatan kuota gagal diperbarui. Hubungi admin Nimantra untuk rekonsiliasi.",
+        },
+        { status: 500 }
+      );
+    }
+    freedBytes = object.status === "committed" ? object.bytes : 0;
+  }
+  return NextResponse.json({ success: true, freedBytes });
 }

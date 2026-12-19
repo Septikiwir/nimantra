@@ -4,9 +4,15 @@ import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { guestContentForEntitlement, invitationExpired } from "@/lib/trial";
 import TrialGuestShell from "./TrialGuestShell";
+import GuestShell from "./GuestShell";
+import {
+  guestTemplateDecision,
+  parseBrandingSnapshot,
+  planKeyForInvitation,
+} from "@/lib/entitlements";
 import type { InvitationData } from "@/lib/invitation-data";
 import { isTemplateId } from "@/lib/templates";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 // Only the template named in the URL is loaded for a guest; importing all
 // of them statically would ship every template in one bundle. The valid
@@ -41,6 +47,7 @@ const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/Fina
 // fetching the same invitation twice. Only the content column is needed.
 type InvitationRow = {
   content: InvitationData | null;
+  template_version?: string | null;
   is_active?: boolean;
   entitlement_type?: string | null;
   package_code?: string | null;
@@ -73,7 +80,7 @@ const getInvitation = cache(
     } = await client
       .from("invitations")
       .select(
-        "content, is_active, entitlement_type, package_code, expires_at, guest_submissions_enabled, deleted_at"
+        "content, template_version, is_active, entitlement_type, package_code, expires_at, guest_submissions_enabled, deleted_at"
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -100,6 +107,7 @@ const getInvitation = cache(
 
 type Props = {
   params: Promise<{ slug: string; template: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 // --- Dynamic Metadata Generation ---
@@ -157,6 +165,7 @@ export async function generateMetadata(
 
 export default async function InvitationPage({
   params,
+  searchParams,
 }: Props) {
   const { slug, template } = await params;
 
@@ -221,6 +230,29 @@ export default async function InvitationPage({
     );
   }
 
+  // Tier template (Batch 2): template tersimpan selalu boleh tampil
+  // (grandfather undangan lama). Segmen URL template lain hanya
+  // dirender bila tier-nya sesuai hak paket undangan; selain itu
+  // tamu diarahkan ke template tersimpan, parameter nama tamu utuh.
+  const plan = planKeyForInvitation(
+    invitation.entitlement_type,
+    invitation.package_code
+  );
+  const decision = guestTemplateDecision(
+    plan,
+    invitation.template_version,
+    template
+  );
+  if (decision.redirect) {
+    const query = new URLSearchParams();
+    const incoming = searchParams ? await searchParams : {};
+    for (const [key, value] of Object.entries(incoming)) {
+      if (typeof value === "string") query.set(key, value);
+    }
+    const suffix = query.toString() ? `?${query.toString()}` : "";
+    redirect(`/${slug}/${decision.render}${suffix}`);
+  }
+
   const isTrial = invitation.entitlement_type === "trial";
   const guestContent = guestContentForEntitlement(
     (invitation.content || {}) as unknown as Record<string, unknown>,
@@ -232,9 +264,20 @@ export default async function InvitationPage({
   // 3. Render template berdasarkan parameter [template] di URL.
   // Undangan trial dibungkus TrialGuestShell: tanda trial, nama tamu
   // opening disembunyikan, form RSVP/ucapan tidak bisa dikirim.
-  const element = renderTemplate(template, guestContent, slug);
+  const element = renderTemplate(decision.render, guestContent, slug);
   if (!element) return notFound();
-  return isTrial ? <TrialGuestShell>{element}</TrialGuestShell> : element;
+  // Watermark/branding di shell route, bukan komponen template:
+  // V1–V4 utuh, cover tetap terkunci sampai Buka Undangan.
+  const branding = parseBrandingSnapshot(
+    (guestContent as unknown as Record<string, unknown>).brandingSnapshot,
+    plan
+  );
+  const shelled = (
+    <GuestShell plan={plan} branding={branding}>
+      {element}
+    </GuestShell>
+  );
+  return isTrial ? <TrialGuestShell>{shelled}</TrialGuestShell> : shelled;
 }
 
 function renderTemplate(template: string, data: InvitationData, slug: string) {

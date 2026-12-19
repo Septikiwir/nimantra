@@ -321,6 +321,7 @@ export async function requireAuthenticatedAdmin(
 export type OwnedInvitation = {
   id: string;
   slug: string;
+  template_version?: string | null;
   owner_id: string | null;
   deleted_at?: string | null;
   entitlement_type?: string | null;
@@ -347,7 +348,7 @@ export async function requireInvitationOwner(
 
   let result = await auth.supabase
     .from("invitations")
-    .select("id, slug, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled")
+    .select("id, slug, template_version, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled")
     .eq(column, value)
     .maybeSingle();
 
@@ -378,6 +379,7 @@ export async function requireInvitationOwner(
   const invitation: OwnedInvitation = {
     id: row.id,
     slug: row.slug,
+    template_version: row.template_version ?? null,
     owner_id: row.owner_id ?? null,
     deleted_at: row.deleted_at ?? null,
     entitlement_type: row.entitlement_type ?? null,

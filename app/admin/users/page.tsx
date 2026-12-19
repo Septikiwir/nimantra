@@ -8,6 +8,7 @@ import {
   type PersonalPackageCode,
   type VendorPlanCode,
 } from "@/lib/plans";
+import { formatBytes } from "@/lib/entitlements";
 
 type UserRow = {
   userId: string;
@@ -22,6 +23,12 @@ type UserRow = {
   whatsapp: string | null;
   creditBalance: number;
   invitationCount: number;
+  storage?: {
+    usedBytes: number;
+    legacyBytes: number;
+    legacyCount: number;
+    quotaBytes: number | null;
+  };
   createdAt: string;
 };
 
@@ -73,6 +80,23 @@ type Detail = {
     }[];
   } | null;
   orders: OrderRow[];
+  storage?: {
+    planLabel: string;
+    usedBytes: number;
+    legacyBytes: number;
+    legacyCount: number;
+    objectCount: number;
+    quotaBytes: number | null;
+    remainingBytes: number | null;
+    overrideBytes: number | null;
+    schemaMissing: boolean;
+  };
+  brandingProfile?: {
+    brandName: string;
+    logoUrl: string;
+    accentColor: string;
+    linkUrl: string;
+  } | null;
   whatsappClaim?: {
     status: string;
     source: string | null;
@@ -193,6 +217,8 @@ export default function AdminUsersPage() {
   const [inviteKind, setInviteKind] = useState<"personal" | "vendor">("vendor");
   const [inviteName, setInviteName] = useState("");
   const [inviteReason, setInviteReason] = useState("");
+  const [storageOverrideMb, setStorageOverrideMb] = useState("");
+  const [storageOverrideReason, setStorageOverrideReason] = useState("");
   const actionKeys = React.useRef<Record<string, string>>({});
   const loadSeq = React.useRef(0);
 
@@ -549,6 +575,20 @@ export default function AdminUsersPage() {
           <button className="admin-btn admin-btn-ghost" disabled={busy !== null} onClick={() => void exportCsv()}>
             Ekspor CSV
           </button>
+          <button
+            className="admin-btn admin-btn-ghost"
+            disabled={busy !== null}
+            title="Catat media lama tanpa metadata sebagai legacy_unmetered (tidak dihitung kuota)"
+            onClick={() => {
+              if (!window.confirm("Rekonsiliasi media lama di bucket storage? File tanpa metadata dicatat legacy_unmetered dan tidak dihitung kuota akun.")) return;
+              void act("storage-reconcile", async () => {
+                const payload = await postJson("/api/admin/storage/reconcile", {});
+                return `Rekonsiliasi selesai: ${payload.scanned} objek dipindai, ${payload.registered} legacy baru tercatat, ${payload.alreadyRegistered} sudah bermetadata, ${payload.skippedUnknownOwner} dilewati (pemilik tidak dikenal)${payload.truncated ? "; pemindaian terpotong 2.000 objek, jalankan lagi" : ""}.`;
+              });
+            }}
+          >
+            Rekonsiliasi Storage Legacy
+          </button>
         </div>
       </div>
 
@@ -557,15 +597,15 @@ export default function AdminUsersPage() {
           <thead>
             <tr>
               <th>Akun</th><th>Jenis / Role</th><th>Status</th>
-              <th>Plan / Trial</th><th>Kredit</th><th>Undangan</th>
+              <th>Plan / Trial</th><th>Kredit</th><th>Undangan</th><th>Storage</th>
               <th style={{ textAlign: "right" }}>Aksi</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7}>Memuat akun…</td></tr>
+              <tr><td colSpan={8}>Memuat akun…</td></tr>
             ) : users.length === 0 ? (
-              <tr><td colSpan={7}>Tidak ada akun yang cocok.</td></tr>
+              <tr><td colSpan={8}>Tidak ada akun yang cocok.</td></tr>
             ) : (
               users.map((user) => (
                 <tr key={user.userId}>
@@ -579,6 +619,11 @@ export default function AdminUsersPage() {
                   <td>{user.currentPlanCode || `trial: ${user.trialState}`}</td>
                   <td>{user.accountKind === "vendor" ? user.creditBalance : "—"}</td>
                   <td>{user.invitationCount}</td>
+                  <td>
+                    {user.storage
+                      ? `${formatBytes(user.storage.usedBytes)}${user.storage.quotaBytes !== null ? ` / ${formatBytes(user.storage.quotaBytes)}` : " / tanpa batas"}${user.storage.legacyCount > 0 ? ` · legacy ${formatBytes(user.storage.legacyBytes)}` : ""}`
+                      : "—"}
+                  </td>
                   <td style={{ textAlign: "right" }}>
                     <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
                       onClick={() => openDetail(user.userId)}>Detail</button>
@@ -659,6 +704,104 @@ export default function AdminUsersPage() {
               ? ` · hak paket belum terpakai: ${detail.entitlements?.map((row) => row.productCode).join(", ")}`
               : ""}
           </p>
+
+          <div style={{ margin: "14px 0", padding: 14, border: "1px solid #e2e8f0", borderRadius: 12 }}>
+            <strong>Storage &amp; branding</strong>
+            {detail.storage?.schemaMissing ? (
+              <p className="admin-p" style={{ marginTop: 6 }}>
+                Pencatatan storage belum diaktifkan (SQL Batch 2 belum dijalankan).
+              </p>
+            ) : detail.storage ? (
+              <p className="admin-p" style={{ marginTop: 6 }}>
+                {detail.storage.planLabel}: terpakai{" "}
+                <strong>{formatBytes(detail.storage.usedBytes)}</strong>
+                {detail.storage.quotaBytes !== null
+                  ? ` dari ${formatBytes(detail.storage.quotaBytes)} · sisa ${formatBytes(detail.storage.remainingBytes ?? 0)}`
+                  : " · tanpa batas kuota"}
+                {` · ${detail.storage.objectCount} file tercatat`}
+                {detail.storage.legacyCount > 0
+                  ? ` · legacy ${detail.storage.legacyCount} file (${formatBytes(detail.storage.legacyBytes)}, tidak dihitung)`
+                  : ""}
+                {detail.storage.overrideBytes !== null
+                  ? ` · override aktif ${formatBytes(detail.storage.overrideBytes)}`
+                  : " · kuota default plan"}
+                {detail.brandingProfile
+                  ? ` · branding: ${detail.brandingProfile.brandName}`
+                  : detail.user.accountKind === "vendor"
+                    ? " · branding belum diisi"
+                    : ""}
+              </p>
+            ) : null}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10, alignItems: "end" }}>
+              <label style={{ display: "grid", gap: 4 }}>
+                <span className="admin-label">Override kuota (MB)</span>
+                <input
+                  className="admin-input"
+                  inputMode="numeric"
+                  placeholder="Mis. 5120"
+                  value={storageOverrideMb}
+                  onChange={(e) => setStorageOverrideMb(e.target.value)}
+                  style={{ width: 140 }}
+                />
+              </label>
+              <label style={{ display: "grid", gap: 4, flex: "1 1 220px" }}>
+                <span className="admin-label">Alasan override (wajib, audit)</span>
+                <input
+                  className="admin-input"
+                  value={storageOverrideReason}
+                  onChange={(e) => setStorageOverrideReason(e.target.value)}
+                  placeholder="Mis. klien korporat, disetujui 19 Des"
+                />
+              </label>
+              <button
+                className="admin-btn admin-btn-primary"
+                disabled={busy !== null}
+                onClick={() => {
+                  const mb = Number(storageOverrideMb);
+                  if (!Number.isFinite(mb) || mb < 0) {
+                    setError("Override kuota harus angka MB >= 0.");
+                    return;
+                  }
+                  if (storageOverrideReason.trim().length < 3) {
+                    setError("Alasan override wajib diisi minimal 3 karakter.");
+                    return;
+                  }
+                  const intent = `storage-override:${detail.user.userId}:${mb}:${storageOverrideReason.trim()}`;
+                  void act("storage-override", async () => {
+                    await postJson(`/api/admin/users/${detail.user.userId}/storage`, {
+                      quotaBytes: Math.round(mb * 1024 * 1024),
+                      reason: storageOverrideReason.trim(),
+                      idempotencyKey: keyFor(intent),
+                    });
+                    return `Override storage ${formatBytes(Math.round(mb * 1024 * 1024))} tersimpan dan tercatat di audit.`;
+                  });
+                }}
+              >
+                Simpan Override
+              </button>
+              <button
+                className="admin-btn admin-btn-ghost"
+                disabled={busy !== null}
+                onClick={() => {
+                  if (storageOverrideReason.trim().length < 3) {
+                    setError("Alasan override wajib diisi minimal 3 karakter.");
+                    return;
+                  }
+                  const intent = `storage-override-clear:${detail.user.userId}:${storageOverrideReason.trim()}`;
+                  void act("storage-override-clear", async () => {
+                    await postJson(`/api/admin/users/${detail.user.userId}/storage`, {
+                      quotaBytes: null,
+                      reason: storageOverrideReason.trim(),
+                      idempotencyKey: keyFor(intent),
+                    });
+                    return "Override storage dihapus; kuota kembali ke default plan dan tercatat di audit.";
+                  });
+                }}
+              >
+                Kembali ke Default Plan
+              </button>
+            </div>
+          </div>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0" }}>
             {detail.user.status === "suspended" ? (
