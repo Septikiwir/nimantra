@@ -22,8 +22,11 @@ import Image from "next/image";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
-import { supabase } from "@/lib/supabase";
-import { submitGuestRsvp, submitGuestWish } from "@/lib/guest-client";
+import {
+  fetchGuestWishes,
+  submitGuestRsvp,
+  submitGuestWish,
+} from "@/lib/guest-client";
 import { googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/lib/event-date";
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
 import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
@@ -2510,33 +2513,17 @@ export default function InvitationEngine({
     setToken(params.get("token") || "");
   }, [preview]);
 
-  // Real wishes + RSVP counts, read anon like the legacy templates.
+  // Real wishes + RSVP counts, dibaca lewat route server per slug
+  // (bukan query anon langsung yang filternya bisa dihilangkan).
   // Preview/catalog never fetch: dummy slug, dummy data above.
   useEffect(() => {
     if (preview) return;
     let cancelled = false;
     (async () => {
-      const [wishRes, hadirRes, tidakRes] = await Promise.all([
-        supabase
-          .from("wishes")
-          .select("id, name, message, created_at")
-          .eq("invitation_slug", slug)
-          .order("created_at", { ascending: false })
-          .limit(100),
-        supabase
-          .from("rsvp")
-          .select("*", { count: "exact", head: true })
-          .eq("invitation_slug", slug)
-          .eq("attendance", "Hadir"),
-        supabase
-          .from("rsvp")
-          .select("*", { count: "exact", head: true })
-          .eq("invitation_slug", slug)
-          .eq("attendance", "Tidak Hadir"),
-      ]);
+      const { wishes: list, stats: counts } = await fetchGuestWishes(slug);
       if (cancelled) return;
-      if (!wishRes.error && wishRes.data) setWishes(wishRes.data as Wish[]);
-      setStats({ hadir: hadirRes.count ?? 0, tidak: tidakRes.count ?? 0 });
+      setWishes(list as Wish[]);
+      setStats({ hadir: counts.hadir, tidak: counts.tidakHadir });
     })();
     return () => {
       cancelled = true;

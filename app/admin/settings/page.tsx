@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { clearWorkspaceContext } from "@/lib/workspace-client";
 
 type Notice = { type: "success" | "error"; text: string } | null;
 
@@ -112,6 +113,7 @@ export default function SettingsPage() {
   async function logout() {
     setLoggingOut(true);
     setNotice(null);
+    clearWorkspaceContext();
     const { error } = await supabase.auth.signOut();
     if (error) {
       setLoggingOut(false);

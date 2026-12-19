@@ -10,6 +10,7 @@ import {
 } from "@/lib/account-client";
 import { intentLabel, publicSignupEnabled } from "@/lib/onboarding";
 import { supabase } from "@/lib/supabase";
+import { clearWorkspaceContext } from "@/lib/workspace-client";
 import { useToast } from "../Toast";
 import "../admin/admin.css";
 
@@ -91,6 +92,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
       if (isAdmin && account.role === "member") {
         // Pintu admin hanya untuk admin utama/operator. Akun pengguna
         // tidak dikunci: sesi dilepas dan diarahkan ke halaman pengguna.
+        clearWorkspaceContext();
         await supabase.auth.signOut();
         setNotAdmin(true);
         setError("Akun ini adalah akun pengguna, bukan admin. Masuk lewat halaman pengguna.");

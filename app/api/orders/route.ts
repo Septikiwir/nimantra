@@ -397,7 +397,15 @@ export async function GET(request: Request) {
     orders: (data || []).map((row) => {
       const payload = orderPayload(row);
       return hidePaymentLink
-        ? { ...payload, gatewayInvoiceUrl: null, paymentReference: null }
+        ? {
+            ...payload,
+            gatewayInvoiceUrl: null,
+            paymentReference: null,
+            // Kode kupon owner tidak boleh dipakai ulang staf untuk
+            // akunnya sendiri; id invoice gateway juga data owner.
+            couponCode: null,
+            gatewayInvoiceId: null,
+          }
         : payload;
     }),
   });

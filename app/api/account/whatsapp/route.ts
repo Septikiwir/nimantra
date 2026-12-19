@@ -92,7 +92,14 @@ export async function PUT(request: Request) {
     claimResult = "pepper_missing";
   } else if (!schemaMissing && pepper) {
     const phoneHash = hashWhatsappClaim(normalized, pepper);
-    if (auth.account.trial_state !== "available") {
+    // Klaim legacy hanya untuk nomor yang sudah tercatat di akun
+    // sebelum perubahan ini; nomor baru yang dimasukkan akun yang
+    // trialnya habis tidak boleh meracuni klaim pemilik aslinya.
+    const numberOnFile =
+      normalizeIndonesianWhatsapp(auth.account.whatsapp || "") === normalized;
+    if (auth.account.trial_state !== "available" && !numberOnFile) {
+      claimResult = "not_checked";
+    } else if (auth.account.trial_state !== "available") {
       const { data, error } = await auth.supabase.rpc(
         "record_legacy_whatsapp_claim",
         { p_account_id: auth.userId, p_phone_hash: phoneHash }

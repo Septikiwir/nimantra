@@ -9,6 +9,7 @@ import {
   provisionAccount,
 } from "@/lib/account-client";
 import { supabase } from "@/lib/supabase";
+import { clearWorkspaceContext } from "@/lib/workspace-client";
 import { useToast } from "../../Toast";
 import "../../admin/admin.css";
 
@@ -40,6 +41,9 @@ export default function AuthCallbackPage() {
         if (providerError) throw new Error(providerError);
         const code = params.get("code");
         let inviteFlow = false;
+        // Sesi baru (Google/undangan) tidak mewarisi workspace atau
+        // impersonasi sesi sebelumnya di browser yang sama.
+        clearWorkspaceContext();
         if (code) {
           const { error: exchangeError } =
             await supabase.auth.exchangeCodeForSession(code);

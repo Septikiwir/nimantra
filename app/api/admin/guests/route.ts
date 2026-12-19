@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAccount } from "@/lib/server-auth";
+import { hasImpersonationHeader, requireAccount } from "@/lib/server-auth";
 import { isInternalStaff, isSuperAdmin } from "@/lib/account-access";
 import {
   workspaceForInvitationOwner,
@@ -41,7 +41,9 @@ export async function GET(request: Request) {
 
   let invitationMeta: Record<string, unknown> | null = null;
   if (slug === LEGACY_SLUG) {
-    if (!isInternalStaff(auth.account)) {
+    // Data legacy bukan data target impersonasi: scope impersonasi
+    // tidak boleh membaca RSVP/ucapan di luar akun target.
+    if (hasImpersonationHeader(request) || !isInternalStaff(auth.account)) {
       return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
     }
   } else {

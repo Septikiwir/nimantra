@@ -80,6 +80,28 @@ export async function PUT(request: Request) {
   // Logo harus file branding hasil unggahan akun ini sendiri yang
   // sudah terkonfirmasi storage (dihitung kuota akun ini).
   if (profile.logoUrl) {
+    // Host logo dipin ke origin Supabase proyek ini: URL host lain
+    // yang path-nya meniru path storage sendiri tetap ditolak,
+    // agar tamu tidak memuat gambar dari host eksternal arbitrer.
+    const supabaseOrigin = (() => {
+      try {
+        return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "").origin;
+      } catch {
+        return "";
+      }
+    })();
+    let logoOrigin = "";
+    try {
+      logoOrigin = new URL(profile.logoUrl).origin;
+    } catch {
+      logoOrigin = "";
+    }
+    if (!supabaseOrigin || logoOrigin !== supabaseOrigin) {
+      return NextResponse.json(
+        { error: "Logo brand harus diunggah lewat panel Branding Vendor, bukan URL eksternal." },
+        { status: 400 }
+      );
+    }
     const path = extractInvitationStoragePath(profile.logoUrl);
     if (!path || !path.includes("/branding/")) {
       return NextResponse.json(

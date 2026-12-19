@@ -8,6 +8,7 @@ import { isOperator, isSuperAdmin } from "@/lib/account-access";
 import {
   requireWorkspace,
   workspaceForInvitationOwner,
+  writeWorkspaceAudit,
   type WorkspaceContext,
 } from "@/lib/server-workspace";
 import { isTrialAccount } from "@/lib/trial";
@@ -458,6 +459,15 @@ export async function DELETE(request: Request) {
       ownerId = invitation?.owner_id ?? null;
     }
   }
+  // Operator hanya bantu edit (upload media baru); menghapus media
+  // akun lain permanen dan di luar batas operator.
+  if (isOperator(auth.account)) {
+    return NextResponse.json(
+      { error: "Operator tidak boleh menghapus media. Minta pemilik atau admin utama." },
+      { status: 403 }
+    );
+  }
+  let auditWorkspace: { ownerId: string; role: string } | null = null;
   if (!isSuperAdmin(auth.account)) {
     if (!ownerId) {
       return NextResponse.json({ error: "Media tidak ditemukan" }, { status: 404 });
@@ -472,6 +482,10 @@ export async function DELETE(request: Request) {
     if (!resolved.ok) {
       return NextResponse.json({ error: "Media tidak ditemukan" }, { status: 404 });
     }
+    auditWorkspace = {
+      ownerId: resolved.workspace.ownerId,
+      role: resolved.workspace.role,
+    };
   }
   if (object?.status === "deleted") {
     return NextResponse.json({ success: true, freedBytes: 0, alreadyDeleted: true });
@@ -504,6 +518,15 @@ export async function DELETE(request: Request) {
       );
     }
     freedBytes = object.status === "committed" ? object.bytes : 0;
+  }
+  if (auditWorkspace && auditWorkspace.ownerId !== auth.userId) {
+    await writeWorkspaceAudit(auth.supabase, {
+      actorId: auth.userId,
+      ownerAccountId: auditWorkspace.ownerId,
+      action: "media_deleted_by_actor",
+      role: auditWorkspace.role,
+      after: { path },
+    });
   }
   return NextResponse.json({ success: true, freedBytes });
 }
