@@ -449,7 +449,12 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 28px 32px 48px;
-  animation: memberRise 220ms ease both;
+  /* Fill "backwards", bukan "both": fill forwards menahan transform
+     akhir (matrix identitas) selamanya, dan transform pada ancestor
+     menjadikan .content containing block bagi keturunan position:fixed
+     — tombol Pratinjau, bar simpan, drawer pratinjau, dan toast form
+     terlempar ke dasar konten, jauh di bawah viewport mobile. */
+  animation: memberRise 220ms ease backwards;
 }
 
 @keyframes memberRise {
