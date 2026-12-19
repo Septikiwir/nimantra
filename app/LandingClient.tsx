@@ -9,6 +9,7 @@ import CatalogGrid from "./CatalogGrid";
 import { publicSignupEnabled } from "@/lib/onboarding";
 import { LandingCta, LandingFaqSection, LandingFooter, LandingNav, useWhatsapp } from "./LandingChrome";
 import styles from "./page.module.css";
+import { motionSafeScrollBehavior, prefersReducedMotion } from "@/lib/use-dialog";
 
 const OPS_TABS = [
   {
@@ -371,7 +372,7 @@ function SwitcherTabCard({
         onClick={onSelect}
       >
         <div className={styles.switcherTabHead}>
-          <h3 className={styles.switcherTabTitle}>{tab.title}</h3>
+          <span className={styles.switcherTabTitle}>{tab.title}</span>
           {active && <CircularTimerRing key={timerKey} />}
         </div>
         {active && <p className={styles.switcherTabDesc}>{tab.description}</p>}
@@ -566,6 +567,13 @@ export default function LandingClient({ content }: { content: LandingContent }) 
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [opsIdx, setOpsIdx] = useState(0);
   const [revIdx, setRevIdx] = useState(0);
+  const [autoPaused, setAutoPaused] = useState(false);
+  const pauseProps = {
+    onMouseEnter: () => setAutoPaused(true),
+    onMouseLeave: () => setAutoPaused(false),
+    onFocus: () => setAutoPaused(true),
+    onBlur: () => setAutoPaused(false),
+  };
   const showcaseRunwayRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: rawShowcaseProgress } = useScroll({
     target: showcaseRunwayRef,
@@ -587,7 +595,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
     const targetProgress = idx / Math.max(1, SHOWCASE_HIGHLIGHTS.length - 1);
     window.scrollTo({
       top: runwayTop + scrollable * targetProgress,
-      behavior: "smooth",
+      behavior: motionSafeScrollBehavior(),
     });
   }
 
@@ -600,29 +608,29 @@ export default function LandingClient({ content }: { content: LandingContent }) 
   // Auto-advance Testimonial Quote Slider every 5s unless reduced motion is preferred
   useEffect(() => {
     if (testimonials.length <= 1) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (autoPaused || prefersReducedMotion()) return;
     const timer = window.setTimeout(() => {
       setQuoteIdx((i) => (i + 1) % testimonials.length);
     }, 5000);
     return () => window.clearTimeout(timer);
-  }, [quoteIdx, testimonials.length]);
+  }, [quoteIdx, testimonials.length, autoPaused]);
 
   // Auto-advance each Feature Switcher 6s after its active tab changes
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (autoPaused || prefersReducedMotion()) return;
     const timer = window.setTimeout(() => {
       setOpsIdx((i) => (i + 1) % OPS_TABS.length);
     }, 6000);
     return () => window.clearTimeout(timer);
-  }, [opsIdx]);
+  }, [opsIdx, autoPaused]);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (autoPaused || prefersReducedMotion()) return;
     const timer = window.setTimeout(() => {
       setRevIdx((i) => (i + 1) % REV_TABS.length);
     }, 6000);
     return () => window.clearTimeout(timer);
-  }, [revIdx]);
+  }, [revIdx, autoPaused]);
 
   const activeOps = OPS_TABS[opsIdx];
   const activeRev = REV_TABS[revIdx];
@@ -632,7 +640,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
     <div className={styles.root}>
       <LandingNav content={content} />
 
-      <main>
+      <main id="konten-utama" tabIndex={-1}>
         {/* ─── Section 1: Hero (#f7f5f2) ─── */}
         <section className={styles.hero}>
           <div className={styles.container}>
@@ -709,7 +717,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         </section>
 
         {/* ─── Section 2: Logo Marquee + Royal Blue Testimonial Slider + Rating Cards ─── */}
-        <section id="testimoni" className={`${styles.section} ${styles.sectionCompact}`}>
+        <section id="testimoni" className={`${styles.section} ${styles.sectionCompact}`} {...pauseProps}>
           <div className={styles.container}>
             <h2 className={styles.marqueeTitle}>
               {testimonials.length > 0
@@ -887,7 +895,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               Tamu tidak perlu mengunduh aplikasi apa pun—cukup buka tautan untuk melihat jadwal, mengirim ucapan, hingga memindai QRIS.
             </p>
 
-            <div className={styles.switcherSplit}>
+            <div className={styles.switcherSplit} {...pauseProps}>
               <div className={styles.switcherTabs}>
                 {OPS_TABS.map((tab, i) => (
                   <SwitcherTabCard
@@ -918,7 +926,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         {/* ─── Section 4b: Design & Distribution Feature Switcher (#ffffff + #d9e3f0 Folder Frame) ─── */}
         <section className={`${styles.section} ${styles.sectionWhite}`} style={{ paddingTop: 20 }}>
           <div className={styles.container}>
-            <div className={`${styles.switcherSplit} ${styles.switcherSplitReverse}`}>
+            <div className={`${styles.switcherSplit} ${styles.switcherSplitReverse}`} {...pauseProps}>
               <div className={`${styles.folderFrame} ${styles.folderFramePowder} ${styles.switcherDesktopFrame}`}>
                 <span className={styles.folderTabEar}>{activeRev.title}</span>
                 <SwitcherPreviewScreen

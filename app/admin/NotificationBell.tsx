@@ -43,6 +43,7 @@ export default function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const wrapRef = useRef<HTMLDivElement>(null);
+  const bellBtnRef = useRef<HTMLButtonElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -79,7 +80,7 @@ export default function NotificationBell() {
       }
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") { setOpen(false); bellBtnRef.current?.focus(); }
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKey);
@@ -107,6 +108,7 @@ export default function NotificationBell() {
   return (
     <div ref={wrapRef} style={{ position: "relative" }}>
       <button
+        ref={bellBtnRef}
         type="button"
         className="admin-btn-icon"
         style={{ width: 44, height: 44, position: "relative" }}

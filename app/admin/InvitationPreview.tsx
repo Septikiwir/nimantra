@@ -5,6 +5,7 @@ import "@/lib/template-fonts";
 import dynamic from "next/dynamic";
 import type { InvitationData } from "@/lib/invitation-data";
 import { TEMPLATE_TIER_LABEL, templateLabel, templateTier } from "@/lib/templates";
+import { useDialog } from "@/lib/use-dialog";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
 const TemplateV2 = dynamic(() => import("@/components/TemplateV2"), { ssr: false });
@@ -239,12 +240,11 @@ export default function InvitationPreview({
 
   React.useEffect(() => { setOpened(false); }, [template]);
 
-  React.useEffect(() => {
-    if (!fullscreen && !narrowOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setFullscreen(false); setNarrowOpen(false); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [fullscreen, narrowOpen]);
+  const previewAsideRef = React.useRef<HTMLElement | null>(null);
+  useDialog(previewAsideRef, narrowOpen || fullscreen, () => {
+    setFullscreen(false);
+    setNarrowOpen(false);
+  });
 
   // The preview contents must never move on their own: scrolling the
   // form/page or switching form sections does not scroll inside the
@@ -273,7 +273,7 @@ export default function InvitationPreview({
       Pratinjau
     </button>
     {narrowOpen && <div className="admin-preview-backdrop" onClick={() => setNarrowOpen(false)} />}
-    <aside className={`admin-preview${narrowOpen ? " admin-preview-open" : ""}${fullscreen ? " admin-preview-fullscreen" : ""}`} aria-label="Pratinjau undangan">
+    <aside ref={previewAsideRef} tabIndex={-1} className={`admin-preview${narrowOpen ? " admin-preview-open" : ""}${fullscreen ? " admin-preview-fullscreen" : ""}`} aria-label="Pratinjau undangan" role={narrowOpen || fullscreen ? "dialog" : undefined} aria-modal={narrowOpen || fullscreen || undefined}>
       <div className="admin-preview-head">
         <strong>Pratinjau Langsung</strong>
         <span>{`${templateLabel(template)} · Tier ${TEMPLATE_TIER_LABEL[templateTier(template)]} · berubah saat form diisi`}</span>

@@ -11,6 +11,7 @@ import {
 } from "@/lib/lead-validation";
 import { publicSignupEnabled } from "@/lib/onboarding";
 import { useToast } from "./Toast";
+import { useDialog } from "@/lib/use-dialog";
 import styles from "./page.module.css";
 import "@/lib/display-fonts";
 
@@ -700,6 +701,8 @@ export function LandingNav({ content }: { content: LandingContent }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MenuKey>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const orderModalRef = useRef<HTMLDivElement | null>(null);
+  useDialog(orderModalRef, modalOpen, () => setModalOpen(false));
   const [scrolled, setScrolled] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
 
@@ -765,6 +768,21 @@ export function LandingNav({ content }: { content: LandingContent }) {
 
   return (
     <>
+      <a
+        href="#konten-utama"
+        className={styles.skipLink}
+        onClick={(e) => {
+          const main = document.getElementById("konten-utama") ?? document.querySelector("main");
+          if (main instanceof HTMLElement) {
+            e.preventDefault();
+            main.tabIndex = -1;
+            main.focus();
+            main.scrollIntoView();
+          }
+        }}
+      >
+        Lewati ke konten
+      </a>
       {announceOpen && (
         <div className={styles.announceBar}>
           <Link href="/katalog" className={styles.announceLink}>
@@ -1158,6 +1176,8 @@ export function LandingNav({ content }: { content: LandingContent }) {
       {/* Quick Order / Consultation Modal */}
       {modalOpen && (
         <div
+          ref={orderModalRef}
+          tabIndex={-1}
           className={styles.modalBackdrop}
           role="dialog"
           aria-modal="true"
@@ -1333,13 +1353,12 @@ export function LandingFaqSection({
         </div>
 
         <div>
-          <div className={styles.faqTabsTrack} role="tablist" aria-label={`Kategori ${eyebrow}`}>
+          <div className={styles.faqTabsTrack} role="group" aria-label={`Kategori ${eyebrow}`}>
             {tabs.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
-                role="tab"
-                aria-selected={faqTab === tab.key}
+                aria-pressed={faqTab === tab.key}
                 className={`${styles.faqTab} ${faqTab === tab.key ? styles.faqTabActive : ""}`}
                 onClick={() => {
                   setFaqTab(tab.key);

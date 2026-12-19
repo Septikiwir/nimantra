@@ -31,6 +31,7 @@ import { googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/l
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
 import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
 import styles from "./pilots.module.css";
+import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 
 export type AdatVariant =
   | "sogan-keraton"
@@ -2470,6 +2471,11 @@ export default function InvitationEngine({
   const [showQr, setShowQr] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const qrModalRef = useRef<HTMLDivElement | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  useDialog(qrModalRef, showQr, () => setShowQr(false));
+  useDialog(lightboxRef, Boolean(lightbox), () => setLightbox(""));
   const [toast, setToast] = useState<{ type: "success" | "error" | "warning"; message: string } | null>(null);
   const [lightbox, setLightbox] = useState("");
   const [wishes, setWishes] = useState<Wish[]>(preview ? PREVIEW_WISHES : []);
@@ -2580,7 +2586,9 @@ export default function InvitationEngine({
     if (data.media.music && audioRef.current) {
       audioRef.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     }
-    heroVideoRef.current?.play().catch(() => undefined);
+    if (!prefersReducedMotion()) {
+      heroVideoRef.current?.play().then(() => setVideoPlaying(true)).catch(() => setVideoPlaying(false));
+    }
   }, [preview, opened, data.media.music]);
 
   useEffect(() => {
@@ -2595,17 +2603,16 @@ export default function InvitationEngine({
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [preview, opened, playing, data.media.music]);
 
-  useEffect(() => {
-    if (!showQr && !lightbox) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setShowQr(false);
-        setLightbox("");
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [showQr, lightbox]);
+
+  const toggleVideo = () => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    if (video.paused) video.play().then(() => setVideoPlaying(true)).catch(() => setVideoPlaying(false));
+    else {
+      video.pause();
+      setVideoPlaying(false);
+    }
+  };
 
   const toggleMusic = () => {
     const audio = audioRef.current;
@@ -3200,10 +3207,24 @@ export default function InvitationEngine({
           QR
         </button>
       )}
+      {!preview && opened && isVideoUrl(heroMedia) && (
+        <button
+          type="button"
+          className={styles.fab}
+          style={{ bottom: `calc(${20 + (data.media.music ? 58 : 0) + (token ? 58 : 0)}px + env(safe-area-inset-bottom, 0px))` }}
+          onClick={toggleVideo}
+          aria-label={videoPlaying ? "Jeda video" : "Putar video"}
+          aria-pressed={videoPlaying}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            {videoPlaying ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
+          </svg>
+        </button>
+      )}
 
       {showQr && token && (
         <div className={styles.modalBackdrop} onClick={() => setShowQr(false)}>
-          <div className={styles.qrModal} role="dialog" aria-modal="true" aria-label="Kartu QR check-in" onClick={(e) => e.stopPropagation()}>
+          <div ref={qrModalRef} tabIndex={-1} className={styles.qrModal} role="dialog" aria-modal="true" aria-label="Kartu QR check-in" onClick={(e) => e.stopPropagation()}>
             <div className={styles.qrCard} ref={qrCardRef}>
               <p className={styles.eyebrow}>Check-in Tamu</p>
               <p className={styles.closingNames}>{bride.shortName} &amp; {groom.shortName}</p>
@@ -3224,7 +3245,7 @@ export default function InvitationEngine({
       )}
 
       {lightbox && (
-        <div className={styles.modalBackdrop} onClick={() => setLightbox("")} role="dialog" aria-modal="true" aria-label="Foto galeri">
+        <div ref={lightboxRef} tabIndex={-1} className={styles.modalBackdrop} onClick={() => setLightbox("")} role="dialog" aria-modal="true" aria-label="Foto galeri">
           <div className={styles.lightboxImg}>
             <Image src={lightbox} alt="Foto galeri diperbesar" fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "contain" }} />
           </div>

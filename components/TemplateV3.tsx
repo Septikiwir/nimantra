@@ -4,6 +4,7 @@ import { fetchGuestWishes, submitGuestRsvp, submitGuestWish } from "@/lib/guest-
 import { parseWeddingDate, googleCalendarUrl, withInvitationDefaults } from "@/lib/event-date";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
@@ -194,12 +195,8 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
   const [wishName, setWishName] = useState("");
   const [wishText, setWishText] = useState("");
   const [showQrModal, setShowQrModal] = useState(false);
-  useEffect(() => {
-    if (!showQrModal) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowQrModal(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [showQrModal]);
+  const qrModalRef = useRef<HTMLDivElement | null>(null);
+  useDialog(qrModalRef, showQrModal, () => setShowQrModal(false));
   const [isExporting, setIsExporting] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -282,7 +279,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting) video.play().catch(() => { });
+        if (entry.isIntersecting && !prefersReducedMotion()) video.play().catch(() => { });
         else video.pause();
       });
     }, { threshold: 0.3 });
@@ -467,7 +464,7 @@ export default function TemplateV3({ data: rawData, slug, preview = false, previ
                 <video
                   src={data.media.heroVideo}
                   poster={data.media.openingPhoto || undefined}
-                  autoPlay={!preview}
+                  ref={(el) => { if (el && !preview && !prefersReducedMotion()) el.play().catch(() => {}); }}
                   preload={preview ? "none" : "metadata"}
                   muted
                   loop
@@ -992,7 +989,7 @@ if (isQris) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm"
+            ref={qrModalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Kartu QR check-in" className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm"
             onClick={() => setShowQrModal(false)}
           >
             <motion.div

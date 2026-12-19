@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --color-admin-primary: #10b981;
-  --color-admin-primary-hover: #059669;
+  --color-admin-primary: #047857;
+  --color-admin-primary-hover: #065f46;
   --color-admin-primary-light: #d1fae5;
   --color-admin-primary-50: #ecfdf5;
   --color-admin-primary-900: #064e3b;
@@ -12,15 +12,15 @@
   --color-admin-border-hover: #cbd5e1;
   --color-admin-text: #0f172a;
   --color-admin-text-sub: #475569;
-  --color-admin-text-muted: #94a3b8;
-  --color-admin-danger: #ef4444;
-  --color-admin-warning: #f59e0b;
+  --color-admin-text-muted: #64748b;
+  --color-admin-danger: #dc2626;
+  --color-admin-warning: #b45309;
   --color-admin-info: #3b82f6;
 }
 
 /* ── Base Reset for Admin ── */
 .admin-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--color-admin-text);
   background-color: var(--color-admin-bg);
   display: block !important;
@@ -104,12 +104,12 @@
 .admin-btn:focus-visible { box-shadow: 0 0 0 2px var(--color-admin-bg), 0 0 0 4px var(--color-admin-primary); }
 
 .admin-btn-primary {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #047857, #065f46);
   color: white;
   box-shadow: 0 2px 8px rgba(16,185,129,0.25);
 }
 .admin-btn-primary:hover {
-  background: linear-gradient(135deg, #059669, #047857);
+  background: linear-gradient(135deg, #065f46, #064e3b);
   box-shadow: 0 4px 12px rgba(16,185,129,0.35);
   transform: translateY(-1px);
 }
@@ -385,7 +385,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-logo-container { display: flex; align-items: center; gap: 0.75rem; padding: 0 0.5rem; }
 .admin-logo-box {
   width: 36px; height: 36px;
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #047857, #065f46);
   border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
   color: white; font-size: 1rem; font-weight: 700;
@@ -438,7 +438,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   .admin-step-label { display: none; }
   .admin-step-line { width: 24px; }
 }
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .admin-sidebar { transform: translateX(-100%); width: 280px !important; }
   .admin-sidebar.open { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,0.1); }
 }
@@ -486,7 +486,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   background: var(--color-admin-primary-50);
 }
 .admin-bottom-nav-item.fab-item {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #047857, #065f46);
   color: white; border-radius: 14px; min-height: 44px; min-width: 44px;
   padding: 8px; box-shadow: 0 2px 8px rgba(16,185,129,0.3);
 }
@@ -980,7 +980,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
     position: fixed; right: 1rem; bottom: 5.5rem; z-index: 46;
     min-height: 44px; padding: 0.625rem 1rem; border: none;
     border-radius: 9999px; cursor: pointer;
-    background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+    background: linear-gradient(135deg, #047857, #065f46); color: #fff;
     font-size: 0.875rem; font-weight: 700; font-family: inherit;
     box-shadow: 0 10px 24px rgba(5,150,105,0.35);
   }
@@ -1349,3 +1349,27 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-required-summary { font-size: .8125rem; font-weight: 600; color: #475569; margin-right: auto; }
 .admin-asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
 @media (max-width: 640px) { .admin-accordion-summary { display: none; } .admin-required-summary { display: none; } }
+
+/* Batch 5 aksesibilitas: skip link, target sentuh >=44px, input mobile
+   16px (anti zoom iOS), fokus terlihat. Desain admin tidak diubah. */
+.admin-skip-link {
+  position: absolute; left: 16px; top: -80px; z-index: 200;
+  min-height: 44px; display: inline-flex; align-items: center;
+  padding: 10px 18px; border-radius: 999px; background: #065f46; color: #fff;
+  font-weight: 700; text-decoration: none; transition: top 0.2s ease;
+}
+.admin-skip-link:focus { top: 12px; }
+.admin-btn { min-height: 44px; }
+.admin-btn-icon { width: 44px; height: 44px; }
+.admin-mobile-menu-btn, .admin-sidebar-close, .admin-preview-close { width: 44px; height: 44px; }
+.admin-stepper-pill { min-height: 44px; }
+.admin-advanced summary { min-height: 44px; display: flex; align-items: center; }
+.admin-input { min-height: 44px; }
+@media (max-width: 767px) {
+  .admin-input { font-size: 16px; }
+  .admin-skip-link { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-skip-link { transition: none; }
+}
+.admin-row-actions .admin-btn-icon { width: 44px; height: 44px; }

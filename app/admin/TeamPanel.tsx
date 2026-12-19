@@ -6,6 +6,7 @@ import { authHeaders } from "@/lib/client-auth";
 import { TEAM_ROLE_LABEL, type TeamMemberRole } from "@/lib/workspace-access";
 import { useToast } from "../Toast";
 import { isLikelyEmail } from "@/lib/member-plan-display";
+import { useDialog } from "@/lib/use-dialog";
 
 type Member = {
   id: string;
@@ -43,18 +44,8 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
   const revokeCancelRef = React.useRef<HTMLButtonElement | null>(null);
   const revokeTriggerRef = React.useRef<HTMLButtonElement | null>(null);
 
-  React.useEffect(() => {
-    if (!revokeTarget) return;
-    revokeCancelRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setRevokeTarget(null);
-        revokeTriggerRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [revokeTarget]);
+  const revokeModalRef = React.useRef<HTMLDivElement | null>(null);
+  useDialog(revokeModalRef, Boolean(revokeTarget), () => setRevokeTarget(null));
   const [team, setTeam] = React.useState<TeamPayload | null>(null);
   const [error, setError] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -369,7 +360,7 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
             className="member-modal-backdrop"
             onClick={() => { if (!busy) { setRevokeTarget(null); revokeTriggerRef.current?.focus(); } }}
           />
-          <div className="member-modal" role="dialog" aria-modal="true" aria-labelledby="team-revoke-title">
+          <div ref={revokeModalRef} tabIndex={-1} className="member-modal" role="dialog" aria-modal="true" aria-labelledby="team-revoke-title">
             <h2 id="team-revoke-title">Cabut Akses Staf?</h2>
             <p>
               Akses <strong>{revokeTarget.email}</strong> ({TEAM_ROLE_LABEL[revokeTarget.role]})

@@ -7,7 +7,8 @@
  * di Tahap E (/dashboard/paket, /kredit, /branding, /tim, /settings).
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDialog } from "@/lib/use-dialog";
 import Link from "next/link";
 import { useToast } from "../Toast";
 import { authHeaders } from "@/lib/client-auth";
@@ -117,6 +118,8 @@ export default function MemberHome() {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; slug: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const deleteModalRef = useRef<HTMLDivElement | null>(null);
+  useDialog(deleteModalRef, Boolean(deleteConfirm), () => { if (!deleting) setDeleteConfirm(null); });
   const [account, setAccount] = useState<ClientAccount | null>(null);
   const [guestSummary, setGuestSummary] = useState<GuestRow[]>([]);
   const [workspaceCtx, setWorkspaceCtx] = useState<WorkspaceContextPayload | null>(null);
@@ -145,14 +148,6 @@ export default function MemberHome() {
   }, []);
 
   useEffect(() => { void fetchUndangan(); }, [fetchUndangan]);
-  useEffect(() => {
-    if (!deleteConfirm) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDeleteConfirm(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [deleteConfirm]);
   useEffect(() => {
     fetchMyAccount().then(setAccount).catch(() => setAccount(null));
     fetchWorkspaceContext().then((ctx) => setWorkspaceCtx(ctx.workspace)).catch(() => {});
@@ -603,7 +598,7 @@ export default function MemberHome() {
       {deleteConfirm && (
         <>
           <div className={styles.modalBackdrop} onClick={() => !deleting && setDeleteConfirm(null)} />
-          <div className={styles.modal} role="dialog" aria-modal="true" aria-label="Hapus undangan">
+          <div ref={deleteModalRef} tabIndex={-1} className={styles.modal} role="dialog" aria-modal="true" aria-label="Hapus undangan">
             <h2>Hapus Undangan?</h2>
             <p>
               Undangan <strong>/{deleteConfirm.slug}</strong> akan dihapus permanen dan tidak

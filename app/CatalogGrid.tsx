@@ -23,6 +23,7 @@ import {
   templateTier,
 } from "@/lib/templates";
 import CatalogPreview from "./CatalogPreview";
+import { motionSafeScrollBehavior } from "@/lib/use-dialog";
 import styles from "./page.module.css";
 
 const ALL = "Semua";
@@ -109,7 +110,7 @@ export default function CatalogGrid({
             onClick={(e) => {
               setActive(name);
               e.currentTarget.scrollIntoView({
-                behavior: "smooth",
+                behavior: motionSafeScrollBehavior(),
                 inline: "center",
                 block: "nearest",
               });
@@ -123,6 +124,7 @@ export default function CatalogGrid({
         ))}
       </div>
 
+      <p className="sr-only" role="status" aria-live="polite">Menampilkan {shown.length} dari {filtered.length} template kategori {active}.</p>
       <div className={styles.templateGrid}>
         {shown.map((tpl, i) => {
           const category = getTemplateMeta(tpl.version)?.category;
