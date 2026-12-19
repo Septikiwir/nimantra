@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
 
 type NotificationItem = {
@@ -35,6 +36,7 @@ function formatDate(value: string): string {
  * (schemaMissing) agar dashboard lama tidak berubah.
  */
 export default function NotificationBell() {
+  const pathname = usePathname() || "";
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [unread, setUnread] = useState(0);
   const [schemaMissing, setSchemaMissing] = useState(false);
@@ -247,7 +249,7 @@ export default function NotificationBell() {
                   </p>
                   <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
                     <Link
-                      href={item.href || "/admin"}
+                      href={(() => { const href = item.href || "/dashboard"; return pathname.startsWith("/admin") && href.startsWith("/dashboard") ? href.replace("/dashboard", "/admin") : href; })()}
                       className="admin-btn admin-btn-ghost"
                       style={{ minHeight: 44 }}
                       onClick={() => {

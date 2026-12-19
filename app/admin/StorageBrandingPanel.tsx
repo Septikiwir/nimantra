@@ -163,7 +163,7 @@ export default function StorageBrandingPanel({
         ) : (
           <>
             <p className="admin-p" style={{ marginTop: 6 }}>
-              {storage.planLabel}: terpakai{" "}
+              {storage.planLabel ? `${storage.planLabel}: ` : ""}terpakai{" "}
               <strong>{formatBytes(storage.usedBytes)}</strong>
               {storage.quotaBytes !== null ? (
                 <>

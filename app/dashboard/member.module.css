@@ -1,0 +1,869 @@
+/*
+ * Shell dashboard pengguna/vendor (Tahap A revamp).
+ * Semua token berawalan --member-* dan ter-scope di .shell agar
+ * dashboard admin (/admin, admin.css) tidak berubah sama sekali.
+ * Nilai biru disalin persis dari token landing --rm-blue-*.
+ */
+
+.shell {
+  --member-blue-800: #0139a8;
+  --member-blue-700: #0148d2;
+  --member-blue-600: #0156fc;
+  --member-blue-500: #2b58fc;
+  --member-blue-300: #80aafd;
+  --member-blue-200: #aac7fe;
+  --member-blue-100: #ccddfe;
+  --member-blue-80: #b9dcff;
+  --member-blue-50: #eef4ff;
+  --member-bg: #faf7f1;
+  --member-surface: #ffffff;
+  --member-ink: #0b1b3a;
+  --member-muted: #47597a;
+  --member-border: #e3e9f5;
+  --member-amber-bg: #fff7e8;
+  --member-amber-ink: #7a4b00;
+  --member-amber-border: #f3d9a4;
+  --member-radius: 24px;
+  --member-sidebar: 260px;
+
+  display: flex;
+  min-height: 100vh;
+  background: var(--member-bg);
+  color: var(--member-ink);
+  font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: clip;
+}
+
+.shell :focus-visible {
+  outline: 2px solid var(--member-blue-600);
+  outline-offset: 2px;
+}
+
+/* ── Sidebar desktop/laptop ─────────────────────────────── */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--member-sidebar);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 16px 14px;
+  background: var(--member-surface);
+  border-right: 1px solid var(--member-border);
+  border-radius: 0 var(--member-radius) var(--member-radius) 0;
+  z-index: 50;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.logoBox {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(140deg, var(--member-blue-500), var(--member-blue-800));
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.brandName {
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.brandKind {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--member-blue-700);
+}
+
+.navLabel {
+  padding: 10px 12px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--member-muted);
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--member-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.navLink svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.navLink:hover {
+  background: var(--member-blue-50);
+  color: var(--member-blue-800);
+}
+
+.navLinkActive {
+  background: var(--member-blue-100);
+  color: var(--member-blue-800);
+}
+
+.navDot {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--member-blue-600);
+}
+
+.createBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 10px 4px 6px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: var(--member-blue-600);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 24px -10px rgba(1, 86, 252, 0.55);
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.createBtn:hover {
+  background: var(--member-blue-700);
+  transform: translateY(-1px);
+}
+
+.createBtn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.statusCard {
+  margin-top: auto;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(150deg, var(--member-blue-50), #ffffff 70%);
+  border: 1px solid var(--member-blue-100);
+}
+
+.statusCardWarn {
+  background: var(--member-amber-bg);
+  border-color: var(--member-amber-border);
+}
+
+.statusEyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--member-blue-700);
+}
+
+.statusCardWarn .statusEyebrow {
+  color: var(--member-amber-ink);
+}
+
+.statusTitle {
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.statusText {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--member-muted);
+}
+
+.statusAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--member-blue-600);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.statusAction:hover {
+  background: var(--member-blue-700);
+}
+
+.accountRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px 0;
+  margin-top: 10px;
+  border-top: 1px solid var(--member-border);
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(140deg, var(--member-blue-500), var(--member-blue-800));
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.accountMeta {
+  min-width: 0;
+  flex: 1;
+}
+
+.accountName {
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accountEmail {
+  font-size: 0.74rem;
+  color: var(--member-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logoutBtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #c2410c;
+  cursor: pointer;
+}
+
+.logoutBtn:hover {
+  background: #fff1e8;
+}
+
+.logoutBtn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ── Konten + topbar kaca ───────────────────────────────── */
+.main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--member-sidebar);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 32px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--member-border);
+}
+
+.pageTitle {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.pageCrumb {
+  font-size: 0.8rem;
+  color: var(--member-muted);
+}
+
+.topbarSpacer {
+  flex: 1;
+}
+
+.collapseBtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--member-border);
+  border-radius: 14px;
+  background: var(--member-surface);
+  color: var(--member-muted);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.collapseBtn:hover {
+  background: var(--member-blue-50);
+  color: var(--member-blue-800);
+}
+
+.collapseBtn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Sidebar ciut (toggle pengguna, persisten): rail ikon 76px seperti
+   tablet, hanya berlaku di atas mobile. */
+@media (min-width: 768px) {
+  .shellCollapsed {
+    --member-sidebar: 76px;
+  }
+
+  .shellCollapsed .sidebar {
+    padding: 20px 10px 14px;
+    align-items: stretch;
+  }
+
+  .shellCollapsed .brand {
+    justify-content: center;
+    padding: 0 0 12px;
+  }
+
+  .shellCollapsed .brandText,
+  .shellCollapsed .navLabel,
+  .shellCollapsed .navLink span,
+  .shellCollapsed .navDot,
+  .shellCollapsed .createBtn span,
+  .shellCollapsed .statusCard,
+  .shellCollapsed .accountMeta {
+    display: none;
+  }
+
+  .shellCollapsed .navLink {
+    justify-content: center;
+    padding: 8px 0;
+    min-height: 50px;
+  }
+
+  .shellCollapsed .createBtn {
+    margin: 10px 2px 4px;
+    padding: 12px 0;
+  }
+
+  .shellCollapsed .accountRow {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 0 0;
+  }
+}
+
+.sidebar,
+.main {
+  transition: width 200ms ease, margin-left 200ms ease;
+}
+
+.topbarCreate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--member-blue-600);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.topbarCreate:hover {
+  background: var(--member-blue-700);
+}
+
+.topbarCreate svg {
+  width: 16px;
+  height: 16px;
+}
+
+.topbarAvatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(140deg, var(--member-blue-500), var(--member-blue-800));
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.content {
+  /* globals.css mewarnai <main> putih untuk undangan; konten member
+     harus tinta gelap agar judul panel tidak putih-di-atas-putih. */
+  color: var(--member-ink);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+  animation: memberRise 220ms ease both;
+}
+
+@keyframes memberRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--member-blue-50);
+  border: 1px solid var(--member-blue-100);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.bannerWarn {
+  background: var(--member-amber-bg);
+  border-color: var(--member-amber-border);
+  color: var(--member-amber-ink);
+}
+
+.bannerText {
+  flex: 1;
+  min-width: 220px;
+}
+
+.bannerAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--member-blue-600);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.bannerClose {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.skipLink {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 80;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--member-blue-600);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 160ms ease;
+}
+
+.skipLink:focus {
+  top: 12px;
+}
+
+.loadingWrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--member-bg);
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--member-blue-100);
+  border-top-color: var(--member-blue-600);
+  animation: memberSpin 800ms linear infinite;
+}
+
+@keyframes memberSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Bottom nav + sheet mobile ──────────────────────────── */
+.bottomNav {
+  display: none;
+}
+
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(11, 27, 58, 0.4);
+  backdrop-filter: blur(3px);
+}
+
+.sheet {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 61;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--member-surface);
+  box-shadow: 0 24px 60px -18px rgba(11, 27, 58, 0.4);
+  animation: memberRise 200ms ease both;
+}
+
+.sheetTitle {
+  padding: 8px 12px 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--member-muted);
+}
+
+/* ── Isi halaman bersama: aksen biru hanya di scope member ──
+   Kelas admin-* lama tetap dipakai halaman bersama; override ini
+   hanya berlaku di dalam shell member, tidak menyentuh /admin. */
+.shell :global(.admin-card) {
+  border-radius: 20px;
+  border-color: var(--member-border);
+}
+
+.shell :global(.admin-btn) {
+  border-radius: 999px;
+  min-height: 42px;
+}
+
+.shell :global(.admin-btn-primary) {
+  background: var(--member-blue-600);
+  border-color: var(--member-blue-600);
+  color: #fff;
+}
+
+.shell :global(.admin-btn-primary:hover) {
+  background: var(--member-blue-700);
+  border-color: var(--member-blue-700);
+}
+
+.shell :global(.admin-btn:focus-visible) {
+  box-shadow: 0 0 0 2px var(--member-bg), 0 0 0 4px var(--member-blue-600);
+}
+
+.shell :global(.admin-btn-icon) {
+  border-radius: 12px;
+  color: var(--member-muted);
+}
+
+.shell :global(.admin-btn-icon:hover) {
+  background: var(--member-blue-50);
+  color: var(--member-blue-800);
+}
+
+.shell :global(.admin-input),
+.shell :global(.admin-select),
+.shell :global(.admin-textarea) {
+  border-radius: 14px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* Field seragam dan sejajar: semua input/select satu baris setinggi
+   44px, label grid tidak meregangkan baris field mengikuti kolom
+   tertinggi (penyebab field branding vendor tidak sama tinggi). */
+.shell :global(input.admin-input),
+.shell :global(select.admin-input),
+.shell :global(.admin-select) {
+  height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.shell :global(.admin-card) label,
+.shell :global(.admin-card) :global(.admin-form-group) {
+  align-content: start;
+}
+
+.shell :global(.admin-label) {
+  line-height: 1.35;
+}
+
+.shell :global(.admin-helper) {
+  line-height: 1.45;
+}
+
+.shell :global(.admin-card) :global(.admin-btn) {
+  min-height: 44px;
+}
+
+.shell :global(input[type="color"]) {
+  flex: none;
+  border-radius: 12px;
+}
+
+.shell :global(.admin-input:focus),
+.shell :global(.admin-select:focus),
+.shell :global(.admin-textarea:focus) {
+  border-color: var(--member-blue-600);
+  box-shadow: 0 0 0 3px var(--member-blue-100);
+  outline: none;
+}
+
+.shell :global(.admin-h1) {
+  color: var(--member-ink);
+}
+
+.shell :global(.admin-p) {
+  color: var(--member-muted);
+}
+
+.shell :global(.admin-table-container) {
+  border-radius: 20px;
+  border-color: var(--member-border);
+}
+
+/* ── Laptop ─────────────────────────────────────────────── */
+@media (max-width: 1279px) {
+  .shell {
+    --member-sidebar: 232px;
+  }
+}
+
+/* ── Tablet: rail ikon 72px ─────────────────────────────── */
+@media (max-width: 1023px) {
+  .shell {
+    --member-sidebar: 76px;
+  }
+
+  .sidebar {
+    padding: 20px 10px 14px;
+    align-items: stretch;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0 0 16px;
+  }
+
+  .brandText,
+  .navLabel,
+  .navLink span,
+  .navDot,
+  .createBtn span,
+  .statusCard,
+  .accountMeta {
+    display: none;
+  }
+
+  .navLink {
+    justify-content: center;
+    padding: 10px 0;
+    min-height: 50px;
+  }
+
+  .createBtn {
+    margin: 12px 2px 4px;
+    padding: 12px 0;
+  }
+
+  .accountRow {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 0 0;
+  }
+
+  .content {
+    padding: 24px 22px 44px;
+  }
+
+  .topbar {
+    padding: 10px 22px;
+  }
+}
+
+/* ── Mobile: bottom navigation ──────────────────────────── */
+@media (max-width: 767px) {
+  .sidebar {
+    display: none;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+
+  .topbar {
+    min-height: 60px;
+    padding: 8px 16px;
+  }
+
+  .pageCrumb,
+  .topbarCreate,
+  .collapseBtn {
+    display: none;
+  }
+
+  .content {
+    padding: 18px 14px calc(104px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottomNav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 55;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 8px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--member-border);
+    box-shadow: 0 18px 44px -16px rgba(11, 27, 58, 0.35);
+  }
+
+  .bottomItem {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 6px 2px;
+    border: none;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--member-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-family: inherit;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .bottomItem svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .bottomItemActive {
+    color: var(--member-blue-700);
+    background: var(--member-blue-50);
+  }
+
+  .bottomFab {
+    flex: none;
+    width: 56px;
+    display: grid;
+    place-items: center;
+    margin-top: -22px;
+    border-radius: 20px;
+    background: var(--member-blue-600);
+    color: #fff;
+    box-shadow: 0 14px 28px -10px rgba(1, 86, 252, 0.6);
+    text-decoration: none;
+  }
+
+  .bottomFab svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .banner {
+    padding: 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content,
+  .sheet {
+    animation: none;
+  }
+
+  .navLink,
+  .createBtn,
+  .skipLink,
+  .sidebar,
+  .main,
+  .collapseBtn {
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 2s;
+  }
+}

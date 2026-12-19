@@ -64,7 +64,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
         const account = await provisionAccount();
         router.replace(destinationForAccount(account, intentFromLocation()));
       } catch {
-        router.replace("/admin");
+        router.replace("/dashboard");
       }
     };
     checkUser();

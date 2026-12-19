@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { useParams } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
 import SharePanel from "./SharePanel";
@@ -43,6 +44,7 @@ function unduhCsv(namaBerkas: string, baris: string[][]) {
 }
 
 export default function GuestsPage() {
+  const base = useDashboardBase();
   const slug = decodeURIComponent((useParams().slug as string) || "");
   const [rsvp, setRsvp] = useState<Rsvp[]>([]);
   const [wishes, setWishes] = useState<Wish[]>([]);
@@ -138,7 +140,7 @@ export default function GuestsPage() {
           <p className="admin-p">Undangan /{slug}</p>
         </div>
         <div className="admin-head-actions">
-          <Link href="/admin" className="admin-btn admin-btn-ghost">Kembali</Link>
+          <Link href={base} className="admin-btn admin-btn-ghost">Kembali</Link>
           <button className="admin-btn admin-btn-ghost" onClick={load} disabled={loading}>{loading ? "Memuat…" : "Muat Ulang"}</button>
         </div>
       </header>

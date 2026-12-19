@@ -107,7 +107,7 @@ export function evaluateNotifications(
           severity: "warning",
           title: "Trial hampir berakhir",
           body: `Undangan trial /${slug} berakhir ${daysLabel(remaining)} lagi. Upgrade untuk menghidupkan undangan yang sama, membuka RSVP & ucapan, video, dan musik.`,
-          href: "/admin",
+          href: "/dashboard",
           dedupeKey: `trial_expiring_48h:${snapshot.trialInvitation.id}:${dateKey(expires)}`,
         });
       } else if (remaining <= 0 && remaining >= -14 * DAY) {
@@ -118,7 +118,7 @@ export function evaluateNotifications(
           severity: "critical",
           title: "Trial sudah kedaluwarsa",
           body: `Undangan trial /${slug} tidak bisa dibuka tamu lagi. Kamu tetap bisa preview dan edit; upgrade untuk menghidupkan kembali undangan yang sama.`,
-          href: "/admin",
+          href: "/dashboard",
           dedupeKey: `trial_expired:${snapshot.trialInvitation.id}:${dateKey(expires)}`,
         });
       }
@@ -134,7 +134,7 @@ export function evaluateNotifications(
         severity: "critical",
         title: "Kredit undangan habis",
         body: "Saldo kredit vendor 0. Undangan klien yang sudah dibuat tetap hidup, tetapi undangan baru butuh kredit. Beli kredit untuk melanjutkan.",
-        href: "/admin",
+        href: "/dashboard",
         dedupeKey: `credit_empty:${monthKey(now)}`,
       });
     } else if (available <= 2) {
@@ -143,7 +143,7 @@ export function evaluateNotifications(
         severity: "warning",
         title: "Kredit undangan hampir habis",
         body: `Sisa kredit vendor ${available}. Pertimbangkan membeli kredit sebelum klien berikutnya datang agar pembuatan undangan tidak tertunda.`,
-        href: "/admin",
+        href: "/dashboard",
         dedupeKey: `credit_low:${available}:${monthKey(now)}`,
       });
     }
@@ -157,7 +157,7 @@ export function evaluateNotifications(
           severity: "warning",
           title: "Kredit akan kedaluwarsa",
           body: `${lot.creditsRemaining} kredit berakhir ${daysLabel(remaining)} lagi. Pakai untuk undangan klien sebelum hangus; undangan yang sudah dibuat tidak ikut mati.`,
-          href: "/admin",
+          href: "/dashboard",
           dedupeKey: `credit_lot_expiring_30d:${lot.id}:${dateKey(expires)}`,
         });
       }
@@ -175,7 +175,7 @@ export function evaluateNotifications(
         severity: "critical",
         title: "Masa aktif undangan hampir habis",
         body: `Undangan /${invitation.slug} berakhir ${daysLabel(remaining)} lagi. Perpanjang/upgrade agar tamu tetap bisa membukanya.`,
-        href: "/admin",
+        href: "/dashboard",
         dedupeKey: `invitation_expiring_7d:${invitation.id}:${dateKey(expires)}`,
       });
     } else if (remaining > 7 * DAY && remaining <= 30 * DAY) {
@@ -184,7 +184,7 @@ export function evaluateNotifications(
         severity: "info",
         title: "Masa aktif undangan tinggal sebulan",
         body: `Undangan /${invitation.slug} berakhir ${daysLabel(remaining)} lagi. Siapkan perpanjangan bila acara masih berjalan setelah tanggal itu.`,
-        href: "/admin",
+        href: "/dashboard",
         dedupeKey: `invitation_expiring_30d:${invitation.id}:${dateKey(expires)}`,
       });
     }
@@ -202,7 +202,7 @@ export function evaluateNotifications(
         severity: "info",
         title: "Order menunggu pembayaran",
         body: `Order ${order.productCode || "paket/plan"} masih menunggu pembayaran lebih dari 1 hari. Selesaikan pembayaran atau buat order baru bila tautan pembayaran kedaluwarsa.`,
-        href: "/admin",
+        href: "/dashboard",
         dedupeKey: `order_pending_old:${order.id}`,
       });
     }
