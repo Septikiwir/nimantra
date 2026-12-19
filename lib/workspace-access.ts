@@ -202,6 +202,8 @@ export const OPERATOR_DENIED = [
   "credit_change",
   "package_change",
   "order_confirm",
+  "promo_admin",
+  "checkout",
   "order_refund",
   "suspend",
   "whatsapp_claim_release",

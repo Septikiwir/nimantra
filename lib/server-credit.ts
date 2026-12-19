@@ -20,6 +20,12 @@ export const ORDER_COLUMNS =
 export const ORDER_COLUMNS_GATEWAY =
   "id, account_id, product_type, product_code, credits, amount_idr, invitation_id, payment_method, payment_status, payment_reference, confirmed_at, rejected_at, decision_note, expires_at, created_at, updated_at, package_active_months, package_gallery_max, package_background_video, previous_package_code, consumed_at, consumed_invitation_id, gateway, gateway_invoice_id, gateway_external_id, gateway_invoice_url, gateway_status, gateway_paid_amount_idr, gateway_payment_method, gateway_payment_channel, gateway_expires_at, refunded_at, refund_amount_idr";
 
+/** Kolom breakdown promo/prorata (supabase/stage7_promo_prorata.sql);
+ *  dicoba lebih dulu, jatuh ke kolom gateway bila SQL belum dijalankan. */
+export const ORDER_COLUMNS_PROMO =
+  ORDER_COLUMNS_GATEWAY +
+  ", subtotal_idr, prorata_credit_idr, discount_idr, coupon_id, coupon_code_snapshot, value_basis_idr, quote_snapshot, conversion_snapshot, refund_review_required";
+
 export const ORDER_COLUMNS_LEGACY =
   "id, account_id, product_type, product_code, credits, amount_idr, invitation_id, payment_method, payment_status, payment_reference, confirmed_at, rejected_at, decision_note, expires_at, created_at, updated_at";
 
@@ -62,6 +68,13 @@ export function orderPayload(row: Record<string, unknown>) {
     gatewayExpiresAt: row.gateway_expires_at ?? null,
     refundedAt: row.refunded_at ?? null,
     refundAmountIdr: row.refund_amount_idr ?? null,
+    subtotalIdr: row.subtotal_idr ?? row.amount_idr ?? null,
+    prorataCreditIdr: row.prorata_credit_idr ?? 0,
+    discountIdr: row.discount_idr ?? 0,
+    couponCode: row.coupon_code_snapshot ?? null,
+    quoteSnapshot: row.quote_snapshot ?? null,
+    conversionSnapshot: row.conversion_snapshot ?? null,
+    refundReviewRequired: row.refund_review_required ?? false,
     consumedAt: row.consumed_at ?? null,
     consumedInvitationId: row.consumed_invitation_id ?? null,
     createdAt: row.created_at,

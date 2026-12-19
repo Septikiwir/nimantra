@@ -5,6 +5,7 @@ import {
   type PersonalPackageCode,
 } from "./plans.ts";
 import { isIdempotencyKey, isUuid } from "./vendor-credit.ts";
+import { validateCheckoutExtras } from "./promo-prorata.ts";
 
 /**
  * Aturan paket pribadi Tahap 5 sebagai fungsi murni: validasi checkout,
@@ -19,6 +20,8 @@ export type PersonalOrderInput = {
   paymentReference: string | null;
   invitationId: string | null;
   idempotencyKey: string;
+  couponCode: string | null;
+  expectedTotalIdr: number | null;
 };
 
 export function validatePersonalOrderInput(
@@ -51,6 +54,8 @@ export function validatePersonalOrderInput(
   if (!isIdempotencyKey(input.idempotencyKey)) {
     return { ok: false, error: "Kunci idempotensi order tidak valid" };
   }
+  const extras = validateCheckoutExtras(input);
+  if (!extras.ok) return extras;
   return {
     ok: true,
     value: {
@@ -59,14 +64,17 @@ export function validatePersonalOrderInput(
       paymentReference,
       invitationId,
       idempotencyKey: input.idempotencyKey,
+      couponCode: extras.couponCode,
+      expectedTotalIdr: extras.expectedTotalIdr,
     },
   };
 }
 
 /**
- * Snapshot order dari definisi server. Upgrade dari paket berbayar yang
- * lebih rendah membayar selisih harga; dari trial / pembelian baru
- * membayar harga penuh. Masa aktif selalu dihitung ulang sejak aktivasi.
+ * Snapshot order dari definisi server. Subtotal selalu harga penuh paket
+ * baru; upgrade antar paket berbayar dikurangi kredit prorata nilai sisa
+ * paket lama (lib/promo-prorata.ts), bukan lagi selisih harga penuh.
+ * Masa aktif selalu durasi paket baru penuh sejak aktivasi.
  */
 export function personalOrderSnapshot(
   packageCode: PersonalPackageCode,
@@ -76,9 +84,9 @@ export function personalOrderSnapshot(
   const current = isPersonalPackageCode(currentPackageCode)
     ? PERSONAL_PACKAGES[currentPackageCode]
     : null;
-  const amountIdr = current ? plan.priceIdr - current.priceIdr : plan.priceIdr;
   return {
-    amountIdr,
+    amountIdr: plan.priceIdr,
+    subtotalIdr: plan.priceIdr,
     activeMonths: plan.activeMonths,
     galleryMax: plan.galleryMax,
     backgroundVideo: plan.backgroundVideo,

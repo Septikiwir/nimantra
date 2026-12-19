@@ -8,6 +8,7 @@ import {
   type PersonalPackageCode,
   type VendorPlanCode,
 } from "@/lib/plans";
+import { orderBreakdownText } from "../CheckoutQuote";
 import { formatBytes } from "@/lib/entitlements";
 import { setImpersonationSession } from "@/lib/workspace-client";
 
@@ -44,6 +45,11 @@ type OrderRow = {
   invitationId: string | null;
   paymentReference: string | null;
   paymentMethod?: string;
+  subtotalIdr?: number | null;
+  prorataCreditIdr?: number;
+  discountIdr?: number;
+  couponCode?: string | null;
+  refundReviewRequired?: boolean;
   consumedAt?: string | null;
   createdAt: string;
   buyer?: { email?: string; businessName?: string; whatsapp?: string } | null;
@@ -460,7 +466,7 @@ export default function AdminUsersPage() {
                 {order.productType === "personal_package"
                   ? `${PERSONAL_PACKAGES[order.productCode as PersonalPackageCode]?.name || order.productCode} (paket pribadi)`
                   : `${VENDOR_PLANS[order.productCode as VendorPlanCode]?.name || order.productCode} ${order.credits} kredit`}{" "}
-                · {formatRupiah(order.amountIdr)}
+                · {formatRupiah(order.amountIdr)}{orderBreakdownText(order)}
                 {order.invitationId ? " · termasuk upgrade undangan" : ""}
                 {order.paymentReference ? ` · ref: ${order.paymentReference}` : ""} · {formatDate(order.createdAt)}
               </span>
@@ -1134,7 +1140,8 @@ export default function AdminUsersPage() {
               {detail.orders.map((order) => (
                 <p key={order.id} className="admin-p">
                   {order.productType === "personal_package" ? "Paket" : "Kredit"} {order.productCode} ·{" "}
-                  {formatRupiah(order.amountIdr)} · {order.paymentStatus}
+                  {formatRupiah(order.amountIdr)}{orderBreakdownText(order)} · {order.paymentStatus}
+                  {order.refundReviewRequired ? " · refund perlu keputusan admin" : ""}
                   {order.paymentMethod === "manual_grant" ? " · pemberian admin" : ""}
                   {order.consumedAt ? " · hak terpakai" : ""} · {formatDate(order.createdAt)}
                 </p>

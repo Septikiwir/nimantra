@@ -2,10 +2,13 @@ import { NextResponse } from "next/server";
 import { requireSuperAdmin } from "@/lib/server-auth";
 import {
   ORDER_COLUMNS,
+  ORDER_COLUMNS_GATEWAY,
   ORDER_COLUMNS_LEGACY,
+  ORDER_COLUMNS_PROMO,
   orderPayload,
 } from "@/lib/server-credit";
 import { isMissingCreditSchema } from "@/lib/vendor-credit";
+import { isMissingPromoSchema } from "@/lib/server-promo";
 
 /** Daftar order untuk admin utama, filter status pembayaran. */
 export async function GET(request: Request) {
@@ -15,7 +18,7 @@ export async function GET(request: Request) {
   }
   const url = new URL(request.url);
   const status = url.searchParams.get("status") || "pending";
-  const allowed = ["pending", "paid", "rejected", "cancelled", "expired", "all"];
+  const allowed = ["pending", "paid", "rejected", "cancelled", "expired", "refunded", "all"];
   if (!allowed.includes(status)) {
     return NextResponse.json({ error: "Filter status tidak valid" }, { status: 400 });
   }
@@ -29,21 +32,20 @@ export async function GET(request: Request) {
     if (status !== "all") query = query.eq("payment_status", status);
     return query;
   };
-  let { data, error }: {
-    data: Record<string, unknown>[] | null;
-    error: { code?: string; message: string } | null;
-  } = (await buildQuery(ORDER_COLUMNS)) as unknown as {
-    data: Record<string, unknown>[] | null;
-    error: { code?: string; message: string } | null;
-  };
-  if (error && isMissingCreditSchema(error)) {
-    ({ data, error } = (await buildQuery(ORDER_COLUMNS_LEGACY)) as unknown as {
+  let data: Record<string, unknown>[] | null = null;
+  let error: { code?: string; message: string } | null = null;
+  for (const columns of [ORDER_COLUMNS_PROMO, ORDER_COLUMNS_GATEWAY, ORDER_COLUMNS, ORDER_COLUMNS_LEGACY]) {
+    const result = (await buildQuery(columns)) as unknown as {
       data: Record<string, unknown>[] | null;
       error: { code?: string; message: string } | null;
-    });
+    };
+    data = result.data;
+    error = result.error;
+    if (!error) break;
+    if (!isMissingCreditSchema(error) && !isMissingPromoSchema(error)) break;
   }
   if (error) {
-    if (isMissingCreditSchema(error)) {
+    if (isMissingCreditSchema(error) || isMissingPromoSchema(error)) {
       return NextResponse.json({ orders: [], creditSchemaMissing: true });
     }
     console.error("[admin-orders] list failed:", error.message);

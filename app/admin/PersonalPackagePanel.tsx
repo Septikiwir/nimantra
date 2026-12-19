@@ -7,16 +7,21 @@ import {
   isPersonalPackageCode,
   type PersonalPackageCode,
 } from "@/lib/plans";
-import {
-  canUpgradeToPackage,
-  personalOrderSnapshot,
-} from "@/lib/personal-package";
+import { canUpgradeToPackage } from "@/lib/personal-package";
+import CheckoutQuote, {
+  orderBreakdownText,
+  type Breakdown,
+} from "./CheckoutQuote";
 
 type OrderRow = {
   id: string;
   productType: string;
   productCode: string;
   amountIdr: number;
+  subtotalIdr?: number | null;
+  prorataCreditIdr?: number;
+  discountIdr?: number;
+  couponCode?: string | null;
   paymentStatus: string;
   invitationId: string | null;
   consumedAt: string | null;
@@ -62,9 +67,10 @@ const STATUS_LABEL: Record<string, string> = {
 
 /**
  * Panel paket pribadi di dashboard member: beli paket, upgrade undangan
- * trial / paket lebih rendah (bayar selisih), hak paket siap pakai, dan
- * riwayat order. Harga tampil cerminan lib/plans.ts; snapshot order
- * selalu ditentukan server.
+ * trial (harga penuh) / paket lebih rendah (prorata nilai sisa), kode
+ * promo, rincian quote sebelum bayar, hak paket siap pakai, dan riwayat
+ * order. Harga tampil cerminan lib/plans.ts; snapshot order selalu
+ * ditentukan server dan quote basi ditolak.
  */
 export default function PersonalPackagePanel({
   invitations,
@@ -83,6 +89,9 @@ export default function PersonalPackagePanel({
   const [targetId, setTargetId] = useState<string>("");
   const [intentPackage, setIntentPackage] = useState<string | null>(null);
   const [targetTouched, setTargetTouched] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [quotes, setQuotes] = useState<Record<string, Breakdown>>({});
+  const [quoteBusy, setQuoteBusy] = useState<string | null>(null);
   useEffect(() => {
     if (targetTouched) return;
     const trial = invitations.find((inv) => inv.entitlement_type === "trial");
@@ -150,10 +159,17 @@ export default function PersonalPackagePanel({
           paymentMethod: method,
           invitationId: target?.id || null,
           idempotencyKey: checkoutKeys.current[intentKey],
+          couponCode: couponCode.trim() || null,
+          expectedTotalIdr: quotes[packageCode]?.totalIdr ?? null,
         }),
       });
       const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error || "Gagal membuat order");
+      if (!response.ok) {
+        if (payload?.code === "QUOTE_STALE" && payload?.breakdown) {
+          setQuotes((prev) => ({ ...prev, [packageCode]: payload.breakdown }));
+        }
+        throw new Error(payload?.error || "Gagal membuat order");
+      }
       delete checkoutKeys.current[intentKey];
       if (payload.paymentUrl) {
         window.location.assign(payload.paymentUrl);
@@ -173,6 +189,29 @@ export default function PersonalPackagePanel({
       setError(err instanceof Error ? err.message : "Gagal membuat order");
     } finally {
       setBusy(null);
+    }
+  }
+
+  async function fetchQuote(packageCode: PersonalPackageCode) {
+    setQuoteBusy(packageCode);
+    setError("");
+    try {
+      const response = await fetch("/api/orders/quote", {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          packageCode,
+          invitationId: target?.id || null,
+          couponCode: couponCode.trim() || null,
+        }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || "Gagal menghitung rincian");
+      setQuotes((prev) => ({ ...prev, [packageCode]: payload.breakdown }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menghitung rincian");
+    } finally {
+      setQuoteBusy(null);
     }
   }
 
@@ -304,10 +343,30 @@ export default function PersonalPackagePanel({
             </select>
             {target?.entitlement_type === "personal_package" && (
               <p className="admin-p" style={{ marginTop: 6 }}>
-                Upgrade antar paket membayar selisih harga dan masa aktif
-                dihitung ulang sejak pembayaran dikonfirmasi.
+                Upgrade antar paket membayar harga paket baru dikurangi
+                nilai prorata sisa masa aktif paket lama. Masa aktif paket
+                baru berjalan penuh sejak pembayaran terkonfirmasi. Klik
+                Lihat Rincian pada paket tujuan untuk angka persisnya.
               </p>
             )}
+          </div>
+
+          <div className="admin-form-group" style={{ marginTop: 14, maxWidth: 360 }}>
+            <label className="admin-label" htmlFor="personal-coupon">
+              Kode promo (opsional)
+            </label>
+            <input
+              id="personal-coupon"
+              className="admin-input"
+              value={couponCode}
+              onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setQuotes({}); }}
+              placeholder="Contoh: HEMAT10"
+              autoComplete="off"
+            />
+            <p className="admin-p" style={{ marginTop: 4 }}>
+              Satu kode per order, dihitung setelah prorata. Periksa rincian
+              sebelum bayar.
+            </p>
           </div>
 
           <div
@@ -326,12 +385,7 @@ export default function PersonalPackagePanel({
                   target.package_code,
                   plan.code
                 );
-              const snapshot = personalOrderSnapshot(
-                plan.code,
-                target?.entitlement_type === "personal_package"
-                  ? target.package_code
-                  : null
-              );
+              const quote = quotes[plan.code];
               return (
                 <div
                   key={plan.code}
@@ -347,9 +401,9 @@ export default function PersonalPackagePanel({
                 >
                   <strong>{plan.name}</strong>
                   <p className="admin-p" style={{ margin: "4px 0" }}>
-                    {formatRupiah(snapshot.amountIdr)}
+                    {formatRupiah(plan.priceIdr)}
                     {target?.entitlement_type === "personal_package"
-                      ? " (selisih upgrade)"
+                      ? " sebelum prorata nilai sisa"
                       : " sekali bayar"}
                   </p>
                   <p className="admin-p" style={{ margin: "4px 0" }}>
@@ -357,8 +411,20 @@ export default function PersonalPackagePanel({
                     foto · musik, nama tamu, QRIS
                     {plan.backgroundVideo ? " · video" : " · tanpa video"}
                   </p>
+                  {allowed && (
+                    <button
+                      className="admin-btn admin-btn-ghost"
+                      style={{ marginBottom: 6 }}
+                      disabled={quoteBusy !== null}
+                      onClick={() => fetchQuote(plan.code)}
+                    >
+                      {quoteBusy === plan.code ? "Menghitung…" : "Lihat Rincian"}
+                    </button>
+                  )}
+                  {quote && <CheckoutQuote breakdown={quote} />}
                   <button
                     className="admin-btn admin-btn-primary"
+                    style={{ marginTop: 8 }}
                     disabled={busy !== null || !allowed}
                     onClick={() => buyPackage(plan.code, "xendit")}
                   >
@@ -403,7 +469,8 @@ export default function PersonalPackagePanel({
                   <span className="admin-p">
                     {PERSONAL_PACKAGES[order.productCode as PersonalPackageCode]
                       ?.name || order.productCode}{" "}
-                    · {formatRupiah(order.amountIdr)} ·{" "}
+                    · {formatRupiah(order.amountIdr)}
+                    {orderBreakdownText(order)} ·{" "}
                     {STATUS_LABEL[order.paymentStatus] || order.paymentStatus}
                     {order.invitationId ? " · upgrade undangan" : ""}
                     {order.paymentStatus === "paid" && !order.consumedAt
