@@ -7,7 +7,9 @@ import { supabase } from "@/lib/supabase";
 import { authHeaders } from "@/lib/client-auth";
 import { FormSection, AdvancedFields, RequiredMark } from "../FormAccordion";
 import InvitationPreview from "../InvitationPreview";
-import { getTemplateMeta, photoRequirementLabel, templateLabel, templatesByCategory } from "@/lib/templates";
+import { templateLabel } from "@/lib/templates";
+import TemplateTierField from "../TemplateTierField";
+import { brandingRight, type PlanKey } from "@/lib/entitlements";
 import { PERSONAL_PACKAGES, TRIAL, isPersonalPackageCode } from "@/lib/plans";
 
 type PaymentCard = {
@@ -118,6 +120,11 @@ export default function NewInvitationPage() {
   const [featureLock, setFeatureLock] = useState<{
     label: string; video: boolean; music: boolean; galleryMax: number;
   } | null>(null);
+  // Plan efektif untuk tier template + branding undangan baru.
+  // Server tetap penentu akhir (lot FIFO vendor / hak paket pribadi).
+  const [planKey, setPlanKey] = useState<PlanKey | null>(null);
+  const [brandingEnabled, setBrandingEnabled] = useState(false);
+  const [brandingProfileName, setBrandingProfileName] = useState("");
   useEffect(() => {
     let active = true;
     (async () => {
@@ -128,8 +135,36 @@ export default function NewInvitationPage() {
         const payload = await response.json().catch(() => null);
         if (!active || !response.ok || !payload?.account) return;
         const account = payload.account;
-        if (account.role !== "member") return;
+        if (account.role !== "member") {
+          setPlanKey("internal");
+          return;
+        }
         if (account.accountKind === "vendor") {
+          // Lot kredit FIFO tertua menentukan tier undangan berikutnya.
+          const nextLot = Array.isArray(payload.credit?.lots)
+            ? payload.credit.lots.find(
+                (lot: { creditsRemaining?: number }) =>
+                  (lot.creditsRemaining || 0) > 0
+              )
+            : null;
+          setPlanKey(
+            (nextLot?.planCode as PlanKey | undefined) ||
+              (account.currentPlanCode as PlanKey | null) ||
+              "trial"
+          );
+          if (account.currentPlanCode) {
+            // Profil branding menentukan default toggle undangan baru.
+            try {
+              const brandingResponse = await fetch("/api/account/branding", {
+                headers: await authHeaders(),
+              });
+              const brandingPayload = await brandingResponse.json().catch(() => null);
+              if (active && brandingPayload?.profile?.brandName) {
+                setBrandingProfileName(brandingPayload.profile.brandName);
+                setBrandingEnabled(true);
+              }
+            } catch { /* toggle tetap bisa dipilih; server memeriksa */ }
+          }
           // Vendor tanpa plan yang trialnya tersedia membuat undangan
           // trial: kunci fitur trial + tampilkan aturan klaim nomor.
           if (!account.currentPlanCode && account.trialState === "available") {
@@ -147,6 +182,7 @@ export default function NewInvitationPage() {
           : null;
         const packageCode = entitlement?.packageCode || account.currentPlanCode;
         if (isPersonalPackageCode(packageCode)) {
+          setPlanKey(packageCode);
           const plan = PERSONAL_PACKAGES[packageCode];
           setFeatureLock({
             label: plan.name,
@@ -155,6 +191,7 @@ export default function NewInvitationPage() {
             galleryMax: plan.galleryMax,
           });
         } else {
+          setPlanKey("trial");
           setFeatureLock({
             label: "Trial",
             video: true,
@@ -286,6 +323,30 @@ export default function NewInvitationPage() {
     setUploading(prev => ({ ...prev, gallery: false }));
   };
 
+  // Hapus foto galeri: file Nimantra dihapus permanen dari storage
+  // dan kuotanya bebas setelah server mengonfirmasi. URL eksternal
+  // hanya dilepas dari daftar.
+  const removeGalleryPhoto = async (idx: number) => {
+    const target = gallery[idx];
+    if (!target) return;
+    if (target.src.includes("/storage/v1/object/public/invitations/")) {
+      if (!window.confirm("Hapus foto ini permanen dari storage Nimantra? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan.")) return;
+      try {
+        const response = await fetch("/api/upload", {
+          method: "DELETE",
+          headers: await authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ url: target.src }),
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(payload?.error || "Gagal menghapus foto");
+      } catch (err) {
+        alert("Gagal menghapus foto: " + (err instanceof Error ? err.message : String(err)));
+        return;
+      }
+    }
+    setGallery(prev => prev.filter((_, i) => i !== idx));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!slug) return alert("Slug URL wajib diisi.");
@@ -323,7 +384,7 @@ export default function NewInvitationPage() {
       const response = await fetch('/api/invitations', {
         method: 'POST',
         headers: await authHeaders({ 'Content-Type': 'application/json', 'Idempotency-Key': createIdempotencyKey.current }),
-        body: JSON.stringify({ slug, template_version: template, content, is_active: isActive }),
+        body: JSON.stringify({ slug, template_version: template, content, is_active: isActive, brandingEnabled }),
       });
 
       const result = await response.json();
@@ -441,26 +502,7 @@ export default function NewInvitationPage() {
                 <input type="text" className="admin-input" value={slug || ""} onChange={e => setSlug(e.target.value)} />
                 <span className="admin-helper">nimantra.vercel.app/<strong>{slug || '...'}</strong> — huruf kecil, angka, dan tanda hubung.</span>
               </div>
-              <div className="admin-form-group">
-                <label className="admin-label">Template</label>
-                <select className="admin-input" value={template || "v1"} onChange={e => setTemplate(e.target.value)}>
-                  {templatesByCategory().map(group => (
-                    <optgroup key={group.category} label={group.category}>
-                      {group.templates.map(t => (
-                        <option key={t.id} value={t.id}>{templateLabel(t.id)} — {photoRequirementLabel(t.photoRequirement)}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-                {(() => { const meta = getTemplateMeta(template); return meta ? (
-                  <span className="admin-helper">
-                    {meta.character} {photoRequirementLabel(meta.photoRequirement)}.
-                    {!meta.capabilities.heroVideo && " Video hero tidak ditampilkan di template ini."}
-                    {!meta.capabilities.gallery && " Galeri foto tidak ditampilkan di template ini."}
-                    {!meta.capabilities.couplePhotos && " Foto mempelai tidak ditampilkan di template ini."}
-                  </span>
-                ) : null; })()}
-              </div>
+              <TemplateTierField plan={planKey} value={template} onChange={setTemplate} />
             </div>
             <div className="mt-6 pt-5" style={{borderTop:"1px solid #f1f5f9"}}>
               <label className="admin-toggle">
@@ -658,7 +700,7 @@ export default function NewInvitationPage() {
                     <div style={{ fontSize: "10px", fontWeight: "bold", marginBottom: "6px", color: "var(--admin-primary)" }}>Foto #{idx + 1}</div>
                     <div style={{ position: "relative", aspectRatio: "1/1", borderRadius: "8px", overflow: "hidden", marginBottom: "8px" }}>
                       <img src={item.src} alt={`Preview foto galeri ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "zoom-in" }} onClick={() => setLightbox({ src: item.src, type: "image" })} />
-                      <button type="button" aria-label={`Hapus foto galeri ${idx + 1}`} title="Hapus foto" onClick={() => setGallery(prev => prev.filter((_, i) => i !== idx))} style={removeBtnStyle}>×</button>
+                      <button type="button" aria-label={`Hapus foto galeri ${idx + 1}`} title="Hapus foto" onClick={() => void removeGalleryPhoto(idx)} style={removeBtnStyle}>×</button>
                     </div>
                     <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", cursor: "pointer", color: "#64748b" }}>
                       <input 

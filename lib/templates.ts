@@ -519,6 +519,61 @@ export const TEMPLATES: TemplateMeta[] = [
 
 export const TEMPLATE_IDS: string[] = TEMPLATES.map((t) => t.id);
 
+/**
+ * Tier template Tahap 7 Batch 2. Klasifikasi metadata saja: komponen,
+ * CSS, dan dummy katalog V1–V4 tidak diubah. Standard = desain dasar
+ * yang ringan; Premium = keluarga adat/editorial lengkap; Signature =
+ * pembuka sinematik/luxury (termasuk V4 Emerald Premium dan dua hasil
+ * revamp Tembus Ambang). Hak akses per paket ada di lib/entitlements.ts
+ * dan dicerminkan trigger SQL stage7_template_branding_storage.sql —
+ * ubah ketiganya bersamaan.
+ */
+export type TemplateTier = "standard" | "premium" | "signature";
+
+export const TEMPLATE_TIERS: Record<string, TemplateTier> = {
+  v1: "standard",
+  v2: "standard",
+  v3: "standard",
+  "monogram-sakinah": "standard",
+  "priangan-teduh": "standard",
+  "ilustrasi-berdua": "standard",
+  "pastel-seoul": "standard",
+  "terakota-rustic": "standard",
+  "editorial-gading": "premium",
+  "sogan-keraton": "premium",
+  "songket-minang": "premium",
+  "kamboja-bali": "premium",
+  "ulos-danau": "premium",
+  "pucuk-melayu": "premium",
+  "mihrab-zamrud": "premium",
+  "hong-emas": "premium",
+  "surat-sepia": "premium",
+  "kapel-putih": "premium",
+  "angin-samudra": "premium",
+  v4: "signature",
+  "taman-sage": "signature",
+  "noir-sinematik": "signature",
+  "beludru-burgundy": "signature",
+  "taman-kaca": "signature",
+};
+
+export const TEMPLATE_TIER_LABEL: Record<TemplateTier, string> = {
+  standard: "Standard",
+  premium: "Premium",
+  signature: "Signature",
+};
+
+/** Paket terendah yang membuka tier ini (copy katalog/form). */
+export const TEMPLATE_TIER_MINIMUM_PLAN: Record<TemplateTier, string> = {
+  standard: "Semua paket, termasuk trial",
+  premium: "Paket Favorit atau vendor Starter",
+  signature: "Paket Premium atau vendor Silver",
+};
+
+export function templateTier(id: string): TemplateTier {
+  return TEMPLATE_TIERS[id] ?? "standard";
+}
+
 const BY_ID = new Map(TEMPLATES.map((t) => [t.id, t]));
 
 export function isTemplateId(value: unknown): value is string {

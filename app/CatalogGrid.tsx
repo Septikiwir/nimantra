@@ -16,7 +16,12 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { LandingTemplate } from "@/lib/landing-content";
-import { getTemplateMeta } from "@/lib/templates";
+import {
+  TEMPLATE_TIER_LABEL,
+  TEMPLATE_TIER_MINIMUM_PLAN,
+  getTemplateMeta,
+  templateTier,
+} from "@/lib/templates";
 import CatalogPreview from "./CatalogPreview";
 import styles from "./page.module.css";
 
@@ -115,6 +120,7 @@ export default function CatalogGrid({
       <div className={styles.templateGrid}>
         {shown.map((tpl, i) => {
           const category = getTemplateMeta(tpl.version)?.category;
+          const tier = templateTier(tpl.version);
           const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
           return (
             <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
@@ -149,9 +155,20 @@ export default function CatalogGrid({
                   <h3>{tpl.name}</h3>
                   <div className={styles.templatePills}>
                     {category && <span className={styles.templatePill}>{category}</span>}
+                    <span
+                      className={styles.templatePill}
+                      title={`Template ${TEMPLATE_TIER_LABEL[tier]} — ${TEMPLATE_TIER_MINIMUM_PLAN[tier]}`}
+                    >
+                      {TEMPLATE_TIER_LABEL[tier]}
+                    </span>
                     {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
                   </div>
                 </div>
+                <p style={{ margin: "6px 0 0", fontSize: 12, opacity: 0.75 }}>
+                  {tier === "standard"
+                    ? "Termasuk trial & semua paket"
+                    : `Mulai ${TEMPLATE_TIER_MINIMUM_PLAN[tier]}`}
+                </p>
               </div>
             </article>
           );

@@ -5,11 +5,20 @@ import {
   requireInvitationOwner,
   validateInvitationPayload,
 } from "@/lib/server-auth";
+import { isSuperAdmin } from "@/lib/account-access";
 import {
   validatePersonalContent,
   validateTrialContent,
   validateVendorContent,
 } from "@/lib/trial";
+import {
+  canChangeTemplate,
+  planKeyForInvitation,
+} from "@/lib/entitlements";
+import {
+  buildBrandingSnapshot,
+  verifyContentStorageOwnership,
+} from "@/lib/server-entitlements";
 
 async function resolveId(context: { params: Promise<{ id?: string }> }) {
   const params = await context.params;
@@ -45,16 +54,66 @@ export async function PATCH(
   }
 
   const validated = validateInvitationPayload(body, { partial: true });
-  if (!validated.ok) {
+  const brandingChoice =
+    body && typeof body === "object" && "brandingEnabled" in body
+      ? (body as Record<string, unknown>).brandingEnabled === true
+      : null;
+  if (!validated.ok && brandingChoice === null) {
     return NextResponse.json({ error: validated.error }, { status: 400 });
   }
+  const value = validated.ok ? { ...validated.value } : {};
+  const plan = planKeyForInvitation(
+    owned.invitation.entitlement_type,
+    owned.invitation.package_code
+  );
 
-  // Batas entitlement ditegakkan juga saat edit. Pemilik tetap boleh
-  // preview/edit setelah trial kedaluwarsa; yang berhenti hanya akses
-  // tamu. Entitlement dan expires_at tidak bisa diubah dari browser
-  // karena validateInvitationPayload hanya menerima allowlist field.
-  if (validated.value.content) {
-    const content = validated.value.content as Record<string, unknown>;
+  // Tier template saat GANTI template. Template yang sama selalu
+  // boleh (grandfather): undangan lama di atas haknya tetap bisa
+  // diedit kontennya. Admin utama yang mengedit undangan member
+  // tetap tunduk entitlement undangan itu; undangan internal/legacy
+  // bebas. Trigger SQL menegakkan aturan yang sama di database.
+  if (value.template_version) {
+    const access = canChangeTemplate(
+      plan,
+      owned.invitation.template_version,
+      value.template_version
+    );
+    if (!access.allowed) {
+      return NextResponse.json({ error: access.message }, { status: 403 });
+    }
+  }
+
+  // Content lama dibutuhkan untuk: mempertahankan snapshot branding
+  // yang sudah dibekukan, dan grandfather path media legacy.
+  let existingContent: Record<string, unknown> | null = null;
+  if (value.content || brandingChoice !== null) {
+    const { data: row, error: rowError } = await auth.supabase
+      .from("invitations")
+      .select("content")
+      .eq("id", id)
+      .maybeSingle();
+    if (rowError) {
+      console.error("[invitations] existing content failed:", rowError.message);
+      return NextResponse.json({ error: "Gagal memeriksa undangan" }, { status: 500 });
+    }
+    existingContent =
+      row?.content && typeof row.content === "object" && !Array.isArray(row.content)
+        ? (row.content as Record<string, unknown>)
+        : {};
+  }
+
+  if (value.content || brandingChoice !== null) {
+    const submitted = (value.content || existingContent || {}) as Record<
+      string,
+      unknown
+    >;
+    const { brandingSnapshot: _ignored, ...content } = submitted;
+    void _ignored;
+
+    // Batas entitlement ditegakkan juga saat edit. Pemilik tetap boleh
+    // preview/edit setelah trial kedaluwarsa; yang berhenti hanya akses
+    // tamu. Entitlement dan expires_at tidak bisa diubah dari browser
+    // karena validateInvitationPayload hanya menerima allowlist field.
     const check =
       owned.invitation.entitlement_type === "trial"
         ? validateTrialContent(content)
@@ -66,15 +125,72 @@ export async function PATCH(
     if (!check.ok) {
       return NextResponse.json({ error: check.error }, { status: 400 });
     }
+
+    if (!isSuperAdmin(auth.account)) {
+      const ownership = await verifyContentStorageOwnership(
+        auth.supabase,
+        auth.account,
+        content,
+        existingContent
+      );
+      if (!ownership.ok) {
+        return NextResponse.json(
+          { error: ownership.error },
+          { status: ownership.status }
+        );
+      }
+    }
+
+    // Pilihan branding per undangan: true = bekukan snapshot profil
+    // vendor saat ini; false = lepas branding; tidak dikirim =
+    // snapshot lama dipertahankan apa adanya.
+    if (brandingChoice === true) {
+      if (isSuperAdmin(auth.account) && owned.invitation.owner_id !== auth.userId) {
+        return NextResponse.json(
+          { error: "Branding hanya bisa dipilih pemilik vendor undangan ini." },
+          { status: 403 }
+        );
+      }
+      const branding = await buildBrandingSnapshot(auth.supabase, auth.account, plan);
+      if (!branding.ok) {
+        return NextResponse.json(
+          { error: branding.error },
+          { status: branding.status }
+        );
+      }
+      value.content = { ...content, brandingSnapshot: branding.snapshot };
+    } else if (brandingChoice === false) {
+      value.content = content;
+    } else {
+      const previousSnapshot = existingContent?.brandingSnapshot;
+      value.content = previousSnapshot
+        ? { ...content, brandingSnapshot: previousSnapshot }
+        : content;
+    }
+  }
+
+  if (Object.keys(value).length === 0) {
+    return NextResponse.json({ error: "No updatable fields provided" }, { status: 400 });
   }
 
   const { data, error } = await auth.supabase
     .from("invitations")
-    .update(validated.value)
+    .update(value)
     .eq("id", id)
     .select();
 
   if (error) {
+    if ((error.message || "").includes("TEMPLATE_TIER_LOCKED")) {
+      const access = canChangeTemplate(
+        plan,
+        owned.invitation.template_version,
+        value.template_version || ""
+      );
+      return NextResponse.json(
+        { error: access.message || "Template terkunci untuk paket undangan ini." },
+        { status: 403 }
+      );
+    }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
@@ -102,6 +218,9 @@ export async function DELETE(
 
   // Soft delete: slug tidak langsung dipakai ulang dan jejak kuota/audit
   // tahap berikutnya tidak hilang. Undangan langsung nonaktif untuk tamu.
+  // File media tetap tersimpan (dan tetap dihitung storage) sampai
+  // dihapus lewat hapus media; menghapus undangan tidak diam-diam
+  // menghapus file klien.
   let { error } = await auth.supabase
     .from("invitations")
     .update({ deleted_at: new Date().toISOString(), is_active: false })
