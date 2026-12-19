@@ -3,13 +3,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useDashboardBase } from "@/lib/use-dashboard-base";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
 import SharePanel from "./SharePanel";
+import { useToast } from "../../../Toast";
+import { attendanceRate } from "@/lib/member-guest-analytics";
 
 type Rsvp = { id: string; name: string; attendance: string; created_at?: string };
 type Wish = { id: string; name: string; message: string; created_at?: string };
 type PendingDelete = { type: "rsvp" | "wishes"; id: string; name: string } | null;
+type GuestTab = "rsvp" | "ucapan" | "share";
+type InvitationOption = {
+  slug: string;
+  content?: { couple?: { bride?: { shortName?: string }; groom?: { shortName?: string } } };
+};
 type InvitationMeta = {
   templateVersion: string | null;
   entitlementType: string | null;
@@ -45,6 +52,11 @@ function unduhCsv(namaBerkas: string, baris: string[][]) {
 
 export default function GuestsPage() {
   const base = useDashboardBase();
+  const router = useRouter();
+  // Revamp Tahap D hanya untuk permukaan member (/dashboard); halaman
+  // yang sama di /admin tampil dan berperilaku persis seperti semula.
+  const isMember = base === "/dashboard";
+  const { showToast, toastNode } = useToast();
   const slug = decodeURIComponent((useParams().slug as string) || "");
   const [rsvp, setRsvp] = useState<Rsvp[]>([]);
   const [wishes, setWishes] = useState<Wish[]>([]);
@@ -56,6 +68,8 @@ export default function GuestsPage() {
   const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
   const [invitationMeta, setInvitationMeta] = useState<InvitationMeta>(null);
   const [deleting, setDeleting] = useState(false);
+  const [tab, setTab] = useState<GuestTab>("rsvp");
+  const [invitationOptions, setInvitationOptions] = useState<InvitationOption[]>([]);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
@@ -69,10 +83,34 @@ export default function GuestsPage() {
       setRsvp(data.rsvp); setWishes(data.wishes);
       setInvitationMeta(data.invitation ?? null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat data tamu");
+      const message = err instanceof Error ? err.message : "Gagal memuat data tamu";
+      setError(message);
+      if (isMember) showToast("error", message);
     } finally { setLoading(false); }
+  }, [slug, isMember]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ganti undangan lewat picker: kosongkan data lama agar statistik/
+  // daftar undangan sebelumnya tidak tampil di bawah slug baru.
+  const prevSlugRef = useRef(slug);
+  useEffect(() => {
+    if (prevSlugRef.current !== slug) {
+      prevSlugRef.current = slug;
+      setRsvp([]); setWishes([]); setInvitationMeta(null);
+      setSearch(""); setFilter("all"); setError("");
+    }
   }, [slug]);
   useEffect(() => { load(); }, [load]);
+
+  // Pemilih undangan member: daftar dari API yang sama dengan Beranda,
+  // ter-scope workspace/pemilik di server (isolasi data dipertahankan).
+  useEffect(() => {
+    if (!isMember) return;
+    adminFetch<{ data: InvitationOption[] }>("/api/admin/invitations")
+      .then((payload) => setInvitationOptions(payload.data || []))
+      .catch(() => {
+        setInvitationOptions([]);
+        showToast("warning", "Pemilih undangan gagal dimuat.");
+      });
+  }, [isMember]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function tampilNotice(pesan: string) {
     setNotice(pesan);
@@ -91,10 +129,12 @@ export default function GuestsPage() {
       });
       if (pendingDelete.type === "rsvp") setRsvp((p) => p.filter((r) => r.id !== pendingDelete.id));
       else setWishes((p) => p.filter((w) => w.id !== pendingDelete.id));
-      tampilNotice(pendingDelete.type === "rsvp" ? "RSVP dihapus." : "Ucapan dihapus.");
+      const pesan = pendingDelete.type === "rsvp" ? "RSVP dihapus." : "Ucapan dihapus.";
+      if (isMember) showToast("success", pesan); else tampilNotice(pesan);
       setPendingDelete(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menghapus data tamu");
+      const message = err instanceof Error ? err.message : "Gagal menghapus data tamu";
+      if (isMember) showToast("error", message); else setError(message);
       setPendingDelete(null);
     } finally { setDeleting(false); }
   }
@@ -113,31 +153,40 @@ export default function GuestsPage() {
   function bersihkanFilter() { setSearch(""); setFilter("all"); }
 
   function eksporRsvp() {
+    if (isMember) showToast("success", `CSV RSVP (${shownRsvp.length} baris sesuai filter) diunduh.`);
     unduhCsv(`rsvp-${slug}.csv`, [
       ["Nama", "Kehadiran", "Waktu"],
       ...shownRsvp.map((r) => [r.name, r.attendance, formatTanggal(r.created_at)]),
     ]);
   }
   function eksporUcapan() {
+    if (isMember) showToast("success", `CSV ucapan (${shownWishes.length} baris sesuai filter) diunduh.`);
     unduhCsv(`ucapan-${slug}.csv`, [
       ["Nama", "Ucapan", "Waktu"],
       ...shownWishes.map((w) => [w.name, w.message, formatTanggal(w.created_at)]),
     ]);
   }
 
+  const rate = attendanceRate(hadir, tidakHadir);
   const ringkasan = [
-    { label: "Total RSVP", nilai: rsvp.length },
-    { label: "Hadir", nilai: hadir },
-    { label: "Tidak Hadir", nilai: tidakHadir },
-    { label: "Ucapan", nilai: wishes.length },
+    { label: "Total RSVP", nilai: rsvp.length, sub: rate === null ? "Belum ada RSVP" : `${rate}% hadir` },
+    { label: "Hadir", nilai: hadir, sub: "Konfirmasi datang" },
+    { label: "Tidak Hadir", nilai: tidakHadir, sub: "Konfirmasi berhalangan" },
+    { label: "Ucapan", nilai: wishes.length, sub: "Doa & ucapan masuk" },
   ];
+  const optionLabel = (inv: InvitationOption) => {
+    const couple = [inv.content?.couple?.bride?.shortName, inv.content?.couple?.groom?.shortName]
+      .filter(Boolean).join(" & ");
+    return couple ? `${couple} (/${inv.slug})` : `/${inv.slug}`;
+  };
 
   return (
-    <div className="animate-fade-in">
+    <div className={`animate-fade-in${isMember ? " member-guests" : ""}`}>
+      {isMember && toastNode}
       <header className="admin-page-head">
         <div>
           <h1 className="admin-h1">Tamu &amp; Ucapan</h1>
-          <p className="admin-p">Undangan /{slug}</p>
+          <p className="admin-p">{isMember && invitationMeta?.coupleNames ? `${invitationMeta.coupleNames} · ` : ""}Undangan /{slug}</p>
         </div>
         <div className="admin-head-actions">
           <Link href={base} className="admin-btn admin-btn-ghost">Kembali</Link>
@@ -158,8 +207,28 @@ export default function GuestsPage() {
         </div>
       )}
 
-      {invitationMeta && (
+      {isMember && invitationOptions.length > 1 && (
+        <div className="admin-card member-guest-picker">
+          <label className="admin-label" htmlFor="member-guest-invitation">Undangan terpilih</label>
+          <select
+            id="member-guest-invitation"
+            className="admin-input"
+            value={slug}
+            onChange={(e) => router.push(`${base}/guests/${encodeURIComponent(e.target.value)}`)}
+          >
+            {!invitationOptions.some((inv) => inv.slug === slug) && (
+              <option value={slug}>/{slug}</option>
+            )}
+            {invitationOptions.map((inv) => (
+              <option key={inv.slug} value={inv.slug}>{optionLabel(inv)}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {!isMember && invitationMeta && (
         <SharePanel
+          key={slug}
           slug={slug}
           templateVersion={invitationMeta.templateVersion}
           coupleNames={invitationMeta.coupleNames}
@@ -172,22 +241,68 @@ export default function GuestsPage() {
           <div key={s.label} className="admin-card admin-stat-card admin-stat-compact">
             <div className="admin-stat-value">{loading ? "…" : s.nilai}</div>
             <div className="admin-stat-label">{s.label}</div>
+            {isMember && <div className="member-stat-sub">{s.sub}</div>}
           </div>
         ))}
       </div>
 
+      {isMember && (
+        <div className="member-guest-tabs" role="tablist" aria-label="Bagian tamu dan ucapan">
+          {([
+            { key: "rsvp", label: "RSVP", count: rsvp.length },
+            { key: "ucapan", label: "Ucapan", count: wishes.length },
+            { key: "share", label: "Share Terpersonalisasi", count: null },
+          ] as const).map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.key}
+              className={`member-guest-tab${tab === item.key ? " member-guest-tab-active" : ""}`}
+              onClick={() => setTab(item.key)}
+            >
+              <span>{item.label}</span>
+              {item.count !== null && <span className="member-guest-tab-count">{item.count}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(!isMember || tab !== "share") && (
       <div className="admin-card admin-filter-bar">
         <div className="admin-search-wrap">
           <span className="admin-search-icon" aria-hidden="true">⌕</span>
           <input className="admin-input admin-search-input" type="search" placeholder="Cari nama tamu atau isi ucapan…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Cari nama tamu atau isi ucapan" />
         </div>
+        {(!isMember || tab === "rsvp") && (
         <select className="admin-input admin-filter-select" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} aria-label="Filter kehadiran RSVP">
           <option value="all">Semua RSVP</option><option value="Hadir">Hadir</option><option value="Tidak Hadir">Tidak Hadir</option>
         </select>
+        )}
         {adaFilter && <button className="admin-btn admin-btn-ghost" onClick={bersihkanFilter}>Bersihkan Pencarian &amp; Filter</button>}
       </div>
+      )}
 
-      {loading ? (
+      {isMember && invitationMeta && (
+        <div hidden={tab !== "share"}>
+          <SharePanel
+            key={slug}
+            slug={slug}
+            templateVersion={invitationMeta.templateVersion}
+            coupleNames={invitationMeta.coupleNames}
+            entitlementType={invitationMeta.entitlementType}
+            member
+          />
+        </div>
+      )}
+
+      {isMember && tab === "share" ? (
+        invitationMeta ? null : (
+          <div className="admin-card admin-section-card" aria-busy={loading}>
+            <p className="admin-p">{loading ? "Memuat share terpersonalisasi…" : "Share belum bisa dimuat untuk undangan ini."}</p>
+          </div>
+        )
+      ) : loading ? (
         <div className="admin-two-col" aria-busy="true" aria-label="Memuat data tamu">
           {[0, 1].map((i) => (
             <div key={i} className="admin-card admin-section-card">
@@ -199,7 +314,8 @@ export default function GuestsPage() {
           ))}
         </div>
       ) : (
-        <div className="admin-two-col">
+        <div className={isMember ? "member-guest-single" : "admin-two-col"}>
+          {(!isMember || tab === "rsvp") && (
           <section className="admin-card admin-section-card">
             <div className="admin-guest-section-head">
               <h2 className="admin-h2">RSVP ({shownRsvp.length}{adaFilter && shownRsvp.length !== rsvp.length ? ` dari ${rsvp.length}` : ""})</h2>
@@ -226,6 +342,8 @@ export default function GuestsPage() {
               </ul>
             )}
           </section>
+          )}
+          {(!isMember || tab === "ucapan") && (
           <section className="admin-card admin-section-card">
             <div className="admin-guest-section-head">
               <h2 className="admin-h2">Ucapan ({shownWishes.length}{adaFilter && shownWishes.length !== wishes.length ? ` dari ${wishes.length}` : ""})</h2>
@@ -252,18 +370,19 @@ export default function GuestsPage() {
               </ul>
             )}
           </section>
+          )}
         </div>
       )}
 
       {pendingDelete && (
-        <div className="admin-modal-overlay" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus" onClick={() => !deleting && setPendingDelete(null)}>
+        <div className="admin-modal-overlay" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus" onClick={() => !deleting && setPendingDelete(null)} onKeyDown={(e) => { if (e.key === "Escape" && !deleting) setPendingDelete(null); }}>
           <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
             <h2 className="admin-h2">{pendingDelete.type === "rsvp" ? "Hapus RSVP" : "Hapus Ucapan"}</h2>
             <p className="admin-p">
               {pendingDelete.type === "rsvp" ? "RSVP" : "Ucapan"} dari <strong>{pendingDelete.name}</strong> akan dihapus permanen dan tidak bisa dikembalikan. Lanjutkan?
             </p>
             <div className="admin-guest-modal-actions">
-              <button className="admin-btn admin-btn-ghost" onClick={() => setPendingDelete(null)} disabled={deleting}>Batal</button>
+              <button className="admin-btn admin-btn-ghost" autoFocus onClick={() => setPendingDelete(null)} disabled={deleting}>Batal</button>
               <button className="admin-btn admin-btn-danger-solid" onClick={konfirmasiHapus} disabled={deleting}>{deleting ? "Menghapus…" : "Hapus Permanen"}</button>
             </div>
           </div>

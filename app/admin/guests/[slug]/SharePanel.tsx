@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { authHeaders } from "@/lib/client-auth";
 import {
   DEFAULT_SHARE_TEMPLATE,
@@ -8,6 +8,12 @@ import {
   renderShareMessage,
   whatsappShareUrl,
 } from "@/lib/share";
+import { useToast } from "../../../Toast";
+import {
+  countBulkNames,
+  filterShareGuests,
+  type ShareStatusFilter,
+} from "@/lib/member-guest-analytics";
 
 type ShareGuest = {
   id: string;
@@ -26,12 +32,16 @@ export default function SharePanel({
   templateVersion,
   coupleNames,
   entitlementType,
+  member = false,
 }: {
   slug: string;
   templateVersion: string | null;
   coupleNames: string;
   entitlementType: string | null;
+  /** Revamp Tahap D: toast kanan atas + cari/filter hanya di /dashboard. */
+  member?: boolean;
 }) {
+  const { showToast, toastNode } = useToast();
   const [template, setTemplate] = useState(DEFAULT_SHARE_TEMPLATE);
   const [guests, setGuests] = useState<ShareGuest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,6 +52,10 @@ export default function SharePanel({
   const [bulkText, setBulkText] = useState("");
   const [showBulk, setShowBulk] = useState(false);
   const [showTemplate, setShowTemplate] = useState(false);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<ShareStatusFilter>("all");
+  const [fieldWarning, setFieldWarning] = useState("");
+  const [pendingRemove, setPendingRemove] = useState<ShareGuest | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -55,11 +69,13 @@ export default function SharePanel({
       setTemplate(payload.template || DEFAULT_SHARE_TEMPLATE);
       setGuests(payload.guests || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat share");
+      const message = err instanceof Error ? err.message : "Gagal memuat share";
+      setError(message);
+      if (member) showToast("error", message);
     } finally {
       setLoading(false);
     }
-  }, [slug]);
+  }, [slug, member]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     void load();
@@ -77,6 +93,15 @@ export default function SharePanel({
   }
 
   async function addGuests() {
+    if (member && (showBulk ? !bulkText.trim() : !singleName.trim())) {
+      const pesan = showBulk
+        ? "Tempel minimal satu nama tamu, satu nama per baris."
+        : "Nama tamu wajib diisi sebelum ditambahkan.";
+      setFieldWarning(pesan);
+      showToast("warning", pesan);
+      return;
+    }
+    setFieldWarning("");
     setBusy("add");
     setError("");
     setNotice("");
@@ -88,14 +113,15 @@ export default function SharePanel({
       setGuests((prev) => [...prev, ...added]);
       setSingleName("");
       setBulkText("");
-      setNotice(
+      const pesan =
         `${added.length} tamu ditambahkan` +
-          (payload.skipped ? `, ${payload.skipped} duplikat dilewati` : "") +
-          (payload.truncated ? ", daftar dipotong 500 nama" : "") +
-          "."
-      );
+        (payload.skipped ? `, ${payload.skipped} duplikat dilewati` : "") +
+        (payload.truncated ? ", daftar dipotong 500 nama" : "") +
+        ".";
+      if (member) showToast("success", pesan); else setNotice(pesan);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menambah tamu");
+      const message = err instanceof Error ? err.message : "Gagal menambah tamu";
+      if (member) showToast("error", message); else setError(message);
     } finally {
       setBusy(null);
     }
@@ -107,9 +133,11 @@ export default function SharePanel({
     setNotice("");
     try {
       await post({ template });
-      setNotice("Template teks tersimpan untuk undangan ini.");
+      if (member) showToast("success", "Template teks tersimpan untuk undangan ini.");
+      else setNotice("Template teks tersimpan untuk undangan ini.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan template");
+      const message = err instanceof Error ? err.message : "Gagal menyimpan template";
+      if (member) showToast("error", message); else setError(message);
     } finally {
       setBusy(null);
     }
@@ -129,8 +157,12 @@ export default function SharePanel({
       setGuests((prev) =>
         prev.map((item) => (item.id === guest.id ? payload.guest : item))
       );
+      if (member) {
+        showToast("success", guest.sentAt ? `${guest.name} ditandai belum terkirim.` : `${guest.name} ditandai terkirim.`);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengubah status");
+      const message = err instanceof Error ? err.message : "Gagal mengubah status";
+      if (member) showToast("error", message); else setError(message);
     } finally {
       setBusy(null);
     }
@@ -148,8 +180,11 @@ export default function SharePanel({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal menghapus tamu");
       setGuests((prev) => prev.filter((item) => item.id !== guest.id));
+      setPendingRemove(null);
+      if (member) showToast("success", `${guest.name} dihapus dari daftar share.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menghapus tamu");
+      const message = err instanceof Error ? err.message : "Gagal menghapus tamu";
+      if (member) showToast("error", message); else setError(message);
     } finally {
       setBusy(null);
     }
@@ -168,16 +203,25 @@ export default function SharePanel({
     setError("");
     try {
       await navigator.clipboard.writeText(linkFor(name));
-      setNotice(`Link untuk ${name} disalin.`);
+      if (member) showToast("success", `Link untuk ${name} disalin.`);
+      else setNotice(`Link untuk ${name} disalin.`);
     } catch {
-      setError(`Gagal menyalin link: ${linkFor(name)}`);
+      if (member) showToast("warning", `Clipboard ditolak browser. Salin manual: ${linkFor(name)}`);
+      else setError(`Gagal menyalin link: ${linkFor(name)}`);
     }
   }
 
   const sentCount = guests.filter((guest) => guest.sentAt).length;
+  const shownGuests = useMemo(
+    () => (member ? filterShareGuests(guests, search, statusFilter) : guests),
+    [member, guests, search, statusFilter]
+  );
+  const bulkPreview = useMemo(() => countBulkNames(bulkText), [bulkText]);
+  const adaFilterShare = search.trim() !== "" || statusFilter !== "all";
 
   return (
-    <section className="admin-card admin-section-card" style={{ marginBottom: 20 }}>
+    <section className={`admin-card admin-section-card${member ? " member-share-panel" : ""}`} style={{ marginBottom: 20 }}>
+      {member && toastNode}
       <div className="admin-guest-section-head">
         <h2 className="admin-h2">
           Share Terpersonalisasi ({sentCount}/{guests.length} terkirim)
@@ -199,6 +243,14 @@ export default function SharePanel({
           bisa dikirim. Link tetap bisa disiapkan; upgrade membuka semuanya.
         </p>
       )}
+      {member && guests.length > 0 && (
+        <div className="member-share-progress" aria-label={`${sentCount} dari ${guests.length} tamu terkirim`}>
+          <div className="member-share-progress-bar" aria-hidden="true">
+            <span style={{ width: `${Math.round((sentCount / guests.length) * 100)}%` }} />
+          </div>
+          <span>{sentCount}/{guests.length} terkirim · {guests.length - sentCount} belum</span>
+        </div>
+      )}
       {notice && (
         <div className="admin-alert success" role="status" style={{ marginTop: 10 }}>
           {notice}
@@ -207,6 +259,7 @@ export default function SharePanel({
       {error && (
         <div className="admin-alert error" role="alert" style={{ marginTop: 10 }}>
           <span>{error}</span>
+          {member && <button className="admin-btn admin-btn-ghost" onClick={() => void load()}>Coba Lagi</button>}
         </div>
       )}
 
@@ -237,13 +290,13 @@ export default function SharePanel({
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button
             className={`admin-btn ${showBulk ? "admin-btn-ghost" : "admin-btn-primary"}`}
-            onClick={() => setShowBulk(false)}
+            onClick={() => { setShowBulk(false); setFieldWarning(""); }}
           >
             Satu Tamu
           </button>
           <button
             className={`admin-btn ${showBulk ? "admin-btn-primary" : "admin-btn-ghost"}`}
-            onClick={() => setShowBulk(true)}
+            onClick={() => { setShowBulk(true); setFieldWarning(""); }}
           >
             Tempel Banyak Nama
           </button>
@@ -259,8 +312,17 @@ export default function SharePanel({
               rows={6}
               placeholder={"Bapak Hendra Sekeluarga\nIbu Sari\nTim Design Studio"}
               value={bulkText}
-              onChange={(event) => setBulkText(event.target.value)}
+              aria-invalid={member && fieldWarning ? true : undefined}
+              aria-describedby={member && fieldWarning ? "share-field-warning" : undefined}
+              onChange={(event) => { setBulkText(event.target.value); setFieldWarning(""); }}
             />
+            {member && bulkText.trim() && (
+              <p className="member-field-hint">
+                {bulkPreview.unique} nama unik di tempelan
+                {bulkPreview.duplicates ? `, ${bulkPreview.duplicates} duplikat di tempelan dilewati` : ""}
+                {" "}(nama yang sudah ada di daftar dilewati server, maks 500).
+              </p>
+            )}
           </div>
         ) : (
           <div className="admin-form-group" style={{ marginTop: 10 }}>
@@ -272,22 +334,58 @@ export default function SharePanel({
               className="admin-input"
               placeholder="Contoh: Bapak Hendra Sekeluarga"
               value={singleName}
-              onChange={(event) => setSingleName(event.target.value)}
+              aria-invalid={member && fieldWarning ? true : undefined}
+              aria-describedby={member && fieldWarning ? "share-field-warning" : undefined}
+              onChange={(event) => { setSingleName(event.target.value); setFieldWarning(""); }}
               onKeyDown={(event) => {
                 if (event.key === "Enter") void addGuests();
               }}
             />
           </div>
         )}
+        {member && fieldWarning && (
+          <p id="share-field-warning" className="member-field-warning" role="alert">{fieldWarning}</p>
+        )}
         <button
           className="admin-btn admin-btn-primary"
           style={{ marginTop: 10 }}
-          disabled={busy !== null || (showBulk ? !bulkText.trim() : !singleName.trim())}
+          disabled={busy !== null || (!member && (showBulk ? !bulkText.trim() : !singleName.trim()))}
           onClick={addGuests}
         >
           {busy === "add" ? "Menambahkan…" : "Tambah Tamu"}
         </button>
       </div>
+
+      {member && !loading && guests.length > 0 && (
+        <div className="member-share-filter">
+          <div className="admin-search-wrap">
+            <span className="admin-search-icon" aria-hidden="true">⌕</span>
+            <input
+              className="admin-input admin-search-input"
+              type="search"
+              placeholder="Cari nama tamu share…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Cari nama tamu share"
+            />
+          </div>
+          <select
+            className="admin-input admin-filter-select"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value as ShareStatusFilter)}
+            aria-label="Filter status terkirim"
+          >
+            <option value="all">Semua Status</option>
+            <option value="sent">Terkirim</option>
+            <option value="unsent">Belum Terkirim</option>
+          </select>
+          {adaFilterShare && (
+            <button className="admin-btn admin-btn-ghost" onClick={() => { setSearch(""); setStatusFilter("all"); }}>
+              Reset Filter
+            </button>
+          )}
+        </div>
+      )}
 
       {loading ? (
         <div className="admin-skeleton h-5 w-48" style={{ marginTop: 16 }} aria-label="Memuat daftar tamu share" />
@@ -296,9 +394,14 @@ export default function SharePanel({
           Belum ada daftar tamu share. Tambahkan nama tamu untuk membuat link
           terpersonalisasi.
         </p>
+      ) : shownGuests.length === 0 ? (
+        <div className="admin-empty-state admin-guest-empty" style={{ marginTop: 16 }}>
+          <p className="admin-p">Tidak ada tamu share yang cocok dengan pencarian/filter.</p>
+          <button className="admin-btn admin-btn-ghost" onClick={() => { setSearch(""); setStatusFilter("all"); }}>Reset Filter</button>
+        </div>
       ) : (
         <ul className="admin-guest-list" style={{ marginTop: 16 }}>
-          {guests.map((guest) => {
+          {shownGuests.map((guest) => {
             const link = linkFor(guest.name);
             const message = renderShareMessage(template, {
               nama: guest.name,
@@ -310,7 +413,7 @@ export default function SharePanel({
                 <span className="admin-guest-avatar" aria-hidden="true">
                   {(guest.name.trim()[0] || "?").toUpperCase()}
                 </span>
-                <div className="min-w-0" style={{ flex: 1 }}>
+                <div className="min-w-0" style={member ? undefined : { flex: 1 }}>
                   <div className="admin-cell-title">{guest.name}</div>
                   <div
                     className="admin-cell-sub"
@@ -350,7 +453,7 @@ export default function SharePanel({
                   title={`Hapus ${guest.name} dari daftar share`}
                   aria-label={`Hapus ${guest.name} dari daftar share`}
                   disabled={busy !== null}
-                  onClick={() => removeGuest(guest)}
+                  onClick={() => (member ? setPendingRemove(guest) : void removeGuest(guest))}
                 >
                   ×
                 </button>
@@ -358,6 +461,30 @@ export default function SharePanel({
             );
           })}
         </ul>
+      )}
+      {member && pendingRemove && (
+        <div
+          className="admin-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Konfirmasi hapus tamu share"
+          onClick={() => busy === null && setPendingRemove(null)}
+          onKeyDown={(e) => { if (e.key === "Escape" && busy === null) setPendingRemove(null); }}
+        >
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <h2 className="admin-h2">Hapus Tamu Share</h2>
+            <p className="admin-p">
+              <strong>{pendingRemove.name}</strong> akan dihapus dari daftar share
+              undangan ini. Link yang sudah terlanjur dikirim tetap bisa dibuka tamu.
+            </p>
+            <div className="admin-guest-modal-actions">
+              <button className="admin-btn admin-btn-ghost" autoFocus disabled={busy !== null} onClick={() => setPendingRemove(null)}>Batal</button>
+              <button className="admin-btn admin-btn-danger-solid" disabled={busy !== null} onClick={() => void removeGuest(pendingRemove)}>
+                {busy === pendingRemove.id ? "Menghapus…" : "Hapus dari Daftar"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

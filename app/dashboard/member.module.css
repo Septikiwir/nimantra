@@ -1252,3 +1252,504 @@
     z-index: 56;
   }
 }
+
+/* ── Tahap D: Tamu/Share + Analitik member ──────────────────
+   Semua ter-scope .shell; halaman yang sama di /admin tidak berubah. */
+.shell :global(.member-guests),
+.shell :global(.member-analytics) {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.shell :global(.member-guest-picker) {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.shell :global(.member-guest-picker) :global(.admin-label) {
+  margin: 0;
+  font-weight: 700;
+  color: var(--member-ink);
+}
+
+.shell :global(.member-guest-stats),
+.shell :global(.member-guests .admin-guest-stats),
+.shell :global(.member-analytics .admin-guest-stats) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.shell :global(.member-guests .admin-stat-value),
+.shell :global(.member-analytics .admin-stat-value) {
+  color: var(--member-blue-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell :global(.member-stat-sub) {
+  margin-top: 5px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--member-muted);
+}
+
+.shell :global(.member-stat-name) {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.shell :global(.member-guest-tabs) {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 16px;
+  border: 1px solid var(--member-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 32px -24px rgba(11, 27, 58, 0.4);
+}
+
+.shell :global(.member-guest-tab) {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--member-muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.shell :global(.member-guest-tab:hover) {
+  background: var(--member-blue-50);
+  color: var(--member-blue-800);
+}
+
+.shell :global(.member-guest-tab-active) {
+  background: var(--member-blue-600);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(1, 86, 252, 0.65);
+}
+
+.shell :global(.member-guest-tab-active:hover) {
+  background: var(--member-blue-700);
+  color: #fff;
+}
+
+.shell :global(.member-guest-tab-count) {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--member-blue-100);
+  color: var(--member-blue-800);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell :global(.member-guest-tab-active .member-guest-tab-count) {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.shell :global(.member-guest-single) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell :global(.member-guests .admin-filter-bar),
+.shell :global(.member-analytics .admin-filter-bar) {
+  align-items: center;
+  border-radius: 20px;
+  border-color: var(--member-border);
+}
+
+.shell :global(.member-guests .admin-search-wrap),
+.shell :global(.member-analytics .admin-search-wrap) {
+  flex: 1;
+  min-width: min(240px, 100%);
+}
+
+.shell :global(.member-guests .admin-search-input),
+.shell :global(.member-analytics .admin-search-input) {
+  width: 100%;
+}
+
+.shell :global(.member-guests .admin-guest-list li),
+.shell :global(.member-analytics .admin-guest-list li) {
+  align-items: center;
+  gap: 12px;
+  padding: 14px 2px;
+  border-bottom-color: var(--member-border);
+}
+
+.shell :global(.member-guests .admin-guest-avatar),
+.shell :global(.member-analytics .admin-guest-avatar) {
+  flex: none;
+  background: linear-gradient(140deg, var(--member-blue-500), var(--member-blue-800));
+  color: #fff;
+}
+
+.shell :global(.member-guests .admin-cell-title),
+.shell :global(.member-analytics .admin-cell-title) {
+  color: var(--member-ink);
+  overflow-wrap: anywhere;
+}
+
+.shell :global(.member-guests .admin-cell-sub),
+.shell :global(.member-analytics .admin-cell-sub),
+.shell :global(.member-guests .admin-wish-text),
+.shell :global(.member-analytics .admin-wish-text) {
+  color: var(--member-muted);
+  overflow-wrap: anywhere;
+}
+
+.shell :global(.member-guests .admin-badge-success),
+.shell :global(.member-analytics .admin-badge-success) {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.shell :global(.member-guests .admin-btn-icon.danger),
+.shell :global(.member-analytics .admin-btn-icon.danger) {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.shell :global(.member-guests .admin-empty-state),
+.shell :global(.member-analytics .admin-empty-state) {
+  border-radius: 18px;
+  border-color: var(--member-blue-200);
+  background: #fbfdff;
+}
+
+.shell :global(.member-guests .admin-modal),
+.shell :global(.member-analytics .admin-modal) {
+  border-radius: 24px;
+  border-color: var(--member-border);
+}
+
+.shell :global(.member-guests .admin-alert),
+.shell :global(.member-analytics .admin-alert) {
+  border-radius: 16px;
+}
+
+/* Share terpersonalisasi */
+.shell :global(.member-share-progress) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--member-blue-800);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell :global(.member-share-progress-bar) {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--member-blue-100);
+  overflow: hidden;
+}
+
+.shell :global(.member-share-progress-bar) > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--member-blue-600);
+  transition: width 220ms ease;
+}
+
+.shell :global(.member-share-filter) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid var(--member-border);
+  border-radius: 18px;
+  background: #fbfdff;
+}
+
+.shell :global(.member-field-warning) {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--member-amber-border);
+  border-radius: 12px;
+  background: var(--member-amber-bg);
+  color: var(--member-amber-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.shell :global(.member-field-hint) {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  color: var(--member-muted);
+}
+
+.shell :global(.member-share-panel textarea.admin-input) {
+  font-size: 1rem;
+}
+
+/* Analitik member */
+.shell :global(.member-analytics-summary) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.shell :global(.member-analytics-toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.shell :global(.member-analytics-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.shell :global(.member-analytics-card) {
+  padding: 18px;
+  border: 1px solid var(--member-border);
+  border-radius: 20px;
+  background: #fbfdff;
+}
+
+.shell :global(.member-analytics-card-head) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shell :global(.member-analytics-card-head h3) {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.35;
+  color: var(--member-ink);
+  overflow-wrap: anywhere;
+}
+
+.shell :global(.member-analytics-card-head p) {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--member-muted);
+  overflow-wrap: anywhere;
+}
+
+.shell :global(.member-analytics-numbers) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.shell :global(.member-analytics-numbers div) {
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--member-border);
+  text-align: center;
+}
+
+.shell :global(.member-analytics-numbers dt) {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--member-muted);
+}
+
+.shell :global(.member-analytics-numbers dd) {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--member-blue-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell :global(.member-analytics-bar) {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--member-blue-100);
+  overflow: hidden;
+}
+
+.shell :global(.member-analytics-bar) > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--member-blue-500), var(--member-blue-700));
+}
+
+.shell :global(.member-analytics-rate),
+.shell :global(.member-analytics-empty-rate) {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--member-blue-800);
+}
+
+.shell :global(.member-analytics-empty-rate) {
+  color: var(--member-muted);
+  font-weight: 600;
+}
+
+.shell :global(.member-analytics-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.shell :global(.member-analytics-actions .admin-btn) {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+}
+
+@media (max-width: 1023px) {
+  .shell :global(.member-analytics-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .shell :global(.member-guest-picker) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .shell :global(.member-guests .admin-guest-stats),
+.shell :global(.member-analytics .admin-guest-stats),
+  .shell :global(.member-analytics-summary) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .shell :global(.member-guest-tabs) {
+    border-radius: 22px;
+    padding: 5px;
+  }
+
+  .shell :global(.member-guest-tab) {
+    min-height: 52px;
+    padding: 8px 6px;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .shell :global(.member-guest-tab-count) {
+    min-width: 22px;
+    padding: 1px 6px;
+  }
+
+  .shell :global(.member-guests .admin-filter-bar),
+.shell :global(.member-analytics .admin-filter-bar),
+  .shell :global(.member-share-filter),
+  .shell :global(.member-analytics-toolbar) {
+    align-items: stretch;
+  }
+
+  .shell :global(.member-guests .admin-filter-select),
+.shell :global(.member-analytics .admin-filter-select),
+  .shell :global(.member-guests .admin-filter-bar .admin-btn),
+  .shell :global(.member-share-filter .admin-btn),
+  .shell :global(.member-analytics-toolbar .admin-btn) {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .shell :global(.member-guests .admin-guest-list li),
+.shell :global(.member-analytics .admin-guest-list li) {
+    flex-wrap: wrap;
+  }
+
+  .shell :global(.member-share-panel .admin-guest-list li .admin-btn) {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
+    min-height: 44px;
+    text-align: center;
+  }
+
+  .shell :global(.member-share-progress) {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .shell :global(.member-analytics-card) {
+    padding: 16px;
+  }
+
+  .shell :global(.member-analytics-actions .admin-btn) {
+    flex-basis: calc(50% - 5px);
+  }
+}
+
+@media (max-width: 340px) {
+  .shell :global(.member-guests .admin-guest-stats),
+.shell :global(.member-analytics .admin-guest-stats),
+  .shell :global(.member-analytics-summary) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell :global(.member-analytics-numbers) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell :global(.member-guest-tab),
+  .shell :global(.member-share-progress-bar) > span {
+    transition: none;
+  }
+}
+
+/* Perbaikan hasil screenshot Tahap D: badge/aksi daftar tamu rata
+   kanan di desktop, dan nama tamu share tidak menyempit di mobile
+   karena tombol aksi membungkus ke baris berikutnya. */
+.shell :global(.member-guests .admin-guest-list li) > div {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .shell :global(.member-share-panel .admin-guest-list li) > div {
+    flex: 1 1 calc(100% - 128px);
+  }
+
+  .shell :global(.member-share-panel .admin-guest-list li .admin-badge) {
+    flex: none;
+  }
+
+  .shell :global(.member-share-panel .admin-guest-list li .admin-btn-icon) {
+    flex: none;
+  }
+}
