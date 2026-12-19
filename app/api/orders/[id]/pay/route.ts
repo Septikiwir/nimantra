@@ -63,6 +63,17 @@ export async function POST(
       { status: 409 }
     );
   }
+  // Order pending yang melewati deadline tidak dibuatkan invoice baru
+  // (Batch 3): kedaluwarsakan lewat sweep, lalu minta order baru.
+  const expiresAt = typeof row.expires_at === "string" ? Date.parse(row.expires_at) : NaN;
+  if (Number.isFinite(expiresAt) && expiresAt <= Date.now() && !row.gateway_invoice_id) {
+    const { sweepExpiredOrders } = await import("@/lib/server-manual-payment");
+    await sweepExpiredOrders(auth.supabase, auth.userId);
+    return NextResponse.json(
+      { error: "Order ini sudah melewati batas pembayaran dan kedaluwarsa. Buat order baru untuk membayar." },
+      { status: 409 }
+    );
+  }
 
   // Rekonsiliasi: invoice lama mungkin sudah dibayar/kedaluwarsa.
   const configResult = readXenditConfig();

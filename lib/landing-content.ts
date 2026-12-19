@@ -160,7 +160,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     title: "Undangan pernikahan digital yang terasa seperti",
     titleAccent: "undangan sungguhan.",
     subtitle:
-      "Pilih desain favoritmu, kirim data lewat WhatsApp, dan kami buatkan sampai siap dibagikan — lengkap dengan RSVP, ucapan, galeri, peta lokasi, dan amplop digital dalam satu tautan yang indah di ponsel tamu.",
+      "Pilih desain favoritmu, lalu tentukan caranya: dibuatkan tim Nimantra sampai siap dibagikan, atau buat sendiri dari dashboard. Keduanya lengkap dengan RSVP, ucapan, galeri, peta lokasi, dan amplop digital dalam satu tautan yang indah di ponsel tamu.",
     coupleNames: "Alya & Bima",
     eventLine: "Sabtu, 14 Februari 2026 · Jakarta",
   },
@@ -374,7 +374,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       period: "sekali bayar",
       description: "Untuk pasangan yang ingin undangan digital rapi dan siap bagikan tanpa ribet.",
       features: [
-        "1 template pilihan dari katalog",
+        "Template Standard (8 desain)",
         "Masa aktif 6 bulan",
         "RSVP & ucapan tamu",
         "Galeri hingga 10 foto",
@@ -382,7 +382,10 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Musik latar pilihan",
         "Nama tamu di sampul undangan",
         "Peta lokasi & simpan ke kalender",
-        "Revisi hingga 2 kali",
+        "Storage akun 250 MB",
+        "Tanpa video hero/galeri",
+        "Kredit kecil “Dibuat dengan Nimantra” tampil",
+        "Revisi hingga 2 kali (dibuatkan tim)",
       ],
       highlighted: false,
     },
@@ -391,14 +394,16 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       price: "Rp 149.000",
       priceValue: 149000,
       period: "sekali bayar",
-      description: "Paket paling lengkap untuk kebanyakan pasangan, dengan amplop digital dan musik latar.",
+      description: "Pilihan kebanyakan pasangan: masa aktif lebih panjang, galeri lebih lega, dan template Premium terbuka.",
       features: [
+        "Semua fitur Paket Sederhana",
+        "Template Standard + Premium (19 desain)",
         "Masa aktif 12 bulan",
-        "Amplop digital transfer & QRIS",
         "Galeri hingga 30 foto + kisah cinta",
-        "Musik latar pilihan",
-        "Nama tamu di sampul undangan",
-        "Revisi hingga 5 kali",
+        "Storage akun 750 MB",
+        "Tanpa watermark",
+        "Tanpa video hero/galeri",
+        "Revisi hingga 5 kali (dibuatkan tim)",
       ],
       highlighted: true,
     },
@@ -409,11 +414,15 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       period: "sekali bayar",
       description: "Pengalaman paling sinematik dengan video latar dan prioritas pengerjaan.",
       features: [
+        "Semua fitur Paket Favorit",
+        "Semua template termasuk Signature (24 desain)",
         "Masa aktif 24 bulan",
-        "Galeri hingga 50 foto + video latar",
-        "Prioritas pengerjaan 1 hari kerja",
-        "Revisi sepuasnya sebelum hari H",
-        "Bantuan susun teks undangan",
+        "Galeri hingga 50 foto",
+        "Video hero + 1 video galeri",
+        "Storage akun 2 GB",
+        "Prioritas pengerjaan 1 hari kerja (dibuatkan tim)",
+        "Revisi sepuasnya sebelum hari H (dibuatkan tim)",
+        "Bantuan susun teks undangan (dibuatkan tim)",
       ],
       highlighted: false,
     },
@@ -425,14 +434,14 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Jelajahi katalog dan buka demo tiap desain. Rasakan animasi pembukanya, lalu tentukan yang paling cocok dengan tema acaramu.",
     },
     {
-      title: "Chat & kirim data",
+      title: "Pilih cara & kirim data",
       description:
-        "Hubungi kami lewat WhatsApp, lalu kirim nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.",
+        "Dibuatkan tim: hubungi kami lewat WhatsApp, lalu kirim nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital. Buat sendiri: susun langsung dari dashboard akunmu.",
     },
     {
-      title: "Kami buatkan",
+      title: "Dibuatkan atau buat sendiri",
       description:
-        "Undanganmu dibuatkan dalam 1–2 hari kerja setelah data lengkap. Pratinjaunya dikirim untuk kamu periksa dari ponselmu sendiri.",
+        "Jalur dibuatkan tim selesai dalam 1–2 hari kerja setelah data lengkap dan pratinjaunya dikirim untuk kamu periksa. Jalur buat sendiri bisa kamu ubah kapan pun dari dashboard selama masa aktif.",
     },
     {
       title: "Revisi & bagikan",
@@ -442,6 +451,12 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   ],
   testimonials: [],
   faqs: [
+    {
+      category: "Pembuatan",
+      question: "Apa beda dibuatkan tim dan buat sendiri?",
+      answer:
+        "Dibuatkan tim berarti kamu mengirim data, memeriksa pratinjau, dan meminta revisi sesuai paket. Buat sendiri berarti kamu mengatur undangan dari dashboard akun pribadi dengan paket yang sama; untuk vendor, jalur ini memakai kredit Vendor Self-Serve dan harga jual ke klien ditentukan sendiri. Ketentuan revisi hanya berlaku untuk jalur dibuatkan tim.",
+    },
     {
       category: "Pembuatan",
       question: "Berapa lama undangan saya aktif?",
@@ -509,7 +524,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   partner: {
     title: "Punya klien yang akan menikah? Tawarkan Nimantra.",
     subtitle:
-      "Untuk wedding organizer, fotografer, MUA, dekorasi, percetakan, dan reseller undangan digital: tawarkan katalog Nimantra ke klienmu, kami yang membuatkan undangannya sampai siap dibagikan.",
+      "Untuk wedding organizer, fotografer, MUA, dekorasi, percetakan, dan reseller undangan digital: pilih Mitra Referral bila ingin tim Nimantra yang membuatkan dan menerima komisi, atau Vendor Self-Serve bila ingin membuat undangan klien sendiri dengan kredit prabayar.",
     highlightsTitle: "Keuntungan menjadi mitra Nimantra",
     highlights: [
       {
@@ -518,14 +533,14 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
           "24 template dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
       },
       {
-        title: "Dibuatkan sampai jadi",
+        title: "Dua cara melayani klien",
         description:
-          "Kamu cukup mengirim data klien lewat WhatsApp. Undangan dibuatkan dan pratinjaunya dikirim untuk diperiksa sebelum dibagikan.",
+          "Dibuatkan tim sebagai Mitra Referral, atau buat sendiri sebagai Vendor Self-Serve dari dashboard vendor.",
       },
       {
-        title: "Komisi yang jelas",
+        title: "Penghasilan yang jelas",
         description:
-          "Komisi 20% dari harga paket untuk setiap pesanan yang berhasil, dibayarkan berkala via transfer.",
+          "Komisi Mitra Referral, atau 100% harga jual Vendor Self-Serve. Keduanya tidak dipungut bersamaan pada pesanan yang sama.",
       },
     ],
     commission:
@@ -550,69 +565,75 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     ],
     pageTitle: "Kemitraan Vendor & Reseller Nimantra",
     pageSubtitle:
-      "Halaman ini menjelaskan cara kerja sama, pembagian peran, dan hal-hal yang perlu disepakati sebelum kamu menawarkan undangan digital Nimantra ke klienmu.",
+      "Bandingkan dua cara menawarkan Nimantra ke klienmu: dibantu tim dengan komisi, atau membuat sendiri dengan kredit prabayar dan harga jual yang kamu tentukan.",
     sections: [
       {
         title: "Siapa yang bisa bergabung",
-        body: "Kemitraan ini ditujukan untuk usaha dan perorangan yang rutin bertemu calon pengantin, misalnya:\n- Wedding organizer dan wedding planner\n- Fotografer, videografer, dan MUA\n- Dekorasi, catering, dan venue\n- Percetakan undangan dan suvenir\n- Reseller undangan digital yang sudah punya kanal penjualan sendiri\n\nTidak ada biaya pendaftaran dan tidak ada minimum pemesanan. Mitra dapat melayani klien dari seluruh Indonesia karena seluruh proses berjalan online lewat WhatsApp.",
+        body: "Kemitraan ini ditujukan untuk usaha dan perorangan yang rutin bertemu calon pengantin, misalnya:\n- Wedding organizer dan wedding planner\n- Fotografer, videografer, dan MUA\n- Dekorasi, catering, dan venue\n- Percetakan undangan dan suvenir\n- Reseller undangan digital yang sudah punya kanal penjualan sendiri\n\nAda dua jalur: Mitra Referral bila ingin tim Nimantra yang membuatkan undangan klienmu, atau Vendor Self-Serve bila ingin membuat undangan klien sendiri dari dashboard. Seluruh proses berjalan online dan klien dapat dilayani dari seluruh Indonesia.",
       },
       {
-        title: "Cara kerja sama berjalan",
-        body: "1. Daftar lewat WhatsApp dan ceritakan usahamu.\n2. Sepakati skema kemitraan secara tertulis sebelum mulai menjual.\n3. Tawarkan katalog dan demo Nimantra ke klienmu.\n4. Kirim data klien yang sudah sepakat: nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.\n5. Undangan dibuatkan dalam 1–2 hari kerja dan pratinjaunya dikirim untuk diperiksa.\n6. Setelah revisi selesai, tautan undangan siap dibagikan ke tamu dan komisi tercatat atas namamu.",
+        title: "Dua cara kerja sama berjalan",
+        body: "## Mitra Referral\n1. Isi form kemitraan dan ceritakan usahamu.\n2. Sepakati skema kemitraan secara tertulis sebelum mulai menjual.\n3. Tawarkan katalog dan demo Nimantra ke klienmu.\n4. Kirim data klien yang sudah sepakat: nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.\n5. Undangan dibuatkan dalam 1–2 hari kerja dan pratinjaunya dikirim untuk diperiksa.\n6. Setelah revisi selesai, tautan undangan siap dibagikan ke tamu dan komisi tercatat atas namamu.\n\n## Vendor Self-Serve\n1. Pilih paket kredit yang sesuai volume klienmu.\n2. Akun vendor aktif setelah pembayaran terkonfirmasi.\n3. Buat undangan klien sendiri dari dashboard vendor, atur branding sesuai plan.\n4. Bagikan tautan ke klien dan pantau RSVP serta ucapan dari dashboard.",
       },
       {
-        title: "Pembagian peran",
-        body: "Agar klien mendapat pengalaman yang mulus, pembagian perannya sebagai berikut:\n- Mitra: menawarkan ke klien, mengumpulkan data dan foto, menagih pembayaran ke klien, dan menjadi penghubung pertama untuk pertanyaan klien.\n- Nimantra: membuatkan undangan dari data yang dikirim, menyiapkan pratinjau, menangani revisi sesuai paket, dan memperbaiki kendala teknis undangan.\n- Revisi dari klien disampaikan mitra melalui satu pintu WhatsApp agar tidak ada permintaan yang terlewat.\n\nKetentuan contoh ini bisa disesuaikan di CMS sebelum dipromosikan.",
+        title: "Pembagian peran di tiap jalur",
+        body: "## Mitra Referral\n- Mitra: menawarkan ke klien, mengumpulkan data dan foto, menagih pembayaran ke klien, dan menjadi penghubung pertama untuk pertanyaan klien.\n- Nimantra: membuatkan undangan dari data yang dikirim, menyiapkan pratinjau, menangani revisi sesuai paket, dan memperbaiki kendala teknis undangan.\n\n## Vendor Self-Serve\n- Vendor: membuat dan memperbarui undangan kliennya sendiri, menentukan harga jual, dan melayani kliennya langsung.\n- Nimantra: menyediakan platform, template, dashboard, dan dukungan teknis platform.",
       },
       {
-        title: "Komisi, harga & pembayaran",
-        body: "Skema kemitraan Nimantra:\n- Komisi 20% dari harga paket untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga paket di halaman ini; mitra tidak menjual di bawah harga tersebut.\n- Komisi dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank, disertai rekap pesanan.\n- Pesanan yang dibatalkan sebelum pengerjaan dimulai tidak menghasilkan komisi; pembatalan setelah undangan jadi mengikuti kesepakatan tertulis.\n- Masa aktif dan jumlah revisi pesanan mitra mengikuti paket yang dipilih klien.\n\nSemua angka di bagian ini dummy contoh — ganti di CMS setelah skema final ditetapkan.",
+        title: "Komisi, kredit, harga & pembayaran",
+        body: "## Mitra Referral\n- Komisi 20% dari harga paket untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga paket/retail yang berlaku.\n- Komisi direkap dan dibayarkan berkala via transfer bank, disertai rincian pesanan.\n- Masa aktif dan jumlah revisi mengikuti paket yang dipilih klien.\n\n## Vendor Self-Serve\n- Kredit prabayar berlaku 12 bulan dan tidak hangus bulanan.\n- Satu kredit untuk satu undangan klien aktif 12 bulan dengan galeri 50 foto.\n- Vendor menentukan harga jual ke klien dan menyimpan 100% hasilnya; tidak ada komisi pada pesanan self-serve.",
       },
       {
-        title: "Syarat & ketentuan yang perlu disepakati",
-        body: "Agar kerja sama berjalan rapi, mitra menyepakati hal berikut:\n- Undangan tampil dengan merek Nimantra; mitra boleh memakai materi promosi resmi yang disediakan.\n- Data dan foto klien hanya dipakai untuk pembuatan undangan dan tidak disebarluaskan.\n- Mitra bertanggung jawab atas kebenaran data yang dikirim atas nama klien.\n- Komisi hanya berlaku untuk pesanan yang tercatat melalui mitra terdaftar.\n- Kemitraan dapat diakhiri salah satu pihak dengan pemberitahuan tertulis; pesanan yang sedang berjalan tetap diselesaikan dan komisinya tetap dibayarkan.\n\nSyarat contoh ini bisa diubah di CMS.",
+        title: "Merek, data & ketentuan",
+        body: "Agar kerja sama berjalan rapi, mitra menyepakati hal berikut:\n- Mitra Referral: undangan tampil dengan merek Nimantra; mitra boleh memakai materi promosi resmi yang disediakan.\n- Vendor Self-Serve Starter dan Bronze: logo dan nama usaha vendor dapat tampil, kredit Nimantra tetap ada.\n- Vendor Self-Serve Silver dan Gold: branding white-label penuh.\n- Data dan foto klien hanya dipakai untuk pembuatan undangan dan tidak disebarluaskan.\n- Mitra/vendor bertanggung jawab atas kebenaran data yang dikirim atas nama klien.\n- Komisi hanya berlaku untuk pesanan Mitra Referral yang tercatat; kredit self-serve mengikuti masa berlaku paket kredit.",
       },
       {
-        title: "Cara mendaftar",
-        body: "Chat WhatsApp kami dan siapkan informasi berikut:\n- Nama usaha dan nama penanggung jawab\n- Kota dan wilayah layanan\n- Jenis layanan yang kamu jalankan\n- Perkiraan jumlah klien per bulan\n- Kanal promosi yang biasa kamu pakai\n\nKami akan membalas dengan skema kemitraan yang berlaku dan mencatat usahamu sebagai mitra. Jangan mulai menjual atas nama Nimantra sebelum ada kesepakatan tertulis.",
+        title: "Cara mulai di tiap jalur",
+        body: "## Mitra Referral\nIsi form kemitraan, ceritakan usaha dan perkiraan klienmu, lalu sepakati skema tertulis sebelum menjual atas nama Nimantra.\n\n## Vendor Self-Serve\nPilih paket kredit di halaman ini bila pendaftaran dibuka; bila belum, isi form kemitraan dan sebutkan minat Vendor Self-Serve.\n\nInformasi yang disiapkan: nama usaha, penanggung jawab, kota layanan, jenis layanan, perkiraan klien per bulan, dan kanal promosi.",
       },
     ],
     faqs: [
       {
         category: "Komisi & Alur",
+        question: "Apa beda Mitra Referral dan Vendor Self-Serve?",
+        answer:
+          "Mitra Referral menawarkan Nimantra ke klien, lalu tim Nimantra yang membuatkan undangannya dan mitra menerima komisi dari pesanan yang berhasil. Vendor Self-Serve membeli kredit undangan prabayar, membuat undangan kliennya sendiri dari dashboard, dan menyimpan 100% harga jualnya tanpa komisi tambahan. Keduanya tidak dipungut bersamaan pada pesanan yang sama.",
+      },
+      {
+        category: "Komisi & Alur",
+        question: "Siapa yang membuatkan undangan klien saya?",
+        answer:
+          "Pada Mitra Referral, tim Nimantra membuatkan undangan dari data klien yang kamu kirim, lalu pratinjaunya dikirim untuk diperiksa. Pada Vendor Self-Serve, kamu membuat dan memperbarui undangan klienmu sendiri dari dashboard vendor.",
+      },
+      {
+        category: "Komisi & Alur",
         question: "Berapa komisi untuk vendor atau reseller?",
         answer:
-          "Untuk Mitra Referral, komisinya 20% dari harga paket untuk setiap pesanan yang berhasil. Vendor Self-Serve tidak menerima komisi karena menyimpan 100% harga jual ke kliennya.",
+          "Komisi hanya berlaku untuk Mitra Referral: 20% dari harga paket untuk setiap pesanan yang berhasil, direkap dan dibayarkan berkala via transfer. Vendor Self-Serve tidak menerima komisi karena menentukan harga jualnya sendiri dan menyimpan 100% hasil penjualannya.",
       },
       {
         category: "Ketentuan",
-        question: "Apakah ada jumlah minimum pemesanan?",
+        question: "Apakah ada jumlah minimum pemesanan atau biaya langganan?",
         answer:
-          "Tidak ada. Kamu bisa mulai dari satu pesanan klien pertamamu, tanpa biaya pendaftaran dan tanpa target bulanan.",
-      },
-      {
-        category: "Komisi & Alur",
-        question: "Siapa yang membuatkan undangannya?",
-        answer:
-          "Nimantra yang membuatkan undangan dari data klien yang kamu kirim lewat WhatsApp, lalu pratinjaunya dikirim untuk diperiksa sebelum dibagikan.",
-      },
-      {
-        category: "Ketentuan",
-        question: "Apakah undangan bisa memakai nama usaha saya?",
-        answer:
-          "Pada skema ini undangan tampil dengan merek Nimantra, dan kamu boleh memakai materi promosi resmi kami. ",
-      },
-      {
-        category: "Komisi & Alur",
-        question: "Bagaimana cara pembayaran komisinya?",
-        answer:
-          "Komisi direkap setiap bulan dan dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank, disertai rincian pesanan yang menjadi dasar perhitungan.",
+          "Mitra Referral dapat mulai dari satu pesanan klien tanpa langganan dan tanpa target bulanan. Vendor Self-Serve tidak memakai langganan bulanan, tetapi membeli paket kredit prabayar terlebih dahulu; kredit berlaku 12 bulan dan tidak hangus bulanan.",
       },
       {
         category: "Ketentuan",
         question: "Apakah saya boleh menentukan harga sendiri?",
         answer:
-          "Harga jual ke klien mengikuti harga paket di halaman ini agar penawaran tetap konsisten. Skema harga khusus vendor bisa disepakati tertulis dan dicatat di CMS.",
+          "Pada Mitra Referral, harga ke klien mengikuti harga paket/retail yang berlaku agar penawaran konsisten. Pada Vendor Self-Serve, kamu menentukan harga jual ke klienmu sendiri dan menyimpan 100% hasilnya; yang dibayar ke Nimantra adalah paket kredit undangannya.",
+      },
+      {
+        category: "Ketentuan",
+        question: "Apakah undangan bisa memakai nama dan logo usaha saya?",
+        answer:
+          "Pada Mitra Referral, undangan tampil dengan merek Nimantra. Pada Vendor Self-Serve Starter dan Bronze, logo dan nama usahamu dapat tampil dengan kredit Nimantra yang tetap ada. Pada Silver dan Gold, branding bersifat white-label penuh sehingga kredit Nimantra digantikan merek usahamu.",
+      },
+      {
+        category: "Komisi & Alur",
+        question: "Bagaimana cara mulai di masing-masing jalur?",
+        answer:
+          "Untuk Mitra Referral, isi form kemitraan dan sepakati skema kerja samanya sebelum mulai menjual. Untuk Vendor Self-Serve, pilih paket kredit yang sesuai volume klienmu; bila tombol pendaftaran belum tampil, isi form kemitraan dan sebutkan bahwa kamu berminat pada Vendor Self-Serve.",
       },
     ],
   },
@@ -644,9 +665,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         category: "Fitur",
         title: "RSVP Digital: Cara Memantau Kehadiran Tamu Tanpa Rekap Chat Satu per Satu",
         excerpt:
-          "Optimalkan fitur konfirmasi kehadiran online di undangan digital untuk menghitung porsi katering, jumlah kursi, hingga pembagian suvenir secara akurat.",
+          "Optimalkan fitur konfirmasi kehadiran online di undangan digital untuk memantau siapa yang hadir dan siapa yang berhalangan, tanpa rekap chat satu per satu.",
         date: "2 Desember 2026",
-        body: "Menjelang hari H, salah satu pertanyaan terpenting bagi calon pengantin dan panitia keluarga adalah perkiraan jumlah tamu yang benar-benar akan hadir.\n\n## Keunggulan RSVP Terintegrasi di Undangan\nDaripada menanyakan kesediaan hadir lewat pesan pribadi yang menumpuk, tamu dapat mengisi status kehadiran langsung dari tautan undangan yang sama.\n- Tamu memilih status hadir atau berhalangan hadir hanya dalam beberapa ketukan tanpa memasang aplikasi.\n- Tersedia pilihan jumlah tamu atau rombongan yang ikut datang sehingga perhitungan porsi konsumsi lebih presisi.\n- Ucapan syukur dan doa restu tersimpan rapi bersama data konfirmasi di halaman pantau.\n\n## Langkah Efektif Mengelola Data RSVP\n1. Bagikan tautan undangan minimal 2 hingga 3 minggu sebelum acara agar tamu memiliki waktu luang untuk merespons.\n2. Pantau rekap angka kehadiran secara berkala melalui dashboard admin untuk menyesuaikan pesanan katering, meja VIP, dan suvenir.\n3. Kirim pengingat singkat H-5 kepada tamu prioritas atau kerabat dekat yang belum sempat mengisi form.\n\n> Tamu yang berhalangan hadir tetap bisa berpartisipasi secara hangat melalui kolom doa dan tanda kasih digital tanpa merasa canggung.",
+        body: "Menjelang hari H, salah satu pertanyaan terpenting bagi calon pengantin dan panitia keluarga adalah perkiraan jumlah tamu yang benar-benar akan hadir.\n\n## Keunggulan RSVP Terintegrasi di Undangan\nDaripada menanyakan kesediaan hadir lewat pesan pribadi yang menumpuk, tamu dapat mengisi status kehadiran langsung dari tautan undangan yang sama.\n- Tamu memilih status hadir atau berhalangan hadir hanya dalam beberapa ketukan tanpa memasang aplikasi.\n- Ucapan syukur dan doa restu tersimpan rapi bersama data konfirmasi di halaman pantau.\n\n## Langkah Efektif Mengelola Data RSVP\n1. Bagikan tautan undangan minimal 2 hingga 3 minggu sebelum acara agar tamu memiliki waktu luang untuk merespons.\n2. Pantau rekap kehadiran secara berkala melalui dashboard untuk membantu perkiraan katering, meja, dan suvenir.\n3. Kirim pengingat singkat H-5 kepada tamu prioritas atau kerabat dekat yang belum sempat mengisi form.\n\n> Tamu yang berhalangan hadir tetap bisa berpartisipasi secara hangat melalui kolom doa dan tanda kasih digital tanpa merasa canggung.",
       },
       {
         slug: "amplop-digital-qris",
@@ -1059,6 +1080,56 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     },
   };
 
+  // --- Batch 3 flow & copy: migrasi dokumen CMS lama ---
+  // Copy lama yang hanya menjelaskan jalur dibuatkan/referral (atau fitur
+  // paket tidak kumulatif) diganti copy dua jalur yang benar, hanya bila
+  // teks tersimpan masih memuat penanda lama yang dikenal. Editan pemilik
+  // yang sudah berbeda tidak ditimpa.
+  const OLD_PARTNER_MARKERS =
+    /Nimantra yang membuatkan|tampil dengan merek Nimantra|mengikuti harga paket di halaman ini|tanggal 5 bulan berikutnya|Dibuatkan sampai jadi|Komisi yang jelas|kami yang membuatkan undangannya|Halaman ini menjelaskan cara kerja sama/;
+  if (OLD_PARTNER_MARKERS.test(result.partner.subtitle)) result.partner.subtitle = d.partner.subtitle;
+  if (OLD_PARTNER_MARKERS.test(result.partner.pageSubtitle)) result.partner.pageSubtitle = d.partner.pageSubtitle;
+  if (result.partner.highlights.some((h) => OLD_PARTNER_MARKERS.test(`${h.title} ${h.description}`))) {
+    result.partner.highlights = d.partner.highlights;
+  }
+  if (result.partner.sections.some((sec) => OLD_PARTNER_MARKERS.test(`${sec.title} ${sec.body}`))) {
+    result.partner.sections = d.partner.sections;
+  }
+  if (result.partner.faqs.some((f) => OLD_PARTNER_MARKERS.test(`${f.question} ${f.answer}`))) {
+    result.partner.faqs = d.partner.faqs;
+  }
+  // FAQ pembeda dua model selalu ada di landing.
+  if (!result.faqs.some((f) => f.question === d.faqs[0].question)) {
+    result.faqs = [d.faqs[0], ...result.faqs].slice(0, 12);
+  }
+  // Langkah lama yang mengunci model dibuatkan.
+  result.steps = result.steps.map((step, index) =>
+    step.title === "Kami buatkan" || step.title === "Chat & kirim data"
+      ? (d.steps[index] ?? step)
+      : step
+  );
+  // Fitur paket lama tidak kumulatif dan tanpa tier template.
+  const OLD_PACKAGE_FEATURE = /1 template pilihan dari katalog|Galeri hingga 50 foto \+ video latar|Paket paling lengkap/;
+  result.packages = result.packages.map((pkg, index) => {
+    const fallback = d.packages.find((x) => x.name === pkg.name) ?? d.packages[index];
+    if (!fallback) return pkg;
+    const stale = OLD_PACKAGE_FEATURE.test(
+      `${pkg.description} ${pkg.features.join(" ")}`
+    );
+    return stale ? { ...pkg, description: fallback.description, features: fallback.features } : pkg;
+  });
+  // Janji RSVP lama (jumlah tamu) disamakan dengan form Hadir/Berhalangan.
+  for (const article of result.blog.articles) {
+    if (article.slug !== "rsvp-digital-untuk-tamu") continue;
+    article.body = article.body.replace(
+      /- Tersedia pilihan jumlah tamu[^\n]*\n?/g,
+      ""
+    );
+    if (/menghitung porsi katering, jumlah kursi, hingga pembagian suvenir secara akurat/.test(article.excerpt)) {
+      article.excerpt = d.blog.articles.find((a) => a.slug === article.slug)?.excerpt ?? article.excerpt;
+    }
+  }
+
   // --- Pembersihan kepercayaan publik (lihat scrubDummyText) ---
   result.testimonials = result.testimonials.filter(
     (t) => !/\(contoh\)/i.test(`${t.name} ${t.detail} ${t.quote}`)
@@ -1098,6 +1169,11 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     for (const highlight of result.partner.highlights) {
       highlight.description = honest(highlight.description);
     }
+    result.partner.subtitle = honest(result.partner.subtitle);
+    result.partner.pageSubtitle = honest(result.partner.pageSubtitle);
+    result.partner.pathsSubtitle = honest(result.partner.pathsSubtitle);
+    result.partner.referralDescription = honest(result.partner.referralDescription);
+    result.partner.selfServeDescription = honest(result.partner.selfServeDescription);
   }
   return result;
 }

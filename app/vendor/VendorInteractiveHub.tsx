@@ -57,9 +57,9 @@ export function VendorCommissionSimulator({
       <div className={styles.vendorCommissionCopy}>
         <p className={styles.vendorCommissionEyebrow}>Komisi Mitra Referral</p>
         <h2 className={styles.vendorCommissionTitle}>
-          Simulasi penghasilan dari setiap undangan klienmu
+          Simulasi komisi Mitra Referral
         </h2>
-        <p className={styles.vendorCommissionDesc}>{commissionText}</p>
+        <p className={styles.vendorCommissionDesc}>{commissionText} Vendor Self-Serve tidak memakai simulator ini karena menyimpan 100% harga jualnya.</p>
       </div>
 
       <div className={styles.vendorCalcBox}>

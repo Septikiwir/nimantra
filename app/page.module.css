@@ -3266,6 +3266,7 @@
 }
 
 .partnerPathCard {
+  min-width: 0;
   background: var(--rm-white);
   border: 1px solid var(--rm-blue-100);
   border-radius: var(--rm-radius-lg);
@@ -3391,6 +3392,8 @@
 }
 
 .partnerPlanName {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -3441,8 +3444,10 @@
   }
 
   .partnerPlanName small {
-    white-space: nowrap;
+    white-space: normal;
   }
+  .partnerPathBadge { max-width: 100%; }
+  .partnerPlanPrice { white-space: normal; text-align: right; }
 
   .partnerPlanPrice {
     font-size: 1.15rem;
@@ -5087,5 +5092,80 @@
 @media (prefers-reduced-motion: reduce) {
   .aboutExplorer .vendorPanelProgress {
     transition: none;
+  }
+}
+
+/* ─── Batch 3: CTA kartu jalur + tabel perbandingan vendor ─── */
+.partnerPathCta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.partnerPathCta a { min-height: 44px; }
+.partnerPathListFeatured { color: var(--rm-white); }
+.partnerPathListFeatured li::before {
+  background: var(--rm-white);
+  color: var(--rm-blue-700);
+}
+.serviceChoiceNote {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--rm-blue-100);
+}
+.partnerCompareWrap {
+  margin-top: 20px;
+  background: var(--rm-white);
+  border: 1px solid var(--rm-blue-100);
+  border-radius: var(--rm-radius-lg);
+  padding: 8px 24px;
+  overflow-x: auto;
+}
+.partnerCompareTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+.partnerCompareTable th,
+.partnerCompareTable td {
+  text-align: left;
+  vertical-align: top;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--rm-blue-100);
+}
+.partnerCompareTable thead th {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--rm-blue-800);
+}
+.partnerCompareTable tbody th {
+  font-weight: 700;
+  color: var(--rm-neutral-80);
+  white-space: nowrap;
+}
+.partnerCompareTable tbody tr:last-child th,
+.partnerCompareTable tbody tr:last-child td { border-bottom: 0; }
+@media (max-width: 720px) {
+  .partnerCompareWrap { padding: 8px 16px; overflow-x: visible; }
+  .partnerCompareTable thead { display: none; }
+  .partnerCompareTable,
+  .partnerCompareTable tbody,
+  .partnerCompareTable tr,
+  .partnerCompareTable th,
+  .partnerCompareTable td { display: block; width: 100%; }
+  .partnerCompareTable tbody tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rm-blue-100);
+  }
+  .partnerCompareTable tbody tr:last-child { border-bottom: 0; }
+  .partnerCompareTable th,
+  .partnerCompareTable td { border-bottom: 0; padding: 4px 0; }
+  .partnerCompareTable td::before {
+    content: attr(data-path) ": ";
+    font-weight: 700;
+    color: var(--rm-blue-800);
   }
 }

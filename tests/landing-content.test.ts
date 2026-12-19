@@ -12,7 +12,7 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
   assert.equal(d.packages.filter((pkg) => pkg.highlighted).length, 1);
   // Testimoni contoh tidak tampil publik; kosong sampai ada yang asli.
   assert.equal(d.testimonials.length, 0);
-  assert.equal(d.faqs.length, 8);
+  assert.equal(d.faqs.length, 9);
   assert.ok(d.faqs.every((f) => f.answer.length > 40));
   // Kontak/sosial dummy terisi; WhatsApp sengaja kosong agar tombol chat
   // tidak mengarah ke nomor dummy milik orang lain.
@@ -74,7 +74,7 @@ test("partner defaults exist and old CMS docs gain them", () => {
   assert.match(partner.commission, /20%/);
   // Model gabungan referral/self-serve sudah disetujui pemilik, bukan dummy.
   assert.doesNotMatch(partner.commission, /dummy/);
-  assert.equal(partner.faqs.length, 6);
+  assert.equal(partner.faqs.length, 7);
   const oldDoc = normalizeLandingContent({ hero: { title: "Judul lama" } });
   assert.equal(oldDoc.partner.title, partner.title);
   assert.equal(oldDoc.partner.sections.length, partner.sections.length);

@@ -533,6 +533,8 @@ export default function NewInvitationPage() {
           <p className="admin-p" style={{ marginTop: 6 }}>
             Aktif 7 hari, galeri maks 10 foto, tanpa video, musik, dan
             nama tamu di opening, RSVP &amp; ucapan belum bisa dikirim.
+            Amplop digital (rekening/QRIS yang kamu isi) sudah aktif selama
+            trial, jadi periksa nomor rekening sebelum membagikan link.
             Menyimpan undangan ini mengklaim nomor WhatsApp akunmu untuk
             trial: satu nomor hanya satu trial lintas akun pribadi dan
             vendor, tanpa kode OTP. Periksa nomor di dashboard sebelum

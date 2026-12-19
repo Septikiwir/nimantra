@@ -13,6 +13,10 @@ import CheckoutQuote, {
   type Breakdown,
 } from "./CheckoutQuote";
 import { useToast } from "../Toast";
+import ManualPaymentInstructions from "./ManualPaymentInstructions";
+import type { ManualPaymentInstructions as ManualInstructions } from "@/lib/manual-payment";
+import { isManualPaymentMethod } from "@/lib/manual-payment";
+
 import {
   orderStatusChipClass,
   orderStatusLabel,
@@ -29,6 +33,9 @@ type OrderRow = {
   discountIdr?: number;
   couponCode?: string | null;
   paymentStatus: string;
+  paymentMethod?: string | null;
+  expiresAt?: string | null;
+  manualPaymentClaimedAt?: string | null;
   invitationId: string | null;
   consumedAt: string | null;
   createdAt: string;
@@ -99,6 +106,7 @@ export default function PersonalPackagePanel({
   const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
   const [schemaMissing, setSchemaMissing] = useState(false);
   const [xenditEnabled, setXenditEnabled] = useState(false);
+  const [manualPayment, setManualPayment] = useState<ManualInstructions | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -145,6 +153,7 @@ export default function PersonalPackagePanel({
         Boolean(me?.personalSchemaMissing || orderPayload?.creditSchemaMissing)
       );
       setXenditEnabled(orderPayload?.xenditEnabled === true);
+      setManualPayment(orderPayload?.manualPayment ?? null);
       if (Array.isArray(orderPayload?.orders)) {
         setOrders(
           orderPayload.orders.filter(
@@ -191,6 +200,10 @@ export default function PersonalPackagePanel({
         throw new Error(payload?.error || "Gagal membuat order");
       }
       delete checkoutKeys.current[intentKey];
+      if (payload.manualPayment) setManualPayment(payload.manualPayment);
+      if (["expired", "cancelled", "rejected"].includes(payload.order?.paymentStatus)) {
+        throw new Error("Order sebelumnya sudah kedaluwarsa/dibatalkan. Buat order baru untuk membayar.");
+      }
       if (payload.paymentUrl) {
         toast("success", "Pembayaran Xendit siap — mengalihkan ke halaman bayar.");
         window.location.assign(payload.paymentUrl);
@@ -207,7 +220,8 @@ export default function PersonalPackagePanel({
             ? `${payload.paymentError} Order tetap tercatat; selesaikan pembayaran manual atau coba tombol Bayar Xendit pada order.`
             : target
               ? "Selesaikan pembayaran manual; setelah admin utama mengonfirmasi, undangan yang sama langsung ter-upgrade dan RSVP & ucapan terbuka."
-              : "Selesaikan pembayaran manual; setelah admin utama mengonfirmasi, paket siap dipakai membuat undangan.")
+              : "Selesaikan pembayaran manual; setelah admin utama mengonfirmasi, paket siap dipakai membuat undangan.") +
+          " Ikuti instruksi dan batas pembayaran pada order di bawah, lalu tandai Sudah Transfer sebelum batas itu."
       );
       await load();
       onChanged();
@@ -596,6 +610,14 @@ export default function PersonalPackagePanel({
                       : ""}{" "}
                     · {formatDate(order.createdAt)}
                   </span>
+                  {member && order.paymentStatus === "pending" && isManualPaymentMethod(order.paymentMethod) && (
+                    <ManualPaymentInstructions
+                      order={order}
+                      instructions={manualPayment}
+                      productLabel={PERSONAL_PACKAGES[order.productCode as PersonalPackageCode]?.name || order.productCode}
+                      onChanged={() => { void load(); onChanged(); }}
+                    />
+                  )}
                   {order.paymentStatus === "pending" && (
                     <span style={{ display: "flex", gap: 6 }}>
                       {xenditEnabled && (

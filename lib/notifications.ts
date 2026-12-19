@@ -56,6 +56,7 @@ export type NotificationSnapshot = {
     createdAt: string;
     expiresAt: string | null;
     productCode: string | null;
+    productType?: string | null;
   }[];
 };
 
@@ -190,19 +191,29 @@ export function evaluateNotifications(
     }
   }
 
-  // --- Order pending lama -----------------------------------------
+  // --- Order pending: ingatkan sebelum deadline (Batch 3) ----------
   for (const order of snapshot.pendingOrders) {
     const created = parseTime(order.createdAt);
     if (created === null) continue;
     const expires = parseTime(order.expiresAt);
     if (expires !== null && expires <= nowMs) continue; // sudah kedaluwarsa
-    if (nowMs - created > 24 * HOUR) {
+    const nearDeadline = expires !== null && expires - nowMs <= 24 * HOUR;
+    if (nearDeadline || nowMs - created > 24 * HOUR) {
+      const deadline = expires !== null
+        ? new Intl.DateTimeFormat("id-ID", {
+            timeZone: "Asia/Jakarta",
+            day: "numeric", month: "long", year: "numeric",
+            hour: "2-digit", minute: "2-digit",
+          }).format(new Date(expires)) + " WIB"
+        : null;
       drafts.push({
         kind: "order_pending_old",
-        severity: "info",
+        severity: nearDeadline ? "warning" : "info",
         title: "Order menunggu pembayaran",
-        body: `Order ${order.productCode || "paket/plan"} masih menunggu pembayaran lebih dari 1 hari. Selesaikan pembayaran atau buat order baru bila tautan pembayaran kedaluwarsa.`,
-        href: "/dashboard",
+        body: deadline
+          ? `Order ${order.productCode || "paket/plan"} menunggu pembayaran sampai ${deadline}. Selesaikan pembayaran dan tandai sudah transfer sebelum batas itu; setelahnya order kedaluwarsa.`
+          : `Order ${order.productCode || "paket/plan"} masih menunggu pembayaran. Selesaikan pembayaran atau batalkan order ini.`,
+        href: order.productType === "vendor_credit" ? "/dashboard/kredit" : "/dashboard/paket",
         dedupeKey: `order_pending_old:${order.id}`,
       });
     }

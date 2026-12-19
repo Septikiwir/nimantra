@@ -120,12 +120,14 @@ function Honeypot({
 export function NimantraOrderForm({
   content,
   submitLabel = "Jadwalkan Konsultasi Gratis",
-  defaultPackage = "Premium",
+  defaultPackage,
+  defaultTemplate,
   source = "landing",
 }: {
   content: LandingContent;
   submitLabel?: string;
   defaultPackage?: string;
+  defaultTemplate?: string;
   source?: string;
 }) {
   const { whatsapp, waHref } = useWhatsapp(content);
@@ -134,7 +136,20 @@ export function NimantraOrderForm({
   const [couple, setCouple] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [themeCategory, setThemeCategory] = useState("Modern Minimalis");
-  const [pkg, setPkg] = useState(defaultPackage);
+  // Default harus cocok dengan opsi paket CMS agar yang tercatat sama
+  // dengan yang dilihat pengunjung (Batch 3: literal "Premium" lama tidak
+  // cocok opsi "Paket Premium").
+  const [pkg, setPkg] = useState(
+    content.packages.find((p) => p.name === defaultPackage)?.name ??
+      content.packages.find((p) => p.highlighted)?.name ??
+      content.packages[0]?.name ??
+      ""
+  );
+  const [templateName, setTemplateName] = useState(
+    content.templates.find(
+      (t) => t.version === defaultTemplate || t.name === defaultTemplate
+    )?.name ?? ""
+  );
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<LeadState>({ phase: "idle" });
   const { showToast, toastNode } = useToast();
@@ -162,6 +177,7 @@ export function NimantraOrderForm({
       `Pasangan: ${couple || "-"}`,
       `Tanggal Acara: ${eventDate || "-"}`,
       `Kategori Tema: ${themeCategory}`,
+      templateName ? `Template Pilihan: ${templateName}` : "",
       `Paket: ${pkg}`,
       phone ? `No. WhatsApp: ${phone}` : "",
     ]
@@ -177,6 +193,7 @@ export function NimantraOrderForm({
       eventDate,
       themeCategory,
       packageName: pkg,
+      ...(templateName ? { templateName } : {}),
       website,
     });
     if (result.ok) {
@@ -248,6 +265,15 @@ export function NimantraOrderForm({
           </select>
         </div>
         <div className={styles.formFieldFull}>
+          <label className={styles.formLabel} htmlFor={`${baseId}-template`}>Template Pilihan (opsional)</label>
+          <select id={`${baseId}-template`} className={styles.formSelect} value={templateName} onChange={(e) => setTemplateName(e.target.value)}>
+            <option value="">Belum menentukan</option>
+            {content.templates.map((t) => (
+              <option key={t.version} value={t.name}>{t.name}</option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.formFieldFull}>
           <button type="submit" className={styles.btnPrimary} style={{ width: "100%" }} disabled={state.phase === "sending"}>
             {state.phase === "sending" ? "Menyimpan…" : submitLabel}
           </button>
@@ -277,6 +303,7 @@ export function NimantraPartnerForm({ content }: { content: LandingContent }) {
   const [city, setCity] = useState("");
   const [businessType, setBusinessType] = useState(BUSINESS_TYPES[0]);
   const [monthlyClients, setMonthlyClients] = useState("1–5 klien");
+  const [partnerPath, setPartnerPath] = useState("Belum tahu, minta dibantu memilih");
   const [note, setNote] = useState("");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<LeadState>({ phase: "idle" });
@@ -304,6 +331,7 @@ export function NimantraPartnerForm({ content }: { content: LandingContent }) {
       `Jenis Usaha: ${businessType}`,
       `Kota Layanan: ${city || "-"}`,
       `Perkiraan Klien/Bulan: ${monthlyClients}`,
+      `Jalur Kemitraan: ${partnerPath}`,
       phone ? `No. WhatsApp: ${phone}` : "",
       note ? `Catatan: ${note}` : "",
     ]
@@ -319,6 +347,7 @@ export function NimantraPartnerForm({ content }: { content: LandingContent }) {
       city,
       businessType,
       monthlyClients,
+      partnerPath,
       note,
       website,
     });
@@ -372,6 +401,14 @@ export function NimantraPartnerForm({ content }: { content: LandingContent }) {
             <option value="6–10 klien">6–10 klien</option>
             <option value="11–20 klien">11–20 klien</option>
             <option value="Lebih dari 20 klien">Lebih dari 20 klien</option>
+          </select>
+        </div>
+        <div className={styles.formFieldFull}>
+          <label className={styles.formLabel} htmlFor={`${baseId}-path`}>Jalur Kemitraan</label>
+          <select id={`${baseId}-path`} className={styles.formSelect} value={partnerPath} onChange={(e) => setPartnerPath(e.target.value)}>
+            <option value="Belum tahu, minta dibantu memilih">Belum tahu, minta dibantu memilih</option>
+            <option value="Mitra Referral — dibuatkan tim">Mitra Referral — dibuatkan tim</option>
+            <option value="Vendor Self-Serve — buat sendiri">Vendor Self-Serve — buat sendiri</option>
           </select>
         </div>
         <div className={styles.formFieldFull}>

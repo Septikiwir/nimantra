@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paket?: string }>;
+  searchParams: Promise<{ paket?: string; template?: string }>;
 }) {
-  const { paket } = await searchParams;
+  const { paket, template } = await searchParams;
   const content = await loadLandingContent();
   const { contact, contactPage } = content;
   const whatsapp = contact.whatsapp || ENV_WHATSAPP;
@@ -110,10 +110,14 @@ export default async function ContactPage({
                 content={content}
                 source="contact-us"
                 defaultPackage={
-                  content.packages.find(
-                    (p) => p.name.toLowerCase() === (paket || "").toLowerCase()
-                  )?.name ?? content.packages[0]?.name
+                  content.packages.find((p) =>
+                    paket
+                      ? p.name.toLowerCase() === paket.toLowerCase() ||
+                        p.name.toLowerCase().endsWith(` ${paket.toLowerCase()}`)
+                      : false
+                  )?.name
                 }
+                defaultTemplate={template}
               />
             </div>
           </div>
