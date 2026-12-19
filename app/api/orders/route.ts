@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import { requireAccount } from "@/lib/server-auth";
 import {
   ORDER_COLUMNS,
+  ORDER_COLUMNS_GATEWAY,
   ORDER_COLUMNS_LEGACY,
   orderPayload,
 } from "@/lib/server-credit";
+import { readXenditConfig } from "@/lib/xendit";
+import { ensureXenditInvoice, XENDIT_SQL_HINT } from "@/lib/server-xendit";
 import {
   isMissingCreditSchema,
   orderSnapshot,
@@ -28,6 +31,12 @@ import {
  * Harga/fitur selalu snapshot server dari lib/plans.ts; browser hanya
  * memilih produk. Idempotency-Key wajib. Akun pending_payment boleh
  * membuat order; suspended/pending_onboarding tidak.
+ *
+ * Metode xendit: order yang sama dibuat lalu invoice Xendit ditempel
+ * dan paymentUrl dikembalikan untuk diarahkan ke halaman pembayaran.
+ * Webhook terverifikasi mengaktifkan order lewat RPC konfirmasi yang
+ * sama dengan konfirmasi manual; manual tetap cadangan bila gateway
+ * belum dikonfigurasi (503 jujur sebelum order dibuat).
  */
 
 const MAX_PENDING_ORDERS = 5;
@@ -153,13 +162,64 @@ export async function POST(request: Request) {
     amountIdr = personalSnapshot.amountIdr;
   }
 
+  if (paymentMethod === "xendit") {
+    const config = readXenditConfig();
+    if (!config.ok) {
+      return NextResponse.json({ error: config.error }, { status: 503 });
+    }
+  }
+
+  // Tempel invoice Xendit ke order pending; kegagalan gateway tidak
+  // membatalkan order, pembeli bisa mencoba lagi atau membayar manual.
+  const authSupabase = auth.supabase;
+  const authUserId = auth.userId;
+  const authEmail = auth.account.email;
+  async function withPayment(row: Record<string, unknown>) {
+    if (paymentMethod !== "xendit" || row.payment_status !== "pending") {
+      return { order: orderPayload(row) };
+    }
+    const ensured = await ensureXenditInvoice({
+      supabase: authSupabase,
+      request,
+      accountId: authUserId,
+      payerEmail: authEmail,
+      order: row,
+    });
+    if (!ensured.ok) {
+      return { order: orderPayload(row), paymentError: ensured.error };
+    }
+    return {
+      order: orderPayload({
+        ...row,
+        gateway: "xendit",
+        gateway_invoice_id: ensured.invoiceId,
+        gateway_invoice_url: ensured.invoiceUrl,
+        gateway_status: ensured.status,
+      }),
+      paymentUrl: ensured.invoiceUrl,
+    };
+  }
+
   // Retry idempoten: order dengan kunci yang sama dikembalikan apa adanya.
   let existing = await auth.supabase
     .from("orders")
-    .select(ORDER_COLUMNS)
+    .select(ORDER_COLUMNS_GATEWAY)
     .eq("account_id", auth.userId)
     .eq("idempotency_key", idempotencyKey)
     .maybeSingle();
+  let gatewaySchemaMissing = false;
+  if (existing.error && isMissingCreditSchema(existing.error)) {
+    gatewaySchemaMissing = true;
+    if (paymentMethod === "xendit") {
+      return NextResponse.json({ error: XENDIT_SQL_HINT }, { status: 503 });
+    }
+    existing = await auth.supabase
+      .from("orders")
+      .select(ORDER_COLUMNS)
+      .eq("account_id", auth.userId)
+      .eq("idempotency_key", idempotencyKey)
+      .maybeSingle();
+  }
   if (existing.error && isMissingCreditSchema(existing.error)) {
     existing = await auth.supabase
       .from("orders")
@@ -187,7 +247,7 @@ export async function POST(request: Request) {
       );
     }
     return NextResponse.json({
-      order: orderPayload(row),
+      ...(await withPayment(row)),
       idempotentReplay: true,
     });
   }
@@ -253,10 +313,12 @@ export async function POST(request: Request) {
     insertRow.previous_package_code = personalSnapshot.previousPackageCode;
   }
 
+  // SQL gateway belum dijalankan: order manual tetap jalan dengan kolom
+  // lama (diketahui dari lookup idempotensi di atas, bukan tebakan).
   let { data, error } = await auth.supabase
     .from("orders")
     .insert([insertRow])
-    .select(ORDER_COLUMNS)
+    .select((gatewaySchemaMissing ? ORDER_COLUMNS : ORDER_COLUMNS_GATEWAY) as typeof ORDER_COLUMNS)
     .single();
   if (error && isVendor && isMissingCreditSchema(error)) {
     // SQL Tahap 5 belum dijalankan: order vendor tetap jalan dengan
@@ -284,13 +346,13 @@ export async function POST(request: Request) {
     if (error.code === "23505") {
       const retry = await auth.supabase
         .from("orders")
-        .select(ORDER_COLUMNS)
+        .select((gatewaySchemaMissing ? ORDER_COLUMNS : ORDER_COLUMNS_GATEWAY) as typeof ORDER_COLUMNS)
         .eq("account_id", auth.userId)
         .eq("idempotency_key", idempotencyKey)
         .maybeSingle();
       if (retry.data) {
         return NextResponse.json({
-          order: orderPayload(retry.data as Record<string, unknown>),
+          ...(await withPayment(retry.data as Record<string, unknown>)),
           idempotentReplay: true,
         });
       }
@@ -316,7 +378,7 @@ export async function POST(request: Request) {
   ]);
 
   return NextResponse.json(
-    { order: orderPayload(data as Record<string, unknown>) },
+    await withPayment(data as Record<string, unknown>),
     { status: 201 }
   );
 }
@@ -331,10 +393,18 @@ export async function GET(request: Request) {
     error: { code?: string; message: string } | null;
   } = await auth.supabase
     .from("orders")
-    .select(ORDER_COLUMNS)
+    .select(ORDER_COLUMNS_GATEWAY)
     .eq("account_id", auth.userId)
     .order("created_at", { ascending: false })
     .limit(50);
+  if (error && isMissingCreditSchema(error)) {
+    ({ data, error } = await auth.supabase
+      .from("orders")
+      .select(ORDER_COLUMNS)
+      .eq("account_id", auth.userId)
+      .order("created_at", { ascending: false })
+      .limit(50));
+  }
   if (error && isMissingCreditSchema(error)) {
     ({ data, error } = await auth.supabase
       .from("orders")

@@ -15,7 +15,7 @@ import { isIdempotencyKey, isUuid } from "./vendor-credit.ts";
 
 export type PersonalOrderInput = {
   packageCode: PersonalPackageCode;
-  paymentMethod: "manual_transfer" | "qris_manual";
+  paymentMethod: "manual_transfer" | "qris_manual" | "xendit";
   paymentReference: string | null;
   invitationId: string | null;
   idempotencyKey: string;
@@ -32,7 +32,11 @@ export function validatePersonalOrderInput(
     return { ok: false, error: "Pilih paket pribadi terlebih dahulu" };
   }
   const paymentMethod =
-    input.paymentMethod === "qris_manual" ? "qris_manual" : "manual_transfer";
+    input.paymentMethod === "xendit"
+      ? "xendit"
+      : input.paymentMethod === "qris_manual"
+        ? "qris_manual"
+        : "manual_transfer";
   const paymentReference =
     typeof input.paymentReference === "string"
       ? input.paymentReference.trim().slice(0, 120) || null

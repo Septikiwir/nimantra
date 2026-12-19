@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAccount } from "@/lib/server-auth";
 import { orderPayload } from "@/lib/server-credit";
 import { isUuid, mapRpcError } from "@/lib/vendor-credit";
+import { expireXenditInvoice } from "@/lib/server-xendit";
 
 /** Batalkan order pending milik sendiri (RPC transaksional + audit). */
 export async function POST(
@@ -26,6 +27,10 @@ export async function POST(
     return NextResponse.json({ error: mapped.error }, { status: mapped.status });
   }
   const result = data as { order: Record<string, unknown>; idempotent_replay?: boolean };
+  const invoiceId = result.order.gateway_invoice_id;
+  if (typeof invoiceId === "string" && invoiceId) {
+    await expireXenditInvoice(invoiceId).catch(() => false);
+  }
   return NextResponse.json({
     order: orderPayload(result.order),
     idempotentReplay: Boolean(result.idempotent_replay),
