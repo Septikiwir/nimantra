@@ -6,34 +6,34 @@ const read = (path: string) =>
   readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 /**
- * Revamp ulang Taman Kaca & Taman Sage (audit 2026-12-19).
- * Akar bug lama: <use> simbol SVG tanpa width/height dirender selebar
- * viewport induknya, ornamen jadi raksasa menutupi gerbang/panel/nama.
+ * Kerjakan ulang dari aset prototipe (audit PR #95 vs prototipe,
+ * 2026-12-19): gambar harus aset prototipe yang disetujui user, bukan
+ * vektor datar generik. Simbol prototipe adalah <g> (bukan <symbol>),
+ * jadi <use> tanpa width/height aman; yang dilarang adalah <symbol>
+ * ornamen tanpa ukuran seperti bug awal.
  */
-const SYMBOL_DIMS: Record<string, [number, number, number, number]> = {
-  acanthus: [-30, -64, 60, 68],
-  fern: [-34, -70, 68, 74],
-  broadLeaf: [-42, -76, 84, 80],
-  flower: [-22, -22, 44, 44],
-  flourish: [0, 0, 92, 92],
-  medallion: [-34, -34, 68, 68],
-  hanging: [-30, 0, 60, 118],
-};
-
-test("setiap <use> simbol ornamen punya x/y/width/height sesuai viewBox", () => {
-  const engine = read("components/templates/InvitationEngine.tsx");
-  const uses = engine.match(/<use [^>]*href=\{`#\$\{uid\}-(\w+)`\}[^>]*>/g) ?? [];
-  assert.ok(uses.length >= 67, `hanya ${uses.length} use simbol ditemukan`);
-  for (const use of uses) {
-    const name = /-(\w+)`\}/.exec(use)?.[1] ?? "";
-    const dims = SYMBOL_DIMS[name];
-    assert.ok(dims, `simbol tidak dikenal: ${name}`);
-    const [x, y, w, h] = dims;
-    assert.ok(
-      use.includes(`x={${x}} y={${y}} width={${w}} height={${h}}`),
-      `<use> ${name} tanpa ukuran eksplisit: ${use.slice(0, 120)}`
-    );
+test("aset prototipe dipakai sebagai sumber gambar", () => {
+  const scene = read("components/templates/TamanScene.tsx");
+  for (const marker of [
+    "bloomLayered", // bunga berlapis
+    "vineScroll", // sulur spiral
+    "cornerFlourish",
+    "medallion",
+    "hangBloom", // pot/bunga gantung
+    "broadLeaf",
+    "acanthus",
+    "fanClip", // fanlight berpetak radial
+    "domeGlass", // gazebo berkubah kaca
+    "wingA", // kupu-kupu hijau berurat
+    "gardenDetail", // jalan batu + petak bunga generator prototipe
+    "gateDetail", // rivet + embun
+  ]) {
+    assert.ok(scene.includes(marker), `aset prototipe hilang: ${marker}`);
   }
+  assert.ok(!scene.includes("<symbol"), "simbol ornamen <symbol> tidak boleh kembali");
+  const engine = read("components/templates/InvitationEngine.tsx");
+  assert.match(engine, /from ".\/TamanScene"/);
+  assert.match(engine, /coverEyebrow: "The Wedding Of"/);
 });
 
 test("demo memainkan animasi, katalog/admin preview tetap statik", () => {
@@ -48,7 +48,7 @@ test("demo memainkan animasi, katalog/admin preview tetap statik", () => {
   assert.match(css, /\[data-demo="true"\] \.taStage \{ height: 100dvh;/);
 });
 
-test("durasi pembuka 4,2-4,8 detik lewat tempo registry", () => {
+test("durasi pembuka kembali tempo prototipe ±5,6 detik", () => {
   const templates = read("lib/templates.ts");
   const tempo = (threshold: string) => {
     const m = new RegExp(`threshold: "${threshold}", tempo: ([0-9.]+)`).exec(templates);
@@ -57,27 +57,38 @@ test("durasi pembuka 4,2-4,8 detik lewat tempo registry", () => {
   };
   const kaca = tempo("glass-door");
   const sage = tempo("vine-gate");
-  assert.ok(kaca >= 4200 && kaca <= 4800, `kaca ${kaca}ms`);
-  assert.ok(sage >= 4200 && sage <= 4800, `sage ${sage}ms`);
+  assert.ok(kaca >= 5400 && kaca <= 5800, `kaca ${kaca}ms`);
+  assert.ok(sage >= 5600 && sage <= 6000, `sage ${sage}ms`);
 });
 
-test("cover prototipe, panel lebar, foreground settled membingkai", () => {
+test("cover dan panel mengikuti prototipe", () => {
   const css = read("components/templates/pilots.module.css");
-  assert.match(css, /\.taCoverSeal \{ order: 1; \}/);
-  assert.match(css, /\.taGuestCard \{ order: 5; margin-top: auto; \}/);
-  assert.match(css, /\.taCoverSeal \{ position: relative; width: 54px;/);
-  assert.match(css, /aspect-ratio: 340 \/ 400;/);
-  assert.match(css, /\.taDate \{[^}]*white-space: nowrap;/);
-  assert.match(
-    css,
-    /\.taSettled \.taFore \{ transform: scale\(1\.06\) translateY\(2\.5%\); opacity: 0\.95; \}/
-  );
+  // panel oval lebar rasio prototipe, bukan sempit-tinggi
+  assert.match(css, /width: min\(79cqw, 360px\); aspect-ratio: 79 \/ 104;/);
+  // nama bold serif italic
+  assert.match(css, /.taHeroNames \{[^}]*font-weight: 700;/);
+  assert.match(css, /.taCoverNames \{[^}]*font-weight: 700;/);
+  // tanggal cover polos tanpa pill
+  const coverDate = /\.taCoverDate \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.ok(!coverDate.includes("border-radius: 999px"), "pill tanggal tidak ada di prototipe");
+  assert.ok(!coverDate.includes("background:"), "pill tanggal tidak ada di prototipe");
+  // pintu geometri prototipe
+  assert.match(css, /\.taDoor \{\n  position: absolute; top: 57\.03%; width: 33\.9%; height: 42\.97%;/);
+  assert.match(css, /\.taDoorL \{ left: 16\.1%;/);
+  // foreground settled membingkai, dunia taman tetap terlihat
+  assert.match(css, /\.taSettled \.taFore \{ transform: scale\(1\) translateY\(0\); opacity: 1;/);
+  assert.match(css, /\.taSettled \.taMid \{ transform: scale\(1\.16\)/);
+  // kupu-kupu hinggap di cincin panel
+  assert.match(css, /\.taSettled \.taBflyMain \{ opacity: 1; transform: translate\(66cqw, 43cqw\)/);
 });
 
-test("section Kaca dan Sage dibedakan per dunia", () => {
+test("Sage setara bahasa prototipe, bukan simbol generik", () => {
+  const scene = read("components/templates/TamanScene.tsx");
+  assert.match(scene, /bangku taman berdetail/);
+  assert.match(scene, /bingkai kayu daun pintu \+ engsel/);
+  assert.match(scene, /trellis arch jauh/);
   const css = read("components/templates/pilots.module.css");
   assert.match(css, /\.tamanKaca \.galleryItem \{ border-radius: 999px 999px 16px 16px;/);
   assert.match(css, /\.tamanSage \.galleryItem \{ border-radius: 999px 16px 999px 16px;/);
-  assert.match(css, /\.tamanSage \.eventCard, \.tamanSage \.giftCard \{/);
   assert.match(css, /garden-bench slats/);
 });
