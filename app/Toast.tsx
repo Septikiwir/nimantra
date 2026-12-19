@@ -18,10 +18,18 @@ export function useToast() {
   const [toast, setToast] = useState<ToastState>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  function showToast(type: ToastType, message: string) {
+  function armTimer(type: ToastType) {
     if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setToast(null), type === "error" ? 10000 : 6500);
+  }
+
+  function showToast(type: ToastType, message: string) {
     setToast({ id: Date.now(), type, message });
-    timerRef.current = setTimeout(() => setToast(null), 6500);
+    armTimer(type);
+  }
+
+  function pauseTimer() {
+    if (timerRef.current) clearTimeout(timerRef.current);
   }
 
   useEffect(
@@ -37,6 +45,10 @@ export function useToast() {
       className={`${styles.toast} ${styles[`toast-${toast.type}`]}`}
       role={toast.type === "success" ? "status" : "alert"}
       aria-live={toast.type === "success" ? "polite" : "assertive"}
+      onMouseEnter={pauseTimer}
+      onMouseLeave={() => armTimer(toast.type)}
+      onFocus={pauseTimer}
+      onBlur={() => armTimer(toast.type)}
     >
       <span className={styles.toastIcon} aria-hidden="true">
         {toast.type === "success" ? "✓" : toast.type === "warning" ? "!" : "×"}

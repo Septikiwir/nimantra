@@ -241,15 +241,15 @@ export default function PersonalPackagePanel({
         toast(
           payload.breakdown?.discountIdr > 0 ? "success" : "warning",
           payload.breakdown?.discountIdr > 0
-            ? "Kode promo valid dan diterapkan pada rincian."
-            : "Kode promo tidak memberi diskon pada rincian ini."
+            ? "Kode kupon valid dan diterapkan pada rincian."
+            : "Kode kupon tidak memberi diskon pada rincian ini."
         );
       }
     } catch (err) {
       const text = err instanceof Error ? err.message : "Gagal menghitung rincian";
       setError(text);
       if (/kupon|promo/i.test(text)) setCouponError(text);
-      toast("error", couponCode.trim() ? `Kode promo tidak valid: ${text}` : text);
+      toast("error", couponCode.trim() ? `Kode kupon tidak valid: ${text}` : text);
     } finally {
       setQuoteBusy(null);
     }
@@ -307,7 +307,7 @@ export default function PersonalPackagePanel({
   if (loading) {
     return (
       <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }} aria-busy="true">
-        <div className="admin-skeleton h-6 w-48" aria-label="Memuat paket pribadi" />
+        <div className="admin-skeleton h-6 w-48" role="status" aria-label="Memuat paket pribadi" />
       </div>
     );
   }
@@ -319,7 +319,7 @@ export default function PersonalPackagePanel({
   return (
     <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }}>
       {member && toastNode}
-      <strong className={member ? "member-panel-title" : undefined}>
+      <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>
         {member ? "Pilih Paket Pribadi" : "Paket pribadi"}
       </strong>
       {member && (
@@ -331,8 +331,9 @@ export default function PersonalPackagePanel({
       )}
       {schemaMissing ? (
         <p className="admin-p" style={{ marginTop: 6 }}>
-          Fitur paket pribadi belum diaktifkan admin utama (SQL paket belum
-          dijalankan).
+          {member
+            ? "Fitur paket pribadi belum aktif. Hubungi admin Nimantra untuk mengaktifkannya."
+            : "Fitur paket pribadi belum diaktifkan admin utama (SQL paket belum dijalankan)."}
         </p>
       ) : (
         <>
@@ -410,7 +411,7 @@ export default function PersonalPackagePanel({
 
           <div className="admin-form-group" style={{ marginTop: 14, maxWidth: 360 }}>
             <label className="admin-label" htmlFor="personal-coupon">
-              Kode promo (opsional)
+              Kode kupon (opsional)
             </label>
             <input
               id="personal-coupon"
@@ -472,7 +473,9 @@ export default function PersonalPackagePanel({
                   }
                   style={
                     member
-                      ? { opacity: allowed ? 1 : 0.55 }
+                      ? allowed
+                        ? undefined
+                        : { background: "var(--member-surface-soft, #f1f5f9)" }
                       : {
                           border:
                             intentPackage === plan.code
@@ -486,7 +489,7 @@ export default function PersonalPackagePanel({
                 >
                   {featured && <span className="member-price-seal">Paling dipilih</span>}
                   {member && isCurrent && (
-                    <span className="member-price-badge">Paket kamu sekarang</span>
+                    <span className="member-price-badge">Paket Saya saat ini</span>
                   )}
                   {member && !isCurrent && isReady && (
                     <span className="member-price-badge">Paket siap pakai</span>
@@ -558,7 +561,7 @@ export default function PersonalPackagePanel({
 
           {orders.length > 0 && (
             <div style={{ marginTop: 14 }}>
-              <strong>Riwayat order paket</strong>
+              <strong role={member ? "heading" : undefined} aria-level={member ? 3 : undefined}>Riwayat order paket</strong>
               {orders.slice(0, 8).map((order) => (
                 <div
                   key={order.id}

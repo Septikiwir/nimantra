@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ClientAccount } from "@/lib/account-client";
 import NotificationBell from "../admin/NotificationBell";
+import { planDisplayName } from "@/lib/member-plan-display";
 import WorkspaceChrome from "../admin/WorkspaceChrome";
 import styles from "./member.module.css";
 
@@ -52,7 +53,7 @@ const ICONS = {
   ),
 };
 
-function pageTitle(pathname: string): { title: string; crumb: string } {
+function pageTitle(pathname: string, isVendor: boolean): { title: string; crumb: string } {
   if (pathname === "/dashboard") return { title: "Beranda", crumb: "Ringkasan undangan dan akunmu" };
   if (pathname.startsWith("/dashboard/new")) return { title: "Buat Undangan", crumb: "Undangan Saya / Buat Baru" };
   if (pathname.startsWith("/dashboard/edit")) return { title: "Ubah Undangan", crumb: "Undangan Saya / Ubah" };
@@ -60,7 +61,9 @@ function pageTitle(pathname: string): { title: string; crumb: string } {
   if (pathname.startsWith("/dashboard/analytics")) return { title: "Analitik", crumb: "RSVP dan ucapan per undangan" };
   if (pathname.startsWith("/dashboard/paket")) return { title: "Paket Saya", crumb: "Paket pribadi dan checkout" };
   if (pathname.startsWith("/dashboard/kredit")) return { title: "Kredit Saya", crumb: "Saldo kredit dan top up vendor" };
-  if (pathname.startsWith("/dashboard/branding")) return { title: "Branding & Storage", crumb: "Profil brand dan pemakaian storage" };
+  if (pathname.startsWith("/dashboard/branding")) return isVendor
+    ? { title: "Branding & Storage", crumb: "Profil brand dan pemakaian storage" }
+    : { title: "Storage Saya", crumb: "Pemakaian storage akunmu" };
   if (pathname.startsWith("/dashboard/tim")) return { title: "Tim", crumb: "Staf dan seat workspace vendor" };
   if (pathname.startsWith("/dashboard/settings")) return { title: "Pengaturan", crumb: "Profil dan keamanan akun" };
   return { title: "Dashboard", crumb: "" };
@@ -116,9 +119,12 @@ export default function MemberShell({
   const [bannerDismissed, setBannerDismissed] = React.useState(false);
   const [now] = React.useState(() => Date.now());
   const isVendor = account.accountKind === "vendor";
-  const { title, crumb } = pageTitle(pathname);
+  const { title, crumb } = pageTitle(pathname, isVendor);
   const isFormPage =
     pathname.startsWith("/dashboard/new") || pathname.startsWith("/dashboard/edit");
+
+  const sheetRef = React.useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = React.useRef<HTMLButtonElement | null>(null);
 
   React.useEffect(() => {
     if (!sheetOpen) return;
@@ -126,7 +132,13 @@ export default function MemberShell({
       if (event.key === "Escape") setSheetOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    sheetRef.current
+      ?.querySelector<HTMLElement>("a[href], button")
+      ?.focus();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      menuButtonRef.current?.focus();
+    };
   }, [sheetOpen]);
 
   const navItems = [
@@ -192,8 +204,8 @@ export default function MemberShell({
     }
     if (account.currentPlanCode) {
       return {
-        eyebrow: isVendor ? "Plan vendor" : "Paket kamu",
-        title: account.currentPlanCode,
+        eyebrow: isVendor ? "Paket Vendor" : "Paket Saya",
+        title: planDisplayName(account.currentPlanCode),
         text: account.planExpiresAt
           ? `Masa aktif sampai ${formatDateWib(account.planExpiresAt)}.`
           : "Paket aktif. Kelola undanganmu dari Beranda.",
@@ -238,7 +250,9 @@ export default function MemberShell({
       if (days >= 0 && days <= 14) {
         return {
           warn: false,
-          text: `Masa aktif paket berakhir dalam ${days} hari (${formatDateWib(account.planExpiresAt)}). Perpanjang agar undangan tetap hidup.`,
+          text: isVendor
+          ? `Masa aktif paket vendor berakhir dalam ${days} hari (${formatDateWib(account.planExpiresAt)}). Periksa saldo dan lot kreditmu.`
+          : `Masa aktif paket berakhir dalam ${days} hari (${formatDateWib(account.planExpiresAt)}). Perpanjang agar undangan tetap hidup.`,
           actionLabel: isVendor ? "Lihat Kredit" : "Lihat Paket",
           actionHref: isVendor ? "/dashboard/kredit" : "/dashboard/paket",
         };
@@ -293,6 +307,7 @@ export default function MemberShell({
               href={item.href}
               className={`${styles.navLink} ${isActive(item) ? styles.navLinkActive : ""}`}
               aria-current={isActive(item) ? "page" : undefined}
+              aria-label={item.name}
               title={item.name}
             >
               {item.icon}
@@ -300,7 +315,7 @@ export default function MemberShell({
               {isActive(item) && <span className={styles.navDot} aria-hidden="true" />}
             </Link>
           ))}
-          <Link href="/dashboard/new" className={styles.createBtn}>
+          <Link href="/dashboard/new" className={styles.createBtn} aria-label="Buat Undangan">
             {ICONS.plus}
             <span>Buat Undangan</span>
           </Link>
@@ -370,7 +385,7 @@ export default function MemberShell({
           </Link>
         </header>
 
-        <main id="konten-member" className={styles.content}>
+        <main id="konten-member" className={styles.content} tabIndex={-1}>
           <WorkspaceChrome accountRole={account.role} />
           {banner && (
             <div
@@ -420,11 +435,12 @@ export default function MemberShell({
                 : ""
             }`}
           >
-            {ICONS.guests}
-            <span>Tamu</span>
+            {ICONS.analytics}
+            <span>Analitik</span>
           </Link>
           <button
             type="button"
+            ref={menuButtonRef}
             className={styles.bottomItem}
             aria-haspopup="dialog"
             aria-expanded={sheetOpen}
@@ -439,7 +455,7 @@ export default function MemberShell({
       {sheetOpen && (
         <>
           <div className={styles.sheetBackdrop} onClick={() => setSheetOpen(false)} />
-          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Menu dashboard">
+          <div ref={sheetRef} className={styles.sheet} role="dialog" aria-modal="true" aria-label="Menu dashboard">
             <div className={styles.sheetTitle}>
               {account.displayName || email || "Akun saya"}
             </div>

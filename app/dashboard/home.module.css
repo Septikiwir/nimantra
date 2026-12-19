@@ -24,13 +24,14 @@
 .primaryBtn:hover { background: var(--member-blue-700); }
 .secondaryBtn { background: var(--member-surface); color: var(--member-blue-800); border: 1.5px solid var(--member-blue-200); }
 .secondaryBtn:hover { border-color: var(--member-blue-600); background: var(--member-blue-50); }
-.dangerBtn { background: #dc2626; color: #fff; border: 1px solid #dc2626; }
+.dangerBtn { background: var(--member-danger-strong); color: #fff; border: 1px solid var(--member-danger-strong); }
+.dangerBtn:hover:not(:disabled) { background: var(--member-danger); }
 .dangerBtn:disabled, .secondaryBtn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .errorCard {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   padding: 16px 18px; border-radius: 18px;
-  background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.92rem;
+  background: var(--member-danger-bg); border: 1px solid var(--member-danger-border); color: var(--member-danger); font-size: 0.92rem;
 }
 
 .summaryGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -60,7 +61,7 @@
   min-width: 26px; height: 24px; padding: 0 8px; border-radius: 999px;
   background: var(--member-blue-100); color: var(--member-blue-800);
   font-size: 0.78rem; font-weight: 800; vertical-align: 2px;
-}
+ font-variant-numeric: tabular-nums; }
 .textLink { color: var(--member-blue-700); font-weight: 700; font-size: 0.9rem; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .textLink:hover { text-decoration: underline; }
 
@@ -87,7 +88,7 @@
   border: 1.5px solid var(--member-border); background: var(--member-surface);
   color: var(--member-ink); font: inherit; font-size: 0.92rem; box-sizing: border-box;
 }
-.searchField input:focus, .selectField select:focus { border-color: var(--member-blue-600); outline: 2px solid var(--member-blue-100); }
+.searchField input:focus, .selectField select:focus { border-color: var(--member-blue-600); outline: 2px solid var(--member-blue-300); outline-offset: 1px; }
 
 .invGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .invCard {
@@ -97,18 +98,18 @@
   transition: transform 180ms ease, box-shadow 180ms ease;
   display: flex; flex-direction: column; gap: 14px;
 }
-.invCard:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(1, 57, 168, 0.09); }
+.invCard:hover { box-shadow: 0 14px 32px rgba(1, 57, 168, 0.09); }
 .invCardTop { display: flex; gap: 14px; min-width: 0; }
 
 .phoneFrame {
   flex: none; width: 92px; aspect-ratio: 9 / 16.5; border-radius: 18px;
-  border: 3px solid #16233f; overflow: hidden; background: #16233f;
+  border: 3px solid var(--member-ink); overflow: hidden; background: var(--member-ink);
   box-shadow: 0 10px 22px rgba(11, 27, 58, 0.18);
 }
 .phoneScreen { position: relative; width: 100%; height: 100%; pointer-events: none; }
 .phoneScreen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .coverFallback {
-  position: absolute; inset: 0; display: grid; place-items: center;
+  position: absolute; inset: 0; display: grid; place-items: start center; padding-top: 26%;
   background: linear-gradient(155deg, var(--member-blue-500), var(--member-blue-800));
 }
 .coverMonogram {
@@ -122,7 +123,7 @@
   align-items: center; gap: 2px; text-align: center; color: #fff;
 }
 .coverEyebrow { font-size: 0.5rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; }
-.coverNames { font-family: "Fraunces Variable", Georgia, serif; font-style: italic; font-size: 0.82rem; line-height: 1.2; overflow-wrap: anywhere; }
+.coverNames { font-family: "Fraunces Variable", Georgia, serif; font-style: italic; font-size: 0.82rem; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .coverDate { font-size: 0.56rem; opacity: 0.9; }
 
 .invCardBody { min-width: 0; flex: 1; }
@@ -134,10 +135,10 @@
   border-radius: 999px; background: var(--member-blue-50); color: var(--member-blue-800);
   border: 1px solid var(--member-blue-100); font-size: 0.7rem; font-weight: 700;
 }
-.chip_active { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.chip_active { background: var(--member-success-bg); color: var(--member-success); border-color: var(--member-success-border); }
 .chip_trial { background: var(--member-blue-100); color: var(--member-blue-800); border-color: var(--member-blue-200); }
 .chip_expired { background: var(--member-amber-bg); color: var(--member-amber-ink); border-color: var(--member-amber-border); }
-.chip_inactive { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+.chip_inactive { background: var(--member-neutral-bg); color: var(--member-neutral-ink); border-color: var(--member-neutral-border); }
 .invMeta { margin: 8px 0 0; font-size: 0.8rem; color: var(--member-muted); font-variant-numeric: tabular-nums; }
 
 .invActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
@@ -149,8 +150,8 @@
   text-decoration: none; cursor: pointer;
 }
 .actionBtn:hover { border-color: var(--member-blue-600); background: var(--member-blue-50); }
-.actionDanger { color: #b91c1c; }
-.actionDanger:hover { border-color: #fca5a5; background: #fef2f2; }
+.actionDanger { color: var(--member-danger); }
+.actionDanger:hover { border-color: var(--member-danger-border); background: var(--member-danger-bg); }
 
 .emptyCard {
   text-align: center; padding: 44px 22px; border-radius: var(--member-radius);
@@ -163,7 +164,8 @@
 .modalBackdrop { position: fixed; inset: 0; background: rgba(4, 18, 46, 0.5); z-index: 90; }
 .modal {
   position: fixed; z-index: 91; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: min(440px, calc(100vw - 32px)); background: var(--member-surface);
+  width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto;
+  background: var(--member-surface);
   border-radius: var(--member-radius); padding: 26px; text-align: center;
   box-shadow: 0 24px 60px rgba(4, 18, 46, 0.3);
 }

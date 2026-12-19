@@ -20,6 +20,7 @@ import {
 import { adminFetch } from "@/lib/admin-client";
 import { invitationExpired, trialRemainingLabel } from "@/lib/trial";
 import { templateLabel, templateTier, TEMPLATE_TIER_LABEL } from "@/lib/templates";
+import { planDisplayName } from "@/lib/member-plan-display";
 import styles from "./home.module.css";
 
 type InvitationRow = {
@@ -144,6 +145,14 @@ export default function MemberHome() {
   }, []);
 
   useEffect(() => { void fetchUndangan(); }, [fetchUndangan]);
+  useEffect(() => {
+    if (!deleteConfirm) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDeleteConfirm(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [deleteConfirm]);
   useEffect(() => {
     fetchMyAccount().then(setAccount).catch(() => setAccount(null));
     fetchWorkspaceContext().then((ctx) => setWorkspaceCtx(ctx.workspace)).catch(() => {});
@@ -271,10 +280,16 @@ export default function MemberHome() {
     timeZone: "Asia/Jakarta",
   });
   const greetingName = account?.displayName || (isVendor ? "Vendor" : "Pengguna");
-  const statusSub = trialInvitation
+  // Trial yang sudah kedaluwarsa tidak lagi jadi pesan utama bila
+  // akun sudah punya paket/plan berbayar.
+  const trialForeground =
+    trialInvitation && !(trialExpired && account?.currentPlanCode)
+      ? trialInvitation
+      : null;
+  const statusSub = trialForeground
     ? trialExpired
       ? "Trial kedaluwarsa — upgrade untuk menghidupkan kembali undangan yang sama."
-      : `Trial aktif, berakhir ${trialRemainingLabel(trialInvitation.expires_at, now)}.`
+      : `Trial aktif, berakhir ${trialRemainingLabel(trialForeground.expires_at, now)}.`
     : account?.trialState === "available"
       ? "Trial gratis tersedia: 1 undangan aktif 7 hari."
       : isVendor
@@ -303,21 +318,25 @@ export default function MemberHome() {
   ];
   const checklistDone = checklist.every((item) => item.done);
 
-  const fourthCard = trialInvitation
+  const fourthCard = trialForeground
     ? {
         label: "Sisa Trial",
-        value: trialExpired ? "Habis" : trialRemainingLabel(trialInvitation.expires_at, now),
+        value: trialExpired ? "Habis" : trialRemainingLabel(trialForeground.expires_at, now),
         sub: trialExpired ? "Upgrade untuk menghidupkan lagi" : "Aktif 7 hari sejak dibuat",
       }
     : isVendor
       ? {
-          label: "Plan Vendor",
-          value: account?.currentPlanCode || "—",
-          sub: "Saldo kredit ada di kartu sidebar & halaman Kredit Saya",
+          label: "Paket Vendor",
+          value: planDisplayName(account?.currentPlanCode),
+          sub: "Saldo kredit ada di halaman Kredit Saya",
         }
       : {
-          label: "Paket Kamu",
-          value: account?.currentPlanCode || (account?.trialState === "available" ? "Trial" : "—"),
+          label: "Paket Saya",
+          value: account?.currentPlanCode
+            ? planDisplayName(account.currentPlanCode)
+            : account?.trialState === "available"
+              ? "Trial"
+              : "—",
           sub: account?.planExpiresAt
             ? `Masa aktif sampai ${formatDateWib(account.planExpiresAt)}`
             : "Lihat pilihan di halaman Paket Saya",
@@ -361,13 +380,13 @@ export default function MemberHome() {
           </div>
         </div>
         <div className={styles.invActions}>
-          <Link href={`/${inv.slug}/${inv.template_version}`} target="_blank" className={styles.actionBtn}>
+          <Link href={`/${inv.slug}/${inv.template_version}`} target="_blank" rel="noreferrer" className={styles.actionBtn} aria-label={`Lihat undangan ${inv.slug} (tab baru)`}>
             Lihat
           </Link>
           {canEdit && (
-            <Link href={`/dashboard/edit/${inv.slug}`} className={styles.actionBtn}>Edit</Link>
+            <Link href={`/dashboard/edit/${inv.slug}`} className={styles.actionBtn} aria-label={`Ubah undangan ${inv.slug}`}>Ubah</Link>
           )}
-          <button type="button" className={styles.actionBtn} onClick={() => void copyLink(inv)}>
+          <button type="button" className={styles.actionBtn} aria-label={`Salin link undangan ${inv.slug}`} onClick={() => void copyLink(inv)}>
             Salin Link
           </button>
           <a
@@ -375,12 +394,13 @@ export default function MemberHome() {
             target="_blank"
             rel="noreferrer"
             className={styles.actionBtn}
+            aria-label={`Bagikan undangan ${inv.slug} via WhatsApp`}
           >
             WhatsApp
           </a>
-          <Link href={`/dashboard/guests/${inv.slug}`} className={styles.actionBtn}>Tamu</Link>
+          <Link href={`/dashboard/guests/${inv.slug}`} className={styles.actionBtn} aria-label={`Tamu undangan ${inv.slug}`}>Tamu</Link>
           {!compact && canEdit && (
-            <button type="button" className={styles.actionBtn} onClick={() => void toggleActive(inv)}>
+            <button type="button" className={styles.actionBtn} aria-label={`${inv.is_active ? "Nonaktifkan" : "Aktifkan"} undangan ${inv.slug}`} onClick={() => void toggleActive(inv)}>
               {inv.is_active ? "Nonaktifkan" : "Aktifkan"}
             </button>
           )}
@@ -388,6 +408,7 @@ export default function MemberHome() {
             <button
               type="button"
               className={`${styles.actionBtn} ${styles.actionDanger}`}
+              aria-label={`Hapus undangan ${inv.slug}`}
               onClick={() => setDeleteConfirm({ id: inv.id, slug: inv.slug })}
             >
               Hapus
@@ -413,7 +434,7 @@ export default function MemberHome() {
           {canEdit && (
             <Link href="/dashboard/new" className={styles.primaryBtn}>Buat Undangan</Link>
           )}
-          {trialInvitation && (
+          {trialForeground && (
             <Link
               href={isVendor ? "/dashboard/kredit" : "/dashboard/paket"}
               className={styles.secondaryBtn}
@@ -461,6 +482,7 @@ export default function MemberHome() {
                     {item.done ? "✓" : ""}
                   </span>
                   <span className={item.done ? styles.checkLabelDone : ""}>{item.label}</span>
+                  <span className={styles.srOnly}>{item.done ? "(selesai)" : "(belum selesai)"}</span>
                 </Link>
               </li>
             ))}
@@ -483,7 +505,11 @@ export default function MemberHome() {
         <div className={styles.sectionHead}>
           <h2 className={styles.panelTitle}>
             Undangan Saya{" "}
-            <span className={styles.countBadge}>{filtered.length}</span>
+            <span className={styles.countBadge}>
+              {filtered.length === invitations.length
+                ? invitations.length
+                : `${filtered.length} dari ${invitations.length}`}
+            </span>
           </h2>
           {canEdit && (
             <Link href="/dashboard/new" className={styles.primaryBtn}>Buat Undangan</Link>
@@ -587,6 +613,7 @@ export default function MemberHome() {
             <div className={styles.modalActions}>
               <button
                 type="button"
+                autoFocus
                 className={styles.secondaryBtn}
                 onClick={() => setDeleteConfirm(null)}
                 disabled={deleting}

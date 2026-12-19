@@ -29,7 +29,7 @@ const STATUS_TEXT: Record<WhatsappStatus["status"], string> = {
     "Klaim nomor pernah dilepas admin. Hubungi admin bila kamu perlu trial lagi.",
   conflict: "Nomor ini tidak bisa dipakai untuk trial.",
   no_number: "Belum ada nomor WhatsApp tersimpan.",
-  schema_missing: "Klaim nomor trial belum diaktifkan di server.",
+  schema_missing: "Klaim nomor trial belum aktif. Hubungi admin Nimantra untuk mengaktifkannya.",
 };
 
 /**
@@ -122,12 +122,20 @@ export default function WhatsappTrialPanel({ member = false }: { member?: boolea
     }
   }
 
-  if (!status) return null;
+  if (!status) {
+    // Member: placeholder setinggi panel agar Pengaturan tidak melompat.
+    return member ? (
+      <div className="admin-card member-whatsapp-card" style={{ marginBottom: 20 }} aria-busy="true">
+        <strong className="member-panel-title" role="heading" aria-level={2}>Nomor WhatsApp &amp; trial</strong>
+        <p className="admin-p" style={{ marginTop: 6 }}>Memuat status nomor WhatsApp…</p>
+      </div>
+    ) : null;
+  }
 
   return (
     <div className={member ? "admin-card member-whatsapp-card" : "admin-card"} style={{ marginBottom: 20 }}>
       {member && toastNode}
-      <strong className={member ? "member-panel-title" : undefined}>Nomor WhatsApp &amp; trial</strong>
+      <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>Nomor WhatsApp &amp; trial</strong>
       <p className="admin-p" style={{ marginTop: 6 }}>
         {status.maskedWhatsapp
           ? `Nomor tersimpan: ${status.maskedWhatsapp}. `
@@ -164,6 +172,7 @@ export default function WhatsappTrialPanel({ member = false }: { member?: boolea
           </label>
           <input
             id="whatsapp-trial-number"
+            type="tel"
             className="admin-input"
             inputMode="tel"
             autoComplete="tel"

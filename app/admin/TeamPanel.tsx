@@ -190,8 +190,8 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
     <section className={member ? "admin-card member-team-card" : "admin-card"} style={{ marginBottom: 20 }} aria-label="Tim workspace">
       {member && toastNode}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
-        <strong style={{ fontSize: 16 }}>Tim Workspace</strong>
-        {team && (
+        <strong style={{ fontSize: 16 }} role="heading" aria-level={2}>Tim Workspace</strong>
+        {team && !member && (
           <span className="admin-badge admin-badge-blue">
             Seat {team.seatsUsed}/{team.seatLimit} termasuk pemilik
           </span>
@@ -200,11 +200,13 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
           <span className="admin-p" style={{ fontSize: 13 }}>{team.ownerLabel}</span>
         )}
       </div>
-      <p className="admin-p" style={{ marginTop: 6 }}>
-        Viewer membaca undangan/tamu/analitik. Editor membuat &amp; mengedit
-        undangan memakai kredit pemilik. Admin staf juga mengelola tim,
-        branding, dan melihat kredit/order — checkout tetap pemilik.
-      </p>
+      {!member && (
+        <p className="admin-p" style={{ marginTop: 6 }}>
+          Viewer membaca undangan/tamu/analitik. Editor membuat &amp; mengedit
+          undangan memakai kredit pemilik. Admin staf juga mengelola tim,
+          branding, dan melihat kredit/order — checkout tetap pemilik.
+        </p>
+      )}
       {member && team && (
         <>
           <div className="member-seat-bar" role="status" aria-label={`Seat terpakai ${team.seatsUsed} dari ${team.seatLimit}`}>
@@ -227,7 +229,7 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
 
       {team?.schemaMissing && (
         <p className="admin-alert" role="status" style={{ marginTop: 12 }}>
-          {team.hint || "Fitur tim belum diaktifkan di server."}
+          {team.hint || (member ? "Fitur tim belum aktif. Hubungi admin Nimantra untuk mengaktifkannya." : "Fitur tim belum diaktifkan di server.")}
         </p>
       )}
       {error && (
@@ -261,7 +263,8 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
                 padding: "10px 12px",
                 border: "1px solid var(--color-admin-border, #e2e8f0)",
                 borderRadius: 12,
-                opacity: member.status === "revoked" ? 0.55 : 1,
+                background:
+                  member.status === "revoked" ? "var(--member-surface-soft, #f1f5f9)" : undefined,
               }}
             >
               <span style={{ fontWeight: 600, overflowWrap: "anywhere" }}>{member.email}</span>

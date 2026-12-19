@@ -16,7 +16,7 @@ export default function MemberBrandingPage() {
   if (loading) {
     return (
       <div className="admin-card member-page-card" aria-busy="true">
-        <div className="admin-skeleton h-6 w-48" aria-label="Memuat branding dan storage" />
+        <h1 className="member-sr-only">Branding &amp; Storage</h1><div className="admin-skeleton h-6 w-48" role="status" aria-label="Memuat branding dan storage" />
       </div>
     );
   }

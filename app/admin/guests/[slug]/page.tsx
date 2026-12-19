@@ -257,6 +257,8 @@ export default function GuestsPage() {
               key={item.key}
               type="button"
               role="tab"
+              id={`member-guest-tab-${item.key}`}
+              aria-controls={`member-guest-panel-${item.key}`}
               aria-selected={tab === item.key}
               className={`member-guest-tab${tab === item.key ? " member-guest-tab-active" : ""}`}
               onClick={() => setTab(item.key)}
@@ -284,7 +286,12 @@ export default function GuestsPage() {
       )}
 
       {isMember && invitationMeta && (
-        <div hidden={tab !== "share"}>
+        <div
+          hidden={tab !== "share"}
+          id="member-guest-panel-share"
+          role="tabpanel"
+          aria-labelledby="member-guest-tab-share"
+        >
           <SharePanel
             key={slug}
             slug={slug}
@@ -316,7 +323,7 @@ export default function GuestsPage() {
       ) : (
         <div className={isMember ? "member-guest-single" : "admin-two-col"}>
           {(!isMember || tab === "rsvp") && (
-          <section className="admin-card admin-section-card">
+          <section className="admin-card admin-section-card" id={isMember ? "member-guest-panel-rsvp" : undefined} role={isMember ? "tabpanel" : undefined} aria-labelledby={isMember ? "member-guest-tab-rsvp" : undefined}>
             <div className="admin-guest-section-head">
               <h2 className="admin-h2">RSVP ({shownRsvp.length}{adaFilter && shownRsvp.length !== rsvp.length ? ` dari ${rsvp.length}` : ""})</h2>
               <button className="admin-btn admin-btn-ghost" onClick={eksporRsvp} disabled={shownRsvp.length === 0}>Ekspor CSV</button>
@@ -344,7 +351,7 @@ export default function GuestsPage() {
           </section>
           )}
           {(!isMember || tab === "ucapan") && (
-          <section className="admin-card admin-section-card">
+          <section className="admin-card admin-section-card" id={isMember ? "member-guest-panel-ucapan" : undefined} role={isMember ? "tabpanel" : undefined} aria-labelledby={isMember ? "member-guest-tab-ucapan" : undefined}>
             <div className="admin-guest-section-head">
               <h2 className="admin-h2">Ucapan ({shownWishes.length}{adaFilter && shownWishes.length !== wishes.length ? ` dari ${wishes.length}` : ""})</h2>
               <button className="admin-btn admin-btn-ghost" onClick={eksporUcapan} disabled={shownWishes.length === 0}>Ekspor CSV</button>

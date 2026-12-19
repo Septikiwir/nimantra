@@ -159,6 +159,7 @@ export default function NotificationBell() {
         <div
           role="dialog"
           aria-label="Daftar notifikasi"
+          className="member-notif-panel"
           style={{
             position: "absolute",
             right: 0,
