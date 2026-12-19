@@ -5,6 +5,7 @@ import {
   verifyCallbackToken,
 } from "@/lib/xendit";
 import { applyXenditEvent, createServiceClient } from "@/lib/server-xendit";
+import { reportServerError } from "@/lib/observability";
 
 /**
  * Webhook invoice Xendit: https://nimantra.vercel.app/api/webhooks/xendit
@@ -40,10 +41,15 @@ export async function POST(request: Request) {
   }
   const supabase = createServiceClient();
   if (!supabase) {
+    await reportServerError("xendit.webhook.config_missing", "service client unavailable");
     return NextResponse.json({ error: "Konfigurasi server belum lengkap" }, { status: 500 });
   }
   const applied = await applyXenditEvent(supabase, event, body);
   if (!applied.ok) {
+    // Tanpa payload mentah/data pembeli: cukup status + pesan server.
+    await reportServerError("xendit.webhook.failed", applied.error, {
+      status: applied.status,
+    });
     return NextResponse.json({ error: applied.error }, { status: applied.status });
   }
   return NextResponse.json({ ok: true, result: applied.result });
