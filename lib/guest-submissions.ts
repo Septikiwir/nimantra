@@ -1,3 +1,4 @@
+import { IMPERSONATION_HEADER } from "./workspace-access.ts";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { validateRsvpInput, validateWishInput } from "./guest-validation";
@@ -162,6 +163,12 @@ function rowFor(slug: string, fields: Record<string, unknown>) {
 }
 
 export async function handleGuestRsvp(request: Request): Promise<NextResponse> {
+  if (request.headers.get(IMPERSONATION_HEADER)) {
+    return NextResponse.json(
+      { error: "Mode impersonasi baca-saja: kiriman tamu ditolak." },
+      { status: 403 }
+    );
+  }
   const parsed = await parseBody(request);
   if (!parsed.ok) return parsed.response;
   const input = parsed.input;
@@ -202,6 +209,12 @@ export async function handleGuestRsvp(request: Request): Promise<NextResponse> {
 }
 
 export async function handleGuestWish(request: Request): Promise<NextResponse> {
+  if (request.headers.get(IMPERSONATION_HEADER)) {
+    return NextResponse.json(
+      { error: "Mode impersonasi baca-saja: kiriman tamu ditolak." },
+      { status: 403 }
+    );
+  }
   const parsed = await parseBody(request);
   if (!parsed.ok) return parsed.response;
   const input = parsed.input;

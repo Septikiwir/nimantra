@@ -1,12 +1,13 @@
 import { parseSignupIntent, type SignupIntent } from "@/lib/onboarding";
 import { supabase } from "@/lib/supabase";
+import { workspaceHeaders } from "@/lib/workspace-client";
 
 export type ClientAccount = {
   userId: string;
   email: string;
   displayName: string;
   accountKind: "personal" | "vendor" | null;
-  role: "super_admin" | "member";
+  role: "super_admin" | "operator" | "member";
   status: "pending_onboarding" | "pending_payment" | "active" | "suspended";
   trialState: string;
   currentPlanCode: string | null;
@@ -29,6 +30,7 @@ async function accountRequest(path: string, init: RequestInit = {}): Promise<Cli
     headers: {
       ...(init.headers || {}),
       Authorization: `Bearer ${session.access_token}`,
+      ...workspaceHeaders(),
     },
   });
   const payload = await response.json().catch(() => null);
@@ -69,4 +71,36 @@ export function destinationForAccount(
 export function intentFromLocation(): SignupIntent | null {
   if (typeof window === "undefined") return null;
   return parseSignupIntent(new URLSearchParams(window.location.search).get("intent"));
+}
+
+export type WorkspaceContextPayload = {
+  ownerId: string;
+  role: string;
+  isOwnWorkspace: boolean;
+  ownerKind: string | null;
+  ownerPlanCode: string | null;
+};
+
+/** Konteks workspace efektif dari server (untuk panel dashboard). */
+export async function fetchWorkspaceContext(): Promise<{
+  workspace: WorkspaceContextPayload | null;
+  impersonation: { targetId: string; expiresAt: string } | null;
+}> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.access_token) return { workspace: null, impersonation: null };
+  const response = await fetch("/api/account/me", {
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      ...workspaceHeaders(),
+    },
+    cache: "no-store",
+  });
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) return { workspace: null, impersonation: null };
+  return {
+    workspace: payload?.workspace ?? null,
+    impersonation: payload?.impersonation ?? null,
+  };
 }

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import {
-  requireAccount,
-  requireInvitationOwner,
-} from "@/lib/server-auth";
+import { requireAccount } from "@/lib/server-auth";
+import { workspaceForInvitationOwner } from "@/lib/server-workspace";
+import type { WorkspacePermission } from "@/lib/workspace-access";
 import { isUuid } from "@/lib/vendor-credit";
 import {
   DEFAULT_SHARE_TEMPLATE,
@@ -13,9 +12,9 @@ import {
 
 /**
  * Share terpersonalisasi per undangan: template teks kiriman dan daftar
- * nama tamu (status terkirim ditandai manual). Daftar nama hanya hidup
- * di tabel invitation_share_guests dan hanya bisa diakses pemilik
- * undangan (admin utama semua) — tidak pernah masuk content publik.
+ * nama tamu (status terkirim ditandai manual). Akses mengikuti
+ * workspace undangan: viewer/operator/impersonasi baca saja,
+ * editor/admin/owner menulis. Tidak pernah masuk content publik.
  */
 
 const SHARE_SQL_HINT =
@@ -30,18 +29,40 @@ function isMissingShareSchema(error: { code?: string; message?: string } | null)
   );
 }
 
-async function resolveInvitation(request: Request, slug: string) {
+async function resolveInvitation(
+  request: Request,
+  slug: string,
+  permission: WorkspacePermission
+) {
   const auth = await requireAccount(request);
   if (!auth.ok) return { ok: false as const, status: auth.status, error: auth.error };
   if (!slug) return { ok: false as const, status: 400, error: "Slug wajib diisi" };
-  const owned = await requireInvitationOwner(auth, { slug });
+  const { data: row, error } = await auth.supabase
+    .from("invitations")
+    .select("id, slug, owner_id, deleted_at")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error || !row || row.deleted_at) {
+    return { ok: false as const, status: 404, error: "Undangan tidak ditemukan" };
+  }
+  const owned = await workspaceForInvitationOwner(
+    auth,
+    request,
+    row.owner_id ?? null,
+    permission
+  );
   if (!owned.ok) return { ok: false as const, status: owned.status, error: owned.error };
-  return { ok: true as const, auth, invitation: owned.invitation };
+  return {
+    ok: true as const,
+    auth,
+    invitation: { id: row.id as string, slug: row.slug as string },
+    workspace: owned.workspace,
+  };
 }
 
 export async function GET(request: Request) {
   const slug = new URL(request.url).searchParams.get("slug")?.trim() || "";
-  const resolved = await resolveInvitation(request, slug);
+  const resolved = await resolveInvitation(request, slug, "share:read");
   if (!resolved.ok) {
     return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
@@ -85,7 +106,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const input = (body ?? {}) as Record<string, unknown>;
   const slug = typeof input.slug === "string" ? input.slug.trim() : "";
-  const resolved = await resolveInvitation(request, slug);
+  const resolved = await resolveInvitation(request, slug, "share:write");
   if (!resolved.ok) {
     return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
@@ -179,7 +200,7 @@ export async function PATCH(request: Request) {
   const body = await request.json().catch(() => null);
   const input = (body ?? {}) as Record<string, unknown>;
   const slug = typeof input.slug === "string" ? input.slug.trim() : "";
-  const resolved = await resolveInvitation(request, slug);
+  const resolved = await resolveInvitation(request, slug, "share:write");
   if (!resolved.ok) {
     return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
@@ -220,7 +241,7 @@ export async function DELETE(request: Request) {
   const body = await request.json().catch(() => null);
   const input = (body ?? {}) as Record<string, unknown>;
   const slug = typeof input.slug === "string" ? input.slug.trim() : "";
-  const resolved = await resolveInvitation(request, slug);
+  const resolved = await resolveInvitation(request, slug, "share:write");
   if (!resolved.ok) {
     return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }

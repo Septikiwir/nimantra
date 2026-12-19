@@ -3,7 +3,8 @@ import {
   isMissingInvitationOwnershipColumn,
   requireAccount,
 } from "@/lib/server-auth";
-import { isSuperAdmin } from "@/lib/account-access";
+import { isInternalStaff } from "@/lib/account-access";
+import { requireWorkspace } from "@/lib/server-workspace";
 
 type InvitationRow = {
   id: string; slug: string; template_version: string; is_active: boolean;
@@ -18,12 +19,17 @@ export async function GET(request: Request) {
   const auth = await requireAccount(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
-  const superAdmin = isSuperAdmin(auth.account);
+  const resolved = await requireWorkspace(auth, request, "analytics:read");
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+  const { workspace } = resolved;
+  const superAdmin = isInternalStaff(auth.account) && !workspace.impersonation;
   let invQuery = auth.supabase.from("invitations")
     .select("id, slug, template_version, is_active, created_at, content, owner_id")
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
-  if (!superAdmin) invQuery = invQuery.eq("owner_id", auth.userId);
+  if (!superAdmin) invQuery = invQuery.eq("owner_id", workspace.ownerId);
   let inv: { data: InvitationRow[] | null; error: { code?: string; message: string } | null } = await invQuery;
   if (inv.error && auth.account.legacy && isMissingInvitationOwnershipColumn(inv.error)) {
     inv = await auth.supabase.from("invitations")

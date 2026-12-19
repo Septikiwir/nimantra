@@ -14,7 +14,7 @@ export type AdminListFilters = {
   search: string;
   kind: "all" | "personal" | "vendor";
   status: "all" | "pending_onboarding" | "pending_payment" | "active" | "suspended";
-  role: "all" | "super_admin" | "member";
+  role: "all" | "super_admin" | "operator" | "member";
   trial: "all" | "available" | "active" | "expired" | "upgraded" | "revoked";
   page: number;
   pageSize: number;
@@ -35,7 +35,7 @@ export function parseAdminListFilters(
   ) {
     return { ok: false, error: "Filter status tidak valid" };
   }
-  if (!["all", "super_admin", "member"].includes(role)) {
+  if (!["all", "super_admin", "operator", "member"].includes(role)) {
     return { ok: false, error: "Filter role tidak valid" };
   }
   if (!["all", "available", "active", "expired", "upgraded", "revoked"].includes(trial)) {

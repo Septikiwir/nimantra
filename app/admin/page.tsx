@@ -3,12 +3,18 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { authHeaders } from "@/lib/client-auth";
-import { fetchMyAccount, type ClientAccount } from "@/lib/account-client";
+import {
+  fetchMyAccount,
+  fetchWorkspaceContext,
+  type ClientAccount,
+  type WorkspaceContextPayload,
+} from "@/lib/account-client";
 import { adminFetch } from "@/lib/admin-client";
 import VendorCreditPanel from "./VendorCreditPanel";
 import PersonalPackagePanel from "./PersonalPackagePanel";
 import WhatsappTrialPanel from "./WhatsappTrialPanel";
 import StorageBrandingPanel from "./StorageBrandingPanel";
+import TeamPanel from "./TeamPanel";
 import { invitationExpired, trialRemainingLabel } from "@/lib/trial";
 import { TEMPLATES, templateLabel } from "@/lib/templates";
 
@@ -60,6 +66,8 @@ export default function AdminPage() {
     { slug: string; couple: string; hadir: number; tidakHadir: number; wishes: number }[]
   >([]);
   const [now, setNow] = useState(() => new Date());
+  const [workspaceCtx, setWorkspaceCtx] = useState<WorkspaceContextPayload | null>(null);
+  const [impersonating, setImpersonating] = useState(false);
 
   // Hitung mundur trial diperbarui tiap menit.
   useEffect(() => {
@@ -91,6 +99,10 @@ export default function AdminPage() {
   }
 
   async function toggleActive(inv: InvitationRow) {
+    if (impersonating || workspaceCtx?.role === "viewer") {
+      showToast("Mode baca-saja: status undangan tidak bisa diubah.", "error");
+      return;
+    }
     try {
       const response = await fetch(`/api/invitations/${inv.id}`, {
         method: "PATCH",
@@ -111,6 +123,12 @@ export default function AdminPage() {
   useEffect(() => { fetchUndangan(); }, [fetchUndangan]);
   useEffect(() => {
     fetchMyAccount().then(setMyAccount).catch(() => setMyAccount(null));
+    fetchWorkspaceContext()
+      .then((ctx) => {
+        setWorkspaceCtx(ctx.workspace);
+        setImpersonating(Boolean(ctx.impersonation));
+      })
+      .catch(() => {});
   }, []);
   // Ringkasan RSVP/ucapan undangan sendiri untuk dashboard member.
   useEffect(() => {
@@ -134,6 +152,10 @@ export default function AdminPage() {
   }
 
   async function handleDelete(id: string, slug: string) {
+    if (!canDeleteInvitations) {
+      showToast("Menghapus undangan hanya boleh pemilik workspace atau admin utama.", "error");
+      return;
+    }
     setDeleteConfirm({ id, slug });
   }
 
@@ -182,6 +204,22 @@ export default function AdminPage() {
   };
   const isFiltered = search.trim() !== "" || statusFilter !== "all";
   const clearFilters = () => { setSearch(""); setStatusFilter("all"); };
+  const isStaffWorkspace = Boolean(workspaceCtx && !workspaceCtx.isOwnWorkspace && !impersonating);
+  const canEditInvitations =
+    !impersonating &&
+    (workspaceCtx?.role === "owner" ||
+      workspaceCtx?.role === "admin" ||
+      workspaceCtx?.role === "editor" ||
+      workspaceCtx?.role === "super_admin" ||
+      workspaceCtx?.role === "operator" ||
+      !workspaceCtx);
+  const canDeleteInvitations =
+    !impersonating &&
+    (workspaceCtx?.role === "owner" || workspaceCtx?.role === "super_admin" || !workspaceCtx);
+  const showTeamPanel =
+    !impersonating &&
+    myAccount?.role === "member" &&
+    (workspaceCtx?.ownerKind === "vendor" || isStaffWorkspace);
 
   return (
     <div className="animate-fade-in">
@@ -204,7 +242,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      {myAccount?.role === "member" && (
+      {myAccount?.role === "member" && !isStaffWorkspace && (
         <div className="admin-card" style={{ marginBottom: 20 }}>
           <strong>
             {myAccount.accountKind === "vendor" ? "Dashboard vendor" : "Dashboard pribadi"}
@@ -258,15 +296,39 @@ export default function AdminPage() {
         </div>
       )}
 
-      {myAccount?.role === "member" && <WhatsappTrialPanel />}
+      {myAccount?.role === "operator" && (
+        <div className="admin-card" style={{ marginBottom: 20 }}>
+          <strong>Dashboard operator</strong>
+          <p className="admin-p" style={{ marginTop: 6 }}>
+            Kamu bisa melihat undangan, tamu, analitik, dan kiriman masuk,
+            serta membantu mengedit undangan yang sudah ada. CMS, pengguna,
+            kredit/paket, order, ekspor, dan impersonasi khusus admin utama.
+          </p>
+        </div>
+      )}
 
-      {myAccount && (
+      {showTeamPanel && <TeamPanel />}
+
+      {myAccount?.role === "member" && !isStaffWorkspace && !impersonating && <WhatsappTrialPanel />}
+
+      {myAccount && myAccount.role !== "operator" && (
         <StorageBrandingPanel
-          accountKind={myAccount.role === "member" ? myAccount.accountKind : null}
+          readOnly={
+            impersonating ||
+            workspaceCtx?.role === "viewer" ||
+            workspaceCtx?.role === "editor"
+          }
+          accountKind={
+            workspaceCtx?.ownerKind === "vendor"
+              ? "vendor"
+              : myAccount.role === "member"
+                ? myAccount.accountKind
+                : null
+          }
         />
       )}
 
-      {myAccount?.role === "member" && myAccount.accountKind === "personal" && (
+      {myAccount?.role === "member" && myAccount.accountKind === "personal" && !isStaffWorkspace && !impersonating && (
         <div id="paket-pribadi">
           <PersonalPackagePanel
             invitations={invitations}
@@ -308,7 +370,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      {myAccount?.role === "member" && myAccount.accountKind === "vendor" && (
+      {myAccount?.role === "member" && myAccount.accountKind === "vendor" && !isStaffWorkspace && !impersonating && (
         <VendorCreditPanel
           trialInvitationId={
             invitations.find((i) => i.entitlement_type === "trial")?.id || null
@@ -352,10 +414,12 @@ export default function AdminPage() {
           </h1>
           <p className="admin-p">Kelola undangan, salin link, dan pantau tamu.</p>
         </div>
+        {canEditInvitations && myAccount?.role !== "operator" && (
         <Link href="/admin/new" className="admin-btn admin-btn-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Buat Undangan
         </Link>
+        )}
       </div>
 
       {/* Mobile Title */}

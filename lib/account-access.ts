@@ -28,12 +28,26 @@ export function isSuperAdmin(account: Pick<AccountRecord, "role">): boolean {
   return account.role === "super_admin";
 }
 
-/** Super admin boleh semua; member hanya undangan miliknya sendiri. */
+export function isOperator(account: Pick<AccountRecord, "role">): boolean {
+  return account.role === "operator";
+}
+
+/** Staf internal Nimantra (super_admin penuh, operator terbatas). */
+export function isInternalStaff(account: Pick<AccountRecord, "role">): boolean {
+  return isSuperAdmin(account) || isOperator(account);
+}
+
+/**
+ * Super admin boleh semua; operator boleh membaca/mengedit undangan
+ * untuk support (izin eksplisit Batch 3, tanpa buat/hapus); member
+ * hanya undangan miliknya sendiri. Akses staf vendor TIDAK lewat
+ * fungsi ini: itu konteks workspace di lib/server-workspace.ts.
+ */
 export function canAccessInvitation(
   account: Pick<AccountRecord, "role" | "user_id">,
   ownerId: string | null | undefined
 ): boolean {
-  if (isSuperAdmin(account)) return true;
+  if (isInternalStaff(account)) return true;
   return Boolean(ownerId) && ownerId === account.user_id;
 }
 
@@ -48,6 +62,9 @@ export function canUploadToSlug(
   invitationExists: boolean
 ): boolean {
   if (isSuperAdmin(account)) return true;
+  // Operator hanya boleh upload ke undangan yang sudah ada (bantu edit),
+  // tidak membuat slug baru.
+  if (isOperator(account)) return invitationExists;
   if (!invitationExists) return true;
   return canAccessInvitation(account, existingOwnerId);
 }
@@ -64,7 +81,7 @@ export function accountGate(
     return { ok: false, status: 403, error: "Akun dinonaktifkan" };
   }
   if (
-    account.role === "member" &&
+    (account.role === "member" || account.role === "operator") &&
     account.status !== "active" &&
     !options.allowPending
   ) {
@@ -78,13 +95,25 @@ export function accountGate(
 }
 
 /** Menu admin yang hanya untuk admin utama. */
-export const SUPER_ADMIN_ONLY_PATHS = ["/admin/leads", "/admin/landing", "/admin/users"] as const;
+export const SUPER_ADMIN_ONLY_PATHS = ["/admin/landing", "/admin/users"] as const;
+
+/** Leads boleh dilihat operator (baca saja); mutasinya tetap super_admin. */
+export const OPERATOR_VISIBLE_PATHS = ["/admin/leads"] as const;
 
 export function canSeeAdminPath(
   account: Pick<AccountRecord, "role">,
   path: string
 ): boolean {
   if (isSuperAdmin(account)) return true;
+  if (isOperator(account)) {
+    // Operator: dashboard, analitik, tamu, leads (baca), pengaturan.
+    // CMS, pengguna, dan buat undangan baru ditolak.
+    if (path.startsWith("/admin/new")) return false;
+    return !SUPER_ADMIN_ONLY_PATHS.some(
+      (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+    );
+  }
+  if (path === "/admin/leads" || path.startsWith("/admin/leads/")) return false;
   return !SUPER_ADMIN_ONLY_PATHS.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );

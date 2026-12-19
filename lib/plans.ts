@@ -9,7 +9,7 @@
  * copywriting; nominal order nanti tidak boleh diambil dari browser.
  */
 
-export const ACCOUNT_ROLES = ["super_admin", "member"] as const;
+export const ACCOUNT_ROLES = ["super_admin", "operator", "member"] as const;
 export type AccountRole = (typeof ACCOUNT_ROLES)[number];
 
 export const ACCOUNT_KINDS = ["personal", "vendor"] as const;
@@ -125,7 +125,7 @@ export const TRIAL = {
 } as const;
 
 export function isAccountRole(value: unknown): value is AccountRole {
-  return value === "super_admin" || value === "member";
+  return value === "super_admin" || value === "operator" || value === "member";
 }
 
 export function isPersonalPackageCode(

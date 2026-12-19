@@ -56,13 +56,15 @@ export default function AdminLeadsPage() {
   const [kindFilter, setKindFilter] = useState<"all" | "order" | "partner">("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [invitingId, setInvitingId] = useState<string | null>(null);
+  const [readOnly, setReadOnly] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await adminFetch<{ leads: Lead[] }>("/api/admin/leads");
+      const data = await adminFetch<{ leads: Lead[]; readOnly?: boolean }>("/api/admin/leads");
       setLeads(data.leads);
+      setReadOnly(Boolean(data.readOnly));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat kiriman masuk");
     } finally {
@@ -163,6 +165,7 @@ export default function AdminLeadsPage() {
         <p className="admin-p" style={{ margin: "0.35rem 0 0" }}>
           Pengajuan dari form pesanan dan form kemitraan vendor tersimpan di sini
           {newCount > 0 ? ` — ${newCount} belum ditindaklanjuti.` : "."}
+          {readOnly ? " Mode operator baca-saja: nomor tersamar, status tidak bisa diubah." : ""}
         </p>
       </div>
 
@@ -222,7 +225,7 @@ export default function AdminLeadsPage() {
               </div>
               <label style={{ display: "grid", gap: "0.35rem" }}>
                 <span className="admin-label">Status</span>
-                <select className="admin-input" value={lead.status} onChange={(e) => void setStatus(lead, e.target.value)}>
+                <select className="admin-input" value={lead.status} disabled={readOnly} onChange={(e) => void setStatus(lead, e.target.value)}>
                   {LEAD_STATUSES.map((status) => (
                     <option key={status} value={status}>{STATUS_LABELS[status]}</option>
                   ))}
@@ -239,6 +242,7 @@ export default function AdminLeadsPage() {
                 ))}
               </dl>
             )}
+            {!readOnly && (
             <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
               <a
                 className="admin-btn admin-btn-primary"
@@ -261,6 +265,7 @@ export default function AdminLeadsPage() {
                 Hapus
               </button>
             </div>
+            )}
           </article>
         ))
       )}
