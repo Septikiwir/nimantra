@@ -44,6 +44,9 @@ const ICONS = {
   logout: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
   ),
+  panel: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+  ),
   menu: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   ),
@@ -86,6 +89,26 @@ export default function MemberShell({
 }) {
   const pathname = usePathname() || "/dashboard";
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.localStorage.getItem("nimantra-member-sidebar") === "collapsed"
+  );
+
+  const toggleSidebar = React.useCallback(() => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(
+          "nimantra-member-sidebar",
+          next ? "collapsed" : "expanded"
+        );
+      } catch {
+        // Penyimpanan tidak tersedia; toggle tetap berlaku sesi ini.
+      }
+      return next;
+    });
+  }, []);
   const [bannerDismissed, setBannerDismissed] = React.useState(false);
   const [now] = React.useState(() => Date.now());
   const isVendor = account.accountKind === "vendor";
@@ -237,7 +260,7 @@ export default function MemberShell({
   ];
 
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${collapsed ? styles.shellCollapsed : ""}`}>
       <a href="#konten-member" className={styles.skipLink}>
         Lewati ke konten
       </a>
@@ -308,6 +331,16 @@ export default function MemberShell({
 
       <div className={styles.main}>
         <header className={styles.topbar}>
+          <button
+            type="button"
+            className={styles.collapseBtn}
+            onClick={toggleSidebar}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+            title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+          >
+            {ICONS.panel}
+          </button>
           <div>
             <div className={styles.pageTitle}>{title}</div>
             {crumb && <div className={styles.pageCrumb}>{crumb}</div>}
