@@ -68,21 +68,34 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
  * server; order dibuat dengan hitung ulang atomik dan quote basi
  * ditolak, jadi rincian ini tidak bisa dimanipulasi dari browser.
  */
-export default function CheckoutQuote({ breakdown }: { breakdown: Breakdown }) {
+export default function CheckoutQuote({
+  breakdown,
+  member = false,
+}: {
+  breakdown: Breakdown;
+  /** Permukaan member (/dashboard): latar biru muda + tabular-nums.
+      Default lama persis untuk admin. */
+  member?: boolean;
+}) {
   const personal = breakdown.personalProrata;
   const vendor = breakdown.vendorProrata;
   return (
     <div
       role="status"
       aria-label="Rincian pembayaran"
-      style={{
-        border: "1px solid var(--color-admin-border, #e2e8f0)",
-        borderRadius: 10,
-        padding: "10px 12px",
-        marginTop: 10,
-        fontSize: "0.875rem",
-        background: "var(--color-admin-primary-50, #f0fdf4)",
-      }}
+      className={member ? "member-checkout-quote" : undefined}
+      style={
+        member
+          ? undefined
+          : {
+              border: "1px solid var(--color-admin-border, #e2e8f0)",
+              borderRadius: 10,
+              padding: "10px 12px",
+              marginTop: 10,
+              fontSize: "0.875rem",
+              background: "var(--color-admin-primary-50, #f0fdf4)",
+            }
+      }
     >
       <Row label="Subtotal harga paket" value={formatRupiah(breakdown.subtotalIdr)} />
       {breakdown.prorataCreditIdr > 0 && (

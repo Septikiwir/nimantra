@@ -58,6 +58,10 @@ function pageTitle(pathname: string): { title: string; crumb: string } {
   if (pathname.startsWith("/dashboard/edit")) return { title: "Ubah Undangan", crumb: "Undangan Saya / Ubah" };
   if (pathname.startsWith("/dashboard/guests")) return { title: "Tamu & Ucapan", crumb: "RSVP, ucapan, dan share terpersonalisasi" };
   if (pathname.startsWith("/dashboard/analytics")) return { title: "Analitik", crumb: "RSVP dan ucapan per undangan" };
+  if (pathname.startsWith("/dashboard/paket")) return { title: "Paket Saya", crumb: "Paket pribadi dan checkout" };
+  if (pathname.startsWith("/dashboard/kredit")) return { title: "Kredit Saya", crumb: "Saldo kredit dan top up vendor" };
+  if (pathname.startsWith("/dashboard/branding")) return { title: "Branding & Storage", crumb: "Profil brand dan pemakaian storage" };
+  if (pathname.startsWith("/dashboard/tim")) return { title: "Tim", crumb: "Staf dan seat workspace vendor" };
   if (pathname.startsWith("/dashboard/settings")) return { title: "Pengaturan", crumb: "Profil dan keamanan akun" };
   return { title: "Dashboard", crumb: "" };
 }
@@ -131,11 +135,14 @@ export default function MemberShell({
     { name: "Analitik", href: "/dashboard/analytics", icon: ICONS.analytics, exact: false },
     ...(isVendor
       ? [
-          { name: "Kredit Saya", href: "/dashboard#kredit", icon: ICONS.package, exact: false },
-          { name: "Branding & Storage", href: "/dashboard#branding", icon: ICONS.branding, exact: false },
-          { name: "Tim", href: "/dashboard#tim", icon: ICONS.team, exact: false },
+          { name: "Kredit Saya", href: "/dashboard/kredit", icon: ICONS.package, exact: false },
+          { name: "Branding & Storage", href: "/dashboard/branding", icon: ICONS.branding, exact: false },
+          { name: "Tim", href: "/dashboard/tim", icon: ICONS.team, exact: false },
         ]
-      : [{ name: "Paket Saya", href: "/dashboard#paket-pribadi", icon: ICONS.package, exact: false }]),
+      : [
+          { name: "Paket Saya", href: "/dashboard/paket", icon: ICONS.package, exact: false },
+          { name: "Storage Saya", href: "/dashboard/branding", icon: ICONS.branding, exact: false },
+        ]),
     { name: "Pengaturan", href: "/dashboard/settings", icon: ICONS.settings, exact: false },
   ];
 
@@ -154,7 +161,7 @@ export default function MemberShell({
         title: isVendor ? "Plan vendor belum aktif" : "Paket belum aktif",
         text: "Selesaikan pembayaran atau tunggu konfirmasi admin agar hak paket/kredit terbuka.",
         actionLabel: isVendor ? "Lihat Kredit" : "Lihat Paket",
-        actionHref: isVendor ? "/dashboard#kredit" : "/dashboard#paket-pribadi",
+        actionHref: isVendor ? "/dashboard/kredit" : "/dashboard/paket",
         warn: false,
       };
     }
@@ -169,7 +176,7 @@ export default function MemberShell({
             ? `Lot terdekat kedaluwarsa ${formatDateWib(credit.nextExpiryAt)}. Satu undangan klien memakai 1 kredit.`
             : "Satu undangan klien memakai 1 kredit.",
         actionLabel: "Top Up Kredit",
-        actionHref: "/dashboard#kredit",
+        actionHref: "/dashboard/kredit",
         warn: empty,
       };
     }
@@ -191,7 +198,7 @@ export default function MemberShell({
           ? `Masa aktif sampai ${formatDateWib(account.planExpiresAt)}.`
           : "Paket aktif. Kelola undanganmu dari Beranda.",
         actionLabel: isVendor ? "Lihat Kredit" : "Lihat Paket",
-        actionHref: isVendor ? "/dashboard#kredit" : "/dashboard#paket-pribadi",
+        actionHref: isVendor ? "/dashboard/kredit" : "/dashboard/paket",
         warn: false,
       };
     }
@@ -213,7 +220,7 @@ export default function MemberShell({
         warn: true,
         text: "Kredit vendor habis. Undangan lama tetap hidup sampai masa aktifnya; top up untuk membuat undangan klien baru.",
         actionLabel: "Top Up Kredit",
-        actionHref: "/dashboard#kredit",
+        actionHref: "/dashboard/kredit",
       };
     }
     if (isVendor && credit && credit.available > 0 && credit.available <= 2) {
@@ -221,7 +228,7 @@ export default function MemberShell({
         warn: false,
         text: `Saldo kredit tinggal ${credit.available}. Pertimbangkan top up sebelum menerima klien berikutnya.`,
         actionLabel: "Top Up Kredit",
-        actionHref: "/dashboard#kredit",
+        actionHref: "/dashboard/kredit",
       };
     }
     if (account.planExpiresAt) {
@@ -233,7 +240,7 @@ export default function MemberShell({
           warn: false,
           text: `Masa aktif paket berakhir dalam ${days} hari (${formatDateWib(account.planExpiresAt)}). Perpanjang agar undangan tetap hidup.`,
           actionLabel: isVendor ? "Lihat Kredit" : "Lihat Paket",
-          actionHref: isVendor ? "/dashboard#kredit" : "/dashboard#paket-pribadi",
+          actionHref: isVendor ? "/dashboard/kredit" : "/dashboard/paket",
         };
       }
     }
@@ -242,7 +249,7 @@ export default function MemberShell({
         warn: false,
         text: "Pembayaranmu sedang menunggu penyelesaian/konfirmasi. Hak paket atau kredit terbuka otomatis setelah lunas.",
         actionLabel: isVendor ? "Lihat Kredit" : "Lihat Paket",
-        actionHref: isVendor ? "/dashboard#kredit" : "/dashboard#paket-pribadi",
+        actionHref: isVendor ? "/dashboard/kredit" : "/dashboard/paket",
       };
     }
     return null;

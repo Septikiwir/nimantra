@@ -4,6 +4,8 @@ import React from "react";
 import { adminFetch } from "@/lib/admin-client";
 import { authHeaders } from "@/lib/client-auth";
 import { TEAM_ROLE_LABEL, type TeamMemberRole } from "@/lib/workspace-access";
+import { useToast } from "../Toast";
+import { isLikelyEmail } from "@/lib/member-plan-display";
 
 type Member = {
   id: string;
@@ -31,7 +33,28 @@ type TeamPayload = {
  * cabut (owner + admin staf). Editor/viewer hanya membaca. Semua
  * penegakan di server/RPC; panel ini hanya menampilkan hasilnya.
  */
-export default function TeamPanel() {
+export default function TeamPanel({ member = false }: { member?: boolean } = {}) {
+  const { showToast, toastNode } = useToast();
+  const toast = (type: "success" | "error" | "warning", text: string) => {
+    if (member) showToast(type, text);
+  };
+  const [revokeTarget, setRevokeTarget] = React.useState<Member | null>(null);
+  const [emailError, setEmailError] = React.useState("");
+  const revokeCancelRef = React.useRef<HTMLButtonElement | null>(null);
+  const revokeTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+
+  React.useEffect(() => {
+    if (!revokeTarget) return;
+    revokeCancelRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setRevokeTarget(null);
+        revokeTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [revokeTarget]);
   const [team, setTeam] = React.useState<TeamPayload | null>(null);
   const [error, setError] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -45,7 +68,9 @@ export default function TeamPanel() {
       setTeam(payload);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat tim");
+      const text = err instanceof Error ? err.message : "Gagal memuat tim";
+      setError(text);
+      toast("error", text);
     }
   }, []);
 
@@ -57,10 +82,21 @@ export default function TeamPanel() {
   if (team?.personal) return null;
 
   const canManage = team?.role === "owner" || team?.role === "admin";
+  const memberSurface = member;
 
   async function invite(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
+    if (member && !isLikelyEmail(email)) {
+      setEmailError(
+        email.trim()
+          ? "Format email staf belum valid. Contoh: staf@usaha.co.id"
+          : "Email staf wajib diisi."
+      );
+      toast("warning", "Periksa email staf di bawah field undang.");
+      return;
+    }
+    setEmailError("");
     setBusy(true);
     setNotice("");
     setError("");
@@ -82,9 +118,12 @@ export default function TeamPanel() {
           ? "Undangan terkirim. Staf mengatur kata sandi lewat email, lalu akses aktif saat login."
           : "Undangan dibuat. Staf mengaktifkan akses saat login dengan email tersebut."
       );
+      toast("success", `Staf ${email} diundang sebagai ${TEAM_ROLE_LABEL[role]}.`);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengundang staf");
+      const text = err instanceof Error ? err.message : "Gagal mengundang staf";
+      setError(text);
+      toast("error", `Gagal mengundang staf: ${text}`);
     } finally {
       setBusy(false);
     }
@@ -101,16 +140,28 @@ export default function TeamPanel() {
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal mengubah peran");
+      toast("success", `Peran ${member.email} diubah menjadi ${TEAM_ROLE_LABEL[nextRole]}.`);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengubah peran");
+      const text = err instanceof Error ? err.message : "Gagal mengubah peran";
+      setError(text);
+      toast("error", `Gagal mengubah peran: ${text}`);
     } finally {
       setBusy(false);
     }
   }
 
-  async function revoke(member: Member) {
+  function askRevoke(member: Member, trigger: HTMLButtonElement) {
+    if (memberSurface) {
+      revokeTriggerRef.current = trigger;
+      setRevokeTarget(member);
+      return;
+    }
     if (!window.confirm(`Cabut akses ${member.email} sekarang?`)) return;
+    void revoke(member);
+  }
+
+  async function revoke(member: Member) {
     setBusy(true);
     setError("");
     try {
@@ -122,16 +173,22 @@ export default function TeamPanel() {
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal mencabut akses");
       setNotice("Akses staf dicabut dan berlaku segera.");
+      toast("success", `Akses ${member.email} dicabut dan berlaku segera.`);
+      setRevokeTarget(null);
+      revokeTriggerRef.current?.focus();
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mencabut akses");
+      const text = err instanceof Error ? err.message : "Gagal mencabut akses";
+      setError(text);
+      toast("error", `Gagal mencabut akses: ${text}`);
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section className="admin-card" style={{ marginBottom: 20 }} aria-label="Tim workspace">
+    <section className={member ? "admin-card member-team-card" : "admin-card"} style={{ marginBottom: 20 }} aria-label="Tim workspace">
+      {member && toastNode}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
         <strong style={{ fontSize: 16 }}>Tim Workspace</strong>
         {team && (
@@ -148,6 +205,25 @@ export default function TeamPanel() {
         undangan memakai kredit pemilik. Admin staf juga mengelola tim,
         branding, dan melihat kredit/order — checkout tetap pemilik.
       </p>
+      {member && team && (
+        <>
+          <div className="member-seat-bar" role="status" aria-label={`Seat terpakai ${team.seatsUsed} dari ${team.seatLimit}`}>
+            <span>
+              Seat terpakai <strong>{team.seatsUsed}/{team.seatLimit}</strong> termasuk
+              pemilik{team.seatsUsed >= team.seatLimit ? " — seat penuh, naik plan untuk menambah staf." : "."}
+            </span>
+            <span className="member-seat-meter" aria-hidden="true">
+              <span style={{ width: `${Math.min(100, (team.seatsUsed / Math.max(1, team.seatLimit)) * 100)}%` }} />
+            </span>
+          </div>
+          <ul className="member-role-list">
+            <li><strong>Pengamat (viewer):</strong> membaca undangan, tamu, dan analitik; tidak bisa mengubah apa pun.</li>
+            <li><strong>Editor:</strong> membuat &amp; mengedit undangan memakai kredit pemilik.</li>
+            <li><strong>Admin staf:</strong> seperti editor, plus mengelola tim &amp; branding dan melihat kredit/order.</li>
+            <li><strong>Khusus pemilik:</strong> checkout/beli kredit, menghapus undangan, mengganti slug, dan transfer kepemilikan.</li>
+          </ul>
+        </>
+      )}
 
       {team?.schemaMissing && (
         <p className="admin-alert" role="status" style={{ marginTop: 12 }}>
@@ -163,6 +239,13 @@ export default function TeamPanel() {
         <p className="admin-alert" role="status" style={{ marginTop: 12 }}>
           {notice}
         </p>
+      )}
+
+      {member && team && team.members.length === 0 && !team.schemaMissing && (
+        <div className="member-empty-note" role="status">
+          Belum ada staf. Undang staf pertama lewat email di bawah — mereka
+          masuk dengan akun sendiri, tanpa berbagi kata sandi pemilik.
+        </div>
       )}
 
       {team && team.members.length > 0 && (
@@ -213,7 +296,7 @@ export default function TeamPanel() {
                     className="admin-btn admin-btn-danger"
                     style={{ minHeight: 44 }}
                     disabled={busy}
-                    onClick={() => void revoke(member)}
+                    onClick={(event) => askRevoke(member, event.currentTarget)}
                   >
                     Cabut
                   </button>
@@ -227,21 +310,36 @@ export default function TeamPanel() {
       {canManage && !team?.schemaMissing && (
         <form
           onSubmit={invite}
-          style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 16 }}
+          noValidate={member || undefined}
+          style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 16, alignItems: "start" }}
         >
-          <input
-            className="admin-input"
-            style={{ flex: "2 1 220px", minHeight: 44 }}
-            type="email"
-            required
-            placeholder="Email staf"
-            aria-label="Email staf"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
+          <div style={{ flex: "2 1 220px", display: "grid", gap: 6 }}>
+            {member && <label className="admin-label" htmlFor="team-invite-email">Email staf</label>}
+            <input
+              id={member ? "team-invite-email" : undefined}
+              className="admin-input"
+              style={{ minHeight: 44 }}
+              type="email"
+              required={!member}
+              placeholder="Email staf"
+              aria-label="Email staf"
+              aria-invalid={member && emailError ? true : undefined}
+              aria-describedby={member && emailError ? "team-invite-email-error" : undefined}
+              value={email}
+              onChange={(event) => { setEmail(event.target.value); setEmailError(""); }}
+            />
+            {member && emailError && (
+              <p id="team-invite-email-error" className="member-field-warning" role="alert">
+                {emailError}
+              </p>
+            )}
+          </div>
+          <div style={{ flex: "1 1 150px", display: "grid", gap: 6 }}>
+            {member && <label className="admin-label" htmlFor="team-invite-role">Peran staf baru</label>}
           <select
+            id={member ? "team-invite-role" : undefined}
             className="admin-input"
-            style={{ flex: "1 1 150px", minHeight: 44 }}
+            style={{ minHeight: 44 }}
             aria-label="Peran staf baru"
             value={role}
             onChange={(event) => setRole(event.target.value as TeamMemberRole)}
@@ -250,15 +348,52 @@ export default function TeamPanel() {
             <option value="editor">Editor</option>
             <option value="viewer">Pengamat</option>
           </select>
+          </div>
           <button
             type="submit"
             className="admin-btn admin-btn-primary"
-            style={{ minHeight: 44 }}
+            style={{ minHeight: 44, marginTop: member ? 26 : 0 }}
             disabled={busy}
           >
             {busy ? "Mengundang…" : "Undang staf"}
           </button>
         </form>
+      )}
+
+      {member && revokeTarget && (
+        <>
+          <div
+            className="member-modal-backdrop"
+            onClick={() => { if (!busy) { setRevokeTarget(null); revokeTriggerRef.current?.focus(); } }}
+          />
+          <div className="member-modal" role="dialog" aria-modal="true" aria-labelledby="team-revoke-title">
+            <h2 id="team-revoke-title">Cabut Akses Staf?</h2>
+            <p>
+              Akses <strong>{revokeTarget.email}</strong> ({TEAM_ROLE_LABEL[revokeTarget.role]})
+              dicabut sekarang dan berlaku segera. Undangan yang sudah dibuat
+              staf ini tetap milik workspace pemilik.
+            </p>
+            <div className="member-modal-actions">
+              <button
+                type="button"
+                ref={revokeCancelRef}
+                className="admin-btn admin-btn-ghost"
+                disabled={busy}
+                onClick={() => { setRevokeTarget(null); revokeTriggerRef.current?.focus(); }}
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn-danger"
+                disabled={busy}
+                onClick={() => void revoke(revokeTarget)}
+              >
+                {busy ? "Mencabut…" : "Ya, Cabut Akses"}
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </section>
   );

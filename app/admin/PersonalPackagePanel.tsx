@@ -12,6 +12,12 @@ import CheckoutQuote, {
   orderBreakdownText,
   type Breakdown,
 } from "./CheckoutQuote";
+import { useToast } from "../Toast";
+import {
+  orderStatusChipClass,
+  orderStatusLabel,
+  personalPackageFeatures,
+} from "@/lib/member-plan-display";
 
 type OrderRow = {
   id: string;
@@ -75,10 +81,20 @@ const STATUS_LABEL: Record<string, string> = {
 export default function PersonalPackagePanel({
   invitations,
   onChanged,
+  member = false,
+  currentPlanCode = null,
 }: {
   invitations: PanelInvitation[];
   onChanged: () => void;
+  /** Permukaan member (/dashboard/paket): kartu harga biru + toast.
+      Default false = tampilan/perilaku admin lama persis. */
+  member?: boolean;
+  currentPlanCode?: string | null;
 }) {
+  const { showToast, toastNode } = useToast();
+  const toast = (type: "success" | "error" | "warning", text: string) => {
+    if (member) showToast(type, text);
+  };
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
   const [schemaMissing, setSchemaMissing] = useState(false);
@@ -92,6 +108,7 @@ export default function PersonalPackagePanel({
   const [couponCode, setCouponCode] = useState("");
   const [quotes, setQuotes] = useState<Record<string, Breakdown>>({});
   const [quoteBusy, setQuoteBusy] = useState<string | null>(null);
+  const [couponError, setCouponError] = useState("");
   useEffect(() => {
     if (targetTouched) return;
     const trial = invitations.find((inv) => inv.entitlement_type === "trial");
@@ -135,6 +152,7 @@ export default function PersonalPackagePanel({
       }
     } catch {
       setError("Gagal memuat paket dan order");
+      toast("error", "Gagal memuat paket dan order");
     } finally {
       setLoading(false);
     }
@@ -172,8 +190,14 @@ export default function PersonalPackagePanel({
       }
       delete checkoutKeys.current[intentKey];
       if (payload.paymentUrl) {
+        toast("success", "Pembayaran Xendit siap — mengalihkan ke halaman bayar.");
         window.location.assign(payload.paymentUrl);
         return;
+      }
+      if (payload.paymentError) {
+        toast("warning", "Order tercatat, tetapi tautan Xendit gagal disiapkan. Selesaikan manual atau coba tombol Bayar Xendit pada order.");
+      } else {
+        toast("success", `Order ${PERSONAL_PACKAGES[packageCode].name} dibuat.`);
       }
       setMessage(
         `Order ${PERSONAL_PACKAGES[packageCode].name} dibuat (${formatRupiah(payload.order.amountIdr)}). ` +
@@ -186,7 +210,10 @@ export default function PersonalPackagePanel({
       await load();
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat order");
+      const text = err instanceof Error ? err.message : "Gagal membuat order";
+      setError(text);
+      if (/kupon|promo/i.test(text)) setCouponError(text);
+      toast("error", `Checkout gagal: ${text}`);
     } finally {
       setBusy(null);
     }
@@ -195,6 +222,7 @@ export default function PersonalPackagePanel({
   async function fetchQuote(packageCode: PersonalPackageCode) {
     setQuoteBusy(packageCode);
     setError("");
+    setCouponError("");
     try {
       const response = await fetch("/api/orders/quote", {
         method: "POST",
@@ -208,8 +236,20 @@ export default function PersonalPackagePanel({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal menghitung rincian");
       setQuotes((prev) => ({ ...prev, [packageCode]: payload.breakdown }));
+      setCouponError("");
+      if (couponCode.trim()) {
+        toast(
+          payload.breakdown?.discountIdr > 0 ? "success" : "warning",
+          payload.breakdown?.discountIdr > 0
+            ? "Kode promo valid dan diterapkan pada rincian."
+            : "Kode promo tidak memberi diskon pada rincian ini."
+        );
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menghitung rincian");
+      const text = err instanceof Error ? err.message : "Gagal menghitung rincian";
+      setError(text);
+      if (/kupon|promo/i.test(text)) setCouponError(text);
+      toast("error", couponCode.trim() ? `Kode promo tidak valid: ${text}` : text);
     } finally {
       setQuoteBusy(null);
     }
@@ -226,13 +266,17 @@ export default function PersonalPackagePanel({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal membuat tautan pembayaran");
       if (payload.paymentUrl) {
+        toast("success", "Pembayaran Xendit siap — mengalihkan ke halaman bayar.");
         window.location.assign(payload.paymentUrl);
         return;
       }
+      toast("success", "Order diperbarui.");
       await load();
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat tautan pembayaran");
+      const text = err instanceof Error ? err.message : "Gagal membuat tautan pembayaran";
+      setError(text);
+      toast("error", `Bayar Xendit gagal: ${text}`);
     } finally {
       setBusy(null);
     }
@@ -248,10 +292,13 @@ export default function PersonalPackagePanel({
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal membatalkan order");
+      toast("success", "Order dibatalkan.");
       await load();
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membatalkan order");
+      const text = err instanceof Error ? err.message : "Gagal membatalkan order";
+      setError(text);
+      toast("error", text);
     } finally {
       setBusy(null);
     }
@@ -259,7 +306,7 @@ export default function PersonalPackagePanel({
 
   if (loading) {
     return (
-      <div className="admin-card" style={{ marginBottom: 20 }}>
+      <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }} aria-busy="true">
         <div className="admin-skeleton h-6 w-48" aria-label="Memuat paket pribadi" />
       </div>
     );
@@ -270,8 +317,18 @@ export default function PersonalPackagePanel({
   );
 
   return (
-    <div className="admin-card" style={{ marginBottom: 20 }}>
-      <strong>Paket pribadi</strong>
+    <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }}>
+      {member && toastNode}
+      <strong className={member ? "member-panel-title" : undefined}>
+        {member ? "Pilih Paket Pribadi" : "Paket pribadi"}
+      </strong>
+      {member && (
+        <p className="admin-p" style={{ marginTop: 6 }}>
+          Sekali bayar per undangan, tanpa langganan. Upgrade undangan trial
+          memakai undangan dan slug yang sama — RSVP &amp; ucapan langsung
+          terbuka setelah pembayaran lunas.
+        </p>
+      )}
       {schemaMissing ? (
         <p className="admin-p" style={{ marginTop: 6 }}>
           Fitur paket pribadi belum diaktifkan admin utama (SQL paket belum
@@ -359,10 +416,17 @@ export default function PersonalPackagePanel({
               id="personal-coupon"
               className="admin-input"
               value={couponCode}
-              onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setQuotes({}); }}
+              onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setQuotes({}); setCouponError(""); }}
               placeholder="Contoh: HEMAT10"
               autoComplete="off"
+              aria-invalid={member && couponError ? true : undefined}
+              aria-describedby={member && couponError ? "personal-coupon-error" : undefined}
             />
+            {member && couponError && (
+              <p id="personal-coupon-error" className="member-field-warning" role="alert">
+                {couponError}
+              </p>
+            )}
             <p className="admin-p" style={{ marginTop: 4 }}>
               Satu kode per order, dihitung setelah prorata. Periksa rincian
               sebelum bayar.
@@ -370,12 +434,17 @@ export default function PersonalPackagePanel({
           </div>
 
           <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
-              gap: 10,
-              marginTop: 14,
-            }}
+            className={member ? "member-price-grid member-price-grid-3" : undefined}
+            style={
+              member
+                ? undefined
+                : {
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+                    gap: 10,
+                    marginTop: 14,
+                  }
+            }
           >
             {Object.values(PERSONAL_PACKAGES).map((plan) => {
               const allowed =
@@ -386,31 +455,67 @@ export default function PersonalPackagePanel({
                   plan.code
                 );
               const quote = quotes[plan.code];
+              const isCurrent =
+                currentPlanCode === plan.code ||
+                paidInvitations.some((inv) => inv.package_code === plan.code);
+              const isReady = entitlements.some(
+                (item) => item.packageCode === plan.code
+              );
+              const featured = member && plan.code === "favorit";
               return (
                 <div
                   key={plan.code}
-                  style={{
-                    border:
-                      intentPackage === plan.code
-                        ? "2px solid var(--color-admin-primary, #2563eb)"
-                        : "1px solid var(--color-admin-border, #e2e8f0)",
-                    borderRadius: 12,
-                    padding: 12,
-                    opacity: allowed ? 1 : 0.55,
-                  }}
+                  className={
+                    member
+                      ? `member-price-card${featured ? " member-price-card-featured" : ""}${isCurrent ? " member-price-card-current" : ""}`
+                      : undefined
+                  }
+                  style={
+                    member
+                      ? { opacity: allowed ? 1 : 0.55 }
+                      : {
+                          border:
+                            intentPackage === plan.code
+                              ? "2px solid var(--color-admin-primary, #2563eb)"
+                              : "1px solid var(--color-admin-border, #e2e8f0)",
+                          borderRadius: 12,
+                          padding: 12,
+                          opacity: allowed ? 1 : 0.55,
+                        }
+                  }
                 >
-                  <strong>{plan.name}</strong>
-                  <p className="admin-p" style={{ margin: "4px 0" }}>
+                  {featured && <span className="member-price-seal">Paling dipilih</span>}
+                  {member && isCurrent && (
+                    <span className="member-price-badge">Paket kamu sekarang</span>
+                  )}
+                  {member && !isCurrent && isReady && (
+                    <span className="member-price-badge">Paket siap pakai</span>
+                  )}
+                  {member && !isCurrent && !isReady && intentPackage === plan.code && (
+                    <span className="member-price-badge">Pilihan awalmu</span>
+                  )}
+                  <strong className={member ? "member-price-name" : undefined}>{plan.name}</strong>
+                  <p className={member ? "member-price-amount" : "admin-p"} style={member ? undefined : { margin: "4px 0" }}>
                     {formatRupiah(plan.priceIdr)}
-                    {target?.entitlement_type === "personal_package"
-                      ? " sebelum prorata nilai sisa"
-                      : " sekali bayar"}
+                    <span className="member-price-note">
+                      {target?.entitlement_type === "personal_package"
+                        ? " sebelum prorata nilai sisa"
+                        : " sekali bayar"}
+                    </span>
                   </p>
-                  <p className="admin-p" style={{ margin: "4px 0" }}>
-                    Aktif {plan.activeMonths} bulan · galeri {plan.galleryMax}{" "}
-                    foto · musik, nama tamu, QRIS
-                    {plan.backgroundVideo ? " · video" : " · tanpa video"}
-                  </p>
+                  {member ? (
+                    <ul className="member-price-features">
+                      {personalPackageFeatures(plan.code).map((feature) => (
+                        <li key={feature}>{feature}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="admin-p" style={{ margin: "4px 0" }}>
+                      Aktif {plan.activeMonths} bulan · galeri {plan.galleryMax}{" "}
+                      foto · musik, nama tamu, QRIS
+                      {plan.backgroundVideo ? " · video" : " · tanpa video"}
+                    </p>
+                  )}
                   {allowed && (
                     <button
                       className="admin-btn admin-btn-ghost"
@@ -421,7 +526,7 @@ export default function PersonalPackagePanel({
                       {quoteBusy === plan.code ? "Menghitung…" : "Lihat Rincian"}
                     </button>
                   )}
-                  {quote && <CheckoutQuote breakdown={quote} />}
+                  {quote && <CheckoutQuote breakdown={quote} member={member} />}
                   <button
                     className="admin-btn admin-btn-primary"
                     style={{ marginTop: 8 }}
@@ -471,7 +576,13 @@ export default function PersonalPackagePanel({
                       ?.name || order.productCode}{" "}
                     · {formatRupiah(order.amountIdr)}
                     {orderBreakdownText(order)} ·{" "}
-                    {STATUS_LABEL[order.paymentStatus] || order.paymentStatus}
+                    {member ? (
+                      <span className={orderStatusChipClass(order.paymentStatus)}>
+                        {orderStatusLabel(order.paymentStatus)}
+                      </span>
+                    ) : (
+                      STATUS_LABEL[order.paymentStatus] || order.paymentStatus
+                    )}
                     {order.invitationId ? " · upgrade undangan" : ""}
                     {order.paymentStatus === "paid" && !order.consumedAt
                       ? " · siap dipakai"

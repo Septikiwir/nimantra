@@ -3,8 +3,8 @@
 /**
  * Beranda + Undangan Saya member (Tahap B revamp dashboard).
  * Hanya dirender di /dashboard; halaman admin (/admin) tidak disentuh.
- * Panel paket/kredit/branding/tim/WhatsApp lama tetap tampil di bawah
- * sampai Tahap E agar tidak ada fungsi hilang.
+ * Panel paket/kredit/branding/tim/WhatsApp pindah ke halaman sendiri
+ * di Tahap E (/dashboard/paket, /kredit, /branding, /tim, /settings).
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -18,11 +18,6 @@ import {
   type WorkspaceContextPayload,
 } from "@/lib/account-client";
 import { adminFetch } from "@/lib/admin-client";
-import VendorCreditPanel from "../admin/VendorCreditPanel";
-import PersonalPackagePanel from "../admin/PersonalPackagePanel";
-import WhatsappTrialPanel from "../admin/WhatsappTrialPanel";
-import StorageBrandingPanel from "../admin/StorageBrandingPanel";
-import TeamPanel from "../admin/TeamPanel";
 import { invitationExpired, trialRemainingLabel } from "@/lib/trial";
 import { templateLabel, templateTier, TEMPLATE_TIER_LABEL } from "@/lib/templates";
 import styles from "./home.module.css";
@@ -303,7 +298,7 @@ export default function MemberHome() {
       href: recent[0] ? `/dashboard/guests/${recent[0].slug}` : "/dashboard#undangan",
     },
     ...(isVendor
-      ? [{ label: "Atur branding vendor", done: Boolean(account?.businessName), href: "/dashboard#branding" }]
+      ? [{ label: "Atur branding vendor", done: Boolean(account?.businessName), href: "/dashboard/branding" }]
       : []),
   ];
   const checklistDone = checklist.every((item) => item.done);
@@ -318,14 +313,14 @@ export default function MemberHome() {
       ? {
           label: "Plan Vendor",
           value: account?.currentPlanCode || "—",
-          sub: "Saldo kredit ada di kartu sidebar & panel Kredit",
+          sub: "Saldo kredit ada di kartu sidebar & halaman Kredit Saya",
         }
       : {
           label: "Paket Kamu",
           value: account?.currentPlanCode || (account?.trialState === "available" ? "Trial" : "—"),
           sub: account?.planExpiresAt
             ? `Masa aktif sampai ${formatDateWib(account.planExpiresAt)}`
-            : "Lihat paket di panel bawah",
+            : "Lihat pilihan di halaman Paket Saya",
         };
 
   const summaryCards = [
@@ -420,14 +415,14 @@ export default function MemberHome() {
           )}
           {trialInvitation && (
             <Link
-              href={isVendor ? "/dashboard#kredit" : "/dashboard#paket-pribadi"}
+              href={isVendor ? "/dashboard/kredit" : "/dashboard/paket"}
               className={styles.secondaryBtn}
             >
               Upgrade Trial
             </Link>
           )}
           {isVendor && !isStaffWorkspace && (
-            <Link href="/dashboard#kredit" className={styles.secondaryBtn}>Top Up Kredit</Link>
+            <Link href="/dashboard/kredit" className={styles.secondaryBtn}>Top Up Kredit</Link>
           )}
         </div>
       </section>
@@ -578,42 +573,6 @@ export default function MemberHome() {
           </>
         )}
       </section>
-
-      {/* Panel lama tetap hidup sampai Tahap E */}
-      {account && isVendor && (
-        <div id="tim" style={{ scrollMarginTop: 88 }}><TeamPanel /></div>
-      )}
-      {account && !isStaffWorkspace && <WhatsappTrialPanel />}
-      {account && (
-        <div id="branding" style={{ scrollMarginTop: 88 }}>
-          <StorageBrandingPanel
-            readOnly={workspaceCtx?.role === "viewer" || workspaceCtx?.role === "editor"}
-            accountKind={isVendor ? "vendor" : account.accountKind}
-          />
-        </div>
-      )}
-      {account && account.accountKind === "personal" && !isStaffWorkspace && (
-        <div id="paket-pribadi" style={{ scrollMarginTop: 88 }}>
-          <PersonalPackagePanel
-            invitations={invitations}
-            onChanged={() => {
-              void fetchUndangan();
-              fetchMyAccount().then(setAccount).catch(() => {});
-            }}
-          />
-        </div>
-      )}
-      {account && account.accountKind === "vendor" && !isStaffWorkspace && (
-        <div id="kredit" style={{ scrollMarginTop: 88 }}>
-          <VendorCreditPanel
-            trialInvitationId={trialInvitation?.id || null}
-            onChanged={() => {
-              void fetchUndangan();
-              fetchMyAccount().then(setAccount).catch(() => {});
-            }}
-          />
-        </div>
-      )}
 
       {deleteConfirm && (
         <>
