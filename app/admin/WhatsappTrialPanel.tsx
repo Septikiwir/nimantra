@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
+import { useToast } from "../Toast";
+import { isLikelyWhatsappNumber } from "@/lib/member-plan-display";
 
 type WhatsappStatus = {
   status:
@@ -36,7 +38,12 @@ const STATUS_TEXT: Record<WhatsappStatus["status"], string> = {
  * dicatat sebagai klaim unik (satu nomor satu trial). Paket/plan
  * berbayar tidak wajib klaim nomor.
  */
-export default function WhatsappTrialPanel() {
+export default function WhatsappTrialPanel({ member = false }: { member?: boolean } = {}) {
+  const { showToast, toastNode } = useToast();
+  const toast = (type: "success" | "error" | "warning", text: string) => {
+    if (member) showToast(type, text);
+  };
+  const [numberError, setNumberError] = useState("");
   const [status, setStatus] = useState<WhatsappStatus | null>(null);
   const [number, setNumber] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,6 +73,16 @@ export default function WhatsappTrialPanel() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (member && !isLikelyWhatsappNumber(number)) {
+      setNumberError(
+        number.trim()
+          ? "Nomor belum terlihat seperti nomor seluler Indonesia. Contoh: 081234567890."
+          : "Nomor WhatsApp wajib diisi."
+      );
+      toast("warning", "Periksa nomor WhatsApp di bawah field.");
+      return;
+    }
+    setNumberError("");
     setBusy(true);
     setError("");
     setMessage("");
@@ -83,17 +100,23 @@ export default function WhatsappTrialPanel() {
       setNumber("");
       if (payload.warning) {
         setError(payload.warning);
+        toast("warning", payload.warning);
       } else if (payload.claimResult === "claimed") {
         setMessage("Nomor tersimpan dan tercatat sebagai klaim trial akun ini.");
+        toast("success", "Nomor WhatsApp tersimpan dan tercatat sebagai klaim trial.");
       } else if (payload.claimResult === "free") {
         setMessage(
           "Nomor tersimpan. Klaim tercatat saat undangan trial dibuat."
         );
+        toast("success", "Nomor WhatsApp tersimpan. Klaim tercatat saat undangan trial dibuat.");
       } else {
         setMessage("Nomor WhatsApp kontak tersimpan.");
+        toast("success", "Nomor WhatsApp kontak tersimpan.");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan nomor");
+      const text = err instanceof Error ? err.message : "Gagal menyimpan nomor";
+      setError(text);
+      toast("error", `Gagal menyimpan nomor WhatsApp: ${text}`);
     } finally {
       setBusy(false);
     }
@@ -102,8 +125,9 @@ export default function WhatsappTrialPanel() {
   if (!status) return null;
 
   return (
-    <div className="admin-card" style={{ marginBottom: 20 }}>
-      <strong>Nomor WhatsApp &amp; trial</strong>
+    <div className={member ? "admin-card member-whatsapp-card" : "admin-card"} style={{ marginBottom: 20 }}>
+      {member && toastNode}
+      <strong className={member ? "member-panel-title" : undefined}>Nomor WhatsApp &amp; trial</strong>
       <p className="admin-p" style={{ marginTop: 6 }}>
         {status.maskedWhatsapp
           ? `Nomor tersimpan: ${status.maskedWhatsapp}. `
@@ -125,6 +149,7 @@ export default function WhatsappTrialPanel() {
       </p>
       <form
         onSubmit={handleSubmit}
+        noValidate={member || undefined}
         style={{
           display: "flex",
           gap: 8,
@@ -144,9 +169,16 @@ export default function WhatsappTrialPanel() {
             autoComplete="tel"
             placeholder="08xxxxxxxxxx"
             value={number}
-            onChange={(event) => setNumber(event.target.value)}
-            required
+            onChange={(event) => { setNumber(event.target.value); setNumberError(""); }}
+            required={!member}
+            aria-invalid={member && numberError ? true : undefined}
+            aria-describedby={member && numberError ? "whatsapp-trial-number-error" : undefined}
           />
+          {member && numberError && (
+            <p id="whatsapp-trial-number-error" className="member-field-warning" role="alert">
+              {numberError}
+            </p>
+          )}
         </div>
         <button
           type="submit"

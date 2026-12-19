@@ -7,6 +7,12 @@ import CheckoutQuote, {
   orderBreakdownText,
   type Breakdown,
 } from "./CheckoutQuote";
+import { useToast } from "../Toast";
+import {
+  orderStatusChipClass,
+  orderStatusLabel,
+  vendorPlanFeatures,
+} from "@/lib/member-plan-display";
 
 type CreditSummary = {
   available: number;
@@ -61,10 +67,20 @@ const STATUS_LABEL: Record<string, string> = {
 export default function VendorCreditPanel({
   trialInvitationId,
   onChanged,
+  member = false,
+  currentPlanCode = null,
 }: {
   trialInvitationId: string | null;
   onChanged: () => void;
+  /** Permukaan member (/dashboard/kredit): kartu harga biru + toast.
+      Default false = tampilan/perilaku admin lama persis. */
+  member?: boolean;
+  currentPlanCode?: string | null;
 }) {
+  const { showToast, toastNode } = useToast();
+  const toast = (type: "success" | "error" | "warning", text: string) => {
+    if (member) showToast(type, text);
+  };
   const [credit, setCredit] = useState<CreditSummary | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [schemaMissing, setSchemaMissing] = useState(false);
@@ -76,6 +92,8 @@ export default function VendorCreditPanel({
   const [convertUpgrade, setConvertUpgrade] = useState(true);
   const [quotes, setQuotes] = useState<Record<string, Breakdown>>({});
   const [quoteBusy, setQuoteBusy] = useState<string | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [loadedPlanCode, setLoadedPlanCode] = useState<string | null>(null);
   // Satu kunci per niat checkout: klik ganda / retry tidak menggandakan order.
   const checkoutKeys = React.useRef<Record<string, string>>({});
 
@@ -90,10 +108,12 @@ export default function VendorCreditPanel({
       const me = await meRes.json().catch(() => null);
       const orderPayload = await ordersRes.json().catch(() => null);
       if (me?.credit) setCredit(me.credit as CreditSummary);
+      if (me?.account?.currentPlanCode) setLoadedPlanCode(me.account.currentPlanCode);
       setSchemaMissing(Boolean(me?.creditSchemaMissing || orderPayload?.creditSchemaMissing));
       if (Array.isArray(orderPayload?.orders)) setOrders(orderPayload.orders);
     } catch {
       setError("Gagal memuat saldo kredit");
+      toast("error", "Gagal memuat saldo kredit");
     } finally {
       setLoading(false);
     }
@@ -133,8 +153,14 @@ export default function VendorCreditPanel({
       }
       delete checkoutKeys.current[intentKey];
       if (payload.paymentUrl) {
+        toast("success", "Pembayaran Xendit siap — mengalihkan ke halaman bayar.");
         window.location.assign(payload.paymentUrl);
         return;
+      }
+      if (payload.paymentError) {
+        toast("warning", "Order tercatat, tetapi tautan Xendit gagal disiapkan. Selesaikan manual atau coba tombol Bayar Xendit pada order.");
+      } else {
+        toast("success", `Order kredit ${VENDOR_PLANS[planCode].name} dibuat.`);
       }
       setMessage(
         `Order kredit ${VENDOR_PLANS[planCode].name} dibuat (${formatRupiah(payload.order.amountIdr)}). ` +
@@ -145,7 +171,10 @@ export default function VendorCreditPanel({
       await load();
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat order");
+      const text = err instanceof Error ? err.message : "Gagal membuat order";
+      setError(text);
+      if (/kupon|promo/i.test(text)) setCouponError(text);
+      toast("error", `Checkout gagal: ${text}`);
     } finally {
       setBusy(null);
     }
@@ -154,6 +183,7 @@ export default function VendorCreditPanel({
   async function fetchQuote(planCode: VendorPlanCode) {
     setQuoteBusy(planCode);
     setError("");
+    setCouponError("");
     try {
       const response = await fetch("/api/orders/quote", {
         method: "POST",
@@ -168,8 +198,20 @@ export default function VendorCreditPanel({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal menghitung rincian");
       setQuotes((prev) => ({ ...prev, [planCode]: payload.breakdown }));
+      setCouponError("");
+      if (couponCode.trim()) {
+        toast(
+          payload.breakdown?.discountIdr > 0 ? "success" : "warning",
+          payload.breakdown?.discountIdr > 0
+            ? "Kode promo valid dan diterapkan pada rincian."
+            : "Kode promo tidak memberi diskon pada rincian ini."
+        );
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menghitung rincian");
+      const text = err instanceof Error ? err.message : "Gagal menghitung rincian";
+      setError(text);
+      if (/kupon|promo/i.test(text)) setCouponError(text);
+      toast("error", couponCode.trim() ? `Kode promo tidak valid: ${text}` : text);
     } finally {
       setQuoteBusy(null);
     }
@@ -186,13 +228,17 @@ export default function VendorCreditPanel({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal membuat tautan pembayaran");
       if (payload.paymentUrl) {
+        toast("success", "Pembayaran Xendit siap — mengalihkan ke halaman bayar.");
         window.location.assign(payload.paymentUrl);
         return;
       }
+      toast("success", "Order diperbarui.");
       await load();
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat tautan pembayaran");
+      const text = err instanceof Error ? err.message : "Gagal membuat tautan pembayaran";
+      setError(text);
+      toast("error", `Bayar Xendit gagal: ${text}`);
     } finally {
       setBusy(null);
     }
@@ -208,10 +254,13 @@ export default function VendorCreditPanel({
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal membatalkan order");
+      toast("success", "Order dibatalkan.");
       await load();
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membatalkan order");
+      const text = err instanceof Error ? err.message : "Gagal membatalkan order";
+      setError(text);
+      toast("error", text);
     } finally {
       setBusy(null);
     }
@@ -232,10 +281,13 @@ export default function VendorCreditPanel({
       setMessage(
         "Undangan trial ter-upgrade: aktif 12 bulan, RSVP & ucapan terbuka, 1 kredit terpakai."
       );
+      toast("success", "Undangan trial ter-upgrade. RSVP & ucapan terbuka, 1 kredit terpakai.");
       await load();
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal upgrade trial");
+      const text = err instanceof Error ? err.message : "Gagal upgrade trial";
+      setError(text);
+      toast("error", `Upgrade trial gagal: ${text}`);
     } finally {
       setBusy(null);
     }
@@ -243,15 +295,39 @@ export default function VendorCreditPanel({
 
   if (loading) {
     return (
-      <div className="admin-card" style={{ marginBottom: 20 }}>
+      <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }} aria-busy="true">
         <div className="admin-skeleton h-6 w-48" aria-label="Memuat saldo kredit" />
       </div>
     );
   }
 
+  const effectivePlanCode = currentPlanCode || loadedPlanCode;
   return (
-    <div className="admin-card" style={{ marginBottom: 20 }}>
-      <strong>Kredit undangan</strong>
+    <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }}>
+      {member && toastNode}
+      <strong className={member ? "member-panel-title" : undefined}>
+        {member ? "Kredit Vendor" : "Kredit undangan"}
+      </strong>
+      {member && !schemaMissing && (
+        <div className="member-credit-hero" role="status">
+          <div>
+            <span className="member-credit-eyebrow">Saldo kredit</span>
+            <strong className="member-credit-balance">{credit?.available ?? 0} kredit</strong>
+            <span className="member-credit-sub">
+              {credit?.nextExpiryAt
+                ? `Lot terdekat: ${credit.nextExpiryCredits} kredit kedaluwarsa ${formatDate(credit.nextExpiryAt)}`
+                : "Belum ada lot kredit aktif"}
+              {effectivePlanCode
+                ? ` · Plan sekarang: ${VENDOR_PLANS[effectivePlanCode as VendorPlanCode]?.name || effectivePlanCode}`
+                : ""}
+            </span>
+          </div>
+          <span className="member-credit-note">
+            1 kredit = 1 undangan klien aktif 12 bulan. Kredit berlaku 12
+            bulan sejak dibeli, tidak hangus bulanan.
+          </span>
+        </div>
+      )}
       {schemaMissing ? (
         <p className="admin-p" style={{ marginTop: 6 }}>
           Fitur kredit belum diaktifkan admin utama (SQL kredit belum dijalankan).
@@ -292,10 +368,17 @@ export default function VendorCreditPanel({
                 id="vendor-coupon"
                 className="admin-input"
                 value={couponCode}
-                onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setQuotes({}); }}
+                onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setQuotes({}); setCouponError(""); }}
                 placeholder="Contoh: VENDOR10"
                 autoComplete="off"
+                aria-invalid={member && couponError ? true : undefined}
+                aria-describedby={member && couponError ? "vendor-coupon-error" : undefined}
               />
+              {member && couponError && (
+                <p id="vendor-coupon-error" className="member-field-warning" role="alert">
+                  {couponError}
+                </p>
+              )}
             </div>
             <label className="admin-p" style={{ display: "flex", gap: 8, alignItems: "center", minHeight: 44 }}>
               <input
@@ -313,26 +396,51 @@ export default function VendorCreditPanel({
           </p>
 
           <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-              gap: 10,
-              marginTop: 14,
-            }}
+            className={member ? "member-price-grid member-price-grid-4" : undefined}
+            style={
+              member
+                ? undefined
+                : {
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                    gap: 10,
+                    marginTop: 14,
+                  }
+            }
           >
             {Object.values(VENDOR_PLANS).map((plan) => (
               <div
                 key={plan.code}
-                style={{
-                  border: "1px solid var(--color-admin-border, #e2e8f0)",
-                  borderRadius: 12,
-                  padding: 12,
-                }}
+                className={
+                  member
+                    ? `member-price-card${effectivePlanCode === plan.code ? " member-price-card-current" : ""}`
+                    : undefined
+                }
+                style={
+                  member
+                    ? undefined
+                    : {
+                        border: "1px solid var(--color-admin-border, #e2e8f0)",
+                        borderRadius: 12,
+                        padding: 12,
+                      }
+                }
               >
-                <strong>{plan.name}</strong>
-                <p className="admin-p" style={{ margin: "4px 0" }}>
-                  {plan.credits} kredit · {formatRupiah(plan.priceIdr)}
+                {member && effectivePlanCode === plan.code && (
+                  <span className="member-price-badge">Plan kamu sekarang</span>
+                )}
+                <strong className={member ? "member-price-name" : undefined}>{plan.name}</strong>
+                <p className={member ? "member-price-amount" : "admin-p"} style={member ? undefined : { margin: "4px 0" }}>
+                  {member ? formatRupiah(plan.priceIdr) : `${plan.credits} kredit · ${formatRupiah(plan.priceIdr)}`}
+                  {member && <span className="member-price-note"> {plan.credits} kredit</span>}
                 </p>
+                {member && (
+                  <ul className="member-price-features">
+                    {vendorPlanFeatures(plan.code).map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                  </ul>
+                )}
                 <button
                   className="admin-btn admin-btn-ghost"
                   style={{ marginBottom: 6 }}
@@ -341,7 +449,7 @@ export default function VendorCreditPanel({
                 >
                   {quoteBusy === plan.code ? "Menghitung…" : "Lihat Rincian"}
                 </button>
-                {quotes[plan.code] && <CheckoutQuote breakdown={quotes[plan.code]} />}
+                {quotes[plan.code] && <CheckoutQuote breakdown={quotes[plan.code]} member={member} />}
                 <button
                   className="admin-btn admin-btn-primary"
                   style={{ marginTop: 8 }}
@@ -386,7 +494,13 @@ export default function VendorCreditPanel({
                       order.productCode}{" "}
                     · {order.credits} kredit · {formatRupiah(order.amountIdr)}
                     {orderBreakdownText(order)} ·{" "}
-                    {STATUS_LABEL[order.paymentStatus] || order.paymentStatus}
+                    {member ? (
+                      <span className={orderStatusChipClass(order.paymentStatus)}>
+                        {orderStatusLabel(order.paymentStatus)}
+                      </span>
+                    ) : (
+                      STATUS_LABEL[order.paymentStatus] || order.paymentStatus
+                    )}
                     {order.invitationId ? " · termasuk upgrade trial" : ""}
                   </span>
                   {order.paymentStatus === "pending" && (

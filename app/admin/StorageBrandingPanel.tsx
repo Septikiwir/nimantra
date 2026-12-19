@@ -8,6 +8,8 @@ import {
   formatBytes,
   type BrandingRight,
 } from "@/lib/entitlements";
+import { useToast } from "../Toast";
+import { storageWarningLevel } from "@/lib/member-plan-display";
 
 type StorageInfo = {
   planLabel: string;
@@ -52,11 +54,20 @@ const RIGHT_TEXT: Record<BrandingRight, string> = {
 export default function StorageBrandingPanel({
   accountKind,
   readOnly = false,
+  member = false,
 }: {
   accountKind: "personal" | "vendor" | null;
   /** Viewer/editor staf & impersonasi: branding hanya dibaca. */
   readOnly?: boolean;
+  /** Permukaan member (/dashboard/branding): meter besar + toast.
+      Default false = tampilan/perilaku admin lama persis. */
+  member?: boolean;
 }) {
+  const { showToast, toastNode } = useToast();
+  const toast = (type: "success" | "error" | "warning", text: string) => {
+    if (member) showToast(type, text);
+  };
+  const storageWarnedRef = React.useRef(false);
   const [storage, setStorage] = useState<StorageInfo | null>(null);
   const [branding, setBranding] = useState<BrandingInfo | null>(null);
   const [brandName, setBrandName] = useState("");
@@ -93,6 +104,21 @@ export default function StorageBrandingPanel({
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (!member || storageWarnedRef.current || !storage?.quotaBytes) return;
+    const pct = Math.round((storage.usedBytes / storage.quotaBytes) * 100);
+    const level = storageWarningLevel(pct);
+    if (level > 0) {
+      storageWarnedRef.current = true;
+      showToast(
+        "warning",
+        level === 2
+          ? `Storage hampir penuh (${pct}%). Unggahan baru bisa gagal — naikkan paket/plan atau hapus media lama.`
+          : `Storage sudah ${pct}% terpakai. Pertimbangkan naik paket/plan sebelum penuh.`
+      );
+    }
+  }, [member, storage, showToast]);
+
   async function uploadLogo(file: File) {
     setBusy("logo");
     setError("");
@@ -114,9 +140,12 @@ export default function StorageBrandingPanel({
       setMessage(
         `Logo terunggah (${formatBytes(payload.bytes || file.size)} setelah kompresi, dihitung storage akun ini). Simpan profil untuk memakainya.`
       );
+      toast("success", "Logo terunggah. Simpan profil branding untuk memakainya.");
       void load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengunggah logo");
+      const text = err instanceof Error ? err.message : "Gagal mengunggah logo";
+      setError(text);
+      toast("error", `Logo gagal diunggah: ${text}`);
     } finally {
       setBusy("");
     }
@@ -136,8 +165,11 @@ export default function StorageBrandingPanel({
       setMessage(
         "Profil branding tersimpan. Undangan baru yang memilih branding memakai snapshot profil ini; undangan lama tidak berubah."
       );
+      toast("success", "Profil branding tersimpan.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan branding");
+      const text = err instanceof Error ? err.message : "Gagal menyimpan branding";
+      setError(text);
+      toast("error", `Branding gagal disimpan: ${text}`);
     } finally {
       setBusy("");
     }
@@ -148,11 +180,16 @@ export default function StorageBrandingPanel({
     storage && storage.quotaBytes
       ? Math.min(100, Math.round((storage.usedBytes / storage.quotaBytes) * 100))
       : 0;
+  const warnLevel = storageWarningLevel(percent);
+  const contrastBad = contrast === null || contrast < 4.5;
 
   return (
     <>
-      <div className="admin-card" style={{ marginBottom: 20 }}>
-        <strong>Storage akun</strong>
+      {member && toastNode}
+      <div className={member ? "admin-card member-storage-card" : "admin-card"} style={{ marginBottom: 20 }}>
+        <strong className={member ? "member-panel-title" : undefined}>
+          {member && accountKind !== "vendor" ? "Storage Saya" : "Storage akun"}
+        </strong>
         {!storage ? (
           <p className="admin-p" style={{ marginTop: 6 }}>Memuat pemakaian storage…</p>
         ) : storage.schemaMissing ? (
@@ -187,7 +224,7 @@ export default function StorageBrandingPanel({
                 aria-valuemax={100}
                 aria-label={`Storage terpakai ${percent} persen`}
                 style={{
-                  height: 10,
+                  height: member ? 16 : 10,
                   borderRadius: 999,
                   background: "#e2e8f0",
                   overflow: "hidden",
@@ -198,11 +235,23 @@ export default function StorageBrandingPanel({
                   style={{
                     width: `${percent}%`,
                     height: "100%",
-                    background: percent >= 90 ? "#dc2626" : "#0156fc",
+                    background: member ? (percent >= 95 ? "#dc2626" : percent >= 80 ? "#d97706" : "#0156fc") : percent >= 90 ? "#dc2626" : "#0156fc",
                     transition: "width .3s ease",
                   }}
                 />
               </div>
+            )}
+            {member && storage.quotaBytes !== null && (
+              <p
+                className={warnLevel > 0 ? "member-storage-warn" : "member-storage-ok"}
+                role={warnLevel > 0 ? "alert" : "status"}
+              >
+                {warnLevel === 2
+                  ? `Storage ${percent}% terpakai — hampir penuh. Unggahan baru bisa ditolak; naikkan paket/plan atau hapus media yang tidak dipakai.`
+                  : warnLevel === 1
+                    ? `Storage ${percent}% terpakai. Pertimbangkan naik paket/plan sebelum mencapai batas.`
+                    : `Storage ${percent}% terpakai, masih aman.`}
+              </p>
             )}
             <p className="admin-p" style={{ marginTop: 8, fontSize: 12 }}>
               Yang dihitung adalah ukuran file aktual setelah kompresi
@@ -216,8 +265,17 @@ export default function StorageBrandingPanel({
       </div>
 
       {accountKind === "vendor" && (
-        <div className="admin-card" style={{ marginBottom: 20 }}>
-          <strong>Branding vendor</strong>
+        <div className={member ? "admin-card member-branding-card" : "admin-card"} style={{ marginBottom: 20 }}>
+          <strong className={member ? "member-panel-title" : undefined}>Branding vendor</strong>
+          {member && (
+            <p className="admin-p" style={{ marginTop: 6 }}>
+              Profil ini adalah sumber snapshot: undangan klien baru yang
+              memilih branding membekukan nama, logo, warna, dan tautan saat
+              dibuat. Mengubah profil tidak mengubah undangan klien lama.
+              Starter/Bronze menampilkan branding berdampingan kredit kecil
+              Nimantra; Silver/Gold white-label penuh tanpa kredit Nimantra.
+            </p>
+          )}
           <p className="admin-p" style={{ marginTop: 6 }}>
             {branding ? RIGHT_TEXT[branding.right] : "Memuat profil branding…"}
           </p>
@@ -261,9 +319,15 @@ export default function StorageBrandingPanel({
                       maxLength={7}
                       onChange={(e) => setAccentColor(e.target.value)}
                       aria-label="Kode hex warna aksen"
+                      aria-invalid={member && contrastBad ? true : undefined}
+                      aria-describedby={member ? "branding-contrast-note" : undefined}
                     />
                   </span>
-                  <span className="admin-helper">
+                  <span
+                    id={member ? "branding-contrast-note" : undefined}
+                    className={member && contrastBad ? "member-field-warning" : "admin-helper"}
+                    role={member && contrastBad ? "alert" : undefined}
+                  >
                     {contrast === null
                       ? "Format #rrggbb."
                       : contrast >= 4.5
@@ -323,6 +387,11 @@ export default function StorageBrandingPanel({
                 </div>
               </div>
 
+              {member && (
+                <p className="admin-label" style={{ marginTop: 16 }}>
+                  Pratinjau langsung di undangan tamu
+                </p>
+              )}
               {/* Pratinjau footer tamu persis seperti shell undangan. */}
               <div
                 aria-label="Pratinjau branding di undangan tamu"
