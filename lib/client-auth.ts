@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { workspaceHeaders } from "@/lib/workspace-client";
 
 /**
  * Headers for calling the admin mutation APIs. The server verifies the
@@ -19,5 +20,8 @@ export async function authHeaders(
   return {
     ...extra,
     Authorization: `Bearer ${session.access_token}`,
+    // Konteks workspace/impersonasi selalu dari penyimpanan sesi
+    // browser dan divalidasi ulang server setiap request.
+    ...workspaceHeaders(),
   };
 }

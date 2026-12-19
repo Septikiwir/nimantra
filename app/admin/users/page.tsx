@@ -9,6 +9,7 @@ import {
   type VendorPlanCode,
 } from "@/lib/plans";
 import { formatBytes } from "@/lib/entitlements";
+import { setImpersonationSession } from "@/lib/workspace-client";
 
 type UserRow = {
   userId: string;
@@ -557,6 +558,7 @@ export default function AdminUsersPage() {
             <option value="all">Semua role</option>
             <option value="member">Member</option>
             <option value="super_admin">Admin utama</option>
+            <option value="operator">Operator</option>
           </select>
           <select className="admin-input" style={{ width: "auto" }} value={trial} onChange={(e) => { setTrial(e.target.value); setPage(1); }}>
             <option value="all">Semua trial</option>
@@ -841,6 +843,48 @@ export default function AdminUsersPage() {
               }}>
               {detail.user.role === "super_admin" ? "Turunkan ke Member" : "Jadikan Admin Utama"}
             </button>
+            <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+              onClick={() => {
+                const next = detail.user.role === "operator" ? "member" : "operator";
+                const reason = confirmReason(
+                  next === "operator"
+                    ? "Jadikan operator? Ia bisa melihat undangan/tamu/analitik/leads dan membantu edit undangan, tanpa CMS, pengguna, kredit, order, atau ekspor."
+                    : "Turunkan operator ini menjadi member?"
+                );
+                if (!reason) return;
+                void act("role-operator", async () => {
+                  await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "set_role", value: next, reason });
+                  return `Role diubah menjadi ${next}.`;
+                });
+              }}>
+              {detail.user.role === "operator" ? "Turunkan Operator ke Member" : "Jadikan Operator"}
+            </button>
+            {detail.user.role === "member" && (
+              <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+                onClick={() => {
+                  const reason = confirmReason(
+                    "Mulai impersonasi baca-saja maks 15 menit? Semua perubahan ditolak server dan akses tercatat audit."
+                  );
+                  if (!reason) return;
+                  void act("impersonate", async () => {
+                    const payload = await postJson("/api/admin/impersonation", {
+                      targetAccountId: detail.user.userId,
+                      reason,
+                    });
+                    setImpersonationSession({
+                      token: payload.token,
+                      targetId: payload.target.userId,
+                      targetLabel: payload.target.label,
+                      expiresAt: payload.expiresAt,
+                      reason,
+                    });
+                    window.location.href = "/admin";
+                    return "Impersonasi dimulai.";
+                  });
+                }}>
+                Lihat sebagai Pengguna (Baca-saja)
+              </button>
+            )}
             <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
               onClick={() => {
                 const next = detail.user.accountKind === "vendor" ? "personal" : "vendor";

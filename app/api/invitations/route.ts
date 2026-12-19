@@ -31,6 +31,11 @@ import {
   buildBrandingSnapshot,
   verifyContentStorageOwnership,
 } from "@/lib/server-entitlements";
+import {
+  BATCH3_SQL_HINT,
+  isMissingBatch3Schema,
+  requireWorkspace,
+} from "@/lib/server-workspace";
 
 /**
  * Buat undangan. Pemilik dan entitlement selalu ditentukan server:
@@ -56,6 +61,16 @@ export async function POST(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
+  // Workspace efektif: editor/admin staf membuat undangan atas nama
+  // vendor pemilik (kredit owner terpotong, aktor tercatat); viewer
+  // dan operator ditolak; impersonasi sudah ditolak sebagai mutasi.
+  const resolved = await requireWorkspace(auth, request, "invitation:create");
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+  const { workspace } = resolved;
+  const ownerAccount = workspace.owner;
+  const isStaffCreate = !workspace.isOwnWorkspace;
 
   let body: unknown;
   try {
@@ -99,7 +114,7 @@ export async function POST(request: Request) {
   if (!isSuperAdmin(auth.account)) {
     const ownership = await verifyContentStorageOwnership(
       auth.supabase,
-      auth.account,
+      ownerAccount,
       content
     );
     if (!ownership.ok) {
@@ -135,8 +150,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ data });
   }
 
-  const planCode = auth.account.current_plan_code;
-  if (auth.account.account_kind === "vendor" && (isVendorPlanCode(planCode) || planCode === "manual")) {
+  const planCode = ownerAccount.current_plan_code;
+  if (ownerAccount.account_kind === "vendor" && (isVendorPlanCode(planCode) || planCode === "manual")) {
     const check = validateVendorContent(content, planCode);
     if (!check.ok) {
       return NextResponse.json({ error: check.error }, { status: 400 });
@@ -146,7 +161,7 @@ export async function POST(request: Request) {
     const { data: nextLot } = await auth.supabase
       .from("vendor_credit_lots")
       .select("plan_code")
-      .eq("account_id", auth.userId)
+      .eq("account_id", workspace.ownerId)
       .gt("credits_remaining", 0)
       .gt("expires_at", new Date().toISOString())
       .order("expires_at", { ascending: true })
@@ -159,10 +174,20 @@ export async function POST(request: Request) {
     const vendorTierError = tierError(vendorPlan);
     if (vendorTierError) return vendorTierError;
     let vendorContent = content;
+    if (
+      brandingEnabled &&
+      workspace.role !== "owner" &&
+      workspace.role !== "admin"
+    ) {
+      return NextResponse.json(
+        { error: "Branding hanya bisa dipilih pemilik atau admin staf vendor." },
+        { status: 403 }
+      );
+    }
     if (brandingEnabled) {
       const branding = await buildBrandingSnapshot(
         auth.supabase,
-        auth.account,
+        ownerAccount,
         vendorPlan
       );
       if (!branding.ok) {
@@ -180,15 +205,28 @@ export async function POST(request: Request) {
     const idempotencyKey = isIdempotencyKey(headerKey)
       ? headerKey
       : `srv-${crypto.randomUUID()}`;
-    const { data, error } = await auth.supabase.rpc("create_vendor_invitation", {
-      p_account_id: auth.userId,
-      p_slug: validated.value.slug,
-      p_template_version: validated.value.template_version,
-      p_content: vendorContent,
-      p_is_active: validated.value.is_active ?? true,
-      p_idempotency_key: idempotencyKey,
-    });
+    const { data, error } = isStaffCreate
+      ? await auth.supabase.rpc("create_vendor_invitation_as_actor", {
+          p_actor_id: auth.userId,
+          p_owner_account_id: workspace.ownerId,
+          p_slug: validated.value.slug,
+          p_template_version: validated.value.template_version,
+          p_content: vendorContent,
+          p_is_active: validated.value.is_active ?? true,
+          p_idempotency_key: idempotencyKey,
+        })
+      : await auth.supabase.rpc("create_vendor_invitation", {
+          p_account_id: auth.userId,
+          p_slug: validated.value.slug,
+          p_template_version: validated.value.template_version,
+          p_content: vendorContent,
+          p_is_active: validated.value.is_active ?? true,
+          p_idempotency_key: idempotencyKey,
+        });
     if (error) {
+      if (isStaffCreate && isMissingBatch3Schema(error)) {
+        return NextResponse.json({ error: BATCH3_SQL_HINT }, { status: 503 });
+      }
       if ((error.message || "").startsWith("TEMPLATE_TIER_LOCKED")) {
         return tierError(vendorPlan) ??
           NextResponse.json({ error: "Template terkunci untuk plan ini." }, { status: 403 });
@@ -210,6 +248,16 @@ export async function POST(request: Request) {
       data: [invitation],
       idempotentReplay: Boolean(invitation.idempotent_replay),
     });
+  }
+
+  if (isStaffCreate) {
+    return NextResponse.json(
+      {
+        error:
+          "Staf hanya bisa membuat undangan vendor berplan memakai kredit pemilik. Trial dan paket pribadi hanya dibuat pemilik akun.",
+      },
+      { status: 403 }
+    );
   }
 
   // Jalur paket pribadi: hak lunas tertua yang belum dikonsumsi.

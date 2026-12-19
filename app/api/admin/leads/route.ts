@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
-import { requireSuperAdmin } from "@/lib/server-auth";
+import { requireInternalStaff, requireSuperAdmin } from "@/lib/server-auth";
+import { maskWhatsapp } from "@/lib/workspace-access";
+import { isOperator } from "@/lib/account-access";
 import { LEAD_STATUSES } from "@/lib/lead-validation";
 
-/** Lead submissions inbox: list, update status, delete. Admin-only. */
+/**
+ * Lead submissions inbox. Operator boleh membaca untuk support
+ * (WhatsApp tersamar); ubah status/hapus/undang tetap admin utama.
+ */
 export async function GET(request: Request) {
-  const auth = await requireSuperAdmin(request);
+  const auth = await requireInternalStaff(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   let { data, error }: {
@@ -41,7 +46,12 @@ export async function GET(request: Request) {
       { status: missing ? 503 : 500 }
     );
   }
-  return NextResponse.json({ leads: data ?? [] });
+  const leads = (data ?? []).map((lead) =>
+    isOperator(auth.account)
+      ? { ...lead, whatsapp: maskWhatsapp(String(lead.whatsapp || "")) }
+      : lead
+  );
+  return NextResponse.json({ leads, readOnly: isOperator(auth.account) });
 }
 
 export async function PATCH(request: Request) {

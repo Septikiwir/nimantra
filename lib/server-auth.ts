@@ -3,9 +3,14 @@ import { TEMPLATE_IDS, isTemplateId } from "./templates.ts";
 import {
   accountGate,
   canAccessInvitation,
+  isOperator,
   isSuperAdmin,
   type AccountRecord,
 } from "./account-access.ts";
+import {
+  IMPERSONATION_HEADER,
+  impersonationAllowsMethod,
+} from "./workspace-access.ts";
 import { isAccountRole } from "./plans.ts";
 
 export type { AccountRecord } from "./account-access.ts";
@@ -246,10 +251,29 @@ export async function hasSuperAdmin(supabase: SupabaseClient): Promise<boolean |
  * Begitu satu super_admin tercatat, akun login tanpa baris accounts
  * ditolak dari admin sampai provisioning membuatkannya baris member.
  */
+export function hasImpersonationHeader(request: Request): boolean {
+  return Boolean(request.headers.get(IMPERSONATION_HEADER)?.trim());
+}
+
 export async function requireAccount(
   request: Request,
   options: { allowPending?: boolean } = {}
 ): Promise<AdminAuthResult> {
+  // Impersonasi baca-saja mutlak: header impersonasi apa pun pada
+  // metode mutasi ditolak sebelum sesi diperiksa (fail-closed, token
+  // palsu hanya memblokir pemanggilnya sendiri). Mengakhiri
+  // impersonasi memakai route khusus verifyAuthUser, bukan jalur ini.
+  if (
+    hasImpersonationHeader(request) &&
+    !impersonationAllowsMethod(request.method)
+  ) {
+    return {
+      ok: false,
+      status: 403,
+      error:
+        "Mode impersonasi baca-saja: semua perubahan ditolak. Akhiri impersonasi untuk kembali sebagai admin utama.",
+    };
+  }
   const auth = await verifyAuthUser(request);
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
@@ -300,10 +324,39 @@ export async function requireAccount(
 export async function requireSuperAdmin(
   request: Request
 ): Promise<AdminAuthResult> {
+  // Token impersonasi tidak pernah memberi hak admin utama: selama
+  // header impersonasi terpasang, seluruh API khusus super_admin
+  // (termasuk ekspor/unduhan sensitif dan memulai impersonasi
+  // berantai) ditolak, baca maupun tulis.
+  if (hasImpersonationHeader(request)) {
+    return {
+      ok: false,
+      status: 403,
+      error:
+        "Mode impersonasi baca-saja: API admin utama tidak tersedia. Akhiri impersonasi terlebih dahulu.",
+    };
+  }
   const auth = await requireAccount(request);
   if (!auth.ok) return auth;
   if (!isSuperAdmin(auth.account)) {
     return { ok: false, status: 403, error: "Khusus admin utama" };
+  }
+  return auth;
+}
+
+/**
+ * Staf internal: super_admin penuh atau operator terbatas. Route yang
+ * memakai helper ini WAJIB membedakan mutasi sensitif sendiri
+ * (operator hanya baca + bantu edit undangan); helper ini tidak
+ * memberi operator hak super_admin.
+ */
+export async function requireInternalStaff(
+  request: Request
+): Promise<AdminAuthResult> {
+  const auth = await requireAccount(request);
+  if (!auth.ok) return auth;
+  if (!isSuperAdmin(auth.account) && !isOperator(auth.account)) {
+    return { ok: false, status: 403, error: "Khusus staf Nimantra" };
   }
   return auth;
 }
@@ -331,9 +384,10 @@ export type OwnedInvitation = {
 };
 
 /**
- * Ambil undangan berdasarkan id/slug dan tegakkan kepemilikan.
- * Member yang mengakses undangan akun lain menerima 404 agar keberadaan
- * undangan itu tidak bocor.
+ * Ambil undangan berdasarkan id/slug dan tegakkan kepemilikan dasar.
+ * Route workspace Batch 3 memakai workspaceForInvitationOwner dengan
+ * izin eksplisit; helper lama ini tidak membedakan viewer/editor/
+ * operator sehingga tidak boleh dipakai untuk mutasi baru.
  */
 export async function requireInvitationOwner(
   auth: Extract<AdminAuthResult, { ok: true }>,

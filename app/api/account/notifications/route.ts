@@ -7,6 +7,7 @@ import {
   isMissingStage7Schema,
 } from "@/lib/server-whatsapp";
 import { RATE_LIMITS } from "@/lib/whatsapp-claim";
+import { requireWorkspace } from "@/lib/server-workspace";
 
 /**
  * Daftar notifikasi in-app akun login sendiri (terbaru dulu) +
@@ -22,7 +23,13 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  if (auth.account.role === "member") {
+  const resolved = await requireWorkspace(auth, request);
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+  const { workspace } = resolved;
+  // Generator menulis notifikasi: tidak pernah jalan saat impersonasi.
+  if (auth.account.role === "member" && !workspace.impersonation) {
     const gate = await consumeRateLimit(
       auth.supabase,
       `notification_generate:account:${auth.userId}`,
@@ -46,7 +53,7 @@ export async function GET(request: Request) {
   const { data, error } = await auth.supabase
     .from("account_notifications")
     .select("id, kind, severity, title, body, href, read_at, created_at")
-    .eq("account_id", auth.userId)
+    .eq("account_id", workspace.ownerId)
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) {

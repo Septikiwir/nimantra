@@ -5,6 +5,7 @@ import {
   fetchStorageUsage,
   resolveAccountPlan,
 } from "@/lib/server-entitlements";
+import { requireWorkspace } from "@/lib/server-workspace";
 
 /** Pemakaian storage akun login untuk dashboard (terpakai + sisa). */
 export async function GET(request: Request) {
@@ -12,8 +13,12 @@ export async function GET(request: Request) {
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
-  const plan = await resolveAccountPlan(auth.supabase, auth.account);
-  const usage = await fetchStorageUsage(auth.supabase, auth.account, plan);
+  const resolved = await requireWorkspace(auth, request, "storage:read");
+  if (!resolved.ok) {
+    return NextResponse.json({ error: resolved.error }, { status: resolved.status });
+  }
+  const plan = await resolveAccountPlan(auth.supabase, resolved.workspace.owner);
+  const usage = await fetchStorageUsage(auth.supabase, resolved.workspace.owner, plan);
   const usedBytes = usage.committedBytes + usage.reservedBytes;
   return NextResponse.json({
     plan,

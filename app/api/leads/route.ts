@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { validateLeadInput } from "@/lib/lead-validation";
+import { IMPERSONATION_HEADER } from "@/lib/workspace-access";
 
 /**
  * Public write path for landing lead forms (order + partner).
@@ -38,6 +39,12 @@ function rateLimited(key: string): boolean {
 }
 
 export async function POST(request: Request) {
+  if (request.headers.get(IMPERSONATION_HEADER)) {
+    return NextResponse.json(
+      { error: "Mode impersonasi baca-saja: kiriman ditolak." },
+      { status: 403 }
+    );
+  }
   let body: unknown;
   try {
     body = await request.json();

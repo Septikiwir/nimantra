@@ -51,8 +51,11 @@ const RIGHT_TEXT: Record<BrandingRight, string> = {
  */
 export default function StorageBrandingPanel({
   accountKind,
+  readOnly = false,
 }: {
   accountKind: "personal" | "vendor" | null;
+  /** Viewer/editor staf & impersonasi: branding hanya dibaca. */
+  readOnly?: boolean;
 }) {
   const [storage, setStorage] = useState<StorageInfo | null>(null);
   const [branding, setBranding] = useState<BrandingInfo | null>(null);
@@ -234,7 +237,7 @@ export default function StorageBrandingPanel({
               >
                 <label style={{ display: "grid", gap: 6 }}>
                   <span className="admin-label">Nama brand</span>
-                  <input
+                  <input disabled={readOnly}
                     className="admin-input"
                     value={brandName}
                     maxLength={60}
@@ -245,14 +248,14 @@ export default function StorageBrandingPanel({
                 <label style={{ display: "grid", gap: 6 }}>
                   <span className="admin-label">Warna aksen</span>
                   <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <input
+                    <input disabled={readOnly}
                       type="color"
                       value={/^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : "#0156fc"}
                       onChange={(e) => setAccentColor(e.target.value)}
                       aria-label="Pilih warna aksen brand"
                       style={{ width: 44, height: 44, padding: 2 }}
                     />
-                    <input
+                    <input disabled={readOnly}
                       className="admin-input"
                       value={accentColor}
                       maxLength={7}
@@ -270,7 +273,7 @@ export default function StorageBrandingPanel({
                 </label>
                 <label style={{ display: "grid", gap: 6 }}>
                   <span className="admin-label">Tautan brand (opsional, https)</span>
-                  <input
+                  <input disabled={readOnly}
                     className="admin-input"
                     value={linkUrl}
                     placeholder="https://instagram.com/brandkamu"
@@ -296,7 +299,7 @@ export default function StorageBrandingPanel({
                         type="file"
                         accept="image/jpeg,image/png,image/webp,image/avif"
                         hidden
-                        disabled={busy !== ""}
+                        disabled={readOnly || busy !== ""}
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (file) void uploadLogo(file);
@@ -305,7 +308,7 @@ export default function StorageBrandingPanel({
                       />
                     </label>
                     {logoUrl && (
-                      <button
+                      <button disabled={readOnly}
                         type="button"
                         className="admin-btn admin-btn-ghost"
                         onClick={() => setLogoUrl("")}
@@ -366,10 +369,10 @@ export default function StorageBrandingPanel({
                 <button
                   type="button"
                   className="admin-btn admin-btn-primary"
-                  disabled={busy !== "" || brandName.trim().length < 2}
+                  disabled={readOnly || busy !== "" || brandName.trim().length < 2}
                   onClick={() => void saveBranding()}
                 >
-                  {busy === "save" ? "Menyimpan…" : "Simpan Profil Branding"}
+                  {readOnly ? "Branding baca-saja untuk peranmu" : busy === "save" ? "Menyimpan…" : "Simpan Profil Branding"}
                 </button>
               </div>
             </>
