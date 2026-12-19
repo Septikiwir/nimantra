@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useDialog } from "@/lib/use-dialog";
 import Link from "next/link";
 import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { useToast } from "../Toast";
@@ -62,6 +63,10 @@ export default function AdminPage() {
   const [deleting, setDeleting] = useState(false);
   const { showToast: showSharedToast, toastNode } = useToast();
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterSheetRef = useRef<HTMLDivElement | null>(null);
+  const deleteSheetRef = useRef<HTMLDivElement | null>(null);
+  useDialog(filterSheetRef, filterOpen, () => setFilterOpen(false));
+  useDialog(deleteSheetRef, Boolean(deleteConfirm), () => { if (!deleting) setDeleteConfirm(null); });
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [loadError, setLoadError] = useState("");
   const [myAccount, setMyAccount] = useState<ClientAccount | null>(null);
@@ -434,9 +439,9 @@ export default function AdminPage() {
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" placeholder="Cari nama pasangan atau slug…" className="admin-input admin-search-input" style={{ fontSize: "0.8125rem", height: 44 }} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input type="text" placeholder="Cari nama pasangan atau slug…" aria-label="Cari nama pasangan atau slug" className="admin-input admin-search-input" style={{ fontSize: "0.8125rem", height: 44 }} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <button className="admin-btn-icon" style={{ width: 44, height: 44, flexShrink: 0 }} onClick={() => setFilterOpen(true)}>
+          <button type="button" aria-label="Buka filter undangan" aria-expanded={filterOpen} className="admin-btn-icon" style={{ width: 44, height: 44, flexShrink: 0 }} onClick={() => setFilterOpen(true)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
           </button>
         </div>
@@ -447,9 +452,9 @@ export default function AdminPage() {
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" placeholder="Cari nama pasangan atau slug…" className="admin-input admin-search-input" style={{ fontSize: "0.8125rem" }} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input type="text" placeholder="Cari nama pasangan atau slug…" aria-label="Cari nama pasangan atau slug" className="admin-input admin-search-input" style={{ fontSize: "0.8125rem" }} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <select className="admin-input" style={{ width: "auto", minWidth: "140px" }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}>
+          <select className="admin-input" style={{ width: "auto", minWidth: "140px" }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}>
             <option value="all">Semua Status</option>
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
@@ -642,11 +647,11 @@ export default function AdminPage() {
             {(currentPage - 1) * ITEMS_PER_PAGE + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredUndangan.length)} of {filteredUndangan.length}
           </span>
           <div className="flex gap-1.5">
-            <button className="admin-btn-icon" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} style={{ opacity: currentPage === 1 ? 0.4 : 1, minWidth: 36, minHeight: 36 }}>
+            <button className="admin-btn-icon" disabled={currentPage === 1} aria-label="Halaman sebelumnya" onClick={() => setCurrentPage(p => p - 1)} style={{ opacity: currentPage === 1 ? 0.4 : 1, minWidth: 44, minHeight: 44 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
             <span className="flex items-center text-xs font-medium text-admin-text-sub px-2">{currentPage} / {totalPages}</span>
-            <button className="admin-btn-icon" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} style={{ opacity: currentPage === totalPages ? 0.4 : 1, minWidth: 36, minHeight: 36 }}>
+            <button className="admin-btn-icon" disabled={currentPage === totalPages} aria-label="Halaman berikutnya" onClick={() => setCurrentPage(p => p + 1)} style={{ opacity: currentPage === totalPages ? 0.4 : 1, minWidth: 44, minHeight: 44 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
@@ -657,13 +662,13 @@ export default function AdminPage() {
       {filterOpen && (
         <>
           <div className="admin-bottom-sheet-overlay" onClick={() => setFilterOpen(false)} />
-          <div className="admin-bottom-sheet">
+          <div ref={filterSheetRef} tabIndex={-1} className="admin-bottom-sheet" role="dialog" aria-modal="true" aria-label="Filter undangan">
             <div className="admin-bottom-sheet-handle" />
             <h3 className="text-base font-bold text-admin-text mb-4">Filter</h3>
             <div className="space-y-4">
               <div className="admin-form-group">
                 <label className="admin-label">Status</label>
-                <select className="admin-input" style={{ height: 44 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}>
+                <select className="admin-input" style={{ height: 44 }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}>
                   <option value="all">Semua Status</option>
                   <option value="active">Aktif</option>
                   <option value="inactive">Nonaktif</option>
@@ -679,7 +684,7 @@ export default function AdminPage() {
       {deleteConfirm && (
         <>
           <div className="admin-bottom-sheet-overlay" onClick={() => !deleting && setDeleteConfirm(null)} />
-          <div className="admin-bottom-sheet">
+          <div ref={deleteSheetRef} tabIndex={-1} className="admin-bottom-sheet" role="dialog" aria-modal="true" aria-label="Hapus undangan">
             <div className="admin-bottom-sheet-handle show-mobile" />
             <div className="flex flex-col items-center text-center">
               <div className="w-14 h-14 rounded-2xl bg-red-100 flex items-center justify-center mb-4">
@@ -691,7 +696,7 @@ export default function AdminPage() {
               </p>
               <div className="flex gap-3 w-full">
                 <button className="admin-btn admin-btn-ghost flex-1" style={{ minHeight: 44 }} onClick={() => setDeleteConfirm(null)} disabled={deleting}>Batal</button>
-                <button className="admin-btn flex-1" style={{ background: "#ef4444", color: "white", borderColor: "#ef4444", minHeight: 44 }} onClick={confirmDelete} disabled={deleting}>
+                <button className="admin-btn flex-1" style={{ background: "#dc2626", color: "white", borderColor: "#dc2626", minHeight: 44 }} onClick={confirmDelete} disabled={deleting}>
                   {deleting ? (<><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{ animation: "spin 0.6s linear infinite" }}/> Menghapus…</>) : "Ya, Hapus"}
                 </button>
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDialog } from "@/lib/use-dialog";
 import { authHeaders } from "@/lib/client-auth";
 import {
   DEFAULT_SHARE_TEMPLATE,
@@ -56,6 +57,8 @@ export default function SharePanel({
   const [statusFilter, setStatusFilter] = useState<ShareStatusFilter>("all");
   const [fieldWarning, setFieldWarning] = useState("");
   const [pendingRemove, setPendingRemove] = useState<ShareGuest | null>(null);
+  const removeModalRef = useRef<HTMLDivElement | null>(null);
+  useDialog(removeModalRef, Boolean(pendingRemove), () => { if (busy === null) setPendingRemove(null); });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -473,12 +476,13 @@ export default function SharePanel({
       )}
       {member && pendingRemove && (
         <div
+          ref={removeModalRef}
+          tabIndex={-1}
           className="admin-modal-overlay"
           role="dialog"
           aria-modal="true"
           aria-label="Konfirmasi hapus tamu share"
           onClick={() => busy === null && setPendingRemove(null)}
-          onKeyDown={(e) => { if (e.key === "Escape" && busy === null) setPendingRemove(null); }}
         >
           <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
             <h2 className="admin-h2">Hapus Tamu Share</h2>

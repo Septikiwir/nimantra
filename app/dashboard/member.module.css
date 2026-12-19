@@ -2406,3 +2406,10 @@
   .shell :global(.admin-select),
   .shell :global(.admin-textarea) { transition: none; }
 }
+
+/* Batch 5 aksesibilitas: sisa target sentuh member >=44px. */
+.shell :global(.admin-btn-icon) { width: 44px; height: 44px; }
+.shell :global(.admin-form-nav a), .shell :global(.admin-preview-full-btn),
+.shell :global(.admin-advanced summary) { min-height: 44px; }
+.shell :global(.member-limit-upgrade) { min-height: 44px; }
+.shell :global(.admin-file-input::file-selector-button) { min-height: 44px; }

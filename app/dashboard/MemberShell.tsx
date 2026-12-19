@@ -8,6 +8,7 @@ import NotificationBell from "../admin/NotificationBell";
 import { planDisplayName } from "@/lib/member-plan-display";
 import WorkspaceChrome from "../admin/WorkspaceChrome";
 import styles from "./member.module.css";
+import { useDialog } from "@/lib/use-dialog";
 
 export type MemberCredit = {
   available: number;
@@ -126,20 +127,7 @@ export default function MemberShell({
   const sheetRef = React.useRef<HTMLDivElement | null>(null);
   const menuButtonRef = React.useRef<HTMLButtonElement | null>(null);
 
-  React.useEffect(() => {
-    if (!sheetOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSheetOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    sheetRef.current
-      ?.querySelector<HTMLElement>("a[href], button")
-      ?.focus();
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      menuButtonRef.current?.focus();
-    };
-  }, [sheetOpen]);
+  useDialog(sheetRef, sheetOpen, () => setSheetOpen(false));
 
   const navItems = [
     { name: "Beranda", href: "/dashboard", icon: ICONS.home, exact: true },
@@ -455,7 +443,7 @@ export default function MemberShell({
       {sheetOpen && (
         <>
           <div className={styles.sheetBackdrop} onClick={() => setSheetOpen(false)} />
-          <div ref={sheetRef} className={styles.sheet} role="dialog" aria-modal="true" aria-label="Menu dashboard">
+          <div ref={sheetRef} tabIndex={-1} className={styles.sheet} role="dialog" aria-modal="true" aria-label="Menu dashboard">
             <div className={styles.sheetTitle}>
               {account.displayName || email || "Akun saya"}
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useDialog, motionSafeScrollBehavior } from "@/lib/use-dialog";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useDashboardBase } from "@/lib/use-dashboard-base";
@@ -96,7 +97,7 @@ export default function NewInvitationPage() {
   const goToSection = (e: React.MouseEvent, id: string) => {
     e.preventDefault(); setActiveSection(id);
     setOpenSections(prev => prev.includes(id) ? prev : [...prev, id]);
-    requestAnimationFrame(() => document.getElementById(`form-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    requestAnimationFrame(() => document.getElementById(`form-${id}`)?.scrollIntoView({ behavior: motionSafeScrollBehavior(), block: "start" }));
     history.replaceState(null, "", `#form-${id}`);
   };
   const [loading, setLoading] = useState(false);
@@ -233,14 +234,8 @@ export default function NewInvitationPage() {
     return () => { active = false; };
   }, []);
   const [lightbox, setLightbox] = useState<{ src: string; type: "image" | "video" } | null>(null);
-  useEffect(() => {
-    if (!lightbox) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLightbox(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox]);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  useDialog(lightboxRef, Boolean(lightbox), () => setLightbox(null));
 
   const tabs = [
     { id: "basic", label: "Basic Info", icon: "⚙️" },
@@ -859,7 +854,7 @@ export default function NewInvitationPage() {
 
       {/* Lightbox Modal */}
       {lightbox && (
-        <div style={lightboxOverlayStyle} role="dialog" aria-modal="true" aria-label="Pratinjau ukuran penuh" onClick={() => setLightbox(null)}>
+        <div ref={lightboxRef} tabIndex={-1} style={lightboxOverlayStyle} role="dialog" aria-modal="true" aria-label="Pratinjau ukuran penuh" onClick={() => setLightbox(null)}>
           <button type="button" autoFocus aria-label="Tutup pratinjau" style={lightboxCloseStyle} onClick={() => setLightbox(null)}>×</button>
           <div style={lightboxContentStyle} onClick={e => e.stopPropagation()}>
             {lightbox.type === "image" ? (

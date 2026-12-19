@@ -8,6 +8,7 @@ import {
 import Image from "next/image";
 import "@/lib/template-fonts";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
@@ -464,6 +465,8 @@ export default function Home() {
   const audioSrc = useMemo(() => encodeURI(DATA.media.music), []);
 
   const [showQrModal, setShowQrModal] = useState(false);
+  const qrModalRef = useRef<HTMLDivElement | null>(null);
+  useDialog(qrModalRef, showQrModal, () => setShowQrModal(false));
   const [isExporting, setIsExporting] = useState(false);
   const { guestName, hasToken, tokenValue } = useMemo(() => {
     if (typeof window === "undefined") {
@@ -624,6 +627,8 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, []);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  useDialog(lightboxRef, Boolean(lightboxImage), () => setLightboxImage(null));
   const [countdown, setCountdown] = useState<CountdownState>({
     days: "00",
     hours: "00",
@@ -665,7 +670,7 @@ export default function Home() {
     const video = heroVideoRef.current;
     if (!video) return;
 
-    if (isInvitationOpen) {
+    if (isInvitationOpen && !prefersReducedMotion()) {
       const playPromise = video.play();
       if (playPromise) {
         playPromise.catch(() => {
@@ -818,6 +823,8 @@ export default function Home() {
     <>
       {showQrModal && (
         <div
+          ref={qrModalRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           style={{
@@ -1712,7 +1719,7 @@ export default function Home() {
       )}
 
       {lightboxImage && (
-        <div className="lightbox" onClick={() => setLightboxImage(null)}>
+        <div ref={lightboxRef} tabIndex={-1} className="lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri diperbesar" onClick={() => setLightboxImage(null)}>
           <button
             className="lightbox-close"
             type="button"

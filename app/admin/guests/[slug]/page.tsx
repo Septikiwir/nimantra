@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDialog } from "@/lib/use-dialog";
 import Link from "next/link";
 import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { useParams, useRouter } from "next/navigation";
@@ -66,8 +67,10 @@ export default function GuestsPage() {
   const [filter, setFilter] = useState<"all" | "Hadir" | "Tidak Hadir">("all");
   const [notice, setNotice] = useState("");
   const [pendingDelete, setPendingDelete] = useState<PendingDelete>(null);
+  const deleteModalRef = useRef<HTMLDivElement | null>(null);
   const [invitationMeta, setInvitationMeta] = useState<InvitationMeta>(null);
   const [deleting, setDeleting] = useState(false);
+  useDialog(deleteModalRef, Boolean(pendingDelete), () => { if (!deleting) setPendingDelete(null); });
   const [tab, setTab] = useState<GuestTab>("rsvp");
   const [invitationOptions, setInvitationOptions] = useState<InvitationOption[]>([]);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -382,7 +385,7 @@ export default function GuestsPage() {
       )}
 
       {pendingDelete && (
-        <div className="admin-modal-overlay" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus" onClick={() => !deleting && setPendingDelete(null)} onKeyDown={(e) => { if (e.key === "Escape" && !deleting) setPendingDelete(null); }}>
+        <div ref={deleteModalRef} tabIndex={-1} className="admin-modal-overlay" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus" onClick={() => !deleting && setPendingDelete(null)}>
           <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
             <h2 className="admin-h2">{pendingDelete.type === "rsvp" ? "Hapus RSVP" : "Hapus Ucapan"}</h2>
             <p className="admin-p">

@@ -4,6 +4,7 @@ import { fetchGuestWishes, submitGuestRsvp, submitGuestWish } from "@/lib/guest-
 import { parseWeddingDate, googleCalendarUrl, withInvitationDefaults } from "@/lib/event-date";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
@@ -332,12 +333,8 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
     return data.media.music.replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29");
   }, [data.media.music]);
   const [showQrModal, setShowQrModal] = useState(false);
-  useEffect(() => {
-    if (!showQrModal) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowQrModal(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [showQrModal]);
+  const qrModalRef = useRef<HTMLDivElement | null>(null);
+  useDialog(qrModalRef, showQrModal, () => setShowQrModal(false));
   const [isExporting, setIsExporting] = useState(false);
   const [guestName, setGuestName] = useState("Tamu Undangan");
   const [hasToken, setHasToken] = useState(false);
@@ -391,12 +388,8 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
     setIsPlaying(true);
   };
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-  useEffect(() => {
-    if (!lightboxImage) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setLightboxImage(null); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxImage]);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  useDialog(lightboxRef, Boolean(lightboxImage), () => setLightboxImage(null));
   const [countdown, setCountdown] = useState<CountdownState>({ days: "00", hours: "00", mins: "00", secs: "00", done: false });
 
   const showToast = (message: string, type: "success" | "error" = "success") => setToast({ message, type });
@@ -474,7 +467,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
 
   useEffect(() => {
     const video = heroVideoRef.current; if (!video) return;
-    if (isInvitationOpen && !preview) { video.play().catch(() => { }); }
+    if (isInvitationOpen && !preview && !prefersReducedMotion()) { video.play().catch(() => { }); }
     else { video.pause(); video.currentTime = 0; }
   }, [isInvitationOpen, preview]);
 
@@ -488,7 +481,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting) video.play().catch(() => { });
+        if (entry.isIntersecting && !prefersReducedMotion()) video.play().catch(() => { });
         else video.pause();
       });
     }, { threshold: 0.3 });
@@ -587,7 +580,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
   return (
     <>
       {showQrModal && (
-        <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.45)", padding: 20 }} onClick={() => setShowQrModal(false)}>
+        <div ref={qrModalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Kartu QR check-in" style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.45)", padding: 20 }} onClick={() => setShowQrModal(false)}>
           <div className="qr-modal-root" onClick={(e) => e.stopPropagation()} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <div className={`card ${isExporting ? "is-exporting" : ""}`} ref={qrCardRef}>
               <style>{`
@@ -915,7 +908,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
         </button>
       )}
       {lightboxImage && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri diperbesar" onClick={() => setLightboxImage(null)}>
+        <div ref={lightboxRef} tabIndex={-1} className="lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri diperbesar" onClick={() => setLightboxImage(null)}>
           <button type="button" aria-label="Tutup foto" onClick={() => setLightboxImage(null)} style={{ position: "absolute", top: 16, right: 16, zIndex: 2, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.5)", color: "#fff", fontSize: 18, cursor: "pointer" }}>✕</button>
           <div className="lightbox-img-wrap" onClick={e => e.stopPropagation()}><Image src={lightboxImage} alt="Full" fill className="lightbox-img" sizes="100vw" priority /></div>
         </div>

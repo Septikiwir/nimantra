@@ -36,6 +36,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [userEmail, setUserEmail] = React.useState("");
   const [isCollapsed, setIsCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [isMobile, setIsMobile] = React.useState(false);
+  const mobileMenuBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        mobileMenuBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
   const [accountOpen, setAccountOpen] = React.useState(false);
   const [accountRole, setAccountRole] = React.useState<"super_admin" | "operator" | "member" | null>(null);
   const [accountStatus, setAccountStatus] = React.useState<string | null>(null);
@@ -245,6 +265,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="admin-body" style={{ display: "flex", minHeight: "100vh" }}>
+      <a href="#admin-main" className="admin-skip-link">Lewati ke konten</a>
       {/* Mobile overlay */}
       {mobileOpen && (
         <div 
@@ -256,6 +277,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* ═══ Mobile Top Bar ═══ */}
       <div className="admin-mobile-topbar">
         <button
+          ref={mobileMenuBtnRef}
           type="button"
           className="admin-mobile-menu-btn"
           onClick={() => { setIsCollapsed(false); setMobileOpen(true); }}
@@ -279,9 +301,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
 
       {/* ═══ Desktop Sidebar ═══ */}
-      <aside 
-        className={`admin-sidebar ${mobileOpen ? "open" : ""} ${isCollapsed ? "admin-sidebar-collapsed" : ""}`} 
+      <aside
+        className={`admin-sidebar ${mobileOpen ? "open" : ""} ${isCollapsed ? "admin-sidebar-collapsed" : ""}`}
         style={{ width: sidebarWidth }}
+        inert={isMobile && !mobileOpen}
+        aria-hidden={isMobile && !mobileOpen}
       >
         {/* Logo */}
         <div className="admin-sidebar-head flex items-center justify-between mb-6 px-2">
@@ -294,7 +318,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <button
             type="button"
             className="admin-sidebar-close"
-            onClick={() => setMobileOpen(false)}
+            onClick={() => { setMobileOpen(false); mobileMenuBtnRef.current?.focus(); }}
             aria-label="Tutup menu"
           >
             ×
@@ -424,7 +448,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Page Content */}
-        <main className="admin-page-content w-full animate-fade-in">
+        <main id="admin-main" tabIndex={-1} className="admin-page-content w-full animate-fade-in">
           <WorkspaceChrome accountRole={accountRole} />
           {accountRole === "member" && accountStatus === "suspended" ? (
             <div className="admin-card" style={{ maxWidth: 640, margin: "40px auto" }}>

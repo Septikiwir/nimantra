@@ -190,7 +190,8 @@ export function VendorPartnerExplorer({
               >
                 <button
                   type="button"
-                  aria-expanded={active}
+                  aria-pressed={active}
+                  aria-current={active || undefined}
                   onClick={() => setActiveIdx(i)}
                   className={styles.switcherTabTrigger}
                 >
@@ -202,7 +203,7 @@ export function VendorPartnerExplorer({
                     >
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <h3 className={styles.vendorStepTitle}>{section.title}</h3>
+                    <span className={styles.vendorStepTitle}>{section.title}</span>
                   </div>
                   <p
                     className={

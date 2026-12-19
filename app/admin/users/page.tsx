@@ -511,18 +511,18 @@ export default function AdminUsersPage() {
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
           <input className="admin-input" style={{ flex: "1 1 220px" }} type="email"
-            placeholder="Email tujuan" value={inviteEmail}
+            placeholder="Email tujuan" aria-label="Email tujuan" value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)} />
           <input className="admin-input" style={{ flex: "1 1 180px" }}
-            placeholder="Nama (boleh kosong)" value={inviteName}
+            placeholder="Nama (boleh kosong)" aria-label="Nama (boleh kosong)" value={inviteName}
             onChange={(e) => setInviteName(e.target.value)} />
-          <select className="admin-input" style={{ width: "auto" }} value={inviteKind}
+          <select className="admin-input" style={{ width: "auto" }} value={inviteKind} aria-label="Jenis akun undangan"
             onChange={(e) => setInviteKind(e.target.value as "personal" | "vendor")}>
             <option value="vendor">Vendor</option>
             <option value="personal">Pribadi</option>
           </select>
           <input className="admin-input" style={{ flex: "1 1 220px" }}
-            placeholder="Alasan undangan (wajib)" value={inviteReason}
+            placeholder="Alasan undangan (wajib)" aria-label="Alasan undangan (wajib)" value={inviteReason}
             onChange={(e) => setInviteReason(e.target.value)} />
           <button className="admin-btn admin-btn-primary" disabled={busy !== null}
             onClick={() => act("invite", async () => {
@@ -546,27 +546,27 @@ export default function AdminUsersPage() {
       <div className="admin-card" style={{ marginBottom: 20, padding: "0.75rem 1rem" }}>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <input className="admin-input" style={{ flex: "1 1 220px" }}
-            placeholder="Cari email, nama, usaha, WhatsApp…" value={search}
+            placeholder="Cari email, nama, usaha, WhatsApp…" aria-label="Cari email, nama, usaha, WhatsApp" value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <select className="admin-input" style={{ width: "auto" }} value={kind} onChange={(e) => { setKind(e.target.value); setPage(1); }}>
+          <select className="admin-input" style={{ width: "auto" }} value={kind} aria-label="Filter jenis akun" onChange={(e) => { setKind(e.target.value); setPage(1); }}>
             <option value="all">Semua jenis</option>
             <option value="vendor">Vendor</option>
             <option value="personal">Pribadi</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <select className="admin-input" style={{ width: "auto" }} value={status} aria-label="Filter status akun" onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
             <option value="all">Semua status</option>
             <option value="active">Aktif</option>
             <option value="pending_payment">Menunggu pembayaran</option>
             <option value="pending_onboarding">Onboarding</option>
             <option value="suspended">Dinonaktifkan</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }}>
+          <select className="admin-input" style={{ width: "auto" }} value={role} aria-label="Filter role akun" onChange={(e) => { setRole(e.target.value); setPage(1); }}>
             <option value="all">Semua role</option>
             <option value="member">Member</option>
             <option value="super_admin">Admin utama</option>
             <option value="operator">Operator</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={trial} onChange={(e) => { setTrial(e.target.value); setPage(1); }}>
+          <select className="admin-input" style={{ width: "auto" }} value={trial} aria-label="Filter trial akun" onChange={(e) => { setTrial(e.target.value); setPage(1); }}>
             <option value="all">Semua trial</option>
             <option value="available">Trial tersedia</option>
             <option value="active">Trial aktif</option>
@@ -574,7 +574,7 @@ export default function AdminUsersPage() {
             <option value="upgraded">Sudah upgrade</option>
             <option value="revoked">Trial dicabut</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={pageSize}
+          <select className="admin-input" style={{ width: "auto" }} value={pageSize} aria-label="Jumlah per halaman"
             onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
             {[10, 25, 50, 100].map((size) => (
               <option key={size} value={size}>{size}/halaman</option>
@@ -746,7 +746,7 @@ export default function AdminUsersPage() {
                 <input
                   className="admin-input"
                   inputMode="numeric"
-                  placeholder="Mis. 5120"
+                  placeholder="Mis. 5120" aria-label="5120"
                   value={storageOverrideMb}
                   onChange={(e) => setStorageOverrideMb(e.target.value)}
                   style={{ width: 140 }}
@@ -758,7 +758,7 @@ export default function AdminUsersPage() {
                   className="admin-input"
                   value={storageOverrideReason}
                   onChange={(e) => setStorageOverrideReason(e.target.value)}
-                  placeholder="Mis. klien korporat, disetujui 19 Des"
+                  placeholder="Mis. klien korporat, disetujui 19 Des" aria-label="klien korporat, disetujui 19 Des"
                 />
               </label>
               <button
@@ -945,10 +945,10 @@ export default function AdminUsersPage() {
             <div>
               <strong>Sesuaikan kredit vendor</strong>
               <input className="admin-input" style={{ marginTop: 8 }} inputMode="numeric"
-                placeholder="Delta, mis. 5 atau -2" value={creditDelta}
+                placeholder="Delta, mis. 5 atau -2" aria-label="Delta, mis. 5 atau -2" value={creditDelta}
                 onChange={(e) => setCreditDelta(e.target.value)} />
               <input className="admin-input" style={{ marginTop: 8 }}
-                placeholder="Alasan (wajib)" value={creditReason}
+                placeholder="Alasan (wajib)" aria-label="Alasan (wajib)" value={creditReason}
                 onChange={(e) => setCreditReason(e.target.value)} />
               <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
                 onClick={() => {
@@ -968,7 +968,7 @@ export default function AdminUsersPage() {
 
             <div>
               <strong>Beri plan kredit manual</strong>
-              <select className="admin-input" style={{ marginTop: 8 }} value={grantPlan}
+              <select className="admin-input" style={{ marginTop: 8 }} value={grantPlan} aria-label="Plan vendor yang diberikan"
                 onChange={(e) => setGrantPlan(e.target.value as VendorPlanCode)}>
                 {Object.values(VENDOR_PLANS).map((plan) => (
                   <option key={plan.code} value={plan.code}>
@@ -977,7 +977,7 @@ export default function AdminUsersPage() {
                 ))}
               </select>
               <input className="admin-input" style={{ marginTop: 8 }}
-                placeholder="Alasan (wajib)" value={grantReason}
+                placeholder="Alasan (wajib)" aria-label="Alasan (wajib)" value={grantReason}
                 onChange={(e) => setGrantReason(e.target.value)} />
               <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
                 onClick={() => {
@@ -997,7 +997,7 @@ export default function AdminUsersPage() {
 
             <div>
               <strong>Beri paket pribadi manual</strong>
-              <select className="admin-input" style={{ marginTop: 8 }} value={grantPackage}
+              <select className="admin-input" style={{ marginTop: 8 }} value={grantPackage} aria-label="Paket pribadi yang diberikan"
                 onChange={(e) => setGrantPackage(e.target.value as PersonalPackageCode)}>
                 {Object.values(PERSONAL_PACKAGES).map((plan) => (
                   <option key={plan.code} value={plan.code}>
@@ -1005,7 +1005,7 @@ export default function AdminUsersPage() {
                   </option>
                 ))}
               </select>
-              <select className="admin-input" style={{ marginTop: 8 }} value={grantPackageTarget}
+              <select className="admin-input" style={{ marginTop: 8 }} value={grantPackageTarget} aria-label="Undangan tujuan paket"
                 onChange={(e) => setGrantPackageTarget(e.target.value)}>
                 <option value="">Tanpa target (hak buat 1 undangan)</option>
                 {detail.invitations
@@ -1017,7 +1017,7 @@ export default function AdminUsersPage() {
                   ))}
               </select>
               <input className="admin-input" style={{ marginTop: 8 }}
-                placeholder="Alasan (wajib)" value={grantPackageReason}
+                placeholder="Alasan (wajib)" aria-label="Alasan (wajib)" value={grantPackageReason}
                 onChange={(e) => setGrantPackageReason(e.target.value)} />
               <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
                 onClick={() => {
@@ -1042,7 +1042,7 @@ export default function AdminUsersPage() {
             <div>
               <strong>Catatan internal</strong>
               <textarea className="admin-input" style={{ marginTop: 8, minHeight: 76 }}
-                placeholder="Catatan admin utama (tidak terlihat member)" value={notes}
+                placeholder="Catatan admin utama (tidak terlihat member)" aria-label="Catatan admin utama (tidak terlihat member)" value={notes}
                 onChange={(e) => setNotes(e.target.value)} />
               <button className="admin-btn admin-btn-ghost" style={{ marginTop: 8 }} disabled={busy !== null}
                 onClick={() => act("notes", async () => {

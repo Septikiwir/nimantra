@@ -51,6 +51,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
   const [error, setError] = useState("");
   const [notAdmin, setNotAdmin] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { showToast, toastNode } = useToast();
   const [intent, setIntent] = useState<ReturnType<typeof intentFromLocation>>(null);
   const signupEnabled = publicSignupEnabled();
@@ -136,7 +137,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
             className="inline-flex items-center justify-center w-16 h-16 text-white text-2xl font-bold rounded-2xl shadow-lg mb-4"
             style={{
               background: isAdmin
-                ? "linear-gradient(135deg, #059669, #047857)"
+                ? "linear-gradient(135deg, #047857, #065f46)"
                 : "linear-gradient(135deg, #0156fc, #0139a8)",
             }}
           >
@@ -155,7 +156,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
         <div className="admin-card">
           <form onSubmit={handleLogin} className="admin-login-form">
             {error && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-red-600 text-sm font-medium" role="alert">
+              <div id="login-error" className="p-3 rounded-lg bg-red-50 border border-red-100 text-red-700 text-sm font-medium" role="alert">
                 {error}
                 {notAdmin && (
                   <>
@@ -178,22 +179,38 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
                 placeholder={isAdmin ? "admin@nimantra.id" : "nama@email.com"}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={Boolean(error) || undefined}
+                aria-describedby={error ? "login-error" : undefined}
                 required
               />
             </div>
 
             <div className="admin-form-group">
               <label className="admin-label" htmlFor="password">Kata Sandi</label>
+              <div style={{ position: "relative" }}>
               <input
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 className="admin-input"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                aria-invalid={Boolean(error) || undefined}
+                aria-describedby={error ? "login-error" : undefined}
+                style={{ paddingRight: 52 }}
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                aria-pressed={showPassword}
+                style={{ position: "absolute", right: 2, top: "50%", transform: "translateY(-50%)", width: 44, height: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", cursor: "pointer", color: "#475569", fontSize: 13, fontWeight: 600 }}
+              >
+                {showPassword ? "Sembunyi" : "Lihat"}
+              </button>
+              </div>
             </div>
 
             <button
@@ -205,9 +222,13 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
                   : { background: "linear-gradient(135deg, #0156fc, #0148d2)" }
               }
               disabled={loading}
+              aria-label={loading ? "Sedang masuk" : undefined}
             >
               {loading ? (
-                <span className="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <>
+                  <span aria-hidden="true" className="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Sedang masuk…</span>
+                </>
               ) : (
                 "Masuk"
               )}
