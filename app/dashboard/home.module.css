@@ -61,7 +61,7 @@
   min-width: 26px; height: 24px; padding: 0 8px; border-radius: 999px;
   background: var(--member-blue-100); color: var(--member-blue-800);
   font-size: 0.78rem; font-weight: 800; vertical-align: 2px;
-}
+ font-variant-numeric: tabular-nums; }
 .textLink { color: var(--member-blue-700); font-weight: 700; font-size: 0.9rem; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .textLink:hover { text-decoration: underline; }
 

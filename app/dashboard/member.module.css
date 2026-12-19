@@ -222,7 +222,7 @@
 .statusAction {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   margin-top: 12px;
   padding: 8px 16px;
   border-radius: 999px;
@@ -440,8 +440,8 @@
 }
 
 .topbarAvatar {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 13px;
@@ -508,7 +508,7 @@
   transition: background-color 160ms ease;
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--member-blue-600);
@@ -605,6 +605,9 @@
   position: fixed;
   left: 12px;
   right: 12px;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 61;
   padding: 12px;
@@ -633,7 +636,7 @@
 
 .shell :global(.admin-btn) {
   border-radius: 999px;
-  min-height: 42px;
+  min-height: 44px;
 }
 
 .shell :global(.admin-btn-primary) {
@@ -2361,4 +2364,45 @@
 .shell :global(.member-logo-upload:focus-within) {
   outline: 2px solid var(--member-blue-600);
   outline-offset: 2px;
+}
+
+/* ── Aksesibilitas permukaan member (audit Tahap F) ──
+   Semua scoped .shell agar dashboard admin tidak berubah. */
+.shell { touch-action: manipulation; }
+.shell :global(.member-sr-only) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+/* Teks bantuan/placeholder/label statistik: #94a3b8 hanya 2,56:1 */
+.shell :global(.admin-helper),
+.shell :global(.admin-stat-label),
+.shell :global(.admin-cell-sub) { color: var(--member-muted); }
+.shell :global(.admin-input::placeholder),
+.shell :global(.admin-textarea::placeholder) { color: #64748b; }
+/* Fokus toggle switch terlihat */
+.shell :global(.admin-toggle input:focus-visible + .admin-toggle-track) {
+  outline: 2px solid var(--member-blue-600); outline-offset: 2px;
+}
+/* Checkbox polos lebih besar; toggle tetap 0x0 */
+.shell :global(input[type="checkbox"]) {
+  width: 20px; height: 20px; accent-color: var(--member-blue-600); flex: none;
+}
+.shell :global(.admin-toggle input[type="checkbox"]) { width: 0; height: 0; }
+/* Panel notifikasi tidak terpotong di layar sempit */
+@media (max-width: 640px) {
+  .shell :global(.member-notif-panel) {
+    width: calc(100vw - 32px) !important;
+    right: -56px !important;
+  }
+}
+/* Angka sejajar di badge/hitung */
+.shell :global(.member-guest-tab-count) { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .shell :global(.animate-fade-in),
+  .shell :global(.admin-modal-overlay),
+  .shell :global(.admin-modal) { animation: none; }
+  .shell :global(.admin-btn),
+  .shell :global(.admin-input),
+  .shell :global(.admin-select),
+  .shell :global(.admin-textarea) { transition: none; }
 }

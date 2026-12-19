@@ -187,7 +187,7 @@ export default function StorageBrandingPanel({
     <>
       {member && toastNode}
       <div className={member ? "admin-card member-storage-card" : "admin-card"} style={{ marginBottom: 20 }}>
-        <strong className={member ? "member-panel-title" : undefined}>
+        <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>
           {member && accountKind !== "vendor" ? "Storage Saya" : "Storage akun"}
         </strong>
         {!storage ? (
@@ -270,7 +270,7 @@ export default function StorageBrandingPanel({
 
       {accountKind === "vendor" && (
         <div className={member ? "admin-card member-branding-card" : "admin-card"} style={{ marginBottom: 20 }}>
-          <strong className={member ? "member-panel-title" : undefined}>Branding vendor</strong>
+          <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>Branding vendor</strong>
           {member && (
             <p className="admin-p" style={{ marginTop: 6 }}>
               Nama, logo, warna, dan tautan di sini dipakai undangan klien

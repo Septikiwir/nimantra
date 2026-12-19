@@ -307,7 +307,7 @@ export default function PersonalPackagePanel({
   if (loading) {
     return (
       <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }} aria-busy="true">
-        <div className="admin-skeleton h-6 w-48" aria-label="Memuat paket pribadi" />
+        <div className="admin-skeleton h-6 w-48" role="status" aria-label="Memuat paket pribadi" />
       </div>
     );
   }
@@ -319,7 +319,7 @@ export default function PersonalPackagePanel({
   return (
     <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }}>
       {member && toastNode}
-      <strong className={member ? "member-panel-title" : undefined}>
+      <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>
         {member ? "Pilih Paket Pribadi" : "Paket pribadi"}
       </strong>
       {member && (
@@ -473,7 +473,9 @@ export default function PersonalPackagePanel({
                   }
                   style={
                     member
-                      ? { opacity: allowed ? 1 : 0.55 }
+                      ? allowed
+                        ? undefined
+                        : { background: "var(--member-surface-soft, #f1f5f9)" }
                       : {
                           border:
                             intentPackage === plan.code
@@ -559,7 +561,7 @@ export default function PersonalPackagePanel({
 
           {orders.length > 0 && (
             <div style={{ marginTop: 14 }}>
-              <strong>Riwayat order paket</strong>
+              <strong role={member ? "heading" : undefined} aria-level={member ? 3 : undefined}>Riwayat order paket</strong>
               {orders.slice(0, 8).map((order) => (
                 <div
                   key={order.id}

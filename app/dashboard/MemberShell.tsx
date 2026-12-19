@@ -123,13 +123,22 @@ export default function MemberShell({
   const isFormPage =
     pathname.startsWith("/dashboard/new") || pathname.startsWith("/dashboard/edit");
 
+  const sheetRef = React.useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = React.useRef<HTMLButtonElement | null>(null);
+
   React.useEffect(() => {
     if (!sheetOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSheetOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    sheetRef.current
+      ?.querySelector<HTMLElement>("a[href], button")
+      ?.focus();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      menuButtonRef.current?.focus();
+    };
   }, [sheetOpen]);
 
   const navItems = [
@@ -298,6 +307,7 @@ export default function MemberShell({
               href={item.href}
               className={`${styles.navLink} ${isActive(item) ? styles.navLinkActive : ""}`}
               aria-current={isActive(item) ? "page" : undefined}
+              aria-label={item.name}
               title={item.name}
             >
               {item.icon}
@@ -305,7 +315,7 @@ export default function MemberShell({
               {isActive(item) && <span className={styles.navDot} aria-hidden="true" />}
             </Link>
           ))}
-          <Link href="/dashboard/new" className={styles.createBtn}>
+          <Link href="/dashboard/new" className={styles.createBtn} aria-label="Buat Undangan">
             {ICONS.plus}
             <span>Buat Undangan</span>
           </Link>
@@ -375,7 +385,7 @@ export default function MemberShell({
           </Link>
         </header>
 
-        <main id="konten-member" className={styles.content}>
+        <main id="konten-member" className={styles.content} tabIndex={-1}>
           <WorkspaceChrome accountRole={account.role} />
           {banner && (
             <div
@@ -430,6 +440,7 @@ export default function MemberShell({
           </Link>
           <button
             type="button"
+            ref={menuButtonRef}
             className={styles.bottomItem}
             aria-haspopup="dialog"
             aria-expanded={sheetOpen}
@@ -444,7 +455,7 @@ export default function MemberShell({
       {sheetOpen && (
         <>
           <div className={styles.sheetBackdrop} onClick={() => setSheetOpen(false)} />
-          <div className={styles.sheet} role="dialog" aria-modal="true" aria-label="Menu dashboard">
+          <div ref={sheetRef} className={styles.sheet} role="dialog" aria-modal="true" aria-label="Menu dashboard">
             <div className={styles.sheetTitle}>
               {account.displayName || email || "Akun saya"}
             </div>

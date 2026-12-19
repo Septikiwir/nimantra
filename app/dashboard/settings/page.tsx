@@ -154,7 +154,11 @@ export default function MemberSettingsPage() {
       </header>
 
       {notice && (
-        <div className={`admin-alert ${notice.type}`} role="status" aria-live="polite">
+        <div
+          className={`admin-alert ${notice.type}`}
+          role={notice.type === "error" ? "alert" : "status"}
+          aria-live={notice.type === "error" ? "assertive" : "polite"}
+        >
           <span>{notice.text}</span>
           <button
             type="button"
@@ -268,6 +272,7 @@ export default function MemberSettingsPage() {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Minimal 8 karakter, huruf dan angka"
+                  aria-describedby="member-password-checks"
                   required
                 />
                 <button
@@ -279,15 +284,18 @@ export default function MemberSettingsPage() {
                   {showPassword ? "Sembunyikan" : "Tampilkan"}
                 </button>
               </div>
-              <ul className="member-settings-checks" aria-label="Syarat kata sandi">
+              <ul className="member-settings-checks" id="member-password-checks" aria-label="Syarat kata sandi">
                 <li className={longEnough ? "ok" : undefined}>
                   {longEnough ? "✓" : "•"} Minimal 8 karakter
+                  <span className="member-sr-only">{longEnough ? " (terpenuhi)" : " (belum terpenuhi)"}</span>
                 </li>
                 <li className={hasLetterAndNumber ? "ok" : undefined}>
                   {hasLetterAndNumber ? "✓" : "•"} Mengandung huruf dan angka
+                  <span className="member-sr-only">{hasLetterAndNumber ? " (terpenuhi)" : " (belum terpenuhi)"}</span>
                 </li>
                 <li className={confirm && password === confirm ? "ok" : undefined}>
                   {confirm && password === confirm ? "✓" : "•"} Konfirmasi sama
+                  <span className="member-sr-only">{confirm && password === confirm ? " (terpenuhi)" : " (belum terpenuhi)"}</span>
                 </li>
               </ul>
             </div>

@@ -190,7 +190,7 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
     <section className={member ? "admin-card member-team-card" : "admin-card"} style={{ marginBottom: 20 }} aria-label="Tim workspace">
       {member && toastNode}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
-        <strong style={{ fontSize: 16 }}>Tim Workspace</strong>
+        <strong style={{ fontSize: 16 }} role="heading" aria-level={2}>Tim Workspace</strong>
         {team && !member && (
           <span className="admin-badge admin-badge-blue">
             Seat {team.seatsUsed}/{team.seatLimit} termasuk pemilik
@@ -263,7 +263,8 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
                 padding: "10px 12px",
                 border: "1px solid var(--color-admin-border, #e2e8f0)",
                 borderRadius: 12,
-                opacity: member.status === "revoked" ? 0.55 : 1,
+                background:
+                  member.status === "revoked" ? "var(--member-surface-soft, #f1f5f9)" : undefined,
               }}
             >
               <span style={{ fontWeight: 600, overflowWrap: "anywhere" }}>{member.email}</span>

@@ -296,7 +296,7 @@ export default function VendorCreditPanel({
   if (loading) {
     return (
       <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }} aria-busy="true">
-        <div className="admin-skeleton h-6 w-48" aria-label="Memuat saldo kredit" />
+        <div className="admin-skeleton h-6 w-48" role="status" aria-label="Memuat saldo kredit" />
       </div>
     );
   }
@@ -305,7 +305,7 @@ export default function VendorCreditPanel({
   return (
     <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }}>
       {member && toastNode}
-      <strong className={member ? "member-panel-title" : undefined}>
+      <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>
         {member ? "Kredit Vendor" : "Kredit undangan"}
       </strong>
       {member && !schemaMissing && (
@@ -487,7 +487,7 @@ export default function VendorCreditPanel({
 
           {orders.length > 0 && (
             <div style={{ marginTop: 14 }}>
-              <strong>Order terakhir</strong>
+              <strong role={member ? "heading" : undefined} aria-level={member ? 3 : undefined}>Order terakhir</strong>
               {orders.slice(0, 5).map((order) => (
                 <div
                   key={order.id}

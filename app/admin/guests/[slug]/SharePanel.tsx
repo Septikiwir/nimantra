@@ -230,6 +230,8 @@ export default function SharePanel({
         </h2>
         <button
           className="admin-btn admin-btn-ghost"
+          aria-expanded={showTemplate}
+          aria-controls="share-template"
           onClick={() => setShowTemplate((value) => !value)}
         >
           {showTemplate ? "Tutup Template Teks" : "Template Teks"}
@@ -292,12 +294,14 @@ export default function SharePanel({
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button
             className={`admin-btn ${showBulk ? "admin-btn-ghost" : "admin-btn-primary"}`}
+            aria-pressed={!showBulk}
             onClick={() => { setShowBulk(false); setFieldWarning(""); }}
           >
             Satu Tamu
           </button>
           <button
             className={`admin-btn ${showBulk ? "admin-btn-primary" : "admin-btn-ghost"}`}
+            aria-pressed={showBulk}
             onClick={() => { setShowBulk(true); setFieldWarning(""); }}
           >
             Tempel Banyak Nama
@@ -390,7 +394,7 @@ export default function SharePanel({
       )}
 
       {loading ? (
-        <div className="admin-skeleton h-5 w-48" style={{ marginTop: 16 }} aria-label="Memuat daftar tamu share" />
+        <div className="admin-skeleton h-5 w-48" style={{ marginTop: 16 }} role="status" aria-label="Memuat daftar tamu share" />
       ) : guests.length === 0 ? (
         <p className="admin-p" style={{ marginTop: 16 }}>
           Belum ada daftar tamu share. Tambahkan nama tamu untuk membuat link

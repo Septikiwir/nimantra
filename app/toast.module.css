@@ -1,7 +1,7 @@
 /* Toast notification bersama: kanan atas di semua permukaan pengguna. */
 .toast {
   position: fixed;
-  top: 20px;
+  top: calc(20px + env(safe-area-inset-top, 0px));
   right: 20px;
   z-index: 9999;
   display: flex;
