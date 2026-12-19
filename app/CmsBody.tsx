@@ -2,7 +2,8 @@ import { parseCmsBlocks } from "@/lib/blog-seo";
 import styles from "./page.module.css";
 
 // Badan teks CMS adalah teks polos: tanpa HTML mentah, sehingga copy
-// dari CMS aman dan terstruktur rapi (## subjudul, - daftar, 1. urutan, > kutipan).
+// dari CMS aman dan terstruktur rapi (## subjudul, - daftar, 1. urutan,
+// > kutipan, ![alt](url "caption") foto dari storage Nimantra).
 export default function CmsBody({ body }: { body: string }) {
   const blocks = parseCmsBlocks(body);
 
@@ -46,6 +47,17 @@ export default function CmsBody({ body }: { body: string }) {
                 <li key={j}>{item}</li>
               ))}
             </ol>
+          );
+        }
+        if (block.type === "image") {
+          return (
+            <figure key={i}>
+              {/* Foto sudah WebP terkompresi dari jalur upload; img polos
+                  menghindari optimizer mengunduh ulang dari storage. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={block.src} alt={block.alt} loading="lazy" decoding="async" />
+              {block.caption && <figcaption>{block.caption}</figcaption>}
+            </figure>
           );
         }
         return <p key={i}>{block.text}</p>;

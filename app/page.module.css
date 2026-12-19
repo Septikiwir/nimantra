@@ -3913,6 +3913,26 @@
   margin: 0;
 }
 
+.partnerBody figure {
+  margin: 26px 0;
+}
+
+.partnerBody figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--rm-radius-sm);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+}
+
+.partnerBody figcaption {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--rm-slate-300);
+  text-align: center;
+}
+
 .articleAuthorBox {
   margin-top: 38px;
   padding: 24px;

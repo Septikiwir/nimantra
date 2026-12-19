@@ -65,7 +65,65 @@ export type CmsBlock =
   | { type: "p"; text: string }
   | { type: "blockquote"; text: string }
   | { type: "ul"; items: string[] }
-  | { type: "ol"; items: string[] };
+  | { type: "ol"; items: string[] }
+  | { type: "image"; src: string; alt: string; caption: string };
+
+/**
+ * Foto di dalam isi artikel hanya boleh berasal dari storage Nimantra
+ * sendiri (folder blog hasil unggahan admin utama) atau aset lokal situs.
+ * Host eksternal ditolak agar isi CMS tidak bisa menanam gambar pihak
+ * ketiga (pelacak, konten berubah, atau media undangan pasangan lain).
+ */
+export function isAllowedCmsImageUrl(value: string): boolean {
+  const url = value.trim();
+  if (/^\/(categories|blog)\/[A-Za-z0-9._/-]+\.(?:jpe?g|png|webp|avif)$/i.test(url)) {
+    return !url.includes("..");
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:") return false;
+  if (!/^[a-z0-9]+\.supabase\.co$/i.test(parsed.hostname)) return false;
+  return /^\/storage\/v1\/object\/public\/invitations\/account-[0-9a-f-]{36}\/blog\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|avif)$/i.test(
+    parsed.pathname
+  );
+}
+
+const CMS_IMAGE_LINE = /^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/;
+
+function cleanImageText(value: string, max: number): string {
+  return value.replace(/[\[\]"]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+/** Baris markdown foto yang disisipkan editor blog ke isi artikel. */
+export function buildCmsImageMarkdown(input: {
+  src: string;
+  alt: string;
+  caption?: string;
+}): string {
+  const caption = cleanImageText(input.caption ?? "", 200);
+  const alt = cleanImageText(input.alt, 160) || caption || "Foto artikel";
+  return caption
+    ? `![${alt}](${input.src} "${caption}")`
+    : `![${alt}](${input.src})`;
+}
+
+/**
+ * Buang baris foto ber-host tidak diizinkan dari badan CMS (dipakai saat
+ * normalisasi dokumen CMS tersimpan, sebelum sampai ke halaman publik).
+ */
+export function sanitizeCmsBodyImages(body: string): string {
+  return body
+    .split("\n")
+    .filter((rawLine) => {
+      const match = rawLine.trim().match(CMS_IMAGE_LINE);
+      return !match || isAllowedCmsImageUrl(match[2]);
+    })
+    .join("\n");
+}
 
 export type ArticleHeading = {
   level: 2 | 3;
@@ -76,7 +134,9 @@ export type ArticleHeading = {
 /**
  * Parse plain CMS text cleanly without accepting arbitrary HTML markup.
  * Supports `## heading`, `### subheading`, `> callout`, `- bullet`, `1. step`,
- * and paragraph lines separated by newlines.
+ * `![alt](url "caption")` photos from Nimantra storage, and paragraph
+ * lines separated by newlines. Photo lines with a disallowed host are
+ * dropped, never rendered.
  */
 export function parseCmsBlocks(body: string): CmsBlock[] {
   const blocks: CmsBlock[] = [];
@@ -92,6 +152,21 @@ export function parseCmsBlocks(body: string): CmsBlock[] {
   for (const rawLine of body.split("\n")) {
     const line = rawLine.trim();
     if (!line) continue;
+
+    const imageMatch = line.match(CMS_IMAGE_LINE);
+    if (imageMatch) {
+      const [, rawAlt, src, rawCaption] = imageMatch;
+      if (isAllowedCmsImageUrl(src)) {
+        const caption = cleanImageText(rawCaption ?? "", 200);
+        blocks.push({
+          type: "image",
+          src,
+          alt: cleanImageText(rawAlt, 160) || caption || "Foto artikel",
+          caption,
+        });
+      }
+      continue;
+    }
 
     if (line.startsWith("### ")) {
       const text = line.slice(4).trim();
@@ -153,6 +228,7 @@ export function extractArticleStats(body: string): {
   }
 
   const cleanWords = body
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/[#>-]/g, " ")
     .trim()
     .split(/\s+/)

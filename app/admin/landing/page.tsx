@@ -1,7 +1,10 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useToast } from "@/app/Toast";
 import { adminFetch } from "@/lib/admin-client";
+import { buildCmsImageMarkdown, parseCmsBlocks } from "@/lib/blog-seo";
+import { authHeaders } from "@/lib/client-auth";
 import {
   DEFAULT_LANDING_CONTENT,
   type LandingContent,
@@ -221,6 +224,225 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
     >
       + {label}
     </button>
+  );
+}
+
+/**
+ * Editor isi artikel blog dengan unggah foto di dalam isi (bukan cover).
+ * Foto naik lewat /api/upload folder blog (WebP terkompresi, khusus admin
+ * utama) lalu disisipkan sebagai baris ![alt](url "caption") di posisi
+ * kursor textarea; alt/caption tetap bisa diedit langsung di teksnya.
+ */
+function BlogBodyEditor({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { showToast, toastNode } = useToast();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [alt, setAlt] = useState("");
+  const [caption, setCaption] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const bodyFocusedRef = useRef(false);
+  const images = parseCmsBlocks(value).filter(
+    (block): block is Extract<typeof block, { type: "image" }> => block.type === "image"
+  );
+
+  async function uploadPhoto(file: File) {
+    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) {
+      showToast("warning", "Foto artikel harus gambar JPG, PNG, WebP, atau AVIF.");
+      return;
+    }
+    if (file.size === 0 || file.size > 50 * 1024 * 1024) {
+      showToast("warning", "Ukuran foto harus antara 1 byte dan 50 MB.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("path", `blog/blog/${file.name}`);
+      const response = await fetch("/api/upload", {
+        method: "POST",
+        headers: await authHeaders(),
+        body: formData,
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.publicUrl) {
+        throw new Error(payload?.error || "Gagal mengunggah foto artikel.");
+      }
+      const fallbackAlt = file.name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[-_]+/g, " ")
+        .trim();
+      const markdown = buildCmsImageMarkdown({
+        src: payload.publicUrl,
+        alt: alt.trim() || fallbackAlt,
+        caption: caption.trim(),
+      });
+      const textarea = textareaRef.current;
+      // Belum pernah klik isi artikel: sisipkan di akhir, bukan di awal.
+      const cursor = bodyFocusedRef.current
+        ? (textarea?.selectionStart ?? value.length)
+        : value.length;
+      const before = value.slice(0, cursor).replace(/\n*$/, "");
+      const after = value.slice(cursor).replace(/^\n*/, "");
+      const next = [before, markdown, after].filter(Boolean).join("\n\n");
+      onChange(next);
+      setAlt("");
+      setCaption("");
+      showToast(
+        "success",
+        "Foto terunggah dan disisipkan ke isi artikel. Simpan perubahan agar tampil di publik."
+      );
+      requestAnimationFrame(() => {
+        textarea?.focus();
+        const position = before ? before.length + 2 + markdown.length : markdown.length;
+        textarea?.setSelectionRange(position, position);
+      });
+    } catch (error) {
+      showToast(
+        "error",
+        error instanceof Error ? error.message : "Gagal mengunggah foto artikel."
+      );
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  function removeImage(src: string) {
+    const next = value
+      .split("\n")
+      .filter((line) => !line.includes(`](${src}`))
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    onChange(next);
+    showToast("success", "Foto dihapus dari isi artikel. Simpan perubahan agar tampil di publik.");
+  }
+
+  return (
+    <div style={{ display: "grid", gap: "0.4rem" }}>
+      {toastNode}
+      <label style={{ display: "grid", gap: "0.4rem" }}>
+        <span className="admin-label">Isi artikel</span>
+        <textarea
+          ref={textareaRef}
+          className="admin-input"
+          value={value}
+          rows={7}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => {
+            bodyFocusedRef.current = true;
+          }}
+        />
+        <span className="admin-helper">
+          Baris kosong memisah paragraf. Gunakan ## untuk subjudul, ### untuk sub-poin,
+          - untuk daftar poin, 1. untuk daftar bernomor, dan &gt; untuk sorotan.
+          Foto disisipkan lewat tombol di bawah, di posisi kursor.
+        </span>
+      </label>
+      <div
+        style={{
+          border: "1px dashed var(--color-admin-border, #e2e8f0)",
+          borderRadius: 12,
+          padding: "0.9rem 1rem",
+          display: "grid",
+          gap: "0.75rem",
+          background: "#fff",
+        }}
+      >
+        <span style={{ fontSize: "0.88rem", fontWeight: 650, color: "var(--color-admin-text, #0f172a)" }}>
+          Foto di dalam artikel
+        </span>
+        <div style={grid}>
+          <Field
+            label="Teks alt foto"
+            optional
+            placeholder="Contoh: Dekorasi pelaminan bernuansa sage"
+            helper="Dibaca pembaca layar dan mesin pencari."
+            value={alt}
+            onChange={setAlt}
+          />
+          <Field
+            label="Caption foto"
+            optional
+            placeholder="Contoh: Contoh dekorasi untuk tema sage."
+            helper="Tampil di bawah foto pada artikel publik."
+            value={caption}
+            onChange={setCaption}
+          />
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            aria-label="Pilih foto artikel"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void uploadPhoto(file);
+            }}
+          />
+          <button
+            type="button"
+            className="admin-btn admin-btn-ghost"
+            disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+          >
+            {uploading ? "Mengunggah…" : "Unggah foto ke isi artikel"}
+          </button>
+          <span className="admin-helper">
+            JPG, PNG, WebP, atau AVIF. Otomatis dikompresi menjadi WebP.
+          </span>
+        </div>
+        {images.length > 0 && (
+          <div style={{ display: "grid", gap: "0.5rem" }}>
+            <span className="admin-helper">{images.length} foto di isi artikel ini:</span>
+            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+              {images.map((image, index) => (
+                <figure key={`${image.src}-${index}`} style={{ margin: 0, width: 128 }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    loading="lazy"
+                    decoding="async"
+                    style={{
+                      width: 128,
+                      height: 88,
+                      objectFit: "cover",
+                      borderRadius: 10,
+                      border: "1px solid var(--color-admin-border, #e2e8f0)",
+                      display: "block",
+                    }}
+                  />
+                  <figcaption
+                    className="admin-helper"
+                    style={{ marginTop: "0.3rem", overflowWrap: "anywhere" }}
+                  >
+                    {image.caption || image.alt}
+                  </figcaption>
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn-danger"
+                    style={{ marginTop: "0.3rem" }}
+                    onClick={() => removeImage(image.src)}
+                  >
+                    Hapus foto
+                  </button>
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -734,12 +956,8 @@ export default function LandingCmsPage() {
               </div>
               <Field label="Judul artikel" value={article.title} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, title: v } : x)) })} />
               <Field label="Ringkasan" helper="Tampil di kartu artikel dan awal halaman artikel." textarea value={article.excerpt} onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, excerpt: v } : x)) })} />
-              <Field
-                label="Isi artikel"
-                textarea
-                rows={7}
+              <BlogBodyEditor
                 value={article.body}
-                helper="Baris kosong memisah paragraf. Gunakan ## untuk subjudul, ### untuk sub-poin, - untuk daftar poin, 1. untuk daftar bernomor, dan > untuk sorotan."
                 onChange={(v) => patch("blog", { ...content.blog, articles: content.blog.articles.map((x, j) => (j === i ? { ...x, body: v } : x)) })}
               />
             </ItemBox>

@@ -14,6 +14,7 @@
  * isi nomor asli di CMS (atau env NEXT_PUBLIC_WHATSAPP_NUMBER).
  */
 
+import { sanitizeCmsBodyImages } from "./blog-seo.ts";
 import { isTemplateId } from "./templates.ts";
 
 export type LandingTemplate = {
@@ -1017,7 +1018,10 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           title: cleanText(item.title, fallback.title, 240),
           excerpt: cleanText(item.excerpt, fallback.excerpt, MAX_LONG_TEXT),
           date: cleanText(item.date, fallback.date, 80),
-          body: cleanText(item.body, fallback.body, 8000),
+          // Batas lebih besar agar beberapa foto isi artikel (baris
+          // markdown URL storage) tidak terpotong; foto ber-host di luar
+          // storage Nimantra dibuang saat normalisasi.
+          body: sanitizeCmsBodyImages(cleanText(item.body, fallback.body, 20000)),
         };
       }),
     },

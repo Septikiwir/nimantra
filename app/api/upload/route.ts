@@ -54,10 +54,11 @@ const CONVERTIBLE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"
 
 function imageProfile(folder: string, hint: string) {
   if (folder === "gallery" || folder === "story") return { maxWidth: 1200, quality: 80 };
+  if (folder === "blog") return { maxWidth: 1600, quality: 88 };
   if (hint.includes("logo")) return { maxWidth: 800, quality: 90 };
   return { maxWidth: 1600, quality: 88 };
 }
-const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quote", "branding"];
+const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quote", "branding", "blog"];
 const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 
 export async function POST(request: Request) {
@@ -99,6 +100,16 @@ export async function POST(request: Request) {
     const segments = requestedPath.split("/").filter(Boolean);
     const folder = segments[1] || "";
     const isBrandingUpload = folder === "branding";
+    // Foto isi artikel blog: hanya admin utama (CMS Konten Website memang
+    // khusus admin utama), tidak terikat slug undangan, folder akun
+    // ditentukan server dari sesi (anti-IDOR seperti branding).
+    const isBlogUpload = folder === "blog";
+    if (isBlogUpload && !isSuperAdmin(auth.account)) {
+      return NextResponse.json(
+        { error: "Foto blog hanya bisa diunggah admin utama." },
+        { status: 403 }
+      );
+    }
     // Logo branding tidak terikat slug undangan: folder akun ditentukan
     // server dari workspace tervalidasi (owner/admin staf), segmen slug
     // dari browser diabaikan (anti-IDOR).
@@ -112,7 +123,9 @@ export async function POST(request: Request) {
     }
     const slug = isBrandingUpload
       ? `account-${workspace?.ownerId ?? auth.userId}`
-      : (segments[0] || "").toLowerCase();
+      : isBlogUpload
+        ? `account-${auth.userId}`
+        : (segments[0] || "").toLowerCase();
     if (isBrandingUpload) {
       if (workspace?.owner.account_kind !== "vendor") {
         return NextResponse.json(
@@ -126,6 +139,12 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+    }
+    if (isBlogUpload && (!file.type.startsWith("image/") || file.type === "image/gif")) {
+      return NextResponse.json(
+        { error: "Foto artikel harus gambar JPG, PNG, WebP, atau AVIF." },
+        { status: 400 }
+      );
     }
     if (
       segments.length < 2 ||
@@ -141,7 +160,7 @@ export async function POST(request: Request) {
     let existingEntitlement: string | null = null;
     let existingPackage: string | null = null;
     let existingInvitationId: string | null = null;
-    if (!isBrandingUpload) {
+    if (!isBrandingUpload && !isBlogUpload) {
       const { data: existing, error: existingError } = await auth.supabase
         .from("invitations")
         .select("id, owner_id, deleted_at, entitlement_type, package_code")
@@ -201,7 +220,7 @@ export async function POST(request: Request) {
     // pribadi video hanya Premium (musik terbuka semua paket berbayar).
     // Undangan yang sudah ada menentukan paketnya; undangan baru
     // mengikuti plan akun (hak paket lunas tercatat di current_plan).
-    if (!isBrandingUpload && workspace?.role !== "super_admin") {
+    if (!isBrandingUpload && !isBlogUpload && workspace?.role !== "super_admin") {
       const isVideo = file.type.startsWith("video/");
       const isAudio = file.type.startsWith("audio/");
       const trialInvitation =
