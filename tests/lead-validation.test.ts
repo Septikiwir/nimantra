@@ -9,7 +9,7 @@ test("order lead validates and normalizes whatsapp", () => {
     name: "Alya",
     whatsapp: "0812-3456-7890",
     couple: "Alya & Bima",
-    eventDate: "2026-09-26",
+    eventDate: "2027-09-26",
     themeCategory: "Floral Romantis",
     packageName: "Paket Favorit",
     website: "",
@@ -58,4 +58,13 @@ test("honeypot and unexpected fields are rejected", () => {
     validateLeadInput({ kind: "order", name: "A", whatsapp: "123" }).ok,
     false
   );
+});
+
+test("past event date is rejected, today is allowed", () => {
+  const base = { kind: "order", name: "Alya", whatsapp: "081234567890" };
+  const past = validateLeadInput({ ...base, eventDate: "2026-12-18" }, "2026-12-19");
+  assert.equal(past.ok, false);
+  if (!past.ok) assert.match(past.error, /tidak boleh sebelum hari ini/);
+  assert.equal(validateLeadInput({ ...base, eventDate: "2026-12-19" }, "2026-12-19").ok, true);
+  assert.equal(validateLeadInput({ ...base, eventDate: "2027-02-30" }, "2026-12-19").ok, false);
 });
