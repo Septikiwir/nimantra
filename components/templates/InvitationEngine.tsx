@@ -2467,7 +2467,7 @@ export default function InvitationEngine({
   const [showQr, setShowQr] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<{ type: "success" | "error" | "warning"; message: string } | null>(null);
   const [lightbox, setLightbox] = useState("");
   const [wishes, setWishes] = useState<Wish[]>(preview ? PREVIEW_WISHES : []);
   const [stats, setStats] = useState(preview ? { hadir: 12, tidak: 3 } : { hadir: 0, tidak: 0 });
@@ -2487,10 +2487,13 @@ export default function InvitationEngine({
     details: "Undangan pernikahan digital Nimantra",
   });
 
-  const showToast = useCallback((message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 3600);
-  }, []);
+  const showToast = useCallback(
+    (type: "success" | "error" | "warning", message: string) => {
+      setToast({ type, message });
+      window.setTimeout(() => setToast(null), 4500);
+    },
+    []
+  );
 
   // Guest name + QR token come from the query string (guest surface only).
   useEffect(() => {
@@ -2628,9 +2631,9 @@ export default function InvitationEngine({
   const copyText = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      showToast(`${label} disalin.`);
+      showToast("success", `${label} disalin.`);
     } catch {
-      showToast(`Salin manual: ${text}`);
+      showToast("warning", `Salin manual: ${text}`);
     }
   };
 
@@ -2659,7 +2662,7 @@ export default function InvitationEngine({
       a.download = `qr-${slug}.jpg`;
       a.click();
     } catch {
-      showToast("Kartu QR belum bisa diunduh. Coba tangkap layar sebagai cadangan.");
+      showToast("error", "Kartu QR belum bisa diunduh. Coba tangkap layar sebagai cadangan.");
     } finally {
       setExporting(false);
     }
@@ -2667,39 +2670,39 @@ export default function InvitationEngine({
 
   const submitRsvp = async (e: FormEvent) => {
     e.preventDefault();
-    if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.");
-    if (!rsvpName.trim()) return showToast("Isi nama terlebih dahulu.");
+    if (preview) return showToast("warning", "Mode pratinjau — kiriman tidak disimpan.");
+    if (!rsvpName.trim()) return showToast("warning", "Isi nama terlebih dahulu.");
     setSubmitting("rsvp");
     const { error } = await submitGuestRsvp(
       { name: rsvpName.trim(), attendance, slug },
       e
     );
     setSubmitting("");
-    if (error) return showToast("RSVP belum terkirim. Coba lagi sebentar lagi.");
+    if (error) return showToast("error", "RSVP belum terkirim. Coba lagi sebentar lagi.");
     setStats((s) =>
       attendance === "Hadir" ? { ...s, hadir: s.hadir + 1 } : { ...s, tidak: s.tidak + 1 }
     );
-    showToast("Terima kasih, konfirmasi kehadiranmu tersimpan.");
+    showToast("success", "Terima kasih, konfirmasi kehadiranmu tersimpan.");
   };
 
   const submitWish = async (e: FormEvent) => {
     e.preventDefault();
-    if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.");
+    if (preview) return showToast("warning", "Mode pratinjau — kiriman tidak disimpan.");
     if (!wishName.trim() || !wishMessage.trim())
-      return showToast("Isi nama dan ucapan terlebih dahulu.");
+      return showToast("warning", "Isi nama dan ucapan terlebih dahulu.");
     setSubmitting("wish");
     const { error } = await submitGuestWish(
       { name: wishName.trim(), message: wishMessage.trim(), slug },
       e
     );
     setSubmitting("");
-    if (error) return showToast("Ucapan belum terkirim. Coba lagi sebentar lagi.");
+    if (error) return showToast("error", "Ucapan belum terkirim. Coba lagi sebentar lagi.");
     setWishes((w) => [
       { id: `local-${Date.now()}`, name: wishName.trim(), message: wishMessage.trim(), created_at: new Date().toISOString() },
       ...w,
     ]);
     setWishMessage("");
-    showToast("Ucapanmu terkirim. Terima kasih atas doanya.");
+    showToast("success", "Ucapanmu terkirim. Terima kasih atas doanya.");
   };
 
   const quoteText =
@@ -3241,8 +3244,13 @@ export default function InvitationEngine({
       )}
 
       {toast && (
-        <div className={styles.toast} data-nimantra-toast role="status" aria-live="polite">
-          {toast}
+        <div
+          className={`${styles.toast} ${styles[`toast-${toast.type}`]}`}
+          data-nimantra-toast
+          role={toast.type === "success" ? "status" : "alert"}
+          aria-live={toast.type === "success" ? "polite" : "assertive"}
+        >
+          {toast.message}
         </div>
       )}
     </div>

@@ -10,6 +10,7 @@ import {
 } from "@/lib/account-client";
 import { intentLabel, publicSignupEnabled } from "@/lib/onboarding";
 import { supabase } from "@/lib/supabase";
+import { useToast } from "../Toast";
 import "../admin/admin.css";
 
 function GoogleLogo() {
@@ -49,6 +50,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
   const [error, setError] = useState("");
   const [notAdmin, setNotAdmin] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const { showToast, toastNode } = useToast();
   const [intent, setIntent] = useState<ReturnType<typeof intentFromLocation>>(null);
   const signupEnabled = publicSignupEnabled();
 
@@ -78,7 +80,9 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
       password,
     });
     if (error) {
-      setError(friendlyAuthError(error.message));
+      const message = friendlyAuthError(error.message);
+      setError(message);
+      showToast("error", message);
       setLoading(false);
       return;
     }
@@ -90,13 +94,16 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
         await supabase.auth.signOut();
         setNotAdmin(true);
         setError("Akun ini adalah akun pengguna, bukan admin. Masuk lewat halaman pengguna.");
+        showToast("warning", "Akun ini adalah akun pengguna, bukan admin. Masuk lewat halaman pengguna.");
         setLoading(false);
         return;
       }
       router.replace(isAdmin ? "/admin" : destinationForAccount(account, intent));
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memeriksa akun");
+      const message = err instanceof Error ? err.message : "Gagal memeriksa akun";
+      setError(message);
+      showToast("error", message);
       setLoading(false);
     }
   };
@@ -111,13 +118,16 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
       options: { redirectTo: callback.toString() },
     });
     if (error) {
-      setError(friendlyAuthError(error.message));
+      const message = friendlyAuthError(error.message);
+      setError(message);
+      showToast("error", message);
       setGoogleLoading(false);
     }
   };
 
   return (
     <div className="admin-body admin-login-shell">
+      {toastNode}
       <div className="admin-login-card-wrap animate-fade-in">
         <div className="text-center mb-8">
           <div
