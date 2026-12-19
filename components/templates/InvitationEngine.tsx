@@ -2475,9 +2475,9 @@ export default function InvitationEngine({
   const qrModalRef = useRef<HTMLDivElement | null>(null);
   const lightboxRef = useRef<HTMLDivElement | null>(null);
   useDialog(qrModalRef, showQr, () => setShowQr(false));
-  useDialog(lightboxRef, Boolean(lightbox), () => setLightbox(""));
   const [toast, setToast] = useState<{ type: "success" | "error" | "warning"; message: string } | null>(null);
   const [lightbox, setLightbox] = useState("");
+  useDialog(lightboxRef, Boolean(lightbox), () => setLightbox(""));
   const [wishes, setWishes] = useState<Wish[]>(preview ? PREVIEW_WISHES : []);
   const [stats, setStats] = useState(preview ? { hadir: 12, tidak: 3 } : { hadir: 0, tidak: 0 });
   const [rsvpName, setRsvpName] = useState("");
