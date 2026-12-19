@@ -23,6 +23,14 @@ import {
   validateTrialContent,
   validateVendorContent,
 } from "@/lib/trial";
+import {
+  templateAccess,
+  type PlanKey,
+} from "@/lib/entitlements";
+import {
+  buildBrandingSnapshot,
+  verifyContentStorageOwnership,
+} from "@/lib/server-entitlements";
 
 /**
  * Buat undangan. Pemilik dan entitlement selalu ditentukan server:
@@ -60,11 +68,53 @@ export async function POST(request: Request) {
   if (!validated.ok) {
     return NextResponse.json({ error: validated.error }, { status: 400 });
   }
-  const content = (validated.value.content || {}) as Record<string, unknown>;
+  const rawContent = (validated.value.content || {}) as Record<
+    string,
+    unknown
+  >;
+  // Snapshot branding tidak pernah dipercaya dari browser: dibuang di
+  // sini, lalu server membekukan snapshot sah bila vendor memilihnya.
+  const { brandingSnapshot: _ignoredBranding, ...content } = rawContent;
+  void _ignoredBranding;
+  const brandingEnabled =
+    Boolean(body) &&
+    typeof body === "object" &&
+    (body as Record<string, unknown>).brandingEnabled === true;
+
+  const tierError = (plan: PlanKey) => {
+    const access = templateAccess(plan, validated.value.template_version || "");
+    return access.allowed
+      ? null
+      : NextResponse.json({ error: access.message }, { status: 403 });
+  };
+  const brandingForbidden = () =>
+    NextResponse.json(
+      {
+        error:
+          "Branding vendor hanya untuk undangan vendor berplan. Akun pribadi, trial, dan internal tidak memakai white-label.",
+      },
+      { status: 403 }
+    );
+
+  if (!isSuperAdmin(auth.account)) {
+    const ownership = await verifyContentStorageOwnership(
+      auth.supabase,
+      auth.account,
+      content
+    );
+    if (!ownership.ok) {
+      return NextResponse.json(
+        { error: ownership.error },
+        { status: ownership.status }
+      );
+    }
+  }
 
   if (isSuperAdmin(auth.account)) {
+    if (brandingEnabled) return brandingForbidden();
     const ownedValue = {
       ...validated.value,
+      content,
       owner_id: auth.userId,
       entitlement_type: "internal",
       guest_submissions_enabled: true,
@@ -76,7 +126,7 @@ export async function POST(request: Request) {
     if (error && auth.account.legacy && isMissingInvitationOwnershipColumn(error)) {
       ({ data, error } = await auth.supabase
         .from("invitations")
-        .insert([validated.value])
+        .insert([{ ...validated.value, content }])
         .select());
     }
     if (error) {
@@ -91,6 +141,38 @@ export async function POST(request: Request) {
     if (!check.ok) {
       return NextResponse.json({ error: check.error }, { status: 400 });
     }
+    // Lot FIFO tertua yang akan terpotong menentukan tier/branding
+    // undangan ini, bukan plan terakhir yang dibeli akun.
+    const { data: nextLot } = await auth.supabase
+      .from("vendor_credit_lots")
+      .select("plan_code")
+      .eq("account_id", auth.userId)
+      .gt("credits_remaining", 0)
+      .gt("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: true })
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    const vendorPlan = (
+      typeof nextLot?.plan_code === "string" ? nextLot.plan_code : planCode
+    ) as PlanKey;
+    const vendorTierError = tierError(vendorPlan);
+    if (vendorTierError) return vendorTierError;
+    let vendorContent = content;
+    if (brandingEnabled) {
+      const branding = await buildBrandingSnapshot(
+        auth.supabase,
+        auth.account,
+        vendorPlan
+      );
+      if (!branding.ok) {
+        return NextResponse.json(
+          { error: branding.error },
+          { status: branding.status }
+        );
+      }
+      vendorContent = { ...content, brandingSnapshot: branding.snapshot };
+    }
     // Kunci idempotensi dari klien: retry pembuatan yang sama tidak
     // memotong kredit dua kali. Tanpa kunci, server membuatkan satu
     // untuk request ini saja (tetap atomik, hanya tidak bisa di-retry).
@@ -102,11 +184,15 @@ export async function POST(request: Request) {
       p_account_id: auth.userId,
       p_slug: validated.value.slug,
       p_template_version: validated.value.template_version,
-      p_content: content,
+      p_content: vendorContent,
       p_is_active: validated.value.is_active ?? true,
       p_idempotency_key: idempotencyKey,
     });
     if (error) {
+      if ((error.message || "").startsWith("TEMPLATE_TIER_LOCKED")) {
+        return tierError(vendorPlan) ??
+          NextResponse.json({ error: "Template terkunci untuk plan ini." }, { status: 403 });
+      }
       const mapped = mapRpcError(error);
       if (mapped.status >= 500) {
         console.error("[invitations] vendor credit create failed:", error.message);
@@ -144,6 +230,11 @@ export async function POST(request: Request) {
       if (!check.ok) {
         return NextResponse.json({ error: check.error }, { status: 400 });
       }
+      if (brandingEnabled) return brandingForbidden();
+      const personalTierError = tierError(
+        entitlement.product_code as PlanKey
+      );
+      if (personalTierError) return personalTierError;
       const headerKey = request.headers.get("idempotency-key");
       const idempotencyKey = isIdempotencyKey(headerKey)
         ? headerKey
@@ -160,6 +251,10 @@ export async function POST(request: Request) {
         }
       );
       if (error) {
+        if ((error.message || "").startsWith("TEMPLATE_TIER_LOCKED")) {
+          return tierError(entitlement.product_code as PlanKey) ??
+            NextResponse.json({ error: "Template terkunci untuk paket ini." }, { status: 403 });
+        }
         const mapped = mapRpcError(error);
         if (mapped.status >= 500) {
           console.error("[invitations] personal create failed:", error.message);
@@ -227,6 +322,9 @@ export async function POST(request: Request) {
   if (!check.ok) {
     return NextResponse.json({ error: check.error }, { status: 400 });
   }
+  if (brandingEnabled) return brandingForbidden();
+  const trialTierError = tierError("trial");
+  if (trialTierError) return trialTierError;
 
   const normalizedWhatsapp = normalizeIndonesianWhatsapp(
     auth.account.whatsapp || ""
@@ -310,6 +408,10 @@ export async function POST(request: Request) {
         },
         { status: 403 }
       );
+    }
+    if (message.startsWith("TEMPLATE_TIER_LOCKED")) {
+      return tierError("trial") ??
+        NextResponse.json({ error: "Template terkunci untuk trial." }, { status: 403 });
     }
     if (
       message.startsWith("GALLERY_LIMIT") ||

@@ -3,7 +3,7 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import type { InvitationData } from "@/lib/invitation-data";
-import { templateLabel } from "@/lib/templates";
+import { TEMPLATE_TIER_LABEL, templateLabel, templateTier } from "@/lib/templates";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
 const TemplateV2 = dynamic(() => import("@/components/TemplateV2"), { ssr: false });
@@ -275,7 +275,7 @@ export default function InvitationPreview({
     <aside className={`admin-preview${narrowOpen ? " admin-preview-open" : ""}${fullscreen ? " admin-preview-fullscreen" : ""}`} aria-label="Pratinjau undangan">
       <div className="admin-preview-head">
         <strong>Pratinjau Langsung</strong>
-        <span>{`${templateLabel(template)} · berubah saat form diisi`}</span>
+        <span>{`${templateLabel(template)} · Tier ${TEMPLATE_TIER_LABEL[templateTier(template)]} · berubah saat form diisi`}</span>
         {missingAssets.length > 0 && (
           <ul className="admin-preview-missing" aria-label="Aset belum diisi">
             {missingAssets.map((label) => (

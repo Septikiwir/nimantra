@@ -6,7 +6,9 @@ import Link from "next/link";
 import { authHeaders } from "@/lib/client-auth";
 import { FormSection, AdvancedFields, RequiredMark } from "../../FormAccordion";
 import InvitationPreview from "../../InvitationPreview";
-import { getTemplateMeta, photoRequirementLabel, templateLabel, templatesByCategory } from "@/lib/templates";
+import { templateLabel } from "@/lib/templates";
+import TemplateTierField from "../../TemplateTierField";
+import { brandingRight, planKeyForInvitation, type PlanKey } from "@/lib/entitlements";
 import { adminFetch } from "@/lib/admin-client";
 import { PERSONAL_PACKAGES, TRIAL, isPersonalPackageCode } from "@/lib/plans";
 
@@ -144,6 +146,10 @@ export default function EditInvitationPage() {
     label: string; video: boolean; music: boolean; galleryMax: number;
   } | null>(null);
   const [lightbox, setLightbox] = useState<{ src: string; type: "image" | "video" } | null>(null);
+  const [planKey, setPlanKey] = useState<PlanKey | null>(null);
+  const [originalTemplate, setOriginalTemplate] = useState<string | null>(null);
+  const [brandingEnabled, setBrandingEnabled] = useState(false);
+  const [initialBrandingEnabled, setInitialBrandingEnabled] = useState(false);
 
   const tabs = [
     { id: "basic", label: "Basic Info", icon: "⚙️" },
@@ -181,6 +187,13 @@ export default function EditInvitationPage() {
       } else {
         setFeatureLock(null);
       }
+      setPlanKey(planKeyForInvitation(entitlement, packageCode));
+      setOriginalTemplate(data.template_version || "v1");
+      const hasBranding = Boolean(
+        (data.content as Record<string, unknown> | undefined)?.brandingSnapshot
+      );
+      setBrandingEnabled(hasBranding);
+      setInitialBrandingEnabled(hasBranding);
       setInvitationId(data.id);
       setSlug(data.slug || "");
       setTemplate(data.template_version || "v1");
@@ -375,6 +388,27 @@ export default function EditInvitationPage() {
     setUploading(prev => ({ ...prev, gallery: false }));
   };
 
+  const removeGalleryPhoto = async (idx: number) => {
+    const target = gallery[idx];
+    if (!target) return;
+    if (target.src.includes("/storage/v1/object/public/invitations/")) {
+      if (!window.confirm("Hapus foto ini permanen dari storage Nimantra? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan, termasuk bila perubahan form dibatalkan.")) return;
+      try {
+        const response = await fetch("/api/upload", {
+          method: "DELETE",
+          headers: await authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ url: target.src }),
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(payload?.error || "Gagal menghapus foto");
+      } catch (err) {
+        alert("Gagal menghapus foto: " + (err instanceof Error ? err.message : String(err)));
+        return;
+      }
+    }
+    setGallery(prev => prev.filter((_, i) => i !== idx));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log("Submit triggered. invitationId:", invitationId);
@@ -418,7 +452,12 @@ export default function EditInvitationPage() {
       const response = await fetch(`/api/invitations/${invitationId}`, {
         method: 'PATCH',
         headers: await authHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ slug, template_version: template, content, is_active: isActive }),
+        body: JSON.stringify({
+          slug, template_version: template, content, is_active: isActive,
+          ...(brandingEnabled !== initialBrandingEnabled
+            ? { brandingEnabled }
+            : {}),
+        }),
       });
 
       const result = await response.json();
@@ -530,26 +569,7 @@ export default function EditInvitationPage() {
                 <input type="text" className="admin-input" value={slug || ""} onChange={e => setSlug(e.target.value)} />
                 <span className="admin-helper">nimantra.vercel.app/<strong>{slug || '...'}</strong></span>{slug !== decodeURIComponent(targetSlug) && <span className="admin-form-warning" role="alert">Mengubah slug akan memutus tautan undangan lama yang sudah dibagikan.</span>}
               </div>
-              <div className="admin-form-group">
-                <label className="admin-label">Template</label>
-                 <select className="admin-input" value={template || "v1"} onChange={e => setTemplate(e.target.value)}>
-                  {templatesByCategory().map(group => (
-                    <optgroup key={group.category} label={group.category}>
-                      {group.templates.map(t => (
-                        <option key={t.id} value={t.id}>{templateLabel(t.id)} — {photoRequirementLabel(t.photoRequirement)}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-                {(() => { const meta = getTemplateMeta(template); return meta ? (
-                  <span className="admin-helper">
-                    {meta.character} {photoRequirementLabel(meta.photoRequirement)}.
-                    {!meta.capabilities.heroVideo && " Video hero tidak ditampilkan di template ini."}
-                    {!meta.capabilities.gallery && " Galeri foto tidak ditampilkan di template ini."}
-                    {!meta.capabilities.couplePhotos && " Foto mempelai tidak ditampilkan di template ini."}
-                  </span>
-                ) : null; })()}
-              </div>
+              <TemplateTierField plan={planKey} value={template} onChange={setTemplate} currentTemplate={originalTemplate} />
             </div>
             <div className="mt-6 pt-5" style={{borderTop:"1px solid #f1f5f9"}}>
               <label className="admin-toggle">
@@ -558,6 +578,21 @@ export default function EditInvitationPage() {
                 <span className="admin-toggle-label">{isActive ? "Aktif — undangan dapat dibuka tamu" : "Nonaktif — undangan disembunyikan dari tamu"}</span>
               </label><p className="admin-helper" style={{marginTop:"0.5rem"}}>Aktif berarti undangan langsung dapat dibuka tamu setelah disimpan. Nonaktifkan bila masih disiapkan.</p>
             </div>
+            {planKey && brandingRight(planKey) !== "none" && (
+              <div className="mt-6 pt-5" style={{borderTop:"1px solid #f1f5f9"}}>
+                <label className="admin-toggle">
+                  <input type="checkbox" checked={brandingEnabled} onChange={() => setBrandingEnabled(!brandingEnabled)} />
+                  <div className="admin-toggle-track"/>
+                  <span className="admin-toggle-label">Tampilkan branding vendor di undangan ini</span>
+                </label>
+                <p className="admin-helper" style={{marginTop:"0.5rem"}}>
+                  {brandingRight(planKey) === "white_label"
+                    ? "White-label penuh: logo + nama brand menggantikan kredit Nimantra."
+                    : "Logo + nama brand tampil berdampingan dengan kredit kecil “Dibuat dengan Nimantra”."}
+                  {" "}Menyalakan ulang membekukan snapshot profil branding saat ini; snapshot lama tidak berubah sendiri.
+                </p>
+              </div>
+            )}
         </FormSection>
 
         {/* The Couple Section */}
@@ -747,7 +782,7 @@ export default function EditInvitationPage() {
                     <div style={{ fontSize: "10px", fontWeight: "bold", marginBottom: "6px", color: "var(--admin-primary)" }}>Foto #{idx + 1}</div>
                     <div style={{ position: "relative", aspectRatio: "1/1", borderRadius: "8px", overflow: "hidden", marginBottom: "8px" }}>
                       <img src={item.src} alt={`Preview foto galeri ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "zoom-in" }} onClick={() => setLightbox({ src: item.src, type: "image" })} />
-                      <button type="button" aria-label={`Hapus foto galeri ${idx + 1}`} title="Hapus foto" onClick={() => setGallery(prev => prev.filter((_, i) => i !== idx))} style={removeBtnStyle}>×</button>
+                      <button type="button" aria-label={`Hapus foto galeri ${idx + 1}`} title="Hapus foto" onClick={() => void removeGalleryPhoto(idx)} style={removeBtnStyle}>×</button>
                     </div>
                     <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", cursor: "pointer", color: "#64748b" }}>
                       <input 

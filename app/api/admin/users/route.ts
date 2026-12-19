@@ -3,9 +3,14 @@ import { parseAdminListFilters, paginationMeta, searchOrFilter } from "@/lib/adm
 import { requireSuperAdmin } from "@/lib/server-auth";
 import { isMissingCreditSchema, summarizeCredits, type CreditLot } from "@/lib/vendor-credit";
 import { maskWhatsapp } from "@/lib/whatsapp-claim";
+import {
+  planKeyForAccount,
+  storageQuotaBytes,
+} from "@/lib/entitlements";
+import { isMissingBatch2Schema } from "@/lib/server-entitlements";
 
 export const USER_COLUMNS =
-  "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, onboarding_completed_at, trial_started_at, trial_invitation_id, source_lead_id, invited_at, created_at, updated_at";
+  "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, onboarding_completed_at, trial_started_at, trial_invitation_id, source_lead_id, invited_at, storage_quota_override_bytes, created_at, updated_at";
 
 export function userPayload(row: Record<string, unknown>) {
   return {
@@ -29,6 +34,10 @@ export function userPayload(row: Record<string, unknown>) {
     trialInvitationId: row.trial_invitation_id ?? null,
     sourceLeadId: row.source_lead_id ?? null,
     invitedAt: row.invited_at ?? null,
+    storageQuotaOverrideBytes:
+      typeof row.storage_quota_override_bytes === "number"
+        ? row.storage_quota_override_bytes
+        : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -97,7 +106,7 @@ export async function GET(request: Request) {
   let { data, error } = await buildQuery(USER_COLUMNS);
   if (
     error &&
-    /(onboarding_completed_at|trial_started_at|source_lead_id|invited_at)/.test(error.message || "")
+    /(onboarding_completed_at|trial_started_at|source_lead_id|invited_at|storage_quota_override_bytes)/.test(error.message || "")
   ) {
     // SQL Tahap 6 belum dijalankan: daftar tetap jalan dengan kolom lama.
     ({ data, error } = await buildQuery(
@@ -114,6 +123,11 @@ export async function GET(request: Request) {
   // Saldo kredit dan jumlah undangan dihitung server, bukan browser.
   const balances = new Map<string, number>();
   const invitationCounts = new Map<string, number>();
+  const storageByAccount = new Map<
+    string,
+    { usedBytes: number; legacyBytes: number; legacyCount: number }
+  >();
+  let storageSchemaMissing = false;
   let creditSchemaMissing = false;
   if (ids.length > 0) {
     const lots = await auth.supabase
@@ -138,6 +152,38 @@ export async function GET(request: Request) {
       }
     }
 
+    const storageObjects = await auth.supabase
+      .from("storage_objects")
+      .select("account_id, bytes, status, reserved_until")
+      .in("account_id", ids)
+      .limit(10000);
+    if (storageObjects.error) {
+      storageSchemaMissing = isMissingBatch2Schema(storageObjects.error);
+      if (!storageSchemaMissing) {
+        console.error("[admin-users] storage failed:", storageObjects.error.message);
+      }
+    } else {
+      const now = Date.now();
+      for (const obj of storageObjects.data || []) {
+        const key = String((obj as { account_id: string }).account_id);
+        const current =
+          storageByAccount.get(key) ||
+          { usedBytes: 0, legacyBytes: 0, legacyCount: 0 };
+        const bytes = typeof obj.bytes === "number" ? obj.bytes : 0;
+        if (obj.status === "committed") current.usedBytes += bytes;
+        else if (
+          obj.status === "reserved" &&
+          obj.reserved_until &&
+          Date.parse(obj.reserved_until) > now
+        ) current.usedBytes += bytes;
+        else if (obj.status === "legacy_unmetered") {
+          current.legacyBytes += bytes;
+          current.legacyCount += 1;
+        }
+        storageByAccount.set(key, current);
+      }
+    }
+
     const invitations = await auth.supabase
       .from("invitations")
       .select("owner_id")
@@ -153,12 +199,40 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({
-    users: rows.map((row) => ({
-      ...userPayload(row),
-      creditBalance: balances.get(String(row.user_id)) ?? 0,
-      invitationCount: invitationCounts.get(String(row.user_id)) ?? 0,
-    })),
+    users: rows.map((row) => {
+      const plan = planKeyForAccount({
+        role: String(row.role || "member"),
+        account_kind:
+          row.account_kind === "vendor" || row.account_kind === "personal"
+            ? row.account_kind
+            : null,
+        current_plan_code:
+          typeof row.current_plan_code === "string"
+            ? row.current_plan_code
+            : null,
+      });
+      const storage = storageByAccount.get(String(row.user_id)) || {
+        usedBytes: 0,
+        legacyBytes: 0,
+        legacyCount: 0,
+      };
+      return {
+        ...userPayload(row),
+        creditBalance: balances.get(String(row.user_id)) ?? 0,
+        invitationCount: invitationCounts.get(String(row.user_id)) ?? 0,
+        storage: {
+          ...storage,
+          quotaBytes: storageQuotaBytes(
+            plan,
+            typeof row.storage_quota_override_bytes === "number"
+              ? row.storage_quota_override_bytes
+              : null
+          ),
+        },
+      };
+    }),
     pagination: meta,
     creditSchemaMissing,
+    storageSchemaMissing,
   });
 }

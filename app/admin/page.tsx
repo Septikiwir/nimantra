@@ -8,6 +8,7 @@ import { adminFetch } from "@/lib/admin-client";
 import VendorCreditPanel from "./VendorCreditPanel";
 import PersonalPackagePanel from "./PersonalPackagePanel";
 import WhatsappTrialPanel from "./WhatsappTrialPanel";
+import StorageBrandingPanel from "./StorageBrandingPanel";
 import { invitationExpired, trialRemainingLabel } from "@/lib/trial";
 import { TEMPLATES, templateLabel } from "@/lib/templates";
 
@@ -258,6 +259,12 @@ export default function AdminPage() {
       )}
 
       {myAccount?.role === "member" && <WhatsappTrialPanel />}
+
+      {myAccount && (
+        <StorageBrandingPanel
+          accountKind={myAccount.role === "member" ? myAccount.accountKind : null}
+        />
+      )}
 
       {myAccount?.role === "member" && myAccount.accountKind === "personal" && (
         <div id="paket-pribadi">

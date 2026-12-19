@@ -8,10 +8,17 @@ import {
 } from "@/lib/server-credit";
 import { isUuid } from "@/lib/vendor-credit";
 import { fetchOwnClaim } from "@/lib/server-whatsapp";
+import { toAccountRecord } from "@/lib/server-auth";
+import {
+  fetchBrandingProfile,
+  fetchStorageUsage,
+  resolveAccountPlan,
+} from "@/lib/server-entitlements";
+import { PLAN_LABEL } from "@/lib/entitlements";
 import { userPayload } from "../route";
 
 const USER_COLUMNS =
-  "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, onboarding_completed_at, trial_started_at, trial_invitation_id, source_lead_id, invited_at, notes, suspend_reason, created_at, updated_at";
+  "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, onboarding_completed_at, trial_started_at, trial_invitation_id, source_lead_id, invited_at, storage_quota_override_bytes, notes, suspend_reason, created_at, updated_at";
 const USER_COLUMNS_LEGACY =
   "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, notes, suspend_reason, created_at, updated_at";
 
@@ -39,7 +46,7 @@ export async function GET(
     .maybeSingle();
   if (
     error &&
-    /(onboarding_completed_at|trial_started_at|source_lead_id|invited_at)/.test(error.message || "")
+    /(onboarding_completed_at|trial_started_at|source_lead_id|invited_at|storage_quota_override_bytes)/.test(error.message || "")
   ) {
     ({ data: account, error } = await auth.supabase
       .from("accounts")
@@ -151,6 +158,35 @@ export async function GET(
       };
   const entitlements = entitlementQuery.data || [];
 
+  // Storage + branding Batch 2 untuk detail admin utama.
+  const accountRecord = toAccountRecord(
+    account as Record<string, unknown>
+  );
+  const plan = await resolveAccountPlan(auth.supabase, accountRecord);
+  const usage = await fetchStorageUsage(auth.supabase, accountRecord, plan);
+  const brandingResult = await fetchBrandingProfile(auth.supabase, id);
+  const storage = {
+    plan,
+    planLabel: PLAN_LABEL[plan],
+    usedBytes: usage.committedBytes + usage.reservedBytes,
+    committedBytes: usage.committedBytes,
+    reservedBytes: usage.reservedBytes,
+    legacyBytes: usage.legacyBytes,
+    legacyCount: usage.legacyCount,
+    objectCount: usage.objectCount,
+    quotaBytes: usage.quotaBytes,
+    remainingBytes:
+      usage.quotaBytes === null
+        ? null
+        : Math.max(
+            0,
+            usage.quotaBytes - usage.committedBytes - usage.reservedBytes
+          ),
+    overrideBytes: usage.overrideBytes,
+    schemaMissing: usage.schemaMissing,
+  };
+  const brandingProfile = brandingResult.ok ? brandingResult.profile : null;
+
   return NextResponse.json({
     user: {
       ...userPayload(account as Record<string, unknown>),
@@ -158,6 +194,8 @@ export async function GET(
       suspendReason: (account as Record<string, unknown>).suspend_reason ?? null,
     },
     whatsappClaim,
+    storage,
+    brandingProfile,
     credit: credit.ok ? creditSummaryPayload(credit.summary) : null,
     creditSchemaMissing: !credit.ok && credit.missingSchema,
     orders: (orders.data || []).map((row) =>
