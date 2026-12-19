@@ -92,11 +92,13 @@ test("konten tamu paket tanpa video tidak mengirim video", () => {
   assert.equal(premium.media.gallery.length, 50);
 });
 
-test("snapshot order server dan selisih upgrade antar paket", () => {
+test("snapshot order server: subtotal harga penuh, prorata terpisah", () => {
   assert.equal(personalOrderSnapshot("sederhana", null).amountIdr, 99_000);
-  assert.equal(personalOrderSnapshot("favorit", "sederhana").amountIdr, 50_000);
-  assert.equal(personalOrderSnapshot("premium", "sederhana").amountIdr, 150_000);
-  assert.equal(personalOrderSnapshot("premium", "favorit").amountIdr, 100_000);
+  // Batch 4: upgrade antar paket bukan lagi selisih harga penuh;
+  // subtotal tetap harga paket baru lalu dikurangi kredit prorata.
+  assert.equal(personalOrderSnapshot("favorit", "sederhana").subtotalIdr, 149_000);
+  assert.equal(personalOrderSnapshot("premium", "sederhana").subtotalIdr, 249_000);
+  assert.equal(personalOrderSnapshot("premium", "favorit").previousPackageCode, "favorit");
   const premium = personalOrderSnapshot("premium", null);
   assert.equal(premium.activeMonths, 24);
   assert.equal(premium.galleryMax, 50);

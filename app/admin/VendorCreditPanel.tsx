@@ -3,6 +3,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { authHeaders } from "@/lib/client-auth";
 import { VENDOR_PLANS, type VendorPlanCode } from "@/lib/plans";
+import CheckoutQuote, {
+  orderBreakdownText,
+  type Breakdown,
+} from "./CheckoutQuote";
 
 type CreditSummary = {
   available: number;
@@ -16,6 +20,10 @@ type OrderRow = {
   productCode: string;
   credits: number;
   amountIdr: number;
+  subtotalIdr?: number | null;
+  prorataCreditIdr?: number;
+  discountIdr?: number;
+  couponCode?: string | null;
   paymentStatus: string;
   invitationId: string | null;
   createdAt: string;
@@ -44,10 +52,11 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 /**
- * Panel kredit vendor di dashboard: saldo, beli kredit (Xendit atau manual),
- * order terakhir, dan upgrade undangan trial memakai kredit.
- * Harga/kredit yang tampil hanya cerminan lib/plans.ts; snapshot order
- * selalu ditentukan server.
+ * Panel kredit vendor di dashboard: saldo, beli kredit (Xendit atau
+ * manual), upgrade bundle dengan konversi prorata kredit lama atau
+ * top-up biasa, kode promo, rincian quote sebelum bayar, order
+ * terakhir, dan upgrade undangan trial memakai kredit. Snapshot order
+ * selalu ditentukan server dan quote basi ditolak.
  */
 export default function VendorCreditPanel({
   trialInvitationId,
@@ -63,6 +72,10 @@ export default function VendorCreditPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [convertUpgrade, setConvertUpgrade] = useState(true);
+  const [quotes, setQuotes] = useState<Record<string, Breakdown>>({});
+  const [quoteBusy, setQuoteBusy] = useState<string | null>(null);
   // Satu kunci per niat checkout: klik ganda / retry tidak menggandakan order.
   const checkoutKeys = React.useRef<Record<string, string>>({});
 
@@ -106,10 +119,18 @@ export default function VendorCreditPanel({
           paymentMethod: method,
           invitationId: upgradeTrial ? trialInvitationId : null,
           idempotencyKey: checkoutKeys.current[intentKey],
+          couponCode: couponCode.trim() || null,
+          vendorMode: convertUpgrade ? "upgrade" : "topup",
+          expectedTotalIdr: quotes[planCode]?.totalIdr ?? null,
         }),
       });
       const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error || "Gagal membuat order");
+      if (!response.ok) {
+        if (payload?.code === "QUOTE_STALE" && payload?.breakdown) {
+          setQuotes((prev) => ({ ...prev, [planCode]: payload.breakdown }));
+        }
+        throw new Error(payload?.error || "Gagal membuat order");
+      }
       delete checkoutKeys.current[intentKey];
       if (payload.paymentUrl) {
         window.location.assign(payload.paymentUrl);
@@ -127,6 +148,30 @@ export default function VendorCreditPanel({
       setError(err instanceof Error ? err.message : "Gagal membuat order");
     } finally {
       setBusy(null);
+    }
+  }
+
+  async function fetchQuote(planCode: VendorPlanCode) {
+    setQuoteBusy(planCode);
+    setError("");
+    try {
+      const response = await fetch("/api/orders/quote", {
+        method: "POST",
+        headers: await authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          planCode,
+          invitationId: trialInvitationId,
+          couponCode: couponCode.trim() || null,
+          vendorMode: convertUpgrade ? "upgrade" : "topup",
+        }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || "Gagal menghitung rincian");
+      setQuotes((prev) => ({ ...prev, [planCode]: payload.breakdown }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menghitung rincian");
+    } finally {
+      setQuoteBusy(null);
     }
   }
 
@@ -238,6 +283,35 @@ export default function VendorCreditPanel({
             </button>
           )}
 
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14, alignItems: "end" }}>
+            <div className="admin-form-group" style={{ flex: "1 1 220px", maxWidth: 340 }}>
+              <label className="admin-label" htmlFor="vendor-coupon">
+                Kode promo (opsional)
+              </label>
+              <input
+                id="vendor-coupon"
+                className="admin-input"
+                value={couponCode}
+                onChange={(event) => { setCouponCode(event.target.value.toUpperCase()); setQuotes({}); }}
+                placeholder="Contoh: VENDOR10"
+                autoComplete="off"
+              />
+            </div>
+            <label className="admin-p" style={{ display: "flex", gap: 8, alignItems: "center", minHeight: 44 }}>
+              <input
+                type="checkbox"
+                checked={convertUpgrade}
+                onChange={(event) => { setConvertUpgrade(event.target.checked); setQuotes({}); }}
+              />
+              Upgrade bundle: konversi nilai prorata kredit lama (bundle sama/lebih
+              kecil tetap top-up biasa)
+            </label>
+          </div>
+          <p className="admin-p" style={{ marginTop: 4 }}>
+            Satu kode promo per order, dihitung setelah prorata. Klik Lihat
+            Rincian pada bundle tujuan sebelum bayar.
+          </p>
+
           <div
             style={{
               display: "grid",
@@ -260,7 +334,17 @@ export default function VendorCreditPanel({
                   {plan.credits} kredit · {formatRupiah(plan.priceIdr)}
                 </p>
                 <button
+                  className="admin-btn admin-btn-ghost"
+                  style={{ marginBottom: 6 }}
+                  disabled={quoteBusy !== null}
+                  onClick={() => fetchQuote(plan.code)}
+                >
+                  {quoteBusy === plan.code ? "Menghitung…" : "Lihat Rincian"}
+                </button>
+                {quotes[plan.code] && <CheckoutQuote breakdown={quotes[plan.code]} />}
+                <button
                   className="admin-btn admin-btn-primary"
+                  style={{ marginTop: 8 }}
                   disabled={busy !== null}
                   onClick={() => buyCredit(plan.code, Boolean(trialInvitationId), "xendit")}
                 >
@@ -300,7 +384,8 @@ export default function VendorCreditPanel({
                   <span className="admin-p">
                     {VENDOR_PLANS[order.productCode as VendorPlanCode]?.name ||
                       order.productCode}{" "}
-                    · {order.credits} kredit · {formatRupiah(order.amountIdr)} ·{" "}
+                    · {order.credits} kredit · {formatRupiah(order.amountIdr)}
+                    {orderBreakdownText(order)} ·{" "}
                     {STATUS_LABEL[order.paymentStatus] || order.paymentStatus}
                     {order.invitationId ? " · termasuk upgrade trial" : ""}
                   </span>

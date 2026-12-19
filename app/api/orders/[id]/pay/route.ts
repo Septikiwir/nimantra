@@ -51,6 +51,12 @@ export async function POST(
   if (row.payment_status === "paid") {
     return NextResponse.json({ order: orderPayload(row), alreadyPaid: true });
   }
+  if (row.payment_status === "pending" && Number(row.amount_idr) <= 0) {
+    return NextResponse.json(
+      { error: "Order Rp0 tidak memerlukan pembayaran Xendit. Hubungi admin utama bila belum aktif.", order: orderPayload(row) },
+      { status: 409 }
+    );
+  }
   if (row.payment_status !== "pending") {
     return NextResponse.json(
       { error: "Order ini sudah diputuskan. Buat order baru untuk membayar." },
