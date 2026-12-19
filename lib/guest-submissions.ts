@@ -301,6 +301,7 @@ export async function handleGuestWishesRead(
       return NextResponse.json({
         wishes: [],
         stats: { hadir: 0, tidakHadir: 0 },
+        rsvpAttendance: [],
         closed: true,
       });
     }
@@ -332,9 +333,29 @@ export async function handleGuestWishesRead(
     );
     return NextResponse.json({ error: "Failed to load wishes" }, { status: 500 });
   }
+  // Indikator kehadiran (V4) hanya untuk penulis ucapan yang tampil,
+  // bukan seluruh daftar RSVP undangan ini.
+  const wishes = wishRes.data ?? [];
+  const authorNames = [...new Set(wishes.map((w) => w.name))];
+  let rsvpAttendance: { name: string; attendance: string }[] = [];
+  if (authorNames.length > 0) {
+    const { data: matches, error: matchError } = await supabase
+      .from("rsvp")
+      .select("name, attendance")
+      .eq("invitation_slug", slug)
+      .in("name", authorNames);
+    if (matchError) {
+      console.error(
+        `[guest-submissions] rsvp attendance read failed slug=${slug} code=${matchError.code ?? "unknown"}`
+      );
+      return NextResponse.json({ error: "Failed to load wishes" }, { status: 500 });
+    }
+    rsvpAttendance = matches ?? [];
+  }
   return NextResponse.json({
-    wishes: wishRes.data ?? [],
+    wishes,
     stats: { hadir: hadirRes.count ?? 0, tidakHadir: tidakRes.count ?? 0 },
+    rsvpAttendance,
     closed: false,
   });
 }

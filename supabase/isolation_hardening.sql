@@ -11,12 +11,10 @@
 -- GET /api/wishes?slug=... (server), jadi akses langsung browser
 -- ke tabel-tabel ini ditutup/dipersempit di sini.
 --
--- Catatan template V1-V4 (dibekukan, tidak diubah): keduanya masih
--- membaca wishes/rsvp langsung dengan anon key, jadi SELECT
--- anon/authenticated pada dua tabel itu dipertahankan HANYA untuk
--- undangan aktif, belum kedaluwarsa, bukan trial, dan kiriman tamu
--- dibuka. Penutupan total menunggu persetujuan mengubah jalur
--- fetch V1-V4 (tanpa perubahan tampilan).
+-- Batch 2 (audit 2026-12-19): jalur fetch V1-V4 sudah dipindah ke
+-- GET /api/wishes (tampilan tidak berubah), jadi SELECT
+-- anon/authenticated pada rsvp/wishes kini dicabut total di bawah.
+-- Menjalankan ulang file ini tidak lagi membuka akses anon.
 
 -- 1. invitations: cabut semua policy + grant anon/authenticated.
 alter table public.invitations enable row level security;
@@ -35,8 +33,8 @@ end $$;
 revoke all on public.invitations from public, anon, authenticated;
 grant all on public.invitations to service_role;
 
--- 2. rsvp + wishes: hanya SELECT untuk undangan yang sedang terbuka
---    bagi tamu; tulis hanya lewat route server (service role).
+-- 2. rsvp + wishes: tanpa akses anon/authenticated sama sekali;
+--    baca/tulis hanya lewat route server (service role).
 alter table public.rsvp enable row level security;
 alter table public.wishes enable row level security;
 do $$
@@ -53,46 +51,8 @@ begin
 end $$;
 revoke all on public.rsvp from public, anon, authenticated;
 revoke all on public.wishes from public, anon, authenticated;
-grant select on public.rsvp to anon, authenticated;
-grant select on public.wishes to anon, authenticated;
 grant all on public.rsvp to service_role;
 grant all on public.wishes to service_role;
-
-create policy "guest read rsvp of open invitation"
-on public.rsvp
-for select
-to anon, authenticated
-using (
-  invitation_slug = 'fizah-hanif'
-  or exists (
-    select 1
-    from public.invitations i
-    where i.slug = rsvp.invitation_slug
-      and i.is_active = true
-      and i.deleted_at is null
-      and (i.expires_at is null or i.expires_at > now())
-      and coalesce(i.entitlement_type, '') <> 'trial'
-      and i.guest_submissions_enabled is not false
-  )
-);
-
-create policy "guest read wishes of open invitation"
-on public.wishes
-for select
-to anon, authenticated
-using (
-  invitation_slug = 'fizah-hanif'
-  or exists (
-    select 1
-    from public.invitations i
-    where i.slug = wishes.invitation_slug
-      and i.is_active = true
-      and i.deleted_at is null
-      and (i.expires_at is null or i.expires_at > now())
-      and coalesce(i.entitlement_type, '') <> 'trial'
-      and i.guest_submissions_enabled is not false
-  )
-);
 
 -- 3. Slug unik di database (selama ini hanya dicek RPC/API).
 --    Dilewati dengan pemberitahuan bila data lama masih punya slug

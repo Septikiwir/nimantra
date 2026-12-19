@@ -60,11 +60,49 @@ const nextConfig: NextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains",
           },
-          // No X-Frame-Options / frame-ancestors on purpose: public
-          // invitations may legitimately be embedded by partners, and
-          // blocking framing would break those embeds.
+          // CSP bertahap: report-only dulu agar pelanggaran terlihat
+          // tanpa memblokir embed/media yang sah. Naikkan menjadi
+          // enforcing setelah laporan bersih.
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https:",
+              "media-src 'self' blob: https:",
+              "font-src 'self' data:",
+              "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+              "frame-src 'self' https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+            ].join("; "),
+          },
+          // No global X-Frame-Options / frame-ancestors on purpose:
+          // public invitations may legitimately be embedded by
+          // partners. Anti-framing enforcing hanya di permukaan
+          // sensitif di bawah (admin/dashboard/login).
         ],
       },
+      {
+        source: "/fizah-hanif",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      ...["/admin/:path*", "/dashboard/:path*", "/login", "/onboarding"].map(
+        (source) => ({
+          source,
+          headers: [
+            { key: "X-Frame-Options", value: "DENY" },
+            {
+              key: "Content-Security-Policy",
+              value: "frame-ancestors 'none'",
+            },
+          ],
+        })
+      ),
     ];
   },
 };

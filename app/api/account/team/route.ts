@@ -160,51 +160,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Seat diperiksa SEBELUM akun Auth dibuat/email dikirim, agar
-  // undangan melebihi seat tidak meninggalkan akun yatim yang bisa
-  // login dan onboarding sendiri melewati signup tertutup. RPC
-  // invite_team_member tetap penegak atomik terakhir.
-  const { data: memberRows, error: memberError } = await auth.supabase
-    .from("vendor_team_members")
-    .select("status, expires_at, invited_email")
-    .eq("owner_account_id", workspace.ownerId);
-  if (memberError) {
-    return NextResponse.json(
-      {
-        error: isMissingBatch3Schema(memberError)
-          ? BATCH3_SQL_HINT
-          : "Gagal memeriksa seat tim",
-        schemaMissing: isMissingBatch3Schema(memberError),
-      },
-      { status: isMissingBatch3Schema(memberError) ? 503 : 500 }
-    );
-  }
-  const rows = (memberRows ?? []) as {
-    status: string;
-    expires_at: string | null;
-    invited_email: string;
-  }[];
-  const alreadyMember = rows.some(
-    (row) =>
-      row.invited_email.trim().toLowerCase() === email &&
-      (row.status === "active" ||
-        (row.status === "invited" &&
-          (!row.expires_at || new Date(row.expires_at).getTime() > Date.now())))
-  );
-  const seatLimit = teamSeatLimit("vendor", workspace.owner.current_plan_code);
-  if (
-    !alreadyMember &&
-    seatsUsed(rows.map((row) => ({ status: row.status, expiresAt: row.expires_at }))) >=
-      seatLimit
-  ) {
-    return NextResponse.json(
-      {
-        error: `Seat tim penuh (${seatLimit} termasuk owner). Cabut staf lama atau upgrade plan vendor.`,
-      },
-      { status: 409 }
-    );
-  }
-
   // Akun tujuan yang sudah ada: staf internal tidak boleh menjadi
   // staf vendor (campur hak), akun suspended tidak bisa diundang.
   const { data: existing } = await auth.supabase
@@ -222,10 +177,55 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Akun tujuan sedang dinonaktifkan" }, { status: 403 });
   }
 
-  // Akun baru: undang lewat Supabase Auth (set-password) SEBELUM
-  // membership dibuat, agar kegagalan email tidak menyisakan seat
-  // terpakai. Baris accounts pending dibuat member pribadi; klaim
-  // tim saat login mengaktifkannya.
+  // Reservasi seat ATOMIK lebih dulu lewat RPC (mengunci baris
+  // owner): dua undangan bersamaan tidak lagi sama-sama lolos cek
+  // seat lalu meninggalkan akun Auth yatim yang bisa onboarding
+  // sendiri melewati signup tertutup. Akun Auth baru dibuat setelah
+  // seat benar-benar tereservasi untuk email ini.
+  const expiresAt = new Date(
+    Date.now() + TEAM_INVITE_TTL_DAYS * 24 * 60 * 60 * 1000
+  ).toISOString();
+  const { data, error } = await auth.supabase.rpc("invite_team_member", {
+    p_actor_id: auth.userId,
+    p_owner_account_id: workspace.ownerId,
+    p_email: email,
+    p_role: input.role,
+    p_token_hash: hashSecretToken(newSecretToken()),
+    p_expires_at: expiresAt,
+    p_idempotency_key: idempotencyKey,
+  });
+  if (error) {
+    if (isMissingBatch3Schema(error)) {
+      return NextResponse.json({ error: BATCH3_SQL_HINT }, { status: 503 });
+    }
+    const mapped = mapRpcError(error);
+    if (mapped.status >= 500) console.error("[team] invite rpc failed:", error.message);
+    return NextResponse.json({ error: mapped.error }, { status: mapped.status });
+  }
+  const member = data as TeamMemberRow & { idempotent_replay?: boolean };
+
+  // Lepas reservasi bila pembuatan akun gagal, agar seat tidak
+  // terkunci undangan yang emailnya tidak pernah terkirim dan
+  // undangan yang sama bisa diulang.
+  const releaseReservation = async () => {
+    if (member.status !== "invited") return;
+    await auth.supabase
+      .from("vendor_team_members")
+      .update({
+        status: "revoked",
+        revoked_at: new Date().toISOString(),
+        revoked_by: auth.userId,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", member.id)
+      .eq("owner_account_id", workspace.ownerId)
+      .eq("status", "invited");
+  };
+
+  // Akun baru: undang lewat Supabase Auth (set-password). Baris
+  // accounts pending dibuat member pribadi; klaim tim saat login
+  // mengaktifkannya. Kegagalan di sini melepas reservasi di atas
+  // dan menghapus akun Auth yang baru dibuat agar tidak yatim.
   let invitedAuthUser = false;
   if (!existing) {
     const { data: invited, error: inviteError } =
@@ -246,6 +246,7 @@ export async function POST(request: Request) {
       }
       if (!accountId) {
         console.error("[team] invite email failed:", message);
+        await releaseReservation();
         return NextResponse.json(
           { error: "Email undangan gagal dikirim. Periksa konfigurasi email Supabase Auth." },
           { status: 502 }
@@ -287,35 +288,28 @@ export async function POST(request: Request) {
       ]);
       if (retry.error && retry.error.code !== "23505") {
         console.error("[team] account insert failed:", retry.error.message);
+        // Bersihkan akun Auth yang baru dibuat + lepas seat, agar
+        // tidak ada akun yatim yang bisa onboarding sendiri.
+        if (invitedAuthUser) {
+          await auth.supabase.auth.admin.deleteUser(accountId).catch(() => null);
+        }
+        await releaseReservation();
         return NextResponse.json(
-          { error: "Undangan terkirim tetapi baris akun gagal dibuat. Undang ulang email yang sama." },
+          { error: "Baris akun gagal dibuat. Undang ulang email yang sama." },
           { status: 500 }
         );
       }
     }
+    // Tautkan membership ke akun baru (klaim saat login tetap
+    // berdasarkan email yang sama persis).
+    await auth.supabase
+      .from("vendor_team_members")
+      .update({ member_user_id: accountId, updated_at: now })
+      .eq("id", member.id)
+      .eq("owner_account_id", workspace.ownerId)
+      .eq("status", "invited");
+    member.member_user_id = accountId;
   }
-
-  const expiresAt = new Date(
-    Date.now() + TEAM_INVITE_TTL_DAYS * 24 * 60 * 60 * 1000
-  ).toISOString();
-  const { data, error } = await auth.supabase.rpc("invite_team_member", {
-    p_actor_id: auth.userId,
-    p_owner_account_id: workspace.ownerId,
-    p_email: email,
-    p_role: input.role,
-    p_token_hash: hashSecretToken(newSecretToken()),
-    p_expires_at: expiresAt,
-    p_idempotency_key: idempotencyKey,
-  });
-  if (error) {
-    if (isMissingBatch3Schema(error)) {
-      return NextResponse.json({ error: BATCH3_SQL_HINT }, { status: 503 });
-    }
-    const mapped = mapRpcError(error);
-    if (mapped.status >= 500) console.error("[team] invite rpc failed:", error.message);
-    return NextResponse.json({ error: mapped.error }, { status: mapped.status });
-  }
-  const member = data as TeamMemberRow & { idempotent_replay?: boolean };
 
   // Notifikasi in-app untuk akun yang sudah ada (kind baru Batch 3;
   // pra-SQL notifikasi gagal diam-diam karena membership sudah sah).
