@@ -84,6 +84,7 @@ export default function VendorCreditPanel({
   const [credit, setCredit] = useState<CreditSummary | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [schemaMissing, setSchemaMissing] = useState(false);
+  const [xenditEnabled, setXenditEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -110,6 +111,7 @@ export default function VendorCreditPanel({
       if (me?.credit) setCredit(me.credit as CreditSummary);
       if (me?.account?.currentPlanCode) setLoadedPlanCode(me.account.currentPlanCode);
       setSchemaMissing(Boolean(me?.creditSchemaMissing || orderPayload?.creditSchemaMissing));
+      setXenditEnabled(orderPayload?.xenditEnabled === true);
       if (Array.isArray(orderPayload?.orders)) setOrders(orderPayload.orders);
     } catch {
       setError("Gagal memuat saldo kredit");
@@ -461,6 +463,7 @@ export default function VendorCreditPanel({
                   {quoteBusy === plan.code ? "Menghitung…" : "Lihat Rincian"}
                 </button>
                 {quotes[plan.code] && <CheckoutQuote breakdown={quotes[plan.code]} member={member} />}
+                {xenditEnabled && (
                 <button
                   className="admin-btn admin-btn-primary"
                   style={{ marginTop: 8 }}
@@ -473,8 +476,9 @@ export default function VendorCreditPanel({
                       ? "Bayar Xendit + Upgrade Trial"
                       : "Bayar dengan Xendit"}
                 </button>
+                )}
                 <button
-                  className="admin-btn admin-btn-ghost"
+                  className={xenditEnabled ? "admin-btn admin-btn-ghost" : "admin-btn admin-btn-primary"}
                   style={{ marginTop: 6 }}
                   disabled={busy !== null}
                   onClick={() => buyCredit(plan.code, Boolean(trialInvitationId), "manual_transfer")}
@@ -516,13 +520,15 @@ export default function VendorCreditPanel({
                   </span>
                   {order.paymentStatus === "pending" && (
                     <span style={{ display: "flex", gap: 6 }}>
-                      <button
-                        className="admin-btn admin-btn-primary"
-                        disabled={busy !== null}
-                        onClick={() => payOrder(order.id)}
-                      >
-                        Bayar Xendit
-                      </button>
+                      {xenditEnabled && (
+                        <button
+                          className="admin-btn admin-btn-primary"
+                          disabled={busy !== null}
+                          onClick={() => payOrder(order.id)}
+                        >
+                          Bayar Xendit
+                        </button>
+                      )}
                       <button
                         className="admin-btn admin-btn-ghost"
                         disabled={busy !== null}

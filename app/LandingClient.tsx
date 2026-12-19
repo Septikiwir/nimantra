@@ -6,12 +6,13 @@ import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import type { LandingContent } from "@/lib/landing-content";
 import CatalogGrid from "./CatalogGrid";
+import { publicSignupEnabled } from "@/lib/onboarding";
 import { LandingCta, LandingFaqSection, LandingFooter, LandingNav, useWhatsapp } from "./LandingChrome";
 import styles from "./page.module.css";
 
 const OPS_TABS = [
   {
-    title: "RSVP Real-Time",
+    title: "RSVP Tamu",
     description: "Pantau daftar tamu yang hadir, jumlah pax, dan status konfirmasi langsung tanpa rekap manual.",
     href: "/#fitur",
     mockTitle: "Status Kehadiran Tamu",
@@ -38,7 +39,7 @@ const OPS_TABS = [
     href: "/#fitur",
     mockTitle: "Amplop Digital Siap Pakai",
     mockRows: [
-      { label: "QRIS Instan", status: "Siap dipindai" },
+      { label: "QRIS Amplop", status: "Siap dipindai" },
       { label: "Transfer Bank BCA / Mandiri", status: "Salin 1 klik" },
       { label: "Alamat Kirim Kado", status: "Terintegrasi peta" },
     ],
@@ -58,7 +59,7 @@ const OPS_TABS = [
 
 const REV_TABS = [
   {
-    title: "24+ Tema Eksklusif",
+    title: "24 Tema Pilihan",
     description: "Mulai dari Adat Nusantara, Modern Minimalis, Floral Romantis, hingga Noir Sinematik.",
     href: "/katalog",
     mockTitle: "Pilihan Koleksi Tema",
@@ -97,8 +98,8 @@ const REV_TABS = [
     mockTitle: "Demo Interaktif Tanpa Daftar",
     mockRows: [
       { label: "Pratinjau Skala Mobile Asli", status: "Langsung di katalog" },
-      { label: "Filter Kategori Instan", status: "10+ kategori" },
-      { label: "Konsultasi Penyesuaian", status: "Via WhatsApp" },
+      { label: "Filter Kategori", status: "Sesuai tema" },
+      { label: "Konsultasi Penyesuaian", status: "Via form konsultasi" },
     ],
   },
 ];
@@ -114,12 +115,12 @@ const CATEGORY_CARDS = [
 
 const SHOWCASE_HIGHLIGHTS = [
   {
-    pill: "Aktif < 15 Menit",
+    pill: "Dibantu Tim Nimantra",
     title: "Proses cepat tanpa perlu paham desain atau coding.",
     quote: "Cukup kirim teks, foto, dan detail acara via WhatsApp—semua tata letak langsung disiapkan rapi.",
   },
   {
-    pill: "RSVP Tanpa Batas",
+    pill: "RSVP & Ucapan",
     title: "Data kehadiran dan ucapan tamu tersimpan terpusat.",
     quote: "Tamu mengisi kehadiran dalam detik, tanpa wajib login atau install aplikasi tambahan.",
   },
@@ -129,7 +130,7 @@ const SHOWCASE_HIGHLIGHTS = [
     quote: "Mendukung gambar QRIS pribadi serta rekening bank dan e-wallet langsung atas nama mempelai.",
   },
   {
-    pill: "24+ Tema Kurasi",
+    pill: "24 Tema Kurasi",
     title: "Dari adat Jawa, Bali, Minang hingga editorial modern.",
     quote: "Setiap desain dioptimalkan agar tajam di ponsel dan ringan dibuka di berbagai koneksi.",
   },
@@ -590,14 +591,11 @@ export default function LandingClient({ content }: { content: LandingContent }) 
     });
   }
 
-  const testimonials = content.testimonials.length > 0 ? content.testimonials : [
-    {
-      name: "Alya & Bima",
-      detail: "Pernikahan di Jakarta",
-      quote: "Tamu langsung bisa konfirmasi kehadiran dan kirim ucapan tanpa ribet.",
-    },
-  ];
-  const currentQuote = testimonials[quoteIdx % testimonials.length];
+  // Testimoni hanya tampil bila pemilik mengisi testimoni asli di CMS;
+  // tidak ada testimoni contoh yang menyamar sebagai pelanggan.
+  const testimonials = content.testimonials;
+  const currentQuote =
+    testimonials.length > 0 ? testimonials[quoteIdx % testimonials.length] : null;
 
   // Auto-advance Testimonial Quote Slider every 5s unless reduced motion is preferred
   useEffect(() => {
@@ -656,14 +654,14 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 rel={waRel}
                 className={styles.btnOutline}
               >
-                Konsultasi WhatsApp
+                {whatsapp ? "Konsultasi WhatsApp" : "Konsultasi Gratis"}
               </a>
             </div>
 
             <div className={styles.heroStage}>
               <div className={styles.heroStageGrid}>
                 <div className={styles.heroStageCard}>
-                  <span className={styles.bentoPillOk}>✓ RSVP Masuk Real-Time</span>
+                  <span className={styles.bentoPillOk}>Contoh tampilan · RSVP tamu</span>
                   <h2 style={{ fontSize: "1.25rem", margin: "12px 0 8px" }}>Daftar Tamu Terbaru</h2>
                   <div className={styles.bentoRow}>
                     <span>Keluarga Besar</span>
@@ -695,7 +693,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 </div>
 
                 <div className={styles.heroStageCard}>
-                  <span className={styles.bentoPillBlue}>24+ Template Siap Pakai</span>
+                  <span className={styles.bentoPillBlue}>24 Template Pilihan</span>
                   <h2 style={{ fontSize: "1.25rem", margin: "12px 0 8px" }}>Personalisasi Tamu</h2>
                   <p style={{ fontSize: "0.9rem", color: "#555c69", margin: "0 0 10px" }}>
                     Satu tautan fleksibel untuk menyapa setiap tamu secara personal di sampul.
@@ -714,7 +712,9 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         <section id="testimoni" className={`${styles.section} ${styles.sectionCompact}`}>
           <div className={styles.container}>
             <h2 className={styles.marqueeTitle}>
-              Dipercaya pasangan &amp; wedding organizer di seluruh Indonesia
+              {testimonials.length > 0
+                ? "Cerita pasangan yang memakai Nimantra"
+                : "24 template untuk berbagai tema pernikahan"}
             </h2>
 
             <div className={styles.marqueeWrap} aria-hidden="true">
@@ -727,77 +727,79 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               </div>
             </div>
 
-            <div className={styles.sliderCard}>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={quoteIdx}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                >
-                  <blockquote className={styles.sliderQuote}>
-                    &ldquo;{currentQuote.quote}&rdquo;
-                  </blockquote>
-                  <div className={styles.sliderAuthor}>
-                    <span className={styles.sliderAvatar} aria-hidden="true">
-                      {currentQuote.name.charAt(0)}
-                    </span>
-                    <div>
-                      <strong className={styles.sliderAuthorName}>{currentQuote.name}</strong>
-                      {currentQuote.detail && (
-                        <span className={styles.sliderAuthorDetail}>{currentQuote.detail}</span>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className={styles.sliderNotch}>
-                <div className={styles.sliderProgress} aria-hidden="true">
-                  {testimonials.map((_, idx) => {
-                    const activeIdx = quoteIdx % testimonials.length;
-                    const isDone = idx < activeIdx;
-                    const isActive = idx === activeIdx;
-                    return (
-                      <span key={idx} className={styles.sliderProgressSeg}>
-                        {isDone && <span className={styles.sliderProgressDone} />}
-                        {isActive && (
-                          <span
-                            key={`quote-bar-${quoteIdx}`}
-                            className={styles.sliderProgressFill}
-                          />
-                        )}
+            {currentQuote && (
+              <div className={styles.sliderCard}>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={quoteIdx}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                  >
+                    <blockquote className={styles.sliderQuote}>
+                      &ldquo;{currentQuote.quote}&rdquo;
+                    </blockquote>
+                    <div className={styles.sliderAuthor}>
+                      <span className={styles.sliderAvatar} aria-hidden="true">
+                        {currentQuote.name.charAt(0)}
                       </span>
-                    );
-                  })}
-                </div>
-                <div className={styles.sliderControls}>
-                  <button
-                    type="button"
-                    className={styles.sliderArrow}
-                    aria-label="Testimoni sebelumnya"
-                    onClick={() =>
-                      setQuoteIdx((i) => (i - 1 + testimonials.length) % testimonials.length)
-                    }
-                  >
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.sliderArrow}
-                    aria-label="Testimoni berikutnya"
-                    onClick={() => setQuoteIdx((i) => (i + 1) % testimonials.length)}
-                  >
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
-                    </svg>
-                  </button>
+                      <div>
+                        <strong className={styles.sliderAuthorName}>{currentQuote.name}</strong>
+                        {currentQuote.detail && (
+                          <span className={styles.sliderAuthorDetail}>{currentQuote.detail}</span>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className={styles.sliderNotch}>
+                  <div className={styles.sliderProgress} aria-hidden="true">
+                    {testimonials.map((_, idx) => {
+                      const activeIdx = quoteIdx % testimonials.length;
+                      const isDone = idx < activeIdx;
+                      const isActive = idx === activeIdx;
+                      return (
+                        <span key={idx} className={styles.sliderProgressSeg}>
+                          {isDone && <span className={styles.sliderProgressDone} />}
+                          {isActive && (
+                            <span
+                              key={`quote-bar-${quoteIdx}`}
+                              className={styles.sliderProgressFill}
+                            />
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <div className={styles.sliderControls}>
+                    <button
+                      type="button"
+                      className={styles.sliderArrow}
+                      aria-label="Testimoni sebelumnya"
+                      onClick={() =>
+                        setQuoteIdx((i) => (i - 1 + testimonials.length) % testimonials.length)
+                      }
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.sliderArrow}
+                      aria-label="Testimoni berikutnya"
+                      onClick={() => setQuoteIdx((i) => (i + 1) % testimonials.length)}
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <div className={styles.ratingStrip}>
               <div className={styles.ratingCard}>
@@ -1130,7 +1132,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                     const intent = ["sederhana", "favorit", "premium"].find(
                       (code) => pkg.name.toLowerCase().includes(code)
                     );
-                    return intent ? (
+                    return intent && publicSignupEnabled() ? (
                       <a
                         href={`/login?intent=${intent}`}
                         className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
@@ -1140,9 +1142,13 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                       </a>
                     ) : (
                       <a
-                        href={waHref(`Halo Nimantra, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)}
-                        target={waTarget}
-                        rel={waRel}
+                        href={
+                          whatsapp
+                            ? waHref(`Halo Nimantra, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)
+                            : `/contact-us?paket=${encodeURIComponent(pkg.name)}`
+                        }
+                        target={whatsapp ? waTarget : undefined}
+                        rel={whatsapp ? waRel : undefined}
                         className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
                         style={{ position: "relative", zIndex: 2 }}
                       >
@@ -1281,8 +1287,8 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   </p>
                 </div>
                 <div className={styles.supportChannels}>
-                  <span className={styles.supportChannelChip}>WhatsApp Admin</span>
-                  <span className={styles.supportChannelChip}>Email Studio</span>
+                  {whatsapp && <span className={styles.supportChannelChip}>WhatsApp Admin</span>}
+                  {content.contact.email && <span className={styles.supportChannelChip}>Email</span>}
                   <span className={styles.supportChannelChip}>Panduan Blog</span>
                 </div>
               </article>

@@ -68,3 +68,15 @@ test("past event date is rejected, today is allowed", () => {
   assert.equal(validateLeadInput({ ...base, eventDate: "2026-12-19" }, "2026-12-19").ok, true);
   assert.equal(validateLeadInput({ ...base, eventDate: "2027-02-30" }, "2026-12-19").ok, false);
 });
+
+test("newsletter lead requires a valid email and stores it in payload", () => {
+  const ok = validateLeadInput({ kind: "newsletter", source: "footer", email: "halo@example.com" });
+  assert.equal(ok.ok, true);
+  if (ok.ok) {
+    assert.equal(ok.value.kind, "newsletter");
+    assert.equal(ok.value.payload.email, "halo@example.com");
+    assert.equal(ok.value.whatsapp, "");
+  }
+  assert.equal(validateLeadInput({ kind: "newsletter", email: "bukan-email" }).ok, false);
+  assert.equal(validateLeadInput({ kind: "newsletter" }).ok, false);
+});

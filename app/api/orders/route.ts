@@ -377,7 +377,7 @@ export async function GET(request: Request) {
   }
   if (error) {
     if (isMissingCreditSchema(error) || isMissingPromoSchema(error)) {
-      return NextResponse.json({ orders: [], creditSchemaMissing: true });
+      return NextResponse.json({ orders: [], creditSchemaMissing: true, xenditEnabled: readXenditConfig().ok });
     }
     console.error("[orders] list failed:", error.message);
     return NextResponse.json({ error: "Gagal memuat order" }, { status: 500 });
@@ -394,6 +394,7 @@ export async function GET(request: Request) {
   }
   const hidePaymentLink = !workspace.isOwnWorkspace;
   return NextResponse.json({
+    xenditEnabled: readXenditConfig().ok,
     orders: (data || []).map((row) => {
       const payload = orderPayload(row);
       return hidePaymentLink

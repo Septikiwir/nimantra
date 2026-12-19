@@ -169,175 +169,175 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       name: "Sage Romantis",
       character: "Foto besar dan nuansa lembut untuk kesan hangat dan personal.",
       badge: "",
-      demoUrl: "/raymond-lusi/v1",
+      demoUrl: "/demo/v1",
     },
     {
       version: "v2",
       name: "Zamrud Klasik",
       character: "Tata letak klasik yang rapi dengan aksen hijau dalam.",
       badge: "",
-      demoUrl: "/raymond-lusi/v2",
+      demoUrl: "/demo/v2",
     },
     {
       version: "v3",
       name: "Krem Minimalis",
       character: "Bersih dan ringan, fokus pada nama dan detail acara.",
       badge: "",
-      demoUrl: "/raymond-lusi/v3",
+      demoUrl: "/demo/v3",
     },
     {
       version: "v4",
       name: "Emerald Premium",
       character: "Video latar dan tipografi besar untuk nuansa mewah yang tenang.",
       badge: "",
-      demoUrl: "/raymond-lusi/v4",
+      demoUrl: "/demo/v4",
     },
     {
       version: "editorial-gading",
       name: "Editorial Gading",
       character: "Majalah pernikahan modern: latar gading, garis tipis, dan galeri editorial. Perlu foto.",
       badge: "",
-      demoUrl: "/raymond-lusi/editorial-gading",
+      demoUrl: "/demo/editorial-gading",
     },
     {
       version: "monogram-sakinah",
       name: "Monogram Sakinah",
       character: "Syar'i tanpa foto wajah: monogram, lengkung, dan tipografi yang tenang.",
       badge: "",
-      demoUrl: "/raymond-lusi/monogram-sakinah",
+      demoUrl: "/demo/monogram-sakinah",
     },
     {
       version: "sogan-keraton",
       name: "Sogan Keraton",
       character: "Adat Jawa klasik: cokelat sogan, krem, emas, pola kawung geometri. Foto opsional.",
       badge: "",
-      demoUrl: "/raymond-lusi/sogan-keraton",
+      demoUrl: "/demo/sogan-keraton",
     },
     {
       version: "priangan-teduh",
       name: "Priangan Teduh",
       character: "Adat Sunda lembut: hijau pegunungan dan bukit berlapis. Foto opsional.",
       badge: "",
-      demoUrl: "/raymond-lusi/priangan-teduh",
+      demoUrl: "/demo/priangan-teduh",
     },
     {
       version: "songket-minang",
       name: "Songket Minang",
       character: "Adat Minangkabau megah: marun-emas dan siluet atap gonjong. Foto opsional.",
       badge: "",
-      demoUrl: "/raymond-lusi/songket-minang",
+      demoUrl: "/demo/songket-minang",
     },
     {
       version: "kamboja-bali",
       name: "Kamboja Bali",
       character: "Bali tropis yang hormat: putih pasir, hijau daun, bunga kamboja. Perlu foto.",
       badge: "",
-      demoUrl: "/raymond-lusi/kamboja-bali",
+      demoUrl: "/demo/kamboja-bali",
     },
     {
       version: "ulos-danau",
       name: "Ulos Danau",
       character: "Adat Batak kontemporer: merah ulos, garis tenun, aksen biru danau. Foto opsional.",
       badge: "",
-      demoUrl: "/raymond-lusi/ulos-danau",
+      demoUrl: "/demo/ulos-danau",
     },
     {
       version: "pucuk-melayu",
       name: "Pucuk Melayu",
       character: "Adat Melayu anggun: zamrud, emas, motif pucuk rebung. Foto opsional.",
       badge: "",
-      demoUrl: "/raymond-lusi/pucuk-melayu",
+      demoUrl: "/demo/pucuk-melayu",
     },
     {
       version: "mihrab-zamrud",
       name: "Mihrab Zamrud",
       character: "Islami modern: lengkung mihrab zamrud dan lentera gantung. Foto opsional.",
       badge: "",
-      demoUrl: "/raymond-lusi/mihrab-zamrud",
+      demoUrl: "/demo/mihrab-zamrud",
     },
     {
       version: "hong-emas",
       name: "Hong Emas",
       character: "Tionghoa kontemporer: merah-emas, medali ganda, dan lampion. Foto opsional.",
       badge: "",
-      demoUrl: "/raymond-lusi/hong-emas",
+      demoUrl: "/demo/hong-emas",
     },
     {
       version: "surat-sepia",
       name: "Surat Sepia",
       character: "Vintage surat cinta: kertas sepia, perangko, dan segel lilin. Foto opsional.",
       badge: "",
-      demoUrl: "/raymond-lusi/surat-sepia",
+      demoUrl: "/demo/surat-sepia",
     },
     {
       version: "kapel-putih",
       name: "Kapel Putih",
       character: "Pemberkatan terang: jendela kapel dan kaca patri lembut. Perlu foto.",
       badge: "",
-      demoUrl: "/raymond-lusi/kapel-putih",
+      demoUrl: "/demo/kapel-putih",
     },
     {
       version: "angin-samudra",
       name: "Angin Samudra",
       character: "Pantai modern: ombak berlapis dan perahu layar. Perlu foto.",
       badge: "",
-      demoUrl: "/raymond-lusi/angin-samudra",
+      demoUrl: "/demo/angin-samudra",
     },
     {
       version: "ilustrasi-berdua",
       name: "Ilustrasi Berdua",
       character: "Playful tanpa foto: ilustrasi pasangan orisinal dan stiker warna.",
       badge: "",
-      demoUrl: "/raymond-lusi/ilustrasi-berdua",
+      demoUrl: "/demo/ilustrasi-berdua",
     },
     {
       version: "taman-sage",
       name: "Taman Sage",
       character: "Taman pagi terang: gerbang sulur sage dan bunga kecil. Perlu foto.",
       badge: "Baru",
-      demoUrl: "/raymond-lusi/taman-sage",
+      demoUrl: "/demo/taman-sage",
     },
     {
       version: "noir-sinematik",
       name: "Noir Sinematik",
       character: "Film malam premium: hitam pekat, champagne, dan sorot lampu. Perlu foto/video.",
       badge: "Baru",
-      demoUrl: "/raymond-lusi/noir-sinematik",
+      demoUrl: "/demo/noir-sinematik",
     },
     {
       version: "beludru-burgundy",
       name: "Beludru Burgundy",
       character: "Klasik mewah: tirai beludru burgundy dan chandelier emas. Perlu foto.",
       badge: "Baru",
-      demoUrl: "/raymond-lusi/beludru-burgundy",
+      demoUrl: "/demo/beludru-burgundy",
     },
     {
       version: "pastel-seoul",
       name: "Pastel Seoul",
       character: "Korean pastel ramah: putih susu, pink-biru lembut, kartu foto sakura. Perlu foto.",
       badge: "Baru",
-      demoUrl: "/raymond-lusi/pastel-seoul",
+      demoUrl: "/demo/pastel-seoul",
     },
     {
       version: "taman-kaca",
       name: "Taman Kaca",
       character: "Fairytale floral: rumah kaca terang, tanaman gantung, kupu-kupu. Perlu foto.",
       badge: "Baru",
-      demoUrl: "/raymond-lusi/taman-kaca",
+      demoUrl: "/demo/taman-kaca",
     },
     {
       version: "terakota-rustic",
       name: "Terakota Rustic",
       character: "Rustic hangat: lengkung tanah liat, pampas, dan vas gerabah. Perlu foto.",
       badge: "Baru",
-      demoUrl: "/raymond-lusi/terakota-rustic",
+      demoUrl: "/demo/terakota-rustic",
     },
   ],
   features: [
     {
       title: "Tahu siapa yang datang",
       description:
-        "Tamu mengisi RSVP langsung dari undangan — hadir, berhalangan, atau masih ragu — dan kamu bisa memantau daftar kehadirannya kapan pun, tanpa rekap manual dari chat yang tenggelam.",
+        "Tamu mengisi RSVP langsung dari undangan — hadir atau berhalangan — dan kamu bisa memantau daftar kehadirannya kapan pun, tanpa rekap manual dari chat yang tenggelam.",
     },
     {
       title: "Ucapan yang terkumpul rapi",
@@ -439,26 +439,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Minta perbaikan bila ada yang kurang pas. Setelah final, satu tautan siap dibagikan ke seluruh tamu lewat WhatsApp.",
     },
   ],
-  testimonials: [
-    {
-      name: "Alya & Bima",
-      detail: "Jakarta · template Taman Kaca (contoh)",
-      quote:
-        "Tamu-tamu kami sampai memutar ulang animasi pembukanya. RSVP juga gampang dipantau, jadi kami tahu perkiraan jumlah tamu yang hadir tanpa rekap chat satu per satu.",
-    },
-    {
-      name: "Raras & Galih",
-      detail: "Yogyakarta · template Sogan Keraton (contoh)",
-      quote:
-        "Kami ingin nuansa Jawa yang tetap terasa modern, dan desainnya pas sekali. Revisi nama dan jam acara dibantu cepat, pratinjaunya selalu dikirim untuk kami cek dulu.",
-    },
-    {
-      name: "Nayla & Raka",
-      detail: "Surabaya · template Angin Samudra (contoh)",
-      quote:
-        "Amplop digitalnya sangat membantu keluarga yang berhalangan hadir. Satu tautan dibagikan ke grup WhatsApp, dan ucapan-ucapannya terkumpul rapi di undangan.",
-    },
-  ],
+  testimonials: [],
   faqs: [
     {
       category: "Pembuatan",
@@ -513,10 +494,10 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     // Sengaja kosong: isi nomor WhatsApp asli di CMS agar tombol chat
     // tidak mengarah ke nomor dummy milik orang lain.
     whatsapp: "",
-    email: "halo@nimantra.id",
-    instagram: "https://instagram.com/nimantra.id",
-    tiktok: "https://tiktok.com/@nimantra.id",
-    address: "Jakarta, Indonesia (alamat dummy — ganti di CMS)",
+    email: "",
+    instagram: "",
+    tiktok: "",
+    address: "",
     hours: "Senin–Sabtu · 09.00–21.00 WIB",
   },
   cta: {
@@ -572,7 +553,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     sections: [
       {
         title: "Siapa yang bisa bergabung",
-        body: "Kemitraan ini ditujukan untuk usaha dan perorangan yang rutin bertemu calon pengantin, misalnya:\n- Wedding organizer dan wedding planner\n- Fotografer, videografer, dan MUA\n- Dekorasi, catering, dan venue\n- Percetakan undangan dan suvenir\n- Reseller undangan digital yang sudah punya kanal penjualan sendiri\n\nTidak ada biaya pendaftaran dan tidak ada minimum pemesanan. Mitra dapat melayani klien dari seluruh Indonesia karena seluruh proses berjalan online lewat WhatsApp. Ketentuan contoh ini bisa diubah di CMS.",
+        body: "Kemitraan ini ditujukan untuk usaha dan perorangan yang rutin bertemu calon pengantin, misalnya:\n- Wedding organizer dan wedding planner\n- Fotografer, videografer, dan MUA\n- Dekorasi, catering, dan venue\n- Percetakan undangan dan suvenir\n- Reseller undangan digital yang sudah punya kanal penjualan sendiri\n\nTidak ada biaya pendaftaran dan tidak ada minimum pemesanan. Mitra dapat melayani klien dari seluruh Indonesia karena seluruh proses berjalan online lewat WhatsApp.",
       },
       {
         title: "Cara kerja sama berjalan",
@@ -584,7 +565,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       },
       {
         title: "Komisi, harga & pembayaran",
-        body: "Skema contoh kemitraan Nimantra:\n- Komisi 20% dari harga paket untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga paket di halaman ini; mitra tidak menjual di bawah harga tersebut.\n- Komisi dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank, disertai rekap pesanan.\n- Pesanan yang dibatalkan sebelum pengerjaan dimulai tidak menghasilkan komisi; pembatalan setelah undangan jadi mengikuti kesepakatan tertulis.\n- Masa aktif dan jumlah revisi pesanan mitra mengikuti paket yang dipilih klien.\n\nSemua angka di bagian ini dummy contoh — ganti di CMS setelah skema final ditetapkan.",
+        body: "Skema kemitraan Nimantra:\n- Komisi 20% dari harga paket untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga paket di halaman ini; mitra tidak menjual di bawah harga tersebut.\n- Komisi dibayarkan setiap tanggal 5 bulan berikutnya via transfer bank, disertai rekap pesanan.\n- Pesanan yang dibatalkan sebelum pengerjaan dimulai tidak menghasilkan komisi; pembatalan setelah undangan jadi mengikuti kesepakatan tertulis.\n- Masa aktif dan jumlah revisi pesanan mitra mengikuti paket yang dipilih klien.\n\nSemua angka di bagian ini dummy contoh — ganti di CMS setelah skema final ditetapkan.",
       },
       {
         title: "Syarat & ketentuan yang perlu disepakati",
@@ -618,7 +599,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         category: "Ketentuan",
         question: "Apakah undangan bisa memakai nama usaha saya?",
         answer:
-          "Pada skema contoh ini undangan tampil dengan merek Nimantra, dan kamu boleh memakai materi promosi resmi kami. Ketentuan merek final bisa diubah di CMS.",
+          "Pada skema ini undangan tampil dengan merek Nimantra, dan kamu boleh memakai materi promosi resmi kami. ",
       },
       {
         category: "Komisi & Alur",
@@ -807,6 +788,37 @@ function cleanList<T>(
   return items.length > 0 ? items : fallback;
 }
 
+
+/**
+ * Batch 1 kepercayaan publik: teks penanda dummy dari dokumen CMS lama
+ * tidak boleh tampil sebagai fakta publik. Kalimat internal ("bisa
+ * diubah di CMS", "dummy contoh", dst.) dibuang saat normalisasi,
+ * testimoni bertanda "(contoh)" disembunyikan sampai pemilik mengisi
+ * testimoni asli, dan kontak dummy bawaan dikosongkan.
+ */
+const DUMMY_SENTENCE =
+  /[^.!?\n]*(?:bisa diubah di CMS|bisa disesuaikan di CMS|dummy contoh|contoh awal|di CMS)[^.!?\n]*[.!?]?/gi;
+
+function scrubDummyText(value: string): string {
+  return value
+    .replace(DUMMY_SENTENCE, "")
+    .replace(/Skema contoh kemitraan/g, "Skema kemitraan")
+    .replace(/Pada skema contoh ini/g, "Pada skema ini")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+const DUMMY_CONTACT_VALUES = new Set([
+  "halo@nimantra.id",
+  "https://instagram.com/nimantra.id",
+  "https://tiktok.com/@nimantra.id",
+]);
+
+function scrubContactValue(value: string): string {
+  return DUMMY_CONTACT_VALUES.has(value.trim().toLowerCase()) ? "" : value;
+}
+
 /** Latest released batch — the only templates allowed a "Baru" badge. */
 const LATEST_TEMPLATE_IDS = new Set([
   "taman-sage",
@@ -833,7 +845,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   const about = asRecord(root.about);
   const contactPage = asRecord(root.contactPage);
 
-  return {
+  const result: LandingContent = {
     hero: {
       badge: cleanText(hero.badge, d.hero.badge, 120),
       title: cleanText(hero.title, d.hero.title, 200),
@@ -864,7 +876,9 @@ export function normalizeLandingContent(input: unknown): LandingContent {
             rawBadge.toLowerCase() === "baru" && !LATEST_TEMPLATE_IDS.has(resolvedVersion)
               ? ""
               : rawBadge,
-          demoUrl: cleanUrl(item.demoUrl, byVersion?.demoUrl ?? fallback.demoUrl),
+          // Demo selalu undangan contoh fiktif /demo/<template>; tautan
+          // CMS lama ke undangan pelanggan tidak pernah dipakai publik.
+          demoUrl: `/demo/${resolvedVersion}`,
         };
       });
       const seen = new Set<string>();
@@ -908,7 +922,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       };
     }),
     testimonials: cleanList(root.testimonials, d.testimonials, 9, (item, index) => {
-      const fallback = d.testimonials[index] ?? d.testimonials[0];
+      const fallback = d.testimonials[index] ?? { name: "", detail: "", quote: "" };
       return {
         name: cleanText(item.name, fallback.name, 120),
         detail: cleanText(item.detail, fallback.detail, 160),
@@ -964,7 +978,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         const fallback = d.partner.vendorPlans[index] ?? d.partner.vendorPlans[0];
         return {
           name: cleanText(item.name, fallback.name, 80) || fallback.name,
-          price: cleanText(item.price, fallback.price, 60) || fallback.price,
+          price: (cleanText(item.price, fallback.price, 60) || fallback.price).replace(/\s*\/\s*bulan\s*$/i, ""),
           quota: cleanText(item.quota, fallback.quota, 80) || fallback.quota,
         };
       }),
@@ -1040,4 +1054,46 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       note: cleanText(contactPage.note, d.contactPage.note, MAX_LONG_TEXT),
     },
   };
+
+  // --- Pembersihan kepercayaan publik (lihat scrubDummyText) ---
+  result.testimonials = result.testimonials.filter(
+    (t) => !/\(contoh\)/i.test(`${t.name} ${t.detail} ${t.quote}`)
+  );
+  result.contact.email = scrubContactValue(result.contact.email);
+  result.contact.instagram = scrubContactValue(result.contact.instagram);
+  result.contact.tiktok = scrubContactValue(result.contact.tiktok);
+  if (/dummy/i.test(result.contact.address)) result.contact.address = "";
+  result.about.story = scrubDummyText(result.about.story);
+  for (const section of [...result.partner.sections, ...result.about.sections]) {
+    section.body = scrubDummyText(section.body);
+  }
+  for (const faq of [...result.faqs, ...result.partner.faqs]) {
+    faq.answer = scrubDummyText(faq.answer);
+  }
+  // Selama nomor WhatsApp belum diisi, copy publik tidak menjanjikan
+  // jalur WhatsApp; arahkan ke form konsultasi yang benar-benar ada.
+  const whatsappReady =
+    result.contact.whatsapp ||
+    (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
+  if (!whatsappReady) {
+    const honest = (value: string) =>
+      value
+        .replace(/lewat WhatsApp/g, "lewat form konsultasi")
+        .replace(/via WhatsApp/g, "via form konsultasi")
+        .replace(/melalui WhatsApp/g, "melalui form konsultasi")
+        .replace(/satu pintu WhatsApp/g, "satu pintu form konsultasi")
+        .replace(/Chat WhatsApp kami/g, "Isi form kemitraan");
+    result.hero.subtitle = honest(result.hero.subtitle);
+    result.cta.subtitle = honest(result.cta.subtitle);
+    result.about.story = honest(result.about.story);
+    for (const step of result.steps) step.description = honest(step.description);
+    for (const faq of [...result.faqs, ...result.partner.faqs]) faq.answer = honest(faq.answer);
+    for (const section of [...result.partner.sections, ...result.about.sections]) {
+      section.body = honest(section.body);
+    }
+    for (const highlight of result.partner.highlights) {
+      highlight.description = honest(highlight.description);
+    }
+  }
+  return result;
 }

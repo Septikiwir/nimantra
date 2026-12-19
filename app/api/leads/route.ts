@@ -91,7 +91,10 @@ export async function POST(request: Request) {
   if (error) {
     console.error(`[leads] insert failed kind=${lead.kind} code=${error.code ?? "unknown"} message=${error.message}`);
     // 42P01 = table missing: supabase/lead_submissions.sql belum dijalankan.
-    const missing = error.code === "42P01" || /lead_submissions/.test(error.message);
+    const missing =
+      error.code === "42P01" ||
+      error.code === "23514" ||
+      /lead_submissions/.test(error.message);
     return NextResponse.json(
       {
         error: missing

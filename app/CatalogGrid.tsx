@@ -86,7 +86,7 @@ export default function CatalogGrid({
   const shown = limit ? filtered.slice(0, limit) : filtered;
 
   const waHref = (message: string) =>
-    whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}` : "/#cara-pesan";
+    whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}` : "/contact-us";
   const waTarget = whatsapp ? "_blank" : undefined;
   const waRel = whatsapp ? "noopener noreferrer" : undefined;
 
@@ -130,8 +130,8 @@ export default function CatalogGrid({
                   href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`)}
                   target={waTarget}
                   rel={waRel}
-                  aria-label={`Pesan template ${tpl.name} lewat WhatsApp`}
-                  title="Pesan lewat WhatsApp"
+                  aria-label={whatsapp ? `Pesan template ${tpl.name} lewat WhatsApp` : `Konsultasi template ${tpl.name}`}
+                  title={whatsapp ? "Pesan lewat WhatsApp" : "Konsultasi template ini"}
                   className={`${styles.templateFab} ${styles.templateFabLeft}`}
                 >
                   <ChipIcon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />

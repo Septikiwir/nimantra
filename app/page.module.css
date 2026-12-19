@@ -3428,6 +3428,12 @@
   }
 }
 
+@media (max-width: 560px) {
+  .navActions { gap: 6px; }
+  .navActions .btnSmall { padding: 0.55rem 0.85rem; font-size: 0.8rem; }
+  .navActions .navLink { display: none; }
+}
+
 @media (max-width: 420px) {
   .partnerPlanRow {
     padding: 12px 14px;
