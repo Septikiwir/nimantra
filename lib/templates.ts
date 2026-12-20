@@ -76,7 +76,7 @@ export interface TemplateSectionTitles {
  * menambah nilai enum + adegan, bukan primitif baru.
  */
 export interface TemplateOpening {
-  threshold: "glass-door" | "vine-gate";
+  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door";
   /** Tempo multiplier around the shared 5.6s beat map (1 = prototype). */
   tempo: number;
   particle: "butterfly" | "petals";
@@ -182,12 +182,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "editorial",
     photoRequirement: "required",
     character:
-      "Sampul majalah gading berangka tanggal raksasa, segel kertas, galeri editorial.",
+      "Majalah gading edisi khusus tersegel belly band, gatefold membuka ke atelier editor.",
     capabilities: FULL,
     visual: {
       material: "marmer",
-      iconicObject: "Segel kertas edisi khusus",
-      scene: "Sampul majalah: angka tanggal raksasa menembus grid asimetris dan foto yang bergeser dari margin.",
+      opening: { threshold: "gatefold", tempo: 0.359, particle: "butterfly", panel: "oval" },
+      iconicObject: "Belly band kertas edisi khusus",
+      scene: "Majalah gading tersegel belly band di meja editor; gatefold membuka, kamera masuk ke atelier, panel oval mendarat.",
       sectionTitles: { couple: ["Profil", "Dua Nama, Satu Edisi"], events: ["Agenda", "Jadwal Terbit Hari Bahagia"], calendar: ["Penanda Tanggal", "Lingkari Tanggalnya"], story: ["Liputan", "Babak demi Babak"], gallery: ["Galeri Editorial", "Bingkai Pilihan Redaksi"], gift: ["Amplop Digital", "Tanda Kasih untuk Pengantin"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Buku Tamu", "Catatan di Margin"] },
     },
   },
@@ -198,7 +199,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "none",
     character:
-      "Medali monogram berpola geometri di atas perkamen — syar'i tanpa foto wajah.",
+      "Medali monogram pusaka dua rantai di pintu ruang akad — syar'i tanpa foto wajah.",
     capabilities: {
       heroVideo: false,
       galleryVideo: false,
@@ -211,8 +212,9 @@ export const TEMPLATES: TemplateMeta[] = [
     },
     visual: {
       material: "perkamen",
-      iconicObject: "Medali monogram berpola geometri",
-      scene: "Medali monogram di tengah pola geometri rapat di atas perkamen gading.",
+      opening: { threshold: "medallion-door", tempo: 0.359, particle: "butterfly", panel: "oval" },
+      iconicObject: "Medali monogram pusaka dua rantai",
+      scene: "Medali pusaka dua rantai membuka pintu ruang akad; kamera masuk ke meja akad, panel oval mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Sakinah"], events: ["Waktu & Tempat", "Majelis Akad dan Walimah"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Jalan Menuju Halal"], gallery: ["Galeri", "Momen dalam Kesederhanaan"], gift: ["Amplop Digital", "Hadiah dan Doa"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
     },
   },

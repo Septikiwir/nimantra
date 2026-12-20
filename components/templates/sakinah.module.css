@@ -1,0 +1,125 @@
+/* Monogram Sakinah — porting prototipe final (Space
+   prototipe-animasi-monogram-sakinah): medali pusaka dua rantai di
+   depan pintu ruang akad, hijau tua/krem/emas. CSS di bawah adalah CSS
+   stage prototipe apa adanya, hanya selector #id -> .class module,
+   ukuran stage mengikuti engine (pola sage.module.css), dan font
+   prototipe dipetakan ke font self-host nimantra: Playfair Display ->
+   Fraunces, Cormorant Garamond -> Cormorant Garamond Variable,
+   Archivo -> Plus Jakarta Sans. */
+.stage{
+  --parch:#f3e6c8; --paper:#fdf6e0; --ink:#173f30; --ink2:#2c4a3a;
+  --muted:#6b5636; --gold:#8a6a34; --gold2:#b98f4a; --rule:#cbb483; --deep:#0e2f23;
+  --serif:var(--font-fraunces,"Fraunces Variable"),Georgia,"Times New Roman",serif;
+  --serif-soft:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;
+  --sans:var(--font-plus-jakarta-sans,"Plus Jakarta Sans Variable"),system-ui,sans-serif;
+  position:relative;width:100%;height:min(100dvh,900px);min-height:min(600px,100dvh);
+  overflow:hidden;background:var(--deep);container-type:inline-size;isolation:isolate;
+  font-family:var(--sans);text-align:center;color:var(--ink);
+}
+:global([data-preview="true"]:not([data-demo="true"])) .stage{height:640px;min-height:640px}
+:global([data-demo="true"]) .stage{height:100dvh;min-height:min(600px,100dvh)}
+:global([data-ta-locked="true"]) .stage{height:100dvh}
+:global([data-demo="true"]) .band{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+:global([data-demo="true"]) .scrollHint{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+/* preview katalog/admin statik-inert; demo tetap memainkan animasi */
+:global([data-preview="true"]:not([data-demo="true"])) .stage *,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::before,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::after{animation:none!important}
+.stage *{box-sizing:border-box;margin:0;padding:0}
+.grain{position:absolute;inset:0;z-index:40;pointer-events:none;mix-blend-mode:multiply;opacity:.45;
+ background:repeating-linear-gradient(45deg,rgba(90,61,30,.05) 0 1px,transparent 1px 5px),radial-gradient(rgba(90,61,30,.07) 1px,transparent 1.5px);
+ background-size:auto,7px 7px}
+.layer{position:absolute;inset:0}.layer svg{width:100%;height:100%;display:block}
+/* latar belakang: ruang akad */
+.chamber{transform-origin:50% 52%;will-change:transform}
+/* bagian tengah: dinding + pintu berukir + roset keluarga diam */
+.wallWrap{transform-origin:50% 46%;will-change:transform,opacity;filter:drop-shadow(0 0 20px rgba(4,18,12,.55))}
+.doors{position:absolute;inset:0;perspective:1200px;z-index:3}
+.leaf{position:absolute;inset:0;will-change:transform;backface-visibility:hidden}
+.leaf.left{transform-origin:17.9% 50%}.leaf.right{transform-origin:82.1% 50%}
+.leaf svg{width:100%;height:100%;display:block}
+.lockLayer{position:absolute;inset:0;z-index:4;pointer-events:none}.lockLayer svg{width:100%;height:100%}
+.lockGlow{position:absolute;left:50%;top:47.5%;width:24cqw;height:24cqw;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,238,190,.95),rgba(255,238,190,0) 65%);opacity:0;z-index:4;pointer-events:none}
+.lightSpill{position:absolute;left:50%;top:10%;width:8cqw;height:82%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(255,238,190,.92),transparent);filter:blur(3px);opacity:0;z-index:5;pointer-events:none}
+.medalLayer{position:absolute;inset:0;z-index:6;pointer-events:none;filter:drop-shadow(0 14px 20px rgba(0,0,0,.45))}
+.medalLayer svg{width:100%;height:100%;display:block}
+.medalLayer text{font-family:var(--serif)}
+/* tulisan sampul di papan nama hijau tua polos, tidak pernah langsung
+   di atas ukiran pintu, supaya semua baris terbaca di ukuran ponsel */
+.coverEyebrow{position:absolute;left:0;right:0;top:4.9%;width:fit-content;margin-inline:auto;z-index:15;text-align:center;pointer-events:none;
+ padding:1.7cqw 4cqw 1.7cqw 4.6cqw;border:1px solid rgba(201,164,92,.7);border-radius:999px;
+ background:rgba(7,28,20,.86);box-shadow:0 1.4cqw 3cqw rgba(0,0,0,.4);
+ font-size:3.25cqw;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:#f7e8c2}
+.coverNames{position:absolute;left:8cqw;right:8cqw;top:49.5%;z-index:15;text-align:center;pointer-events:none;
+ padding:3.4cqw 3.5cqw 3cqw;border:1px solid rgba(201,164,92,.8);border-radius:3cqw;
+ outline:1px solid rgba(230,200,126,.35);outline-offset:-2.2cqw;
+ background:linear-gradient(180deg,rgba(8,33,24,.93),rgba(6,26,19,.95));
+ box-shadow:0 2.6cqw 5cqw rgba(0,0,0,.45)}
+.names{font-family:var(--serif);font-weight:700;font-style:italic;font-size:12.4cqw;line-height:1.05;color:#fff6dd;white-space:nowrap}
+.names .amp{color:#eccd8a;font-size:.82em}
+.coverRule{width:16cqw;height:1px;background:#c9a45c;margin:2.7cqw auto 0;position:relative}
+.coverRule::before,.coverRule::after{content:"";position:absolute;top:50%;width:1.5cqw;height:1.5cqw;background:#0a261c;border:1px solid #c9a45c;transform:translate(-50%,-50%) rotate(45deg)}
+.coverRule::before{left:0}.coverRule::after{left:100%}
+.date{margin-top:2.5cqw;font-size:4cqw;font-weight:700;letter-spacing:.18em;text-indent:.18em;text-transform:uppercase;color:#f7e8c2}
+.story{margin-top:1.3cqw;font-family:var(--serif-soft);font-style:italic;font-weight:600;font-size:5.2cqw;line-height:1.15;color:#f2d894}
+.coverLines{margin-top:2.4cqw;padding-top:2.1cqw;border-top:1px solid rgba(201,164,92,.55);font-size:3.35cqw;font-weight:700;letter-spacing:.1em;text-indent:.1em;line-height:1.45;text-transform:uppercase;color:#fff6dd}
+.coverLines span{color:#eccd8a;font-size:2.4cqw;vertical-align:2px}
+/* nama tamu + Buka Undangan: kartu krem di bawah layar, posisi sama
+   seperti templat lain */
+.band{position:absolute;left:50%;bottom:6cqw;width:86cqw;transform:translateX(-50%);z-index:30;text-align:center;
+ background:linear-gradient(180deg,#fdf6e0,#f3e6c8);border:1px solid var(--gold2);border-radius:4.5cqw;
+ box-shadow:0 3cqw 6cqw rgba(0,0,0,.4);padding:3.2cqw 5cqw 3.8cqw;will-change:transform,opacity}
+.band .to{font-size:3.15cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6e5226}
+.band .guest{font-family:var(--serif);font-style:italic;font-weight:700;font-size:6.1cqw;line-height:1.12;margin:.9cqw 0 3.1cqw;color:var(--ink)}
+.openBtn{background:var(--ink);color:#fff6dd;border:1px solid #c9a45c;border-radius:999px;width:82%;min-height:max(48px,13cqw);
+ font:700 4.2cqw var(--sans);letter-spacing:.1em;text-indent:.1em;text-transform:uppercase;box-shadow:0 1.2cqw 2.4cqw rgba(23,63,48,.4);cursor:pointer}
+.openBtn:hover{background:#0e2f23}
+.openBtn:focus-visible{outline:3px solid #eccd8a;outline-offset:3px}
+.butterfly{position:absolute;left:0;top:52%;width:24cqw;z-index:16;pointer-events:none;opacity:0;will-change:transform,opacity}
+.butterfly svg{width:100%;display:block;overflow:visible}
+.wingL,.wingR{transform-box:fill-box}
+.wingL{transform-origin:100% 55%;animation:flapL .42s ease-in-out infinite alternate}
+.wingR{transform-origin:0% 55%;animation:flapR .42s ease-in-out infinite alternate}
+@keyframes flapL{from{transform:scaleX(1)}to{transform:scaleX(.42) rotate(7deg)}}
+@keyframes flapR{from{transform:scaleX(1)}to{transform:scaleX(.42) rotate(-7deg)}}
+/* panel oval krem berbingkai emas; prototipe mengosongkannya, isi
+   tulisan di bawah mengikuti palet & tipografi yang sama */
+.panelWrap{position:absolute;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.oval{position:relative;width:73cqw;height:106cqw;border-radius:50%;opacity:0;will-change:transform,opacity;
+ background:radial-gradient(120% 90% at 50% 38%,#fffdf6 0%,#fbf3de 58%,#efdfba 100%);
+ border:2.2px solid var(--gold);box-shadow:0 3.4cqw 7cqw rgba(40,26,8,.4),inset 0 0 0 1.1cqw rgba(255,250,240,.65)}
+.oval::before{content:"";position:absolute;inset:2.4cqw;border-radius:50%;border:1px solid var(--gold2);pointer-events:none}
+.oval::after{content:"";position:absolute;inset:3.6cqw;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(138,106,52,.05) 0 1px,transparent 1px 6px);pointer-events:none}
+.oval .crest{position:absolute;left:50%;top:-4.2cqw;transform:translateX(-50%);width:17cqw;z-index:2}
+.oval .footOrn{position:absolute;left:50%;bottom:-2.6cqw;transform:translateX(-50%);width:11cqw;z-index:2}
+.ovalContent{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10cqw 11cqw;color:var(--ink)}
+.ovalMono{font-family:var(--serif);font-weight:700;font-size:5.2cqw;letter-spacing:.14em;text-indent:.14em;color:var(--gold);
+ border:1.6px solid var(--gold2);border-radius:50%;width:17cqw;height:21cqw;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(120% 90% at 50% 36%,#fffdf6,#f3e6c8);box-shadow:inset 0 0 0 1cqw rgba(253,246,224,.7),0 1.4cqw 3cqw rgba(40,26,8,.22)}
+.ovalEyebrow{margin-top:3.6cqw;font-size:3.1cqw;font-weight:700;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:var(--gold)}
+.ovalContent h2{margin-top:2.2cqw;font-family:var(--serif);font-weight:700;font-style:italic;line-height:1.06;color:var(--ink)}
+.ovalContent h2:focus{outline:none}
+.ovalName{display:block;white-space:nowrap}
+.ovalAmp{display:block;font-size:6.4cqw;line-height:1.2;color:var(--gold2)}
+.ovalRule{width:14cqw;height:1px;background:#c9a45c;margin:3.4cqw auto 0;position:relative}
+.ovalRule::before,.ovalRule::after{content:"";position:absolute;top:50%;width:1.4cqw;height:1.4cqw;background:#fbf3de;border:1px solid #c9a45c;transform:translate(-50%,-50%) rotate(45deg)}
+.ovalRule::before{left:0}.ovalRule::after{left:100%}
+.ovalDate{margin-top:3.2cqw;font-size:3.9cqw;font-weight:700;letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+.ovalPlace{margin-top:1.8cqw;font-size:3.6cqw;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:var(--muted)}
+.qrBtn{margin-top:3.4cqw;min-height:44px;border:0;background:transparent;color:var(--ink);font:700 3.4cqw var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.qrBtn:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+/* latar depan: tiang serambi, lentera, untaian melati */
+.fg{position:absolute;inset:0;z-index:12;pointer-events:none;transform-origin:50% 46%;will-change:transform,opacity,filter}
+.fg svg{width:100%;height:100%;display:block}
+.archFrame{position:absolute;inset:0;z-index:13;pointer-events:none;opacity:0}
+.archFrame svg{width:100%;height:100%;display:block}
+.vignette{position:absolute;inset:0;z-index:18;pointer-events:none;background:radial-gradient(115% 90% at 50% 42%,transparent 58%,rgba(4,14,10,.5))}
+.scrollHint{position:absolute;z-index:45;left:50%;bottom:4.5cqw;transform:translateX(-50%);background:rgba(14,47,35,.88);color:#f5ecd6;padding:2.6cqw 5.5cqw;border-radius:999px;font-size:3.1cqw;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;opacity:0;white-space:nowrap;pointer-events:none}
+.skipBtn{position:absolute;top:14px;right:14px;z-index:50;background:rgba(14,47,35,.92);color:#f5ecd6;border:1px solid rgba(230,200,126,.6);border-radius:999px;padding:8px 14px;font:700 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;min-height:40px;display:none;cursor:pointer}
+.skipBtn:focus-visible{outline:3px solid #eccd8a;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  .wingL,.wingR{animation:none}
+}
+
+/* layar pendek: papan nama naik agar tidak tertutup kartu tamu */
+@media (max-height:700px){.coverNames{top:43%}}

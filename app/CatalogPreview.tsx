@@ -925,9 +925,9 @@ function renderTemplate(
 ) : v === "terakota-rustic" ? (
   <TemplateTerakotaRustic data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "editorial-gading" ? (
-  <TemplateEditorialGading data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateEditorialGading data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "monogram-sakinah" ? (
-  <TemplateMonogramSakinah data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateMonogramSakinah data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "v2" ? (
   <TemplateV2 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "v3" ? (

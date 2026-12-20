@@ -32,6 +32,8 @@ import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/inv
 import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
 import styles from "./pilots.module.css";
 import { SageStage } from "./SageScene";
+import { EditorialStage } from "./EditorialScene";
+import { SakinahStage } from "./SakinahScene";
 import { TaButterflyProto, TaCorner, TaDefs, TaFore, TaForeNear, TaGate, TaMedallion, TaMid, TaPanelRings, TaSky, TaVineDivider } from "./TamanScene";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 
@@ -1853,11 +1855,13 @@ export default function InvitationEngine({
     setTaUnlocked(false);
     clearTaTimers();
     const tempo = opening?.tempo ?? 1;
-    // Taman Sage: tempo prototipe final ±6,4 detik (hint gulir 5,85s).
+    // Tempo prototipe final: Taman Sage ±6,4 detik; Editorial Gading &
+    // Monogram Sakinah ±17 detik (panel mendarat terakhir, lalu diam).
     const sageProto = variant === "taman-sage";
+    const longProto = variant === "editorial-gading" || variant === "monogram-sakinah";
     taTimersRef.current = [
-      window.setTimeout(() => setTaUnlocked(true), sageProto ? 5850 : 5100 / tempo),
-      window.setTimeout(settleTa, sageProto ? 6400 : 6100 / tempo),
+      window.setTimeout(() => setTaUnlocked(true), sageProto ? 5850 : longProto ? 16400 : 5100 / tempo),
+      window.setTimeout(settleTa, sageProto ? 6400 : longProto ? 17000 : 6100 / tempo),
     ];
   }, [ta, preview, demo, opening?.tempo, variant, setOpened, settleTa, clearTaTimers]);
   useEffect(() => clearTaTimers, [clearTaTimers]);
@@ -2216,7 +2220,43 @@ export default function InvitationEngine({
         <audio ref={audioRef} src={data.media.music} preload="none" loop />
       )}
 
-      {ta && variant === "taman-sage" ? (
+      {ta && (variant === "editorial-gading" || variant === "monogram-sakinah") ? (
+        variant === "editorial-gading" ? (
+          <EditorialStage
+            phase={taStagePhase}
+            eyebrow="The Wedding Of"
+            brideName={bride.shortName}
+            groomName={groom.shortName}
+            monogram={monogramText}
+            day={data.event.day}
+            displayDate={data.event.displayDate}
+            city={data.event.locationCity}
+            guestName={guestName}
+            showQrButton={Boolean(token) && !preview}
+            onOpen={handleOpen}
+            onSkip={settleTa}
+            onShowQr={() => setShowQr(true)}
+            headingRef={taHeadingRef}
+          />
+        ) : (
+          <SakinahStage
+            phase={taStagePhase}
+            eyebrow="Undangan Pernikahan"
+            brideName={bride.shortName}
+            groomName={groom.shortName}
+            monogram={monogramText}
+            day={data.event.day}
+            displayDate={data.event.displayDate}
+            city={data.event.locationCity}
+            guestName={guestName}
+            showQrButton={Boolean(token) && !preview}
+            onOpen={handleOpen}
+            onSkip={settleTa}
+            onShowQr={() => setShowQr(true)}
+            headingRef={taHeadingRef}
+          />
+        )
+      ) : ta && variant === "taman-sage" ? (
         <SageStage
           phase={taStagePhase}
           eyebrow={adat ? adat.coverEyebrow : "The Wedding Of"}

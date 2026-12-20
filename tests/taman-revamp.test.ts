@@ -112,3 +112,30 @@ test("Sage porting prototipe outdoor final apa adanya", () => {
   assert.match(pilots, /\.tamanKaca \.galleryItem \{ border-radius: 999px 999px 16px 16px;/);
   assert.match(pilots, /\.tamanSage \.galleryItem \{ border-radius: 999px 16px 999px 16px;/);
 });
+
+test("Editorial Gading & Monogram Sakinah porting prototipe final apa adanya", () => {
+  const editorial = read("components/templates/EditorialScene.tsx");
+  for (const marker of ["belly", "gatefold", "EditorialStage"]) {
+    assert.ok(editorial.toLowerCase().includes(marker.toLowerCase()), `aset Editorial hilang: ${marker}`);
+  }
+  const sakinah = read("components/templates/SakinahScene.tsx");
+  for (const marker of ["SakinahStage", "chain", "medal"]) {
+    assert.ok(sakinah.toLowerCase().includes(marker.toLowerCase()), `aset Sakinah hilang: ${marker}`);
+  }
+  for (const scene of [editorial, sakinah]) {
+    assert.ok(!scene.includes("<symbol"), "simbol ornamen <symbol> tidak boleh kembali");
+  }
+  const engine = read("components/templates/InvitationEngine.tsx");
+  assert.match(engine, /variant === "editorial-gading" \|\| variant === "monogram-sakinah"/);
+  assert.match(engine, /longProto \? 17000/);
+  const catalog = read("app/CatalogPreview.tsx");
+  assert.match(catalog, /<TemplateEditorialGading[^>]*demo=\{demo\}/);
+  assert.match(catalog, /<TemplateMonogramSakinah[^>]*demo=\{demo\}/);
+  const templates = read("lib/templates.ts");
+  assert.match(templates, /threshold: "gatefold"/);
+  assert.match(templates, /threshold: "medallion-door"/);
+  for (const cssPath of ["components/templates/editorial.module.css", "components/templates/sakinah.module.css"]) {
+    const css = read(cssPath);
+    assert.ok(css.includes(':not([data-demo="true"]'), `${cssPath} preview statik-inert`);
+  }
+});
