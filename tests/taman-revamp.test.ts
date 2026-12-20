@@ -58,7 +58,7 @@ test("durasi pembuka kembali tempo prototipe ±5,6 detik", () => {
   const kaca = tempo("glass-door");
   const sage = tempo("vine-gate");
   assert.ok(kaca >= 5400 && kaca <= 5800, `kaca ${kaca}ms`);
-  assert.ok(sage >= 5600 && sage <= 6000, `sage ${sage}ms`);
+  assert.ok(sage >= 6300 && sage <= 6500, `sage ${sage}ms`);
 });
 
 test("cover dan panel mengikuti prototipe", () => {
@@ -82,13 +82,33 @@ test("cover dan panel mengikuti prototipe", () => {
   assert.match(css, /\.taSettled \.taBflyMain \{ opacity: 1; transform: translate\(66cqw, 43cqw\)/);
 });
 
-test("Sage setara bahasa prototipe, bukan simbol generik", () => {
-  const scene = read("components/templates/TamanScene.tsx");
-  assert.match(scene, /bangku taman berdetail/);
-  assert.match(scene, /bingkai kayu daun pintu \+ engsel/);
-  assert.match(scene, /trellis arch jauh/);
-  const css = read("components/templates/pilots.module.css");
-  assert.match(css, /\.tamanKaca \.galleryItem \{ border-radius: 999px 999px 16px 16px;/);
-  assert.match(css, /\.tamanSage \.galleryItem \{ border-radius: 999px 16px 999px 16px;/);
-  assert.match(css, /garden-bench slats/);
+test("Sage porting prototipe outdoor final apa adanya", () => {
+  const scene = read("components/templates/SageScene.tsx");
+  for (const marker of [
+    "seed = 20270308", // generator deterministik prototipe
+    "gerbang bulan batu lumut",
+    "sageSprig",
+    "lavender",
+    "terraPot",
+    "clayLamp",
+    "sealSage",
+    "dfWing", // capung beranatomi benar: sayap berurat + pterostigma
+    "const DUR = 6.4", // tempo prototipe dipertahankan
+  ]) {
+    assert.ok(scene.includes(marker), `aset prototipe Sage hilang: ${marker}`);
+  }
+  assert.ok(!scene.includes("<symbol"), "simbol ornamen <symbol> tidak boleh kembali");
+  const css = read("components/templates/sage.module.css");
+  // center terukur: gerbang 82cqw, margin cincin sama kiri-kanan
+  assert.match(css, /\.moon\{position:absolute;left:50%;top:54%;width:82cqw;height:82cqw;/);
+  // tali pas: wadah ropes 108%x30%, cincin bulat di muka card
+  assert.match(css, /\.panel \.ropes\{position:absolute;left:-4%;right:-4%;top:-17%;height:30%;/);
+  // katalog/admin preview statik-inert, demo memainkan animasi
+  assert.ok(css.includes(':not([data-demo="true"])) .stage *'));
+  const engine = read("components/templates/InvitationEngine.tsx");
+  assert.match(engine, /variant === "taman-sage" \? \(\s*<SageStage/);
+  assert.match(engine, /sageProto \? 6400/);
+  const pilots = read("components/templates/pilots.module.css");
+  assert.match(pilots, /\.tamanKaca \.galleryItem \{ border-radius: 999px 999px 16px 16px;/);
+  assert.match(pilots, /\.tamanSage \.galleryItem \{ border-radius: 999px 16px 999px 16px;/);
 });

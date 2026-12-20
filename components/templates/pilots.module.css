@@ -958,8 +958,8 @@
    one accent, one radius rule, AA small text via --gold-ink/--muted).
    Scoped to the six new variant classes; V1–V4 untouched. */
 .tamanSage {
-  --ink: #26382a; --muted: #4f6452; --accent: #35523b; --gold: #c9a45c; --gold-ink: #7d5f24;
-  --paper: #fbf7ee; --card: #fffdf6; --line: rgba(53, 82, 59, 0.2);
+  --ink: #1c3524; --muted: #4f6452; --accent: #35523b; --gold: #c06b4a; --gold-ink: #8f4630;
+  --paper: #fdf8ea; --card: #fffdf6; --line: rgba(53, 82, 59, 0.2);
 }
 .tamanSage .personPhoto { border-radius: 999px 999px 14px 14px; }
 .tamanSage .eventCard, .tamanSage .giftCard { border-radius: 999px 999px 20px 20px; padding-top: 38px; }
@@ -1689,7 +1689,7 @@
 .tamanSage .section {
   background-image:
     radial-gradient(46% 30% at 8% 0%, rgba(147,173,126,0.2), transparent 70%),
-    radial-gradient(46% 30% at 92% 6%, rgba(217,167,160,0.16), transparent 70%);
+    radial-gradient(46% 30% at 92% 6%, rgba(195,178,230,0.2), transparent 70%);
 }
 .tamanSage .personPhoto { border-radius: 999px 14px 999px 14px; }
 .tamanSage .personCard, .tamanSage .storyCard, .tamanSage .wishCard,
