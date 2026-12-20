@@ -139,3 +139,35 @@ test("Editorial Gading & Monogram Sakinah porting prototipe final apa adanya", (
     assert.ok(css.includes(':not([data-demo="true"]'), `${cssPath} preview statik-inert`);
   }
 });
+
+test("Sogan Keraton & Priangan Teduh porting prototipe final apa adanya", () => {
+  const sogan = read("components/templates/SoganScene.tsx");
+  for (const marker of ["SoganStage", "gunungan", "gapura", "kawung"]) {
+    assert.ok(sogan.toLowerCase().includes(marker.toLowerCase()), `aset Sogan hilang: ${marker}`);
+  }
+  const priangan = read("components/templates/PrianganScene.tsx");
+  for (const marker of ["PrianganStage", "sirih", "anyaman", "capung"]) {
+    assert.ok(priangan.toLowerCase().includes(marker.toLowerCase()), `aset Priangan hilang: ${marker}`);
+  }
+  for (const scene of [sogan, priangan]) {
+    // setiap <use> wajib width/height eksplisit (pelajaran Taman Kaca/Sage:
+    // <use> simbol tanpa ukuran render sebesar viewport)
+    for (const use of scene.match(/<use\b[^>]*>/g) ?? []) {
+      assert.match(use, /\bwidth=/, `<use> tanpa width: ${use.slice(0, 80)}`);
+      assert.match(use, /\bheight=/, `<use> tanpa height: ${use.slice(0, 80)}`);
+    }
+  }
+  const engine = read("components/templates/InvitationEngine.tsx");
+  assert.match(engine, /variant === "sogan-keraton" \|\| variant === "priangan-teduh"/);
+  assert.match(engine, /wekitaProto \? 9500/);
+  const catalog = read("app/CatalogPreview.tsx");
+  assert.match(catalog, /<TemplateSoganKeraton[^>]*demo=\{demo\}/);
+  assert.match(catalog, /<TemplatePrianganTeduh[^>]*demo=\{demo\}/);
+  const templates = read("lib/templates.ts");
+  assert.match(templates, /threshold: "gunungan"/);
+  assert.match(templates, /threshold: "bamboo-gate"/);
+  for (const cssPath of ["components/templates/sogan.module.css", "components/templates/priangan.module.css"]) {
+    const css = read(cssPath);
+    assert.ok(css.includes(':not([data-demo="true"]'), `${cssPath} preview statik-inert`);
+  }
+});
