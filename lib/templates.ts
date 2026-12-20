@@ -424,13 +424,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "cinematic",
     photoRequirement: "required",
     character:
-      "Taman pagi terang: gerbang sulur sage, bunga kecil, kartu krem melayang.",
+      "Taman outdoor fajar: gerbang bulan batu lumut, ayunan kayu, panel gantung, capung.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
-      opening: { threshold: "vine-gate", tempo: 1.05, particle: "petals", panel: "leaf-arch" },
-      iconicObject: "Medali daun sage",
-      scene: "Gerbang taman bersulur dengan pagar tanaman berlapis dan jalan setapak bunga.",
+      opening: { threshold: "vine-gate", tempo: 0.953, particle: "petals", panel: "leaf-arch" },
+      iconicObject: "Gerbang bulan batu lumut",
+      scene: "Kebun sage bertingkat outdoor saat fajar, kamera masuk lewat gerbang bulan menuju ayunan dan panel gantung.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Taman Pagi"], events: ["Waktu & Tempat", "Berjumpa di Taman"], calendar: ["Penanda Tanggal", "Hari Taman Bermekaran"], story: ["Kisah Kami", "Tumbuh Bersama"], gallery: ["Galeri", "Kolase Taman Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan di Bangku Taman"] },
     },
   },

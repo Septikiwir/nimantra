@@ -31,6 +31,7 @@ import { googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/l
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
 import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
 import styles from "./pilots.module.css";
+import { SageStage } from "./SageScene";
 import { TaButterflyProto, TaCorner, TaDefs, TaFore, TaForeNear, TaGate, TaMedallion, TaMid, TaPanelRings, TaSky, TaVineDivider } from "./TamanScene";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 
@@ -1852,11 +1853,13 @@ export default function InvitationEngine({
     setTaUnlocked(false);
     clearTaTimers();
     const tempo = opening?.tempo ?? 1;
+    // Taman Sage: tempo prototipe final ±6,4 detik (hint gulir 5,85s).
+    const sageProto = variant === "taman-sage";
     taTimersRef.current = [
-      window.setTimeout(() => setTaUnlocked(true), 5100 / tempo),
-      window.setTimeout(settleTa, 6100 / tempo),
+      window.setTimeout(() => setTaUnlocked(true), sageProto ? 5850 : 5100 / tempo),
+      window.setTimeout(settleTa, sageProto ? 6400 : 6100 / tempo),
     ];
-  }, [ta, preview, demo, opening?.tempo, setOpened, settleTa, clearTaTimers]);
+  }, [ta, preview, demo, opening?.tempo, variant, setOpened, settleTa, clearTaTimers]);
   useEffect(() => clearTaTimers, [clearTaTimers]);
 
   const [guestName, setGuestName] = useState("Tamu Undangan");
@@ -2213,7 +2216,24 @@ export default function InvitationEngine({
         <audio ref={audioRef} src={data.media.music} preload="none" loop />
       )}
 
-      {ta ? (
+      {ta && variant === "taman-sage" ? (
+        <SageStage
+          phase={taStagePhase}
+          eyebrow={adat ? adat.coverEyebrow : "The Wedding Of"}
+          brideName={bride.shortName}
+          groomName={groom.shortName}
+          monogram={monogramText}
+          day={data.event.day}
+          displayDate={data.event.displayDate}
+          city={data.event.locationCity}
+          guestName={guestName}
+          showQrButton={Boolean(token) && !preview}
+          onOpen={handleOpen}
+          onSkip={settleTa}
+          onShowQr={() => setShowQr(true)}
+          headingRef={taHeadingRef}
+        />
+      ) : ta ? (
         <TembusAmbangStage
           phase={taStagePhase}
           opening={opening}
