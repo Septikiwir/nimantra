@@ -34,6 +34,8 @@ import styles from "./pilots.module.css";
 import { SageStage } from "./SageScene";
 import { EditorialStage } from "./EditorialScene";
 import { SakinahStage } from "./SakinahScene";
+import { SoganStage } from "./SoganScene";
+import { PrianganStage } from "./PrianganScene";
 import { TaButterflyProto, TaCorner, TaDefs, TaFore, TaForeNear, TaGate, TaMedallion, TaMid, TaPanelRings, TaSky, TaVineDivider } from "./TamanScene";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 
@@ -1856,12 +1858,14 @@ export default function InvitationEngine({
     clearTaTimers();
     const tempo = opening?.tempo ?? 1;
     // Tempo prototipe final: Taman Sage ±6,4 detik; Editorial Gading &
-    // Monogram Sakinah ±17 detik (panel mendarat terakhir, lalu diam).
+    // Monogram Sakinah ±17 detik; Sogan Keraton & Priangan Teduh pola
+    // wekita ±9,5 detik (panel mendarat terakhir, lalu diam).
     const sageProto = variant === "taman-sage";
     const longProto = variant === "editorial-gading" || variant === "monogram-sakinah";
+    const wekitaProto = variant === "sogan-keraton" || variant === "priangan-teduh";
     taTimersRef.current = [
-      window.setTimeout(() => setTaUnlocked(true), sageProto ? 5850 : longProto ? 16400 : 5100 / tempo),
-      window.setTimeout(settleTa, sageProto ? 6400 : longProto ? 17000 : 6100 / tempo),
+      window.setTimeout(() => setTaUnlocked(true), sageProto ? 5850 : longProto ? 16400 : wekitaProto ? 8900 : 5100 / tempo),
+      window.setTimeout(settleTa, sageProto ? 6400 : longProto ? 17000 : wekitaProto ? 9500 : 6100 / tempo),
     ];
   }, [ta, preview, demo, opening?.tempo, variant, setOpened, settleTa, clearTaTimers]);
   useEffect(() => clearTaTimers, [clearTaTimers]);
@@ -2242,6 +2246,42 @@ export default function InvitationEngine({
           <SakinahStage
             phase={taStagePhase}
             eyebrow="Undangan Pernikahan"
+            brideName={bride.shortName}
+            groomName={groom.shortName}
+            monogram={monogramText}
+            day={data.event.day}
+            displayDate={data.event.displayDate}
+            city={data.event.locationCity}
+            guestName={guestName}
+            showQrButton={Boolean(token) && !preview}
+            onOpen={handleOpen}
+            onSkip={settleTa}
+            onShowQr={() => setShowQr(true)}
+            headingRef={taHeadingRef}
+          />
+        )
+      ) : ta && (variant === "sogan-keraton" || variant === "priangan-teduh") ? (
+        variant === "sogan-keraton" ? (
+          <SoganStage
+            phase={taStagePhase}
+            eyebrow="The Wedding Of"
+            brideName={bride.shortName}
+            groomName={groom.shortName}
+            monogram={monogramText}
+            day={data.event.day}
+            displayDate={data.event.displayDate}
+            city={data.event.locationCity}
+            guestName={guestName}
+            showQrButton={Boolean(token) && !preview}
+            onOpen={handleOpen}
+            onSkip={settleTa}
+            onShowQr={() => setShowQr(true)}
+            headingRef={taHeadingRef}
+          />
+        ) : (
+          <PrianganStage
+            phase={taStagePhase}
+            eyebrow="The Wedding Of"
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}

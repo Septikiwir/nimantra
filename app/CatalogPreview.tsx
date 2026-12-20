@@ -889,9 +889,9 @@ function renderTemplate(
 ) {
   return (
     v === "sogan-keraton" ? (
-  <TemplateSoganKeraton data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateSoganKeraton data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "priangan-teduh" ? (
-  <TemplatePrianganTeduh data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplatePrianganTeduh data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "songket-minang" ? (
   <TemplateSongketMinang data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "kamboja-bali" ? (

@@ -1,0 +1,137 @@
+/* Priangan Teduh — porting prototipe final yang disetujui user
+   (proactivity/sogan-priangan/revisi/priangan-teduh-cover.html):
+   sampul penuh layar bermonogram, gerbang anyaman bambu terikat
+   simpul dua daun sirih, kamera menembus ambang ke terasering
+   kebun teh berkabut, capung melintas, panel oval mendarat.
+   CSS di bawah adalah CSS stage prototipe apa adanya, hanya
+   selector kebab-case -> camelCase module (id layer -> class),
+   ukuran stage mengikuti engine (pola editorial.module.css), dan
+   font diganti font self-hosted proyek terdekat (Fraunces untuk
+   Playfair Display, Jost untuk Archivo; Cormorant Garamond sama)
+   karena Playfair/Archivo tidak terpasang. */
+.stage{
+  --cream:#f3eeda; --paper:#fbf7e9; --ink:#1c3828; --ink2:#2e5340;
+  --muted:#56705f; --tea:#3f7a52; --tea-deep:#24513a; --gold:#9a742f;
+  --gold2:#c39a4e; --rule:#cdbd93;
+  position:relative;width:100%;height:min(100dvh,900px);min-height:min(600px,100dvh);
+  overflow:hidden;background:#e9ecd2;container-type:inline-size;isolation:isolate;
+  font-family:var(--font-jost,"Jost Variable"),-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink);text-align:center;
+}
+:global([data-preview="true"]:not([data-demo="true"])) .stage{height:640px;min-height:640px}
+:global([data-demo="true"]) .stage{height:100dvh;min-height:min(600px,100dvh)}
+:global([data-ta-locked="true"]) .stage{height:100dvh}
+:global([data-demo="true"]) .scrollHint{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+/* Preview statik-inert: tanpa animasi/transisi; demo tetap memainkan timeline. */
+:global([data-preview="true"]:not([data-demo="true"])) .stage *,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::before,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::after{animation:none!important;transition:none!important}
+.stage *{box-sizing:border-box;margin:0;padding:0}
+
+.grain{position:absolute;inset:0;z-index:40;pointer-events:none;mix-blend-mode:multiply;opacity:.3;
+  background:repeating-linear-gradient(45deg,rgba(30,70,45,.05) 0 1px,transparent 1px 5px),radial-gradient(rgba(30,70,45,.06) 1px,transparent 1.5px);
+  background-size:auto,7px 7px}
+.layer{position:absolute;inset:0}
+.layer svg{width:100%;height:100%;display:block}
+.bgLayer{transform-origin:50% 42%;will-change:transform}
+.pathLayer{z-index:3;transform-origin:50% 88%;will-change:transform,opacity;opacity:0}
+.gateLayer{z-index:6;transform-origin:50% 58%;will-change:transform,opacity;filter:drop-shadow(0 16px 20px rgba(18,45,28,.35))}
+.knotLayer{z-index:15;will-change:transform,opacity;pointer-events:none}
+.dragonLayer{z-index:11;pointer-events:none;opacity:0;will-change:transform,opacity}
+.fgLayer{z-index:18;pointer-events:none;transform-origin:50% 58%;will-change:transform,opacity}
+.mistVeil{position:absolute;left:-10%;right:-10%;height:34%;z-index:5;pointer-events:none;will-change:transform,opacity;
+  background:linear-gradient(180deg,transparent,rgba(246,248,232,.92) 45%,rgba(246,248,232,.92) 60%,transparent);filter:blur(6px)}
+.veilA{top:34%}
+.veilB{top:52%}
+.sunGlow{position:absolute;left:50%;top:30%;width:115cqw;height:115cqw;transform:translate(-50%,-50%);z-index:2;pointer-events:none;opacity:.55;
+  background:radial-gradient(circle,rgba(255,240,190,.8),rgba(255,240,190,0) 62%)}
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate}
+.sway2{transform-box:fill-box;transform-origin:50% 0;animation:sway 9s ease-in-out infinite alternate-reverse}
+@keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.mistDrift{animation:drift 16s ease-in-out infinite alternate}
+.mistDrift2{animation:drift 21s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+.wing{transform-origin:0 0;animation:flutter .16s ease-in-out infinite alternate}
+@keyframes flutter{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+
+/* sampul penuh layar seperti contoh: monogram besar di tengah, nama
+   mempelai, sapaan, nama tamu, tombol pil; ornamen bunga ukir
+   membingkai tepi dan bawah; tanpa papan/kartu kotak */
+.coverScreen{position:absolute;inset:0;z-index:35;overflow:hidden;
+  background:linear-gradient(180deg,#f7f2dc 0%,#f0eed2 55%,#e3e8c2 100%);
+  will-change:transform,opacity}
+.coverArt{position:absolute;inset:0;width:100%;height:100%;display:block}
+.coverText{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
+  align-items:center;text-align:center;padding:50cqw 9cqw 0;color:#1e4630;
+  text-shadow:0 1px 0 rgba(248,244,222,.85),0 0 3.2cqw rgba(248,244,222,.85)}
+.coverMono{position:relative;height:25cqw;width:27cqw;font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;
+  font-weight:700;font-size:23cqw;line-height:1;color:#24513a}
+.coverMono .m1{position:absolute;left:0;top:0}
+.coverMono .m2{position:absolute;right:-1cqw;top:3cqw;font-style:italic;font-weight:600;color:#9a742f}
+.coverKind{margin-top:8cqw;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-weight:600;
+  font-size:4.6cqw;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:#1e4630}
+.coverNames{margin-top:3.4cqw;font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;
+  font-size:min(var(--cover-name-size,9.2cqw),9.2cqw);line-height:1.08;letter-spacing:.04em;text-transform:uppercase;
+  white-space:nowrap;color:#1e4630}
+.coverNames .amp{font-style:italic;font-weight:600;color:#9a742f}
+.coverTo{margin-top:9.5cqw;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-weight:600;
+  font-size:5.4cqw;color:#33513f}
+.coverGuest{margin-top:2cqw;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;
+  font-weight:700;font-size:6.6cqw;line-height:1.15;color:#1e4630}
+.coverScreen .openBtn{margin-top:8cqw;width:57cqw;min-height:max(48px,12.5cqw);border:0;
+  border-radius:999px;background:#24513a;color:#f7f2df;font-size:4.1cqw;font-weight:700;
+  letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;
+  box-shadow:0 1.4cqw 3cqw rgba(20,50,32,.4);text-shadow:none;cursor:pointer}
+.coverScreen .openBtn:hover{background:#1b4230}
+
+/* bingkai anyaman tumbuh dari tepi layar saat kebun teh ditahan */
+.edgeFrame{position:absolute;inset:0;z-index:13;pointer-events:none;opacity:0;will-change:transform,opacity}
+.edgeFrame i{position:absolute;display:block;
+  background:repeating-linear-gradient(45deg,#c9ad72 0 3.2cqw,#b9975a 3.2cqw 6.4cqw),repeating-linear-gradient(-45deg,rgba(110,83,39,.35) 0 1.6cqw,transparent 1.6cqw 6.4cqw);
+  background-blend-mode:multiply}
+.edgeFrame .el{left:0;top:0;bottom:0;width:4.6cqw;border-right:1px solid #8a6f3c}
+.edgeFrame .er{right:0;top:0;bottom:0;width:4.6cqw;border-left:1px solid #8a6f3c}
+.edgeFrame .et{left:0;right:0;top:0;height:3.4cqw;border-bottom:1px solid #8a6f3c}
+.edgeFrame .eb{left:0;right:0;bottom:0;height:3.4cqw;border-top:1px solid #8a6f3c}
+
+/* panel oval berbingkai anyaman mendarat terakhir lalu diam sebagai permukaan baca */
+.panelWrap{position:absolute;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.oval{position:relative;width:68cqw;height:99cqw;border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(120% 90% at 50% 38%,#fffdf4 0%,#fbf7e9 58%,#efe3c2 100%);
+  border:2.4px solid var(--gold);box-shadow:0 3.4cqw 7cqw rgba(20,50,32,.42),inset 0 0 0 1.6cqw rgba(201,173,114,.55),inset 0 0 0 2.2cqw rgba(251,247,233,.9)}
+.oval::before{content:"";position:absolute;inset:3.4cqw;border-radius:50%;border:1.6px dashed rgba(154,116,47,.75)}
+.oval::after{content:"";position:absolute;inset:5cqw;border-radius:50%;border:1px solid rgba(127,174,116,.65)}
+.oval .crest{position:absolute;left:50%;top:-13.5cqw;transform:translateX(-50%);width:42cqw;z-index:2}
+.oval .panelText{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:13cqw 9cqw}
+.oval .pMono{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:7cqw;letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
+.oval .pKind{margin-top:4cqw;font-size:3cqw;font-weight:700;letter-spacing:.26em;text-indent:.26em;text-transform:uppercase;color:var(--muted)}
+.oval .pNames{margin-top:3cqw;font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:9.1cqw;white-space:nowrap;line-height:1.08;color:var(--ink)}
+.oval .pNames .amp{font-style:italic;color:var(--tea);font-size:.78em}
+.oval .pRule{width:15cqw;height:1px;background:var(--gold2);margin:4.5cqw auto 0}
+.oval .pDate{margin-top:4cqw;font-size:3.5cqw;font-weight:700;letter-spacing:.11em;text-indent:.11em;white-space:nowrap;text-transform:uppercase;color:var(--ink2)}
+.oval .pPlace{margin-top:2.4cqw;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:5.2cqw;color:#33513f}
+.panelText h2:focus{outline:none}
+.qrBtn{margin-top:3.4cqw;min-height:44px;border:0;background:transparent;color:var(--tea-deep);font:700 3.3cqw var(--font-jost,"Jost Variable"),sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer;pointer-events:none}
+.stage.sSettled .qrBtn{pointer-events:auto}
+.qrBtn:focus-visible{outline:3px solid var(--tea-deep);outline-offset:3px}
+
+.vignette{position:absolute;inset:0;z-index:16;pointer-events:none;background:radial-gradient(115% 90% at 50% 42%,transparent 60%,rgba(20,50,32,.3))}
+.skipBtn{position:absolute;top:14px;right:14px;z-index:50;background:rgba(20,41,29,.92);color:#f4efdb;border:1px solid rgba(195,154,78,.7);border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;min-height:40px;cursor:pointer}
+.skipBtn:focus-visible,.openBtn:focus-visible{outline:3px solid var(--tea-deep);outline-offset:3px}
+.scrollHint{position:absolute;z-index:42;left:50%;bottom:4.5cqw;transform:translateX(-50%);background:rgba(20,41,29,.88);color:#f4efdb;padding:2.6cqw 5.5cqw;border-radius:999px;font-size:3.1cqw;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;opacity:0;white-space:nowrap;pointer-events:none;transition:opacity 1.2s ease}
+.stage.sSettled .scrollHint{opacity:1}
+
+/* layar pendek: sampul dipadatkan seperti prototipe (min-height stage
+   mengikuti pola editorial, bukan 520px prototipe) */
+@media (max-height:720px){
+  .coverText{padding-top:24cqw}
+  .coverMono{height:20cqw;width:22cqw;font-size:18.5cqw}
+  .coverKind{margin-top:4.5cqw}
+  .coverNames{font-size:min(var(--cover-name-size,8.8cqw),8.8cqw)}
+  .coverTo{margin-top:5cqw}
+  .coverScreen .openBtn{margin-top:4.5cqw}
+}
+@media (prefers-reduced-motion:reduce){
+  .sway,.sway2,.mistDrift,.mistDrift2,.wing{animation:none}
+  .scrollHint{transition:none}
+}

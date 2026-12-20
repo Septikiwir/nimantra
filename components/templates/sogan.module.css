@@ -1,0 +1,135 @@
+/* Sogan Keraton — porting prototipe final yang disetujui user
+   (sogan-keraton-cover.html): sampul penuh layar bermonogram di atas
+   perkamen, gunungan wayang ukir terbelah dua di pendopo berkain sogan
+   kawung, kamera menembus gapura ke halaman beringin, burung emas dan
+   daun gugur, panel oval berbingkai kawung mendarat terakhir lalu diam.
+   CSS di bawah adalah CSS stage prototipe apa adanya, hanya selector
+   kebab-case -> camelCase module, id lapisan -> class, ukuran stage
+   mengikuti engine (pola editorial.module.css), dan font diganti font
+   self-hosted proyek terdekat (Fraunces/Jost/Cormorant Garamond) karena
+   Playfair/Archivo tidak terpasang. Timeline-nya JS apply(t) 9,5 detik
+   di SoganScene.tsx, bukan transisi CSS. */
+.stage{
+  --parch:#f0dfbc; --paper:#fbf2da; --ink:#33200f; --ink2:#54371c;
+  --muted:#7d5c33; --gold:#7a4d16; --gold2:#b98a44; --rule:#d3b57e; --deep:#2a1708;
+  position:relative;width:100%;height:min(100dvh,900px);min-height:min(600px,100dvh);
+  overflow:hidden;background:#f3e3bd;container-type:inline-size;isolation:isolate;
+  font-family:var(--font-jost,"Jost Variable"),-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;
+}
+:global([data-preview="true"]:not([data-demo="true"])) .stage{height:640px;min-height:640px}
+:global([data-demo="true"]) .stage{height:100dvh;min-height:min(600px,100dvh)}
+:global([data-ta-locked="true"]) .stage{height:100dvh}
+:global([data-demo="true"]) .scrollHint{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+/* Preview statik-inert: tanpa animasi/transisi; demo tetap memainkan timeline. */
+:global([data-preview="true"]:not([data-demo="true"])) .stage *,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::before,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::after{animation:none!important;transition:none!important}
+.stage *{box-sizing:border-box;margin:0;padding:0}
+.stage button{font:inherit;cursor:pointer}
+.stage button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.grain{position:absolute;inset:0;z-index:40;pointer-events:none;mix-blend-mode:multiply;opacity:.4;
+ background:repeating-linear-gradient(45deg,rgba(90,55,20,.05) 0 1px,transparent 1px 5px),radial-gradient(rgba(90,55,20,.07) 1px,transparent 1.5px);
+ background-size:auto,7px 7px}
+.layer{position:absolute;inset:0}.layer svg{width:100%;height:100%;display:block}
+.bgLayer{transform-origin:50% 46%;will-change:transform}
+.courtLayer{transform-origin:50% 54%;will-change:transform}
+.gunLayer{z-index:5;filter:drop-shadow(0 18px 22px rgba(42,20,4,.45))}
+.fgLayer{z-index:12;pointer-events:none;transform-origin:50% 46%;will-change:transform,opacity}
+.seamGlow{position:absolute;left:50%;top:21%;width:7cqw;height:56%;transform:translateX(-50%);z-index:6;pointer-events:none;opacity:0;
+ background:linear-gradient(90deg,transparent,rgba(255,232,170,.95),transparent);filter:blur(3px)}
+.sunGlow{position:absolute;left:50%;top:44%;width:120cqw;height:120cqw;transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:0;
+ background:radial-gradient(circle,rgba(255,224,150,.85),rgba(255,224,150,0) 62%)}
+/* idle life on the locked cover: cloth, hanging leaves, mist */
+.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite alternate}
+.sway2{transform-box:fill-box;transform-origin:50% 0;animation:sway 7s ease-in-out infinite alternate-reverse}
+@keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.mist{animation:mist 11s ease-in-out infinite alternate}
+@keyframes mist{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+.medallionGlow{animation:pulse 3.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.75}}
+
+/* sampul penuh layar seperti contoh: monogram besar di tengah, nama
+   mempelai, sapaan, nama tamu, tombol pil; ornamen bunga ukir
+   membingkai tepi dan bawah; tanpa papan/kartu kotak */
+.coverScreen{position:absolute;inset:0;z-index:35;overflow:hidden;
+ background:linear-gradient(180deg,#f8eed6 0%,#f3e2c2 55%,#ecd6ab 100%);
+ will-change:transform,opacity}
+.coverArt{position:absolute;inset:0;width:100%;height:100%;display:block}
+.coverText{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
+ align-items:center;text-align:center;padding:50cqw 9cqw 0;color:#43220e;
+ text-shadow:0 1px 0 rgba(250,240,214,.85),0 0 3.2cqw rgba(250,240,214,.85)}
+.coverMono{position:relative;height:25cqw;width:27cqw;font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;
+ font-weight:700;font-size:23cqw;line-height:1;color:#5a2c12}
+.coverMono .m1{position:absolute;left:0;top:0}
+.coverMono .m2{position:absolute;right:-1cqw;top:3cqw;font-style:italic;font-weight:600;color:#96602a}
+.coverKind{margin-top:8cqw;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-weight:600;
+ font-size:4.6cqw;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:#43220e}
+.coverNames{margin-top:3.4cqw;font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;
+ font-size:min(var(--coverNameSize,9.2cqw),9.2cqw);line-height:1.08;letter-spacing:.04em;text-transform:uppercase;
+ white-space:nowrap;color:#43220e}
+.coverNames .amp{font-style:italic;font-weight:600;color:#96602a}
+.coverTo{margin-top:9.5cqw;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-weight:600;
+ font-size:5.4cqw;color:#5d3a1c}
+.coverGuest{margin-top:2cqw;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;
+ font-weight:700;font-size:6.6cqw;line-height:1.15;color:#43220e}
+.coverScreen .openBtn{margin-top:8cqw;width:57cqw;min-height:max(48px,12.5cqw);border:0;
+ border-radius:999px;background:#5a2c12;color:#fdf3da;font-size:4.1cqw;font-weight:700;
+ letter-spacing:.14em;text-indent:.14em;text-transform:uppercase;
+ box-shadow:0 1.4cqw 3cqw rgba(74,36,12,.4);text-shadow:none}
+.coverScreen .openBtn:hover{background:#42200b}
+.bird{position:absolute;left:0;top:0;width:17cqw;z-index:16;pointer-events:none;opacity:0;will-change:transform,opacity}
+.bird svg{width:100%;display:block;overflow:visible}
+.wing{transform-box:fill-box;transform-origin:88% 88%;animation:flap .38s ease-in-out infinite alternate}
+@keyframes flap{from{transform:rotate(14deg)}to{transform:rotate(-34deg)}}
+.leaffall{position:absolute;left:0;top:0;width:4.6cqw;z-index:15;pointer-events:none;opacity:0;will-change:transform,opacity}
+.leaffall svg{width:100%;display:block;overflow:visible}
+/* the empty oval panel lands last and then stays completely still;
+   its frame is a ring of kawung petals */
+.panelWrap{position:absolute;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.oval{position:relative;width:68cqw;height:99cqw;border-radius:50%;opacity:0;will-change:transform,opacity;
+ background:radial-gradient(120% 90% at 50% 38%,#fffdf4 0%,#fbf0d4 58%,#eed9ac 100%);
+ border:2.2px solid var(--gold);box-shadow:0 3.4cqw 7cqw rgba(42,20,4,.42),inset 0 0 0 1.1cqw rgba(255,250,238,.65)}
+.oval::before{content:"";position:absolute;inset:2.4cqw;border-radius:50%;border:1px solid var(--gold2)}
+.oval::after{content:"";position:absolute;inset:3.6cqw;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(150,104,42,.05) 0 1px,transparent 1px 6px)}
+.oval .kaw{position:absolute;width:8.4cqw;z-index:2;transform:translate(-50%,-50%)}
+.oval .crest{position:absolute;left:50%;top:-6.4cqw;transform:translateX(-50%);width:13cqw;z-index:2}
+/* bingkai tepi tumbuh dari pinggir layar saat lanskap ditahan */
+.edgeFrame{position:absolute;inset:0;z-index:13;pointer-events:none;opacity:0;will-change:transform,opacity}
+.edgeFrame i{position:absolute;display:block;background:linear-gradient(180deg,#3a2110,#241304)}
+.edgeFrame .el{left:0;top:0;bottom:0;width:4.6cqw;border-right:1px solid #c9a45c}
+.edgeFrame .er{right:0;top:0;bottom:0;width:4.6cqw;border-left:1px solid #c9a45c}
+.edgeFrame .et{left:0;right:0;top:0;height:3.4cqw;border-bottom:1px solid #c9a45c}
+.edgeFrame .eb{left:0;right:0;bottom:0;height:3.4cqw;border-top:1px solid #c9a45c}
+.oval .panelText{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12cqw 9cqw}
+.oval .pMono{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:7cqw;letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
+.oval .pKind{margin-top:4cqw;font-size:3cqw;font-weight:700;letter-spacing:.26em;text-indent:.26em;text-transform:uppercase;color:#7d5c33}
+.oval .pNames{margin-top:3cqw;font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-style:italic;font-size:10cqw;white-space:nowrap;line-height:1.08;color:var(--ink)}
+.oval .pNames .amp{color:var(--gold2);font-size:.78em}
+.oval .pRule{width:15cqw;height:1px;background:#c9a45c;margin:4.5cqw auto 0}
+.oval .pDate{margin-top:4cqw;font-size:3.9cqw;font-weight:700;letter-spacing:.15em;text-indent:.15em;text-transform:uppercase;color:#54371c}
+.oval .pPlace{margin-top:2.4cqw;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:5.2cqw;color:#7d5c33}
+.vignette{position:absolute;inset:0;z-index:18;pointer-events:none;background:radial-gradient(115% 90% at 50% 42%,transparent 58%,rgba(36,18,4,.42))}
+.skipBtn{position:absolute;top:14px;right:14px;z-index:50;background:rgba(42,23,8,.92);color:#f7e8c4;border:1px solid rgba(238,205,135,.65);border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;min-height:40px;display:block}
+@media (max-height:720px){.coverText{padding-top:24cqw}.coverMono{height:20cqw;width:22cqw;font-size:18.5cqw}.coverKind{margin-top:4.5cqw}.coverNames{font-size:min(var(--coverNameSize,8.8cqw),8.8cqw)}.coverTo{margin-top:5cqw}.coverScreen .openBtn{margin-top:4.5cqw}}
+@media (prefers-reduced-motion:reduce){.sway,.sway2,.mist,.medallionGlow,.wing{animation:none}}
+
+/* belahan gunungan berputar dari kaki luarnya (prototipe: transformBox/
+   transformOrigin disetel dari JS) */
+.halfL{transform-box:fill-box;transform-origin:6% 97%}
+.halfR{transform-box:fill-box;transform-origin:94% 97%}
+
+/* ---------- isi panel + tombol QR + petunjuk gulir (pola Editorial) ---------- */
+.panelText h2:focus{outline:none}
+.qrBtn{margin-top:3.4cqw;min-height:44px;border:0;background:transparent;color:var(--gold);
+  font:700 3.3cqw var(--font-jost,"Jost Variable"),sans-serif;letter-spacing:.12em;
+  text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer;pointer-events:none}
+.stage.sSettled .qrBtn{pointer-events:auto}
+.qrBtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.scrollHint{position:absolute;z-index:42;left:50%;bottom:4.5cqw;transform:translateX(-50%);
+  background:rgba(42,23,8,.92);color:#f7e8c4;padding:2.6cqw 5.5cqw;border-radius:999px;
+  font-size:3.1cqw;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;
+  opacity:0;white-space:nowrap;pointer-events:none;transition:opacity 1.2s ease}
+.stage.sSettled .scrollHint{opacity:1}
+@media (prefers-reduced-motion:reduce){.scrollHint{transition:none}}

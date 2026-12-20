@@ -76,10 +76,10 @@ export interface TemplateSectionTitles {
  * menambah nilai enum + adegan, bukan primitif baru.
  */
 export interface TemplateOpening {
-  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door";
+  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door" | "gunungan" | "bamboo-gate";
   /** Tempo multiplier around the shared 5.6s beat map (1 = prototype). */
   tempo: number;
-  particle: "butterfly" | "petals";
+  particle: "butterfly" | "petals" | "bird" | "dragonfly";
   panel: "oval" | "leaf-arch";
 }
 
@@ -225,12 +225,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Gunungan dan sawah terasering sogan-emas, medali kawung, perkamen hangat.",
+      "Gunungan wayang terbelah di pendopo sogan kawung, kamera menembus gapura ke halaman beringin.",
     capabilities: FULL,
     visual: {
       material: "perkamen",
-      iconicObject: "Medali kawung sogan",
-      scene: "Gunungan dan sawah terasering berlapis di atas perkamen cokelat sogan.",
+      opening: { threshold: "gunungan", tempo: 0.589, particle: "bird", panel: "oval" },
+      iconicObject: "Gunungan wayang ukir",
+      scene: "Gunungan terbelah di pendopo berkain sogan kawung; kamera menembus gapura, burung emas melintas, panel oval berbingkai kawung mendarat.",
       sectionTitles: { couple: ["Mempelai", "Putra-Putri yang Berbahagia"], events: ["Waktu & Tempat", "Rangkaian Pawiwahan"], calendar: ["Penanda Tanggal", "Dina Kang Ditunggu"], story: ["Kisah Kami", "Laku Menuju Pawiwahan"], gallery: ["Galeri", "Potret Kabagyan"], gift: ["Amplop Digital", "Pisungsung Tanda Asih"], rsvp: ["RSVP", "Kabar Rawuh Panjenengan"], wishes: ["Ucapan & Doa", "Pangestu saking Panjenengan"] },
     },
   },
@@ -241,12 +242,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Pegunungan Priangan berkabut dan simpul anyaman daun di atas kertas krem.",
+      "Gerbang anyaman bambu terikat simpul dua daun sirih di depan kebun teh terasering berkabut.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
-      iconicObject: "Simpul anyaman daun",
-      scene: "Bukit dan pegunungan Priangan berlapis kabut di atas kertas krem.",
+      opening: { threshold: "bamboo-gate", tempo: 0.589, particle: "dragonfly", panel: "oval" },
+      iconicObject: "Simpul dua daun sirih",
+      scene: "Simpul sirih terlepas, gerbang anyaman membuka; kamera menyusuri jalan setapak kebun teh, capung melintas, panel oval berbingkai anyaman mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Tanah Priangan"], events: ["Waktu & Tempat", "Rangkaian Acara"], calendar: ["Penanda Tanggal", "Poé anu Dianti-anti"], story: ["Kisah Kami", "Perjalanan di Antara Bukit"], gallery: ["Galeri", "Potret Teduh Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Kirimkeun Doa Pangsaéna"] },
     },
   },
