@@ -1,0 +1,76 @@
+/* Ulos — porting prototipe final yang disetujui user (ulos-danau.html):
+   aset SVG/CSS stage prototipe apa adanya; hanya selector id/kebab ->
+   class camelCase module, .main prototipe -> .stage.playing, settled
+   menggeser animasi cerita ke frame akhir (padanan lompat(9.5)), ukuran
+   stage mengikuti engine (pola sogan.module.css), font diganti font
+   self-hosted proyek terdekat (Fraunces/Jost/Cormorant Garamond) karena
+   Playfair Display/Archivo tidak terpasang. */
+.stage{--bg:#f3e9d2; --ink:#33231c; --ink2:#54382a; --muted:#7a6353; --red:#8e2321; --redd:#671714; --black:#241d1a; --rule:#dcc9a4;
+  position:relative;width:100%;height:min(100dvh,900px);min-height:min(600px,100dvh);
+  overflow:hidden;container-type:inline-size;isolation:isolate;
+  font-family:var(--font-jost,"Jost Variable"),system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+:global([data-preview="true"]:not([data-demo="true"])) .stage{height:640px;min-height:640px}
+:global([data-demo="true"]) .stage{height:100dvh;min-height:min(600px,100dvh)}
+:global([data-ta-locked="true"]) .stage{height:100dvh}
+:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *,
+:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *::before,
+:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *::after{animation:none!important;transition:none!important}
+.stage *{box-sizing:border-box;margin:0;padding:0}
+.stage button{font:inherit;cursor:pointer;min-height:44px}
+.stage{background:#f6ecd7;overflow:hidden}
+.panggung{position:absolute;inset:0;width:100%;height:100%}
+.sampul{position:absolute;inset:0;z-index:30;will-change:transform,opacity}
+.sampulSvg{position:absolute;inset:0;width:100%;height:100%}
+.sampulIsi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+text-align:center;padding:13% 9% 13%}
+.monogram{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:clamp(56px,17vw,76px);
+line-height:1;color:var(--redd);letter-spacing:-.04em}
+.monogram i{font-style:italic;color:var(--ink);margin-left:-.16em}
+.monogramRule{display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--red)}
+.monogramRule::before,.monogramRule::after{content:"";width:44px;border-top:1.6px solid var(--red)}
+.theWedding{font-size:13px;font-weight:700;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--ink2);margin-top:12px}
+.namaMempelai{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:clamp(34px,10.5vw,47px);
+line-height:1.12;color:var(--ink);margin-top:10px;text-wrap:balance;max-width:100%}
+.namaMempelai .dan{color:var(--red);font-style:italic;font-weight:700}
+.tanggalSampul{font-size:13.5px;font-weight:600;letter-spacing:.24em;text-indent:.24em;color:var(--ink2);margin-top:14px;text-transform:uppercase}
+.sampulBawah{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
+.kepada{font-size:15px;color:var(--ink2)}
+.namaTamu{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:27px;color:var(--ink);line-height:1.15}
+.bukaBtn{margin-top:16px;border:0;border-radius:999px;padding:0 38px;min-height:54px;
+background:linear-gradient(180deg,#a8322c,#671714);color:#fbf5e6;font-weight:700;font-size:15px;
+letter-spacing:.18em;text-indent:.18em;text-transform:uppercase;
+box-shadow:0 12px 26px rgba(103,23,20,.40),inset 0 1px 0 rgba(255,255,255,.35)}
+.bukaBtn:active{transform:translateY(1px)}
+.panel{position:absolute;left:50%;top:50%;width:min(320px,84%);aspect-ratio:320/462;z-index:20;
+transform:translate(-50%,-50%);opacity:0;pointer-events:none;will-change:transform,opacity}
+.panelSvg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 22px 34px rgba(51,35,28,.32))}
+.panelIsi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+text-align:center;padding:15% 17%}
+.panelMonogram{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:27px;letter-spacing:.34em;text-indent:.34em;color:var(--redd)}
+.panelUndangan{font-size:11px;font-weight:700;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:var(--muted);margin-top:10px;line-height:1.9}
+.panelNama{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:clamp(27px,8.4vw,36px);line-height:1.16;color:var(--ink);margin-top:12px;text-wrap:balance}
+.panelNama .dan{color:var(--red);font-style:italic}
+.panelGaris{width:54px;border-top:1.6px solid var(--red);margin:16px 0}
+.panelTanggal{font-size:13px;font-weight:700;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;color:var(--ink2);line-height:1.8}
+.panelTempat{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:20px;color:var(--ink2);margin-top:8px;line-height:1.3}
+.simpulRumbai{position:absolute;left:50%;top:-6.5%;width:30%;aspect-ratio:100/92;transform:translateX(-50%);z-index:2;will-change:transform}
+.simpulRumbai svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 8px rgba(51,35,28,.28))}
+.lewatiBtn{position:absolute;right:16px;bottom:18px;z-index:35;display:none;border:1.6px solid rgba(251,245,230,.9);
+background:rgba(51,35,28,.72);color:#fbf5e6;border-radius:999px;padding:0 20px;font-weight:700;font-size:13.5px;
+letter-spacing:.08em;backdrop-filter:blur(3px)}
+.chip{border:1.6px solid var(--red);background:#fbf3df;color:var(--ink);border-radius:999px;
+padding:0 16px;font-weight:600;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--red);color:#fbf5e6}
+.chip.utama{background:var(--redd);border-color:var(--redd);color:#fbf5e6}
+.status{text-align:center;font-size:14px;color:var(--muted);margin-top:14px;min-height:21px}
+@media (max-height:700px){.sampulIsi{padding-top:10%}.monogram{font-size:52px}.namaMempelai{font-size:32px}}
+/* settled: apply(9.5) di UlosScene.tsx, panel diam */
+.panelIsi h2:focus,.panelDalam h2:focus{outline:none}
+.qrBtn{position:absolute;z-index:45;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;min-height:44px;border:0;background:rgba(20,16,12,.88);color:#fff;padding:8px 18px;border-radius:999px;font:700 12px var(--font-jost,"Jost Variable"),sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.scrollHint{position:absolute;z-index:42;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,16,12,.88);color:#fff;border:1px solid rgba(255,255,255,.4);padding:8px 18px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;opacity:0;white-space:nowrap;pointer-events:none;transition:opacity 1.2s ease}
+.stage.sSettled .scrollHint{opacity:1}
+:global([data-demo="true"]) .scrollHint{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){.scrollHint{transition:none}}
+.skipBtn{position:absolute;top:14px;right:14px;z-index:50;background:rgba(20,16,12,.88);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;min-height:40px;display:block}

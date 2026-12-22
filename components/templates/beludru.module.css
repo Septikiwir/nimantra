@@ -1,0 +1,133 @@
+/* Beludru — porting prototipe final yang disetujui user (beludru-burgundy.html):
+   aset SVG/CSS stage prototipe apa adanya; hanya selector id/kebab ->
+   class camelCase module, .main prototipe -> .stage.playing, settled
+   menggeser animasi cerita ke frame akhir (padanan lompat(9.5)), ukuran
+   stage mengikuti engine (pola sogan.module.css), font diganti font
+   self-hosted proyek terdekat (Fraunces/Jost/Cormorant Garamond) karena
+   Playfair Display/Archivo tidak terpasang. */
+.stage{--ink:#3d0a18; --ink2:#5c2a38; --muted:#8a6a72; --aksen:#8a2440; --rule:#e2cdb4;
+  position:relative;width:100%;height:min(100dvh,900px);min-height:min(600px,100dvh);
+  overflow:hidden;container-type:inline-size;isolation:isolate;
+  font-family:var(--font-jost,"Jost Variable"),system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+:global([data-preview="true"]:not([data-demo="true"])) .stage{height:640px;min-height:640px}
+:global([data-demo="true"]) .stage{height:100dvh;min-height:min(600px,100dvh)}
+:global([data-ta-locked="true"]) .stage{height:100dvh}
+:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *,
+:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *::before,
+:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *::after{animation:none!important;transition:none!important}
+.stage *{box-sizing:border-box;margin:0;padding:0}
+.stage button{font:inherit;cursor:pointer;min-height:44px}
+.stage{overflow:hidden}
+.panggung{position:absolute;inset:0;width:100%;height:100%}
+.lapisanBg,.lapisanMid,.lapisanFg{transform-box:view-box;transform-origin:195px 440px}
+.sampul{position:absolute;inset:0;z-index:30;will-change:transform,opacity}
+.sampulSvg{position:absolute;inset:0;width:100%;height:100%}
+.sampulIsi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+text-align:center;padding:14% 9% 8%}
+.monogram{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:19cqi;line-height:1;letter-spacing:-.04em}
+.monogram i{font-style:italic;margin-left:-.14em}
+.monogramRule{display:flex;align-items:center;gap:10px;margin:12px 0 2px;font-size:15px}
+.monogramRule::before,.monogramRule::after{content:"";width:46px;border-top:1.6px solid currentColor}
+.theWedding{font-size:3.4cqi;font-weight:700;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;margin-top:10px}
+.namaMempelai{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:11.6cqi;line-height:1.12;margin-top:10px;text-wrap:balance;max-width:100%}
+.tanggalSampul{font-size:3.5cqi;font-weight:600;letter-spacing:.24em;text-indent:.24em;margin-top:14px;text-transform:uppercase}
+.sampulBawah{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
+.kepada{font-size:3.9cqi}
+.namaTamu{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:7cqi;line-height:1.15}
+.bukaBtn{margin-top:16px;border:0;border-radius:999px;padding:0 38px;min-height:54px;font-weight:700;font-size:15px;
+letter-spacing:.18em;text-indent:.18em;text-transform:uppercase}
+.bukaBtn:active{transform:translateY(1px)}
+.bingkai{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;opacity:0}
+.panel{position:absolute;z-index:25;left:50%;top:57%;width:68cqi;aspect-ratio:300/440;
+transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none}
+.panelSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.panelIsi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+justify-content:center;text-align:center;padding:18% 15% 12%}
+.panelMonogram{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:10.5cqi;line-height:1}
+.panelMonogram i{font-style:italic;margin-left:-.14em}
+.panelRule{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12px}
+.panelRule::before,.panelRule::after{content:"";width:34px;border-top:1.4px solid currentColor}
+.panelThe{font-size:2.9cqi;font-weight:700;letter-spacing:.38em;text-indent:.38em;text-transform:uppercase;margin-top:8px}
+.panelNama{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:7.4cqi;line-height:1.16;margin-top:8px}
+.panelTanggal{white-space:nowrap;font-size:2.85cqi;font-weight:600;letter-spacing:.08em;text-indent:.08em;text-transform:uppercase;margin-top:12px;line-height:1.5}
+.panelTempat{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:4.5cqi;margin-top:5px;line-height:1.25}
+.stage{background:#3d0a18}
+.sampul{background:#4c0e1e}
+.sampulIsi{padding-top:19%}
+.monogram{color:#f3e7d3;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+.monogram i{color:#e8c476}
+.monogramRule{color:#e8c476}
+.theWedding{color:#ecd9b8}
+.namaMempelai{color:#fdf6e8;text-shadow:0 3px 20px rgba(0,0,0,.6)}
+.namaMempelai .dan{color:#e8c476;font-style:italic}
+.tanggalSampul{color:#ecd9b8;font-size:3.05cqi;letter-spacing:.17em;text-indent:.17em}
+.kepada{color:#f0dfc2}
+.namaTamu{color:#fdf6e8}
+.bukaBtn{background:linear-gradient(180deg,#e8c476,#b98a3e);color:#33180a;box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.55)}
+.panel{aspect-ratio:300/460;top:56%}
+.panelIsi{justify-content:flex-end;padding:12% 15% 13%}
+.panelMonogram{display:none}
+.panelRule{display:none}
+.panelThe{color:#ecd9b8}
+.panelNama{color:#fdf6e8}
+.panelNama .dan{color:#e8c476;font-style:italic}
+.panelTanggal{color:#ecd9b8}
+.panelTempat{color:#f0dfc2}
+.lampuKaki{animation:kakiBerpijar 3.6s ease-in-out infinite}
+@keyframes kakiBerpijar{0%,100%{opacity:.75}50%{opacity:1}}
+.ngengat{opacity:0;transform-box:view-box;transform:translate(268px,150px)}
+.sayapKiri{transform-box:fill-box;transform-origin:right center;animation:kepak .34s ease-in-out infinite alternate}
+.sayapKanan{transform-box:fill-box;transform-origin:left center;animation:kepakR .34s ease-in-out infinite alternate}
+@keyframes kepak{from{transform:rotate(14deg)}to{transform:rotate(-16deg)}}
+@keyframes kepakR{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.tirai{transform-box:view-box;transform-origin:195px 150px}
+.valance,.lampuGantung,.balkonFg,.proscenium{transform-box:view-box;transform-origin:195px 440px}
+.stage.playing .sampul,.stage.sSettled .sampul{animation:sampulNaik 1s .05s cubic-bezier(.62,0,.3,1) forwards}
+@keyframes sampulNaik{0%{transform:translateY(0);opacity:1}78%{opacity:1}
+100%{transform:translateY(-103%);opacity:0;visibility:hidden}}
+.stage.playing .redup,.stage.sSettled .redup{animation:redupLampu 4.4s 1.15s ease-in-out forwards}
+@keyframes redupLampu{0%{opacity:0}26%{opacity:.52}58%{opacity:.52}100%{opacity:0}}
+.stage.playing .pijarGantung,.stage.sSettled .pijarGantung{animation:pijarMengecil 4.4s 1.15s ease-in-out forwards}
+@keyframes pijarMengecil{0%{opacity:1}26%{opacity:.35}58%{opacity:.35}100%{opacity:.9}}
+.stage.playing .tirai,.stage.sSettled .tirai{animation:tiraiTerangkat 2.9s 2.25s cubic-bezier(.5,.05,.3,1) forwards}
+@keyframes tiraiTerangkat{0%{transform:translateY(0) scaleY(1)}
+100%{transform:translateY(-486px) scaleY(.52)}}
+.stage.playing .lipatanNaik,.stage.sSettled .lipatanNaik{animation:lipatanMuncul 2.4s 2.6s ease-in forwards}
+@keyframes lipatanMuncul{to{opacity:1}}
+.stage.playing .lapisanBg,.stage.sSettled .lapisanBg{animation:kameraBg 2.5s 4.55s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes kameraBg{to{transform:scale(1.05) translateY(10px)}}
+.stage.playing .lapisanMid,.stage.sSettled .lapisanMid{animation:kameraMid 2.5s 4.55s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes kameraMid{to{transform:scale(1.16) translateY(38px)}}
+.stage.playing .balkonFg,.stage.sSettled .balkonFg{animation:kameraBalkon 2.3s 4.55s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes kameraBalkon{0%{opacity:1}70%{opacity:1}100%{transform:scale(1.68) translateY(64px);opacity:0}}
+.stage.playing .proscenium,.stage.sSettled .proscenium{animation:kameraProscenium 2.5s 4.55s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes kameraProscenium{to{transform:scale(1.34) translateY(30px);opacity:.0}}
+.stage.playing .valance,.stage.sSettled .valance{animation:valanceNaik 2.5s 4.55s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes valanceNaik{to{transform:translateY(-150px) scale(1.12);opacity:0}}
+.stage.playing .lampuGantung,.stage.sSettled .lampuGantung{animation:gantungMundur 2.5s 4.55s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes gantungMundur{to{transform:translateY(-58px) scale(1.1)}}
+.stage.playing .ngengat,.stage.sSettled .ngengat{animation:ngengatMelintas 1.45s 6.75s linear forwards}
+@keyframes ngengatMelintas{0%{opacity:0;transform:translate(272px,138px) rotate(24deg)}
+12%{opacity:1;transform:translate(238px,96px) rotate(-30deg)}
+30%{transform:translate(150px,92px) rotate(-78deg)}
+46%{transform:translate(118px,168px) rotate(-140deg)}
+60%{transform:translate(168px,300px) rotate(38deg)}
+78%{opacity:1;transform:translate(258px,452px) rotate(52deg)}
+100%{opacity:0;transform:translate(448px,420px) rotate(64deg)}}
+.stage.playing .bingkai,.stage.sSettled .bingkai{animation:bingkaiTumbuh 1.2s 7s cubic-bezier(.3,.8,.35,1) forwards}
+@keyframes bingkaiTumbuh{from{opacity:0;transform:scale(.962)}to{opacity:1;transform:scale(1)}}
+.stage.playing .panel,.stage.sSettled .panel{animation:panelMendarat 1.35s 8.05s cubic-bezier(.22,1.18,.36,1) forwards}
+@keyframes panelMendarat{0%{opacity:0;transform:translate(-50%,-36%) scale(.55)}
+55%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.lampuKaki,.sayapKiri,.sayapKanan{animation:none}.stage.playing .sampul,.stage.sSettled .sampul,.stage.playing .redup,.stage.sSettled .redup,.stage.playing .pijarGantung,.stage.sSettled .pijarGantung,.stage.playing .tirai,.stage.sSettled .tirai,.stage.playing .lipatanNaik,.stage.sSettled .lipatanNaik,.stage.playing .lapisanBg,.stage.sSettled .lapisanBg,.stage.playing .lapisanMid,.stage.sSettled .lapisanMid,.stage.playing .balkonFg,.stage.sSettled .balkonFg,.stage.playing .proscenium,.stage.sSettled .proscenium,.stage.playing .valance,.stage.sSettled .valance,.stage.playing .lampuGantung,.stage.sSettled .lampuGantung,.stage.playing .ngengat,.stage.sSettled .ngengat,.stage.playing .bingkai,.stage.sSettled .bingkai,.stage.playing .panel,.stage.sSettled .panel{animation-duration:.01s;animation-delay:0s}}
+/* settled: frame akhir timeline 9,5 detik, panel diam */
+.stage.sSettled .balkonFg,.stage.sSettled .bingkai,.stage.sSettled .lampuGantung,.stage.sSettled .lapisanBg,.stage.sSettled .lapisanMid,.stage.sSettled .lipatanNaik,.stage.sSettled .ngengat,.stage.sSettled .panel,.stage.sSettled .pijarGantung,.stage.sSettled .proscenium,.stage.sSettled .redup,.stage.sSettled .sampul,.stage.sSettled .tirai,.stage.sSettled .valance{animation-delay:-9.5s!important;animation-play-state:paused!important}
+.panelIsi h2:focus,.panelDalam h2:focus{outline:none}
+.qrBtn{position:absolute;z-index:45;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;min-height:44px;border:0;background:rgba(20,16,12,.88);color:#fff;padding:8px 18px;border-radius:999px;font:700 12px var(--font-jost,"Jost Variable"),sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.scrollHint{position:absolute;z-index:42;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,16,12,.88);color:#fff;border:1px solid rgba(255,255,255,.4);padding:8px 18px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;opacity:0;white-space:nowrap;pointer-events:none;transition:opacity 1.2s ease}
+.stage.sSettled .scrollHint{opacity:1}
+:global([data-demo="true"]) .scrollHint{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){.scrollHint{transition:none}}
+.skipBtn{position:absolute;top:14px;right:14px;z-index:50;background:rgba(20,16,12,.88);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;min-height:40px;display:block}

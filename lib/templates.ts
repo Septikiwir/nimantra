@@ -76,7 +76,7 @@ export interface TemplateSectionTitles {
  * menambah nilai enum + adegan, bukan primitif baru.
  */
 export interface TemplateOpening {
-  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door" | "gunungan" | "bamboo-gate";
+  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door" | "gunungan" | "bamboo-gate" | "tabia-songket" | "candi-bentar" | "ulos-bentangan" | "pucuk-tumbuh" | "karpet-mihrab" | "hong-lepas" | "segel-surat" | "lorong-kapel" | "layar-samudra" | "halaman-cerita" | "layar-perdana" | "tirai-beludru" | "strip-foto" | "lengkung-terakota";
   /** Tempo multiplier around the shared 5.6s beat map (1 = prototype). */
   tempo: number;
   particle: "butterfly" | "petals" | "bird" | "dragonfly";
@@ -259,12 +259,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Rumah gadang bergonjong di atas velvet marun, bros songket emas.",
+      "Tabia songket berbenang emas dibuka ke pelaminan bagonjong di dalam rumah gadang.",
     capabilities: FULL,
     visual: {
       material: "velvet",
-      iconicObject: "Bros songket emas",
-      scene: "Rumah gadang bergonjong di atas velvet marun dengan bros songket emas.",
+      opening: { threshold: "tabia-songket", tempo: 0.589, particle: "bird", panel: "oval" },
+      iconicObject: "Tabia songket berbenang emas",
+      scene: "Dua helai tabia songket berpisah seperti tirai pelaminan; kamera masuk ke pelaminan bagonjong, itik pulang petang melintas, panel oval bordir songket bermahkota suntiang mendarat.",
       sectionTitles: { couple: ["Mempelai", "Anak Daro jo Marapulai"], events: ["Waktu & Tempat", "Rangkaian Baralek"], calendar: ["Penanda Tanggal", "Ari Nan Dinanti"], story: ["Kisah Kami", "Jalan Manuju Baralek"], gallery: ["Galeri", "Potret Hari Baralek"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Kaba Kahadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
     },
   },
@@ -275,12 +276,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "required",
     character:
-      "Gerbang belah dan kamboja bermekaran, kertas pasir hijau daun.",
+      "Melewati celah candi bentar menuju taman kamboja berkabut pagi.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
-      iconicObject: "Bunga kamboja",
-      scene: "Gerbang belah dan kamboja bermekaran di atas kertas pasir.",
+      opening: { threshold: "candi-bentar", tempo: 0.589, particle: "butterfly", panel: "oval" },
+      iconicObject: "Bunga kamboja jepun",
+      scene: "Kamera berjalan melewati celah candi bentar yang sudah terbelah; bunga kamboja gugur utuh, kupu-kupu melintas, panel oval berbingkai anyaman janur mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Tujuan"], events: ["Waktu & Tempat", "Rangkaian Pawiwahan"], calendar: ["Penanda Tanggal", "Rahina sane Kaantos"], story: ["Kisah Kami", "Perjalanan Menuju Pawiwahan"], gallery: ["Galeri", "Momen Penuh Bunga"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Kirimkan Doa Terbaik"] },
     },
   },
@@ -295,8 +297,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "damask",
+      opening: { threshold: "ulos-bentangan", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Simpul tenun ulos",
-      scene: "Danau berombak dan perbukitan di balik garis tenun ulos.",
+      scene: "Ulos ragi hotang terbentang disampirkan menyamping; kamera melewati bawahnya ke halaman rumah bolon tepi danau, burung danau melintas, panel oval garis tenun mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Tepi Danau"], events: ["Waktu & Tempat", "Rangkaian Pesta"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Perjalanan Mengarungi Danau"], gallery: ["Galeri", "Potret Sukacita"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
     },
   },
@@ -311,8 +314,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "damask",
+      opening: { threshold: "pucuk-tumbuh", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Medali pucuk rebung",
-      scene: "Pucuk rebung dan sungai tenang di atas damask zamrud samar.",
+      scene: "Pucuk rebung tumbuh di balai sungai Melayu; kamera masuk ke halaman balai, burung melintas, panel oval pucuk mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati Bersanding"], events: ["Waktu & Tempat", "Rangkaian Majelis"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Arus Menuju Bersanding"], gallery: ["Galeri", "Potret Bersanding"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
     },
   },
@@ -327,8 +331,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "damask",
+      opening: { threshold: "karpet-mihrab", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Lentera mihrab zamrud",
-      scene: "Lengkung mihrab berlapis dengan lentera gantung dan kubah di atas damask zamrud samar.",
+      scene: "Gulungan karpet terhampar menuju meja akad, mihrab tetap jauh di dinding kiblat; walet melintas, panel oval girih mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Ridha-Nya"], events: ["Waktu & Tempat", "Akad dan Walimah"], calendar: ["Penanda Tanggal", "Hari Akad yang Dinanti"], story: ["Kisah Kami", "Jalan Menuju Akad"], gallery: ["Galeri", "Momen Penuh Syukur"], gift: ["Amplop Digital", "Hadiah dan Doa"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
     },
   },
@@ -343,8 +348,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "sutra",
+      opening: { threshold: "hong-lepas", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Medali ganda awan emas",
-      scene: "Lampion merah-emas dan awan berarak di atas sutra merah dengan medali ganda.",
+      scene: "Hong emas lepas dari kain batik Lasem menyusuri lorong lampion peranakan; benang merah terulur, panel oval batik peony mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Keberuntungan"], events: ["Waktu & Tempat", "Rangkaian Perayaan"], calendar: ["Penanda Tanggal", "Hari Penuh Berkah"], story: ["Kisah Kami", "Benang Merah yang Mempertemukan"], gallery: ["Galeri", "Momen Kemerahan Bahagia"], gift: ["Amplop Digital", "Hongbao Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Berkat Terbaik"] },
     },
   },
@@ -359,8 +365,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "perkamen",
+      opening: { threshold: "segel-surat", tempo: 0.589, particle: "butterfly", panel: "oval" },
       iconicObject: "Segel lilin surat",
-      scene: "Amplop sepia bersegel lilin dengan perangko dan cap pos di atas perkamen tua.",
+      scene: "Segel lilin retak dan surat terentang menjadi lanskap tinta; kupu-kupu hinggap, panel oval perforasi mendarat.",
       sectionTitles: { couple: ["Mempelai", "Pengirim dan Penerima Hati"], events: ["Waktu & Tempat", "Jadwal Pengiriman Bahagia"], calendar: ["Penanda Tanggal", "Tanggal di Cap Pos"], story: ["Kisah Kami", "Kartu Pos demi Kartu Pos"], gallery: ["Galeri", "Album Perangko Kenangan"], gift: ["Amplop Digital", "Kirim Tanda Kasih"], rsvp: ["RSVP", "Balas Surat Ini"], wishes: ["Ucapan & Doa", "Tulis di Kartu Ucapan"] },
     },
   },
@@ -375,8 +382,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "marmer",
+      opening: { threshold: "lorong-kapel", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Jendela kapel putih",
-      scene: "Jendela kapel lengkung berkaca patri lembut disinari cahaya di atas marmer putih.",
+      scene: "Pintu kapel terbuka, kamera menyusuri lorong mengikuti cahaya kaca patri; merpati melintas, panel oval tracery mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Kasih"], events: ["Waktu & Tempat", "Pemberkatan dan Resepsi"], calendar: ["Penanda Tanggal", "Hari Pemberkatan"], story: ["Kisah Kami", "Perjalanan dalam Kasih"], gallery: ["Galeri", "Momen Penuh Cahaya"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Berkat"] },
     },
   },
@@ -391,8 +399,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
+      opening: { threshold: "layar-samudra", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Kompas angin samudra",
-      scene: "Ombak berlapis dan perahu layar menuju matahari di atas kertas pasir.",
+      scene: "Jarum kompas berhenti dan layar mengembang; gulungan ombak menaungi kamera, camar meluncur, panel oval mawar kompas mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati Seirama Ombak"], events: ["Waktu & Tempat", "Berlayar Menuju Hari Bahagia"], calendar: ["Penanda Tanggal", "Hari Berangkat Berlayar"], story: ["Kisah Kami", "Arus yang Mempertemukan"], gallery: ["Galeri", "Kartu Pos dari Pantai"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan pada Angin Laut"] },
     },
   },
@@ -416,8 +425,9 @@ export const TEMPLATES: TemplateMeta[] = [
     },
     visual: {
       material: "kanvas",
+      opening: { threshold: "halaman-cerita", tempo: 0.589, particle: "butterfly", panel: "oval" },
       iconicObject: "Dua balon hati",
-      scene: "Ilustrasi pasangan bergandengan dengan balon hati dan stiker di atas kanvas krem.",
+      scene: "Halaman terakhir buku cerita dibalik, panel komik muncul dan balon kata membesar menjadi taman; kucing stiker melintas, panel oval stiker mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Tokoh Utama Cerita Ini"], events: ["Waktu & Tempat", "Jadwal Petualangan Kami"], calendar: ["Penanda Tanggal", "Lingkari di Kalender"], story: ["Kisah Kami", "Komik Pendek Kami"], gallery: ["Galeri", "Panel Ilustrasi Kami"], gift: ["Amplop Digital", "Kirim Tanda Kasih"], rsvp: ["RSVP", "Ikut Main di Hari Kami?"], wishes: ["Ucapan & Doa", "Tulis di Papan Ucapan"] },
     },
   },
@@ -449,8 +459,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "film",
+      opening: { threshold: "layar-perdana", tempo: 0.589, particle: "butterfly", panel: "oval" },
       iconicObject: "Rol film champagne",
-      scene: "Marquee bioskop malam dengan sorot lampu dan siluet kota di atas hitam pekat.",
+      scene: "Karpet merah menuju pemutaran perdana, hitung mundur film dan diafragma membuka jalan kota malam; kucing hitam melintas, panel oval bola lampu mendarat.",
       sectionTitles: { couple: ["Pemeran Utama", "Dua Bintang Satu Layar"], events: ["Jadwal Tayang", "Premiere Hari Bahagia"], calendar: ["Penanda Tanggal", "Tanggal Rilis Kami"], story: ["Di Balik Layar", "Adegan demi Adegan"], gallery: ["Galeri Sinematik", "Bingkai Pilihan"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Amankan Kursimu"], wishes: ["Buku Tamu", "Ulasan untuk Pengantin"] },
     },
   },
@@ -465,8 +476,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "velvet",
+      opening: { threshold: "tirai-beludru", tempo: 0.589, particle: "butterfly", panel: "oval" },
       iconicObject: "Bros cameo oval",
-      scene: "Tirai beludru burgundy terbuka dengan chandelier emas dan rumbai tassel.",
+      scene: "Lampu diredupkan dan tirai Austria terangkat; kamera melewati bawah tirai ke panggung, kupu-kupu malam emas melintas, panel bros cameo mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Kemewahan Klasik"], events: ["Waktu & Tempat", "Malam Resepsi Agung"], calendar: ["Penanda Tanggal", "Malam yang Dinanti"], story: ["Kisah Kami", "Babak Klasik Kami"], gallery: ["Galeri", "Potret dalam Bingkai Oval"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
     },
   },
@@ -481,8 +493,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
+      opening: { threshold: "strip-foto", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Kartu foto sakura",
-      scene: "Kafe pastel beratap awning dengan ranting sakura dan kartu foto melayang.",
+      scene: "Strip foto meluncur dari mesin dan kotak keempat menjadi teras kafe sakura; burung pipit melintas, panel oval kartu foto mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Album"], events: ["Waktu & Tempat", "Janji di Hari Bahagia"], calendar: ["Penanda Tanggal", "Lingkari dengan Stiker"], story: ["Kisah Kami", "Album Kecil Kami"], gallery: ["Galeri", "Polaroid Kenangan"], gift: ["Amplop Digital", "Kirim Tanda Kasih"], rsvp: ["RSVP", "Bisa Datang, Kan?"], wishes: ["Ucapan & Doa", "Tulis di Kartu Pesan"] },
     },
   },
@@ -514,8 +527,9 @@ export const TEMPLATES: TemplateMeta[] = [
     capabilities: FULL,
     visual: {
       material: "perkamen",
+      opening: { threshold: "lengkung-terakota", tempo: 0.589, particle: "butterfly", panel: "oval" },
       iconicObject: "Vas gerabah terakota",
-      scene: "Lengkung tanah liat berlapis dengan matahari, pampas kering, dan vas gerabah.",
+      scene: "Kamera melewati tiga lengkung tanah liat ke halaman bermatahari sore; lebah madu melintas, panel oval cincin tanah liat mendarat.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati Sehangat Tanah"], events: ["Waktu & Tempat", "Berjumpa di Halaman Rustic"], calendar: ["Penanda Tanggal", "Hari yang Ditandai Tag"], story: ["Kisah Kami", "Timeline Tali Kami"], gallery: ["Galeri", "Papan Foto Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Tulis di Kartu Gantung"] },
     },
   },

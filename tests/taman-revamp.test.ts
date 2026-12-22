@@ -171,3 +171,68 @@ test("Sogan Keraton & Priangan Teduh porting prototipe final apa adanya", () => 
     assert.ok(css.includes(':not([data-demo="true"]'), `${cssPath} preview statik-inert`);
   }
 });
+
+test("Songket Minang & Kamboja Bali porting prototipe final apa adanya", () => {
+  const songket = read("components/templates/SongketScene.tsx");
+  for (const marker of ["SongketStage", "tabia", "pucuak", "suntiang", "marawa"]) {
+    assert.ok(songket.toLowerCase().includes(marker.toLowerCase()), `aset Songket hilang: ${marker}`);
+  }
+  const kamboja = read("components/templates/KambojaScene.tsx");
+  for (const marker of ["KambojaStage", "candi bentar", "janur", "jepun", "canang"]) {
+    assert.ok(kamboja.toLowerCase().includes(marker.toLowerCase()), `aset Kamboja hilang: ${marker}`);
+  }
+  for (const scene of [songket, kamboja]) {
+    // setiap <use> wajib width/height eksplisit (pelajaran Taman Kaca/Sage:
+    // <use> simbol tanpa ukuran render sebesar viewport)
+    for (const use of scene.match(/<use\b[\s\S]*?\/>/g) ?? []) {
+      assert.match(use, /\bwidth=/, `<use> tanpa width: ${use.slice(0, 80)}`);
+      assert.match(use, /\bheight=/, `<use> tanpa height: ${use.slice(0, 80)}`);
+    }
+  }
+  const engine = read("components/templates/InvitationEngine.tsx");
+  assert.match(engine, /variant === "songket-minang" \|\| variant === "kamboja-bali"/);
+  assert.match(engine, /wekitaProto \? 9500/);
+  const catalog = read("app/CatalogPreview.tsx");
+  assert.match(catalog, /<TemplateSongketMinang[^>]*demo=\{demo\}/);
+  assert.match(catalog, /<TemplateKambojaBali[^>]*demo=\{demo\}/);
+  const templates = read("lib/templates.ts");
+  assert.match(templates, /threshold: "tabia-songket"/);
+  assert.match(templates, /threshold: "candi-bentar"/);
+  for (const cssPath of ["components/templates/songket.module.css", "components/templates/kamboja.module.css"]) {
+    const css = read(cssPath);
+    assert.ok(css.includes(':not([data-demo="true"]'), `${cssPath} preview statik-inert`);
+  }
+});
+
+test("12 template tersisa porting prototipe final apa adanya", () => {
+  const batches: Array<[string, string, string, string]> = [
+    ["UlosScene.tsx", "ulos.module.css", "UlosStage", "ulos-danau"],
+    ["PucukScene.tsx", "pucuk.module.css", "PucukStage", "pucuk-melayu"],
+    ["MihrabScene.tsx", "mihrab.module.css", "MihrabStage", "mihrab-zamrud"],
+    ["HongScene.tsx", "hong.module.css", "HongStage", "hong-emas"],
+    ["SuratScene.tsx", "surat.module.css", "SuratStage", "surat-sepia"],
+    ["KapelScene.tsx", "kapel.module.css", "KapelStage", "kapel-putih"],
+    ["AnginScene.tsx", "angin.module.css", "AnginStage", "angin-samudra"],
+    ["IlustrasiScene.tsx", "ilustrasi.module.css", "IlustrasiStage", "ilustrasi-berdua"],
+    ["NoirScene.tsx", "noir.module.css", "NoirStage", "noir-sinematik"],
+    ["BeludruScene.tsx", "beludru.module.css", "BeludruStage", "beludru-burgundy"],
+    ["PastelScene.tsx", "pastel.module.css", "PastelStage", "pastel-seoul"],
+    ["TerakotaScene.tsx", "terakota.module.css", "TerakotaStage", "terakota-rustic"],
+  ];
+  const engine = read("components/templates/InvitationEngine.tsx");
+  const catalog = read("app/CatalogPreview.tsx");
+  for (const [sceneFile, cssFile, stage, variant] of batches) {
+    const scene = read(`components/templates/${sceneFile}`);
+    assert.ok(scene.includes(stage), `aset hilang: ${stage}`);
+    assert.ok(scene.includes("Buka Undangan"), `${stage} tombol buka hilang`);
+    for (const use of scene.match(/<use\b[\s\S]*?\/>/g) ?? []) {
+      assert.match(use, /\bwidth=/, `<use> tanpa width di ${sceneFile}: ${use.slice(0, 80)}`);
+      assert.match(use, /\bheight=/, `<use> tanpa height di ${sceneFile}: ${use.slice(0, 80)}`);
+    }
+    assert.ok(engine.includes(`"${variant}": ${stage}`), `engine belum mengikat ${variant}`);
+    const css = read(`components/templates/${cssFile}`);
+    assert.ok(css.includes(':not([data-demo="true"]'), `${cssFile} preview statik-inert`);
+  }
+  assert.match(engine, /wekitaProto \? 9500/);
+  assert.ok((catalog.match(/demo=\{demo\}/g) ?? []).length >= 18, "demo katalog template revamp");
+});
