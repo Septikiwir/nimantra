@@ -36,6 +36,20 @@ import { EditorialStage } from "./EditorialScene";
 import { SakinahStage } from "./SakinahScene";
 import { SoganStage } from "./SoganScene";
 import { PrianganStage } from "./PrianganScene";
+import { UlosStage } from "./UlosScene";
+import { PucukStage } from "./PucukScene";
+import { MihrabStage } from "./MihrabScene";
+import { HongStage } from "./HongScene";
+import { SuratStage } from "./SuratScene";
+import { KapelStage } from "./KapelScene";
+import { AnginStage } from "./AnginScene";
+import { IlustrasiStage } from "./IlustrasiScene";
+import { NoirStage } from "./NoirScene";
+import { BeludruStage } from "./BeludruScene";
+import { PastelStage } from "./PastelScene";
+import { TerakotaStage } from "./TerakotaScene";
+import { SongketStage } from "./SongketScene";
+import { KambojaStage } from "./KambojaScene";
 import { TaButterflyProto, TaCorner, TaDefs, TaFore, TaForeNear, TaGate, TaMedallion, TaMid, TaPanelRings, TaSky, TaVineDivider } from "./TamanScene";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 
@@ -1791,6 +1805,24 @@ export default function InvitationEngine({
   const sakinah = variant === "monogram-sakinah";
   const noFacePhoto = sakinah || variant === "ilustrasi-berdua";
   const adat = isScene(variant) ? SCENE_THEMES[variant] : null;
+  const wekitaStage = ({
+    "sogan-keraton": SoganStage,
+    "priangan-teduh": PrianganStage,
+    "songket-minang": SongketStage,
+    "kamboja-bali": KambojaStage,
+    "ulos-danau": UlosStage,
+    "pucuk-melayu": PucukStage,
+    "mihrab-zamrud": MihrabStage,
+    "hong-emas": HongStage,
+    "surat-sepia": SuratStage,
+    "kapel-putih": KapelStage,
+    "angin-samudra": AnginStage,
+    "ilustrasi-berdua": IlustrasiStage,
+    "noir-sinematik": NoirStage,
+    "beludru-burgundy": BeludruStage,
+    "pastel-seoul": PastelStage,
+    "terakota-rustic": TerakotaStage,
+  } as Record<string, typeof SoganStage>)[variant];
   const visual = getTemplateMeta(variant)?.visual;
   const opening = visual?.opening;
   const ta = Boolean(opening);
@@ -1858,11 +1890,14 @@ export default function InvitationEngine({
     clearTaTimers();
     const tempo = opening?.tempo ?? 1;
     // Tempo prototipe final: Taman Sage ±6,4 detik; Editorial Gading &
-    // Monogram Sakinah ±17 detik; Sogan Keraton & Priangan Teduh pola
-    // wekita ±9,5 detik (panel mendarat terakhir, lalu diam).
+    // Monogram Sakinah ±17 detik; Sogan Keraton, Priangan Teduh, Songket
+    // Minang & Kamboja Bali pola wekita ±9,5 detik (panel mendarat
+    // terakhir, lalu diam).
     const sageProto = variant === "taman-sage";
     const longProto = variant === "editorial-gading" || variant === "monogram-sakinah";
-    const wekitaProto = variant === "sogan-keraton" || variant === "priangan-teduh";
+    const wekitaProto =
+      variant === "sogan-keraton" || variant === "priangan-teduh" ||
+      variant === "songket-minang" || variant === "kamboja-bali";
     taTimersRef.current = [
       window.setTimeout(() => setTaUnlocked(true), sageProto ? 5850 : longProto ? 16400 : wekitaProto ? 8900 : 5100 / tempo),
       window.setTimeout(settleTa, sageProto ? 6400 : longProto ? 17000 : wekitaProto ? 9500 : 6100 / tempo),
@@ -2260,9 +2295,9 @@ export default function InvitationEngine({
             headingRef={taHeadingRef}
           />
         )
-      ) : ta && (variant === "sogan-keraton" || variant === "priangan-teduh") ? (
-        variant === "sogan-keraton" ? (
-          <SoganStage
+      ) : ta && (variant === "songket-minang" || variant === "kamboja-bali") ? (
+        variant === "songket-minang" ? (
+          <SongketStage
             phase={taStagePhase}
             eyebrow="The Wedding Of"
             brideName={bride.shortName}
@@ -2279,7 +2314,7 @@ export default function InvitationEngine({
             headingRef={taHeadingRef}
           />
         ) : (
-          <PrianganStage
+          <KambojaStage
             phase={taStagePhase}
             eyebrow="The Wedding Of"
             brideName={bride.shortName}
@@ -2296,6 +2331,28 @@ export default function InvitationEngine({
             headingRef={taHeadingRef}
           />
         )
+       ) : ta && wekitaStage ? (
+        (() => {
+          const ProtoStage = wekitaStage;
+          return (
+            <ProtoStage
+              phase={taStagePhase}
+              eyebrow="The Wedding Of"
+              brideName={bride.shortName}
+              groomName={groom.shortName}
+              monogram={monogramText}
+              day={data.event.day}
+              displayDate={data.event.displayDate}
+              city={data.event.locationCity}
+              guestName={guestName}
+              showQrButton={Boolean(token) && !preview}
+              onOpen={handleOpen}
+              onSkip={settleTa}
+              onShowQr={() => setShowQr(true)}
+              headingRef={taHeadingRef}
+            />
+          );
+        })()
       ) : ta && variant === "taman-sage" ? (
         <SageStage
           phase={taStagePhase}

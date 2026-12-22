@@ -1,0 +1,243 @@
+/* Songket Minang — porting prototipe final yang disetujui user
+   (songket-minang.html, "Tabia Songket Dibuka"): sampul tabia pelaminan
+   marun berbenang emas, dua helai tabia mengumpul ke sisi, kamera
+   menembus celah ke pelaminan bagonjong, itik pulang petang melintas,
+   panel oval bordir songket bermahkota suntiang mendarat terakhir lalu
+   diam. CSS di bawah adalah CSS stage prototipe apa adanya, hanya
+   selector kebab-case -> camelCase module, body.bermain -> .stage.playing,
+   ukuran stage mengikuti engine (pola sogan.module.css), dan font diganti
+   font self-hosted proyek: Jost/Cormorant Garamond sama seperti prototipe,
+   nama mempelai "Great Vibes" (tidak terpasang) diganti Cormorant
+   Garamond italic agar muat pada ukuran prototipe 17,5/12,6cqw.
+   Timeline CSS 9,5 detik: cover = .a berhenti (paused, fill both) di
+   t=0; playing = .stage.playing menjalankan .a; settled = .sSettled
+   menggeser animation-delay .a ke -9,5 detik (padanan lompat(9.5)
+   prototipe; semua animasi .a berakhir <=9,3 detik sehingga berhenti di
+   frame akhir), ayunan idle non-.a (marawa/jurai/itik) tidak membeku. */
+.stage{
+  --marun:#2a060e; --marunGelap:#17030a; --emas:#d9a94e; --emasTerang:#f0d084;
+  --krem:#f7ecd4; --kremRedup:#d8c49c;
+  position:relative;width:100%;height:min(100dvh,900px);min-height:min(600px,100dvh);
+  overflow:hidden;background:var(--marunGelap);container-type:inline-size;isolation:isolate;
+  font-family:var(--font-jost,"Jost Variable"),-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--krem);-webkit-font-smoothing:antialiased;
+}
+:global([data-preview="true"]:not([data-demo="true"])) .stage{height:640px;min-height:640px}
+:global([data-demo="true"]) .stage{height:100dvh;min-height:min(600px,100dvh)}
+:global([data-ta-locked="true"]) .stage{height:100dvh}
+:global([data-demo="true"]) .scrollHint{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+/* Preview statik-inert: fase preview hanya cover/settled, dan .a memang
+   berhenti di kedua fase itu, jadi yang dimatikan hanya ayunan idle dan
+   transisi — mematikan .a akan merusak frame settled. Demo tetap jalan. */
+:global([data-preview="true"]:not([data-demo="true"])) .stage .marawaSway,
+:global([data-preview="true"]:not([data-demo="true"])) .stage .juraiSway,
+:global([data-preview="true"]:not([data-demo="true"])) .stage .itikBob{animation:none!important}
+:global([data-preview="true"]:not([data-demo="true"])) .stage *,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::before,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::after{transition:none!important}
+.stage *{box-sizing:border-box;margin:0;padding:0}
+.stage button{font:inherit;cursor:pointer}
+.stage button:focus-visible{outline:3px solid var(--emasTerang);outline-offset:3px}
+
+.adegan{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* ---------- sampul ---------- */
+.sampul{position:absolute;inset:0;z-index:30}
+.sampulIsi{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  text-align:center;padding:12% 8% 12.5%;
+}
+.monogram{position:relative;font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-weight:700;
+             font-size:31cqw;line-height:.92;height:30cqw;width:46cqw}
+.monogram .huruf{
+  position:absolute;top:0;
+  background:linear-gradient(180deg,#f9e7b2 8%,#e9c46a 42%,#b9822a 72%,#f0d084 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.monogram .hurufS{left:3.5cqw;z-index:2;font-style:italic;
+  filter:drop-shadow(2.5px 0 0 rgba(23,3,10,.92)) drop-shadow(-1px 2px 3px rgba(0,0,0,.55))}
+.monogram .hurufR{right:3.5cqw;top:3.2cqw;z-index:1;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.monogram .belahKetupat{
+  position:absolute;left:50%;top:47%;width:3.4cqw;height:3.4cqw;z-index:3;
+  transform:translate(-50%,-50%) rotate(45deg);
+  background:#7c1626;border:1.6px solid var(--emasTerang);
+}
+.pembuka{letter-spacing:.42em;text-indent:.42em;font-size:4.1cqw;font-weight:500;text-transform:uppercase;
+            color:var(--emasTerang);margin-top:5cqw;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.namaMempelai{
+  font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;
+  font-size:17.5cqw;line-height:1.14;color:#fff8e9;
+  margin-top:2.5cqw;max-width:100%;text-wrap:balance;overflow-wrap:break-word;
+  text-shadow:0 3px 18px rgba(0,0,0,.85),0 0 34px rgba(233,196,106,.28);
+}
+.namaMempelai .dan{color:var(--emasTerang);font-size:.72em}
+.garisOrnamen{display:flex;align-items:center;gap:3cqw;margin-top:4.5cqw}
+.garisOrnamen::before,.garisOrnamen::after{
+  content:"";width:16cqw;height:1.6px;
+  background:linear-gradient(90deg,transparent,var(--emas));
+}
+.garisOrnamen::after{background:linear-gradient(90deg,var(--emas),transparent)}
+.garisOrnamen i{width:2.6cqw;height:2.6cqw;transform:rotate(45deg);
+                    background:var(--emas);display:block}
+.tanggalSampul{margin-top:4cqw;letter-spacing:.3em;text-indent:.3em;font-size:3.9cqw;text-transform:uppercase;
+                   font-weight:600;color:var(--emasTerang);text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.medaliSampul{width:29cqw;height:29cqw;margin-top:7cqw;opacity:.96}
+.kepada{margin-top:auto;font-size:4.3cqw;color:var(--krem);line-height:1.55;
+           text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.namaTamu{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;
+              font-size:6.4cqw;color:#fff8e9;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.tombolBuka{
+  margin-top:4.5cqw;min-height:48px;padding:3.4cqw 10cqw;border:none;border-radius:999px;
+  font-size:4.4cqw;font-weight:600;letter-spacing:.22em;text-indent:.22em;text-transform:uppercase;color:#2a060e;
+  background:linear-gradient(180deg,#f6dd9a,#d9a94e 55%,#b9822a);
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,248,220,.9);
+}
+.tombolBuka:hover{background:linear-gradient(180deg,#fbeec2,#e9c46a 55%,#c9962e)}
+
+/* ---------- panel oval ----------
+   Jarak isi sedikit dipadatkan dari prototipe agar tombol QR check-in
+   (tidak ada di prototipe) muat di dalam oval. */
+.panelWrap{position:absolute;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none}
+.panel{position:relative;width:87%;aspect-ratio:340 / 492}
+.panel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.panelIsi{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;text-align:center;padding:31% 16% 9%;color:#4a0d1a;
+}
+.panelMonogram{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-weight:700;font-size:8.6cqw;
+                   letter-spacing:.18em;text-indent:.18em;color:#8a5a1d}
+.panelLabel{letter-spacing:.34em;text-indent:.34em;font-size:3.6cqw;font-weight:600;text-transform:uppercase;
+                color:#7c4a12;margin-top:1.8cqw}
+.panelNama{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;
+               font-size:12.6cqw;line-height:1.15;
+               color:#57101f;margin-top:1.4cqw;text-wrap:balance;white-space:nowrap;overflow-wrap:break-word;max-width:100%}
+.panelNama .dan{color:#b9822a;font-size:.7em}
+.panelGaris{width:34%;height:1.6px;background:linear-gradient(90deg,transparent,#b9822a,transparent);margin:2.2cqw 0}
+.panelTanggal{letter-spacing:.16em;text-indent:.16em;font-size:3.9cqw;font-weight:600;text-transform:uppercase;color:#57101f;line-height:1.45}
+.panelTempat{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;
+                 font-size:4cqw;color:#6d3a10;white-space:nowrap;margin-top:1cqw;line-height:1.35}
+
+.bingkai{position:absolute;inset:0;z-index:15;pointer-events:none}
+.bingkai svg{width:100%;height:100%;display:block}
+
+/* layar pendek: sampul dipadatkan agar tombol tidak terpotong
+   (prototipe ponsel selalu berasio 390/844; stage engine bisa lebih pendek) */
+@media (max-height:720px){
+  .sampulIsi{padding-top:7%}
+  .monogram{font-size:25cqw;height:24cqw;width:38cqw}
+  .pembuka{margin-top:3cqw}
+  .garisOrnamen{margin-top:3cqw}
+  .tanggalSampul{margin-top:3cqw}
+  .medaliSampul{width:21cqw;height:21cqw;margin-top:4cqw}
+  .tombolBuka{margin-top:3.5cqw}
+}
+@media (max-height:600px){
+  .medaliSampul{display:none}
+  .monogram{font-size:21cqw;height:20cqw}
+}
+
+/* ================= ANIMASI (prototipe apa adanya) =================
+   Semua gerak cerita memakai kelas .a dan berhenti di keadaan awal;
+   fase playing menjalankannya, settled melompat ke frame akhir. */
+.stage svg .a,.juraiSway,.marawaSway{transform-box:view-box}
+.sampul{animation:sampulNaik .95s cubic-bezier(.55,0,.3,1) 0s both}
+@keyframes sampulNaik{
+  0%{opacity:1;transform:translateY(0);visibility:visible}
+  70%{opacity:.25}
+  100%{opacity:0;transform:translateY(-9%);visibility:hidden}
+}
+.kilau{animation:kilauSapu 1.5s ease-in-out .75s both}
+@keyframes kilauSapu{
+  0%{transform:translateX(-240px) rotate(18deg);opacity:0}
+  25%{opacity:1}
+  100%{transform:translateX(620px) rotate(18deg);opacity:0}
+}
+.tabiaKiri{transform-origin:0px 430px;animation:tabiaKiri 3.1s cubic-bezier(.62,.02,.22,1) 1.55s both}
+.tabiaKanan{transform-origin:390px 430px;animation:tabiaKanan 3.1s cubic-bezier(.62,.02,.22,1) 1.55s both}
+@keyframes tabiaKiri{
+  0%{transform:translateX(0) scaleX(1) skewY(0deg)}
+  50%{transform:translateX(-34px) scaleX(.5) skewY(1.5deg)}
+  80%{transform:translateX(-30px) scaleX(.34) skewY(-1deg)}
+  100%{transform:translateX(-27px) scaleX(.31) skewY(0deg)}
+}
+@keyframes tabiaKanan{
+  0%{transform:translateX(0) scaleX(1) skewY(0deg)}
+  50%{transform:translateX(34px) scaleX(.5) skewY(-1.5deg)}
+  80%{transform:translateX(30px) scaleX(.34) skewY(1deg)}
+  100%{transform:translateX(27px) scaleX(.31) skewY(0deg)}
+}
+.lapisBelakang{transform-origin:195px 470px;animation:kameraBelakang 3.4s cubic-bezier(.4,0,.25,1) 2.4s both}
+@keyframes kameraBelakang{
+  0%{transform:scale(.94);filter:brightness(.72) saturate(.9)}
+  100%{transform:scale(1.045);filter:brightness(1) saturate(1)}
+}
+.lapisTengah{transform-origin:195px 560px;animation:kameraTengah 3.4s cubic-bezier(.4,0,.25,1) 2.4s both}
+@keyframes kameraTengah{
+  0%{transform:scale(.9) translateY(16px);filter:brightness(.78)}
+  100%{transform:scale(1.02) translateY(0);filter:brightness(1.04)}
+}
+.lapisDepan{transform-origin:195px 430px;animation:kameraDepan 2.9s cubic-bezier(.45,0,.3,1) 2.4s both}
+@keyframes kameraDepan{
+  0%{transform:scale(1);opacity:1}
+  70%{opacity:.85}
+  100%{transform:scale(1.85);opacity:0}
+}
+.cahayaLentera{animation:cahayaNaik 2.2s ease-out 4.6s both}
+@keyframes cahayaNaik{0%{opacity:.35}100%{opacity:.95}}
+.itikBarisan{animation:itikMelintas 2.8s linear 5.6s both}
+@keyframes itikMelintas{
+  0%{transform:translateX(0);opacity:0}
+  8%{opacity:1}
+  88%{opacity:1}
+  100%{transform:translateX(575px);opacity:0}
+}
+.itikBob{animation:itikBob .42s ease-in-out infinite alternate}
+@keyframes itikBob{from{transform:translateY(0)}to{transform:translateY(-2.4px)}}
+.garisBingkai{stroke-dasharray:100;animation:bingkaiTumbuh 1.7s ease-out 5.3s both}
+.garisBingkai2{stroke-dasharray:100;animation:bingkaiTumbuh 1.7s ease-out 5.55s both}
+@keyframes bingkaiTumbuh{
+  0%{stroke-dashoffset:100;opacity:0}
+  12%{opacity:1}
+  100%{stroke-dashoffset:0;opacity:1}
+}
+.sudutBingkai{animation:sudutMuncul 1s ease-out 6.1s both}
+@keyframes sudutMuncul{0%{opacity:0}100%{opacity:1}}
+.panel{animation:panelMendarat 2.2s cubic-bezier(.3,.7,.25,1) 7.1s both}
+@keyframes panelMendarat{
+  0%{opacity:0;transform:translateY(7%) scale(.8)}
+  55%{opacity:1}
+  82%{transform:translateY(-1.2%) scale(1.012)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.juraiSway{animation:juraiAyun 3.4s ease-in-out infinite alternate}
+@keyframes juraiAyun{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.marawaSway{animation:marawaAyun 4.6s ease-in-out infinite alternate}
+@keyframes marawaAyun{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+/* aturan berhenti harus paling akhir agar tidak ditimpa shorthand animasi di atas */
+.a{animation-play-state:paused;animation-fill-mode:both}
+.stage.playing .a{animation-play-state:running}
+/* settled: padanan lompat(9.5) — delay digeser melewati akhir semua
+   animasi .a (terakhir panel 7,1+2,2=9,3 detik), tetap paused di frame
+   akhir; ayunan idle non-.a tidak tersentuh */
+.stage.sSettled .a{animation-delay:-9.5s;animation-play-state:paused}
+
+@media (prefers-reduced-motion:reduce){
+  .marawaSway,.juraiSway,.itikBob{animation:none!important}
+}
+
+/* ---------- isi panel + tombol QR + petunjuk gulir (pola Sogan) ---------- */
+.panelIsi h2:focus{outline:none}
+.qrBtn{margin-top:1.2cqw;white-space:nowrap;min-height:44px;border:0;background:transparent;color:#8a5a1d;
+  font:700 3cqw var(--font-jost,"Jost Variable"),sans-serif;letter-spacing:.12em;
+  text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer;pointer-events:none}
+.stage.sSettled .qrBtn{pointer-events:auto}
+.qrBtn:focus-visible{outline:3px solid #8a5a1d;outline-offset:3px}
+.scrollHint{position:absolute;z-index:42;left:50%;bottom:4.5cqw;transform:translateX(-50%);
+  background:rgba(23,3,10,.92);color:var(--krem);border:1px solid rgba(217,169,78,.65);
+  padding:2.6cqw 5.5cqw;border-radius:999px;
+  font-size:3.1cqw;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;
+  opacity:0;white-space:nowrap;pointer-events:none;transition:opacity 1.2s ease}
+.stage.sSettled .scrollHint{opacity:1}
+@media (prefers-reduced-motion:reduce){.scrollHint{transition:none}}
+.skipBtn{position:absolute;top:14px;right:14px;z-index:50;background:rgba(23,3,10,.92);color:var(--krem);border:1px solid rgba(217,169,78,.65);border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;min-height:40px;display:block}
