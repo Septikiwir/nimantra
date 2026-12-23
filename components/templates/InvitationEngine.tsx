@@ -45,6 +45,7 @@ import { HongStage } from "./HongScene";
 import { SuratStage } from "./SuratScene";
 import { KapelStage } from "./KapelScene";
 import { AnginStage } from "./AnginScene";
+import { AnginBody } from "./AnginBody";
 import { IlustrasiStage } from "./IlustrasiScene";
 import { NoirStage } from "./NoirScene";
 import { BeludruStage } from "./BeludruScene";
@@ -1893,13 +1894,14 @@ export default function InvitationEngine({
     const tempo = opening?.tempo ?? 1;
     // Tempo prototipe final: Taman Sage ±6,4 detik; Editorial Gading &
     // Monogram Sakinah ±17 detik; Sogan Keraton, Priangan Teduh, Songket
-    // Minang & Kamboja Bali pola wekita ±9,5 detik (panel mendarat
+    // Minang, Kamboja Bali & Angin Samudra pola wekita ±9,5 detik (panel mendarat
     // terakhir, lalu diam).
     const sageProto = variant === "taman-sage";
     const longProto = variant === "editorial-gading" || variant === "monogram-sakinah";
     const wekitaProto =
       variant === "sogan-keraton" || variant === "priangan-teduh" ||
-      variant === "songket-minang" || variant === "kamboja-bali";
+      variant === "songket-minang" || variant === "kamboja-bali" ||
+      variant === "angin-samudra";
     taTimersRef.current = [
       window.setTimeout(() => setTaUnlocked(true), sageProto ? 5850 : longProto ? 16400 : wekitaProto ? 8900 : 5100 / tempo),
       window.setTimeout(settleTa, sageProto ? 6400 : longProto ? 17000 : wekitaProto ? 9500 : 6100 / tempo),
@@ -2545,7 +2547,42 @@ export default function InvitationEngine({
       ) : null}
 
       {/* ── Isi undangan ───────────────────────────────────────── */}
-      {variant === "sogan-keraton" ? (
+      {variant === "angin-samudra" ? (
+        <AnginBody
+          data={data}
+          titles={titles}
+          opened={opened}
+          preview={preview}
+          inert={!opened || (ta && !preview && !taUnlocked)}
+          heroMedia={heroMedia}
+          openingPhoto={openingPhoto}
+          heroVideoRef={heroVideoRef}
+          parts={parts}
+          calendarUrl={calendarUrl}
+          quoteText={quoteText}
+          quoteRef={quoteRef}
+          greeting={greeting}
+          intro={intro}
+          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          monogramText={monogramText}
+          copyText={copyText}
+          downloadQris={downloadQris}
+          setLightbox={setLightbox}
+          stats={stats}
+          rsvpName={rsvpName}
+          setRsvpName={(v) => {
+            setRsvpName(v);
+            setWishName(v);
+          }}
+          attendance={attendance}
+          setAttendance={setAttendance}
+          wishMessage={wishMessage}
+          setWishMessage={setWishMessage}
+          submitRsvpAndWish={submitRsvpAndWish}
+          wishes={wishes}
+          submitting={submitting}
+        />
+      ) : variant === "sogan-keraton" ? (
         <SoganBody
           data={data}
           titles={titles}

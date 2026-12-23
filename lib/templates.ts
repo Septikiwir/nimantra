@@ -395,13 +395,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "cinematic",
     photoRequirement: "required",
     character:
-      "Engraving pesisir tebing kapur, kapel batu putih, dua perahu layar, laut slate-navy, dan mercusuar terracotta berbingkai kompas serta karang.",
+      "Dua layar krem bermedali kompas terbelah membuka teluk engraving: tebing kapur, kapel batu putih, dua perahu layar, laut slate-navy, mercusuar terracotta, bingkai kompas serta karang.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "layar-samudra", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Kompas angin samudra",
-      scene: "Kabut angin laut menyibak melintasi tebing kapur dan teluk tenang; sinar mercusuar terracotta berdenyut, camar melintas, bingkai ranting zaitun dan karang membingkai kartus maritim.",
+      scene: "Dua layar krem bermedali kompas terbelah oleh angin samudra; kamera meluncur masuk teluk tebing kapur dan kapel putih, sinar mercusuar terracotta berdenyut, camar melintas, kartus maritim mendarat di langit bersih.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati Seirama Ombak"], events: ["Waktu & Tempat", "Berlayar Menuju Hari Bahagia"], calendar: ["Penanda Tanggal", "Hari Berangkat Berlayar"], story: ["Kisah Kami", "Arus yang Mempertemukan"], gallery: ["Galeri", "Kartu Pos dari Pantai"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan pada Angin Laut"] },
     },
   },
