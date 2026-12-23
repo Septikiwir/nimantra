@@ -1241,7 +1241,7 @@
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(245, 246, 240, 0.94) 0%, rgba(245, 246, 240, 0.56) 50%, rgba(245, 246, 240, 0.96) 100%),
-    url("/templates/angin-samudra/landscape.webp") center 68% / cover no-repeat;
+    url("/templates/angin-samudra/landscape-v2.webp") center 68% / cover no-repeat;
   opacity: 0.78;
   pointer-events: none;
 }
@@ -1257,7 +1257,7 @@
   z-index: -1;
   background:
     linear-gradient(180deg, rgba(245, 246, 240, 0.95) 0%, rgba(245, 246, 240, 0.62) 55%, rgba(245, 246, 240, 0.34) 100%),
-    url("/templates/angin-samudra/frame.webp") center bottom / cover no-repeat;
+    url("/templates/angin-samudra/frame-v2.webp") center bottom / cover no-repeat;
   pointer-events: none;
 }
 .samudra .sectionTitle, .samudra .heroNames, .samudra .closingNames, .samudra .personName, .samudra .eventDay, .samudra .storyTitle {
