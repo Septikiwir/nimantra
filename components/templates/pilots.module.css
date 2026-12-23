@@ -531,19 +531,60 @@
 .ornamentBand { width: 100%; max-width: 340px; height: auto; color: var(--accent); }
 .coverPhotoArch { border-radius: 999px 999px 18px 18px; max-width: 300px; }
 
+/* ── Sogan Keraton (Post-Opening body overhaul via ui-ux-master) ──
+ * Scoped strictly to .sogan; Sampul/Opening (SoganScene.tsx) & other templates untouched.
+ * Palette: lontar #f0e5cf | card #faf4e6 | jati #321c0e | soga #543118
+ *          daun sirih olive #5d6246 | prada emas #c48a2c (ink-safe #865a16)
+ */
 .sogan {
-  --ink: #321c0e; --muted: #6e5237; --accent: #543118; --gold: #c48a2c; --gold-ink: #8f621b;
-  --sage: #5d6246; --paper: #f0e5cf; --card: #faf4e6; --line: rgba(84, 49, 24, 0.2);
+  --ink: #321c0e; --muted: #634830; --accent: #543118; --gold: #c48a2c; --gold-ink: #865a16;
+  --sage: #50563b; --paper: #f0e5cf; --card: #faf4e6; --line: rgba(84, 49, 24, 0.22);
 }
 .sogan .main {
   background-color: var(--paper);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23543118' stroke-opacity='0.06' stroke-width='0.9'%3E%3Cellipse cx='16' cy='16' rx='10' ry='15' transform='rotate(45 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='15' transform='rotate(-45 16 16)'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23c48a2c' fill-opacity='0.18' stroke='none'/%3E%3Cellipse cx='48' cy='48' rx='10' ry='15' transform='rotate(45 48 48)'/%3E%3Cellipse cx='48' cy='48' rx='10' ry='15' transform='rotate(-45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='2' fill='%23c48a2c' fill-opacity='0.18' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23543118' stroke-opacity='0.055' stroke-width='0.9'%3E%3Cellipse cx='16' cy='16' rx='10' ry='15' transform='rotate(45 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='15' transform='rotate(-45 16 16)'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23c48a2c' fill-opacity='0.18' stroke='none'/%3E%3Cellipse cx='48' cy='48' rx='10' ry='15' transform='rotate(45 48 48)'/%3E%3Cellipse cx='48' cy='48' rx='10' ry='15' transform='rotate(-45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='2' fill='%23c48a2c' fill-opacity='0.18' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 64px 64px;
 }
+.sogan .section {
+  padding: 58px 24px;
+  gap: 18px;
+  border-top-color: rgba(196, 138, 44, 0.28);
+}
+.sogan .section .eyebrow {
+  color: var(--sage);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+}
+.sogan .sectionTitle {
+  color: #321c0e;
+  font-size: clamp(30px, 8.2vw, 36px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: 0.01em;
+}
+.sogan .heroNames, .sogan .closingNames, .sogan .personName, .sogan .eventDay, .sogan .storyTitle, .sogan .giftTitle {
+  color: #321c0e;
+}
+.sogan .muted {
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 34ch;
+}
+.sogan .ampDivider {
+  color: var(--gold);
+  font-size: 38px;
+  line-height: 1;
+  margin: 4px 0;
+}
+
+/* Hero Countdown */
 .sogan .hero {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  padding: 64px 24px 56px;
+  gap: 20px;
 }
 .sogan .hero::before {
   content: "";
@@ -551,15 +592,301 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(240, 229, 207, 0.94) 0%, rgba(240, 229, 207, 0.56) 50%, rgba(240, 229, 207, 0.96) 100%),
+    linear-gradient(180deg, rgba(240, 229, 207, 0.94) 0%, rgba(240, 229, 207, 0.62) 48%, rgba(240, 229, 207, 0.97) 100%),
     url("/templates/sogan-keraton/landscape-v2.webp") center 72% / cover no-repeat;
-  opacity: 0.78;
+  opacity: 0.82;
   pointer-events: none;
 }
+.sogan .heroPhoto {
+  border-radius: 999px 999px 18px 18px;
+  outline: 1.5px solid rgba(196, 138, 44, 0.6);
+  outline-offset: 5px;
+  box-shadow: 0 16px 34px rgba(50, 28, 14, 0.16);
+}
+.sogan .countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  max-width: 344px;
+  gap: 8px;
+}
+.sogan .countCell {
+  min-width: 0;
+  padding: 16px 4px 12px;
+  border-radius: 999px 999px 14px 14px;
+  background: rgba(250, 244, 230, 0.95);
+  border: 1px solid rgba(84, 49, 24, 0.24);
+  box-shadow: inset 0 0 0 3px #faf4e6, inset 0 0 0 4px rgba(196, 138, 44, 0.36), 0 8px 18px rgba(50, 28, 14, 0.08);
+}
+.sogan .countCell strong {
+  color: #321c0e;
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sogan .countCell span {
+  margin-top: 4px;
+  color: var(--sage);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+/* Quote / Ayat sanctuary band */
+.sogan .quote {
+  position: relative;
+  width: 100%;
+  padding: 28px 22px;
+  border-top: 1.5px solid rgba(196, 138, 44, 0.72);
+  border-bottom: 1.5px solid rgba(196, 138, 44, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(250, 244, 230, 0.36) 0%,
+    rgba(250, 244, 230, 0.92) 50%,
+    rgba(250, 244, 230, 0.36) 100%
+  );
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.65;
+  color: #321c0e;
+}
+.sogan .greeting {
+  font-size: 26px;
+  font-weight: 600;
+  color: #4a2812;
+  margin-top: 4px;
+}
+
+/* Couple cards & arch portraits */
+.sogan .personGrid { gap: 16px; margin-top: 12px; }
+.sogan .personCard {
+  padding: 30px 22px 26px;
+  border-radius: 22px;
+  border: 1px solid rgba(84, 49, 24, 0.22);
+  background: rgba(250, 244, 230, 0.95);
+  box-shadow: inset 0 0 0 4px rgba(250, 244, 230, 0.96), inset 0 0 0 5px rgba(196, 138, 44, 0.32), 0 12px 28px rgba(50, 28, 14, 0.06);
+}
+.sogan .personPhoto {
+  border-radius: 999px 999px 14px 14px;
+  outline: 1.5px solid rgba(196, 138, 44, 0.72);
+  outline-offset: 5px;
+  box-shadow: 0 12px 26px rgba(50, 28, 14, 0.14);
+  margin-bottom: 6px;
+}
+.sogan .monogram {
+  background: radial-gradient(circle at 35% 30%, #fffbf2, #efe1c4);
+  border: 1.5px solid var(--gold);
+  color: #4a2812;
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(50, 28, 14, 0.08);
+}
+
+/* Events & Live Streaming */
+.sogan .eventGrid { gap: 18px; }
+.sogan .eventCard {
+  border-radius: 999px 999px 18px 18px;
+  padding: 44px 22px 28px;
+  border: 1px solid rgba(84, 49, 24, 0.28);
+  background: rgba(250, 244, 230, 0.96);
+  box-shadow: inset 0 0 0 5px rgba(250, 244, 230, 0.96), inset 0 0 0 6px rgba(196, 138, 44, 0.56), 0 12px 28px rgba(50, 28, 14, 0.08);
+  gap: 10px;
+}
+.sogan .eventDay { font-size: 28px; font-weight: 600; }
+.sogan .eventDate { color: var(--gold-ink); font-size: 16px; letter-spacing: 0.04em; }
+.sogan .eventPlace { color: #321c0e; font-size: 15.5px; }
+.sogan .liveCard {
+  margin-top: 6px;
+  border-radius: 18px;
+  border: 1px solid rgba(80, 86, 59, 0.28);
+  border-top: 3px solid var(--sage);
+  background: rgba(250, 244, 230, 0.95);
+  box-shadow: 0 10px 24px rgba(50, 28, 14, 0.06);
+  padding: 24px 22px;
+  gap: 10px;
+}
+
+/* Calendar Mini & Dress Code */
+.sogan .calendarCard {
+  padding: 28px 20px 24px;
+  border-radius: 20px;
+  gap: 16px;
+}
+.sogan .calendarMonth { font-size: 30px; font-weight: 600; color: #321c0e; }
+.sogan .calendarHead { color: var(--sage); font-weight: 700; }
+.sogan .calendarDay { color: #543d2b; font-weight: 500; }
+.sogan .calendarDayMark {
+  background: linear-gradient(180deg, #543118 0%, #321c0e 100%);
+  color: #faf4e6;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px #faf4e6, 0 0 0 4px rgba(196, 138, 44, 0.72), 0 8px 18px rgba(50, 28, 14, 0.22);
+}
+.sogan .dressCard {
+  padding: 26px 22px;
+  border-radius: 20px;
+  gap: 14px;
+}
+.sogan .swatch {
+  width: 48px;
+  height: 48px;
+  border: 2.5px solid #faf4e6;
+  box-shadow: 0 0 0 1.5px rgba(84, 49, 24, 0.34), 0 8px 16px rgba(50, 28, 14, 0.14);
+}
+
+/* Story & Gallery */
+.sogan .storyList { gap: 16px; }
+.sogan .storyCard {
+  padding: 20px 18px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(84, 49, 24, 0.2);
+  background: rgba(250, 244, 230, 0.95);
+  box-shadow: inset 0 0 0 4px rgba(250, 244, 230, 0.96), inset 0 0 0 5px rgba(196, 138, 44, 0.28), 0 10px 26px rgba(50, 28, 14, 0.06);
+  gap: 10px;
+}
+.sogan .storyPhoto {
+  border-radius: 14px;
+  outline: 1px solid rgba(196, 138, 44, 0.45);
+  outline-offset: 3px;
+  margin-bottom: 4px;
+}
+.sogan .galleryVideo {
+  border-radius: 16px;
+  outline: 1px solid rgba(196, 138, 44, 0.48);
+  outline-offset: 3px;
+  box-shadow: 0 12px 26px rgba(50, 28, 14, 0.12);
+}
+.sogan .galleryItem {
+  border-radius: 14px;
+  outline: 1px solid rgba(196, 138, 44, 0.42);
+  outline-offset: 2px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.sogan .galleryItem:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(50, 28, 14, 0.16);
+}
+
+/* Digital Gift */
+.sogan .giftValue {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: #321c0e;
+}
+
+/* Forms, Choices, Buttons & Interactive States */
+.sogan .form {
+  padding: 22px 20px;
+  border-radius: 20px;
+  background: rgba(250, 244, 230, 0.94);
+  border: 1px solid rgba(84, 49, 24, 0.2);
+  box-shadow: inset 0 0 0 4px rgba(250, 244, 230, 0.96), inset 0 0 0 5px rgba(196, 138, 44, 0.26), 0 10px 24px rgba(50, 28, 14, 0.05);
+}
+.sogan .form label {
+  color: #4a2812;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sogan .form input, .sogan .form textarea {
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgba(84, 49, 24, 0.26);
+  background: #fffcf5;
+  color: #321c0e;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.sogan .form input::placeholder, .sogan .form textarea::placeholder {
+  color: #7d624a;
+}
+.sogan .form input:focus-visible, .sogan .form textarea:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(196, 138, 44, 0.24);
+}
+.sogan .choice {
+  min-height: 46px;
+  border: 1px solid rgba(84, 49, 24, 0.28);
+  background: #fffcf5;
+  color: #321c0e;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.sogan .choice:hover { border-color: var(--gold); }
+.sogan .choiceActive {
+  background: linear-gradient(180deg, #543118 0%, #321c0e 100%);
+  border-color: rgba(196, 138, 44, 0.72);
+  color: #faf4e6;
+  box-shadow: 0 6px 14px rgba(50, 28, 14, 0.18);
+}
+.sogan .primaryBtn {
+  min-height: 46px;
+  background: linear-gradient(180deg, #543118 0%, #321c0e 100%);
+  color: #faf4e6;
+  border: 1px solid rgba(235, 208, 140, 0.58);
+  box-shadow: 0 8px 20px rgba(50, 28, 14, 0.24);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.sogan .primaryBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(50, 28, 14, 0.3);
+}
+.sogan .primaryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.sogan .outlineBtn {
+  min-height: 44px;
+  border: 1.5px solid rgba(84, 49, 24, 0.42);
+  background: rgba(250, 244, 230, 0.9);
+  color: #321c0e;
+  font-weight: 600;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+.sogan .outlineBtn:hover {
+  background: #fffcf5;
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+.sogan .primaryBtn:focus-visible,
+.sogan .outlineBtn:focus-visible,
+.sogan .choice:focus-visible,
+.sogan .galleryItem:focus-visible,
+.sogan .fab:focus-visible {
+  outline: 2.5px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Wishes list */
+.sogan .wishList { gap: 12px; margin-top: 8px; }
+.sogan .wishCard {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(84, 49, 24, 0.18);
+  background: rgba(250, 244, 230, 0.94);
+  box-shadow: inset 0 0 0 3px rgba(250, 244, 230, 0.96), inset 0 0 0 4px rgba(196, 138, 44, 0.22), 0 6px 16px rgba(50, 28, 14, 0.05);
+  align-items: flex-start;
+}
+.sogan .wishCard strong { color: #321c0e; font-size: 15px; display: block; margin-bottom: 4px; }
+.sogan .wishCard .muted { font-size: 14px; line-height: 1.55; max-width: none; }
+.sogan .wishAvatar {
+  background: linear-gradient(145deg, #543118 0%, #321c0e 100%);
+  color: #ebd08c;
+  border: 1.5px solid var(--gold);
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: 19px;
+}
+
+/* Closing & Floating Music Button */
 .sogan .closing {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  padding: 62px 26px 118px;
+  border-top-color: rgba(196, 138, 44, 0.34);
 }
 .sogan .closing::before {
   content: "";
@@ -567,59 +894,33 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(240, 229, 207, 0.94) 0%, rgba(240, 229, 207, 0.6) 55%, rgba(240, 229, 207, 0.34) 100%),
+    radial-gradient(88% 58% at 50% 42%, rgba(250, 244, 230, 0.9) 0%, rgba(240, 229, 207, 0.65) 68%, rgba(240, 229, 207, 0.28) 100%),
     url("/templates/sogan-keraton/frame-v2.webp") center bottom / cover no-repeat;
   pointer-events: none;
 }
-.sogan .sectionTitle, .sogan .heroNames, .sogan .closingNames, .sogan .personName, .sogan .eventDay, .sogan .storyTitle {
-  color: #321c0e;
+.sogan .closingNames {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.12;
+  text-shadow: 0 1px 8px rgba(250, 244, 230, 0.92);
 }
-.sogan .countCell {
-  border-radius: 999px 999px 14px 14px;
-  padding-top: 16px;
-  background: rgba(250, 244, 230, 0.94);
-  border: 1px solid rgba(84, 49, 24, 0.24);
-  box-shadow: inset 0 0 0 3px #faf4e6, inset 0 0 0 4px rgba(196, 138, 44, 0.38), 0 6px 16px rgba(50, 28, 14, 0.08);
+.sogan .fab {
+  background: linear-gradient(145deg, #543118 0%, #321c0e 100%);
+  color: #ebd08c;
+  border: 1.5px solid rgba(235, 208, 140, 0.72);
+  box-shadow: 0 10px 24px rgba(50, 28, 14, 0.34);
 }
-.sogan .countCell strong { color: #321c0e; }
-.sogan .countCell span { color: var(--sage); }
-.sogan .personPhoto {
-  border-radius: 999px 999px 14px 14px;
-  outline: 1.5px solid rgba(196, 138, 44, 0.65);
-  outline-offset: 5px;
-  box-shadow: 0 12px 26px rgba(50, 28, 14, 0.14);
+
+@media (prefers-reduced-motion: reduce) {
+  .sogan .galleryItem,
+  .sogan .primaryBtn,
+  .sogan .outlineBtn,
+  .sogan .choice,
+  .sogan .form input,
+  .sogan .form textarea {
+    transition: none;
+  }
 }
-.sogan .heroPhoto {
-  border-radius: 999px 999px 18px 18px;
-  outline: 1.5px solid rgba(196, 138, 44, 0.55);
-  outline-offset: 5px;
-  box-shadow: 0 14px 30px rgba(50, 28, 14, 0.14);
-}
-.sogan .galleryItem, .sogan .storyPhoto {
-  border-radius: 14px;
-  outline: 1px solid rgba(196, 138, 44, 0.42);
-  outline-offset: 3px;
-}
-.sogan .personCard, .sogan .storyCard, .sogan .liveCard, .sogan .wishCard {
-  border: 1px solid rgba(84, 49, 24, 0.22);
-  background: rgba(250, 244, 230, 0.94);
-  box-shadow: inset 0 0 0 4px rgba(250, 244, 230, 0.96), inset 0 0 0 5px rgba(196, 138, 44, 0.32), 0 10px 26px rgba(50, 28, 14, 0.06);
-}
-.sogan .eventCard {
-  border-radius: 999px 999px 18px 18px;
-  padding-top: 40px;
-  border: 1px solid rgba(84, 49, 24, 0.28);
-  background: rgba(250, 244, 230, 0.96);
-  box-shadow: inset 0 0 0 5px rgba(250, 244, 230, 0.96), inset 0 0 0 6px rgba(196, 138, 44, 0.55), 0 12px 28px rgba(50, 28, 14, 0.08);
-}
-.sogan .primaryBtn {
-  background: linear-gradient(180deg, #543118 0%, #321c0e 100%);
-  color: #faf4e6;
-  border: 1px solid rgba(235, 208, 140, 0.55);
-  box-shadow: 0 8px 20px rgba(50, 28, 14, 0.24);
-}
-.sogan .section .eyebrow { color: var(--sage); }
-.sogan .ampDivider { color: var(--gold); }
 
 .priangan {
   --ink: #24382b; --muted: #566a5a; --accent: #3e6b4f; --gold: #d9b45b; --gold-ink: #82651c;

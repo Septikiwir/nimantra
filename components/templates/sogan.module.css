@@ -811,9 +811,10 @@
   z-index: 1;
   pointer-events: none;
   background: radial-gradient(
-    74% 44% at 50% 27%,
-    rgba(250, 244, 230, 0.74) 0%,
-    rgba(240, 229, 207, 0.34) 58%,
+    86% 50% at 50% 48%,
+    rgba(250, 244, 230, 0.88) 0%,
+    rgba(244, 235, 215, 0.62) 52%,
+    rgba(240, 229, 207, 0.14) 80%,
     rgba(240, 229, 207, 0) 100%
   );
 }
@@ -825,9 +826,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 5.5cqw;
   text-align: center;
-  padding: 16% 8cqw 9%;
+  padding: 8% 8cqw;
   color: #321c0e;
   text-shadow: 0 1px 0 rgba(255, 250, 238, 0.9), 0 0 2.4cqw rgba(244, 235, 215, 0.85);
 }
@@ -1076,19 +1078,20 @@
 }
 
 @media (max-height: 720px) {
+  .coverText {
+    gap: 4.2cqw;
+    padding: 6% 8cqw;
+  }
   .coverMono {
     height: 19cqw;
     width: 22cqw;
     font-size: 17.5cqw;
   }
   .coverKind {
-    margin-top: 4cqw;
+    margin-top: 3.4cqw;
   }
   .coverTo {
-    margin-top: 5cqw;
-  }
-  .coverScreen .openBtn {
-    margin-top: 4.5cqw;
+    margin-top: 3.8cqw;
   }
 }
 

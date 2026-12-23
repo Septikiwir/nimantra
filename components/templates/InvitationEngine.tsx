@@ -36,6 +36,7 @@ import { TamanKacaStage } from "./TamanKacaScene";
 import { EditorialStage } from "./EditorialScene";
 import { SakinahStage } from "./SakinahScene";
 import { SoganStage } from "./SoganScene";
+import { SoganBody } from "./SoganBody";
 import { PrianganStage } from "./PrianganScene";
 import { UlosStage } from "./UlosScene";
 import { PucukStage } from "./PucukScene";
@@ -2141,6 +2142,53 @@ export default function InvitationEngine({
     showToast("success", "Ucapanmu terkirim. Terima kasih atas doanya.");
   };
 
+  const submitRsvpAndWish = async (e: FormEvent) => {
+    e.preventDefault();
+    if (preview) return showToast("warning", "Mode pratinjau — kiriman tidak disimpan.");
+    const name = rsvpName.trim();
+    const message = wishMessage.trim();
+    if (!name) return showToast("warning", "Isi nama terlebih dahulu.");
+
+    setSubmitting("rsvp");
+    if (message) {
+      const [rsvpRes, wishRes] = await Promise.all([
+        submitGuestRsvp({ name, attendance, slug }, e),
+        submitGuestWish({ name, message, slug }, e),
+      ]);
+      setSubmitting("");
+      if (!rsvpRes.error) {
+        setStats((s) =>
+          attendance === "Hadir" ? { ...s, hadir: s.hadir + 1 } : { ...s, tidak: s.tidak + 1 }
+        );
+      }
+      if (!wishRes.error) {
+        setWishes((w) => [
+          { id: `local-${Date.now()}`, name, message, created_at: new Date().toISOString() },
+          ...w,
+        ]);
+        setWishMessage("");
+      }
+      if (rsvpRes.error && wishRes.error) {
+        return showToast("error", "Kiriman belum terkirim. Coba lagi sebentar lagi.");
+      }
+      if (rsvpRes.error) {
+        return showToast("warning", "Ucapan tersimpan, tetapi RSVP belum terkirim. Coba kirim ulang.");
+      }
+      if (wishRes.error) {
+        return showToast("warning", "RSVP tersimpan, tetapi ucapan belum terkirim. Coba kirim ulang.");
+      }
+      return showToast("success", "Terima kasih, konfirmasi kehadiran dan ucapanmu tersimpan.");
+    }
+
+    const { error } = await submitGuestRsvp({ name, attendance, slug }, e);
+    setSubmitting("");
+    if (error) return showToast("error", "RSVP belum terkirim. Coba lagi sebentar lagi.");
+    setStats((s) =>
+      attendance === "Hadir" ? { ...s, hadir: s.hadir + 1 } : { ...s, tidak: s.tidak + 1 }
+    );
+    showToast("success", "Terima kasih, konfirmasi kehadiranmu tersimpan.");
+  };
+
   const quoteText =
     data.media.quote?.text ||
     adat?.quote ||
@@ -2497,6 +2545,42 @@ export default function InvitationEngine({
       ) : null}
 
       {/* ── Isi undangan ───────────────────────────────────────── */}
+      {variant === "sogan-keraton" ? (
+        <SoganBody
+          data={data}
+          titles={titles}
+          opened={opened}
+          preview={preview}
+          inert={!opened || (ta && !preview && !taUnlocked)}
+          heroMedia={heroMedia}
+          openingPhoto={openingPhoto}
+          heroVideoRef={heroVideoRef}
+          parts={parts}
+          calendarUrl={calendarUrl}
+          quoteText={quoteText}
+          quoteRef={quoteRef}
+          greeting={greeting}
+          intro={intro}
+          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          monogramText={monogramText}
+          copyText={copyText}
+          downloadQris={downloadQris}
+          setLightbox={setLightbox}
+          stats={stats}
+          rsvpName={rsvpName}
+          setRsvpName={(v) => {
+            setRsvpName(v);
+            setWishName(v);
+          }}
+          attendance={attendance}
+          setAttendance={setAttendance}
+          wishMessage={wishMessage}
+          setWishMessage={setWishMessage}
+          submitRsvpAndWish={submitRsvpAndWish}
+          wishes={wishes}
+          submitting={submitting}
+        />
+      ) : (
       <main className={styles.main} inert={!opened || (ta && !preview && !taUnlocked)}>
         <header className={styles.hero}>
           {ta ? (
@@ -2755,6 +2839,7 @@ export default function InvitationEngine({
           <p className={styles.finePrint}>Undangan digital oleh Nimantra</p>
         </footer>
       </main>
+      )}
 
       {data.media.music && !preview && opened && (
         <button
