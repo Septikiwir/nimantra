@@ -32,6 +32,7 @@ import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/inv
 import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
 import styles from "./pilots.module.css";
 import { SageStage } from "./SageScene";
+import { TamanKacaStage } from "./TamanKacaScene";
 import { EditorialStage } from "./EditorialScene";
 import { SakinahStage } from "./SakinahScene";
 import { SoganStage } from "./SoganScene";
@@ -2353,6 +2354,23 @@ export default function InvitationEngine({
             />
           );
         })()
+      ) : ta && variant === "taman-kaca" ? (
+        <TamanKacaStage
+          phase={taStagePhase}
+          eyebrow={adat ? adat.coverEyebrow : "The Wedding Of"}
+          brideName={bride.shortName}
+          groomName={groom.shortName}
+          monogram={monogramText}
+          day={data.event.day}
+          displayDate={data.event.displayDate}
+          city={data.event.locationCity}
+          guestName={guestName}
+          showQrButton={Boolean(token) && !preview}
+          onOpen={handleOpen}
+          onSkip={settleTa}
+          onShowQr={() => setShowQr(true)}
+          headingRef={taHeadingRef}
+        />
       ) : ta && variant === "taman-sage" ? (
         <SageStage
           phase={taStagePhase}

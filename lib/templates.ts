@@ -225,13 +225,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Gunungan wayang terbelah di pendopo sogan kawung, kamera menembus gapura ke halaman beringin.",
+      "Pintu Gebyok ukir kayu jati & mahkota Gunungan terbelah menuju Pendopo Agung Joglo berlatar Gunung Merapi, berbingkai batik Parang-Kawung soga dan ronce melati.",
     capabilities: FULL,
     visual: {
       material: "perkamen",
       opening: { threshold: "gunungan", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Gunungan wayang ukir",
-      scene: "Gunungan terbelah di pendopo berkain sogan kawung; kamera menembus gapura, burung emas melintas, panel oval berbingkai kawung mendarat.",
+      scene: "Pintu Gebyok kayu jati bermahkota Gunungan terbelah simetris; kamera menembus Pendopo Agung Joglo & beringin kurung berlatar Merapi dengan lampu robyong prada emas, berbingkai batik Parang-Kawung & ronce melati.",
       sectionTitles: { couple: ["Mempelai", "Putra-Putri yang Berbahagia"], events: ["Waktu & Tempat", "Rangkaian Pawiwahan"], calendar: ["Penanda Tanggal", "Dina Kang Ditunggu"], story: ["Kisah Kami", "Laku Menuju Pawiwahan"], gallery: ["Galeri", "Potret Kabagyan"], gift: ["Amplop Digital", "Pisungsung Tanda Asih"], rsvp: ["RSVP", "Kabar Rawuh Panjenengan"], wishes: ["Ucapan & Doa", "Pangestu saking Panjenengan"] },
     },
   },
@@ -395,13 +395,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "cinematic",
     photoRequirement: "required",
     character:
-      "Pantai modern: ombak berlapis, matahari lingkaran, perahu layar, pasir dan koral lembut.",
+      "Engraving pesisir tebing kapur, kapel batu putih, dua perahu layar, laut slate-navy, dan mercusuar terracotta berbingkai kompas serta karang.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "layar-samudra", tempo: 0.589, particle: "bird", panel: "oval" },
       iconicObject: "Kompas angin samudra",
-      scene: "Jarum kompas berhenti dan layar mengembang; gulungan ombak menaungi kamera, camar meluncur, panel oval mawar kompas mendarat.",
+      scene: "Kabut angin laut menyibak melintasi tebing kapur dan teluk tenang; sinar mercusuar terracotta berdenyut, camar melintas, bingkai ranting zaitun dan karang membingkai kartus maritim.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati Seirama Ombak"], events: ["Waktu & Tempat", "Berlayar Menuju Hari Bahagia"], calendar: ["Penanda Tanggal", "Hari Berangkat Berlayar"], story: ["Kisah Kami", "Arus yang Mempertemukan"], gallery: ["Galeri", "Kartu Pos dari Pantai"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan pada Angin Laut"] },
     },
   },

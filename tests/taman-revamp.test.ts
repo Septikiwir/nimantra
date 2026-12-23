@@ -82,32 +82,18 @@ test("cover dan panel mengikuti prototipe", () => {
   assert.match(css, /\.taSettled \.taBflyMain \{ opacity: 1; transform: translate\(66cqw, 43cqw\)/);
 });
 
-test("Sage porting prototipe outdoor final apa adanya", () => {
-  const scene = read("components/templates/SageScene.tsx");
-  for (const marker of [
-    "seed = 20270308", // generator deterministik prototipe
-    "gerbang bulan batu lumut",
-    "sageSprig",
-    "lavender",
-    "terraPot",
-    "clayLamp",
-    "sealSage",
-    "dfWing", // capung beranatomi benar: sayap berurat + pterostigma
-    "const DUR = 6.4", // tempo prototipe dipertahankan
-  ]) {
-    assert.ok(scene.includes(marker), `aset prototipe Sage hilang: ${marker}`);
+test("Sage & Taman Kaca memakai VintageStage beraset 9:16", () => {
+  const sage = read("components/templates/SageScene.tsx");
+  for (const marker of ["VintageStage", 'slug: "taman-sage"', 'panelShape: "arch"', "SageStage"]) {
+    assert.ok(sage.includes(marker), `aset VintageStage Sage hilang: ${marker}`);
   }
-  assert.ok(!scene.includes("<symbol"), "simbol ornamen <symbol> tidak boleh kembali");
-  const css = read("components/templates/sage.module.css");
-  // center terukur: gerbang 82cqw, margin cincin sama kiri-kanan
-  assert.match(css, /\.moon\{position:absolute;left:50%;top:54%;width:82cqw;height:82cqw;/);
-  // tali pas: wadah ropes 108%x30%, cincin bulat di muka card
-  assert.match(css, /\.panel \.ropes\{position:absolute;left:-4%;right:-4%;top:-17%;height:30%;/);
-  // katalog/admin preview statik-inert, demo memainkan animasi
-  assert.ok(css.includes(':not([data-demo="true"])) .stage *'));
+  const kaca = read("components/templates/TamanKacaScene.tsx");
+  for (const marker of ["VintageStage", 'slug: "taman-kaca"', 'panelShape: "quatrefoil"', "TamanKacaStage"]) {
+    assert.ok(kaca.includes(marker), `aset VintageStage Taman Kaca hilang: ${marker}`);
+  }
   const engine = read("components/templates/InvitationEngine.tsx");
   assert.match(engine, /variant === "taman-sage" \? \(\s*<SageStage/);
-  assert.match(engine, /sageProto \? 6400/);
+  assert.match(engine, /variant === "taman-kaca" \? \(\s*<TamanKacaStage/);
   const pilots = read("components/templates/pilots.module.css");
   assert.match(pilots, /\.tamanKaca \.galleryItem \{ border-radius: 999px 999px 16px 16px;/);
   assert.match(pilots, /\.tamanSage \.galleryItem \{ border-radius: 999px 16px 999px 16px;/);
@@ -142,7 +128,7 @@ test("Editorial Gading & Monogram Sakinah porting prototipe final apa adanya", (
 
 test("Sogan Keraton & Priangan Teduh porting prototipe final apa adanya", () => {
   const sogan = read("components/templates/SoganScene.tsx");
-  for (const marker of ["SoganStage", "gunungan", "gapura", "kawung"]) {
+  for (const marker of ["SoganStage", "gunungan", "joglo", "kawung"]) {
     assert.ok(sogan.toLowerCase().includes(marker.toLowerCase()), `aset Sogan hilang: ${marker}`);
   }
   const priangan = read("components/templates/PrianganScene.tsx");

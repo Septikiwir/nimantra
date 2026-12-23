@@ -532,11 +532,94 @@
 .coverPhotoArch { border-radius: 999px 999px 18px 18px; max-width: 300px; }
 
 .sogan {
-  --ink: #3d2a1a; --muted: #715c49; --accent: #6b4226; --gold: #c19a49; --gold-ink: #81601f;
-  --paper: #f4e8d4; --card: #fdf6e7; --line: rgba(107, 66, 38, 0.22);
+  --ink: #321c0e; --muted: #6e5237; --accent: #543118; --gold: #c48a2c; --gold-ink: #8f621b;
+  --sage: #5d6246; --paper: #f0e5cf; --card: #faf4e6; --line: rgba(84, 49, 24, 0.2);
 }
-.sogan .personPhoto { border-radius: 999px 999px 14px 14px; }
-.sogan .eventCard { border: 3px double var(--gold); }
+.sogan .main {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='none'%3E%3Cg stroke='%23543118' stroke-opacity='0.06' stroke-width='0.9'%3E%3Cellipse cx='16' cy='16' rx='10' ry='15' transform='rotate(45 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='15' transform='rotate(-45 16 16)'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23c48a2c' fill-opacity='0.18' stroke='none'/%3E%3Cellipse cx='48' cy='48' rx='10' ry='15' transform='rotate(45 48 48)'/%3E%3Cellipse cx='48' cy='48' rx='10' ry='15' transform='rotate(-45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='2' fill='%23c48a2c' fill-opacity='0.18' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+.sogan .hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sogan .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(240, 229, 207, 0.94) 0%, rgba(240, 229, 207, 0.56) 50%, rgba(240, 229, 207, 0.96) 100%),
+    url("/templates/sogan-keraton/landscape-v2.webp") center 72% / cover no-repeat;
+  opacity: 0.78;
+  pointer-events: none;
+}
+.sogan .closing {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sogan .closing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(240, 229, 207, 0.94) 0%, rgba(240, 229, 207, 0.6) 55%, rgba(240, 229, 207, 0.34) 100%),
+    url("/templates/sogan-keraton/frame-v2.webp") center bottom / cover no-repeat;
+  pointer-events: none;
+}
+.sogan .sectionTitle, .sogan .heroNames, .sogan .closingNames, .sogan .personName, .sogan .eventDay, .sogan .storyTitle {
+  color: #321c0e;
+}
+.sogan .countCell {
+  border-radius: 999px 999px 14px 14px;
+  padding-top: 16px;
+  background: rgba(250, 244, 230, 0.94);
+  border: 1px solid rgba(84, 49, 24, 0.24);
+  box-shadow: inset 0 0 0 3px #faf4e6, inset 0 0 0 4px rgba(196, 138, 44, 0.38), 0 6px 16px rgba(50, 28, 14, 0.08);
+}
+.sogan .countCell strong { color: #321c0e; }
+.sogan .countCell span { color: var(--sage); }
+.sogan .personPhoto {
+  border-radius: 999px 999px 14px 14px;
+  outline: 1.5px solid rgba(196, 138, 44, 0.65);
+  outline-offset: 5px;
+  box-shadow: 0 12px 26px rgba(50, 28, 14, 0.14);
+}
+.sogan .heroPhoto {
+  border-radius: 999px 999px 18px 18px;
+  outline: 1.5px solid rgba(196, 138, 44, 0.55);
+  outline-offset: 5px;
+  box-shadow: 0 14px 30px rgba(50, 28, 14, 0.14);
+}
+.sogan .galleryItem, .sogan .storyPhoto {
+  border-radius: 14px;
+  outline: 1px solid rgba(196, 138, 44, 0.42);
+  outline-offset: 3px;
+}
+.sogan .personCard, .sogan .storyCard, .sogan .liveCard, .sogan .wishCard {
+  border: 1px solid rgba(84, 49, 24, 0.22);
+  background: rgba(250, 244, 230, 0.94);
+  box-shadow: inset 0 0 0 4px rgba(250, 244, 230, 0.96), inset 0 0 0 5px rgba(196, 138, 44, 0.32), 0 10px 26px rgba(50, 28, 14, 0.06);
+}
+.sogan .eventCard {
+  border-radius: 999px 999px 18px 18px;
+  padding-top: 40px;
+  border: 1px solid rgba(84, 49, 24, 0.28);
+  background: rgba(250, 244, 230, 0.96);
+  box-shadow: inset 0 0 0 5px rgba(250, 244, 230, 0.96), inset 0 0 0 6px rgba(196, 138, 44, 0.55), 0 12px 28px rgba(50, 28, 14, 0.08);
+}
+.sogan .primaryBtn {
+  background: linear-gradient(180deg, #543118 0%, #321c0e 100%);
+  color: #faf4e6;
+  border: 1px solid rgba(235, 208, 140, 0.55);
+  box-shadow: 0 8px 20px rgba(50, 28, 14, 0.24);
+}
+.sogan .section .eyebrow { color: var(--sage); }
+.sogan .ampDivider { color: var(--gold); }
 
 .priangan {
   --ink: #24382b; --muted: #566a5a; --accent: #3e6b4f; --gold: #d9b45b; --gold-ink: #82651c;
@@ -751,7 +834,7 @@
   background-color: var(--card); background-image: var(--noise);
   display: flex; flex-direction: column; align-items: center; gap: 14px;
 }
-.sogan .calendarCard, .songket .calendarCard { border: 3px double var(--gold); }
+.songket .calendarCard { border: 3px double var(--gold); }
 .calendarMonth {
   font-family: var(--font-cormorant-garamond), Georgia, serif;
   font-size: 28px; margin: 0;
@@ -837,12 +920,95 @@
 .kapel .coverPhotoArch { max-width: 280px; outline: 1px solid var(--gold); outline-offset: 8px; }
 
 .samudra {
-  --ink: #173a47; --muted: #5b7480; --accent: #1f5f73; --gold: #e39a7b; --gold-ink: #a85a38;
-  --paper: #fbffff; --card: #ffffff; --line: rgba(31, 95, 115, 0.2);
+  --ink: #1f3347; --muted: #5a7082; --accent: #22364b; --gold: #c85a32; --gold-ink: #a24523;
+  --mist: #6e8a96; --paper: #f5f6f0; --card: #fbfbf7; --line: rgba(34, 54, 75, 0.18);
 }
-.samudra .personPhoto { border-radius: 999px; aspect-ratio: 1; width: 150px; }
-.samudra .countCell { border-radius: 999px; width: 68px; height: 68px; justify-content: center; padding: 0; }
-.samudra .eventCard { border-top: 6px solid var(--accent); border-radius: 18px; }
+.samudra .main {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' viewBox='0 0 96 48' fill='none'%3E%3Cpath d='M0 24 Q24 12 48 24 T96 24' stroke='%2322364b' stroke-opacity='0.055' stroke-width='1'/%3E%3Cpath d='M0 38 Q24 26 48 38 T96 38' stroke='%236e8a96' stroke-opacity='0.06' stroke-width='0.9'/%3E%3Ccircle cx='48' cy='10' r='1.5' fill='%23c85a32' fill-opacity='0.18'/%3E%3C/svg%3E");
+  background-size: 96px 48px;
+}
+.samudra .hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.samudra .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(245, 246, 240, 0.94) 0%, rgba(245, 246, 240, 0.56) 50%, rgba(245, 246, 240, 0.96) 100%),
+    url("/templates/angin-samudra/landscape.webp") center 68% / cover no-repeat;
+  opacity: 0.78;
+  pointer-events: none;
+}
+.samudra .closing {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.samudra .closing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(245, 246, 240, 0.95) 0%, rgba(245, 246, 240, 0.62) 55%, rgba(245, 246, 240, 0.34) 100%),
+    url("/templates/angin-samudra/frame.webp") center bottom / cover no-repeat;
+  pointer-events: none;
+}
+.samudra .sectionTitle, .samudra .heroNames, .samudra .closingNames, .samudra .personName, .samudra .eventDay, .samudra .storyTitle {
+  color: #1f3347;
+}
+.samudra .section .eyebrow { color: var(--mist); letter-spacing: 0.28em; }
+.samudra .ampDivider { color: var(--gold); }
+.samudra .countCell {
+  border-radius: 12px;
+  background: rgba(255, 255, 252, 0.94);
+  border: 1px solid rgba(34, 54, 75, 0.22);
+  box-shadow: inset 0 0 0 3px #fbfbf7, inset 0 0 0 4px rgba(200, 90, 50, 0.26), 0 6px 16px rgba(31, 51, 71, 0.06);
+}
+.samudra .countCell strong { color: #1f3347; }
+.samudra .countCell span { color: var(--gold-ink); }
+.samudra .personPhoto {
+  border-radius: 999px 999px 12px 12px;
+  outline: 1.5px solid rgba(200, 90, 50, 0.45);
+  outline-offset: 5px;
+  box-shadow: 0 12px 26px rgba(31, 51, 71, 0.12);
+}
+.samudra .heroPhoto {
+  border-radius: 14px;
+  outline: 1.5px solid rgba(34, 54, 75, 0.28);
+  outline-offset: 5px;
+  box-shadow: 0 14px 30px rgba(31, 51, 71, 0.12);
+}
+.samudra .galleryItem, .samudra .storyPhoto {
+  border-radius: 12px;
+  outline: 1px solid rgba(34, 54, 75, 0.22);
+  outline-offset: 3px;
+}
+.samudra .personCard, .samudra .storyCard, .samudra .liveCard, .samudra .wishCard,
+.samudra .giftCard, .samudra .calendarCard, .samudra .dressCard {
+  border-radius: 14px;
+  border: 1px solid rgba(34, 54, 75, 0.22);
+  background: rgba(255, 255, 252, 0.94);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 252, 0.96), inset 0 0 0 5px rgba(200, 90, 50, 0.22), 0 10px 26px rgba(31, 51, 71, 0.05);
+}
+.samudra .eventCard {
+  border-radius: 14px;
+  border: 1px solid rgba(34, 54, 75, 0.26);
+  border-top: 4px solid var(--gold);
+  background: rgba(255, 255, 252, 0.96);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 252, 0.96), inset 0 0 0 5px rgba(34, 54, 75, 0.14), 0 12px 28px rgba(31, 51, 71, 0.06);
+}
+.samudra .primaryBtn {
+  background: linear-gradient(180deg, #28415a 0%, #1b2e42 100%);
+  color: #faf9f5;
+  border: 1px solid rgba(222, 138, 102, 0.45);
+  box-shadow: 0 8px 20px rgba(21, 37, 54, 0.22);
+}
 .samudra .coverNames { font-style: italic; }
 
 .ilustrasi {
@@ -900,10 +1066,14 @@
 .sakinah .countCell { border-radius: 999px 999px 14px 14px; padding-top: 18px; }
 .sakinah .quote { font-style: italic; }
 .sakinah .coverNames, .sakinah .heroNames { letter-spacing: 0.01em; }
-/* Sogan Keraton: double gold rule is the card language. */
-.sogan .giftCard, .sogan .dressCard { border: 3px double var(--gold); }
+/* Sogan Keraton: refined soga-gold inset double hairline echoing the oval frame. */
+.sogan .giftCard, .sogan .dressCard, .sogan .calendarCard {
+  border: 1px solid rgba(84, 49, 24, 0.24);
+  background: rgba(250, 244, 230, 0.96);
+  box-shadow: inset 0 0 0 5px rgba(250, 244, 230, 0.96), inset 0 0 0 6px rgba(196, 138, 44, 0.48), 0 10px 26px rgba(50, 28, 14, 0.06);
+}
 .sogan .coverNames { font-weight: 600; letter-spacing: 0.02em; }
-.sogan .eyebrow { letter-spacing: 0.34em; }
+.sogan .eyebrow { letter-spacing: 0.3em; }
 /* Priangan Teduh: soft arch, italic names. */
 .priangan .eventCard, .priangan .giftCard {
   border-radius: 999px 999px 20px 20px; padding-top: 38px;
@@ -1083,7 +1253,7 @@
   color: var(--ta-ink);
   text-align: center;
 }
-.root[data-preview="true"]:not([data-demo="true"]) .taStage { height: 640px; min-height: 640px; }
+.root[data-preview="true"]:not([data-demo="true"]) .taStage { height: 694px; min-height: 694px; }
 /* Preview panel sizes from the stage, not the browser viewport height. */
 .root[data-preview="true"]:not([data-demo="true"]) .taPanel { width: min(79cqw, 320px); }
 /* Demo plays the real opening on a full-height stage. */

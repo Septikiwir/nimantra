@@ -1,15 +1,29 @@
 "use client";
 
 /**
- * Angin — porting prototipe final yang disetujui user
- * (angin-samudra.html): aset SVG/CSS dan timeline 9,5 detik
- * prototipe apa adanya; komponen ini hanya mengikatnya ke data undangan
- * (nama/tanggal/kota/tamu) dan fase engine (cover/playing/settled).
- * Cover = keadaan awal prototipe, playing = .stage.playing (padanan
- * .main prototipe), settled = frame akhir timeline lalu diam.
+ * Angin Samudra — Original Coastal Copperplate Engraving Scene.
+ * Uses 2 bespoke 9:16 engraving plates under /public/templates/angin-samudra/:
+ *   - landscape.webp (cotton-white sky, limestone cliffs, chapel, sailboats, terracotta lighthouse)
+ *   - frame.webp (compass-rose arc, olive/sea-oats border, terracotta coral & shells)
+ *
+ * Unique coastal choreography (~7.8s, completely distinct from Sogan & VintageStage):
+ * 1. Cover text lifts upward like sea fog while cover monogram dissolves softly.
+ * 2. Twin diagonal sea-breeze mist veils sweep outward left/right across the bay.
+ * 3. Smooth panoramic bay glide + gentle zoom; lighthouse beacon & sea glints awaken.
+ * 4. Botanical & compass border frame blooms softly inward while 2 seagulls cross the sky.
+ * 5. Notched architectural maritime cartouche draws itself (pathLength={100}, navy + terracotta)
+ *    in the clean upper sky, leaving the lighthouse, sailboats, chapel & sea unobstructed below.
  */
 
-import { useId, useSyncExternalStore, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+  type RefObject,
+} from "react";
+import Image from "next/image";
 import styles from "./angin.module.css";
 
 export type AnginPhase = "cover" | "playing" | "settled";
@@ -31,9 +45,172 @@ export interface AnginStageProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
+const TOTAL = 7.8;
+
+const SEA_GLINTS = [
+  { left: "12%", top: "18%", width: "26px", delay: "0s", dur: "4.6s" },
+  { left: "46%", top: "32%", width: "34px", delay: "1.4s", dur: "5.2s" },
+  { left: "72%", top: "24%", width: "22px", delay: "2.3s", dur: "4.4s" },
+  { left: "26%", top: "58%", width: "36px", delay: "0.7s", dur: "5.6s" },
+  { left: "62%", top: "64%", width: "28px", delay: "2.9s", dur: "4.2s" },
+  { left: "38%", top: "78%", width: "42px", delay: "1.8s", dur: "5.0s" },
+  { left: "8%", top: "84%", width: "24px", delay: "3.2s", dur: "4.8s" },
+  { left: "78%", top: "80%", width: "30px", delay: "0.4s", dur: "5.4s" },
+] as const;
+
+const MIST_MOTES = [
+  { left: "14%", top: "82%", size: 4, delay: "0s", dur: "8.2s" },
+  { left: "28%", top: "88%", size: 3, delay: "1.5s", dur: "9.4s" },
+  { left: "48%", top: "76%", size: 4.5, delay: "0.6s", dur: "7.8s" },
+  { left: "66%", top: "86%", size: 3.5, delay: "2.2s", dur: "8.8s" },
+  { left: "84%", top: "74%", size: 4, delay: "1.1s", dur: "7.6s" },
+  { left: "20%", top: "52%", size: 3, delay: "2.9s", dur: "9.2s" },
+  { left: "76%", top: "48%", size: 4, delay: "1.7s", dur: "8.4s" },
+  { left: "58%", top: "62%", size: 3.5, delay: "3.4s", dur: "8.6s" },
+] as const;
+
+const CARTOUCHE_OUTER =
+  "M 14 2 L 286 2 L 298 14 L 298 206 L 286 218 L 14 218 L 2 206 L 2 14 Z";
+const CARTOUCHE_INNER =
+  "M 18 8 L 282 8 L 292 18 L 292 202 L 282 212 L 18 212 L 8 202 L 8 18 Z";
+
+interface StageRefs {
+  root: HTMLElement;
+  cover: HTMLDivElement | null;
+  breezeL: HTMLDivElement | null;
+  breezeR: HTMLDivElement | null;
+  landscape: HTMLDivElement | null;
+  frame: HTMLDivElement | null;
+  gulls: Array<HTMLDivElement | null>;
+  cartouche: HTMLDivElement | null;
+  borderOuter: SVGPathElement | null;
+  borderInner: SVGPathElement | null;
+  crestTop: HTMLDivElement | null;
+  crestBottom: HTMLDivElement | null;
+  panelText: HTMLDivElement | null;
+}
+
+function clamp01(v: number) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+function seg(t: number, a: number, b: number) {
+  return clamp01((t - a) / (b - a));
+}
+function easeInOut(p: number) {
+  return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+}
+function easeOut(p: number) {
+  return 1 - Math.pow(1 - p, 3);
+}
+
+function apply(t: number, r: StageRefs) {
+  const W = r.root.clientWidth || 390;
+  const H = r.root.clientHeight || 694;
+
+  /* 1. Cover lifts smoothly upward like morning coastal mist */
+  const cp = easeInOut(seg(t, 0, 1.0));
+  if (r.cover) {
+    r.cover.style.transform = `translate3d(0, ${(-cp * 5).toFixed(2)}%, 0) scale(${(1 + cp * 0.025).toFixed(3)})`;
+    r.cover.style.opacity = String(1 - cp);
+    r.cover.style.pointerEvents = cp > 0.25 ? "none" : "auto";
+    r.cover.style.visibility = cp >= 1 ? "hidden" : "visible";
+  }
+
+  /* 2. Twin diagonal sea-breeze mist veils sweep outward */
+  const bp = seg(t, 0.2, 2.7);
+  const bOp = Math.sin(bp * Math.PI) * 0.9;
+  const bShift = easeInOut(bp) * 112;
+  if (r.breezeL) {
+    r.breezeL.style.opacity = String(bOp.toFixed(3));
+    r.breezeL.style.transform = `translate3d(${(-bShift).toFixed(2)}%, 0, 0)`;
+  }
+  if (r.breezeR) {
+    r.breezeR.style.opacity = String(bOp.toFixed(3));
+    r.breezeR.style.transform = `translate3d(${bShift.toFixed(2)}%, 0, 0)`;
+  }
+
+  /* 3. Smooth panoramic bay glide & zoom toward the terracotta lighthouse */
+  const cam = easeInOut(seg(t, 0.7, 4.6));
+  if (r.landscape) {
+    r.landscape.style.transform = `scale(${(1.0 + cam * 0.085).toFixed(3)}) translate3d(${(-cam * 1.4).toFixed(2)}%, ${(-cam * 1.2).toFixed(2)}%, 0)`;
+  }
+
+  /* 4. Original botanical & nautical border blooms softly inward */
+  const fp = easeOut(seg(t, 2.2, 4.8));
+  if (r.frame) {
+    r.frame.style.opacity = String(fp);
+    r.frame.style.transform = `scale(${(1.08 - fp * 0.08).toFixed(3)})`;
+  }
+
+  /* 5. Two delicate engraved seagulls glide across the crisp sky */
+  const gullSpecs = [
+    { start: 1.9, end: 5.7, x0: 1.04, y0: 0.28, cx: 0.52, cy: 0.14, x1: -0.1, y1: 0.21, s: 1.0 },
+    { start: 2.7, end: 6.4, x0: 1.08, y0: 0.4, cx: 0.62, cy: 0.24, x1: -0.02, y1: 0.11, s: 0.74 },
+  ];
+  r.gulls.forEach((el, i) => {
+    if (!el) return;
+    const spec = gullSpecs[i];
+    const gp = seg(t, spec.start, spec.end);
+    if (gp > 0 && gp < 1) {
+      const q = 1 - gp;
+      const x = (q * q * spec.x0 + 2 * q * gp * spec.cx + gp * gp * spec.x1) * W;
+      const y = (q * q * spec.y0 + 2 * q * gp * spec.cy + gp * gp * spec.y1) * H;
+      el.style.opacity = String(Math.min(1, gp * 5, (1 - gp) * 5) * 0.86);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${spec.s})`;
+    } else {
+      el.style.opacity = "0";
+    }
+  });
+
+  /* 6. Chamfered maritime cartouche draws cleanly in upper cotton sky */
+  const cardIn = easeOut(seg(t, 4.3, 5.5));
+  const drawOuter = easeInOut(seg(t, 4.6, 6.5));
+  const drawInner = easeInOut(seg(t, 4.85, 6.8));
+  const crestIn = easeOut(seg(t, 6.2, 7.2));
+  const textIn = easeOut(seg(t, 5.2, 6.8));
+
+  if (r.cartouche) {
+    r.cartouche.style.opacity = String(cardIn);
+    r.cartouche.style.transform = `translate3d(0, ${((1 - cardIn) * 16).toFixed(1)}px, 0) scale(${(0.95 + cardIn * 0.05).toFixed(3)})`;
+  }
+  if (r.borderOuter) {
+    r.borderOuter.style.strokeDashoffset = String((100 * (1 - drawOuter)).toFixed(2));
+  }
+  if (r.borderInner) {
+    r.borderInner.style.strokeDashoffset = String((100 * (1 - drawInner)).toFixed(2));
+  }
+  if (r.crestTop) {
+    r.crestTop.style.opacity = String(crestIn);
+    r.crestTop.style.transform = `translate(-50%, -48%) scale(${(0.62 + crestIn * 0.38).toFixed(3)}) rotate(${((1 - crestIn) * -32).toFixed(1)}deg)`;
+  }
+  if (r.crestBottom) {
+    r.crestBottom.style.opacity = String(crestIn);
+    r.crestBottom.style.transform = `translate(-50%, 50%) scale(${(0.65 + crestIn * 0.35).toFixed(3)})`;
+  }
+  if (r.panelText) {
+    r.panelText.style.opacity = String(textIn);
+    r.panelText.style.transform = `translate3d(0, ${((1 - textIn) * 10).toFixed(1)}px, 0)`;
+  }
+}
+
 export function AnginStage(props: AnginStageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const rootRef = useRef<HTMLElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  const breezeLRef = useRef<HTMLDivElement>(null);
+  const breezeRRef = useRef<HTMLDivElement>(null);
+  const landscapeRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const gullsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const cartoucheRef = useRef<HTMLDivElement>(null);
+  const borderOuterRef = useRef<SVGPathElement>(null);
+  const borderInnerRef = useRef<SVGPathElement>(null);
+  const crestTopRef = useRef<HTMLDivElement>(null);
+  const crestBottomRef = useRef<HTMLDivElement>(null);
+  const panelTextRef = useRef<HTMLDivElement>(null);
+
   const { phase, headingRef } = props;
+
   const reducedMotion = useSyncExternalStore(
     (onChange) => {
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,282 +218,352 @@ export function AnginStage(props: AnginStageProps) {
       return () => mq.removeEventListener("change", onChange);
     },
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false,
+    () => false
   );
   const instantSettled = phase === "playing" && reducedMotion;
-  const settled = phase === "settled" || instantSettled;
-  const [monoFirst = "", monoSecond = ""] = props.monogram.split("&").map((s) => s.trim());
+  const isSettled = phase === "settled" || instantSettled;
+
+  const [monoFirst = "", monoSecond = ""] = props.monogram
+    .split("&")
+    .map((s) => s.trim());
+  const mono = monoSecond ? `${monoFirst} · ${monoSecond}` : monoFirst;
+  const coverNameLen = props.brideName.length + props.groomName.length + 3;
+  const coverNameSize = `${Math.min(9.4, 126 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+  const panelNameSize = `${Math.min(9.0, 114 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const refs: StageRefs = {
+      root,
+      cover: coverRef.current,
+      breezeL: breezeLRef.current,
+      breezeR: breezeRRef.current,
+      landscape: landscapeRef.current,
+      frame: frameRef.current,
+      gulls: gullsRef.current,
+      cartouche: cartoucheRef.current,
+      borderOuter: borderOuterRef.current,
+      borderInner: borderInnerRef.current,
+      crestTop: crestTopRef.current,
+      crestBottom: crestBottomRef.current,
+      panelText: panelTextRef.current,
+    };
+
+    if (phase === "cover") {
+      apply(0, refs);
+      return;
+    }
+    if (phase === "settled" || instantSettled) {
+      apply(TOTAL, refs);
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const elapsed = Math.min(TOTAL, (now - start) / 1000);
+      apply(elapsed, refs);
+      if (elapsed < TOTAL) rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [phase, instantSettled]);
 
   return (
     <section
-      className={`${styles.stage}${phase === "playing" && !instantSettled ? ` ${styles.playing}` : ""}${settled ? ` ${styles.sSettled}` : ""}`}
+      ref={rootRef}
+      className={`${styles.stage}${isSettled ? ` ${styles.sSettled}` : ""}`}
       aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
       onClick={phase === "playing" ? props.onSkip : undefined}
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
+      {/* Layer 1: Original coastal cliffside engraving + pinned beacon & water glints */}
+      <div className={styles.landscapeLayer} ref={landscapeRef} aria-hidden="true">
+        <div className={styles.landscapeLive}>
+          <Image
+            src="/templates/angin-samudra/landscape.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={styles.plateImg}
+          />
+          <div className={styles.lighthouseBeam} />
+          <div className={styles.lighthouseGlow} />
+          <div className={styles.seaGlints}>
+            {SEA_GLINTS.map((g, i) => (
+              <span
+                key={i}
+                className={styles.glint}
+                style={
+                  {
+                    left: g.left,
+                    top: g.top,
+                    width: g.width,
+                    animationDelay: g.delay,
+                    animationDuration: g.dur,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
+        </div>
+      </div>
 
+      {/* Layer 2: Original coastal botanical & compass-rose border */}
+      <div className={styles.frameLayer} ref={frameRef} aria-hidden="true">
+        <div className={styles.frameLive}>
+          <Image
+            src="/templates/angin-samudra/frame.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.frameImg}`}
+          />
+        </div>
+      </div>
 
-<svg className={`${styles.panggung}`} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id={`${uid}-langit`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#dceef2" /><stop offset=".6" stopColor="#f2ecd8" /><stop offset="1" stopColor="#f7e8c8" />
-</linearGradient>
-<linearGradient id={`${uid}-laut`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#7fb8c9" /><stop offset=".18" stopColor="#3e8fb0" />
-<stop offset=".55" stopColor="#1d5f83" /><stop offset="1" stopColor="#0d3a57" />
-</linearGradient>
-<linearGradient id={`${uid}-layarG`} x1="0" y1="0" x2="1" y2="0">
-<stop offset="0" stopColor="#e9dcbc" /><stop offset=".55" stopColor="#f8f1de" /><stop offset="1" stopColor="#e2d0a8" />
-</linearGradient>
-<linearGradient id={`${uid}-dindingOmbak`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#9fd4e2" stopOpacity=".88" /><stop offset=".45" stopColor="#2e7ba3" stopOpacity=".94" />
-<stop offset="1" stopColor="#0d3a57" stopOpacity=".97" />
-</linearGradient>
-<radialGradient id={`${uid}-matahari`} cx=".5" cy=".5" r=".5">
-<stop offset="0" stopColor="#fff3cf" stopOpacity=".95" /><stop offset="1" stopColor="#fff3cf" stopOpacity="0" />
-</radialGradient>
-<radialGradient id={`${uid}-kabutLaut`} cx=".5" cy=".5" r=".5">
-<stop offset="0" stopColor="#ffffff" stopOpacity=".5" /><stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-</radialGradient>
-<filter id={`${uid}-kabur`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" /></filter>
+      {/* Sunlit sea-salt mist motes */}
+      <div className={styles.moteField} aria-hidden="true">
+        {MIST_MOTES.map((m, i) => (
+          <span
+            key={i}
+            className={styles.mote}
+            style={
+              {
+                left: m.left,
+                top: m.top,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDelay: m.delay,
+                animationDuration: m.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
-<symbol id={`${uid}-mawarKompas`} viewBox="0 0 100 100" preserveAspectRatio="none">
-<g>
-<path d="M50 2 L56 50 L50 44 L44 50 Z" fill="#c19a4b" />
-<path d="M50 98 L44 50 L50 56 L56 50 Z" fill="#14486b" />
-<path d="M98 50 L50 44 L56 50 L50 56 Z" fill="#c19a4b" />
-<path d="M2 50 L50 56 L44 50 L50 44 Z" fill="#14486b" />
-<path d="M76 24 L53 47 L50 50 L47 53 Z" fill="#3e8fb0" />
-<path d="M24 76 L47 53 L50 50 L53 47 Z" fill="#3e8fb0" />
-<path d="M24 24 L47 47 L50 50 L53 53 Z" fill="#8fb9c9" />
-<path d="M76 76 L53 53 L50 50 L47 47 Z" fill="#8fb9c9" />
-<circle cx="50" cy="50" r="30" fill="none" stroke="#c19a4b" strokeWidth="1.6" />
-<circle cx="50" cy="50" r="6" fill="#f4ebd8" stroke="#c19a4b" strokeWidth="1.6" />
-</g>
-</symbol>
-<symbol id={`${uid}-liliUtara`} viewBox="0 0 40 48">
-<g fill="#c19a4b">
-<path d="M20 2 Q26 14 22 26 L18 26 Q14 14 20 2Z" />
-<path d="M6 12 Q16 16 17 27 L13 29 Q6 22 6 12Z" />
-<path d="M34 12 Q24 16 23 27 L27 29 Q34 22 34 12Z" />
-<rect x="12" y="29" width="16" height="4.5" rx="2" />
-<path d="M15 36 Q20 44 25 36 L23 46 L17 46 Z" />
-</g>
-</symbol>
-<symbol id={`${uid}-simpulTali`} viewBox="0 0 64 44">
-<g fill="none" stroke="#c19a4b" strokeWidth="4" strokeLinecap="round">
-<path d="M4 22 H22" /><path d="M42 22 H60" />
-<path d="M22 22 Q26 6 34 12 Q42 18 34 26 Q26 34 24 24 Q23 15 32 14" />
-</g>
-<g fill="none" stroke="#8a6a2a" strokeWidth="1.4" strokeDasharray="3 4">
-<path d="M4 22 H22" /><path d="M42 22 H60" />
-</g>
-</symbol>
-<symbol id={`${uid}-camarS`} viewBox="0 0 84 34">
-<g>
-<path d="M6 22 Q26 4 40 18 Q54 2 78 14 Q56 12 46 24 Q40 30 33 24 Q20 14 6 22Z" fill="#fdfaf2" />
-<path d="M33 24 Q42 30 50 25 L58 30 L47 32 Q38 32 33 24Z" fill="#d9e4e8" />
-<circle cx="45" cy="23" r="1.8" fill="#0b2f47" />
-<path d="M47 24 L56 26 L47 28Z" fill="#c19a4b" />
-</g>
-</symbol>
-</defs>
+      {/* Layer 3: Twin horizontal sea-breeze mist veils */}
+      <div className={styles.breezeWrap} aria-hidden="true">
+        <div className={styles.breezeL} ref={breezeLRef} />
+        <div className={styles.breezeR} ref={breezeRRef} />
+      </div>
 
+      {/* Layer 4: Engraved seagulls crossing during reveal */}
+      {[0, 1].map((i) => (
+        <div
+          key={i}
+          className={styles.seagull}
+          ref={(el) => {
+            gullsRef.current[i] = el;
+          }}
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 64 26" fill="none">
+            <path className={styles.gWingL} d="M32 15 Q20 4 4 12 Q18 11 32 17" stroke="#22364b" strokeWidth="1.6" strokeLinecap="round" fill="rgba(255,255,255,0.88)" />
+            <path className={styles.gWingR} d="M32 15 Q44 4 60 12 Q46 11 32 17" stroke="#22364b" strokeWidth="1.6" strokeLinecap="round" fill="rgba(255,255,255,0.88)" />
+          </svg>
+        </div>
+      ))}
 
-<g className={`${styles.lapisanBg}`}>
-<rect width="390" height="452" fill={`url(#${uid}-langit)`} />
-<circle cx="292" cy="150" r="120" fill={`url(#${uid}-matahari)`} />
-<circle cx="292" cy="150" r="30" fill="#fdf3d2" opacity=".9" />
-<g fill="#ffffff" opacity=".75" filter={`url(#${uid}-kabur)`}>
-<ellipse cx="78" cy="128" rx="62" ry="15" /><ellipse cx="112" cy="112" rx="40" ry="12" />
-<ellipse cx="322" cy="238" rx="56" ry="13" /><ellipse cx="52" cy="268" rx="48" ry="11" />
-</g>
-<path d="M-10 452 Q60 408 138 434 Q190 450 240 452 Z" fill="#7fa8b8" opacity=".65" />
-<path d="M250 452 Q316 414 400 440 L400 452 Z" fill="#6d9db0" opacity=".55" />
-<ellipse cx="195" cy="448" rx="230" ry="26" fill={`url(#${uid}-kabutLaut)`} />
-<rect y="448" width="390" height="396" fill={`url(#${uid}-laut)`} />
-<use href={`#${uid}-mawarKompas`} x="25" y="560" width="340" height="150" opacity=".16" />
-<g className={`${styles.kilauAir}`} stroke="#eaf6f8" strokeWidth="2.4" strokeLinecap="round" fill="none">
-<path d="M36 492 q16-6 32 0 M96 516 q18-6 36 0 M262 500 q16-6 32 0 M316 536 q18-6 36 0" />
-<path d="M52 640 q20-7 40 0 M150 686 q22-7 44 0 M272 656 q20-7 40 0 M84 748 q22-7 44 0 M238 772 q22-7 44 0" />
-<path d="M268 478 q26-5 52 0 M282 462 q18-4 36 0" stroke="#fdf3d2" />
-</g>
-</g>
+      {/* Calm ambient gull gliding across settled postcard */}
+      <div className={styles.ambientGull} aria-hidden="true">
+        <svg viewBox="0 0 64 26" fill="none">
+          <path className={styles.gWingL} d="M32 15 Q20 5 4 12 Q18 12 32 17" stroke="#2b435c" strokeWidth="1.5" strokeLinecap="round" fill="rgba(255,255,255,0.82)" />
+          <path className={styles.gWingR} d="M32 15 Q44 5 60 12 Q46 12 32 17" stroke="#2b435c" strokeWidth="1.5" strokeLinecap="round" fill="rgba(255,255,255,0.82)" />
+        </svg>
+      </div>
 
+      {/* Layer 5: Architectural maritime cartouche in upper sky */}
+      <section
+        className={styles.panelWrap}
+        aria-label="Panel nama mempelai"
+        aria-hidden={phase === "cover"}
+        inert={phase !== "settled" && !instantSettled}
+      >
+        <div className={styles.cartouche} ref={cartoucheRef}>
+          <div className={styles.cartoucheSheen} aria-hidden="true" />
+          <svg
+            className={styles.cartoucheFrameSvg}
+            viewBox="0 0 300 220"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={`${uid}-navyGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#1f3347" />
+                <stop offset="50%" stopColor="#35526d" />
+                <stop offset="100%" stopColor="#1f3347" />
+              </linearGradient>
+              <linearGradient id={`${uid}-terraGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#b04d28" />
+                <stop offset="50%" stopColor="#de8a66" />
+                <stop offset="100%" stopColor="#b04d28" />
+              </linearGradient>
+            </defs>
+            <path
+              ref={borderOuterRef}
+              d={CARTOUCHE_OUTER}
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-navyGrad)`}
+              strokeWidth="2.3"
+              strokeLinecap="square"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+            <path
+              ref={borderInnerRef}
+              d={CARTOUCHE_INNER}
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-terraGrad)`}
+              strokeWidth="1.2"
+              strokeLinecap="square"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+          </svg>
 
-<g className={`${styles.lapisanMid}`}>
-<g className={`${styles.riakAngin}`} stroke="#ffffff" strokeWidth="3" strokeLinecap="round" fill="none">
-<path d="M18 548 q26-10 52 0 M30 584 q30-11 60 0 M8 622 q26-10 52 0" />
-<path d="M250 560 q26-10 52 0 M268 606 q30-11 60 0" opacity=".8" />
-</g>
-<g className={`${styles.perahu}`}>
+          <div className={styles.crestTop} ref={crestTopRef} aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="24" stroke="#22364b" strokeWidth="1.2" opacity="0.5" />
+              <path d="M32 5 L36 32 L32 28 L28 32 Z" fill="#c85a32" />
+              <path d="M32 59 L28 32 L32 36 L36 32 Z" fill="#22364b" />
+              <path d="M59 32 L32 28 L36 32 L32 36 Z" fill="#3a546b" />
+              <path d="M5 32 L32 36 L28 32 L32 28 Z" fill="#3a546b" />
+              <circle cx="32" cy="32" r="2.8" fill="#fbfbf7" stroke="#22364b" strokeWidth="1.2" />
+            </svg>
+          </div>
+          <div className={styles.crestBottom} ref={crestBottomRef} aria-hidden="true">
+            <svg viewBox="0 0 56 18" fill="none">
+              <path d="M4 9 H21 M35 9 H52" stroke="#c85a32" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M28 3 L33 9 L28 15 L23 9 Z" fill="#22364b" stroke="#de8a66" strokeWidth="1.2" />
+            </svg>
+          </div>
 
-<g stroke="#3d2c1e" strokeWidth="1.7" opacity=".85">
-<path d="M170 214 L84 486 M170 214 L330 498 M255 252 L330 498 M255 252 L170 470" />
-<path d="M170 214 L255 252 M96 470 L170 214" />
-</g>
+          <div className={styles.panelText} ref={panelTextRef}>
+            <p className={styles.pMono} aria-hidden="true">
+              {mono}
+            </p>
+            <p className={styles.pKind}>{props.eyebrow}</p>
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className={styles.pNames}
+              style={{ fontSize: panelNameSize }}
+              aria-label={`${props.brideName} dan ${props.groomName}`}
+            >
+              <span aria-hidden="true">{props.brideName}</span>{" "}
+              <span className={styles.amp} aria-hidden="true">
+                &amp;
+              </span>{" "}
+              <span aria-hidden="true">{props.groomName}</span>
+            </h2>
+            <div className={styles.pRuleWrap} aria-hidden="true">
+              <span className={styles.pRuleLine} />
+              <span className={styles.pRuleDot} />
+              <span className={styles.pRuleLine} />
+            </div>
+            <p className={styles.pDate}>
+              {props.day} · {props.displayDate}
+            </p>
+            {props.city ? <p className={styles.pPlace}>{props.city}</p> : null}
+            {props.showQrButton ? (
+              <button
+                type="button"
+                className={styles.qrBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onShowQr();
+                }}
+              >
+                Tampilkan QR Check-in
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </section>
 
-<g className={`${styles.layarKendur}`} fill="#e6d7b4" stroke="#b39b62" strokeWidth="1.8">
-<path d="M170 222 Q186 340 178 470 L160 470 Q156 340 170 222Z" />
-<path d="M255 260 Q269 360 262 470 L246 470 Q244 360 255 260Z" />
-<path d="M170 240 Q146 350 150 470 L162 470 Q160 350 170 240Z" fill="#dcc79c" />
-</g>
+      {/* Locked Cover Screen — full-bleed original coastal engraving + frame */}
+      <div
+        className={styles.coverScreen}
+        ref={coverRef}
+        inert={phase !== "cover"}
+        aria-hidden={phase !== "cover"}
+      >
+        <div className={styles.coverArt} aria-hidden="true">
+          <Image
+            src="/templates/angin-samudra/landscape.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgLandscape}`}
+          />
+          <Image
+            src="/templates/angin-samudra/frame.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgFrame}`}
+          />
+        </div>
+        <div className={styles.coverScrim} aria-hidden="true" />
+        <div className={styles.coverText}>
+          <div className={styles.coverTopBlock}>
+            <p className={styles.coverMono} aria-hidden="true">
+              <span className={styles.m1}>{monoFirst}</span>
+              <span className={styles.m2}>{monoSecond}</span>
+            </p>
+            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p
+              className={styles.coverNames}
+              style={{ "--coverNameSize": coverNameSize } as CSSProperties}
+            >
+              {props.brideName}{" "}
+              <span className={styles.amp}>&amp;</span> {props.groomName}
+            </p>
+            <p className={styles.coverTo}>Kepada Bapak/Ibu/Saudara/i</p>
+            <p className={styles.coverGuest}>{props.guestName}</p>
+          </div>
+          <button
+            className={styles.openBtn}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onOpen();
+            }}
+          >
+            <span className={styles.openBtnSheen} aria-hidden="true" />
+            <span className={styles.openBtnDot} aria-hidden="true" />
+            Buka Undangan
+          </button>
+        </div>
+      </div>
 
-<g className={`${styles.layarPenuh}`} stroke="#b39b62" strokeWidth="2">
-<path d="M170 240 Q104 348 98 472 L170 472 Z" fill="#ead9b2" />
-<path d="M170 216 Q238 326 230 472 L170 472 Z" fill={`url(#${uid}-layarG)`} />
-<path d="M255 256 Q314 356 308 472 L255 472 Z" fill={`url(#${uid}-layarG)`} />
-<path d="M170 216 L208 292 L170 292 Z" fill="#f8f1de" />
-<path d="M255 256 L288 322 L255 322 Z" fill="#f8f1de" />
-<path d="M255 256 Q318 392 334 500 L306 472 Q300 356 255 256Z" fill="#efe2c2" />
-<g fill="none" stroke="#cbb37e" strokeWidth="1.5">
-<path d="M172 280 Q222 340 218 462 M172 350 Q208 396 204 464" />
-<path d="M257 316 Q298 380 294 462 M168 300 Q126 376 122 464" />
-</g>
-</g>
-
-<g stroke="#4a3120" strokeWidth="6" strokeLinecap="round">
-<path d="M170 486 V210" /><path d="M255 486 V248" />
-</g>
-<g stroke="#4a3120" strokeWidth="4" strokeLinecap="round">
-<path d="M132 252 H208 M222 288 H288 M306 486 L344 452" />
-</g>
-<circle cx="170" cy="206" r="5" fill="#c19a4b" /><circle cx="255" cy="244" r="5" fill="#c19a4b" />
-<path d="M170 206 q26-8 40 2 q-20 8-40 4Z" fill="#c19a4b" />
-
-<path d="M66 478 Q60 442 84 430 L96 472 L300 472 Q330 466 344 448 Q340 512 292 540 Q195 566 112 542 Q74 524 66 478Z" fill="#5a3a28" />
-<path d="M84 486 Q195 508 322 482 L316 500 Q195 528 92 504Z" fill="#6f4a32" />
-<path d="M96 472 L300 472 L306 484 L92 484Z" fill="#c19a4b" opacity=".85" />
-<g fill="#f4ebd8" opacity=".9">
-<circle cx="140" cy="512" r="5" /><circle cx="180" cy="518" r="5" />
-<circle cx="220" cy="518" r="5" /><circle cx="258" cy="512" r="5" />
-</g>
-
-<circle cx="302" cy="506" r="15" fill="#f4ebd8" stroke="#c19a4b" strokeWidth="2.4" />
-<g className={`${styles.jarum}`}>
-<path d="M302 494 L306 506 L302 510 L298 506Z" fill="#14486b" />
-<path d="M302 518 L298 506 L302 502 L306 506Z" fill="#c19a4b" />
-</g>
-<circle cx="302" cy="506" r="2.6" fill="#0b2f47" />
-<ellipse cx="198" cy="556" rx="128" ry="13" fill="#ffffff" opacity=".28" />
-<path d="M84 556 q30-10 60 0 M238 560 q30-10 60 0" stroke="#ffffff" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".75" />
-</g>
-</g>
-
-
-<use className={`${styles.camar}`} href={`#${uid}-camarS`} x="0" y="0" width="84" height="34" />
-
-
-<g className={`${styles.gulunganOmbak}`}>
-<path fillRule="evenodd" fill={`url(#${uid}-dindingOmbak)`} d="M-30 -30 H420 V874 H-30 Z
-M195 160 Q336 160 344 420 Q348 628 195 684 Q42 628 46 420 Q54 160 195 160Z" />
-<g fill="none" stroke="#bfe6f0" strokeWidth="3" opacity=".55">
-<path d="M28 120 Q90 300 70 560 M362 120 Q300 300 320 560" />
-<path d="M-6 700 Q120 640 195 700 Q270 640 396 700" />
-</g>
-<path d="M60 420 Q66 200 195 176 Q324 200 330 420" fill="none" stroke="#ffffff" strokeWidth="9" strokeLinecap="round" strokeDasharray="2 17" opacity=".95" />
-<path d="M52 470 Q60 660 195 688 Q330 660 338 470" fill="none" stroke="#ffffff" strokeWidth="7" strokeLinecap="round" strokeDasharray="2 15" opacity=".8" />
-<path d="M286 150 q62-34 84 16 q18 42-26 58 q-40 14-54-20 q-12-30 20-42 q26-10 34 12" fill="none" stroke="#eaf7fa" strokeWidth="13" strokeLinecap="round" opacity=".92" />
-<path d="M286 150 q62-34 84 16 q18 42-26 58" fill="none" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" strokeDasharray="1 14" opacity=".95" />
-<path d="M96 168 q-58 60-52 190" fill="none" stroke="#dff3f8" strokeWidth="10" strokeLinecap="round" opacity=".5" />
-<g fill="#ffffff" opacity=".9">
-<circle cx="84" cy="238" r="5" /><circle cx="62" cy="330" r="4" /><circle cx="330" cy="330" r="5" />
-<circle cx="96" cy="600" r="4" /><circle cx="302" cy="596" r="4" /><circle cx="195" cy="150" r="5" />
-</g>
-</g>
-<g className={`${styles.taliDepan}`} opacity=".95">
-<path d="M-14 844 Q70 760 128 792" fill="none" stroke="#c19a4b" strokeWidth="7" strokeLinecap="round" />
-<path d="M404 844 Q322 764 264 796" fill="none" stroke="#c19a4b" strokeWidth="7" strokeLinecap="round" />
-<use href={`#${uid}-simpulTali`} x="104" y="772" width="64" height="44" />
-<use href={`#${uid}-simpulTali`} x="222" y="776" width="64" height="44" />
-</g>
-</svg>
-
-
-<svg className={`${styles.bingkai}`} viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
-<rect x="16" y="16" width="358" height="812" rx="30" fill="none" stroke="#c19a4b" strokeWidth="2.6" strokeDasharray="7 6" />
-<rect x="27" y="27" width="336" height="790" rx="24" fill="none" stroke="#f4ebd8" strokeWidth="1.4" opacity=".75" />
-<use href={`#${uid}-simpulTali`} x="8" y="2" width="64" height="44" />
-<use href={`#${uid}-simpulTali`} x="318" y="2" width="64" height="44" />
-<use href={`#${uid}-simpulTali`} x="8" y="798" width="64" height="44" />
-<use href={`#${uid}-simpulTali`} x="318" y="798" width="64" height="44" />
-</svg>
-
-
-<div className={`${styles.panel}`}>
-<svg className={`${styles.panelSvg}`} viewBox="0 0 300 430" aria-hidden="true">
-<ellipse cx="150" cy="222" rx="140" ry="200" fill="#fdf8ea" />
-<ellipse cx="150" cy="222" rx="140" ry="200" fill="none" stroke="#14486b" strokeWidth="3" />
-<ellipse cx="150" cy="222" rx="127" ry="187" fill="none" stroke="#c19a4b" strokeWidth="1.8" />
-<ellipse cx="150" cy="222" rx="117" ry="177" fill="none" stroke="#3e8fb0" strokeWidth="1.2" strokeDasharray="3 6" />
-<use href={`#${uid}-mawarKompas`} x="112" y="18" width="76" height="76" opacity=".9" />
-<use href={`#${uid}-liliUtara`} x="134" y="-14" width="32" height="38" />
-<use href={`#${uid}-simpulTali`} x="118" y="392" width="64" height="44" />
-<use href={`#${uid}-mawarKompas`} x="2" y="300" width="36" height="36" />
-<use href={`#${uid}-mawarKompas`} x="262" y="300" width="36" height="36" />
-</svg>
-<div className={`${styles.panelIsi}`}>
-<div className={`${styles.panelMonogram}`}>{monoFirst}<i>{monoSecond}</i></div>
-<div className={`${styles.panelRule}`}>◆</div>
-<p className={`${styles.panelThe}`}>The Wedding Of</p>
-<h2 className={`${styles.panelNama}`} ref={headingRef} tabIndex={-1}>{props.brideName}<br /><span className={`${styles.dan}`}>&amp;</span> {props.groomName}</h2>
-<p className={`${styles.panelTanggal}`}>{props.day} · {props.displayDate}</p>
-<p className={`${styles.panelTempat}`}>{props.city}</p>
-</div>
-</div>
-
-
-<div className={`${styles.sampul}`}>
-<svg className={`${styles.sampulSvg}`} viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
-<rect width="390" height="844" fill="#0b2f47" />
-<circle cx="195" cy="320" r="225" fill={`url(#${uid}-matahari)`} opacity=".34" />
-<use href={`#${uid}-mawarKompas`} x="55" y="150" width="280" height="280" opacity=".15" />
-<g opacity=".2" fill="#bcd6e2">
-<path d="M150 520 V330 L150 520 L96 520 Q104 420 150 330Z" />
-<path d="M162 320 Q224 410 218 520 L162 520Z" />
-<path d="M238 356 Q288 436 284 520 L238 520Z" />
-<path d="M70 528 H322 Q300 560 238 566 H140 Q88 558 70 528Z" />
-</g>
-<g opacity=".55">
-<use href={`#${uid}-simpulTali`} x="18" y="92" width="64" height="44" />
-<use href={`#${uid}-simpulTali`} x="308" y="92" width="64" height="44" />
-</g>
-<use href={`#${uid}-camarS`} x="34" y="168" width="62" height="25" opacity=".85" />
-<use href={`#${uid}-camarS`} x="298" y="150" width="54" height="22" opacity=".7" />
-
-<path d="M0 716 Q64 682 130 712 Q196 742 262 712 Q328 682 390 714 V844 H0Z" fill="#14486b" />
-<path d="M0 716 Q64 682 130 712 Q196 742 262 712 Q328 682 390 714" fill="none" stroke="#ffffff" strokeWidth="4" strokeDasharray="2 12" strokeLinecap="round" opacity=".85" />
-<path d="M0 762 Q72 730 146 758 Q220 786 294 758 Q344 740 390 760 V844 H0Z" fill="#1d5f83" />
-<path d="M0 806 Q80 776 160 802 Q240 828 320 802 Q360 790 390 800 V844 H0Z" fill="#3e8fb0" opacity=".8" />
-
-<g transform="rotate(-14 348 716)">
-<rect x="316" y="702" width="70" height="28" rx="14" fill="#f4ebd8" />
-<ellipse cx="318" cy="716" rx="8" ry="14" fill="#e2d0a8" />
-<path d="M340 702 v28 M356 702 v28" stroke="#c19a4b" strokeWidth="4" />
-</g>
-<use href={`#${uid}-simpulTali`} x="300" y="722" width="58" height="40" />
-</svg>
-<div className={`${styles.sampulIsi}`}>
-<div className={`${styles.monogram}`}>{monoFirst}<i>{monoSecond}</i></div>
-<div className={`${styles.monogramRule}`}>◆</div>
-<p className={`${styles.theWedding}`}>The Wedding Of</p>
-<p className={`${styles.namaMempelai}`}>{props.brideName} <span className={`${styles.dan}`}>&amp;</span><br />{props.groomName}</p>
-<p className={`${styles.tanggalSampul}`}>{props.day} · {props.displayDate}</p>
-<div className={`${styles.sampulBawah}`}>
-<p className={`${styles.kepada}`}>Kepada Bapak/Ibu/Saudara/i</p>
-<p className={`${styles.namaTamu}`}>{props.guestName}</p>
-<button className={`${styles.bukaBtn}`} type="button" onClick={(e) => { e.stopPropagation(); props.onOpen(); }}>Buka Undangan</button>
-</div>
-</div>
-</div>
-
-      {props.showQrButton && settled ? (
-        <button type="button" className={styles.qrBtn} onClick={(e) => { e.stopPropagation(); props.onShowQr(); }}>Tampilkan QR Check-in</button>
-      ) : null}
-      <p className={styles.scrollHint} aria-hidden="true">Gulir ke bawah</p>
+      <div className={styles.vignette} aria-hidden="true" />
+      <div className={styles.scrollHint} aria-hidden="true">
+        <span className={styles.scrollCapsule}>
+          <span className={styles.scrollDot} />
+        </span>
+        <span className={styles.scrollLabel}>Gulir</span>
+      </div>
       {phase === "playing" && !instantSettled ? (
-        <button className={styles.skipBtn} type="button" onClick={(e) => { e.stopPropagation(); props.onSkip(); }}>Lewati</button>
+        <button
+          className={styles.skipBtn}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onSkip();
+          }}
+        >
+          Lewati
+        </button>
       ) : null}
     </section>
   );

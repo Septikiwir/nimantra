@@ -526,17 +526,17 @@ const DUMMIES: Record<string, DummySpec> = {
     story: ["Taaruf yang dijaga adab.", "Khitbah dengan restu kedua keluarga.", "Menuju akad yang sakinah."],
     bank: "BSI",
   },
-  // Sogan Keraton — Javanese sogan brown, cream, gold.
+  // Sogan Keraton — authentic Yogyakarta sogan brown, teak wood, olive leaf & prada gold.
   "sogan-keraton": {
     bride: { short: "Raras", full: "Raras Ayu Kusumawati, S.Sn.", father: "Bapak Raden Mas Haryo Kusumo", mother: "Ibu Raden Ayu Sekar Wangi" },
     groom: { short: "Galih", full: "Galih Pramudya, S.T.", father: "Bapak Ir. Bambang Pramudya", mother: "Ibu Sri Wahyuni" },
     daysAhead: 91,
     locationName: "Pendopo Agung Tamansari",
     locationCity: "Yogyakarta",
-    palette: { sky: ["#f4e8d4", "#e2cda6"], sun: "#e8cf8f", hills: ["#b08954", "#7d5a33", "#4e351d"], silhouette: "#2e1f12", accent: "#c19a49" },
+    palette: { sky: ["#f0e5cf", "#e3d3b1"], sun: "#ebd08c", hills: ["#5d6246", "#543118", "#321c0e"], silhouette: "#321c0e", accent: "#c48a2c" },
     scene: "joglo",
-    dressCode: { colors: ["#4e351d", "#c19a49", "#f4e8d4"], note: "Sogan dan emas — batik atau busana cokelat klasik dipersilakan." },
-    story: ["Bertemu di pendopo pada sore sogan.", "Lamaran dengan tata cara keluarga.", "Menuju pawiwahan kami."],
+    dressCode: { colors: ["#543118", "#c48a2c", "#5d6246", "#f0e5cf"], note: "Coklat soga, prada emas, hijau daun sirih, dan krem lontar — batik Parang/Kawung atau busana adat Jawa dipersilakan." },
+    story: ["Bertemu di sore tenang Yogyakarta berbalut hangat batik soga.", "Lamaran hangat bersama keluarga dalam tata cara adat Keraton.", "Menuju pawiwahan kami di bawah naungan Pendopo Agung."],
     bank: "BCA",
   },
   // Priangan Teduh — Sundanese mountain green.
@@ -667,17 +667,17 @@ const DUMMIES: Record<string, DummySpec> = {
     story: ["Bertemu dalam pelayanan yang sama.", "Lamaran di hadapan keluarga.", "Menuju pemberkatan kami."],
     bank: "BCA",
   },
-  // Angin Samudra — pantai modern, sea blue and sand.
+  // Angin Samudra — slate-navy coastal engraving, terracotta lighthouse, cotton ivory.
   "angin-samudra": {
     bride: { short: "Nayla", full: "Nayla Zahra Kamila, S.Par.", father: "Bapak H. Kamiludin", mother: "Ibu Hj. Ratna Sari" },
     groom: { short: "Raka", full: "Raka Aditya Pradana, S.T.", father: "Bapak Ir. Aditya Pradana", mother: "Ibu Maya Kusuma" },
     daysAhead: 118,
-    locationName: "Pantai Jimbaran",
+    locationName: "Kapel Tebing Jimbaran",
     locationCity: "Badung, Bali",
-    palette: { sky: ["#fbffff", "#d9eef2"], sun: "#f7d9a8", hills: ["#7fb6c4", "#1f5f73", "#123f4e"], silhouette: "#173a47", accent: "#e39a7b" },
+    palette: { sky: ["#f5f6f0", "#e6ecee"], sun: "#de8a66", hills: ["#6e8a96", "#22364b", "#1b2e42"], silhouette: "#1f3347", accent: "#c85a32" },
     scene: "samudra",
-    dressCode: { colors: ["#1f5f73", "#e39a7b", "#ead9b8"], note: "Biru laut, koral, dan pasir — santai tepi pantai." },
-    story: ["Bertemu saat matahari terbenam di pantai.", "Lamaran di atas perahu kecil.", "Berlayar menuju hari bahagia."],
+    dressCode: { colors: ["#22364b", "#c85a32", "#6e8a96", "#f5f6f0"], note: "Navy slate, terracotta, biru kabut, dan putih gading — elegan tepi laut." },
+    story: ["Bertemu di tebing kapur menatap cakrawala laut sore.", "Lamaran hangat di bawah cahaya mercusuar pesisir.", "Berlayar bersama menuju hari bahagia kami."],
     bank: "BNI",
   },
   // Ilustrasi Berdua — playful, no couple photos.
