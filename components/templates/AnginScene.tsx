@@ -1,18 +1,15 @@
 "use client";
 
 /**
- * Angin Samudra — Original Coastal Copperplate Engraving Scene.
- * Uses 2 bespoke 9:16 engraving plates under /public/templates/angin-samudra/:
- *   - landscape.webp (cotton-white sky, limestone cliffs, chapel, sailboats, terracotta lighthouse)
- *   - frame.webp (compass-rose arc, olive/sea-oats border, terracotta coral & shells)
- *
- * Unique coastal choreography (~7.8s, completely distinct from Sogan & VintageStage):
- * 1. Cover text lifts upward like sea fog while cover monogram dissolves softly.
- * 2. Twin diagonal sea-breeze mist veils sweep outward left/right across the bay.
- * 3. Smooth panoramic bay glide + gentle zoom; lighthouse beacon & sea glints awaken.
- * 4. Botanical & compass border frame blooms softly inward while 2 seagulls cross the sky.
- * 5. Notched architectural maritime cartouche draws itself (pathLength={100}, navy + terracotta)
- *    in the clean upper sky, leaving the lighthouse, sailboats, chapel & sea unobstructed below.
+ * Angin Samudra versi baru — "Dua Layar, Satu Pelabuhan":
+ * - Ambang dua layar krem simetris + medali kompas (`threshold-v2.webp`)
+ *   terbelah dari garis tengah oleh angin samudra, celah cahaya menyala.
+ * - Kamera meluncur masuk teluk (`landscape-v2.webp`): tebing kapur, kapel
+ *   batu putih, dua perahu layar, mercusuar terracotta, Ken Burns ambient.
+ * - Bingkai kompas-karang (`frame-v2.webp`, multiply) tumbuh dari tepi.
+ * - Dua camar melintas jalur Bezier, embun garam melayang.
+ * - Kartus maritim frosted mendarat terakhir, border ganda navy-terracotta
+ *   digambar pathLength=100, crest kompas, sheen berkala. Diam total.
  */
 
 import {
@@ -45,46 +42,50 @@ export interface AnginStageProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
-const TOTAL = 7.8;
+const TOTAL = 8.4;
 
-const SEA_GLINTS = [
-  { left: "12%", top: "18%", width: "26px", delay: "0s", dur: "4.6s" },
-  { left: "46%", top: "32%", width: "34px", delay: "1.4s", dur: "5.2s" },
-  { left: "72%", top: "24%", width: "22px", delay: "2.3s", dur: "4.4s" },
-  { left: "26%", top: "58%", width: "36px", delay: "0.7s", dur: "5.6s" },
-  { left: "62%", top: "64%", width: "28px", delay: "2.9s", dur: "4.2s" },
-  { left: "38%", top: "78%", width: "42px", delay: "1.8s", dur: "5.0s" },
-  { left: "8%", top: "84%", width: "24px", delay: "3.2s", dur: "4.8s" },
-  { left: "78%", top: "80%", width: "30px", delay: "0.4s", dur: "5.4s" },
+const SALT_MOTES = [
+  { left: "10%", top: "84%", size: 4, delay: "0s", dur: "7.5s" },
+  { left: "22%", top: "90%", size: 3, delay: "1.2s", dur: "8.8s" },
+  { left: "34%", top: "78%", size: 5, delay: "0.4s", dur: "7.2s" },
+  { left: "48%", top: "92%", size: 3.5, delay: "2.1s", dur: "9.4s" },
+  { left: "61%", top: "82%", size: 4.5, delay: "0.9s", dur: "8.0s" },
+  { left: "73%", top: "88%", size: 3, delay: "1.7s", dur: "7.8s" },
+  { left: "86%", top: "76%", size: 5, delay: "2.6s", dur: "8.6s" },
+  { left: "15%", top: "54%", size: 3.5, delay: "3.1s", dur: "9.0s" },
+  { left: "82%", top: "52%", size: 4, delay: "1.5s", dur: "7.6s" },
+  { left: "28%", top: "40%", size: 3, delay: "2.8s", dur: "9.8s" },
+  { left: "70%", top: "36%", size: 4.5, delay: "0.6s", dur: "8.4s" },
+  { left: "92%", top: "64%", size: 3, delay: "3.4s", dur: "9.2s" },
+  { left: "6%", top: "66%", size: 4, delay: "1.9s", dur: "8.2s" },
+  { left: "52%", top: "68%", size: 3.5, delay: "2.4s", dur: "7.9s" },
 ] as const;
 
-const MIST_MOTES = [
-  { left: "14%", top: "82%", size: 4, delay: "0s", dur: "8.2s" },
-  { left: "28%", top: "88%", size: 3, delay: "1.5s", dur: "9.4s" },
-  { left: "48%", top: "76%", size: 4.5, delay: "0.6s", dur: "7.8s" },
-  { left: "66%", top: "86%", size: 3.5, delay: "2.2s", dur: "8.8s" },
-  { left: "84%", top: "74%", size: 4, delay: "1.1s", dur: "7.6s" },
-  { left: "20%", top: "52%", size: 3, delay: "2.9s", dur: "9.2s" },
-  { left: "76%", top: "48%", size: 4, delay: "1.7s", dur: "8.4s" },
-  { left: "58%", top: "62%", size: 3.5, delay: "3.4s", dur: "8.6s" },
+const SEA_SPRAY = [
+  { left: "12%", delay: "0s", dur: "9.5s", size: 14, color: "#ffffff" },
+  { left: "28%", delay: "2.2s", dur: "11.2s", size: 11, color: "#dfe9ec" },
+  { left: "48%", delay: "1.1s", dur: "10.4s", size: 13, color: "#f3e2c8" },
+  { left: "68%", delay: "3.6s", dur: "9.8s", size: 12, color: "#ffffff" },
+  { left: "84%", delay: "0.5s", dur: "11.6s", size: 14, color: "#e8d9c4" },
+  { left: "58%", delay: "4.8s", dur: "10.8s", size: 10, color: "#e3cda6" },
 ] as const;
-
-const CARTOUCHE_OUTER =
-  "M 14 2 L 286 2 L 298 14 L 298 206 L 286 218 L 14 218 L 2 206 L 2 14 Z";
-const CARTOUCHE_INNER =
-  "M 18 8 L 282 8 L 292 18 L 292 202 L 282 212 L 18 212 L 8 202 L 8 18 Z";
 
 interface StageRefs {
   root: HTMLElement;
   cover: HTMLDivElement | null;
-  breezeL: HTMLDivElement | null;
-  breezeR: HTMLDivElement | null;
+  seam: HTMLDivElement | null;
+  sun: HTMLDivElement | null;
+  rays: HTMLDivElement | null;
+  halfL: HTMLDivElement | null;
+  halfR: HTMLDivElement | null;
+  gateWrap: HTMLDivElement | null;
   landscape: HTMLDivElement | null;
   frame: HTMLDivElement | null;
+  bird: HTMLDivElement | null;
   gulls: Array<HTMLDivElement | null>;
-  cartouche: HTMLDivElement | null;
-  borderOuter: SVGPathElement | null;
-  borderInner: SVGPathElement | null;
+  oval: HTMLDivElement | null;
+  borderOuter: SVGRectElement | null;
+  borderInner: SVGRectElement | null;
   crestTop: HTMLDivElement | null;
   crestBottom: HTMLDivElement | null;
   panelText: HTMLDivElement | null;
@@ -107,89 +108,134 @@ function apply(t: number, r: StageRefs) {
   const W = r.root.clientWidth || 390;
   const H = r.root.clientHeight || 694;
 
-  /* 1. Cover lifts smoothly upward like morning coastal mist */
-  const cp = easeInOut(seg(t, 0, 1.0));
+  /* 1. Cover terangkat seperti kabut, ambang dua layar terungkap */
+  const cp = easeInOut(seg(t, 0, 0.9));
   if (r.cover) {
-    r.cover.style.transform = `translate3d(0, ${(-cp * 5).toFixed(2)}%, 0) scale(${(1 + cp * 0.025).toFixed(3)})`;
+    r.cover.style.transform = `translateY(${-cp * 5}%) scale(${1 + cp * 0.03})`;
     r.cover.style.opacity = String(1 - cp);
     r.cover.style.pointerEvents = cp > 0.25 ? "none" : "auto";
     r.cover.style.visibility = cp >= 1 ? "hidden" : "visible";
   }
 
-  /* 2. Twin diagonal sea-breeze mist veils sweep outward */
-  const bp = seg(t, 0.2, 2.7);
-  const bOp = Math.sin(bp * Math.PI) * 0.9;
-  const bShift = easeInOut(bp) * 112;
-  if (r.breezeL) {
-    r.breezeL.style.opacity = String(bOp.toFixed(3));
-    r.breezeL.style.transform = `translate3d(${(-bShift).toFixed(2)}%, 0, 0)`;
-  }
-  if (r.breezeR) {
-    r.breezeR.style.opacity = String(bOp.toFixed(3));
-    r.breezeR.style.transform = `translate3d(${bShift.toFixed(2)}%, 0, 0)`;
+  /* 2. Celah cahaya di garis tengah dua layar */
+  const seamIn = seg(t, 0.35, 1.15);
+  const seamOut = seg(t, 1.25, 2.55);
+  if (r.seam) {
+    r.seam.style.opacity = String(seamIn * (1 - seamOut) * 0.95);
+    r.seam.style.transform = `translateX(-50%) scaleX(${1 + seamOut * 4.2})`;
   }
 
-  /* 3. Smooth panoramic bay glide & zoom toward the terracotta lighthouse */
-  const cam = easeInOut(seg(t, 0.7, 4.6));
+  /* 3. Dua layar terbelah simetris oleh angin */
+  const sp = easeInOut(seg(t, 0.9, 3.15));
+  const tremble =
+    t > 0.6 && t < 0.95
+      ? Math.sin(t * 48) * 0.25 * Math.sin(seg(t, 0.6, 0.95) * Math.PI)
+      : 0;
+  if (r.gateWrap) {
+    r.gateWrap.style.opacity = String(1 - seg(t, 2.35, 3.45));
+    r.gateWrap.style.visibility = sp >= 0.99 ? "hidden" : "visible";
+  }
+  if (r.halfL) {
+    r.halfL.style.transform = `translate3d(${(-sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(-sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+  if (r.halfR) {
+    r.halfR.style.transform = `translate3d(${(sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+
+  /* 4. Kamera meluncur masuk teluk pelabuhan */
+  const cam = easeInOut(seg(t, 0.9, 4.4));
   if (r.landscape) {
-    r.landscape.style.transform = `scale(${(1.0 + cam * 0.085).toFixed(3)}) translate3d(${(-cam * 1.4).toFixed(2)}%, ${(-cam * 1.2).toFixed(2)}%, 0)`;
+    r.landscape.style.transform = `scale(${(1.02 + cam * 0.08).toFixed(3)}) translate3d(0, ${(-cam * 1.4).toFixed(2)}%, 0)`;
+    r.landscape.style.opacity = String(1 - seg(t, 5.4, 7.6) * 0.06);
+  }
+  if (r.sun) {
+    r.sun.style.opacity = String(
+      seg(t, 1.0, 2.3) * (1 - seg(t, 5.6, 7.6) * 0.35) * 0.85
+    );
+  }
+  if (r.rays) {
+    r.rays.style.opacity = String(
+      seg(t, 1.1, 2.6) * (1 - seg(t, 5.4, 7.6) * 0.45) * 0.48
+    );
   }
 
-  /* 4. Original botanical & nautical border blooms softly inward */
-  const fp = easeOut(seg(t, 2.2, 4.8));
+  /* 5. Bingkai kompas-karang tumbuh dari tepi */
+  const fp = easeOut(seg(t, 2.55, 4.9));
   if (r.frame) {
     r.frame.style.opacity = String(fp);
-    r.frame.style.transform = `scale(${(1.08 - fp * 0.08).toFixed(3)})`;
+    r.frame.style.transform = `scale(${(1.13 - fp * 0.13).toFixed(3)})`;
   }
 
-  /* 5. Two delicate engraved seagulls glide across the crisp sky */
-  const gullSpecs = [
-    { start: 1.9, end: 5.7, x0: 1.04, y0: 0.28, cx: 0.52, cy: 0.14, x1: -0.1, y1: 0.21, s: 1.0 },
-    { start: 2.7, end: 6.4, x0: 1.08, y0: 0.4, cx: 0.62, cy: 0.24, x1: -0.02, y1: 0.11, s: 0.74 },
+  /* 6. Camar pertama melintasi langit teluk */
+  const birdP = seg(t, 3.3, 6.2);
+  if (r.bird) {
+    if (birdP > 0 && birdP < 1) {
+      const q = 1 - birdP;
+      const x = (q * q * -0.06 + 2 * q * birdP * 0.46 + birdP * birdP * 1.1) * W;
+      const y = (q * q * 0.56 + 2 * q * birdP * 0.30 + birdP * birdP * 0.16) * H;
+      r.bird.style.opacity = String(Math.min(1, birdP * 6, (1 - birdP) * 5));
+      r.bird.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(-14 + birdP * 8).toFixed(1)}deg) scale(${(0.8 + birdP * 0.26).toFixed(3)})`;
+    } else {
+      r.bird.style.opacity = "0";
+    }
+  }
+
+  /* 7. Camar-camar kecil menyusul melintasi teluk */
+  const bSpecs = [
+    { start: 3.1, end: 6.8, x0: 0.16, y0: 0.28, cx: 0.42, cy: 0.16, x1: 0.88, y1: 0.24, s: 0.92 },
+    { start: 3.6, end: 7.2, x0: 0.82, y0: 0.46, cx: 0.56, cy: 0.34, x1: 0.12, y1: 0.25, s: 0.74 },
+    { start: 4.1, end: 7.5, x0: 0.78, y0: 0.74, cx: 0.56, cy: 0.58, x1: 0.20, y1: 0.62, s: 0.64 },
   ];
   r.gulls.forEach((el, i) => {
     if (!el) return;
-    const spec = gullSpecs[i];
-    const gp = seg(t, spec.start, spec.end);
-    if (gp > 0 && gp < 1) {
-      const q = 1 - gp;
-      const x = (q * q * spec.x0 + 2 * q * gp * spec.cx + gp * gp * spec.x1) * W;
-      const y = (q * q * spec.y0 + 2 * q * gp * spec.cy + gp * gp * spec.y1) * H;
-      el.style.opacity = String(Math.min(1, gp * 5, (1 - gp) * 5) * 0.86);
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${spec.s})`;
+    const spec = bSpecs[i];
+    const bp = seg(t, spec.start, spec.end);
+    if (bp > 0 && bp < 1) {
+      const q = 1 - bp;
+      const x =
+        (q * q * spec.x0 + 2 * q * bp * spec.cx + bp * bp * spec.x1) * W;
+      const y =
+        (q * q * spec.y0 + 2 * q * bp * spec.cy + bp * bp * spec.y1) * H +
+        Math.sin(bp * Math.PI * 6) * 8;
+      el.style.opacity = String(Math.min(1, bp * 6, (1 - bp) * 5) * 0.95);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${spec.s}) rotate(${(Math.sin(bp * Math.PI * 5) * 14).toFixed(1)}deg)`;
     } else {
       el.style.opacity = "0";
     }
   });
 
-  /* 6. Chamfered maritime cartouche draws cleanly in upper cotton sky */
-  const cardIn = easeOut(seg(t, 4.3, 5.5));
-  const drawOuter = easeInOut(seg(t, 4.6, 6.5));
-  const drawInner = easeInOut(seg(t, 4.85, 6.8));
-  const crestIn = easeOut(seg(t, 6.2, 7.2));
-  const textIn = easeOut(seg(t, 5.2, 6.8));
+  /* 8. Kartus maritim frosted + gap-free pathLength=100 double border */
+  const ovalFade = easeOut(seg(t, 5.0, 6.2));
+  const drawOuter = easeInOut(seg(t, 5.2, 7.35));
+  const drawInner = easeInOut(seg(t, 5.5, 7.65));
+  const crestFade = easeOut(seg(t, 7.1, 8.0));
+  const textFade = easeOut(seg(t, 6.0, 7.4));
 
-  if (r.cartouche) {
-    r.cartouche.style.opacity = String(cardIn);
-    r.cartouche.style.transform = `translate3d(0, ${((1 - cardIn) * 16).toFixed(1)}px, 0) scale(${(0.95 + cardIn * 0.05).toFixed(3)})`;
+  if (r.oval) {
+    r.oval.style.opacity = String(ovalFade);
+    r.oval.style.transform = `scale(${(0.94 + ovalFade * 0.06).toFixed(3)})`;
   }
   if (r.borderOuter) {
-    r.borderOuter.style.strokeDashoffset = String((100 * (1 - drawOuter)).toFixed(2));
+    r.borderOuter.style.strokeDashoffset = String(
+      (100 * (1 - drawOuter)).toFixed(2)
+    );
   }
   if (r.borderInner) {
-    r.borderInner.style.strokeDashoffset = String((100 * (1 - drawInner)).toFixed(2));
+    r.borderInner.style.strokeDashoffset = String(
+      (100 * (1 - drawInner)).toFixed(2)
+    );
   }
   if (r.crestTop) {
-    r.crestTop.style.opacity = String(crestIn);
-    r.crestTop.style.transform = `translate(-50%, -48%) scale(${(0.62 + crestIn * 0.38).toFixed(3)}) rotate(${((1 - crestIn) * -32).toFixed(1)}deg)`;
+    r.crestTop.style.opacity = String(crestFade);
+    r.crestTop.style.transform = `translate(-50%, -50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
   }
   if (r.crestBottom) {
-    r.crestBottom.style.opacity = String(crestIn);
-    r.crestBottom.style.transform = `translate(-50%, 50%) scale(${(0.65 + crestIn * 0.35).toFixed(3)})`;
+    r.crestBottom.style.opacity = String(crestFade);
+    r.crestBottom.style.transform = `translate(-50%, 50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
   }
   if (r.panelText) {
-    r.panelText.style.opacity = String(textIn);
-    r.panelText.style.transform = `translate3d(0, ${((1 - textIn) * 10).toFixed(1)}px, 0)`;
+    r.panelText.style.opacity = String(textFade);
+    r.panelText.style.transform = `translate3d(0, ${((1 - textFade) * 12).toFixed(1)}px, 0)`;
   }
 }
 
@@ -197,14 +243,19 @@ export function AnginStage(props: AnginStageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const rootRef = useRef<HTMLElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
-  const breezeLRef = useRef<HTMLDivElement>(null);
-  const breezeRRef = useRef<HTMLDivElement>(null);
+  const seamRef = useRef<HTMLDivElement>(null);
+  const sunRef = useRef<HTMLDivElement>(null);
+  const raysRef = useRef<HTMLDivElement>(null);
+  const halfLRef = useRef<HTMLDivElement>(null);
+  const halfRRef = useRef<HTMLDivElement>(null);
+  const gateWrapRef = useRef<HTMLDivElement>(null);
   const landscapeRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const birdRef = useRef<HTMLDivElement>(null);
   const gullsRef = useRef<Array<HTMLDivElement | null>>([]);
-  const cartoucheRef = useRef<HTMLDivElement>(null);
-  const borderOuterRef = useRef<SVGPathElement>(null);
-  const borderInnerRef = useRef<SVGPathElement>(null);
+  const ovalRef = useRef<HTMLDivElement>(null);
+  const borderOuterRef = useRef<SVGRectElement>(null);
+  const borderInnerRef = useRef<SVGRectElement>(null);
   const crestTopRef = useRef<HTMLDivElement>(null);
   const crestBottomRef = useRef<HTMLDivElement>(null);
   const panelTextRef = useRef<HTMLDivElement>(null);
@@ -226,10 +277,9 @@ export function AnginStage(props: AnginStageProps) {
   const [monoFirst = "", monoSecond = ""] = props.monogram
     .split("&")
     .map((s) => s.trim());
-  const mono = monoSecond ? `${monoFirst} · ${monoSecond}` : monoFirst;
   const coverNameLen = props.brideName.length + props.groomName.length + 3;
-  const coverNameSize = `${Math.min(9.4, 126 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
-  const panelNameSize = `${Math.min(9.0, 114 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+  const coverNameSize = `${Math.min(9.0, 122 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+  const panelNameSize = `${Math.min(10.8, 134 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -237,19 +287,23 @@ export function AnginStage(props: AnginStageProps) {
     const refs: StageRefs = {
       root,
       cover: coverRef.current,
-      breezeL: breezeLRef.current,
-      breezeR: breezeRRef.current,
+      seam: seamRef.current,
+      sun: sunRef.current,
+      rays: raysRef.current,
+      halfL: halfLRef.current,
+      halfR: halfRRef.current,
+      gateWrap: gateWrapRef.current,
       landscape: landscapeRef.current,
       frame: frameRef.current,
+      bird: birdRef.current,
       gulls: gullsRef.current,
-      cartouche: cartoucheRef.current,
+      oval: ovalRef.current,
       borderOuter: borderOuterRef.current,
       borderInner: borderInnerRef.current,
       crestTop: crestTopRef.current,
       crestBottom: crestBottomRef.current,
       panelText: panelTextRef.current,
     };
-
     if (phase === "cover") {
       apply(0, refs);
       return;
@@ -259,15 +313,19 @@ export function AnginStage(props: AnginStageProps) {
       return;
     }
 
-    let rafId = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const elapsed = Math.min(TOTAL, (now - start) / 1000);
-      apply(elapsed, refs);
-      if (elapsed < TOTAL) rafId = requestAnimationFrame(tick);
+    let raf = 0;
+    const startAt = performance.now();
+    const step = (now: number) => {
+      const t = (now - startAt) / 1000;
+      if (t >= TOTAL) {
+        apply(TOTAL, refs);
+        return;
+      }
+      apply(t, refs);
+      raf = requestAnimationFrame(step);
     };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
   }, [phase, instantSettled]);
 
   return (
@@ -279,56 +337,41 @@ export function AnginStage(props: AnginStageProps) {
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
-      {/* Layer 1: Original coastal cliffside engraving + pinned beacon & water glints */}
+      {/* Lapisan background: teluk, tebing kapur, kapel, mercusuar */}
       <div className={styles.landscapeLayer} ref={landscapeRef} aria-hidden="true">
         <div className={styles.landscapeLive}>
           <Image
-            src="/templates/angin-samudra/landscape.webp"
+            src="/templates/angin-samudra/landscape-v2.webp"
             alt=""
             fill
-            priority
             sizes="(max-width: 480px) 100vw, 430px"
-            className={styles.plateImg}
+            className={`${styles.plateImg} ${styles.plateRich}`}
           />
-          <div className={styles.lighthouseBeam} />
-          <div className={styles.lighthouseGlow} />
-          <div className={styles.seaGlints}>
-            {SEA_GLINTS.map((g, i) => (
-              <span
-                key={i}
-                className={styles.glint}
-                style={
-                  {
-                    left: g.left,
-                    top: g.top,
-                    width: g.width,
-                    animationDelay: g.delay,
-                    animationDuration: g.dur,
-                  } as CSSProperties
-                }
-              />
-            ))}
-          </div>
+          <div className={styles.lighthouseGlowL} />
+          <div className={styles.lighthouseGlowR} />
         </div>
       </div>
 
-      {/* Layer 2: Original coastal botanical & compass-rose border */}
+      {/* Kabut cahaya pagi + sinar mercusuar menyapu */}
+      <div className={styles.sunGlow} ref={sunRef} aria-hidden="true" />
+      <div className={styles.sunRays} ref={raysRef} aria-hidden="true" />
+
+      {/* Lapisan midground: bingkai kompas, sea-oats, karang (multiply) */}
       <div className={styles.frameLayer} ref={frameRef} aria-hidden="true">
         <div className={styles.frameLive}>
           <Image
-            src="/templates/angin-samudra/frame.webp"
+            src="/templates/angin-samudra/frame-v2.webp"
             alt=""
             fill
-            priority
             sizes="(max-width: 480px) 100vw, 430px"
-            className={`${styles.plateImg} ${styles.frameImg}`}
+            className={`${styles.plateImg} ${styles.plateFrameRich}`}
           />
         </div>
       </div>
 
-      {/* Sunlit sea-salt mist motes */}
+      {/* Embun garam melayang */}
       <div className={styles.moteField} aria-hidden="true">
-        {MIST_MOTES.map((m, i) => (
+        {SALT_MOTES.map((m, i) => (
           <span
             key={i}
             className={styles.mote}
@@ -346,110 +389,194 @@ export function AnginStage(props: AnginStageProps) {
         ))}
       </div>
 
-      {/* Layer 3: Twin horizontal sea-breeze mist veils */}
-      <div className={styles.breezeWrap} aria-hidden="true">
-        <div className={styles.breezeL} ref={breezeLRef} />
-        <div className={styles.breezeR} ref={breezeRRef} />
+      {/* Percik ombak halus saat settled */}
+      <div className={styles.sprayField} aria-hidden="true">
+        {SEA_SPRAY.map((p, i) => (
+          <span
+            key={i}
+            className={styles.spray}
+            style={
+              {
+                left: p.left,
+                width: `${p.size}px`,
+                height: `${Math.round(p.size * 0.68)}px`,
+                background: p.color,
+                animationDelay: p.delay,
+                animationDuration: p.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
       </div>
 
-      {/* Layer 4: Engraved seagulls crossing during reveal */}
-      {[0, 1].map((i) => (
+      {/* Lapisan foreground: ambang dua layar terbelah dari tengah */}
+      <div className={styles.gateWrap} ref={gateWrapRef} aria-hidden="true">
+        <div className={`${styles.gateHalf} ${styles.gateHalfL}`} ref={halfLRef}>
+          <Image
+            src="/templates/angin-samudra/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+        <div className={`${styles.gateHalf} ${styles.gateHalfR}`} ref={halfRRef}>
+          <Image
+            src="/templates/angin-samudra/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+      </div>
+
+      {/* Celah cahaya garis tengah */}
+      <div className={styles.seamGlow} ref={seamRef} aria-hidden="true" />
+
+      {/* Camar besar melintasi langit teluk */}
+      <div className={styles.bird} ref={birdRef} aria-hidden="true">
+        <svg viewBox="0 0 96 56" fill="none">
+          <path d="M18 34 L4 28 L10 40 L24 40 Z" fill="#dfe7ea" stroke="#33566e" strokeWidth="1.2" />
+          <path d="M20 36 Q40 24 62 27 Q76 29 74 38 Q64 48 42 47 Q26 46 20 36 Z" fill="#ffffff" stroke="#33566e" strokeWidth="1.2" />
+          <path d="M26 34 Q44 26 62 29 Q54 36 38 37 Q29 37 26 34 Z" fill="#c9d6dc" />
+          <circle cx="70" cy="28" r="7.5" fill="#ffffff" stroke="#33566e" strokeWidth="1.2" />
+          <path d="M77 27 L93 31 L77 34 Z" fill="#c05f3c" stroke="#8f452a" strokeWidth="1" />
+          <circle cx="72" cy="26.5" r="1.5" fill="#1d2f3f" />
+          <g className={styles.wing}>
+            <path d="M42 32 Q30 6 58 2 Q66 20 52 36 Q46 38 42 32 Z" fill="#8fa9b8" stroke="#33566e" strokeWidth="1.2" />
+            <path d="M46 28 Q42 14 55 7" stroke="#eef4f6" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+        </svg>
+      </div>
+
+      {/* Camar-camar kecil melintas menyusul */}
+      {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className={styles.seagull}
+          className={styles.gull}
           ref={(el) => {
             gullsRef.current[i] = el;
           }}
           aria-hidden="true"
         >
-          <svg viewBox="0 0 64 26" fill="none">
-            <path className={styles.gWingL} d="M32 15 Q20 4 4 12 Q18 11 32 17" stroke="#22364b" strokeWidth="1.6" strokeLinecap="round" fill="rgba(255,255,255,0.88)" />
-            <path className={styles.gWingR} d="M32 15 Q44 4 60 12 Q46 11 32 17" stroke="#22364b" strokeWidth="1.6" strokeLinecap="round" fill="rgba(255,255,255,0.88)" />
+          <svg viewBox="0 0 64 36" fill="none">
+            <g className={styles.bWingL}>
+              <path d="M32 20 C22 8 8 4 2 8 C10 16 22 21 32 20 Z" fill="#ffffff" stroke="#33566e" strokeWidth="1.1" />
+            </g>
+            <g className={styles.bWingR}>
+              <path d="M32 20 C42 8 56 4 62 8 C54 16 42 21 32 20 Z" fill="#eef4f6" stroke="#33566e" strokeWidth="1.1" />
+            </g>
+            <ellipse cx="32" cy="21" rx="7" ry="3.2" fill="#ffffff" stroke="#33566e" strokeWidth="1" />
+            <path d="M38 20 L46 22 L38 24 Z" fill="#c05f3c" />
           </svg>
         </div>
       ))}
 
-      {/* Calm ambient gull gliding across settled postcard */}
-      <div className={styles.ambientGull} aria-hidden="true">
-        <svg viewBox="0 0 64 26" fill="none">
-          <path className={styles.gWingL} d="M32 15 Q20 5 4 12 Q18 12 32 17" stroke="#2b435c" strokeWidth="1.5" strokeLinecap="round" fill="rgba(255,255,255,0.82)" />
-          <path className={styles.gWingR} d="M32 15 Q44 5 60 12 Q46 12 32 17" stroke="#2b435c" strokeWidth="1.5" strokeLinecap="round" fill="rgba(255,255,255,0.82)" />
-        </svg>
+      {/* Camar ambient menetap di sekitar kartus akhir */}
+      <div className={styles.ambientGulls} aria-hidden="true">
+        {[styles.ambientGull1, styles.ambientGull2].map((cls, i) => (
+          <div key={i} className={cls}>
+            <svg viewBox="0 0 64 36" fill="none">
+              <g className={styles.bWingL}>
+                <path d="M32 20 C22 8 8 4 2 8 C10 16 22 21 32 20 Z" fill="#ffffff" stroke="#33566e" strokeWidth="1" />
+              </g>
+              <g className={styles.bWingR}>
+                <path d="M32 20 C42 8 56 4 62 8 C54 16 42 21 32 20 Z" fill="#eef4f6" stroke="#33566e" strokeWidth="1" />
+              </g>
+              <ellipse cx="32" cy="21" rx="7" ry="3.2" fill="#ffffff" stroke="#33566e" strokeWidth="1" />
+              <path d="M38 20 L46 22 L38 24 Z" fill="#c05f3c" />
+            </svg>
+          </div>
+        ))}
       </div>
 
-      {/* Layer 5: Architectural maritime cartouche in upper sky */}
+      {/* Layer 5: Kartus maritim frosted + continuous double metallic border */}
       <section
         className={styles.panelWrap}
         aria-label="Panel nama mempelai"
         aria-hidden={phase === "cover"}
         inert={phase !== "settled" && !instantSettled}
       >
-        <div className={styles.cartouche} ref={cartoucheRef}>
-          <div className={styles.cartoucheSheen} aria-hidden="true" />
+        <div className={styles.oval} ref={ovalRef}>
+          <div className={styles.ovalSheen} aria-hidden="true" />
+
           <svg
-            className={styles.cartoucheFrameSvg}
-            viewBox="0 0 300 220"
+            className={styles.ovalFrameSvg}
+            viewBox="0 0 280 460"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
             <defs>
               <linearGradient id={`${uid}-navyGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#1f3347" />
-                <stop offset="50%" stopColor="#35526d" />
-                <stop offset="100%" stopColor="#1f3347" />
+                <stop offset="0%" stopColor="#2c4a63" />
+                <stop offset="45%" stopColor="#1d2f3f" />
+                <stop offset="100%" stopColor="#37597a" />
               </linearGradient>
               <linearGradient id={`${uid}-terraGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#b04d28" />
-                <stop offset="50%" stopColor="#de8a66" />
-                <stop offset="100%" stopColor="#b04d28" />
+                <stop offset="0%" stopColor="#9a4a2e" />
+                <stop offset="50%" stopColor="#e0a37e" />
+                <stop offset="100%" stopColor="#8f452a" />
               </linearGradient>
             </defs>
-            <path
+            <rect
               ref={borderOuterRef}
-              d={CARTOUCHE_OUTER}
+              x="5"
+              y="5"
+              width="270"
+              height="450"
+              rx="40"
+              ry="40"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-navyGrad)`}
-              strokeWidth="2.3"
-              strokeLinecap="square"
+              strokeWidth="2.8"
+              strokeLinecap="round"
               strokeDasharray="100"
               strokeDashoffset="100"
             />
-            <path
+            <rect
               ref={borderInnerRef}
-              d={CARTOUCHE_INNER}
+              x="12"
+              y="12"
+              width="256"
+              height="436"
+              rx="34"
+              ry="34"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-terraGrad)`}
-              strokeWidth="1.2"
-              strokeLinecap="square"
+              strokeWidth="1.5"
+              strokeLinecap="round"
               strokeDasharray="100"
               strokeDashoffset="100"
             />
           </svg>
 
+          {/* Crest kompas atas & bawah kartus */}
           <div className={styles.crestTop} ref={crestTopRef} aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <circle cx="32" cy="32" r="24" stroke="#22364b" strokeWidth="1.2" opacity="0.5" />
-              <path d="M32 5 L36 32 L32 28 L28 32 Z" fill="#c85a32" />
-              <path d="M32 59 L28 32 L32 36 L36 32 Z" fill="#22364b" />
-              <path d="M59 32 L32 28 L36 32 L32 36 Z" fill="#3a546b" />
-              <path d="M5 32 L32 36 L28 32 L32 28 Z" fill="#3a546b" />
-              <circle cx="32" cy="32" r="2.8" fill="#fbfbf7" stroke="#22364b" strokeWidth="1.2" />
+            <svg viewBox="0 0 64 26" fill="none">
+              <path d="M6 13H24M40 13H58" stroke="#c05f3c" strokeWidth="1.3" strokeLinecap="round" />
+              <path d="M32 1L35.5 9.5L44 13L35.5 16.5L32 25L28.5 16.5L20 13L28.5 9.5Z" fill="#24435c" stroke="#e0a37e" strokeWidth="1.4" strokeLinejoin="round" />
+              <circle cx="32" cy="13" r="2.6" fill="#c05f3c" />
             </svg>
           </div>
           <div className={styles.crestBottom} ref={crestBottomRef} aria-hidden="true">
-            <svg viewBox="0 0 56 18" fill="none">
-              <path d="M4 9 H21 M35 9 H52" stroke="#c85a32" strokeWidth="1.2" strokeLinecap="round" />
-              <path d="M28 3 L33 9 L28 15 L23 9 Z" fill="#22364b" stroke="#de8a66" strokeWidth="1.2" />
+            <svg viewBox="0 0 56 20" fill="none">
+              <path d="M4 10H21M35 10H52" stroke="#c05f3c" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M28 1L30.8 7.2L37 10L30.8 12.8L28 19L25.2 12.8L19 10L25.2 7.2Z" fill="#24435c" stroke="#e0a37e" strokeWidth="1.2" strokeLinejoin="round" />
+              <circle cx="28" cy="10" r="2" fill="#c05f3c" />
             </svg>
           </div>
 
           <div className={styles.panelText} ref={panelTextRef}>
             <p className={styles.pMono} aria-hidden="true">
-              {mono}
+              <span className={styles.pM1}>{monoFirst}</span>
+              {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
             </p>
-            <p className={styles.pKind}>{props.eyebrow}</p>
+            <p className={styles.pKind}>Undangan Pernikahan</p>
             <h2
               ref={headingRef}
               tabIndex={-1}
@@ -465,7 +592,7 @@ export function AnginStage(props: AnginStageProps) {
             </h2>
             <div className={styles.pRuleWrap} aria-hidden="true">
               <span className={styles.pRuleLine} />
-              <span className={styles.pRuleDot} />
+              <span className={styles.pRuleDiamond} />
               <span className={styles.pRuleLine} />
             </div>
             <p className={styles.pDate}>
@@ -484,11 +611,16 @@ export function AnginStage(props: AnginStageProps) {
                 Tampilkan QR Check-in
               </button>
             ) : null}
+            <div className={styles.cardScrollHint} aria-hidden="true">
+              <span className={styles.scrollCapsule}>
+                <span className={styles.scrollDot} />
+              </span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Locked Cover Screen — full-bleed original coastal engraving + frame */}
+      {/* Sampul terkunci: teluk + bingkai kompas-karang */}
       <div
         className={styles.coverScreen}
         ref={coverRef}
@@ -497,7 +629,7 @@ export function AnginStage(props: AnginStageProps) {
       >
         <div className={styles.coverArt} aria-hidden="true">
           <Image
-            src="/templates/angin-samudra/landscape.webp"
+            src="/templates/angin-samudra/landscape-v2.webp"
             alt=""
             fill
             priority
@@ -505,7 +637,7 @@ export function AnginStage(props: AnginStageProps) {
             className={`${styles.plateImg} ${styles.coverBgLandscape}`}
           />
           <Image
-            src="/templates/angin-samudra/frame.webp"
+            src="/templates/angin-samudra/frame-v2.webp"
             alt=""
             fill
             priority
@@ -540,19 +672,13 @@ export function AnginStage(props: AnginStageProps) {
             }}
           >
             <span className={styles.openBtnSheen} aria-hidden="true" />
-            <span className={styles.openBtnDot} aria-hidden="true" />
             Buka Undangan
           </button>
         </div>
       </div>
 
       <div className={styles.vignette} aria-hidden="true" />
-      <div className={styles.scrollHint} aria-hidden="true">
-        <span className={styles.scrollCapsule}>
-          <span className={styles.scrollDot} />
-        </span>
-        <span className={styles.scrollLabel}>Gulir</span>
-      </div>
+      <div className={styles.grain} aria-hidden="true" />
       {phase === "playing" && !instantSettled ? (
         <button
           className={styles.skipBtn}
