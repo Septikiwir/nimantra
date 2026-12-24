@@ -99,9 +99,9 @@ test("Sage & Taman Kaca memakai VintageStage beraset 9:16", () => {
   assert.match(pilots, /\.tamanSage \.galleryItem \{ border-radius: 999px 16px 999px 16px;/);
 });
 
-test("Editorial Gading & Monogram Sakinah porting prototipe final apa adanya", () => {
+test("Editorial Gading versi baru & Monogram Sakinah porting prototipe final", () => {
   const editorial = read("components/templates/EditorialScene.tsx");
-  for (const marker of ["belly", "gatefold", "EditorialStage"]) {
+  for (const marker of ["gatefold", "atelier", "EditorialStage"]) {
     assert.ok(editorial.toLowerCase().includes(marker.toLowerCase()), `aset Editorial hilang: ${marker}`);
   }
   const sakinah = read("components/templates/SakinahScene.tsx");

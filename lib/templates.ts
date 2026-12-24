@@ -182,14 +182,14 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "editorial",
     photoRequirement: "required",
     character:
-      "Majalah gading edisi khusus tersegel belly band, gatefold membuka ke atelier editor.",
+      "Majalah gading edisi khusus: gatefold simetris terbelah membuka atelier editor engraving sepia-emas, kupu-kupu kertas melintas, panel oval frosted mendarat.",
     capabilities: FULL,
     visual: {
-      material: "marmer",
-      opening: { threshold: "gatefold", tempo: 0.359, particle: "butterfly", panel: "oval" },
-      iconicObject: "Belly band kertas edisi khusus",
-      scene: "Majalah gading tersegel belly band di meja editor; gatefold membuka, kamera masuk ke atelier, panel oval mendarat.",
-      sectionTitles: { couple: ["Profil", "Dua Nama, Satu Edisi"], events: ["Agenda", "Jadwal Terbit Hari Bahagia"], calendar: ["Penanda Tanggal", "Lingkari Tanggalnya"], story: ["Liputan", "Babak demi Babak"], gallery: ["Galeri Editorial", "Bingkai Pilihan Redaksi"], gift: ["Amplop Digital", "Tanda Kasih untuk Pengantin"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Buku Tamu", "Catatan di Margin"] },
+      material: "kertas-krem",
+      opening: { threshold: "gatefold", tempo: 0.589, particle: "butterfly", panel: "oval" },
+      iconicObject: "Masthead edisi khusus bermata pena",
+      scene: "Cover atelier editor berbingkai floral-masthead terangkat; seam emas gatefold menyala, gatefold terbelah dari tengah, kamera zoom masuk atelier, frame mekar, kupu-kupu kertas melintas, panel oval mendarat diam.",
+      sectionTitles: { couple: ["Profil", "Dua Nama, Satu Edisi"], events: ["Agenda", "Jadwal Hari Bahagia"], calendar: ["Penanda Tanggal", "Lingkari Tanggalnya"], story: ["Liputan", "Babak demi Babak"], gallery: ["Galeri Editorial", "Bingkai Pilihan Redaksi"], gift: ["Amplop Digital", "Tanda Kasih untuk Pengantin"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Buku Tamu", "Catatan di Margin"] },
     },
   },
   {
