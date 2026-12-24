@@ -7,10 +7,10 @@ import { DEFAULT_LANDING_CONTENT } from "../lib/landing-content.ts";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 // Keputusan user 2026-12-24: V2 Zamrud Klasik dan V3 Krem Minimalis
-// dihapus saja (total). Demo V1 memakai data Fizah & Hanif, demo V4
-// data Lusi & Raymond (raymond-lusi), hanya data non-sensitif:
-// nama, tanggal, lokasi, foto — tanpa alamat rumah, nomor HP, dan
-// amplop/rekening asli.
+// dihapus saja (total). Demo V1 meniru undangan live Fizah & Hanif,
+// demo V4 undangan live raymond-lusi: aset (video background, foto,
+// musik, logo, galeri, kisah) persis live, hanya nama, nomor HP,
+// bank, alamat/lokasi, dan IG pengantin yang dummy.
 test("V2 dan V3 terhapus total dari registry, katalog, dan komponen", () => {
   assert.equal(TEMPLATES.length, 22);
   assert.equal(isTemplateId("v2"), false);
@@ -42,29 +42,63 @@ test("V2 dan V3 terhapus total dari registry, katalog, dan komponen", () => {
   }
 });
 
-test("demo V1 Fizah & Hanif dan V4 Lusi & Raymond non-sensitif", () => {
+test("demo V1/V4 aset persis live, identitas dummy", () => {
   const catalog = read("app/CatalogPreview.tsx");
-  // Nama, tanggal, lokasi, foto kedua pasangan.
+  // Aset live V1 Fizah & Hanif tidak diubah.
   for (const marker of [
-    "Nur Hafizah, S.Pd.",
-    "Hanif Assalam, M.Pd.",
-    'fixedDate: "2026-05-17"',
+    'heroVideo: "/fizah-hanif/hero-video.mp4"',
+    'galleryVideo: "/fizah-hanif/gallery-video.mp4"',
+    'music: "/fizah-hanif/music.mp3"',
+    'logo: "/fizah-hanif/logo_hanif.png"',
+    'openingPhoto: "/fizah-hanif/opening.JPG?v=2"',
     "/fizah-hanif/Fizah.webp",
     "/fizah-hanif/Hanif.webp",
-    "Lusi Indah Silvia, S.Tr.Kes.",
-    "Raymond Putra Mardika",
+    "/fizah-hanif/gallery/14.webp",
+    'fixedDate: "2026-05-17"',
+    // Aset live V4 raymond-lusi tidak diubah.
+    "invitations/raymond-lusy/media/logo_k0tdlxahwz.png",
+    "invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg",
+    "invitations/raymond-lusi/story/storyPhoto_6_sksx0jd64l9.jpeg",
     'fixedDate: "2026-09-26"',
-    "invitations/raymond-lusi/story/",
-    "Gedung Pancasila",
-    "Kabupaten Ketapang",
   ]) {
     assert.ok(catalog.includes(marker), marker);
   }
-  // Amplop demo tetap contoh, bukan rekening asli; tidak ada alamat
-  // rumah, nomor HP, atau username Instagram pasangan di dummy.
-  assert.ok(catalog.includes('bank: "Bank Contoh"'));
-  assert.ok(catalog.includes('accountNumber: "1234567890"'));
-  assert.ok(!/08\d{8,}/.test(catalog), "nomor HP tidak boleh ada di dummy katalog");
-  assert.ok(!catalog.includes("instagram.com"), "username Instagram tidak ikut demo");
-  assert.ok(!catalog.includes("Alamat Pengiriman"), "alamat rumah tidak ikut demo");
+  // Nama, HP, bank, alamat/lokasi, IG dummy — bukan data asli.
+  for (const marker of [
+    "Alya Prameswari, S.Pd.",
+    "Bima Aditya, M.Pd.",
+    "Nadia Prameswari, S.Tr.Kes.",
+    "Rizky Aditya Pratama",
+    'bank: "Bank Contoh"',
+    'accountNumber: "1234567890"',
+    "Jalan Contoh No. 1",
+    "Gedung Contoh",
+    "ALYA.CONTOH",
+    "RIZKY.CONTOH",
+  ]) {
+    assert.ok(catalog.includes(marker), marker);
+  }
+  for (const forbidden of [
+    "Nur Hafizah",
+    "Hanif Assalam",
+    "Lusi Indah Silvia",
+    "Raymond Putra Mardika",
+    "Gedung Pancasila",
+    "nrhfzh22",
+    "hanifassalamm",
+    "lusiindahsilviaa",
+  ]) {
+    assert.ok(!catalog.includes(forbidden), forbidden);
+  }
+  // Nomor HP yang ada hanya nomor contoh 0812-3456-7890 / 081234567890.
+  const phones = catalog.match(/08\d[\d-]{7,}\d/g) ?? [];
+  assert.ok(phones.every((n) => n.replace(/-/g, "") === "081234567890"), phones.join(","));
+  // Demo V1/V4 memainkan media seperti tamu (video background jalan),
+  // kiriman tetap mati lewat preview.
+  for (const path of ["components/TemplateV1.tsx", "components/TemplateV4.tsx"]) {
+    const source = read(path);
+    assert.ok(source.includes("demo = false"), path);
+    assert.ok(source.includes("preview && !demo"), path);
+  }
+  assert.ok(catalog.includes("demo={demo}"), "renderTemplate meneruskan demo ke V1/V4");
 });

@@ -21,7 +21,7 @@ import { useEffect, useRef, useState } from "react";
 import "@/lib/template-fonts";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { InvitationData } from "@/lib/invitation-data";
+import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
 import styles from "./page.module.css";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
@@ -449,10 +449,21 @@ type DummySpec = {
   bank: string;
   /** Scene art for the 8 new templates; absent = legacy V1–V4 dummy. */
   scene?: SceneKind;
-  /** Demo data asli non-sensitif (V1 Fizah & Hanif, V4 Lusi & Raymond):
-   *  hanya nama, tanggal, lokasi, foto — tanpa alamat rumah, nomor HP,
-   *  dan amplop/rekening asli. */
+  /** Demo V1/V4 meniru undangan live-nya (Fizah & Hanif / raymond-lusi):
+   *  aset (video background, foto, musik, logo, galeri, kisah) persis
+   *  live, hanya nama, nomor HP, bank, alamat/lokasi, dan IG pengantin
+   *  yang dummy (keputusan user 2026-12-24). */
   fixedDate?: string;
+  labelBride?: string;
+  labelGroom?: string;
+  instagramBride?: { username: string; url: string };
+  instagramGroom?: { username: string; url: string };
+  mapsUrl?: string;
+  livestream?: { time: string; url: string };
+  /** Media persis undangan live; menggantikan media dummy generik. */
+  media?: InvitationData["media"];
+  /** Kartu amplop struktur live, isi bank/alamat/HP dummy. */
+  payment?: InvitationPayment[];
   photos?: { couple: string; bride: string; groom: string; gallery: string[] };
   akadTime?: string;
   resepsiTime?: string;
@@ -464,17 +475,24 @@ type DummySpec = {
 
 /** Realistic fictional showcase data, distinct per template character. */
 const DUMMIES: Record<string, DummySpec> = {
-  // Sage Romantis — demo data Fizah & Hanif (non-sensitif saja).
+  // Sage Romantis — demo meniru undangan live Fizah & Hanif: aset
+  // persis live, nama/HP/bank/alamat/lokasi/IG dummy.
   v1: {
-    bride: { short: "Fizah", full: "Nur Hafizah, S.Pd.", father: "Bapak H. Muhammad Salmani, S.Ag. (Alm)", mother: "Ibu Hj. Yumita, S.H." },
-    groom: { short: "Hanif", full: "Hanif Assalam, M.Pd.", father: "Bapak H. Pandaya, S.Pd.", mother: "Ibu Hj. Rusmiyati, S.Pd.SD." },
+    bride: { short: "Alya", full: "Alya Prameswari, S.Pd.", father: "Bapak H. Bambang Prameswari", mother: "Ibu Hj. Ratna Dewi" },
+    groom: { short: "Bima", full: "Bima Aditya, M.Pd.", father: "Bapak H. Slamet Aditya", mother: "Ibu Hj. Endang Wahyuni" },
+    labelBride: "Putri Pertama Dari",
+    labelGroom: "Putra Pertama Dari",
+    instagramBride: { username: "ALYA.CONTOH", url: "https://www.instagram.com/" },
+    instagramGroom: { username: "BIMA.CONTOH", url: "https://www.instagram.com/" },
     daysAhead: 0,
     fixedDate: "2026-05-17",
-    locationName: "Gedung Pancasila",
-    locationCity: "Kabupaten Ketapang",
+    locationName: "Gedung Contoh",
+    locationCity: "Kota Contoh",
+    mapsUrl: "https://www.google.com/maps",
+    livestream: { time: "08.45 WIB", url: "https://www.instagram.com/" },
     palette: { sky: ["#eef4e6", "#c9dcbc"], sun: "#f4e3b2", hills: ["#a8c3a0", "#7d9f74", "#4c6b4f"], silhouette: "#2c4630", accent: "#d9a7b0" },
     photos: {
-      couple: "/fizah-hanif/gallery/1.webp",
+      couple: "/fizah-hanif/opening.JPG?v=2",
       bride: "/fizah-hanif/Fizah.webp",
       groom: "/fizah-hanif/Hanif.webp",
       gallery: [
@@ -484,20 +502,94 @@ const DUMMIES: Record<string, DummySpec> = {
         "/fizah-hanif/gallery/4.webp",
         "/fizah-hanif/gallery/5.webp",
         "/fizah-hanif/gallery/6.webp",
+        "/fizah-hanif/gallery/7.webp",
+        "/fizah-hanif/gallery/8.webp",
+        "/fizah-hanif/gallery/9.webp",
+        "/fizah-hanif/gallery/10.webp",
+        "/fizah-hanif/gallery/11.webp",
+        "/fizah-hanif/gallery/12.webp",
+        "/fizah-hanif/gallery/13.webp",
+        "/fizah-hanif/gallery/14.webp",
       ],
     },
-    akadTime: "09.00 WIB - Selesai",
-    resepsiTime: "16.00 WIB - Selesai",
+    media: {
+      music: "/fizah-hanif/music.mp3",
+      heroVideo: "/fizah-hanif/hero-video.mp4",
+      logo: "/fizah-hanif/logo_hanif.png",
+      openingPhoto: "/fizah-hanif/opening.JPG?v=2",
+      galleryVideo: "/fizah-hanif/gallery-video.mp4",
+      qrBannerPhoto: "",
+      quote: {
+        text: "Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan untukmu pasangan-pasangan dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikanNya diantaramu rasa kasih dan sayang.",
+        ref: "QS. Ar-Rum : 21",
+        background: "",
+      },
+      greetingText: "Assalamu'alaikum Wr. Wb.",
+      introText: "Dengan memohon Rahmat dan Ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan kami",
+      ogImage: "",
+      story: [
+        { src: "/fizah-hanif/1.webp", subtitle: "Yogyakarta, 8 Mei 2018, kota tempat pertama kali bertemu. Pertemanan sederhana yang berkembang menjadi sesuatu yang lebih dalam." },
+        { src: "/fizah-hanif/2.webp", subtitle: "Waktu membawa kami ke ketinggian Gunung Prau—pendakian pertama kami bersama. Di sanalah, hati kami mulai saling mengenal." },
+        { src: "/fizah-hanif/3.webp", subtitle: "Seiring berjalannya waktu, —hingga cinta dengan lembut menemukan jalannya dalam hidup kami. 13 September 2025, kami mengikat janji, dan pada 17 Mei 2026, kami memulai selamanya." },
+        { src: "/fizah-hanif/4.webp", subtitle: "Pertemuan yang menjadi perjalanan seumur hidup—ini adalah kisah kami, cerita kami, cinta kami." },
+      ],
+      gallery: [
+        { src: "/fizah-hanif/gallery/1.webp", isLandscape: true },
+        { src: "/fizah-hanif/gallery/2.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/3.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/4.webp", isLandscape: true },
+        { src: "/fizah-hanif/gallery/5.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/6.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/7.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/8.webp", isLandscape: true },
+        { src: "/fizah-hanif/gallery/9.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/10.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/11.webp", isLandscape: true },
+        { src: "/fizah-hanif/gallery/12.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/13.webp", isLandscape: false },
+        { src: "/fizah-hanif/gallery/14.webp", isLandscape: false },
+      ],
+    },
+    payment: [
+      {
+        id: "demo-v1-bank",
+        bank: "Bank Contoh",
+        holderName: "BIMA ADITYA",
+        accountNumber: "1234567890",
+        isQris: false,
+        isAddress: false,
+        address: "",
+        images: { logo: "/fizah-hanif/logo_hanif.png", chipImage: "/fizah-hanif/Qris1.jpeg" },
+      },
+      {
+        id: "demo-v1-alamat",
+        bank: "Alamat Pengiriman",
+        holderName: "Alya Prameswari",
+        isQris: false,
+        isAddress: true,
+        address: "Jalan Contoh No. 1, Kelurahan Contoh, Kecamatan Contoh, Kota Contoh, 12345\n(HP : +62 812-3456-7890)",
+        images: {},
+      },
+    ],
+    akadTime: "09.00 WIB — Selesai",
+    resepsiTime: "16.00 WIB — Selesai",
     bank: "Bank Contoh",
   },
-  // Emerald Premium — demo data Lusi & Raymond (raymond-lusi, non-sensitif saja).
+  // Emerald Premium — demo meniru undangan live raymond-lusi: aset
+  // persis live, nama/HP/bank/alamat/lokasi/IG dummy.
   v4: {
-    bride: { short: "Lusi", full: "Lusi Indah Silvia, S.Tr.Kes.", father: "Bapak Wasiman", mother: "Ibu Yuniar" },
-    groom: { short: "Raymond", full: "Raymond Putra Mardika", father: "Bapak Kuncoro Ismu Mardika", mother: "Ibu Mariana Mardika" },
+    bride: { short: "Nadia", full: "Nadia Prameswari, S.Tr.Kes.", father: "Bapak Bambang Prameswari", mother: "Ibu Ratna Dewi" },
+    groom: { short: "Rizky", full: "Rizky Aditya Pratama", father: "Bapak Slamet Aditya", mother: "Ibu Endang Wahyuni" },
+    labelBride: "Putri Kedua dari",
+    labelGroom: "Putra Kedua dari",
+    instagramBride: { username: "NADIA.CONTOH", url: "https://www.instagram.com/" },
+    instagramGroom: { username: "RIZKY.CONTOH", url: "https://www.instagram.com/" },
     daysAhead: 0,
     fixedDate: "2026-09-26",
-    locationName: "Gedung Pancasila",
-    locationCity: "Kabupaten Ketapang",
+    locationName: "Gedung Contoh",
+    locationCity: "Kota Contoh",
+    mapsUrl: "https://www.google.com/maps",
+    livestream: { time: "08.00 - Selesai", url: "https://www.instagram.com/" },
     palette: { sky: ["#123527", "#0b2e1c"], sun: "#e9d8a6", hills: ["#1b4332", "#14532d", "#081f14"], silhouette: "#04120b", accent: "#c9a96e" },
     photos: {
       couple: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg",
@@ -510,10 +602,79 @@ const DUMMIES: Record<string, DummySpec> = {
         "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_3_q4zo0oxqccr.jpeg",
         "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_4_od7dqtztyti.jpeg",
         "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_5_o7m05p3xape.jpeg",
+        "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_6_sksx0jd64l9.jpeg",
+        "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg",
       ],
     },
-    akadTime: "08.00 WIB - Selesai",
-    resepsiTime: "16.00 - 20.00 WIB",
+    media: {
+      music: "",
+      heroVideo: "",
+      logo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/media/logo_k0tdlxahwz.png",
+      openingPhoto: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg",
+      galleryVideo: "",
+      qrBannerPhoto: "",
+      quote: {
+        text: "Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan untukmu pasangan-pasangan dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikanNya diantaramu rasa kasih dan sayang.",
+        ref: "QS. Ar-Rum : 21",
+        background: "",
+      },
+      greetingText: "Assalamu'alaikum Wr. Wb.",
+      introText: "Dengan memohon Rahmat dan Ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan kami",
+      ogImage: "",
+      story: [
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_0_z3k0kjgeqxi.jpeg", subtitle: "Love story kami dimulai pada tahun 2017. Kami pertama kali bertemu saat mengikuti latihan lomba seni tari untuk sebuah acara di KODIM. Dari latihan bersama, tumbuh rasa ketertarikan satu sama lain. Hingga sehari sebelum lomba, saat istirahat latihan tari, Rizky memberanikan diri mengungkapkan perasaannya di depan teman-teman. Nadia pun menerima perasaan Rizky. Sejak saat itu, perjalanan cinta kami dimulai…" },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_1_x1cp1xfhttn.jpeg", subtitle: "Tahun 2018 menjadi awal kami menjalani hubungan jarak jauh. Nadia berangkat ke Solo untuk melanjutkan kuliah. Jarak mulai menjadi bagian dari perjalanan cinta kami. Kami belajar untuk saling percaya, menjaga komunikasi, dan tetap mempertahankan hubungan meskipun tidak bisa selalu bersama." },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_2_3x4lktibh3o.jpeg", subtitle: "2019 — Setahun kemudian, Rizky menyusul untuk melanjutkan kuliah di Yogyakarta. Meskipun berada di kota yang berbeda, kami masih beberapa kali menyempatkan diri untuk bertemu. Di tengah kesibukan kuliah dan kehidupan masing-masing, kami tetap berusaha menjaga hubungan yang sudah kami jalani." },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_3_q4zo0oxqccr.jpeg", subtitle: "Jarak mengajarkan kami bahwa mencintai bukan hanya tentang selalu berada di dekat orang yang kita sayangi, tetapi juga tentang tetap percaya ketika kami harus berada jauh. Tahun demi tahun kami lewati. Ada rasa rindu, ada kesibukan, dan ada berbagai tantangan yang datang silih berganti." },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_4_od7dqtztyti.jpeg", subtitle: "Setelah kurang lebih empat tahun menjalani LDR, tahun 2022 menjadi salah satu titik penting dalam perjalanan kami. Nadia menyelesaikan kuliahnya dan memutuskan untuk kembali ke Kalimantan Barat. Nadia kemudian bekerja di Kabupaten Ketapang. Sementara itu, Rizky masih terus berjuang menyelesaikan pendidikannya." },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_5_o7m05p3xape.jpeg", subtitle: "Rizky terus melanjutkan perjuangannya hingga akhirnya berhasil menyelesaikan kuliah pada November 2023. Satu per satu perjuangan kami mulai membuahkan hasil. Kami mulai memasuki fase kehidupan yang berbeda, bukan lagi hanya tentang kuliah dan LDR, tetapi mulai memikirkan masa depan." },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_6_sksx0jd64l9.jpeg", subtitle: "Tahun 2024 menjadi awal dari babak baru. Setelah melewati perjalanan panjang, kami mulai menata masa depan dan saling mendukung dalam kehidupan masing-masing. Hingga di tahun 2025, keyakinan untuk melangkah bersama semakin kuat, membawa kami semakin dekat pada keputusan untuk membangun kehidupan bersama." },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg", subtitle: "Tahun 2026 menjadi tahun istimewa bagi kami. Pada 8 Februari 2026, Rizky melamar Nadia di hadapan kedua keluarga. Setelah melalui pembicaraan bersama, kami sepakat untuk melangkah ke jenjang pernikahan pada 26 September 2026. Ini adalah kisah kami. Dan perjalanan sembilan tahun ini bukanlah akhir, melainkan awal dari perjalanan kami sebagai suami dan istri." },
+      ],
+      gallery: [
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_0_z3k0kjgeqxi.jpeg", isLandscape: false },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_1_x1cp1xfhttn.jpeg", isLandscape: true },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_2_3x4lktibh3o.jpeg", isLandscape: false },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_3_q4zo0oxqccr.jpeg", isLandscape: true },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_4_od7dqtztyti.jpeg", isLandscape: false },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_5_o7m05p3xape.jpeg", isLandscape: true },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_6_sksx0jd64l9.jpeg", isLandscape: false },
+        { src: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg", isLandscape: true },
+      ],
+    },
+    payment: [
+      {
+        id: "demo-v4-bank-1",
+        bank: "Bank Contoh",
+        holderName: "Rizky Aditya Pratama",
+        accountNumber: "1234567890",
+        isQris: false,
+        isAddress: false,
+        address: "",
+        images: { chipImage: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/payment/paymentChip_0_kpvf4cs8dld.webp" },
+      },
+      {
+        id: "demo-v4-bank-2",
+        bank: "Bank Contoh",
+        holderName: "Nadia Prameswari",
+        accountNumber: "0987654321",
+        isQris: false,
+        isAddress: false,
+        address: "",
+        images: { chipImage: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/payment/paymentChip_1_yv0see1qteh.webp" },
+      },
+      {
+        id: "demo-v4-alamat",
+        bank: "Alamat Pengiriman",
+        holderName: "Nadia Prameswari",
+        isQris: false,
+        isAddress: true,
+        address: "Jalan Contoh No. 1, Kelurahan Contoh, Kecamatan Contoh, Kota Contoh (081234567890)",
+        images: {},
+      },
+    ],
+    akadTime: "08.00 - Selesai",
+    resepsiTime: "16.00 - 20.00",
     bank: "Bank Contoh",
   },
   // Editorial Gading — ivory magazine, sage ink, faded gold.
@@ -808,17 +969,17 @@ function dummyData(version: string): InvitationData {
       bride: {
         shortName: spec.bride.short,
         fullName: spec.bride.full,
-        label: "Putri dari",
+        label: spec.labelBride ?? "Putri dari",
         parents: { father: spec.bride.father, mother: spec.bride.mother },
-        instagram: { username: "", url: "" },
+        instagram: spec.instagramBride ?? { username: "", url: "" },
         photo: noPhoto ? "" : bride,
       },
       groom: {
         shortName: spec.groom.short,
         fullName: spec.groom.full,
-        label: "Putra dari",
+        label: spec.labelGroom ?? "Putra dari",
         parents: { father: spec.groom.father, mother: spec.groom.mother },
-        instagram: { username: "", url: "" },
+        instagram: spec.instagramGroom ?? { username: "", url: "" },
         photo: noPhoto ? "" : groom,
       },
     },
@@ -828,12 +989,12 @@ function dummyData(version: string): InvitationData {
       day,
       locationName: spec.locationName,
       locationCity: spec.locationCity,
-      mapsUrl: "",
+      mapsUrl: spec.mapsUrl ?? "",
       akad: { time: spec.akadTime ?? "08.00 WIB - Selesai" },
       resepsi: { time: spec.resepsiTime ?? "11.00 - 13.00 WIB" },
-      livestream: { time: "", url: "" },
+      livestream: spec.livestream ?? { time: "", url: "" },
     },
-    media: {
+    media: spec.media ?? {
       music: "",
       heroVideo: "",
       logo: "",
@@ -860,7 +1021,7 @@ function dummyData(version: string): InvitationData {
       })),
       gallery: noPhoto ? [] : gallery,
     },
-    payment: [
+    payment: spec.payment ?? [
       {
         id: "catalog-preview-payment",
         bank: spec.bank,
@@ -926,17 +1087,18 @@ function renderTemplate(
 ) : v === "monogram-sakinah" ? (
   <TemplateMonogramSakinah data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "v4" ? (
-  <TemplateV4 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateV4 data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : (
-  <TemplateV1 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateV1 data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 )
   );
 }
 
 /**
- * Undangan demo publik: dummy katalog (V1/V4 memakai data pasangan
- * asli yang non-sensitif saja), mode pratinjau sehingga RSVP/ucapan
- * tidak pernah terkirim dan amplop digital kosong. Template
+ * Undangan demo publik: dummy katalog (V1/V4 meniru undangan live
+ * Fizah & Hanif / raymond-lusi — aset persis live, hanya nama, nomor
+ * HP, bank, alamat/lokasi, dan IG yang dummy), mode pratinjau
+ * sehingga RSVP/ucapan tidak pernah terkirim. Template
  * Tembus Ambang (Taman Kaca/Sage) memainkan animasi pembukanya
  * sungguhan di demo; kartu katalog tetap statik-inert.
  */
@@ -945,7 +1107,9 @@ export function DemoInvitation({ version }: { version: string }) {
   const [opened, setOpened] = useState(false);
   const [data] = useState<InvitationData>(() => {
     const dummy = dummyData(v);
-    return { ...dummy, payment: [] };
+    // V1/V4: kartu amplop struktur live dengan isi bank/alamat dummy
+    // tetap tampil seperti undangan live; demo lain amplop kosong.
+    return v === "v1" || v === "v4" ? dummy : { ...dummy, payment: [] };
   });
   return (
     <div
@@ -988,9 +1152,7 @@ export function DemoInvitation({ version }: { version: string }) {
         }}
       >
         <span>
-          {v === "v1" || v === "v4"
-            ? "Contoh · RSVP & ucapan tidak dikirim"
-            : "Contoh · data fiktif · RSVP & ucapan tidak dikirim"}
+          {"Contoh · data fiktif · RSVP & ucapan tidak dikirim"}
         </span>
         <Link href="/katalog" style={{ color: "#ffffff", textDecoration: "underline" }}>
           Katalog

@@ -325,7 +325,7 @@ function PaymentCard({ bank, holderName, logoUrl, isQris, qrisImage, chipImage, 
 
 // --- MAIN TEMPLATE COMPONENT -------------------------------------------------
 
-export default function TemplateV1({ data: rawData, slug, preview = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
+export default function TemplateV1({ data: rawData, slug, preview = false, demo = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; demo?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
   const data = withInvitationDefaults(rawData);
   const weddingDate = useMemo(() => parseWeddingDate(data.event.date, data.event.akad.time), [data.event.date, data.event.akad.time]);
   const audioSrc = useMemo(() => {
@@ -376,16 +376,19 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
     if (preview && previewOpened !== undefined) setIsInvitationOpen(previewOpened);
   }, [preview, previewOpened]);
   const openInvitation = () => {
-    if (preview) {
+    if (preview && !demo) {
       // Never scroll the admin page or start music from the preview.
       setIsPlaying(false);
       setIsInvitationOpen(true);
       onPreviewOpenedChange?.(true);
       return;
     }
+    // Demo publik: seperti tamu — musik & video background jalan,
+    // cover terkunci sampai dibuka; kiriman tetap mati via preview.
     window.scrollTo(0, 0);
     setIsInvitationOpen(true);
     setIsPlaying(true);
+    onPreviewOpenedChange?.(true);
   };
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const lightboxRef = useRef<HTMLDivElement | null>(null);
@@ -467,15 +470,15 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
 
   useEffect(() => {
     const video = heroVideoRef.current; if (!video) return;
-    if (isInvitationOpen && !preview && !prefersReducedMotion()) { video.play().catch(() => { }); }
+    if (isInvitationOpen && !(preview && !demo) && !prefersReducedMotion()) { video.play().catch(() => { }); }
     else { video.pause(); video.currentTime = 0; }
-  }, [isInvitationOpen, preview]);
+  }, [isInvitationOpen, preview, demo]);
 
 
   // Gallery videos download/play only when scrolled into view (egress);
   // in admin preview they stay as a still poster.
   useEffect(() => {
-    if (preview || !isInvitationOpen) return;
+    if ((preview && !demo) || !isInvitationOpen) return;
     const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-lazy-video]"));
     if (!videos.length) return;
     const observer = new IntersectionObserver((entries) => {
@@ -487,7 +490,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
     }, { threshold: 0.3 });
     videos.forEach((v) => observer.observe(v));
     return () => observer.disconnect();
-  }, [preview, isInvitationOpen]);
+  }, [preview, demo, isInvitationOpen]);
 
   useEffect(() => {
     if (isInvitationOpen) {
@@ -516,7 +519,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
   }, [isInvitationOpen]);
 
   useEffect(() => {
-    if (preview) return;
+    if (preview && !demo) return;
     if (isInvitationOpen) {
       document.body.style.overflow = "";
       return;
@@ -526,17 +529,17 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [isInvitationOpen, preview]);
+  }, [isInvitationOpen, preview, demo]);
 
   useEffect(() => {
-    if (preview) return;
+    if (preview && !demo) return;
     if (typeof window !== "undefined") {
       if ("scrollRestoration" in window.history) {
         window.history.scrollRestoration = "manual";
       }
       window.scrollTo(0, 0);
     }
-  }, []);
+  }, [preview, demo]);
 
   useEffect(() => {
     const update = () => {
@@ -688,7 +691,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, previ
       <main inert={!isInvitationOpen}>
         <div className="fixed-bg-video">
           {data.media.heroVideo ? (
-            <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload={preview ? "none" : "metadata"} poster={/\.(jpe?g|png|webp|avif)(\?|$)/i.test(data.media.openingPhoto || "") || (data.media.openingPhoto || "").startsWith("data:image/") ? data.media.openingPhoto : undefined} />
+            <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload={preview && !demo ? "none" : "metadata"} poster={/\.(jpe?g|png|webp|avif)(\?|$)/i.test(data.media.openingPhoto || "") || (data.media.openingPhoto || "").startsWith("data:image/") ? data.media.openingPhoto : undefined} />
           ) : data.media.openingPhoto ? (
             <div className="hero-video" role="img" aria-label="" style={{ backgroundImage: `url("${data.media.openingPhoto}")`, backgroundSize: "cover", backgroundPosition: "center" }} />
           ) : null}
