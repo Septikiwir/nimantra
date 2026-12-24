@@ -4,6 +4,7 @@ import {
   parseWeddingDate,
   googleCalendarUrl,
   withInvitationDefaults,
+  buildMiniCalendar,
 } from "../lib/event-date.ts";
 
 test("bare date anchors to midnight WIB, not UTC", () => {
@@ -71,4 +72,40 @@ test("incomplete invitation data gets safe defaults instead of crashing", () => 
     media: { gallery: [{ src: "" }, { src: "a.jpg", isLandscape: true }] },
   }) as { media: { gallery: unknown[] } };
   assert.deepEqual(partial.media.gallery, [{ src: "a.jpg", isLandscape: true }]);
+});
+
+test("mini calendar marks exactly the admin-form event date", () => {
+  const cal = buildMiniCalendar("2026-09-26");
+  assert.ok(cal);
+  assert.equal(cal.year, 2026);
+  assert.equal(cal.month, 8);
+  assert.equal(cal.monthName, "September");
+  assert.equal(cal.day, 26);
+  assert.equal(cal.weekdayName, "Sabtu");
+  assert.equal(cal.displayDate, "26 September 2026");
+  // September 2026 starts on Tuesday -> 1 Monday-first blank, 30 days.
+  assert.equal(cal.cells.filter((c) => c === null).length, 1);
+  assert.equal(cal.cells.filter((c) => c !== null).length, 30);
+  assert.equal(cal.cells[1 + 26 - 1], 26);
+});
+
+test("mini calendar handles leap day and month boundaries", () => {
+  const leap = buildMiniCalendar("2028-02-29");
+  assert.ok(leap);
+  assert.equal(leap.day, 29);
+  assert.equal(leap.weekdayName, "Selasa");
+  assert.equal(leap.cells.filter((c) => c !== null).length, 29);
+  const newYear = buildMiniCalendar("2027-01-01");
+  assert.ok(newYear);
+  assert.equal(newYear.weekdayName, "Jumat");
+  assert.equal(newYear.cells.filter((c) => c === null).length, 4);
+});
+
+test("mini calendar rejects missing or non-existent dates", () => {
+  assert.equal(buildMiniCalendar(""), null);
+  assert.equal(buildMiniCalendar(null), null);
+  assert.equal(buildMiniCalendar("bukan-tanggal"), null);
+  assert.equal(buildMiniCalendar("2027-02-29"), null);
+  assert.equal(buildMiniCalendar("2026-04-31"), null);
+  assert.equal(buildMiniCalendar("2026-13-01"), null);
 });

@@ -10,6 +10,7 @@ import Image from "next/image";
 import type { FormEvent, RefObject } from "react";
 import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
 import type { TemplateSectionTitles } from "@/lib/templates";
+import { buildMiniCalendar } from "@/lib/event-date";
 import styles from "./anginBody.module.css";
 
 type Wish = { id: string; name: string; message: string; created_at: string };
@@ -18,21 +19,6 @@ function isVideoUrl(url: string): boolean {
   return /\.(mp4|webm|mov)(\?|#|$)/i.test(url);
 }
 
-
-const MONTHS_ID = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-];
-
-function parseDateParts(value: string): { year: number; month: number; day: number } | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
-  if (!m) return null;
-  const year = Number(m[1]);
-  const month = Number(m[2]) - 1;
-  const day = Number(m[3]);
-  if (month < 0 || month > 11 || day < 1 || day > 31) return null;
-  return { year, month, day };
-}
 
 function splitDisplayDate(displayDate: string): { dayNum: string; monthYear: string } | null {
   const m = displayDate.trim().match(/^(\d{1,2})\s+(.+)$/);
@@ -226,23 +212,8 @@ export function AnginBody({
     .split("&")
     .map((s) => s.trim());
   const sealInitials = `${monoFirst.charAt(0) || "R"}${monoSecond.charAt(0) || "G"}`;
-  const calParts = parseDateParts(data.event.date);
-  const dressColors = (data.dressCode?.colors ?? []).filter((c) =>
-    /^#[0-9a-fA-F]{3,8}$/.test(c.trim())
-  );
-  const dressNote = data.dressCode?.note?.trim() || "";
-  const calCells: (number | null)[] = calParts
-    ? [
-        ...Array.from(
-          { length: (new Date(calParts.year, calParts.month, 1).getDay() + 6) % 7 },
-          () => null
-        ),
-        ...Array.from(
-          { length: new Date(calParts.year, calParts.month + 1, 0).getDate() },
-          (_, i) => i + 1
-        ),
-      ]
-    : [];
+  // Kalender mini mengikuti Tanggal Acara dari form admin (data.event.date).
+  const miniCalendar = buildMiniCalendar(data.event.date);
 
   const renderPerson = (
     person: typeof bride,
@@ -539,66 +510,43 @@ export function AnginBody({
       ) : null}
 
 
-      {/* 4b. Kalender Mini & Dress Code — Hari Berangkat Berlayar */}
-      {calParts || dressColors.length > 0 || dressNote ? (
+      {/* 4b. Kalender Mini — Hari Berangkat Berlayar (tanggal dari form admin) */}
+      {miniCalendar ? (
         <section className={styles.section}>
           <span className={styles.elemCoralSmallTR} aria-hidden="true" />
           <SectionDivider />
           <p className={styles.eyebrow}>{titles.calendar[0]}</p>
           <h2 className={styles.title}>{titles.calendar[1]}</h2>
-          {calParts ? (
-            <div
-              className={`${styles.panel} ${styles.calendarCard}`}
-              data-reveal
-              role="img"
-              aria-label={`Kalender ${MONTHS_ID[calParts.month]} ${calParts.year}, hari acara tanggal ${calParts.day}`}
-            >
-              <p className={styles.calendarMonth}>
-                {MONTHS_ID[calParts.month]} <span>{calParts.year}</span>
-              </p>
-              <div className={styles.calendarGrid} aria-hidden="true">
-                {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => (
-                  <span key={d} className={styles.calendarHead}>{d}</span>
-                ))}
-                {calCells.map((day, i) =>
-                  day === null ? (
-                    <span key={`blank-${i}`} />
-                  ) : (
-                    <span
-                      key={day}
-                      className={`${styles.calendarDay} ${day === calParts.day ? styles.calendarDayMark : ""}`}
-                    >
-                      {day}
-                    </span>
-                  )
-                )}
-              </div>
-              <p className={styles.copy}>
-                {data.event.day} · {data.event.displayDate}
-              </p>
+          <div
+            className={`${styles.panel} ${styles.calendarCard}`}
+            data-reveal
+            role="img"
+            aria-label={`Kalender ${miniCalendar.monthName} ${miniCalendar.year}, hari acara tanggal ${miniCalendar.day}`}
+          >
+            <p className={styles.calendarMonth}>
+              {miniCalendar.monthName} <span>{miniCalendar.year}</span>
+            </p>
+            <div className={styles.calendarGrid} aria-hidden="true">
+              {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => (
+                <span key={d} className={styles.calendarHead}>{d}</span>
+              ))}
+              {miniCalendar.cells.map((day, i) =>
+                day === null ? (
+                  <span key={`blank-${i}`} />
+                ) : (
+                  <span
+                    key={day}
+                    className={`${styles.calendarDay} ${day === miniCalendar.day ? styles.calendarDayMark : ""}`}
+                  >
+                    {day}
+                  </span>
+                )
+              )}
             </div>
-          ) : null}
-          {dressColors.length > 0 || dressNote ? (
-            <div className={`${styles.panel} ${styles.dressCard}`} data-reveal>
-              <p className={styles.eyebrow}>Dress Code</p>
-              {dressColors.length > 0 ? (
-                <div
-                  className={styles.swatchRow}
-                  aria-label={`Palet warna dress code: ${dressColors.join(", ")}`}
-                >
-                  {dressColors.map((color) => (
-                    <span
-                      key={color}
-                      className={styles.swatch}
-                      style={{ backgroundColor: color }}
-                      title={color}
-                    />
-                  ))}
-                </div>
-              ) : null}
-              {dressNote ? <p className={styles.copy}>{dressNote}</p> : null}
-            </div>
-          ) : null}
+            <p className={styles.copy}>
+              {miniCalendar.weekdayName} · {miniCalendar.displayDate}
+            </p>
+          </div>
         </section>
       ) : null}
 

@@ -1084,7 +1084,7 @@
   box-shadow: 0 0 0 3px rgba(192, 95, 60, 0.25);
 }
 
-/* ── 5. Kalender mini & dress code ────────────────── */
+/* ── 5. Kalender mini ────────────────── */
 .calendarCard {
   padding: 34px 18px 24px;
   display: flex;
@@ -1144,29 +1144,6 @@
     0 8px 18px rgba(29, 47, 63, 0.24);
 }
 
-.dressCard {
-  margin-top: 10px;
-  padding: 26px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.swatchRow {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-
-.swatch {
-  width: 48px;
-  height: 48px;
-  border-radius: 999px;
-  border: 2.5px solid var(--paper);
-  box-shadow: 0 0 0 1.5px rgba(44, 74, 99, 0.36), 0 8px 16px rgba(29, 47, 63, 0.16);
-}
 
 /* ── 6. Timeline kisah cinta ────────────────────────── */
 .timeline {

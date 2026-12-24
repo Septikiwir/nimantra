@@ -10,6 +10,7 @@ import Image from "next/image";
 import type { FormEvent, RefObject } from "react";
 import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
 import type { TemplateSectionTitles } from "@/lib/templates";
+import { buildMiniCalendar } from "@/lib/event-date";
 import styles from "./soganBody.module.css";
 
 type Wish = { id: string; name: string; message: string; created_at: string };
@@ -210,6 +211,8 @@ export function SoganBody({
     .split("&")
     .map((s) => s.trim());
   const sealInitials = `${monoFirst.charAt(0) || "R"}${monoSecond.charAt(0) || "G"}`;
+  // Kalender mini mengikuti Tanggal Acara dari form admin (data.event.date).
+  const miniCalendar = buildMiniCalendar(data.event.date);
 
   const renderPerson = (
     person: typeof bride,
@@ -501,6 +504,48 @@ export function SoganBody({
                 </article>
               </div>
             ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* 4b. Kalender Mini — Dina Kang Ditunggu (tanggal dari form admin) */}
+      {miniCalendar ? (
+        <section className={styles.section}>
+          <span className={styles.elemFloraSmallTR} aria-hidden="true" />
+          <SectionDivider />
+          <p className={styles.eyebrow}>{titles.calendar[0]}</p>
+          <h2 className={styles.title}>{titles.calendar[1]}</h2>
+          <div
+            className={`${styles.panel} ${styles.calendarCard}`}
+            data-reveal
+            role="img"
+            aria-label={`Kalender ${miniCalendar.monthName} ${miniCalendar.year}, hari acara tanggal ${miniCalendar.day}`}
+          >
+            <DiamondCrest className={styles.cardCrest} />
+            <p className={styles.calendarMonth}>
+              {miniCalendar.monthName} <span>{miniCalendar.year}</span>
+            </p>
+            <div className={styles.calendarGrid} aria-hidden="true">
+              {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => (
+                <span key={d} className={styles.calendarHead}>{d}</span>
+              ))}
+              {miniCalendar.cells.map((day, i) =>
+                day === null ? (
+                  <span key={`blank-${i}`} />
+                ) : (
+                  <span
+                    key={day}
+                    className={`${styles.calendarDay} ${day === miniCalendar.day ? styles.calendarDayMark : ""}`}
+                  >
+                    {day}
+                  </span>
+                )
+              )}
+            </div>
+            <p className={styles.copy}>
+              {miniCalendar.weekdayName} · {miniCalendar.displayDate}
+            </p>
+            <DiamondCrest className={styles.cardCrestBottom} />
           </div>
         </section>
       ) : null}

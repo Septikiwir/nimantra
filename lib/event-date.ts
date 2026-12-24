@@ -33,6 +33,65 @@ export function parseWeddingDate(dateValue?: string | null, timeText?: string | 
   return Number.isNaN(parsed.getTime()) ? new Date(NaN) : parsed;
 }
 
+export interface MiniCalendar {
+  year: number;
+  /** 0-based month index (0 = Januari). */
+  month: number;
+  monthName: string;
+  /** Event day-of-month taken verbatim from the stored YYYY-MM-DD date. */
+  day: number;
+  weekdayName: string;
+  /** "26 September 2026" — derived from the same stored date, never free text. */
+  displayDate: string;
+  /** Monday-first cells; null = leading blank before the 1st. */
+  cells: (number | null)[];
+}
+
+const MONTHS_ID = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+const WEEKDAYS_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+/**
+ * Build the mini calendar for the event month from the date chosen in the
+ * admin form (`event.date`, stored as YYYY-MM-DD). Everything shown — month,
+ * marked day, weekday, caption — is derived from that one value so the
+ * calendar can never disagree with the form, even if the free-text
+ * displayDate/day fields were edited manually. Computed in UTC so the
+ * guest's timezone cannot shift the marked day. Returns null for a missing
+ * or non-existent date (e.g. 2027-02-29).
+ */
+export function buildMiniCalendar(dateValue?: string | null): MiniCalendar | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(String(dateValue ?? "").trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const probe = new Date(Date.UTC(year, month, day));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month ||
+    probe.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  const firstWeekday = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return {
+    year,
+    month,
+    monthName: MONTHS_ID[month],
+    day,
+    weekdayName: WEEKDAYS_ID[probe.getUTCDay()],
+    displayDate: `${day} ${MONTHS_ID[month]} ${year}`,
+    cells: [
+      ...Array.from({ length: firstWeekday }, () => null),
+      ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+    ],
+  };
+}
+
 function formatUtc(date: Date): string {
   return date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 }
