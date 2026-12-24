@@ -1,15 +1,40 @@
 "use client";
 
 /**
- * Beludru — porting prototipe final yang disetujui user
- * (beludru-burgundy.html): aset SVG/CSS dan timeline 9,5 detik
- * prototipe apa adanya; komponen ini hanya mengikatnya ke data undangan
- * (nama/tanggal/kota/tamu) dan fase engine (cover/playing/settled).
- * Cover = keadaan awal prototipe, playing = .stage.playing (padanan
- * .main prototipe), settled = frame akhir timeline lalu diam.
+ * Beludru Burgundy versi baru — "Tirai Beludru Terbelah, Menuju
+ * Ballroom Taman Istana":
+ * - Cover terkunci: ballroom taman istana + chandelier + mawar
+ *   (`landscape-v2.webp`) + bingkai tirai beludru/peony
+ *   (`frame-v2.webp`, tengah krem, multiply); teks berkumpul di
+ *   tengah layar seperti Sogan — monogram, "The Wedding Of", nama,
+ *   tamu, tombol Buka Undangan — satu kelompok tengah, bukan
+ *   disebar atas-bawah, tanpa tanggal/kota/kartu tamu di cover
+ *   (aturan user 2026-12-24). Tanggal/kota tampil di panel akhir.
+ * - Klik: cover terangkat, seam cahaya menyala di celah tengah,
+ *   gerbang tirai beludru ballroom simetris bermedali chandelier
+ *   (`threshold-v2.webp`, separuh kiri dicerminkan persis, satu file
+ *   dibelah clip-path 50%) terbelah dua, kamera masuk parallax
+ *   3 lapis ke ballroom taman istana (landscape lambat, frame
+ *   sedang, sudut peony foreground tercepat keluar), kupu-kupu SVG
+ *   melintas jalur Bezier, lanskap ditahan tanpa teks, panel akhir
+ *   frosted border ganda (pathLength=100) mendarat diam.
+ * - Warna UI cerah ceria sesuai tema ballroom: burgundy cerah
+ *   #b3123f, coral #ff7a5c, emas #c99700, pink peony #f28bb4,
+ *   teal aksen #0f766e, krem — tidak monokrom gelap.
+ * - Satu fungsi apply(t) requestAnimationFrame; TOTAL 9,5 detik,
+ *   engine membuka scroll 8,9 dan settle 9,5 (pola wekita).
+ *   Klik/wheel/touch saat playing = skip; reduced-motion settled.
  */
 
-import { useId, useSyncExternalStore, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+  type RefObject,
+} from "react";
+import Image from "next/image";
 import styles from "./beludru.module.css";
 
 export type BeludruPhase = "cover" | "playing" | "settled";
@@ -31,9 +56,279 @@ export interface BeludruStageProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
+const TOTAL = 9.5;
+
+const GOLD_MOTES = [
+  { left: "10%", top: "84%", size: 4, delay: "0s", dur: "7.5s" },
+  { left: "22%", top: "90%", size: 3, delay: "1.2s", dur: "8.8s" },
+  { left: "34%", top: "78%", size: 5, delay: "0.4s", dur: "7.2s" },
+  { left: "48%", top: "92%", size: 3.5, delay: "2.1s", dur: "9.4s" },
+  { left: "61%", top: "82%", size: 4.5, delay: "0.9s", dur: "8.0s" },
+  { left: "73%", top: "88%", size: 3, delay: "1.7s", dur: "7.8s" },
+  { left: "86%", top: "76%", size: 5, delay: "2.6s", dur: "8.6s" },
+  { left: "15%", top: "54%", size: 3.5, delay: "3.1s", dur: "9.0s" },
+  { left: "82%", top: "52%", size: 4, delay: "1.5s", dur: "7.6s" },
+  { left: "28%", top: "40%", size: 3, delay: "2.8s", dur: "9.8s" },
+  { left: "70%", top: "36%", size: 4.5, delay: "0.6s", dur: "8.4s" },
+  { left: "92%", top: "64%", size: 3, delay: "3.4s", dur: "9.2s" },
+  { left: "6%", top: "66%", size: 4, delay: "1.9s", dur: "8.2s" },
+  { left: "52%", top: "68%", size: 3.5, delay: "2.4s", dur: "7.9s" },
+] as const;
+
+const PEONY_PETALS = [
+  { left: "12%", delay: "0s", dur: "9.5s", size: 14, color: "#ff9d85" },
+  { left: "28%", delay: "2.2s", dur: "11.2s", size: 11, color: "#f2b705" },
+  { left: "48%", delay: "1.1s", dur: "10.4s", size: 13, color: "#ff7a5c" },
+  { left: "68%", delay: "3.6s", dur: "9.8s", size: 12, color: "#f28bb4" },
+  { left: "84%", delay: "0.5s", dur: "11.6s", size: 14, color: "#fff3e0" },
+  { left: "58%", delay: "4.8s", dur: "10.8s", size: 10, color: "#fbc2d4" },
+] as const;
+
+interface StageRefs {
+  root: HTMLElement;
+  cover: HTMLDivElement | null;
+  seam: HTMLDivElement | null;
+  lamp: HTMLDivElement | null;
+  lampRays: HTMLDivElement | null;
+  halfL: HTMLDivElement | null;
+  halfR: HTMLDivElement | null;
+  gateWrap: HTMLDivElement | null;
+  landscape: HTMLDivElement | null;
+  frame: HTMLDivElement | null;
+  fg: HTMLDivElement | null;
+  butterfly: HTMLDivElement | null;
+  butterflies: Array<HTMLDivElement | null>;
+  oval: HTMLDivElement | null;
+  borderOuter: SVGRectElement | null;
+  borderInner: SVGRectElement | null;
+  crestTop: HTMLDivElement | null;
+  crestBottom: HTMLDivElement | null;
+  panelText: HTMLDivElement | null;
+}
+
+function clamp01(v: number) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+function seg(t: number, a: number, b: number) {
+  return clamp01((t - a) / (b - a));
+}
+function easeInOut(p: number) {
+  return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+}
+function easeOut(p: number) {
+  return 1 - Math.pow(1 - p, 3);
+}
+
+function apply(t: number, r: StageRefs) {
+  const W = r.root.clientWidth || 390;
+  const H = r.root.clientHeight || 694;
+
+  /* 1. Cover terangkat, gerbang tirai beludru terungkap */
+  const cp = easeInOut(seg(t, 0, 0.9));
+  if (r.cover) {
+    r.cover.style.transform = `translateY(${-cp * 5}%) scale(${1 + cp * 0.03})`;
+    r.cover.style.opacity = String(1 - cp);
+    r.cover.style.pointerEvents = cp > 0.25 ? "none" : "auto";
+    r.cover.style.visibility = cp >= 1 ? "hidden" : "visible";
+  }
+
+  /* 2. Seam cahaya pagi menyala di celah tengah tirai beludru */
+  const seamIn = seg(t, 0.4, 1.25);
+  const seamOut = seg(t, 1.35, 2.9);
+  if (r.seam) {
+    r.seam.style.opacity = String(seamIn * (1 - seamOut) * 0.95);
+    r.seam.style.transform = `translateX(-50%) scaleX(${1 + seamOut * 4.2})`;
+  }
+
+  /* 3. Gerbang tirai beludru terbelah simetris clip-path 50% */
+  const sp = easeInOut(seg(t, 0.95, 3.5));
+  const tremble =
+    t > 0.65 && t < 1.0
+      ? Math.sin(t * 48) * 0.25 * Math.sin(seg(t, 0.65, 1.0) * Math.PI)
+      : 0;
+  if (r.gateWrap) {
+    r.gateWrap.style.opacity = String(1 - seg(t, 2.6, 3.9));
+    r.gateWrap.style.visibility = sp >= 0.99 ? "hidden" : "visible";
+  }
+  if (r.halfL) {
+    r.halfL.style.transform = `translate3d(${(-sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(-sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+  if (r.halfR) {
+    r.halfR.style.transform = `translate3d(${(sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+
+  /* 4. Kamera masuk ballroom taman istana — parallax 3 lapis:
+   *    landscape (background, lambat), frame (midground, sedang),
+   *    sudut bambu (foreground, tercepat membesar & keluar). */
+  const cam = easeInOut(seg(t, 0.95, 5.4));
+  if (r.landscape) {
+    r.landscape.style.transform = `scale(${(1.02 + cam * 0.08).toFixed(3)}) translate3d(0, ${(-cam * 1.4).toFixed(2)}%, 0)`;
+    r.landscape.style.opacity = String(1 - seg(t, 6.4, 8.6) * 0.06);
+  }
+  if (r.lamp) {
+    r.lamp.style.opacity = String(
+      seg(t, 1.1, 2.6) * (1 - seg(t, 6.6, 8.6) * 0.35) * 0.85
+    );
+  }
+  if (r.lampRays) {
+    r.lampRays.style.opacity = String(
+      seg(t, 1.2, 2.9) * (1 - seg(t, 6.4, 8.6) * 0.45) * 0.48
+    );
+  }
+  const fgP = easeInOut(seg(t, 0.95, 4.6));
+  if (r.fg) {
+    r.fg.style.opacity = String(seg(t, 0.9, 1.7) * (1 - seg(t, 3.2, 4.8)));
+    r.fg.style.transform = `scale(${(1 + fgP * 0.55).toFixed(3)})`;
+    r.fg.style.visibility = fgP >= 0.99 ? "hidden" : "visible";
+  }
+
+  /* 5. Frame mekar dari tepi (multiply, tengah krem transparan) */
+  const fp = easeOut(seg(t, 2.9, 5.6));
+  if (r.frame) {
+    r.frame.style.opacity = String(fp);
+    r.frame.style.transform = `scale(${(1.14 - fp * 0.14).toFixed(3)})`;
+  }
+
+  /* 6. Kupu-kupu besar melintasi ballroom taman istana (jalur Bezier) */
+  const butterflyP = seg(t, 3.9, 6.9);
+  if (r.butterfly) {
+    if (butterflyP > 0 && butterflyP < 1) {
+      const q = 1 - butterflyP;
+      const x = (q * q * -0.08 + 2 * q * butterflyP * 0.46 + butterflyP * butterflyP * 1.12) * W;
+      const y =
+        (q * q * 0.62 + 2 * q * butterflyP * 0.3 + butterflyP * butterflyP * 0.18) * H +
+        Math.sin(butterflyP * Math.PI * 5) * 9;
+      r.butterfly.style.opacity = String(Math.min(1, butterflyP * 6, (1 - butterflyP) * 5));
+      r.butterfly.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(56 + butterflyP * 20).toFixed(1)}deg) scale(${(0.85 + butterflyP * 0.25).toFixed(3)})`;
+    } else {
+      r.butterfly.style.opacity = "0";
+    }
+  }
+
+  /* 7. Kupu-kupu kecil menyusul (Bezier) */
+  const butterflySpecs = [
+    { start: 3.6, end: 7.4, x0: 0.16, y0: 0.3, cx: 0.42, cy: 0.16, x1: 0.88, y1: 0.24, s: 0.92 },
+    { start: 4.2, end: 7.8, x0: 0.84, y0: 0.48, cx: 0.56, cy: 0.34, x1: 0.1, y1: 0.26, s: 0.74 },
+    { start: 4.8, end: 8.1, x0: 0.8, y0: 0.76, cx: 0.56, cy: 0.6, x1: 0.18, y1: 0.64, s: 0.64 },
+  ];
+  r.butterflies.forEach((el, i) => {
+    if (!el) return;
+    const spec = butterflySpecs[i];
+    const bp = seg(t, spec.start, spec.end);
+    if (bp > 0 && bp < 1) {
+      const q = 1 - bp;
+      const x =
+        (q * q * spec.x0 + 2 * q * bp * spec.cx + bp * bp * spec.x1) * W;
+      const y =
+        (q * q * spec.y0 + 2 * q * bp * spec.cy + bp * bp * spec.y1) * H +
+        Math.sin(bp * Math.PI * 6) * 8;
+      const flip = spec.x1 < spec.x0 ? -1 : 1;
+      el.style.opacity = String(Math.min(1, bp * 6, (1 - bp) * 5) * 0.95);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${spec.s * flip}, ${spec.s}) rotate(${(Math.sin(bp * Math.PI * 5) * 12).toFixed(1)}deg)`;
+    } else {
+      el.style.opacity = "0";
+    }
+  });
+
+  /* 8. Ballroom taman istana ditahan tanpa teks, lalu panel frosted border ganda
+   *    pathLength=100 mendarat diam (selesai sebelum settle 9,5). */
+  const ovalFade = easeOut(seg(t, 6.4, 7.7));
+  const drawOuter = easeInOut(seg(t, 6.7, 9.15));
+  const drawInner = easeInOut(seg(t, 6.45, 8.9));
+  const crestFade = easeOut(seg(t, 8.4, 9.4));
+  const textFade = easeOut(seg(t, 7.3, 8.7));
+
+  if (r.oval) {
+    r.oval.style.opacity = String(ovalFade);
+    r.oval.style.transform = `scale(${(0.94 + ovalFade * 0.06).toFixed(3)})`;
+  }
+  if (r.borderOuter) {
+    r.borderOuter.style.strokeDashoffset = String(
+      (100 * (1 - drawOuter)).toFixed(2)
+    );
+  }
+  if (r.borderInner) {
+    r.borderInner.style.strokeDashoffset = String(
+      (100 * (1 - drawInner)).toFixed(2)
+    );
+  }
+  if (r.crestTop) {
+    r.crestTop.style.opacity = String(crestFade);
+    r.crestTop.style.transform = `translate(-50%, -50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
+  }
+  if (r.crestBottom) {
+    r.crestBottom.style.opacity = String(crestFade);
+    r.crestBottom.style.transform = `translate(-50%, 50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
+  }
+  if (r.panelText) {
+    r.panelText.style.opacity = String(textFade);
+    r.panelText.style.transform = `translate3d(0, ${((1 - textFade) * 12).toFixed(1)}px, 0)`;
+  }
+}
+
+/**
+ * Kupu-kupu ballroom orisinal (tampak atas, kepala di atas): sayap
+ * atas burgundy-coral dan sayap bawah pink peony bertepi emas,
+ * grup kiri/kanan terpisah mengepak ke arah badan dari pangkalnya,
+ * badan ramping burgundy gelap, antena melengkung berujung emas,
+ * bintik teal di sayap bawah.
+ */
+function BallroomButterfly() {
+  return (
+    <svg viewBox="0 0 120 96" fill="none" aria-hidden="true">
+      <g className={styles.bWingL}>
+        <path d="M58 34 C40 8 14 2 6 16 C-1 29 16 44 56 44 Z" fill="#ff7a5c" fillOpacity="0.92" stroke="#b3123f" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M56 48 C34 44 12 52 14 68 C16 84 42 82 57 58 Z" fill="#f28bb4" fillOpacity="0.92" stroke="#b3123f" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M54 38 C38 24 22 16 12 18 M53 52 C38 54 26 60 22 68" stroke="#c99700" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
+        <circle cx="24" cy="30" r="4.6" fill="#fbc2d4" stroke="#c99700" strokeWidth="1" />
+        <circle cx="32" cy="66" r="3.6" fill="#0f766e" stroke="#0b4f4a" strokeWidth="0.9" />
+        <circle cx="44" cy="26" r="2.6" fill="#ffe9a8" />
+      </g>
+      <g className={styles.bWingR}>
+        <path d="M62 34 C80 8 106 2 114 16 C121 29 104 44 64 44 Z" fill="#ff7a5c" fillOpacity="0.92" stroke="#b3123f" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M64 48 C86 44 108 52 106 68 C104 84 78 82 63 58 Z" fill="#f28bb4" fillOpacity="0.92" stroke="#b3123f" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M66 38 C82 24 98 16 108 18 M67 52 C82 54 94 60 98 68" stroke="#c99700" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
+        <circle cx="96" cy="30" r="4.6" fill="#fbc2d4" stroke="#c99700" strokeWidth="1" />
+        <circle cx="88" cy="66" r="3.6" fill="#0f766e" stroke="#0b4f4a" strokeWidth="0.9" />
+        <circle cx="76" cy="26" r="2.6" fill="#ffe9a8" />
+      </g>
+      {/* badan + kepala + antena */}
+      <path d="M60 26 C56 44 56 66 60 84 C64 66 64 44 60 26 Z" fill="#6d1030" stroke="#57102c" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M57 44 H63 M57 56 H63 M58 68 H62" stroke="#c99700" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="60" cy="21" r="6" fill="#57102c" />
+      <circle cx="57.6" cy="19.4" r="1.7" fill="#ffffff" opacity="0.9" />
+      <circle cx="62.4" cy="19.4" r="1.7" fill="#ffffff" opacity="0.9" />
+      <path d="M56 16 C48 6 40 3 34 5 M64 16 C72 6 80 3 86 5" stroke="#57102c" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="33" cy="5" r="2.6" fill="#c99700" />
+      <circle cx="87" cy="5" r="2.6" fill="#c99700" />
+    </svg>
+  );
+}
+
 export function BeludruStage(props: BeludruStageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const rootRef = useRef<HTMLElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  const seamRef = useRef<HTMLDivElement>(null);
+  const lampRef = useRef<HTMLDivElement>(null);
+  const lampRaysRef = useRef<HTMLDivElement>(null);
+  const halfLRef = useRef<HTMLDivElement>(null);
+  const halfRRef = useRef<HTMLDivElement>(null);
+  const gateWrapRef = useRef<HTMLDivElement>(null);
+  const landscapeRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const fgRef = useRef<HTMLDivElement>(null);
+  const butterflyRef = useRef<HTMLDivElement>(null);
+  const butterfliesRef = useRef<Array<HTMLDivElement | null>>([]);
+  const ovalRef = useRef<HTMLDivElement>(null);
+  const borderOuterRef = useRef<SVGRectElement>(null);
+  const borderInnerRef = useRef<SVGRectElement>(null);
+  const crestTopRef = useRef<HTMLDivElement>(null);
+  const crestBottomRef = useRef<HTMLDivElement>(null);
+  const panelTextRef = useRef<HTMLDivElement>(null);
+
   const { phase, headingRef } = props;
+
   const reducedMotion = useSyncExternalStore(
     (onChange) => {
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,201 +336,433 @@ export function BeludruStage(props: BeludruStageProps) {
       return () => mq.removeEventListener("change", onChange);
     },
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false,
+    () => false
   );
   const instantSettled = phase === "playing" && reducedMotion;
-  const settled = phase === "settled" || instantSettled;
-  const [monoFirst = "", monoSecond = ""] = props.monogram.split("&").map((s) => s.trim());
+  const isSettled = phase === "settled" || instantSettled;
+
+  const [monoFirst = "", monoSecond = ""] = props.monogram
+    .split("&")
+    .map((s) => s.trim());
+  const coverNameLen = props.brideName.length + props.groomName.length + 3;
+  const coverNameSize = `${Math.min(9.0, 122 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+  const panelNameSize = `${Math.min(10.8, 134 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const refs: StageRefs = {
+      root,
+      cover: coverRef.current,
+      seam: seamRef.current,
+      lamp: lampRef.current,
+      lampRays: lampRaysRef.current,
+      halfL: halfLRef.current,
+      halfR: halfRRef.current,
+      gateWrap: gateWrapRef.current,
+      landscape: landscapeRef.current,
+      frame: frameRef.current,
+      fg: fgRef.current,
+      butterfly: butterflyRef.current,
+      butterflies: butterfliesRef.current,
+      oval: ovalRef.current,
+      borderOuter: borderOuterRef.current,
+      borderInner: borderInnerRef.current,
+      crestTop: crestTopRef.current,
+      crestBottom: crestBottomRef.current,
+      panelText: panelTextRef.current,
+    };
+    if (phase === "cover") {
+      apply(0, refs);
+      return;
+    }
+    if (phase === "settled" || instantSettled) {
+      apply(TOTAL, refs);
+      return;
+    }
+
+    let raf = 0;
+    const startAt = performance.now();
+    const step = (now: number) => {
+      const t = (now - startAt) / 1000;
+      if (t >= TOTAL) {
+        apply(TOTAL, refs);
+        return;
+      }
+      apply(t, refs);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, instantSettled]);
 
   return (
     <section
-      className={`${styles.stage}${phase === "playing" && !instantSettled ? ` ${styles.playing}` : ""}${settled ? ` ${styles.sSettled}` : ""}`}
+      ref={rootRef}
+      className={`${styles.stage}${isSettled ? ` ${styles.sSettled}` : ""}`}
       aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
       onClick={phase === "playing" ? props.onSkip : undefined}
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
+      {/* Lapis background: ballroom taman istana + chandelier */}
+      <div className={styles.landscapeLayer} ref={landscapeRef} aria-hidden="true">
+        <div className={styles.landscapeLive}>
+          <Image
+            src="/templates/beludru-burgundy/landscape-v2.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich}`}
+          />
+          <div className={styles.chandelierGlowL} />
+          <div className={styles.chandelierGlowR} />
+        </div>
+      </div>
 
+      {/* Pendaran lampu chandelier menyapu ballroom taman istana */}
+      <div className={styles.lampGlow} ref={lampRef} aria-hidden="true" />
+      <div className={styles.lampRays} ref={lampRaysRef} aria-hidden="true" />
 
+      {/* Lapis midground: bingkai (multiply, tengah krem) */}
+      <div className={styles.frameLayer} ref={frameRef} aria-hidden="true">
+        <div className={styles.frameLive}>
+          <Image
+            src="/templates/beludru-burgundy/frame-v2.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateFrameRich}`}
+          />
+        </div>
+      </div>
 
-<svg className={`${styles.panggung}`} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id={`${uid}-tamanMalam`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#241228" /><stop offset=".55" stopColor="#3d1630" /><stop offset="1" stopColor="#57203c" />
-</linearGradient>
-<linearGradient id={`${uid}-lantaiKayu`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#8a5f3d" /><stop offset="1" stopColor="#4c2f1e" />
-</linearGradient>
-<radialGradient id={`${uid}-pijarEmas`}><stop offset="0" stopColor="#ffe9b0" stopOpacity=".8" />
-<stop offset=".5" stopColor="#e8c476" stopOpacity=".28" /><stop offset="1" stopColor="#e8c476" stopOpacity="0" /></radialGradient>
-<symbol id={`${uid}-rumbai`} viewBox="0 0 10 16"><path d="M5,0 l4,7 q-1,7 -4,9 q-3,-2 -4,-9 Z" /></symbol>
-<symbol id={`${uid}-kristal`} viewBox="0 0 10 16"><path d="M5,0 L9,6 L5,16 L1,6 Z" /></symbol>
-<symbol id={`${uid}-sulur`} viewBox="0 0 24 24"><path d="M12,22 q-10,-2 -9,-11 q1,-8 9,-8 q7,0 7,6 q0,5 -5,5 q-4,0 -4,-4" fill="none" strokeWidth="2.6" stroke="currentColor" /></symbol>
-<clipPath id={`${uid}-klipTirai`}><path d="M52,150 L338,150 L338,700 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 Z" /></clipPath>
-</defs>
+      {/* Lapis foreground parallax: sudut bambu empat penjuru */}
+      <div className={styles.fgLayer} ref={fgRef} aria-hidden="true">
+        <span className={`${styles.fgCorner} ${styles.fgTL}`} />
+        <span className={`${styles.fgCorner} ${styles.fgTR}`} />
+        <span className={`${styles.fgCorner} ${styles.fgBL}`} />
+        <span className={`${styles.fgCorner} ${styles.fgBR}`} />
+      </div>
 
+      {/* Serbuk emas chandelier melayang di ballroom taman istana */}
+      <div className={styles.moteField} aria-hidden="true">
+        {GOLD_MOTES.map((m, i) => (
+          <span
+            key={i}
+            className={styles.mote}
+            style={
+              {
+                left: m.left,
+                top: m.top,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDelay: m.delay,
+                animationDuration: m.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
-<g className={`${styles.lapisanBg}`}>
-<rect width="390" height="844" fill={`url(#${uid}-tamanMalam)`} />
-<circle cx="68" cy="179" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="105" cy="232" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="142" cy="285" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="179" cy="338" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="216" cy="391" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="253" cy="444" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="290" cy="197" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="327" cy="250" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="364" cy="303" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="41" cy="356" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="78" cy="409" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="115" cy="162" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="152" cy="215" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="189" cy="268" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="226" cy="321" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="263" cy="374" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="300" cy="427" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="337" cy="180" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="374" cy="233" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="51" cy="286" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="88" cy="339" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="125" cy="392" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="162" cy="445" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="199" cy="198" r="1.6" fill="#f3e7d3" opacity=".8" /><circle cx="236" cy="251" r="2.6" fill="#f3e7d3" opacity=".8" /><circle cx="273" cy="304" r="1.6" fill="#f3e7d3" opacity=".8" />
-<circle cx="300" cy="196" r="26" fill="#f3e7d3" />
-<circle cx="288" cy="188" r="23" fill="#2c1430" />
-<path d="M150,470 l45,-58 l45,58 Z" fill="#1d0f22" />
-<rect x="162" y="470" width="66" height="66" fill="#1d0f22" />
-<rect x="186" y="492" width="18" height="44" fill="#e8c476" opacity=".9" />
-<path d="M138,470 q57,-20 114,0" fill="none" stroke="#c6a15b" strokeWidth="4" />
-<path d="M20,560 q-6,-150 40,-240 q10,90 26,150 q14,-70 30,-104 q8,110 -6,194 Z" fill="#170b1c" />
-<path d="M370,560 q6,-150 -40,-240 q-10,90 -26,150 q-14,-70 -30,-104 q-8,110 6,194 Z" fill="#170b1c" />
-<circle cx="52" cy="352" r="46" fill="#170b1c" /><circle cx="96" cy="392" r="36" fill="#170b1c" /><circle cx="338" cy="352" r="46" fill="#170b1c" /><circle cx="294" cy="392" r="36" fill="#170b1c" /><ellipse cx="195" cy="566" rx="210" ry="42" fill="#1d0f22" />
-<ellipse cx="90" cy="548" rx="80" ry="30" fill="#241228" />
-<ellipse cx="304" cy="548" rx="80" ry="30" fill="#241228" />
-</g>
+      {/* Kelopak peony gugur saat settled */}
+      <div className={styles.petalField} aria-hidden="true">
+        {PEONY_PETALS.map((p, i) => (
+          <span
+            key={i}
+            className={styles.petal}
+            style={
+              {
+                left: p.left,
+                width: `${p.size}px`,
+                height: `${Math.round(p.size * 0.68)}px`,
+                background: p.color,
+                animationDelay: p.delay,
+                animationDuration: p.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
+      {/* Gerbang tirai beludru terbelah dari tengah */}
+      <div className={styles.gateWrap} ref={gateWrapRef} aria-hidden="true">
+        <div className={`${styles.gateHalf} ${styles.gateHalfL}`} ref={halfLRef}>
+          <Image
+            src="/templates/beludru-burgundy/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+        <div className={`${styles.gateHalf} ${styles.gateHalfR}`} ref={halfRRef}>
+          <Image
+            src="/templates/beludru-burgundy/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+      </div>
 
-<g className={`${styles.lapisanMid}`}>
-<polygon points="40,560 350,560 390,844 0,844" fill={`url(#${uid}-lantaiKayu)`} />
-<line x1="40" y1="612" x2="350" y2="612" stroke="#3a2415" strokeWidth="3" opacity=".7" />
-<line x1="24" y1="678" x2="366" y2="678" stroke="#3a2415" strokeWidth="4" opacity=".7" />
-<line x1="6" y1="762" x2="384" y2="762" stroke="#3a2415" strokeWidth="5" opacity=".7" />
-<line x1="110" y1="560" x2="70" y2="844" stroke="#3a2415" strokeWidth="3" opacity=".55" />
-<line x1="195" y1="560" x2="195" y2="844" stroke="#3a2415" strokeWidth="3" opacity=".55" />
-<line x1="280" y1="560" x2="320" y2="844" stroke="#3a2415" strokeWidth="3" opacity=".55" />
-<ellipse cx="195" cy="700" rx="180" ry="60" fill={`url(#${uid}-pijarEmas)`} />
-<rect x="52" y="714" width="286" height="12" rx="6" fill="#2c1a10" />
-<circle className={`${styles.lampuKaki}`} cx="66.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"0.00s"}} /><circle className={`${styles.lampuKaki}`} cx="98.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"0.14s"}} /><circle className={`${styles.lampuKaki}`} cx="130.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"0.28s"}} /><circle className={`${styles.lampuKaki}`} cx="162.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"0.42s"}} /><circle className={`${styles.lampuKaki}`} cx="194.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"0.56s"}} /><circle className={`${styles.lampuKaki}`} cx="226.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"0.70s"}} /><circle className={`${styles.lampuKaki}`} cx="258.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"0.84s"}} /><circle className={`${styles.lampuKaki}`} cx="290.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"0.98s"}} /><circle className={`${styles.lampuKaki}`} cx="322.0" cy="706.0" r="6" fill="#ffe9b0" style={{animationDelay:"1.12s"}} />
-</g>
+      {/* Celah cahaya di tengah tirai beludru */}
+      <div className={styles.seamGlow} ref={seamRef} aria-hidden="true" />
 
+      {/* Kupu-kupu besar melintasi ballroom taman istana (jalur Bezier) */}
+      <div className={styles.butterflyMain} ref={butterflyRef} aria-hidden="true">
+        <BallroomButterfly />
+      </div>
 
-<g className={`${styles.tirai}`}>
-<g clipPath={`url(#${uid}-klipTirai)`}>
-<rect x="52" y="150" width="286" height="560" fill="#5e1224" />
-<rect x="52" y="150" width="24" height="556" fill="#4c0e1e" /><rect x="66" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="52" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="75" y="150" width="24" height="556" fill="#7d1f38" /><rect x="89" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="75" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="98" y="150" width="24" height="556" fill="#5e1224" /><rect x="112" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="98" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="121" y="150" width="24" height="556" fill="#8a2440" /><rect x="135" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="121" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="144" y="150" width="24" height="556" fill="#5e1224" /><rect x="158" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="144" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="167" y="150" width="24" height="556" fill="#7d1f38" /><rect x="181" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="167" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="190" y="150" width="24" height="556" fill="#4c0e1e" /><rect x="204" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="190" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="213" y="150" width="24" height="556" fill="#7d1f38" /><rect x="227" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="213" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="236" y="150" width="24" height="556" fill="#5e1224" /><rect x="250" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="236" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="259" y="150" width="24" height="556" fill="#8a2440" /><rect x="273" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="259" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="282" y="150" width="24" height="556" fill="#5e1224" /><rect x="296" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="282" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="305" y="150" width="24" height="556" fill="#7d1f38" /><rect x="319" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="305" y="150" width="3" height="556" fill="#2c0714" opacity=".55" /><rect x="328" y="150" width="24" height="556" fill="#4c0e1e" /><rect x="342" y="150" width="4" height="556" fill="#c65a74" opacity=".35" /><rect x="328" y="150" width="3" height="556" fill="#2c0714" opacity=".55" />
-<g className={`${styles.lipatanNaik}`} opacity="0"><path d="M56,300 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0" fill="none" stroke="#a83a55" strokeWidth="7" opacity=".65" /><path d="M56,300 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0" fill="none" stroke="#3d0a18" strokeWidth="2.4" opacity=".6" transform="translate(0,7)" /><path d="M56,372 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0" fill="none" stroke="#a83a55" strokeWidth="7" opacity=".65" /><path d="M56,372 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0" fill="none" stroke="#3d0a18" strokeWidth="2.4" opacity=".6" transform="translate(0,7)" /><path d="M56,444 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0" fill="none" stroke="#a83a55" strokeWidth="7" opacity=".65" /><path d="M56,444 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0 q17,30 35,0" fill="none" stroke="#3d0a18" strokeWidth="2.4" opacity=".6" transform="translate(0,7)" /></g>
-<rect x="52" y="150" width="286" height="60" fill="#3d0a18" opacity=".55" />
-</g>
-<path d="M52,150 L338,150 L338,700 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 q-18,38 -36,0 Z" fill="none" stroke="#c6a15b" strokeWidth="4" />
-<use href={`#${uid}-rumbai`} x="61" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="79" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="97" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="115" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="133" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="151" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="169" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="187" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="205" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="223" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="241" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="259" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="277" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="295" y="726" width="10" height="18" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="313" y="726" width="10" height="18" fill="#c6a15b" />
-</g>
+      {/* Kupu-kupu kecil menyusul */}
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className={styles.butterfly}
+          ref={(el) => {
+            butterfliesRef.current[i] = el;
+          }}
+          aria-hidden="true"
+        >
+          <BallroomButterfly />
+        </div>
+      ))}
 
+      {/* Kupu-kupu ambient menetap di sekitar panel akhir */}
+      <div className={styles.ambientButterflies} aria-hidden="true">
+        {[styles.ambientButterfly1, styles.ambientButterfly2].map((cls, i) => (
+          <div key={i} className={cls}>
+            <BallroomButterfly />
+          </div>
+        ))}
+      </div>
 
-<g className={`${styles.proscenium}`}>
-<path fillRule="evenodd" fill="#3d0a18" d="M0,0 H390 V844 H0 Z M54,844 V316 Q54,128 195,112 Q336,128 336,316 V844 Z" />
-<path d="M54,844 V316 Q54,128 195,112 Q336,128 336,316 V844" fill="none" stroke="#c6a15b" strokeWidth="7" />
-<path d="M70,844 V322 Q70,146 195,130 Q320,146 320,322 V844" fill="none" stroke="#8a6d2f" strokeWidth="3" />
-<use href={`#${uid}-sulur`} x="16" y="150" width="30" height="30" color="#c6a15b" />
-<use href={`#${uid}-sulur`} x="344" y="150" width="30" height="30" color="#c6a15b" />
-<use href={`#${uid}-sulur`} x="16" y="700" width="30" height="30" color="#c6a15b" />
-<use href={`#${uid}-sulur`} x="344" y="700" width="30" height="30" color="#c6a15b" />
-<circle cx="195" cy="104" r="13" fill="#c6a15b" />
-<use href={`#${uid}-sulur`} x="180" y="72" width="30" height="30" color="#c6a15b" />
-</g>
-<g className={`${styles.balkonFg}`}><path d="M0,292 L62,306 L62,378 L0,396 Z" fill="#4c0e1e" /><path d="M0,300 L62,314 L62,332 L0,320 Z" fill="#8a2440" /><path d="M0,292 L62,306" stroke="#c6a15b" strokeWidth="6" /><path d="M0,388 L62,372" stroke="#c6a15b" strokeWidth="4" /><use href={`#${uid}-sulur`} x="1" y="336" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="16" y="336" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="32" y="336" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="47" y="336" width="18" height="18" color="#c6a15b" opacity=".9" /><path d="M0,428 L58,442 L58,514 L0,532 Z" fill="#4c0e1e" /><path d="M0,436 L58,450 L58,468 L0,456 Z" fill="#8a2440" /><path d="M0,428 L58,442" stroke="#c6a15b" strokeWidth="6" /><path d="M0,524 L58,508" stroke="#c6a15b" strokeWidth="4" /><use href={`#${uid}-sulur`} x="1" y="472" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="15" y="472" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="29" y="472" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="43" y="472" width="18" height="18" color="#c6a15b" opacity=".9" /><path d="M0,564 L54,578 L54,650 L0,668 Z" fill="#4c0e1e" /><path d="M0,572 L54,586 L54,604 L0,592 Z" fill="#8a2440" /><path d="M0,564 L54,578" stroke="#c6a15b" strokeWidth="6" /><path d="M0,660 L54,644" stroke="#c6a15b" strokeWidth="4" /><use href={`#${uid}-sulur`} x="1" y="608" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="14" y="608" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="26" y="608" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="39" y="608" width="18" height="18" color="#c6a15b" opacity=".9" /><path d="M390,292 L328,306 L328,378 L390,396 Z" fill="#4c0e1e" /><path d="M390,300 L328,314 L328,332 L390,320 Z" fill="#8a2440" /><path d="M390,292 L328,306" stroke="#c6a15b" strokeWidth="6" /><path d="M390,388 L328,372" stroke="#c6a15b" strokeWidth="4" /><use href={`#${uid}-sulur`} x="371" y="336" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="356" y="336" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="340" y="336" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="325" y="336" width="18" height="18" color="#c6a15b" opacity=".9" /><path d="M390,428 L332,442 L332,514 L390,532 Z" fill="#4c0e1e" /><path d="M390,436 L332,450 L332,468 L390,456 Z" fill="#8a2440" /><path d="M390,428 L332,442" stroke="#c6a15b" strokeWidth="6" /><path d="M390,524 L332,508" stroke="#c6a15b" strokeWidth="4" /><use href={`#${uid}-sulur`} x="371" y="472" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="357" y="472" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="343" y="472" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="329" y="472" width="18" height="18" color="#c6a15b" opacity=".9" /><path d="M390,564 L336,578 L336,650 L390,668 Z" fill="#4c0e1e" /><path d="M390,572 L336,586 L336,604 L390,592 Z" fill="#8a2440" /><path d="M390,564 L336,578" stroke="#c6a15b" strokeWidth="6" /><path d="M390,660 L336,644" stroke="#c6a15b" strokeWidth="4" /><use href={`#${uid}-sulur`} x="371" y="608" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="358" y="608" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="346" y="608" width="18" height="18" color="#c6a15b" opacity=".9" /><use href={`#${uid}-sulur`} x="333" y="608" width="18" height="18" color="#c6a15b" opacity=".9" /></g>
+      {/* Panel akhir frosted + border ganda burgundy/emas-coral */}
+      <section
+        className={styles.panelWrap}
+        aria-label="Panel nama mempelai"
+        aria-hidden={phase === "cover"}
+        inert={phase !== "settled" && !instantSettled}
+      >
+        <div className={styles.oval} ref={ovalRef}>
+          <div className={styles.ovalSheen} aria-hidden="true" />
 
+          <svg
+            className={styles.ovalFrameSvg}
+            viewBox="0 0 280 460"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={`${uid}-velvetGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#b3123f" />
+                <stop offset="55%" stopColor="#6d1030" />
+                <stop offset="100%" stopColor="#0f766e" />
+              </linearGradient>
+              <linearGradient id={`${uid}-goldGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#c99700" />
+                <stop offset="50%" stopColor="#f2b705" />
+                <stop offset="100%" stopColor="#ff7a5c" />
+              </linearGradient>
+            </defs>
+            <rect
+              ref={borderOuterRef}
+              x="5"
+              y="5"
+              width="270"
+              height="450"
+              rx="130"
+              ry="130"
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-velvetGrad)`}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+            <rect
+              ref={borderInnerRef}
+              x="12"
+              y="12"
+              width="256"
+              height="436"
+              rx="123"
+              ry="123"
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-goldGrad)`}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+          </svg>
 
-<g className={`${styles.valance}`}>
-<path d="M40,96 L350,96 L350,150 q-19,34 -39,0 q-19,34 -39,0 q-19,34 -39,0 q-19,34 -38,0 q-19,34 -39,0 q-19,34 -39,0 q-19,34 -39,0 q-19,34 -38,0 Z" fill="#6d1830" />
-<rect x="46" y="96" width="22" height="54" fill="#4c0e1e" /><rect x="59" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="46" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="67" y="96" width="22" height="54" fill="#7d1f38" /><rect x="80" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="67" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="88" y="96" width="22" height="54" fill="#5e1224" /><rect x="101" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="88" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="109" y="96" width="22" height="54" fill="#8a2440" /><rect x="122" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="109" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="130" y="96" width="22" height="54" fill="#5e1224" /><rect x="143" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="130" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="151" y="96" width="22" height="54" fill="#7d1f38" /><rect x="164" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="151" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="172" y="96" width="22" height="54" fill="#4c0e1e" /><rect x="185" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="172" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="193" y="96" width="22" height="54" fill="#7d1f38" /><rect x="206" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="193" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="214" y="96" width="22" height="54" fill="#5e1224" /><rect x="227" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="214" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="235" y="96" width="22" height="54" fill="#8a2440" /><rect x="248" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="235" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="256" y="96" width="22" height="54" fill="#5e1224" /><rect x="269" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="256" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="277" y="96" width="22" height="54" fill="#7d1f38" /><rect x="290" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="277" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="298" y="96" width="22" height="54" fill="#4c0e1e" /><rect x="311" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="298" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="319" y="96" width="22" height="54" fill="#7d1f38" /><rect x="332" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="319" y="96" width="3" height="54" fill="#2c0714" opacity=".55" /><rect x="340" y="96" width="22" height="54" fill="#5e1224" /><rect x="353" y="96" width="3" height="54" fill="#c65a74" opacity=".35" /><rect x="340" y="96" width="3" height="54" fill="#2c0714" opacity=".55" />
-<path d="M40,150 q19,34 38,0 q20,34 39,0 q20,34 39,0 q20,34 39,0 q19,34 38,0 q20,34 39,0 q20,34 39,0 q20,34 39,0" fill="none" stroke="#c6a15b" strokeWidth="4" />
-<use href={`#${uid}-rumbai`} x="53" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="71" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="89" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="107" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="125" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="143" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="161" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="179" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="197" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="215" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="233" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="251" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="269" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="287" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="305" y="166" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbai`} x="323" y="166" width="10" height="16" fill="#c6a15b" />
-</g>
+          {/* Crest bunga peony atas & bawah panel */}
+          <div className={styles.crestTop} ref={crestTopRef} aria-hidden="true">
+            <svg viewBox="0 0 64 30" fill="none">
+              <path d="M4 15H20M44 15H60" stroke="#2a9d8f" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M12 10.5V19.5M52 10.5V19.5" stroke="#c99700" strokeWidth="2" strokeLinecap="round" />
+              <g transform="translate(32 15)">
+                {[0, 72, 144, 216, 288].map((deg) => (
+                  <path
+                    key={deg}
+                    d="M0 -2.5 C5 -6 5.5 -12 1.5 -14.5 C-3 -11.5 -3.2 -5.5 0 -2.5 Z"
+                    fill="#fbc2d4"
+                    stroke="#ff7a5c"
+                    strokeWidth="1.3"
+                    strokeLinejoin="round"
+                    transform={`rotate(${deg})`}
+                  />
+                ))}
+                <circle r="2.8" fill="#f2b705" stroke="#c99700" strokeWidth="1" />
+              </g>
+            </svg>
+          </div>
+          <div className={styles.crestBottom} ref={crestBottomRef} aria-hidden="true">
+            <svg viewBox="0 0 56 26" fill="none">
+              <path d="M3 13H17M39 13H53" stroke="#2a9d8f" strokeWidth="2.2" strokeLinecap="round" />
+              <g transform="translate(28 13)">
+                {[0, 72, 144, 216, 288].map((deg) => (
+                  <path
+                    key={deg}
+                    d="M0 -2 C4 -4.8 4.4 -9.6 1.2 -11.6 C-2.4 -9.2 -2.6 -4.4 0 -2 Z"
+                    fill="#ffe9a8"
+                    stroke="#e8a400"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                    transform={`rotate(${deg})`}
+                  />
+                ))}
+                <circle r="2.2" fill="#ff7a5c" stroke="#8f0f36" strokeWidth="0.9" />
+              </g>
+            </svg>
+          </div>
 
-<g className={`${styles.lampuGantung}`}><g transform="translate(195,-18) scale(0.84)"><ellipse className={`${styles.pijarGantung}`} cx="0" cy="118" rx="118" ry="86" fill={`url(#${uid}-pijarEmas)`} /><line x1="0" y1="-10" x2="0" y2="96" stroke="#c6a15b" strokeWidth="4" /><circle cx="0" cy="96" r="9" fill="#c6a15b" /><path d="M-86,86 Q0,134 86,86" fill="none" stroke="#c6a15b" strokeWidth="4" /><line x1="-86" y1="86" x2="-86" y2="70" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-86" cy="64" r="5" fill="#ffe9b0" /><circle cx="-86" cy="64" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="-64" y1="93" x2="-64" y2="77" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-64" cy="71" r="5" fill="#ffe9b0" /><circle cx="-64" cy="71" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="-43" y1="98" x2="-43" y2="82" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-43" cy="76" r="5" fill="#ffe9b0" /><circle cx="-43" cy="76" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="-22" y1="101" x2="-22" y2="85" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-22" cy="79" r="5" fill="#ffe9b0" /><circle cx="-22" cy="79" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="0" y1="102" x2="0" y2="86" stroke="#f3e7d3" strokeWidth="4" /><circle cx="0" cy="80" r="5" fill="#ffe9b0" /><circle cx="0" cy="80" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="22" y1="101" x2="22" y2="85" stroke="#f3e7d3" strokeWidth="4" /><circle cx="22" cy="79" r="5" fill="#ffe9b0" /><circle cx="22" cy="79" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="43" y1="98" x2="43" y2="82" stroke="#f3e7d3" strokeWidth="4" /><circle cx="43" cy="76" r="5" fill="#ffe9b0" /><circle cx="43" cy="76" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="64" y1="93" x2="64" y2="77" stroke="#f3e7d3" strokeWidth="4" /><circle cx="64" cy="71" r="5" fill="#ffe9b0" /><circle cx="64" cy="71" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="86" y1="86" x2="86" y2="70" stroke="#f3e7d3" strokeWidth="4" /><circle cx="86" cy="64" r="5" fill="#ffe9b0" /><circle cx="86" cy="64" r="13" fill={`url(#${uid}-pijarEmas)`} /><use href={`#${uid}-kristal`} x="-85" y="110" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-72" y="114" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-58" y="118" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-45" y="121" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-32" y="124" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-18" y="125" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-5" y="126" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="8" y="125" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="22" y="124" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="35" y="121" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="48" y="118" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="62" y="114" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="75" y="110" width="10" height="14" fill="#f3e7d3" opacity=".92" /><path d="M-60,120 Q0,168 60,120" fill="none" stroke="#c6a15b" strokeWidth="4" /><line x1="-60" y1="120" x2="-60" y2="104" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-60" cy="98" r="5" fill="#ffe9b0" /><circle cx="-60" cy="98" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="-40" y1="129" x2="-40" y2="113" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-40" cy="107" r="5" fill="#ffe9b0" /><circle cx="-40" cy="107" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="-20" y1="135" x2="-20" y2="119" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-20" cy="113" r="5" fill="#ffe9b0" /><circle cx="-20" cy="113" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="0" y1="136" x2="0" y2="120" stroke="#f3e7d3" strokeWidth="4" /><circle cx="0" cy="114" r="5" fill="#ffe9b0" /><circle cx="0" cy="114" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="20" y1="135" x2="20" y2="119" stroke="#f3e7d3" strokeWidth="4" /><circle cx="20" cy="113" r="5" fill="#ffe9b0" /><circle cx="20" cy="113" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="40" y1="129" x2="40" y2="113" stroke="#f3e7d3" strokeWidth="4" /><circle cx="40" cy="107" r="5" fill="#ffe9b0" /><circle cx="40" cy="107" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="60" y1="120" x2="60" y2="104" stroke="#f3e7d3" strokeWidth="4" /><circle cx="60" cy="98" r="5" fill="#ffe9b0" /><circle cx="60" cy="98" r="13" fill={`url(#${uid}-pijarEmas)`} /><use href={`#${uid}-kristal`} x="-59" y="144" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-48" y="149" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-37" y="153" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-27" y="157" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-16" y="159" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-5" y="160" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="6" y="159" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="17" y="157" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="27" y="153" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="38" y="149" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="49" y="144" width="10" height="14" fill="#f3e7d3" opacity=".92" /><path d="M-34,148 Q0,196 34,148" fill="none" stroke="#c6a15b" strokeWidth="4" /><line x1="-34" y1="148" x2="-34" y2="132" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-34" cy="126" r="5" fill="#ffe9b0" /><circle cx="-34" cy="126" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="-17" y1="160" x2="-17" y2="144" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-17" cy="138" r="5" fill="#ffe9b0" /><circle cx="-17" cy="138" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="0" y1="164" x2="0" y2="148" stroke="#f3e7d3" strokeWidth="4" /><circle cx="0" cy="142" r="5" fill="#ffe9b0" /><circle cx="0" cy="142" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="17" y1="160" x2="17" y2="144" stroke="#f3e7d3" strokeWidth="4" /><circle cx="17" cy="138" r="5" fill="#ffe9b0" /><circle cx="17" cy="138" r="13" fill={`url(#${uid}-pijarEmas)`} /><line x1="34" y1="148" x2="34" y2="132" stroke="#f3e7d3" strokeWidth="4" /><circle cx="34" cy="126" r="5" fill="#ffe9b0" /><circle cx="34" cy="126" r="13" fill={`url(#${uid}-pijarEmas)`} /><use href={`#${uid}-kristal`} x="-33" y="172" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-26" y="178" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-19" y="183" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-12" y="187" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-5" y="188" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="2" y="187" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="9" y="183" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="16" y="178" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="23" y="172" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristal`} x="-8" y="182" width="16" height="26" fill="#f3e7d3" /></g></g>
-<rect className={`${styles.redup}`} width="390" height="844" fill="#12040a" opacity="0" />
+          <div className={styles.panelText} ref={panelTextRef}>
+            <p className={styles.pMono} aria-hidden="true">
+              <span className={styles.pM1}>{monoFirst}</span>
+              {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
+            </p>
+            <p className={styles.pKind}>Resepsi Agung</p>
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className={styles.pNames}
+              style={{ fontSize: panelNameSize }}
+              aria-label={`${props.brideName} dan ${props.groomName}`}
+            >
+              <span aria-hidden="true">{props.brideName}</span>{" "}
+              <span className={styles.amp} aria-hidden="true">
+                &amp;
+              </span>{" "}
+              <span aria-hidden="true">{props.groomName}</span>
+            </h2>
+            <div className={styles.pRuleWrap} aria-hidden="true">
+              <span className={styles.pRuleLine} />
+              <span className={styles.pRuleDiamond} />
+              <span className={styles.pRuleLine} />
+            </div>
+            <p className={styles.pDate}>
+              {props.day} · {props.displayDate}
+            </p>
+            {props.city ? <p className={styles.pPlace}>{props.city}</p> : null}
+            {props.showQrButton ? (
+              <button
+                type="button"
+                className={styles.qrBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onShowQr();
+                }}
+              >
+                Tampilkan QR Check-in
+              </button>
+            ) : null}
+            <div className={styles.cardScrollHint} aria-hidden="true">
+              <span className={styles.scrollCapsule}>
+                <span className={styles.scrollDot} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-<g className={`${styles.ngengat}`}>
-<ellipse cx="0" cy="0" rx="4" ry="9" fill="#8a6d2f" />
-<g className={`${styles.sayapKiri}`}><path d="M-3,-5 q-26,-14 -30,-2 q-3,11 16,13 q12,1 14,-11Z" fill="#e8d5a8" opacity=".95" /><circle cx="-20" cy="-2" r="3" fill="#c6a15b" /></g>
-<g className={`${styles.sayapKanan}`}><path d="M3,-5 q26,-14 30,-2 q3,11 -16,13 q-12,1 -14,-11Z" fill="#f3e7d3" opacity=".95" /><circle cx="20" cy="-2" r="3" fill="#c6a15b" /></g>
-<circle cx="0" cy="-10" r="4" fill="#8a6d2f" />
-</g>
-</svg>
+      {/* Sampul terkunci: ballroom taman istana + chandelier, bingkai multiply,
+          teks berkumpul di tengah layar seperti Sogan */}
+      <div
+        className={styles.coverScreen}
+        ref={coverRef}
+        inert={phase !== "cover"}
+        aria-hidden={phase !== "cover"}
+      >
+        <div className={styles.coverArt} aria-hidden="true">
+          <Image
+            src="/templates/beludru-burgundy/landscape-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgLandscape}`}
+          />
+          <Image
+            src="/templates/beludru-burgundy/frame-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgFrame}`}
+          />
+        </div>
+        <div className={styles.coverScrim} aria-hidden="true" />
+        <div className={styles.coverText}>
+          <div className={styles.coverTopBlock}>
+            <p className={styles.coverMono} aria-hidden="true">
+              <span className={styles.m1}>{monoFirst}</span>
+              <span className={styles.m2}>{monoSecond}</span>
+            </p>
+            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p
+              className={styles.coverNames}
+              style={{ "--coverNameSize": coverNameSize } as CSSProperties}
+            >
+              {props.brideName}{" "}
+              <span className={styles.amp}>&amp;</span> {props.groomName}
+            </p>
+            <p className={styles.coverTo}>Kepada Bapak/Ibu/Saudara/i</p>
+            <p className={styles.coverGuest}>{props.guestName}</p>
+          </div>
+          <button
+            className={styles.openBtn}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onOpen();
+            }}
+          >
+            <span className={styles.openBtnSheen} aria-hidden="true" />
+            Buka Undangan
+          </button>
+        </div>
+      </div>
 
-<svg className={`${styles.bingkai}`} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><symbol id={`${uid}-sulurBingkai`} viewBox="0 0 24 24"><path d="M12,22 q-10,-2 -9,-11 q1,-8 9,-8 q7,0 7,6 q0,5 -5,5 q-4,0 -4,-4" fill="none" strokeWidth="2.6" stroke="currentColor" /></symbol></defs>
-<rect x="12" y="12" width="366" height="820" fill="none" stroke="#c6a15b" strokeWidth="2.4" opacity=".85" />
-<rect x="22" y="22" width="346" height="800" fill="none" stroke="#c6a15b" strokeWidth="1.2" opacity=".6" />
-<use href={`#${uid}-sulurBingkai`} x="14" y="14" width="34" height="34" color="#c6a15b" />
-<use href={`#${uid}-sulurBingkai`} x="342" y="14" width="34" height="34" color="#c6a15b" />
-<use href={`#${uid}-sulurBingkai`} x="14" y="796" width="34" height="34" color="#c6a15b" />
-<use href={`#${uid}-sulurBingkai`} x="342" y="796" width="34" height="34" color="#c6a15b" />
-</svg>
-<div className={`${styles.panel}`}>
-<svg className={`${styles.panelSvg}`} viewBox="0 0 300 460" aria-hidden="true">
-<ellipse cx="150" cy="230" rx="144" ry="220" fill="#5e1224" />
-<ellipse cx="150" cy="230" rx="144" ry="220" fill="none" stroke="#c6a15b" strokeWidth="5" />
-<ellipse cx="150" cy="230" rx="130" ry="206" fill="none" stroke="#c6a15b" strokeWidth="1.6" opacity=".8" />
-<circle className={`${styles.manik}`} cx="290.0" cy="230.0" r="3.4" fill="#c6a15b" style={{animationDelay:"0.00s"}} /><circle className={`${styles.manik}`} cx="289.0" cy="255.6" r="3.4" fill="#c6a15b" style={{animationDelay:"0.14s"}} /><circle className={`${styles.manik}`} cx="285.9" cy="280.7" r="3.4" fill="#c6a15b" style={{animationDelay:"0.28s"}} /><circle className={`${styles.manik}`} cx="280.9" cy="305.2" r="3.4" fill="#c6a15b" style={{animationDelay:"0.42s"}} /><circle className={`${styles.manik}`} cx="274.0" cy="328.5" r="3.4" fill="#c6a15b" style={{animationDelay:"0.56s"}} /><circle className={`${styles.manik}`} cx="265.2" cy="350.4" r="3.4" fill="#c6a15b" style={{animationDelay:"0.70s"}} /><circle className={`${styles.manik}`} cx="254.8" cy="370.6" r="3.4" fill="#c6a15b" style={{animationDelay:"0.84s"}} /><circle className={`${styles.manik}`} cx="242.8" cy="388.7" r="3.4" fill="#c6a15b" style={{animationDelay:"0.98s"}} /><circle className={`${styles.manik}`} cx="229.5" cy="404.5" r="3.4" fill="#c6a15b" style={{animationDelay:"1.12s"}} /><circle className={`${styles.manik}`} cx="215.1" cy="417.7" r="3.4" fill="#c6a15b" style={{animationDelay:"1.26s"}} /><circle className={`${styles.manik}`} cx="199.6" cy="428.2" r="3.4" fill="#c6a15b" style={{animationDelay:"1.40s"}} /><circle className={`${styles.manik}`} cx="183.5" cy="435.8" r="3.4" fill="#c6a15b" style={{animationDelay:"1.54s"}} /><circle className={`${styles.manik}`} cx="166.9" cy="440.5" r="3.4" fill="#c6a15b" style={{animationDelay:"1.68s"}} /><circle className={`${styles.manik}`} cx="150.0" cy="442.0" r="3.4" fill="#c6a15b" style={{animationDelay:"1.82s"}} /><circle className={`${styles.manik}`} cx="133.1" cy="440.5" r="3.4" fill="#c6a15b" style={{animationDelay:"1.96s"}} /><circle className={`${styles.manik}`} cx="116.5" cy="435.8" r="3.4" fill="#c6a15b" style={{animationDelay:"2.10s"}} /><circle className={`${styles.manik}`} cx="100.4" cy="428.2" r="3.4" fill="#c6a15b" style={{animationDelay:"2.24s"}} /><circle className={`${styles.manik}`} cx="84.9" cy="417.7" r="3.4" fill="#c6a15b" style={{animationDelay:"2.38s"}} /><circle className={`${styles.manik}`} cx="70.5" cy="404.5" r="3.4" fill="#c6a15b" style={{animationDelay:"2.52s"}} /><circle className={`${styles.manik}`} cx="57.2" cy="388.7" r="3.4" fill="#c6a15b" style={{animationDelay:"2.66s"}} /><circle className={`${styles.manik}`} cx="45.2" cy="370.6" r="3.4" fill="#c6a15b" style={{animationDelay:"2.80s"}} /><circle className={`${styles.manik}`} cx="34.8" cy="350.4" r="3.4" fill="#c6a15b" style={{animationDelay:"2.94s"}} /><circle className={`${styles.manik}`} cx="26.0" cy="328.5" r="3.4" fill="#c6a15b" style={{animationDelay:"3.08s"}} /><circle className={`${styles.manik}`} cx="19.1" cy="305.2" r="3.4" fill="#c6a15b" style={{animationDelay:"3.22s"}} /><circle className={`${styles.manik}`} cx="14.1" cy="280.7" r="3.4" fill="#c6a15b" style={{animationDelay:"3.36s"}} /><circle className={`${styles.manik}`} cx="11.0" cy="255.6" r="3.4" fill="#c6a15b" style={{animationDelay:"3.50s"}} /><circle className={`${styles.manik}`} cx="10.0" cy="230.0" r="3.4" fill="#c6a15b" style={{animationDelay:"3.64s"}} /><circle className={`${styles.manik}`} cx="11.0" cy="204.4" r="3.4" fill="#c6a15b" style={{animationDelay:"3.78s"}} /><circle className={`${styles.manik}`} cx="14.1" cy="179.3" r="3.4" fill="#c6a15b" style={{animationDelay:"3.92s"}} /><circle className={`${styles.manik}`} cx="19.1" cy="154.8" r="3.4" fill="#c6a15b" style={{animationDelay:"4.06s"}} /><circle className={`${styles.manik}`} cx="26.0" cy="131.5" r="3.4" fill="#c6a15b" style={{animationDelay:"4.20s"}} /><circle className={`${styles.manik}`} cx="34.8" cy="109.6" r="3.4" fill="#c6a15b" style={{animationDelay:"4.34s"}} /><circle className={`${styles.manik}`} cx="45.2" cy="89.4" r="3.4" fill="#c6a15b" style={{animationDelay:"4.48s"}} /><circle className={`${styles.manik}`} cx="57.2" cy="71.3" r="3.4" fill="#c6a15b" style={{animationDelay:"4.62s"}} /><circle className={`${styles.manik}`} cx="70.5" cy="55.5" r="3.4" fill="#c6a15b" style={{animationDelay:"4.76s"}} /><circle className={`${styles.manik}`} cx="84.9" cy="42.3" r="3.4" fill="#c6a15b" style={{animationDelay:"4.90s"}} /><circle className={`${styles.manik}`} cx="100.4" cy="31.8" r="3.4" fill="#c6a15b" style={{animationDelay:"5.04s"}} /><circle className={`${styles.manik}`} cx="116.5" cy="24.2" r="3.4" fill="#c6a15b" style={{animationDelay:"5.18s"}} /><circle className={`${styles.manik}`} cx="133.1" cy="19.5" r="3.4" fill="#c6a15b" style={{animationDelay:"5.32s"}} /><circle className={`${styles.manik}`} cx="150.0" cy="18.0" r="3.4" fill="#c6a15b" style={{animationDelay:"5.46s"}} /><circle className={`${styles.manik}`} cx="166.9" cy="19.5" r="3.4" fill="#c6a15b" style={{animationDelay:"5.60s"}} /><circle className={`${styles.manik}`} cx="183.5" cy="24.2" r="3.4" fill="#c6a15b" style={{animationDelay:"5.74s"}} /><circle className={`${styles.manik}`} cx="199.6" cy="31.8" r="3.4" fill="#c6a15b" style={{animationDelay:"5.88s"}} /><circle className={`${styles.manik}`} cx="215.1" cy="42.3" r="3.4" fill="#c6a15b" style={{animationDelay:"6.02s"}} /><circle className={`${styles.manik}`} cx="229.5" cy="55.5" r="3.4" fill="#c6a15b" style={{animationDelay:"6.16s"}} /><circle className={`${styles.manik}`} cx="242.8" cy="71.3" r="3.4" fill="#c6a15b" style={{animationDelay:"6.30s"}} /><circle className={`${styles.manik}`} cx="254.8" cy="89.4" r="3.4" fill="#c6a15b" style={{animationDelay:"6.44s"}} /><circle className={`${styles.manik}`} cx="265.2" cy="109.6" r="3.4" fill="#c6a15b" style={{animationDelay:"6.58s"}} /><circle className={`${styles.manik}`} cx="274.0" cy="131.5" r="3.4" fill="#c6a15b" style={{animationDelay:"6.72s"}} /><circle className={`${styles.manik}`} cx="280.9" cy="154.8" r="3.4" fill="#c6a15b" style={{animationDelay:"6.86s"}} /><circle className={`${styles.manik}`} cx="285.9" cy="179.3" r="3.4" fill="#c6a15b" style={{animationDelay:"7.00s"}} /><circle className={`${styles.manik}`} cx="289.0" cy="204.4" r="3.4" fill="#c6a15b" style={{animationDelay:"7.14s"}} />
-<ellipse cx="150" cy="162" rx="88" ry="104" fill="#4c0e1e" />
-<ellipse cx="150" cy="162" rx="88" ry="104" fill="none" stroke="#c6a15b" strokeWidth="3.4" />
-<ellipse cx="150" cy="162" rx="79" ry="95" fill="none" stroke="#f3e7d3" strokeWidth="1.2" opacity=".65" />
-<g transform="translate(-17,12)">
-<path d="M88,232 C90,214 96,204 102,196 C94,188 90,176 92,162 C86,148 90,132 100,122
-C106,104 120,94 132,100 C143,106 145,119 143,131 L151,147 C147,151 144,152 143,155
-C147,159 147,163 143,166 C147,171 145,179 139,183 C131,189 123,189 119,195
-C121,207 127,215 137,221 L149,232 Z" fill="#f3e7d3" />
-<circle cx="91" cy="126" r="14" fill="#f3e7d3" />
-<path d="M100,112 q14,-12 30,-7 M96,128 q16,-14 36,-10" fill="none" stroke="#8a2440" strokeWidth="3" strokeLinecap="round" />
-<path d="M130,134 q5,2 9,0" fill="none" stroke="#8a2440" strokeWidth="3" strokeLinecap="round" />
-<path d="M104,214 q20,9 40,3" fill="none" stroke="#c6a15b" strokeWidth="4" strokeLinecap="round" />
-<circle cx="114" cy="166" r="4" fill="#c6a15b" /></g>
-<g transform="translate(317,12) scale(-1,1)">
-<path d="M88,232 C90,214 96,204 102,196 C94,188 90,176 92,162 C86,148 90,132 100,122
-C106,104 120,94 132,100 C143,106 145,119 143,131 L151,147 C147,151 144,152 143,155
-C147,159 147,163 143,166 C147,171 145,179 139,183 C131,189 123,189 119,195
-C121,207 127,215 137,221 L149,232 Z" fill="#f3e7d3" />
-<circle cx="91" cy="126" r="14" fill="#f3e7d3" />
-<path d="M100,112 q14,-12 30,-7 M96,128 q16,-14 36,-10" fill="none" stroke="#8a2440" strokeWidth="3" strokeLinecap="round" />
-<path d="M130,134 q5,2 9,0" fill="none" stroke="#8a2440" strokeWidth="3" strokeLinecap="round" />
-<path d="M104,214 q20,9 40,3" fill="none" stroke="#c6a15b" strokeWidth="4" strokeLinecap="round" />
-<circle cx="114" cy="166" r="4" fill="#c6a15b" /></g>
-<path d="M150,30 q-26,-24 -44,-12 q-14,10 2,24 q16,12 42,-2 q26,14 42,2 q16,-14 2,-24 q-18,-12 -44,12Z" fill="#8a2440" stroke="#c6a15b" strokeWidth="2.6" />
-<circle cx="150" cy="38" r="9" fill="#c6a15b" />
-</svg><div className={`${styles.panelIsi}`}>
-<div className={`${styles.panelMonogram}`}>{monoFirst}<i>{monoSecond}</i></div>
-<div className={`${styles.panelRule}`}>✦</div>
-<p className={`${styles.panelThe}`}>The Wedding Of</p>
-<h2 className={`${styles.panelNama}`} ref={headingRef} tabIndex={-1}>{props.brideName} <span className={`${styles.dan}`}>&amp;</span> {props.groomName}</h2>
-<p className={`${styles.panelTanggal}`}>{props.day} · {props.displayDate}</p>
-<p className={`${styles.panelTempat}`}>{props.city}</p></div></div>
-<div className={`${styles.sampul}`}>
-<svg className={`${styles.sampulSvg}`} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<symbol id={`${uid}-rumbaiSampul`} viewBox="0 0 10 16"><path d="M5,0 l4,7 q-1,7 -4,9 q-3,-2 -4,-9 Z" /></symbol>
-<symbol id={`${uid}-kristalSampul`} viewBox="0 0 10 16"><path d="M5,0 L9,6 L5,16 L1,6 Z" /></symbol>
-<symbol id={`${uid}-sulurSampul`} viewBox="0 0 24 24"><path d="M12,22 q-10,-2 -9,-11 q1,-8 9,-8 q7,0 7,6 q0,5 -5,5 q-4,0 -4,-4" fill="none" strokeWidth="2.6" stroke="currentColor" /></symbol>
-<radialGradient id={`${uid}-pijarSampul`}><stop offset="0" stopColor="#ffe9b0" stopOpacity=".55" />
-<stop offset="1" stopColor="#e8c476" stopOpacity="0" /></radialGradient>
-</defs>
-<rect width="390" height="844" fill="#4c0e1e" />
-<rect x="-10" y="0" width="28" height="844" fill="#4c0e1e" /><rect x="7" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="-10" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="17" y="0" width="28" height="844" fill="#7d1f38" /><rect x="34" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="17" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="44" y="0" width="28" height="844" fill="#5e1224" /><rect x="61" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="44" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="71" y="0" width="28" height="844" fill="#8a2440" /><rect x="88" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="71" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="98" y="0" width="28" height="844" fill="#5e1224" /><rect x="115" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="98" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="125" y="0" width="28" height="844" fill="#7d1f38" /><rect x="142" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="125" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="152" y="0" width="28" height="844" fill="#4c0e1e" /><rect x="169" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="152" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="179" y="0" width="28" height="844" fill="#7d1f38" /><rect x="196" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="179" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="206" y="0" width="28" height="844" fill="#5e1224" /><rect x="223" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="206" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="233" y="0" width="28" height="844" fill="#8a2440" /><rect x="250" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="233" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="260" y="0" width="28" height="844" fill="#5e1224" /><rect x="277" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="260" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="287" y="0" width="28" height="844" fill="#7d1f38" /><rect x="304" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="287" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="314" y="0" width="28" height="844" fill="#4c0e1e" /><rect x="331" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="314" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="341" y="0" width="28" height="844" fill="#7d1f38" /><rect x="358" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="341" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="368" y="0" width="28" height="844" fill="#5e1224" /><rect x="385" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="368" y="0" width="3" height="844" fill="#2c0714" opacity=".55" /><rect x="395" y="0" width="28" height="844" fill="#8a2440" /><rect x="412" y="0" width="4" height="844" fill="#c65a74" opacity=".35" /><rect x="395" y="0" width="3" height="844" fill="#2c0714" opacity=".55" />
-<rect width="390" height="844" fill="#2c0714" opacity=".34" />
-<g opacity=".34"><g transform="translate(195,366) scale(0.8)"><ellipse id={`${uid}-pijarSampulGantung`} cx="0" cy="118" rx="118" ry="86" fill={`url(#${uid}-pijarSampul)`} /><line x1="0" y1="-10" x2="0" y2="96" stroke="#c6a15b" strokeWidth="4" /><circle cx="0" cy="96" r="9" fill="#c6a15b" /><path d="M-86,86 Q0,134 86,86" fill="none" stroke="#c6a15b" strokeWidth="4" /><line x1="-86" y1="86" x2="-86" y2="70" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-86" cy="64" r="5" fill="#ffe9b0" /><circle cx="-86" cy="64" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="-64" y1="93" x2="-64" y2="77" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-64" cy="71" r="5" fill="#ffe9b0" /><circle cx="-64" cy="71" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="-43" y1="98" x2="-43" y2="82" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-43" cy="76" r="5" fill="#ffe9b0" /><circle cx="-43" cy="76" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="-22" y1="101" x2="-22" y2="85" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-22" cy="79" r="5" fill="#ffe9b0" /><circle cx="-22" cy="79" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="0" y1="102" x2="0" y2="86" stroke="#f3e7d3" strokeWidth="4" /><circle cx="0" cy="80" r="5" fill="#ffe9b0" /><circle cx="0" cy="80" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="22" y1="101" x2="22" y2="85" stroke="#f3e7d3" strokeWidth="4" /><circle cx="22" cy="79" r="5" fill="#ffe9b0" /><circle cx="22" cy="79" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="43" y1="98" x2="43" y2="82" stroke="#f3e7d3" strokeWidth="4" /><circle cx="43" cy="76" r="5" fill="#ffe9b0" /><circle cx="43" cy="76" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="64" y1="93" x2="64" y2="77" stroke="#f3e7d3" strokeWidth="4" /><circle cx="64" cy="71" r="5" fill="#ffe9b0" /><circle cx="64" cy="71" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="86" y1="86" x2="86" y2="70" stroke="#f3e7d3" strokeWidth="4" /><circle cx="86" cy="64" r="5" fill="#ffe9b0" /><circle cx="86" cy="64" r="13" fill={`url(#${uid}-pijarSampul)`} /><use href={`#${uid}-kristalSampul`} x="-85" y="110" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-72" y="114" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-58" y="118" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-45" y="121" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-32" y="124" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-18" y="125" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-5" y="126" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="8" y="125" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="22" y="124" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="35" y="121" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="48" y="118" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="62" y="114" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="75" y="110" width="10" height="14" fill="#f3e7d3" opacity=".92" /><path d="M-60,120 Q0,168 60,120" fill="none" stroke="#c6a15b" strokeWidth="4" /><line x1="-60" y1="120" x2="-60" y2="104" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-60" cy="98" r="5" fill="#ffe9b0" /><circle cx="-60" cy="98" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="-40" y1="129" x2="-40" y2="113" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-40" cy="107" r="5" fill="#ffe9b0" /><circle cx="-40" cy="107" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="-20" y1="135" x2="-20" y2="119" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-20" cy="113" r="5" fill="#ffe9b0" /><circle cx="-20" cy="113" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="0" y1="136" x2="0" y2="120" stroke="#f3e7d3" strokeWidth="4" /><circle cx="0" cy="114" r="5" fill="#ffe9b0" /><circle cx="0" cy="114" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="20" y1="135" x2="20" y2="119" stroke="#f3e7d3" strokeWidth="4" /><circle cx="20" cy="113" r="5" fill="#ffe9b0" /><circle cx="20" cy="113" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="40" y1="129" x2="40" y2="113" stroke="#f3e7d3" strokeWidth="4" /><circle cx="40" cy="107" r="5" fill="#ffe9b0" /><circle cx="40" cy="107" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="60" y1="120" x2="60" y2="104" stroke="#f3e7d3" strokeWidth="4" /><circle cx="60" cy="98" r="5" fill="#ffe9b0" /><circle cx="60" cy="98" r="13" fill={`url(#${uid}-pijarSampul)`} /><use href={`#${uid}-kristalSampul`} x="-59" y="144" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-48" y="149" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-37" y="153" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-27" y="157" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-16" y="159" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-5" y="160" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="6" y="159" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="17" y="157" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="27" y="153" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="38" y="149" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="49" y="144" width="10" height="14" fill="#f3e7d3" opacity=".92" /><path d="M-34,148 Q0,196 34,148" fill="none" stroke="#c6a15b" strokeWidth="4" /><line x1="-34" y1="148" x2="-34" y2="132" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-34" cy="126" r="5" fill="#ffe9b0" /><circle cx="-34" cy="126" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="-17" y1="160" x2="-17" y2="144" stroke="#f3e7d3" strokeWidth="4" /><circle cx="-17" cy="138" r="5" fill="#ffe9b0" /><circle cx="-17" cy="138" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="0" y1="164" x2="0" y2="148" stroke="#f3e7d3" strokeWidth="4" /><circle cx="0" cy="142" r="5" fill="#ffe9b0" /><circle cx="0" cy="142" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="17" y1="160" x2="17" y2="144" stroke="#f3e7d3" strokeWidth="4" /><circle cx="17" cy="138" r="5" fill="#ffe9b0" /><circle cx="17" cy="138" r="13" fill={`url(#${uid}-pijarSampul)`} /><line x1="34" y1="148" x2="34" y2="132" stroke="#f3e7d3" strokeWidth="4" /><circle cx="34" cy="126" r="5" fill="#ffe9b0" /><circle cx="34" cy="126" r="13" fill={`url(#${uid}-pijarSampul)`} /><use href={`#${uid}-kristalSampul`} x="-33" y="172" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-26" y="178" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-19" y="183" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-12" y="187" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-5" y="188" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="2" y="187" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="9" y="183" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="16" y="178" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="23" y="172" width="10" height="14" fill="#f3e7d3" opacity=".92" /><use href={`#${uid}-kristalSampul`} x="-8" y="182" width="16" height="26" fill="#f3e7d3" /></g></g>
-<path d="M0,0 L390,0 L390,64 q-24,36 -49,0 q-24,36 -49,0 q-24,36 -49,0 q-24,36 -48,0 q-24,36 -49,0 q-24,36 -49,0 q-24,36 -49,0 q-24,36 -48,0 Z" fill="#6d1830" />
-<path d="M0,64 q24,36 48,0 q25,36 49,0 q25,36 49,0 q25,36 49,0 q24,36 48,0 q25,36 49,0 q25,36 49,0 q25,36 49,0" fill="none" stroke="#c6a15b" strokeWidth="4" />
-<use href={`#${uid}-rumbaiSampul`} x="15" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="35" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="55" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="75" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="95" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="115" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="135" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="155" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="175" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="195" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="215" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="235" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="255" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="275" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="295" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="315" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="335" y="84" width="10" height="16" fill="#c6a15b" /><use href={`#${uid}-rumbaiSampul`} x="355" y="84" width="10" height="16" fill="#c6a15b" />
-<use href={`#${uid}-sulurSampul`} x="18" y="748" width="38" height="38" color="#c6a15b" />
-<use href={`#${uid}-sulurSampul`} x="334" y="748" width="38" height="38" color="#c6a15b" />
-<use href={`#${uid}-sulurSampul`} x="18" y="120" width="30" height="30" color="#c6a15b" opacity=".8" />
-<use href={`#${uid}-sulurSampul`} x="342" y="120" width="30" height="30" color="#c6a15b" opacity=".8" />
-<path d="M30,812 q165,26 330,0" fill="none" stroke="#c6a15b" strokeWidth="3" opacity=".8" />
-</svg><div className={`${styles.sampulIsi}`}>
-<div className={`${styles.monogram}`}>{monoFirst}<i>{monoSecond}</i></div>
-<div className={`${styles.monogramRule}`}>✦</div>
-<p className={`${styles.theWedding}`}>The Wedding Of</p>
-<h2 className={`${styles.namaMempelai}`}>{props.brideName} <span className={`${styles.dan}`}>&amp;</span> {props.groomName}</h2>
-<p className={`${styles.tanggalSampul}`}>{props.day} · {props.displayDate}</p>
-<div className={`${styles.sampulBawah}`}>
-<p className={`${styles.kepada}`}>Kepada Bapak/Ibu/Saudara/i</p>
-<p className={`${styles.namaTamu}`}>{props.guestName}</p>
-<button className={`${styles.bukaBtn}`} type="button" onClick={(e) => { e.stopPropagation(); props.onOpen(); }}>Buka Undangan</button>
-</div></div></div>
-
-      {props.showQrButton && settled ? (
-        <button type="button" className={styles.qrBtn} onClick={(e) => { e.stopPropagation(); props.onShowQr(); }}>Tampilkan QR Check-in</button>
-      ) : null}
-      <p className={styles.scrollHint} aria-hidden="true">Gulir ke bawah</p>
+      <div className={styles.vignette} aria-hidden="true" />
+      <div className={styles.grain} aria-hidden="true" />
       {phase === "playing" && !instantSettled ? (
-        <button className={styles.skipBtn} type="button" onClick={(e) => { e.stopPropagation(); props.onSkip(); }}>Lewati</button>
+        <button
+          className={styles.skipBtn}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onSkip();
+          }}
+        >
+          Lewati
+        </button>
       ) : null}
     </section>
   );

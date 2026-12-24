@@ -1,105 +1,1150 @@
-/* Pastel — porting prototipe final yang disetujui user (pastel-seoul.html):
-   aset SVG/CSS stage prototipe apa adanya; hanya selector id/kebab ->
-   class camelCase module, .main prototipe -> .stage.playing, settled
-   menggeser animasi cerita ke frame akhir (padanan lompat(9.5)), ukuran
-   stage mengikuti engine (pola sogan.module.css), font diganti font
-   self-hosted proyek terdekat (Fraunces/Jost/Cormorant Garamond) karena
-   Playfair Display/Archivo tidak terpasang. */
-.stage{--bg:#FBE9E4; --ink:#5B3348; --ink2:#6E4258; --muted:#96677E; --pink:#D96C8B; --sakura:#F4B8C9; --sky:#BFDCE8; --krem:#FFF6EC;
-  position:relative;width:100%;height:min(100dvh,900px);min-height:min(600px,100dvh);
-  overflow:hidden;container-type:inline-size;isolation:isolate;
-  font-family:var(--font-jost,"Jost Variable"),system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;
+/* Pastel Seoul versi baru — "Melewati Gerbang Hanok, Menuju Paviliun":
+ * pink sakura #ff8fab, mint #3ec6a7, biru langit #4aa8d8,
+ * kuning mentega #ffd34d, coral #ff7a5c, plum #6d3550, krem #fff1e0.
+ * TIDAK monokrom. Plate /templates/pastel-seoul/: landscape halaman
+ * istana + paviliun + kolam, frame bingkai sakura/lampion multiply tengah
+ * krem, threshold gerbang hanok simetris. */
+.stage {
+  --parch: #fff1e0;
+  --paper: #fffaf0;
+  --ink: #4a2b3a;
+  --ink2: #1f7a6d;
+  --muted: #8a6a76;
+  --sea: #2f7fb8;
+  --terra: #e75480;
+  --terra2: #e8a400;
+  --terraLight: #ffe9a8;
+  --rule: #3ec6a7;
+  --coral: #ff7a5c; --forsythia: #f2b705; --turq: #1fa8a0;
+  --leaf: #3ec6a7; --sky: #4aa8d8; --gold: #c99700;
+  position: relative;
+  width: 100%;
+  height: min(100dvh, 900px);
+  min-height: min(600px, 100dvh);
+  overflow: hidden;
+  background: var(--parch);
+  container-type: inline-size;
+  isolation: isolate;
+  font-family: var(--font-jost, "Jost Variable"), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
-:global([data-preview="true"]:not([data-demo="true"])) .stage{height:694px;min-height:694px}
-:global([data-demo="true"]) .stage{height:100dvh;min-height:min(600px,100dvh)}
-:global([data-ta-locked="true"]) .stage{height:100dvh}
-:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *,
-:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *::before,
-:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *::after{animation:none!important;transition:none!important}
-.stage *{box-sizing:border-box;margin:0;padding:0}
-.stage button{font:inherit;cursor:pointer;min-height:44px}
-.stage{background:#FFF6EC;overflow:hidden}
-.panggung{position:absolute;inset:0;width:100%;height:100%}
-.svgG{transform-box:view-box}
-.sampul{position:absolute;inset:0;z-index:30;will-change:transform,opacity;background:#FFF6EC}
-.sampulSvg{position:absolute;inset:0;width:100%;height:100%}
-.sampulIsi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16% 9% 9%}
-.monogram{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:19cqi;line-height:1;color:var(--ink);letter-spacing:-.04em}
-.monogram i{font-style:italic;color:var(--pink);margin-left:-.14em}
-.monogramRule{display:flex;align-items:center;gap:10px;margin:12px 0 2px;color:var(--pink);font-size:15px}
-.monogramRule::before,.monogramRule::after{content:"";width:46px;border-top:1.6px solid var(--pink)}
-.theWedding{font-size:3.4cqi;font-weight:700;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--ink2);margin-top:10px}
-.namaMempelai{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:11.6cqi;line-height:1.12;color:var(--ink);margin-top:10px;text-wrap:balance;max-width:100%}
-.namaMempelai .dan{color:var(--pink);font-style:italic;font-weight:700}
-.tanggalSampul{font-size:3.5cqi;font-weight:600;letter-spacing:.24em;text-indent:.24em;color:var(--ink2);margin-top:14px;text-transform:uppercase}
-.sampulBawah{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
-.kepada{font-size:3.9cqi;color:var(--ink2)}
-.namaTamu{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:6.4cqi;color:var(--ink);line-height:1.1}
-.bukaBtn{margin-top:12px;border:0;border-radius:999px;background:var(--ink);color:#FFF6EC;font-weight:700;font-size:4.1cqi;letter-spacing:.06em;padding:3.6cqi 9cqi;box-shadow:0 12px 26px rgba(91,51,72,.35)}
-.bukaBtn:active{transform:scale(.97)}
-.bingkaiFoto{position:absolute;inset:14px;border:11px solid #FFFDF8;border-radius:26px;outline:2px solid #F4B8C9;outline-offset:-16px;box-shadow:0 18px 44px rgba(91,51,72,.18),inset 0 0 0 2px #FBE4DA;z-index:20;opacity:0;pointer-events:none}
-.bingkaiFoto svg{position:absolute;width:34px;height:40px}
-.panelWrap{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;padding:0 9%}
-.panel{position:relative;width:74cqi;aspect-ratio:288/392;border-radius:50%;background:#FFFDF8;padding:10px;box-shadow:0 26px 56px rgba(91,51,72,.30)}
-.panelDalam{width:100%;height:100%;border-radius:50%;background:radial-gradient(90% 80% at 50% 30%,#FFFBF4 0%,#FFF1E4 58%,#FBE0E4 100%);border:2px solid #F4B8C9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16% 13%}
-.panel .monogram{font-size:12.5cqi}
-.panel .theWedding{font-size:2.9cqi;margin-top:6px}
-.panel .nama{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:8.6cqi;line-height:1.14;color:var(--ink);margin-top:8px}
-.panel .nama .dan{color:var(--pink);font-style:italic}
-.panel .garis{width:52px;border-top:1.6px solid var(--pink);margin:12px 0}
-.panel .tanggal{font-size:3.6cqi;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
-.panel .tempat{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-size:4.9cqi;color:var(--ink2);margin-top:5px;line-height:1.25}
-.panel .hias{position:absolute;width:34px;height:41px;z-index:2}
-.cetakTanggal{margin-top:14px;background:#FFFDF8;color:var(--ink);font-size:3.4cqi;font-weight:600;letter-spacing:.34em;text-indent:.34em;padding:8px 18px;border-radius:6px;box-shadow:0 10px 24px rgba(91,51,72,.22)}
-.lapTeras{opacity:0}
-.lapPipit{opacity:0}
-.lapKelopak{opacity:0}
-.kelopakJatuh{animation-name:jatuh;animation-timing-function:linear;animation-iteration-count:infinite;transform-box:view-box}
-@keyframes jatuh{0%{transform:translate(0,-60px) rotate(0deg)}50%{transform:translate(26px,430px) rotate(150deg)}100%{transform:translate(-14px,920px) rotate(310deg)}}
-.stage.playing .sampul,.stage.sSettled .sampul{pointer-events:none;animation:sampulNaik 9.5s both}
-@keyframes sampulNaik{0%{opacity:1;transform:translateY(0)}9%{opacity:0;transform:translateY(-64px)}100%{opacity:0;transform:translateY(-64px);visibility:hidden}}
-.stage.playing .lapStrip,.stage.sSettled .lapStrip{transform-origin:195px 560px;animation:stripKeluar 9.5s both}
-@keyframes stripKeluar{
-0%{transform:translateY(-470px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.3,.7,.3,1)}
-8%{transform:translateY(-470px) scale(1);opacity:1}
-36%{transform:translateY(0) scale(1);opacity:1;animation-timing-function:ease-in-out}
-41%{transform:translateY(0) scale(1.02);opacity:1;animation-timing-function:cubic-bezier(.55,.06,.35,1)}
-62%{transform:translateY(0) scale(3.6);opacity:1}
-66%{transform:translateY(0) scale(3.9);opacity:0}
-100%{transform:translateY(0) scale(3.9);opacity:0;visibility:hidden}}
-.stage.playing .lapDinding,.stage.sSettled .lapDinding{transform-origin:195px 430px;animation:dindingPergi 9.5s both}
-@keyframes dindingPergi{0%{opacity:1;transform:scale(1)}41%{opacity:1;transform:scale(1.04);animation-timing-function:cubic-bezier(.55,.06,.35,1)}60%{opacity:0;transform:scale(1.75)}100%{opacity:0;transform:scale(1.75);visibility:hidden}}
-.stage.playing .lapTeras,.stage.sSettled .lapTeras{transform-origin:195px 470px;animation:terasMasuk 9.5s both}
-@keyframes terasMasuk{0%{opacity:0;transform:scale(1.22)}46%{opacity:0;transform:scale(1.18);animation-timing-function:cubic-bezier(.3,.7,.3,1)}64%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1)}}
-.stage.playing .lapDepan,.stage.sSettled .lapDepan{transform-origin:195px 420px;animation:depanLewat 9.5s both}
-@keyframes depanLewat{0%{opacity:0;transform:scale(.92) translateY(26px)}40%{opacity:0;transform:scale(.96) translateY(18px);animation-timing-function:cubic-bezier(.5,.05,.4,1)}47%{opacity:1}58%{opacity:0;transform:scale(1.85) translateY(-70px)}100%{opacity:0;transform:scale(1.85) translateY(-70px);visibility:hidden}}
-.stage.playing .lapKelopak,.stage.sSettled .lapKelopak{animation:kelopakTampak 9.5s both}
-@keyframes kelopakTampak{0%{opacity:0}58%{opacity:0}68%{opacity:1}100%{opacity:1}}
-.stage.playing .lapPipit,.stage.sSettled .lapPipit{animation:pipitLewat 9.5s both}
-@keyframes pipitLewat{
-0%{opacity:0;transform:translate(430px,430px)}
-64%{opacity:0;transform:translate(430px,430px);animation-timing-function:cubic-bezier(.3,.7,.3,1)}
-70%{opacity:1;transform:translate(258px,600px)}
-73%{opacity:1;transform:translate(258px,600px) rotate(14deg)}
-75%{opacity:1;transform:translate(258px,600px) rotate(0deg)}
-77%{opacity:1;transform:translate(258px,600px) rotate(14deg)}
-79%{opacity:1;transform:translate(252px,594px) rotate(0deg);animation-timing-function:cubic-bezier(.4,.6,.4,1)}
-86%{opacity:1;transform:translate(60px,420px) rotate(-8deg)}
-90%{opacity:0;transform:translate(-70px,360px) rotate(-10deg)}
-100%{opacity:0;transform:translate(-70px,360px)}}
-.stage.playing .bingkaiFoto,.stage.sSettled .bingkaiFoto{animation:bingkaiTumbuh 9.5s both}
-@keyframes bingkaiTumbuh{0%{opacity:0;transform:scale(1.07)}78%{opacity:0;transform:scale(1.07);animation-timing-function:cubic-bezier(.3,.8,.3,1)}86%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1)}}
-.stage.playing .panelWrap,.stage.sSettled .panelWrap{animation:panelMendarat 9.5s both}
-@keyframes panelMendarat{0%{opacity:0;transform:translateY(46px) scale(.82)}82%{opacity:0;transform:translateY(46px) scale(.82);animation-timing-function:cubic-bezier(.22,.9,.32,1.12)}94%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@media (max-height:720px){.sampulIsi{padding-top:11%}.monogram{font-size:15cqi}.namaMempelai{font-size:9.8cqi}}
-@media (prefers-reduced-motion:reduce){.kelopakJatuh{animation:none}}
-/* settled: frame akhir timeline 9,5 detik, panel diam */
-.stage.sSettled .bingkaiFoto,.stage.sSettled .lapDepan,.stage.sSettled .lapDinding,.stage.sSettled .lapKelopak,.stage.sSettled .lapPipit,.stage.sSettled .lapStrip,.stage.sSettled .lapTeras,.stage.sSettled .panelWrap,.stage.sSettled .sampul{animation-delay:-9.5s!important;animation-play-state:paused!important}
-.panelIsi h2:focus,.panelDalam h2:focus{outline:none}
-.qrBtn{position:absolute;z-index:45;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;min-height:44px;border:0;background:rgba(20,16,12,.88);color:#fff;padding:8px 18px;border-radius:999px;font:700 12px var(--font-jost,"Jost Variable"),sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.scrollHint{position:absolute;z-index:42;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,16,12,.88);color:#fff;border:1px solid rgba(255,255,255,.4);padding:8px 18px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;opacity:0;white-space:nowrap;pointer-events:none;transition:opacity 1.2s ease}
-.stage.sSettled .scrollHint{opacity:1}
-:global([data-demo="true"]) .scrollHint{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
-@media (prefers-reduced-motion:reduce){.scrollHint{transition:none}}
-.skipBtn{position:absolute;top:14px;right:14px;z-index:50;background:rgba(20,16,12,.88);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;min-height:40px;display:block}
+
+:global([data-preview="true"]:not([data-demo="true"])) .stage {
+  height: 694px; min-height: 694px;
+}
+
+:global([data-demo="true"]) .stage {
+  height: 100dvh;
+  min-height: min(600px, 100dvh);
+}
+
+:global([data-ta-locked="true"]) .stage {
+  height: 100dvh;
+}
+
+:global([data-demo="true"]) .scrollHint {
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+}
+
+:global([data-preview="true"]:not([data-demo="true"])) .stage *,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::before,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.stage * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.stage button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.stage button:focus-visible {
+  outline: 2px solid var(--terra2);
+  outline-offset: 3px;
+}
+
+.plateImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.plateRich {
+  filter: saturate(1.04) contrast(1.03) brightness(1);
+}
+
+.plateFrameRich {
+  filter: saturate(1.06) contrast(1.04) brightness(1);
+}
+
+/* Pendaran matahari pagi di paviliun + kolam mint, dipin ke plate landscape */
+.pavilionGlowL,
+.pavilionGlowR {
+  position: absolute;
+  top: 48%;
+  width: 11cqw;
+  height: 11cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 130, 0.92) 0%,
+    rgba(242, 183, 5, 0.4) 38%,
+    rgba(242, 183, 5, 0) 72%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 3;
+  animation: paviliunPulse 4.2s ease-in-out infinite alternate;
+}
+
+.pavilionGlowL { left: 69%; }
+.pavilionGlowR { left: 18%; top: 58%; width: 7cqw; height: 7cqw; opacity: 0.5; animation-delay: 1.4s; }
+
+@keyframes paviliunPulse {
+  0% { opacity: 0.42; transform: translate(-50%, -50%) scale(0.88); }
+  100% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.2); }
+}
+
+/* Lapis background: taman istana + paviliun + kolam, Ken Burns lambat */
+.landscapeLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 50% 56%;
+  will-change: transform, opacity;
+}
+
+.landscapeLive {
+  position: absolute;
+  inset: -4%;
+  animation: kenBurns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1) translate3d(-0.6%, 0.4%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0.8%, -0.6%, 0);
+  }
+}
+
+.sunGlow {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 122cqw;
+  height: 122cqw;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 130, 0.85) 0%,
+    rgba(255, 183, 71, 0.35) 38%,
+    rgba(255, 246, 214, 0) 68%
+  );
+  animation: sunPulse 6s ease-in-out infinite alternate;
+}
+
+@keyframes sunPulse {
+  from {
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+.sunRays {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 170cqw;
+  height: 170cqw;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 232, 150, 0.22) 0deg 8deg,
+    rgba(255, 232, 150, 0) 8deg 24deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 68%);
+  animation: raysSpin 46s linear infinite;
+}
+
+@keyframes raysSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Lapis midground: bingkai pastel/taman bergoyang tertiup angin taman istana.
+ * mix-blend-mode: multiply sits directly on .frameLayer (sibling of .landscapeLayer)
+ * sehingga tengah kremnya menyatu transparan di atas taman istana. */
+.frameLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.frameLive {
+  position: absolute;
+  inset: -2%;
+  animation: frameSway 9.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes frameSway {
+  0% {
+    transform: scale(1) rotate(-0.45deg) translate3d(-0.3%, 0, 0);
+  }
+  100% {
+    transform: scale(1.028) rotate(0.45deg) translate3d(0.3%, -0.3%, 0);
+  }
+}
+
+/* Kelopak forsythia melayang */
+.moteField {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8 0%, #ffd34d 48%, rgba(255, 183, 71, 0) 100%);
+  box-shadow: 0 0 8px rgba(255, 183, 71, 0.85);
+  opacity: 0;
+  animation: moteFloat 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes moteFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.92;
+  }
+  65% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, -135px, 0) scale(1.15);
+  }
+}
+
+/* Kelopak pastel gugur beterbangan */
+.petalField {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.stage.sSettled .petalField {
+  opacity: 1;
+}
+
+.petal {
+  position: absolute;
+  top: -24px;
+  border-radius: 80% 20% 75% 25% / 70% 30% 70% 30%;
+  opacity: 0.75;
+  filter: drop-shadow(0 2px 3px rgba(74, 43, 58, 0.2));
+  animation: petalDrift 10s linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(28px, 46vh, 0) rotate(175deg);
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-16px, 102vh, 0) rotate(340deg);
+    opacity: 0;
+  }
+}
+
+
+/* Lapis foreground parallax: sudut sakura cutout di empat penjuru,
+ * membesar & memudar paling cepat saat kamera masuk taman istana. */
+.fgLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.fgCorner {
+  position: absolute;
+  width: 46cqw;
+  aspect-ratio: 1;
+  background: url("/templates/pastel-seoul/elements/sakura-corner-cut.webp") center / contain no-repeat;
+  filter: saturate(1.08);
+}
+.fgTL { left: -6cqw; top: -6cqw; }
+.fgTR { right: -6cqw; top: -6cqw; transform: scaleX(-1); }
+.fgBL { left: -6cqw; bottom: -6cqw; transform: scaleY(-1); }
+.fgBR { right: -6cqw; bottom: -6cqw; transform: scale(-1, -1); }
+
+/* Belahan gerbang hanok */
+.gateWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.gateHalf {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  filter: drop-shadow(0 18px 28px rgba(74, 43, 58, 0.38));
+}
+
+.gateHalfL {
+  clip-path: inset(0 50% 0 0);
+  transform-origin: 20% 88%;
+}
+
+.gateHalfR {
+  clip-path: inset(0 0 0 50%);
+  transform-origin: 80% 88%;
+}
+
+.seamGlow {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  width: 9cqw;
+  height: 80%;
+  transform: translateX(-50%);
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 214, 90, 0.96),
+    rgba(255, 252, 240, 1),
+    rgba(255, 214, 90, 0.96),
+    transparent
+  );
+  filter: blur(4px);
+}
+
+/* Kupu-kupu taman istana Seoul */
+.butterflyMain {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22cqw;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 10px rgba(74, 43, 58, 0.22));
+}
+
+.butterflyMain svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+
+.butterfly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12cqw;
+  z-index: 14;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 6px rgba(74, 43, 58, 0.18));
+}
+
+.butterfly svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.bWingL {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bFlapL 0.26s ease-in-out infinite alternate;
+}
+
+.bWingR {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: bFlapR 0.26s ease-in-out infinite alternate;
+}
+
+@keyframes bFlapL {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.3);
+  }
+}
+
+@keyframes bFlapR {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.3);
+  }
+}
+
+/* Kupu-kupu ambient di sekitar panel akhir */
+.ambientButterflies {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.stage.sSettled .ambientButterflies {
+  opacity: 1;
+}
+
+.ambientButterfly1 {
+  position: absolute;
+  left: 8%;
+  top: 17%;
+  width: 9.5cqw;
+  animation: hoverFloat1 7s ease-in-out infinite alternate;
+}
+
+.ambientButterfly2 {
+  position: absolute;
+  right: 7%;
+  bottom: 22%;
+  width: 8.5cqw;
+  animation: hoverFloat2 8.2s ease-in-out infinite alternate;
+}
+
+.ambientButterfly1 svg,
+.ambientButterfly2 svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+@keyframes hoverFloat1 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-10deg);
+  }
+  100% {
+    transform: translate3d(14px, -18px, 0) rotate(8deg);
+  }
+}
+
+@keyframes hoverFloat2 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(12deg);
+  }
+  100% {
+    transform: translate3d(-16px, -14px, 0) rotate(-8deg);
+  }
+}
+
+/* Panel oval frosted, taman istana + paviliun terlihat
+ * menembus bagian bawahnya yang tembus pandang. */
+.panelWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5cqw 0;
+  pointer-events: none;
+}
+
+.oval {
+  position: relative;
+  width: 78cqw;
+  aspect-ratio: 280 / 460;
+  max-height: 82%;
+  border-radius: 999px;
+  overflow: visible;
+  opacity: 0;
+  will-change: transform, opacity;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 240, 0.86) 0%,
+    rgba(255, 246, 222, 0.72) 54%,
+    rgba(253, 243, 216, 0.34) 80%,
+    rgba(253, 243, 216, 0.14) 100%
+  );
+  backdrop-filter: blur(1.4px);
+  -webkit-backdrop-filter: blur(1.4px);
+  box-shadow:
+    0 3.2cqw 8.5cqw rgba(74, 43, 58, 0.2),
+    inset 0 0 28px rgba(255, 233, 168, 0.18);
+}
+
+.ovalSheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ovalSheen::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -90%;
+  width: 65%;
+  height: 160%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 250, 230, 0) 0%,
+    rgba(255, 240, 190, 0.42) 50%,
+    rgba(255, 250, 230, 0) 100%
+  );
+  transform: skewX(-18deg);
+  animation: ovalSweep 6.5s ease-in-out infinite;
+}
+
+@keyframes ovalSweep {
+  0%, 35% {
+    left: -95%;
+  }
+  75%, 100% {
+    left: 145%;
+  }
+}
+
+.ovalFrameSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(74, 43, 58, 0.2));
+}
+
+.crestTop {
+  position: absolute;
+  left: 50%;
+  top: 1.5%;
+  width: 18cqw;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.crestBottom {
+  position: absolute;
+  left: 50%;
+  bottom: 1.6%;
+  width: 15cqw;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.crestTop svg,
+.crestBottom svg {
+  width: 100%;
+  display: block;
+}
+
+.panelText {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 13cqw 6.5cqw 11cqw;
+  opacity: 0;
+  will-change: transform, opacity;
+  text-shadow: 0 1px 6px rgba(255, 250, 240, 0.92);
+}
+
+.pMono {
+  position: relative;
+  width: 31cqw;
+  height: 26cqw;
+  margin-bottom: 3.5cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  line-height: 0.86;
+  flex-shrink: 0;
+}
+
+.pM1 {
+  position: absolute;
+  left: 1.5cqw;
+  top: 0;
+  font-weight: 600;
+  font-size: 25cqw;
+  color: #4a2b3a;
+  text-shadow: 0 2px 10px rgba(255, 250, 240, 0.9);
+}
+
+.pM2 {
+  position: absolute;
+  right: 0.5cqw;
+  bottom: -0.5cqw;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 23.5cqw;
+  background: linear-gradient(145deg, #b97a00 0%, #e8a400 52%, #e75480 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 4px rgba(255, 250, 240, 0.9));
+}
+
+.pKind {
+  margin-top: 3.4cqw;
+  font-size: 2.85cqw;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+  text-transform: uppercase;
+  color: var(--sea);
+}
+
+.pNames {
+  margin-top: 2.8cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 10.6cqw;
+  white-space: nowrap;
+  line-height: 1.08;
+  color: var(--ink);
+  text-shadow: 0 1px 8px rgba(255, 252, 244, 0.95);
+}
+
+.pNames .amp {
+  background: linear-gradient(135deg, #e75480 0%, #ffd34d 50%, #b97a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 0.86em;
+}
+
+.pRuleWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 34cqw;
+  margin: 4.2cqw auto 0;
+}
+
+.pRuleLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(31, 122, 109, 0.1), rgba(31, 122, 109, 0.85));
+}
+
+.pRuleLine:last-child {
+  background: linear-gradient(270deg, rgba(31, 122, 109, 0.1), rgba(31, 122, 109, 0.85));
+}
+
+.pRuleDiamond {
+  width: 7px;
+  height: 7px;
+  background: var(--terra2);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.pDate {
+  margin-top: 4cqw;
+  font-size: 3.45cqw;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-indent: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink2);
+}
+
+.pPlace {
+  margin-top: 2.4cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 5.8cqw;
+  color: var(--muted);
+}
+
+.cardScrollHint {
+  margin-top: 7.5cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease 0.2s;
+}
+
+.stage.sSettled .cardScrollHint {
+  opacity: 1;
+}
+
+.panelText h2:focus {
+  outline: none;
+}
+
+.qrBtn {
+  margin-top: 3.4cqw;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  font: 700 3.1cqw var(--font-jost, "Jost Variable"), sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  pointer-events: none;
+}
+
+.stage.sSettled .qrBtn {
+  pointer-events: auto;
+}
+
+.qrBtn:focus-visible {
+  outline: 3px solid var(--terra2);
+  outline-offset: 3px;
+}
+
+.gateImg {
+  object-position: center center;
+}
+
+/* Sampul terkunci — taman istana + paviliun + kolam penuh + bingkai multiply */
+.coverScreen {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  overflow: hidden;
+  background: #fff1e0;
+  will-change: transform, opacity;
+}
+
+.coverArt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.coverBgLandscape {
+  opacity: 0.9;
+  filter: saturate(1.03) contrast(1.02) brightness(1.01);
+  transform: scale(1.01);
+}
+
+.coverBgFrame {
+  opacity: 0.96;
+  mix-blend-mode: multiply;
+  filter: saturate(1.06) contrast(1.04);
+  transform: scale(1.01);
+}
+
+.coverScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    86% 50% at 50% 48%,
+    rgba(255, 250, 240, 0.88) 0%,
+    rgba(253, 243, 216, 0.62) 52%,
+    rgba(253, 240, 205, 0.14) 80%,
+    rgba(253, 240, 205, 0) 100%
+  );
+}
+
+.coverText {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5.5cqw;
+  text-align: center;
+  padding: 8% 8cqw;
+  color: #4a2b3a;
+  text-shadow: 0 1px 0 rgba(255, 252, 242, 0.9), 0 0 2.4cqw rgba(253, 243, 216, 0.85);
+}
+
+.coverTopBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.coverMono {
+  position: relative;
+  height: 20cqw;
+  width: 22cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-weight: 600;
+  font-size: 20cqw;
+  line-height: 0.9;
+  color: #4a2b3a;
+  letter-spacing: -0.04em;
+}
+
+.coverMono .m1 {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.coverMono .m2 {
+  position: absolute;
+  right: 0;
+  top: 2cqw;
+  font-style: italic;
+  font-weight: 500;
+  color: #d13d6e;
+}
+
+.coverKind {
+  margin-top: 3.8cqw;
+  font-family: var(--font-jost, "Jost Variable"), sans-serif;
+  font-weight: 500;
+  font-size: 2.65cqw;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  color: #2f7fb8;
+}
+
+.coverNames {
+  margin-top: 2.8cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-weight: 600;
+  font-size: min(calc(var(--coverNameSize, 9cqw) * 1.04), 9.4cqw);
+  line-height: 1.06;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #4a2b3a;
+}
+
+.coverNames .amp {
+  font-style: italic;
+  font-weight: 500;
+  color: #d13d6e;
+  font-size: 0.92em;
+}
+
+.coverTo {
+  margin-top: 4.4cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-weight: 500;
+  font-size: 4.2cqw;
+  letter-spacing: 0.015em;
+  color: #8a6a76;
+}
+
+.coverGuest {
+  margin-top: 1.2cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 5cqw;
+  line-height: 1.15;
+  color: #173d28;
+}
+
+.coverScreen .openBtn {
+  position: relative;
+  overflow: hidden;
+  width: 52cqw;
+  min-height: max(40px, 9.6cqw);
+  border: 1px solid rgba(255, 233, 168, 0.65);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff7a5c 0%, #e75480 100%);
+  color: #fffaf0;
+  font-family: var(--font-jost, "Jost Variable"), sans-serif;
+  font-size: 2.95cqw;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-transform: uppercase;
+  box-shadow: 0 1.4cqw 3.2cqw rgba(74, 43, 58, 0.36);
+  text-shadow: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.openBtnSheen {
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 240, 196, 0) 0%,
+    rgba(255, 226, 130, 0.35) 50%,
+    rgba(255, 240, 196, 0) 100%
+  );
+  transform: skewX(-20deg);
+  animation: btnSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes btnSweep {
+  0%, 30% {
+    left: -80%;
+  }
+  70%, 100% {
+    left: 140%;
+  }
+}
+
+.coverScreen .openBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2cqw 4.2cqw rgba(91, 42, 61, 0.5);
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.2;
+  background: radial-gradient(rgba(31, 122, 109, 0.08) 1px, transparent 1.5px);
+  background-size: 7px 7px;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  background: radial-gradient(112% 88% at 50% 45%, transparent 58%, rgba(74, 43, 58, 0.28));
+}
+
+.skipBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 50;
+  background: rgba(74, 43, 58, 0.92);
+  color: #fffaf0;
+  border: 1px solid rgba(255, 233, 168, 0.65);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-height: 40px;
+  display: block;
+}
+
+.scrollHint {
+  position: absolute;
+  z-index: 42;
+  left: 50%;
+  bottom: 13cqw;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+.scrollCapsule {
+  width: 22px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.4px solid rgba(74, 43, 58, 0.72);
+  background: rgba(255, 250, 240, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(74, 43, 58, 0.12);
+}
+
+.scrollDot {
+  position: absolute;
+  top: 7px;
+  width: 2.2px;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e8a400 0%, #4a2b3a 100%);
+  animation: scrollDrop 1.8s ease-in-out infinite;
+}
+
+@keyframes scrollDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+    transform: translateY(15px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.scrollLabel {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  color: rgba(74, 43, 58, 0.78);
+  text-shadow: 0 1px 4px rgba(255, 250, 240, 0.95);
+  white-space: nowrap;
+}
+
+.stage.sSettled .scrollHint {
+  opacity: 1;
+}
+
+@media (max-height: 720px) {
+  .coverText {
+    gap: 4.2cqw;
+    padding: 6% 8cqw;
+  }
+  .coverMono {
+    height: 19cqw;
+    width: 22cqw;
+    font-size: 17.5cqw;
+  }
+  .coverKind {
+    margin-top: 3.4cqw;
+  }
+  .coverTo {
+    margin-top: 3.8cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landscapeLive,
+  .frameLive,
+  .sunGlow,
+  .sunRays,
+  .mote,
+  .petal,
+    .bWingL,
+  .bWingR,
+  .ambientButterfly1,
+  .ambientButterfly2,
+  .ovalSheen::after,
+  .openBtnSheen,
+  .pavilionGlowL,
+  .pavilionGlowR,
+  .scrollDot {
+    animation: none;
+  }
+  .petalField,
+  .ambientButterflies {
+    display: none;
+  }
+  .scrollHint {
+    transition: none;
+  }
+}
+
+/* ── Pastel Seoul: teks cover berkumpul di tengah seperti Sogan ──
+ * Monogram, "The Wedding Of", nama, tamu, tombol satu kelompok di
+ * tengah layar (justify-content: center pada .coverText di atas),
+ * bukan disebar dari atas ke bawah dan bukan menempel di bawah
+ * (aturan user 2026-12-24). Layar pendek: kelompok menyusut agar
+ * tombol tetap terlihat penuh di dalam viewport. */
+@media (max-height: 560px) {
+  .coverText { gap: 3.6cqw; padding: 5% 8cqw; }
+  .coverMono { height: 13cqw; width: 16cqw; font-size: 13.5cqw; }
+  .coverKind { margin-top: 2.2cqw; }
+  .coverNames { margin-top: 1.8cqw; }
+  .coverTo { margin-top: 3cqw; font-size: 3.8cqw; }
+  .coverGuest { font-size: 4.6cqw; }
+}
