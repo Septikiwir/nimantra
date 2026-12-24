@@ -76,7 +76,7 @@ export interface TemplateSectionTitles {
  * menambah nilai enum + adegan, bukan primitif baru.
  */
 export interface TemplateOpening {
-  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door" | "gunungan" | "bamboo-gate" | "tabia-songket" | "candi-bentar" | "ulos-bentangan" | "pucuk-tumbuh" | "karpet-mihrab" | "hong-lepas" | "segel-surat" | "lorong-kapel" | "layar-samudra" | "halaman-cerita" | "layar-perdana" | "tirai-beludru" | "strip-foto" | "lengkung-terakota";
+  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door" | "gunungan" | "bamboo-gate" | "gonjong-gate" | "candi-bentar" | "ulos-bentangan" | "pucuk-tumbuh" | "karpet-mihrab" | "hong-lepas" | "segel-surat" | "lorong-kapel" | "layar-samudra" | "halaman-cerita" | "layar-perdana" | "tirai-beludru" | "strip-foto" | "lengkung-terakota";
   /** Tempo multiplier around the shared 5.6s beat map (1 = prototype). */
   tempo: number;
   particle: "butterfly" | "petals" | "bird" | "dragonfly";
@@ -199,7 +199,7 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "none",
     character:
-      "Medali monogram pusaka dua rantai di pintu ruang akad — syar'i tanpa foto wajah.",
+      "Medali monogram pusaka dua rantai di pintu lengkung ruang akad yang cerah — syar'i tanpa foto wajah.",
     capabilities: {
       heroVideo: false,
       galleryVideo: false,
@@ -212,9 +212,9 @@ export const TEMPLATES: TemplateMeta[] = [
     },
     visual: {
       material: "perkamen",
-      opening: { threshold: "medallion-door", tempo: 0.359, particle: "butterfly", panel: "oval" },
+      opening: { threshold: "medallion-door", tempo: 0.589, particle: "butterfly", panel: "oval" },
       iconicObject: "Medali monogram pusaka dua rantai",
-      scene: "Medali pusaka dua rantai membuka pintu ruang akad; kamera masuk ke meja akad, panel oval mendarat.",
+      scene: "Cover teks di tengah; seam menyala, pintu lengkung bermedali pusaka terbelah, kamera masuk ruang akad parallax, kupu-kupu krem melintas, ruangan ditahan, panel oval mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Sakinah"], events: ["Waktu & Tempat", "Majelis Akad dan Walimah"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Jalan Menuju Halal"], gallery: ["Galeri", "Momen dalam Kesederhanaan"], gift: ["Amplop Digital", "Hadiah dan Doa"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
     },
   },
@@ -259,13 +259,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Tabia songket berbenang emas dibuka ke pelaminan bagonjong di dalam rumah gadang.",
+      "Gerbang gonjong bermedali songket merah-emas terbelah ke halaman rumah gadang dan sawah bertingkat yang cerah.",
     capabilities: FULL,
     visual: {
-      material: "velvet",
-      opening: { threshold: "tabia-songket", tempo: 0.589, particle: "bird", panel: "oval" },
-      iconicObject: "Tabia songket berbenang emas",
-      scene: "Dua helai tabia songket berpisah seperti tirai pelaminan; kamera masuk ke pelaminan bagonjong, itik pulang petang melintas, panel oval bordir songket bermahkota suntiang mendarat.",
+      material: "kertas-krem",
+      opening: { threshold: "gonjong-gate", tempo: 0.589, particle: "butterfly", panel: "oval" },
+      iconicObject: "Medali songket di gerbang gonjong",
+      scene: "Cover teks di tengah; gerbang gonjong terbelah simetris, kamera masuk halaman rumah gadang parallax, kupu-kupu melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Anak Daro jo Marapulai"], events: ["Waktu & Tempat", "Rangkaian Baralek"], calendar: ["Penanda Tanggal", "Ari Nan Dinanti"], story: ["Kisah Kami", "Jalan Manuju Baralek"], gallery: ["Galeri", "Potret Hari Baralek"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Kaba Kahadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
     },
   },
@@ -274,15 +274,15 @@ export const TEMPLATES: TemplateMeta[] = [
     displayName: "Kamboja Bali",
     category: "Adat",
     family: "heritage",
-    photoRequirement: "required",
+    photoRequirement: "optional",
     character:
-      "Melewati celah candi bentar menuju taman kamboja berkabut pagi.",
+      "Gerbang candi bentar bermedali kamboja terbelah menuju bale halaman pura yang cerah ceria.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
-      opening: { threshold: "candi-bentar", tempo: 0.589, particle: "butterfly", panel: "oval" },
-      iconicObject: "Bunga kamboja jepun",
-      scene: "Kamera berjalan melewati celah candi bentar yang sudah terbelah; bunga kamboja gugur utuh, kupu-kupu melintas, panel oval berbingkai anyaman janur mendarat.",
+      opening: { threshold: "candi-bentar", tempo: 0.589, particle: "dragonfly", panel: "oval" },
+      iconicObject: "Medali kamboja di candi bentar",
+      scene: "Cover teks di tengah; candi bentar terbelah simetris, kamera masuk halaman pura parallax menuju bale, capung melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Tujuan"], events: ["Waktu & Tempat", "Rangkaian Pawiwahan"], calendar: ["Penanda Tanggal", "Rahina sane Kaantos"], story: ["Kisah Kami", "Perjalanan Menuju Pawiwahan"], gallery: ["Galeri", "Momen Penuh Bunga"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Kirimkan Doa Terbaik"] },
     },
   },
@@ -293,13 +293,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Danau dan garis tenun ulos merah-biru, simpul tenun sebagai pengikat.",
+      "Gerbang gorga dan ulos cerah terbelah menuju solu di Danau Toba berlatar Samosir.",
     capabilities: FULL,
     visual: {
       material: "damask",
       opening: { threshold: "ulos-bentangan", tempo: 0.589, particle: "bird", panel: "oval" },
-      iconicObject: "Simpul tenun ulos",
-      scene: "Ulos ragi hotang terbentang disampirkan menyamping; kamera melewati bawahnya ke halaman rumah bolon tepi danau, burung danau melintas, panel oval garis tenun mendarat.",
+      iconicObject: "Medali ulos di gerbang gorga",
+      scene: "Cover teks di tengah; gerbang ulos terbelah simetris, kamera masuk tepi Danau Toba parallax menuju solu, enggang melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Tepi Danau"], events: ["Waktu & Tempat", "Rangkaian Pesta"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Perjalanan Mengarungi Danau"], gallery: ["Galeri", "Potret Sukacita"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
     },
   },
@@ -310,13 +310,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Rumah panggung dan pucuk rebung zamrud-emas di atas damask samar.",
+      "Gerbang pucuk rebung bermedali tanjak terbelah menuju rumah panggung tepi sungai Melayu yang cerah.",
     capabilities: FULL,
     visual: {
-      material: "damask",
+      material: "kertas-krem",
       opening: { threshold: "pucuk-tumbuh", tempo: 0.589, particle: "bird", panel: "oval" },
-      iconicObject: "Medali pucuk rebung",
-      scene: "Pucuk rebung tumbuh di balai sungai Melayu; kamera masuk ke halaman balai, burung melintas, panel oval pucuk mendarat.",
+      iconicObject: "Medali tanjak di gerbang pucuk rebung",
+      scene: "Cover teks di tengah; gerbang pucuk rebung terbelah simetris, kamera masuk tepi sungai parallax, pekaka melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati Bersanding"], events: ["Waktu & Tempat", "Rangkaian Majelis"], calendar: ["Penanda Tanggal", "Hari yang Dinanti"], story: ["Kisah Kami", "Arus Menuju Bersanding"], gallery: ["Galeri", "Potret Bersanding"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan Doa Terbaik"] },
     },
   },
@@ -344,13 +344,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Tionghoa kontemporer: merah keberuntungan dan emas, medali ganda, awan garis, lampion.",
+      "Gerbang paifang vermilion-emas bermedali hong terbelah menuju taman paviliun lampion dan peony yang cerah.",
     capabilities: FULL,
     visual: {
       material: "sutra",
       opening: { threshold: "hong-lepas", tempo: 0.589, particle: "bird", panel: "oval" },
-      iconicObject: "Medali ganda awan emas",
-      scene: "Hong emas lepas dari kain batik Lasem menyusuri lorong lampion peranakan; benang merah terulur, panel oval batik peony mendarat.",
+      iconicObject: "Medali hong emas di gerbang paifang",
+      scene: "Cover teks di tengah; gerbang hong terbelah simetris, kamera masuk taman paviliun parallax, hong emas melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Keberuntungan"], events: ["Waktu & Tempat", "Rangkaian Perayaan"], calendar: ["Penanda Tanggal", "Hari Penuh Berkah"], story: ["Kisah Kami", "Benang Merah yang Mempertemukan"], gallery: ["Galeri", "Momen Kemerahan Bahagia"], gift: ["Amplop Digital", "Hongbao Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Berkat Terbaik"] },
     },
   },

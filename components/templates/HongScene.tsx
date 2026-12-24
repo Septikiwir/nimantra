@@ -1,15 +1,38 @@
 "use client";
 
 /**
- * Hong — porting prototipe final yang disetujui user
- * (hong-emas.html): aset SVG/CSS dan timeline 9,5 detik
- * prototipe apa adanya; komponen ini hanya mengikatnya ke data undangan
- * (nama/tanggal/kota/tamu) dan fase engine (cover/playing/settled).
- * Cover = keadaan awal prototipe, playing = .stage.playing (padanan
- * .main prototipe), settled = frame akhir timeline lalu diam.
+ * Hong Emas versi baru — "Gerbang Hong, Taman Paviliun":
+ * - Cover terkunci: taman klenteng + paviliun (`landscape-v2.webp`)
+ *   + bingkai peony/awan (`frame-v2.webp`, tengah krem, multiply);
+ *   teks berkumpul di tengah layar seperti Sogan — monogram,
+ *   "The Wedding Of", nama, tamu, tombol Buka Undangan — satu
+ *   kelompok tengah, bukan disebar atas-bawah, tanpa tanggal/kota/
+ *   kartu tamu di cover (aturan user 2026-12-24). Tanggal/kota
+ *   tampil di panel akhir.
+ * - Klik: cover terangkat, seam cahaya menyala di garis tengah
+ *   medali hong, gerbang paifang simetris bermedali hong emas
+ *   (`threshold-v2.webp`, satu file dibelah clip-path 50%)
+ *   terbelah dua, kamera masuk parallax 3 lapis ke taman paviliun
+ *   (landscape lambat, frame sedang, sudut peony foreground
+ *   tercepat keluar), burung hong SVG melintas jalur Bezier,
+ *   lanskap ditahan tanpa teks, panel akhir frosted border ganda
+ *   (pathLength=100) mendarat diam.
+ * - Warna UI cerah ceria Tionghoa-Indonesia: vermilion, emas,
+ *   jade, turquoise, pink peony, biru langit — tidak monokrom.
+ * - Satu fungsi apply(t) requestAnimationFrame; TOTAL 9,5 detik,
+ *   engine membuka scroll 8,9 dan settle 9,5 (pola wekita).
+ *   Klik/wheel/touch saat playing = skip; reduced-motion settled.
  */
 
-import { useId, useSyncExternalStore, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+  type RefObject,
+} from "react";
+import Image from "next/image";
 import styles from "./hong.module.css";
 
 export type HongPhase = "cover" | "playing" | "settled";
@@ -31,9 +54,299 @@ export interface HongStageProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
+const TOTAL = 9.5;
+
+const GOLD_MOTES = [
+  { left: "10%", top: "84%", size: 4, delay: "0s", dur: "7.5s" },
+  { left: "22%", top: "90%", size: 3, delay: "1.2s", dur: "8.8s" },
+  { left: "34%", top: "78%", size: 5, delay: "0.4s", dur: "7.2s" },
+  { left: "48%", top: "92%", size: 3.5, delay: "2.1s", dur: "9.4s" },
+  { left: "61%", top: "82%", size: 4.5, delay: "0.9s", dur: "8.0s" },
+  { left: "73%", top: "88%", size: 3, delay: "1.7s", dur: "7.8s" },
+  { left: "86%", top: "76%", size: 5, delay: "2.6s", dur: "8.6s" },
+  { left: "15%", top: "54%", size: 3.5, delay: "3.1s", dur: "9.0s" },
+  { left: "82%", top: "52%", size: 4, delay: "1.5s", dur: "7.6s" },
+  { left: "28%", top: "40%", size: 3, delay: "2.8s", dur: "9.8s" },
+  { left: "70%", top: "36%", size: 4.5, delay: "0.6s", dur: "8.4s" },
+  { left: "92%", top: "64%", size: 3, delay: "3.4s", dur: "9.2s" },
+  { left: "6%", top: "66%", size: 4, delay: "1.9s", dur: "8.2s" },
+  { left: "52%", top: "68%", size: 3.5, delay: "2.4s", dur: "7.9s" },
+] as const;
+
+const PEONY_PETALS = [
+  { left: "12%", delay: "0s", dur: "9.5s", size: 14, color: "#ff8a70" },
+  { left: "28%", delay: "2.2s", dur: "11.2s", size: 11, color: "#ffd34d" },
+  { left: "48%", delay: "1.1s", dur: "10.4s", size: 13, color: "#ff5a3c" },
+  { left: "68%", delay: "3.6s", dur: "9.8s", size: 12, color: "#22b8cf" },
+  { left: "84%", delay: "0.5s", dur: "11.6s", size: 14, color: "#ffb3c2" },
+  { left: "58%", delay: "4.8s", dur: "10.8s", size: 10, color: "#ff8fab" },
+] as const;
+
+interface StageRefs {
+  root: HTMLElement;
+  cover: HTMLDivElement | null;
+  seam: HTMLDivElement | null;
+  sun: HTMLDivElement | null;
+  rays: HTMLDivElement | null;
+  halfL: HTMLDivElement | null;
+  halfR: HTMLDivElement | null;
+  gateWrap: HTMLDivElement | null;
+  landscape: HTMLDivElement | null;
+  frame: HTMLDivElement | null;
+  fg: HTMLDivElement | null;
+  hongBird: HTMLDivElement | null;
+  hongBirds: Array<HTMLDivElement | null>;
+  oval: HTMLDivElement | null;
+  borderOuter: SVGRectElement | null;
+  borderInner: SVGRectElement | null;
+  crestTop: HTMLDivElement | null;
+  crestBottom: HTMLDivElement | null;
+  panelText: HTMLDivElement | null;
+}
+
+function clamp01(v: number) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+function seg(t: number, a: number, b: number) {
+  return clamp01((t - a) / (b - a));
+}
+function easeInOut(p: number) {
+  return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+}
+function easeOut(p: number) {
+  return 1 - Math.pow(1 - p, 3);
+}
+
+function apply(t: number, r: StageRefs) {
+  const W = r.root.clientWidth || 390;
+  const H = r.root.clientHeight || 694;
+
+  /* 1. Cover terangkat, gerbang paifang terungkap */
+  const cp = easeInOut(seg(t, 0, 0.9));
+  if (r.cover) {
+    r.cover.style.transform = `translateY(${-cp * 5}%) scale(${1 + cp * 0.03})`;
+    r.cover.style.opacity = String(1 - cp);
+    r.cover.style.pointerEvents = cp > 0.25 ? "none" : "auto";
+    r.cover.style.visibility = cp >= 1 ? "hidden" : "visible";
+  }
+
+  /* 2. Seam cahaya pagi menyala di garis tengah medali hong */
+  const seamIn = seg(t, 0.4, 1.25);
+  const seamOut = seg(t, 1.35, 2.9);
+  if (r.seam) {
+    r.seam.style.opacity = String(seamIn * (1 - seamOut) * 0.95);
+    r.seam.style.transform = `translateX(-50%) scaleX(${1 + seamOut * 4.2})`;
+  }
+
+  /* 3. Gerbang paifang terbelah simetris clip-path 50% */
+  const sp = easeInOut(seg(t, 0.95, 3.5));
+  const tremble =
+    t > 0.65 && t < 1.0
+      ? Math.sin(t * 48) * 0.25 * Math.sin(seg(t, 0.65, 1.0) * Math.PI)
+      : 0;
+  if (r.gateWrap) {
+    r.gateWrap.style.opacity = String(1 - seg(t, 2.6, 3.9));
+    r.gateWrap.style.visibility = sp >= 0.99 ? "hidden" : "visible";
+  }
+  if (r.halfL) {
+    r.halfL.style.transform = `translate3d(${(-sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(-sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+  if (r.halfR) {
+    r.halfR.style.transform = `translate3d(${(sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+
+  /* 4. Kamera masuk taman paviliun — parallax 3 lapis:
+   *    landscape (background, lambat), frame (midground, sedang),
+   *    sudut peony (foreground, tercepat membesar & keluar). */
+  const cam = easeInOut(seg(t, 0.95, 5.4));
+  if (r.landscape) {
+    r.landscape.style.transform = `scale(${(1.02 + cam * 0.08).toFixed(3)}) translate3d(0, ${(-cam * 1.4).toFixed(2)}%, 0)`;
+    r.landscape.style.opacity = String(1 - seg(t, 6.4, 8.6) * 0.06);
+  }
+  if (r.sun) {
+    r.sun.style.opacity = String(
+      seg(t, 1.1, 2.6) * (1 - seg(t, 6.6, 8.6) * 0.35) * 0.85
+    );
+  }
+  if (r.rays) {
+    r.rays.style.opacity = String(
+      seg(t, 1.2, 2.9) * (1 - seg(t, 6.4, 8.6) * 0.45) * 0.48
+    );
+  }
+  const fgP = easeInOut(seg(t, 0.95, 4.6));
+  if (r.fg) {
+    r.fg.style.opacity = String(seg(t, 0.9, 1.7) * (1 - seg(t, 3.2, 4.8)));
+    r.fg.style.transform = `scale(${(1 + fgP * 0.55).toFixed(3)})`;
+    r.fg.style.visibility = fgP >= 0.99 ? "hidden" : "visible";
+  }
+
+  /* 5. Frame mekar dari tepi (multiply, tengah krem transparan) */
+  const fp = easeOut(seg(t, 2.9, 5.6));
+  if (r.frame) {
+    r.frame.style.opacity = String(fp);
+    r.frame.style.transform = `scale(${(1.14 - fp * 0.14).toFixed(3)})`;
+  }
+
+  /* 6. Hong besar melintasi taman paviliun (jalur Bezier) */
+  const hongP = seg(t, 3.9, 6.9);
+  if (r.hongBird) {
+    if (hongP > 0 && hongP < 1) {
+      const q = 1 - hongP;
+      const x = (q * q * -0.08 + 2 * q * hongP * 0.46 + hongP * hongP * 1.12) * W;
+      const y =
+        (q * q * 0.62 + 2 * q * hongP * 0.3 + hongP * hongP * 0.18) * H +
+        Math.sin(hongP * Math.PI * 5) * 9;
+      r.hongBird.style.opacity = String(Math.min(1, hongP * 6, (1 - hongP) * 5));
+      r.hongBird.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(-16 + hongP * 10).toFixed(1)}deg) scale(${(0.85 + hongP * 0.25).toFixed(3)})`;
+    } else {
+      r.hongBird.style.opacity = "0";
+    }
+  }
+
+  /* 7. Hong kecil menyusul (Bezier) */
+  const hongSpecs = [
+    { start: 3.6, end: 7.4, x0: 0.16, y0: 0.3, cx: 0.42, cy: 0.16, x1: 0.88, y1: 0.24, s: 0.92 },
+    { start: 4.2, end: 7.8, x0: 0.84, y0: 0.48, cx: 0.56, cy: 0.34, x1: 0.1, y1: 0.26, s: 0.74 },
+    { start: 4.8, end: 8.1, x0: 0.8, y0: 0.76, cx: 0.56, cy: 0.6, x1: 0.18, y1: 0.64, s: 0.64 },
+  ];
+  r.hongBirds.forEach((el, i) => {
+    if (!el) return;
+    const spec = hongSpecs[i];
+    const bp = seg(t, spec.start, spec.end);
+    if (bp > 0 && bp < 1) {
+      const q = 1 - bp;
+      const x =
+        (q * q * spec.x0 + 2 * q * bp * spec.cx + bp * bp * spec.x1) * W;
+      const y =
+        (q * q * spec.y0 + 2 * q * bp * spec.cy + bp * bp * spec.y1) * H +
+        Math.sin(bp * Math.PI * 6) * 8;
+      const flip = spec.x1 < spec.x0 ? -1 : 1;
+      el.style.opacity = String(Math.min(1, bp * 6, (1 - bp) * 5) * 0.95);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${spec.s * flip}, ${spec.s}) rotate(${(Math.sin(bp * Math.PI * 5) * 12).toFixed(1)}deg)`;
+    } else {
+      el.style.opacity = "0";
+    }
+  });
+
+  /* 8. Lanskap taman ditahan tanpa teks, lalu panel frosted border ganda
+   *    pathLength=100 mendarat diam (selesai sebelum settle 9,5). */
+  const ovalFade = easeOut(seg(t, 6.4, 7.7));
+  const drawOuter = easeInOut(seg(t, 6.7, 9.15));
+  const drawInner = easeInOut(seg(t, 6.45, 8.9));
+  const crestFade = easeOut(seg(t, 8.4, 9.4));
+  const textFade = easeOut(seg(t, 7.3, 8.7));
+
+  if (r.oval) {
+    r.oval.style.opacity = String(ovalFade);
+    r.oval.style.transform = `scale(${(0.94 + ovalFade * 0.06).toFixed(3)})`;
+  }
+  if (r.borderOuter) {
+    r.borderOuter.style.strokeDashoffset = String(
+      (100 * (1 - drawOuter)).toFixed(2)
+    );
+  }
+  if (r.borderInner) {
+    r.borderInner.style.strokeDashoffset = String(
+      (100 * (1 - drawInner)).toFixed(2)
+    );
+  }
+  if (r.crestTop) {
+    r.crestTop.style.opacity = String(crestFade);
+    r.crestTop.style.transform = `translate(-50%, -50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
+  }
+  if (r.crestBottom) {
+    r.crestBottom.style.opacity = String(crestFade);
+    r.crestBottom.style.transform = `translate(-50%, 50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
+  }
+  if (r.panelText) {
+    r.panelText.style.opacity = String(textFade);
+    r.panelText.style.transform = `translate3d(0, ${((1 - textFade) * 12).toFixed(1)}px, 0)`;
+  }
+}
+
+/**
+ * Burung hong (phoenix) emas orisinal, profil menghadap kanan:
+ * ekor berlapis vermilion/emas/pink peony/jade berujung mata merak,
+ * badan emas bergradasi, sayap terpisah (hWingBack/hWingFront)
+ * mengepak dari pangkal bahu, jambul merah berujung emas, paruh
+ * vermilion. Tanpa huruf/simbol teks.
+ */
+function GoldenHong() {
+  return (
+    <svg viewBox="0 0 160 110" fill="none" aria-hidden="true">
+      {/* ekor berlapis menjuntai ke kiri */}
+      <path d="M62 58 C34 50 14 34 6 12 C26 22 46 34 64 46 Z" fill="#d92b20" />
+      <path d="M60 66 C30 64 10 54 0 36 C22 42 44 50 62 54 Z" fill="#f2b705" />
+      <path d="M60 74 C34 78 14 74 2 62 C24 62 44 64 62 64 Z" fill="#ff8fab" />
+      <path d="M62 82 C40 90 20 90 6 82 C28 78 46 76 62 74 Z" fill="#1d9e75" />
+      <circle cx="10" cy="16" r="5" fill="#0e7c86" stroke="#f2b705" strokeWidth="1.6" />
+      <circle cx="5" cy="40" r="4.6" fill="#9c1f1a" stroke="#f2b705" strokeWidth="1.6" />
+      <circle cx="7" cy="64" r="4.2" fill="#0f6b4f" stroke="#f2b705" strokeWidth="1.5" />
+      {/* sayap belakang */}
+      <g className={styles.hWingBack}>
+        <path d="M84 44 C66 22 44 12 24 16 C40 28 48 40 46 54 C60 48 74 50 84 56 Z" fill="#ff8fab" stroke="#c94f74" strokeWidth="1.4" strokeLinejoin="round" />
+      </g>
+      {/* badan emas */}
+      <path d="M58 62 C58 44 76 32 96 34 C114 36 124 48 122 62 C120 76 104 84 86 82 C70 80 58 74 58 62 Z" fill="#f2c14e" stroke="#b97a00" strokeWidth="1.6" />
+      <path d="M84 80 C100 78 114 70 120 58 C108 72 94 78 80 78 Z" fill="#fff3cf" opacity="0.9" />
+      <path d="M74 52 q10 8 24 4 M72 64 q12 8 28 3" stroke="#b97a00" strokeWidth="1.8" strokeLinecap="round" opacity="0.65" />
+      {/* sayap depan mengepak */}
+      <g className={styles.hWingFront}>
+        <path d="M92 46 C76 20 52 6 30 10 C48 24 58 38 56 54 C70 46 84 48 94 58 Z" fill="#d92b20" stroke="#9c1f1a" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M90 52 C78 34 60 24 44 26 C58 36 64 46 64 56 C74 50 84 52 92 58 Z" fill="#ff5a3c" opacity="0.9" />
+        <path d="M88 56 C80 44 68 38 56 40 C66 47 70 53 71 60 C78 55 84 56 89 60 Z" fill="#f2b705" />
+      </g>
+      {/* leher + kepala */}
+      <path d="M108 42 C112 28 122 18 134 14 C130 26 130 38 134 48 C124 52 112 50 108 42 Z" fill="#f2c14e" stroke="#b97a00" strokeWidth="1.5" />
+      <circle cx="138" cy="16" r="10" fill="#f2c14e" stroke="#b97a00" strokeWidth="1.5" />
+      <circle cx="134" cy="21" r="4" fill="#ff8fab" opacity="0.85" />
+      <path d="M147 12 L160 17 L147 23 Q143 17 147 12 Z" fill="#d92b20" />
+      <circle cx="141" cy="13" r="2.4" fill="#57120e" />
+      <circle cx="142" cy="12" r="0.9" fill="#ffffff" />
+      {/* jambul */}
+      <g stroke="#d92b20" strokeWidth="2.6" strokeLinecap="round">
+        <path d="M132 8 C126 -2 116 -6 107 -3" />
+        <path d="M138 6 C136 -5 128 -12 119 -12" />
+        <path d="M144 8 C146 -3 141 -12 133 -15" />
+      </g>
+      <g fill="#f2b705">
+        <circle cx="105" cy="-3" r="3.4" />
+        <circle cx="117" cy="-12" r="3.4" />
+        <circle cx="132" cy="-15" r="3.4" />
+      </g>
+      {/* kaki */}
+      <g stroke="#b97a00" strokeWidth="2.4" strokeLinecap="round">
+        <path d="M84 82 q-1 9 -6 14 M98 81 q1 8 -2 14" />
+        <path d="M78 96 h-7 M78 96 l-5 5 M96 95 h-7 M96 95 l-5 5" />
+      </g>
+    </svg>
+  );
+}
+
 export function HongStage(props: HongStageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const rootRef = useRef<HTMLElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  const seamRef = useRef<HTMLDivElement>(null);
+  const sunRef = useRef<HTMLDivElement>(null);
+  const raysRef = useRef<HTMLDivElement>(null);
+  const halfLRef = useRef<HTMLDivElement>(null);
+  const halfRRef = useRef<HTMLDivElement>(null);
+  const gateWrapRef = useRef<HTMLDivElement>(null);
+  const landscapeRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const fgRef = useRef<HTMLDivElement>(null);
+  const hongBirdRef = useRef<HTMLDivElement>(null);
+  const hongBirdsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const ovalRef = useRef<HTMLDivElement>(null);
+  const borderOuterRef = useRef<SVGRectElement>(null);
+  const borderInnerRef = useRef<SVGRectElement>(null);
+  const crestTopRef = useRef<HTMLDivElement>(null);
+  const crestBottomRef = useRef<HTMLDivElement>(null);
+  const panelTextRef = useRef<HTMLDivElement>(null);
+
   const { phase, headingRef } = props;
+
   const reducedMotion = useSyncExternalStore(
     (onChange) => {
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,361 +354,409 @@ export function HongStage(props: HongStageProps) {
       return () => mq.removeEventListener("change", onChange);
     },
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false,
+    () => false
   );
   const instantSettled = phase === "playing" && reducedMotion;
-  const settled = phase === "settled" || instantSettled;
-  const [monoFirst = "", monoSecond = ""] = props.monogram.split("&").map((s) => s.trim());
+  const isSettled = phase === "settled" || instantSettled;
+
+  const [monoFirst = "", monoSecond = ""] = props.monogram
+    .split("&")
+    .map((s) => s.trim());
+  const coverNameLen = props.brideName.length + props.groomName.length + 3;
+  const coverNameSize = `${Math.min(9.0, 122 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+  const panelNameSize = `${Math.min(10.8, 134 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const refs: StageRefs = {
+      root,
+      cover: coverRef.current,
+      seam: seamRef.current,
+      sun: sunRef.current,
+      rays: raysRef.current,
+      halfL: halfLRef.current,
+      halfR: halfRRef.current,
+      gateWrap: gateWrapRef.current,
+      landscape: landscapeRef.current,
+      frame: frameRef.current,
+      fg: fgRef.current,
+      hongBird: hongBirdRef.current,
+      hongBirds: hongBirdsRef.current,
+      oval: ovalRef.current,
+      borderOuter: borderOuterRef.current,
+      borderInner: borderInnerRef.current,
+      crestTop: crestTopRef.current,
+      crestBottom: crestBottomRef.current,
+      panelText: panelTextRef.current,
+    };
+    if (phase === "cover") {
+      apply(0, refs);
+      return;
+    }
+    if (phase === "settled" || instantSettled) {
+      apply(TOTAL, refs);
+      return;
+    }
+
+    let raf = 0;
+    const startAt = performance.now();
+    const step = (now: number) => {
+      const t = (now - startAt) / 1000;
+      if (t >= TOTAL) {
+        apply(TOTAL, refs);
+        return;
+      }
+      apply(t, refs);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, instantSettled]);
 
   return (
     <section
-      className={`${styles.stage}${phase === "playing" && !instantSettled ? ` ${styles.playing}` : ""}${settled ? ` ${styles.sSettled}` : ""}`}
+      ref={rootRef}
+      className={`${styles.stage}${isSettled ? ` ${styles.sSettled}` : ""}`}
       aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
       onClick={phase === "playing" ? props.onSkip : undefined}
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
+      {/* Lapis background: taman klenteng + paviliun */}
+      <div className={styles.landscapeLayer} ref={landscapeRef} aria-hidden="true">
+        <div className={styles.landscapeLive}>
+          <Image
+            src="/templates/hong-emas/landscape-v2.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich}`}
+          />
+          <div className={styles.lanternGlowL} />
+          <div className={styles.lanternGlowR} />
+        </div>
+      </div>
 
+      {/* Cahaya lampion + sinar menyapu taman */}
+      <div className={styles.sunGlow} ref={sunRef} aria-hidden="true" />
+      <div className={styles.sunRays} ref={raysRef} aria-hidden="true" />
 
-<svg className={`${styles.panggung}`} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id={`${uid}-dindingRumah`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#f3d9b8" /><stop offset=".6" stopColor="#e8c491" /><stop offset="1" stopColor="#d9a86c" />
-</linearGradient>
-<linearGradient id={`${uid}-lantaiUbin`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#a9744a" /><stop offset="1" stopColor="#6e3d20" />
-</linearGradient>
-<linearGradient id={`${uid}-kainG`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#a3241c" /><stop offset="1" stopColor="#70120d" />
-</linearGradient>
-<linearGradient id={`${uid}-badanHong`} x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stopColor="#f2d67c" /><stop offset=".55" stopColor="#d9a92e" /><stop offset="1" stopColor="#a87414" />
-</linearGradient>
-<radialGradient id={`${uid}-pijar`} cx=".5" cy=".5" r=".5">
-<stop offset="0" stopColor="#ffe9a8" stopOpacity=".95" /><stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
-</radialGradient>
-<radialGradient id={`${uid}-kabutHangat`} cx=".5" cy=".38" r=".78">
-<stop offset="0" stopColor="#ffe9c4" stopOpacity=".4" /><stop offset="1" stopColor="#ffe9c4" stopOpacity="0" />
-</radialGradient>
-<filter id={`${uid}-kabur`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4" /></filter>
+      {/* Lapis midground: bingkai (multiply, tengah krem) */}
+      <div className={styles.frameLayer} ref={frameRef} aria-hidden="true">
+        <div className={styles.frameLive}>
+          <Image
+            src="/templates/hong-emas/frame-v2.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateFrameRich}`}
+          />
+        </div>
+      </div>
 
-<symbol id={`${uid}-peony`} viewBox="0 0 48 48">
-<g fill="#e58aa0">
-<circle cx="24" cy="13" r="9" /><circle cx="13" cy="24" r="9" /><circle cx="35" cy="24" r="9" />
-<circle cx="17" cy="34" r="8.5" /><circle cx="31" cy="34" r="8.5" />
-</g>
-<g fill="#f3b7c6"><circle cx="24" cy="20" r="7.5" /><circle cx="17" cy="27" r="6.5" /><circle cx="31" cy="27" r="6.5" /></g>
-<circle cx="24" cy="25" r="4.6" fill="#f7e7ae" />
-<g fill="#e3c565"><circle cx="21" cy="23" r="1.3" /><circle cx="27" cy="23" r="1.3" /><circle cx="24" cy="28" r="1.3" /></g>
-</symbol>
-<symbol id={`${uid}-sulur`} viewBox="0 0 60 60">
-<path d="M6 54 Q34 50 40 30 Q44 14 30 12 Q18 10 19 21 Q20 30 28 28" fill="none" stroke="#e3c565" strokeWidth="2.6" strokeLinecap="round" />
-<path d="M14 50 q-8-2-9-12 q10 0 13 8 Z M34 42 q2-9 12-10 q-1 10-9 12 Z" fill="#7fa653" />
-<circle cx="48" cy="16" r="3" fill="#e3c565" />
-</symbol>
-<symbol id={`${uid}-lampion`} viewBox="0 0 56 96">
-<path d="M28 0 V12" stroke="#5c3a1e" strokeWidth="2.6" />
-<rect x="17" y="12" width="22" height="7" rx="2.5" fill="#8a6414" />
-<ellipse cx="28" cy="42" rx="26" ry="24" fill="#c62f24" />
-<path d="M28 18 V66 M14 22 Q8 42 14 62 M42 22 Q48 42 42 62" fill="none" stroke="#8e1a12" strokeWidth="2" />
-<ellipse cx="28" cy="42" rx="26" ry="24" fill="none" stroke="#e3c565" strokeWidth="1.6" />
-<text x="28" y="51" textAnchor="middle" fontSize="19" fill="#f7e7ae" fontFamily="serif" fontWeight="700">囍</text>
-<rect x="17" y="65" width="22" height="7" rx="2.5" fill="#8a6414" />
-<g stroke="#e3c565" strokeWidth="2.2" strokeLinecap="round">
-<path d="M20 72 v16 M25 72 v20 M30 72 v20 M35 72 v16" />
-</g>
-</symbol>
-<symbol id={`${uid}-hongbao`} viewBox="0 0 44 62">
-<rect x="2" y="2" width="40" height="58" rx="5" fill="#c62f24" stroke="#e3c565" strokeWidth="2.2" />
-<path d="M2 16 Q22 28 42 16" fill="none" stroke="#e3c565" strokeWidth="1.8" />
-<circle cx="22" cy="38" r="12.5" fill="none" stroke="#e3c565" strokeWidth="1.8" />
-<text x="22" y="45" textAnchor="middle" fontSize="17" fill="#f7e7ae" fontFamily="serif" fontWeight="700">囍</text>
-</symbol>
-<symbol id={`${uid}-ubin`} viewBox="0 0 40 40">
-<rect x="2" y="2" width="36" height="36" fill="none" stroke="#f3d9b8" strokeWidth="1.6" opacity=".7" />
-<path d="M20 8 L32 20 L20 32 L8 20 Z" fill="none" stroke="#e3c565" strokeWidth="1.6" opacity=".8" />
-<circle cx="20" cy="20" r="3" fill="#e3c565" opacity=".8" />
-</symbol>
-</defs>
+      {/* Lapis foreground parallax: sudut peony empat penjuru */}
+      <div className={styles.fgLayer} ref={fgRef} aria-hidden="true">
+        <span className={`${styles.fgCorner} ${styles.fgTL}`} />
+        <span className={`${styles.fgCorner} ${styles.fgTR}`} />
+        <span className={`${styles.fgCorner} ${styles.fgBL}`} />
+        <span className={`${styles.fgCorner} ${styles.fgBR}`} />
+      </div>
 
+      {/* Serbuk emas melayang */}
+      <div className={styles.moteField} aria-hidden="true">
+        {GOLD_MOTES.map((m, i) => (
+          <span
+            key={i}
+            className={styles.mote}
+            style={
+              {
+                left: m.left,
+                top: m.top,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDelay: m.delay,
+                animationDuration: m.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
-<g className={`${styles.lapisanBg}`}>
-<rect width="390" height="844" fill={`url(#${uid}-dindingRumah)`} />
-<path d="M-10 150 L195 58 L400 150 L400 196 L195 108 L-10 196 Z" fill="#7a3a20" />
-<g stroke="#5c2a16" strokeWidth="2.4" opacity=".6">
-<path d="M30 168 L195 92 L360 168 M66 182 L195 118 L324 182" />
-</g>
-<path d="M-10 196 L195 108 L400 196 Z" fill="#e8c491" />
-<use href={`#${uid}-peony`} x="171" y="138" width="48" height="48" />
-<rect x="0" y="196" width="390" height="330" fill="#eecfa4" />
+      {/* Kelopak peony saat settled */}
+      <div className={styles.petalField} aria-hidden="true">
+        {PEONY_PETALS.map((p, i) => (
+          <span
+            key={i}
+            className={styles.petal}
+            style={
+              {
+                left: p.left,
+                width: `${p.size}px`,
+                height: `${Math.round(p.size * 0.68)}px`,
+                background: p.color,
+                animationDelay: p.delay,
+                animationDuration: p.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
-<g>
-<rect x="34" y="250" width="86" height="190" rx="6" fill="#5c3a1e" />
-<rect x="44" y="260" width="66" height="170" fill="#8a5a30" />
-<g stroke="#5c3a1e" strokeWidth="4"><path d="M66 260 V430 M88 260 V430 M44 316 H110 M44 374 H110" /></g>
-<rect x="270" y="250" width="86" height="190" rx="6" fill="#5c3a1e" />
-<rect x="280" y="260" width="66" height="170" fill="#8a5a30" />
-<g stroke="#5c3a1e" strokeWidth="4"><path d="M302 260 V430 M324 260 V430 M280 316 H346 M280 374 H346" /></g>
-</g>
+      {/* Gerbang paifang terbelah dari tengah */}
+      <div className={styles.gateWrap} ref={gateWrapRef} aria-hidden="true">
+        <div className={`${styles.gateHalf} ${styles.gateHalfL}`} ref={halfLRef}>
+          <Image
+            src="/templates/hong-emas/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+        <div className={`${styles.gateHalf} ${styles.gateHalfR}`} ref={halfRRef}>
+          <Image
+            src="/templates/hong-emas/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+      </div>
 
-<rect x="158" y="262" width="74" height="218" rx="6" fill="#6e100c" />
-<rect x="166" y="272" width="58" height="198" fill="none" stroke="#e3c565" strokeWidth="2" />
-<use href={`#${uid}-peony`} x="171" y="292" width="48" height="48" />
-<circle cx="195" cy="392" r="7" fill="#e3c565" />
+      {/* Celah cahaya garis tengah medali hong */}
+      <div className={styles.seamGlow} ref={seamRef} aria-hidden="true" />
 
-<path d="M0 526 H390 V844 H0 Z" fill={`url(#${uid}-lantaiUbin)`} />
-<g opacity=".5">
-<use href={`#${uid}-ubin`} x="20" y="560" width="40" height="40" /><use href={`#${uid}-ubin`} x="90" y="560" width="40" height="40" />
-<use href={`#${uid}-ubin`} x="260" y="560" width="40" height="40" /><use href={`#${uid}-ubin`} x="330" y="560" width="40" height="40" />
-<use href={`#${uid}-ubin`} x="55" y="640" width="52" height="52" /><use href={`#${uid}-ubin`} x="283" y="640" width="52" height="52" />
-<use href={`#${uid}-ubin`} x="10" y="750" width="64" height="64" /><use href={`#${uid}-ubin`} x="316" y="750" width="64" height="64" />
-</g>
-<g stroke="#f3d9b8" strokeWidth="1.4" opacity=".25">
-<path d="M195 526 L-40 844 M195 526 L110 844 M195 526 L280 844 M195 526 L430 844" />
-</g>
+      {/* Hong besar melintasi taman paviliun (jalur Bezier) */}
+      <div className={styles.hongBirdMain} ref={hongBirdRef} aria-hidden="true">
+        <GoldenHong />
+      </div>
 
-<g>
-<path d="M52 560 h64 l-8 58 h-48 Z" fill="#9c1f1a" stroke="#e3c565" strokeWidth="2" />
-<use href={`#${uid}-peony`} x="46" y="486" width="52" height="52" />
-<use href={`#${uid}-peony`} x="84" y="504" width="44" height="44" />
-<path d="M66 540 q-16-8-20-26 M104 540 q16-8 20-26" fill="none" stroke="#4d7a3a" strokeWidth="5" strokeLinecap="round" />
-</g>
-<g>
-<path d="M274 560 h64 l-8 58 h-48 Z" fill="#9c1f1a" stroke="#e3c565" strokeWidth="2" />
-<use href={`#${uid}-peony`} x="292" y="486" width="52" height="52" />
-<use href={`#${uid}-peony`} x="262" y="504" width="44" height="44" />
-<path d="M288 540 q-16-8-20-26 M326 540 q16-8 20-26" fill="none" stroke="#4d7a3a" strokeWidth="5" strokeLinecap="round" />
-</g>
-<rect width="390" height="844" fill={`url(#${uid}-kabutHangat)`} />
-</g>
+      {/* Hong kecil menyusul */}
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className={styles.hongBird}
+          ref={(el) => {
+            hongBirdsRef.current[i] = el;
+          }}
+          aria-hidden="true"
+        >
+          <GoldenHong />
+        </div>
+      ))}
 
+      {/* Hong ambient menetap di sekitar panel akhir */}
+      <div className={styles.ambientHongBirds} aria-hidden="true">
+        {[styles.ambientHongBird1, styles.ambientHongBird2].map((cls, i) => (
+          <div key={i} className={cls}>
+            <GoldenHong />
+          </div>
+        ))}
+      </div>
 
-<g className={`${styles.lapisanMid}`}>
-<g className={`${styles.lampionAyun}`} style={{transformOrigin:"96px 196px"}}>
-<circle cx="96" cy="262" r="56" fill={`url(#${uid}-pijar)`} />
-<use href={`#${uid}-lampion`} x="68" y="196" width="56" height="96" />
-</g>
-<g className={`${styles.lampionAyun} ${styles.l2}`} style={{transformOrigin:"294px 196px"}}>
-<circle cx="294" cy="262" r="56" fill={`url(#${uid}-pijar)`} />
-<use href={`#${uid}-lampion`} x="266" y="196" width="56" height="96" />
-</g>
-<g className={`${styles.lampionAyun} ${styles.l3}`} style={{transformOrigin:"140px 210px"}}>
-<use href={`#${uid}-lampion`} x="118" y="210" width="44" height="76" />
-</g>
-<g className={`${styles.lampionAyun} ${styles.l2}`} style={{transformOrigin:"250px 210px"}}>
-<use href={`#${uid}-lampion`} x="228" y="210" width="44" height="76" />
-</g>
+      {/* Panel akhir frosted + border ganda jade/emas */}
+      <section
+        className={styles.panelWrap}
+        aria-label="Panel nama mempelai"
+        aria-hidden={phase === "cover"}
+        inert={phase !== "settled" && !instantSettled}
+      >
+        <div className={styles.oval} ref={ovalRef}>
+          <div className={styles.ovalSheen} aria-hidden="true" />
 
-<g>
-<ellipse cx="292" cy="700" rx="76" ry="13" fill="#000" opacity=".25" />
-<path d="M238 648 h108 l-10 44 h-88 Z" fill="#5c3a1e" />
-<ellipse cx="292" cy="646" rx="62" ry="14" fill="#7a4a24" stroke="#e3c565" strokeWidth="2" />
-<g fill="#fdf3dc" stroke="#c9a227" strokeWidth="1.6">
-<path d="M252 628 h26 l-4 16 h-18 Z" /><path d="M286 624 h26 l-4 16 h-18 Z" />
-</g>
-<path d="M258 620 q4-8 0-14 M298 616 q4-8 0-14" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".75" />
-<use href={`#${uid}-hongbao`} x="316" y="596" width="36" height="51" transform="rotate(9 334 621)" />
-<use href={`#${uid}-hongbao`} x="296" y="604" width="32" height="45" transform="rotate(-7 312 626)" />
-</g>
+          <svg
+            className={styles.ovalFrameSvg}
+            viewBox="0 0 280 460"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={`${uid}-jadeGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#1d9e75" />
+                <stop offset="45%" stopColor="#0f6b4f" />
+                <stop offset="100%" stopColor="#22b8cf" />
+              </linearGradient>
+              <linearGradient id={`${uid}-goldGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#e8a400" />
+                <stop offset="50%" stopColor="#f2b705" />
+                <stop offset="100%" stopColor="#d92b20" />
+              </linearGradient>
+            </defs>
+            <rect
+              ref={borderOuterRef}
+              x="5"
+              y="5"
+              width="270"
+              height="450"
+              rx="130"
+              ry="130"
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-jadeGrad)`}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+            <rect
+              ref={borderInnerRef}
+              x="12"
+              y="12"
+              width="256"
+              height="436"
+              rx="123"
+              ry="123"
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-goldGrad)`}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+          </svg>
 
-<g>
-<ellipse cx="92" cy="706" rx="62" ry="11" fill="#000" opacity=".22" />
-<path d="M48 656 h88 l-8 42 h-72 Z" fill="#5c3a1e" />
-<ellipse cx="92" cy="654" rx="50" ry="12" fill="#7a4a24" stroke="#e3c565" strokeWidth="2" />
-<path d="M78 654 h28 l-5 30 h-18 Z" fill="#9c1f1a" stroke="#e3c565" strokeWidth="1.8" />
-<use href={`#${uid}-peony`} x="62" y="586" width="56" height="56" />
-<use href={`#${uid}-peony`} x="98" y="604" width="42" height="42" />
-</g>
-</g>
+          {/* Crest awan-peony atas & bawah panel */}
+          <div className={styles.crestTop} ref={crestTopRef} aria-hidden="true">
+            <svg viewBox="0 0 64 26" fill="none">
+              <path d="M6 13H24M40 13H58" stroke="#1d9e75" strokeWidth="2.6" strokeLinecap="round" />
+              <path d="M15 8.5V17.5M49 8.5V17.5" stroke="#e8a400" strokeWidth="2.2" strokeLinecap="round" />
+              <g fill="#ff8fab"><circle cx="32" cy="7" r="5" /><circle cx="26.5" cy="12" r="4.4" /><circle cx="37.5" cy="12" r="4.4" /><circle cx="28.5" cy="17" r="3.8" /><circle cx="35.5" cy="17" r="3.8" /></g>
+              <circle cx="32" cy="12.6" r="2.8" fill="#f2b705" stroke="#b97a00" strokeWidth="1" />
+            </svg>
+          </div>
+          <div className={styles.crestBottom} ref={crestBottomRef} aria-hidden="true">
+            <svg viewBox="0 0 56 20" fill="none">
+              <path d="M4 10H21M35 10H52" stroke="#1d9e75" strokeWidth="2.4" strokeLinecap="round" />
+              <g fill="#ff8fab"><circle cx="28" cy="5.4" r="4" /><circle cx="23.6" cy="9.4" r="3.5" /><circle cx="32.4" cy="9.4" r="3.5" /><circle cx="25.2" cy="13.4" r="3" /><circle cx="30.8" cy="13.4" r="3" /></g>
+              <circle cx="28" cy="10" r="2.3" fill="#f2b705" stroke="#b97a00" strokeWidth="0.9" />
+            </svg>
+          </div>
 
-<rect className={`${styles.cahayaSore}`} width="390" height="844" fill={`url(#${uid}-kabutHangat)`} />
+          <div className={styles.panelText} ref={panelTextRef}>
+            <p className={styles.pMono} aria-hidden="true">
+              <span className={styles.pM1}>{monoFirst}</span>
+              {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
+            </p>
+            <p className={styles.pKind}>Undangan Pernikahan</p>
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className={styles.pNames}
+              style={{ fontSize: panelNameSize }}
+              aria-label={`${props.brideName} dan ${props.groomName}`}
+            >
+              <span aria-hidden="true">{props.brideName}</span>{" "}
+              <span className={styles.amp} aria-hidden="true">
+                &amp;
+              </span>{" "}
+              <span aria-hidden="true">{props.groomName}</span>
+            </h2>
+            <div className={styles.pRuleWrap} aria-hidden="true">
+              <span className={styles.pRuleLine} />
+              <span className={styles.pRuleDiamond} />
+              <span className={styles.pRuleLine} />
+            </div>
+            <p className={styles.pDate}>
+              {props.day} · {props.displayDate}
+            </p>
+            {props.city ? <p className={styles.pPlace}>{props.city}</p> : null}
+            {props.showQrButton ? (
+              <button
+                type="button"
+                className={styles.qrBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onShowQr();
+                }}
+              >
+                Tampilkan QR Check-in
+              </button>
+            ) : null}
+            <div className={styles.cardScrollHint} aria-hidden="true">
+              <span className={styles.scrollCapsule}>
+                <span className={styles.scrollDot} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      {/* Sampul terkunci: taman klenteng + paviliun, bingkai multiply,
+          teks berkumpul di tengah layar seperti Sogan */}
+      <div
+        className={styles.coverScreen}
+        ref={coverRef}
+        inert={phase !== "cover"}
+        aria-hidden={phase !== "cover"}
+      >
+        <div className={styles.coverArt} aria-hidden="true">
+          <Image
+            src="/templates/hong-emas/landscape-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgLandscape}`}
+          />
+          <Image
+            src="/templates/hong-emas/frame-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgFrame}`}
+          />
+        </div>
+        <div className={styles.coverScrim} aria-hidden="true" />
+        <div className={styles.coverText}>
+          <div className={styles.coverTopBlock}>
+            <p className={styles.coverMono} aria-hidden="true">
+              <span className={styles.m1}>{monoFirst}</span>
+              <span className={styles.m2}>{monoSecond}</span>
+            </p>
+            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p
+              className={styles.coverNames}
+              style={{ "--coverNameSize": coverNameSize } as CSSProperties}
+            >
+              {props.brideName}{" "}
+              <span className={styles.amp}>&amp;</span> {props.groomName}
+            </p>
+            <p className={styles.coverTo}>Kepada Bapak/Ibu/Saudara/i</p>
+            <p className={styles.coverGuest}>{props.guestName}</p>
+          </div>
+          <button
+            className={styles.openBtn}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onOpen();
+            }}
+          >
+            <span className={styles.openBtnSheen} aria-hidden="true" />
+            Buka Undangan
+          </button>
+        </div>
+      </div>
 
-
-<g className={`${styles.lapisanFg}`} filter={`url(#${uid}-kabur)`}>
-<g fill="#4a2410">
-<rect x="-8" y="120" width="40" height="724" /><rect x="358" y="120" width="40" height="724" />
-<rect x="-14" y="96" width="52" height="30" rx="6" /><rect x="352" y="96" width="52" height="30" rx="6" />
-</g>
-<g className={`${styles.lampionAyun}`} style={{transformOrigin:"52px 60px"}}>
-<circle cx="52" cy="150" r="72" fill={`url(#${uid}-pijar)`} />
-<use href={`#${uid}-lampion`} x="14" y="60" width="76" height="130" />
-</g>
-<g className={`${styles.lampionAyun} ${styles.l2}`} style={{transformOrigin:"338px 60px"}}>
-<circle cx="338" cy="150" r="72" fill={`url(#${uid}-pijar)`} />
-<use href={`#${uid}-lampion`} x="300" y="60" width="76" height="130" />
-</g>
-<use href={`#${uid}-sulur`} x="2" y="760" width="60" height="60" />
-<use href={`#${uid}-sulur`} x="328" y="760" width="60" height="60" transform="translate(716 0) scale(-1 1)" />
-</g>
-
-
-<g className={`${styles.kainLasem}`}>
-<rect x="14" y="54" width="362" height="736" rx="18" fill={`url(#${uid}-kainG)`} />
-<rect x="14" y="54" width="362" height="736" rx="18" fill="none" stroke="#e3c565" strokeWidth="3" />
-<rect x="30" y="70" width="330" height="704" rx="12" fill="none" stroke="#e3c565" strokeWidth="1.6" opacity=".75" />
-<g opacity=".85">
-<use href={`#${uid}-sulur`} x="36" y="92" width="60" height="60" />
-<use href={`#${uid}-sulur`} x="294" y="92" width="60" height="60" transform="translate(648 0) scale(-1 1)" />
-<use href={`#${uid}-sulur`} x="36" y="690" width="60" height="60" />
-<use href={`#${uid}-sulur`} x="294" y="690" width="60" height="60" transform="translate(648 0) scale(-1 1)" />
-<use href={`#${uid}-peony`} x="52" y="196" width="52" height="52" />
-<use href={`#${uid}-peony`} x="286" y="196" width="52" height="52" />
-<use href={`#${uid}-peony`} x="52" y="560" width="52" height="52" />
-<use href={`#${uid}-peony`} x="286" y="560" width="52" height="52" />
-<use href={`#${uid}-peony`} x="171" y="96" width="48" height="48" />
-<use href={`#${uid}-peony`} x="171" y="700" width="48" height="48" />
-</g>
-<g id={`${uid}-sulurKain`}><use href={`#${uid}-sulur`} x="120" y="150" width="48" height="48" opacity=".55" /><use href={`#${uid}-sulur`} x="224" y="150" width="48" height="48" opacity=".55" /><use href={`#${uid}-sulur`} x="120" y="640" width="48" height="48" opacity=".55" /><use href={`#${uid}-sulur`} x="224" y="640" width="48" height="48" opacity=".55" /><use href={`#${uid}-sulur`} x="36" y="380" width="48" height="48" opacity=".55" /><use href={`#${uid}-sulur`} x="306" y="380" width="48" height="48" opacity=".55" /></g>
-</g>
-
-
-<path className={`${styles.benangMerah}`} d="M330 612 C 300 520, 330 430, 300 340 C 276 268, 232 262, 195 288" fill="none" stroke="#d92b20" strokeWidth="3" strokeLinecap="round" />
-<g className={`${styles.simpulBenang}`}>
-<circle cx="195" cy="288" r="15" fill="none" stroke="#d92b20" strokeWidth="3" />
-<circle cx="195" cy="273" r="5.5" fill="#d92b20" />
-<path d="M195 273 q-14-12-26-8 M195 273 q14-12 26-8" fill="none" stroke="#d92b20" strokeWidth="2.6" strokeLinecap="round" />
-</g>
-
-
-<g className={`${styles.hongGrup}`}>
-
-<g>
-<path d="M-44 14 C-104 20-148 62-164 124 C-128 82-92 50-40 36 Z" fill="#c62f24" />
-<path d="M-46 26 C-100 44-134 92-140 156 C-112 104-80 66-36 46 Z" fill="#a87414" />
-<path d="M-40 36 C-84 66-106 116-102 178 C-82 122-56 82-26 54 Z" fill="#d9a92e" />
-<path d="M-30 44 C-62 84-72 134-56 190 C-46 134-30 92-12 60 Z" fill="#f2d67c" />
-<path d="M-18 50 C-38 96-36 146-16 194 C-12 142-4 98 6 64 Z" fill="#e58aa0" />
-</g>
-<g>
-<circle cx="-164" cy="128" r="11" fill="#17705a" stroke="#e3c565" strokeWidth="2.4" />
-<circle cx="-140" cy="160" r="10" fill="#9c1f1a" stroke="#e3c565" strokeWidth="2.4" />
-<circle cx="-102" cy="182" r="10" fill="#17705a" stroke="#e3c565" strokeWidth="2.4" />
-<circle cx="-56" cy="194" r="9" fill="#9c1f1a" stroke="#e3c565" strokeWidth="2.2" />
-<circle cx="-16" cy="198" r="8" fill="#17705a" stroke="#e3c565" strokeWidth="2.2" />
-</g>
-
-<path d="M-58 30 C-64 -14-30-46 18-50 C58-53 86-32 84 2 C82 36 48 58 0 58 C-32 58-54 50-58 30 Z" fill={`url(#${uid}-badanHong)`} />
-<path d="M30 56 C58 50 78 30 83 0 C68 28 46 44 22 50 Z" fill="#fdf3dc" opacity=".9" />
-<g fill="none" stroke="#a87414" strokeWidth="2.2" opacity=".6">
-<path d="M34 18 q12 10 26 2 M30 34 q14 10 30 2" />
-</g>
-
-<path d="M52-38 C62-62 78-78 98-84 C88-62 84-42 86-20 C74-10 56-20 52-38 Z" fill={`url(#${uid}-badanHong)`} />
-<circle cx="104" cy="-86" r="18" fill={`url(#${uid}-badanHong)`} />
-<circle cx="98" cy="-78" r="7" fill="#e58aa0" opacity=".8" />
-<path d="M119-92 L148-82 L120-72 Q113-82 119-92 Z" fill="#9c1f1a" />
-<circle cx="108" cy="-91" r="4" fill="#33150c" />
-<circle cx="109.5" cy="-92.5" r="1.4" fill="#fff" />
-<g fill="none" stroke="#c62f24" strokeWidth="4.2" strokeLinecap="round">
-<path d="M96-100 C84-120 66-128 50-122" />
-<path d="M104-102 C100-126 86-140 70-140" />
-<path d="M112-98 C116-122 108-140 94-148" />
-</g>
-<g fill="#e3c565"><circle cx="48" cy="-122" r="6" /><circle cx="68" cy="-141" r="6" /><circle cx="93" cy="-149" r="6" /></g>
-
-<g className={`${styles.sayapHong}`}>
-<path d="M28-38 C-16-72-66-80-106-58 C-76-40-68-16-82 8 C-52-2-38 8-42 28 C-14 24 14 4 30-20 Z" fill="#c62f24" />
-<path d="M26-28 C-8-54-46-60-76-44 C-52-30-46-12-56 4 C-34-4-24 4-26 18 C-4 14 16 0 28-16 Z" fill="#e58aa0" />
-<path d="M24-16 C0-34-28-38-50-28 C-32-18-28-4-34 6 C-18 0-10 6-12 14 C4 10 18 0 26-8 Z" fill="#f2d67c" />
-<g fill="none" stroke="#a87414" strokeWidth="2.2" opacity=".7">
-<path d="M-88-48 Q-44-28 8-24 M-66 0 Q-32 8 2 2" />
-</g>
-</g>
-
-<g stroke="#8a6414" strokeWidth="4" strokeLinecap="round" fill="none">
-<path d="M16 56 q0 16-8 26 M38 52 q4 14-2 26" />
-<path d="M8 82 h-12 M8 82 l-8 8 M36 78 h-12 M36 78 l-8 8" />
-</g>
-</g>
-
-
-<g className={`${styles.burungKecil}`} fill="#5c2a16">
-<path d="M0 10 Q14 -6 30 4 Q44 -8 60 2 Q44 6 34 14 Q30 22 24 14 Q12 8 0 10 Z" />
-<path d="M26 14 l-8 12 l10-4 l4 6 l2-12 Z" />
-</g>
-
-</svg>
-
-
-<svg className={`${styles.bingkai}`} viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
-<rect x="14" y="14" width="362" height="816" rx="26" fill="none" stroke="#e3c565" strokeWidth="2" />
-<rect x="24" y="24" width="342" height="796" rx="20" fill="none" stroke="#e3c565" strokeWidth="1" opacity=".6" />
-<use href={`#${uid}-peony`} x="2" y="2" width="44" height="44" /><use href={`#${uid}-peony`} x="344" y="2" width="44" height="44" />
-<use href={`#${uid}-peony`} x="2" y="798" width="44" height="44" /><use href={`#${uid}-peony`} x="344" y="798" width="44" height="44" />
-<use href={`#${uid}-sulur`} x="165" y="0" width="60" height="60" /><use href={`#${uid}-sulur`} x="165" y="784" width="60" height="60" />
-</svg>
-
-
-<div className={`${styles.panel}`}>
-<svg className={`${styles.panelSvg}`} viewBox="0 0 300 430" aria-hidden="true">
-<ellipse cx="150" cy="222" rx="140" ry="200" fill="#fdf3dc" />
-<ellipse cx="150" cy="222" rx="140" ry="200" fill="none" stroke="#b98a1e" strokeWidth="3" />
-<ellipse cx="150" cy="222" rx="126" ry="186" fill="none" stroke="#9c1f1a" strokeWidth="1.8" />
-<ellipse cx="150" cy="222" rx="116" ry="176" fill="none" stroke="#e3c565" strokeWidth="1.2" strokeDasharray="3 6" />
-<circle cx="150" cy="34" r="21" fill="#c62f24" stroke="#e3c565" strokeWidth="2.4" />
-<text x="150" y="43" textAnchor="middle" fontSize="24" fill="#f7e7ae" fontFamily="serif" fontWeight="700">囍</text>
-<use href={`#${uid}-peony`} x="92" y="24" width="36" height="36" />
-<use href={`#${uid}-peony`} x="172" y="24" width="36" height="36" />
-<use href={`#${uid}-peony`} x="130" y="382" width="40" height="40" />
-<use href={`#${uid}-sulur`} x="4" y="196" width="44" height="44" />
-<use href={`#${uid}-sulur`} x="252" y="196" width="44" height="44" transform="translate(548 0) scale(-1 1)" />
-</svg>
-<div className={`${styles.panelIsi}`}>
-<div className={`${styles.panelMonogram}`}>{monoFirst}<i>{monoSecond}</i></div>
-<div className={`${styles.panelRule}`}>◆</div>
-<p className={`${styles.panelThe}`}>The Wedding Of</p>
-<h2 className={`${styles.panelNama}`} ref={headingRef} tabIndex={-1}>{props.brideName}<br /><span className={`${styles.dan}`}>&amp;</span> {props.groomName}</h2>
-<p className={`${styles.panelTanggal}`}>{props.day} · {props.displayDate}</p>
-<p className={`${styles.panelTempat}`}>{props.city}</p>
-</div>
-</div>
-
-
-<div className={`${styles.sampul}`}>
-<svg className={`${styles.sampulSvg}`} viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
-<rect width="390" height="844" fill="#5c0d09" />
-<circle cx="195" cy="330" r="220" fill={`url(#${uid}-pijar)`} opacity=".45" />
-<use href={`#${uid}-peony`} x="135" y="392" width="120" height="120" opacity=".13" />
-<g opacity=".2">
-<use href={`#${uid}-peony`} x="30" y="180" width="64" height="64" />
-<use href={`#${uid}-peony`} x="296" y="180" width="64" height="64" />
-<use href={`#${uid}-peony`} x="44" y="470" width="52" height="52" />
-<use href={`#${uid}-peony`} x="294" y="470" width="52" height="52" />
-<use href={`#${uid}-sulur`} x="16" y="330" width="64" height="64" />
-<use href={`#${uid}-sulur`} x="310" y="330" width="64" height="64" transform="translate(684 0) scale(-1 1)" />
-</g>
-<g opacity=".8">
-<use href={`#${uid}-peony`} x="24" y="92" width="40" height="40" />
-<use href={`#${uid}-peony`} x="326" y="92" width="40" height="40" />
-<use href={`#${uid}-sulur`} x="16" y="556" width="56" height="56" />
-<use href={`#${uid}-sulur`} x="318" y="556" width="56" height="56" transform="translate(692 0) scale(-1 1)" />
-</g>
-
-<path d="M352 844 C 344 790, 358 756, 340 716" fill="none" stroke="#d92b20" strokeWidth="3" strokeLinecap="round" />
-<circle cx="340" cy="712" r="5" fill="#d92b20" />
-<g id={`${uid}-peonyBawah`}><use href={`#${uid}-peony`} x="12" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="46" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="80" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="114" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="148" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="182" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="216" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="250" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="284" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="318" y="800" width="30" height="30" opacity=".9" /><use href={`#${uid}-peony`} x="352" y="800" width="30" height="30" opacity=".9" /></g>
-</svg>
-<div className={`${styles.sampulIsi}`}>
-<div className={`${styles.monogram}`}>{monoFirst}<i>{monoSecond}</i></div>
-<div className={`${styles.monogramRule}`}>◆</div>
-<p className={`${styles.theWedding}`}>The Wedding Of</p>
-<p className={`${styles.namaMempelai}`}>{props.brideName} <span className={`${styles.dan}`}>&amp;</span><br />{props.groomName}</p>
-<p className={`${styles.tanggalSampul}`}>{props.day} · {props.displayDate}</p>
-<div className={`${styles.sampulBawah}`}>
-<p className={`${styles.kepada}`}>Kepada Bapak/Ibu/Saudara/i</p>
-<p className={`${styles.namaTamu}`}>{props.guestName}</p>
-<button className={`${styles.bukaBtn}`} type="button" onClick={(e) => { e.stopPropagation(); props.onOpen(); }}>Buka Undangan</button>
-</div>
-</div>
-</div>
-
-      {props.showQrButton && settled ? (
-        <button type="button" className={styles.qrBtn} onClick={(e) => { e.stopPropagation(); props.onShowQr(); }}>Tampilkan QR Check-in</button>
-      ) : null}
-      <p className={styles.scrollHint} aria-hidden="true">Gulir ke bawah</p>
+      <div className={styles.vignette} aria-hidden="true" />
+      <div className={styles.grain} aria-hidden="true" />
       {phase === "playing" && !instantSettled ? (
-        <button className={styles.skipBtn} type="button" onClick={(e) => { e.stopPropagation(); props.onSkip(); }}>Lewati</button>
+        <button
+          className={styles.skipBtn}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onSkip();
+          }}
+        >
+          Lewati
+        </button>
       ) : null}
     </section>
   );

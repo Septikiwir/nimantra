@@ -99,7 +99,7 @@ test("Sage & Taman Kaca memakai VintageStage beraset 9:16", () => {
   assert.match(pilots, /\.tamanSage \.galleryItem \{ border-radius: 999px 16px 999px 16px;/);
 });
 
-test("Editorial Gading versi baru & Monogram Sakinah porting prototipe final", () => {
+test("Editorial Gading & Monogram Sakinah versi baru pola Sogan", () => {
   const editorial = read("components/templates/EditorialScene.tsx");
   for (const marker of ["gatefold", "atelier", "EditorialStage"]) {
     assert.ok(editorial.toLowerCase().includes(marker.toLowerCase()), `aset Editorial hilang: ${marker}`);
@@ -113,7 +113,7 @@ test("Editorial Gading versi baru & Monogram Sakinah porting prototipe final", (
   }
   const engine = read("components/templates/InvitationEngine.tsx");
   assert.match(engine, /variant === "editorial-gading" \|\| variant === "monogram-sakinah"/);
-  assert.match(engine, /longProto \? 17000/);
+  assert.match(engine, /variant === "monogram-sakinah"/);
   const catalog = read("app/CatalogPreview.tsx");
   assert.match(catalog, /<TemplateEditorialGading[^>]*demo=\{demo\}/);
   assert.match(catalog, /<TemplateMonogramSakinah[^>]*demo=\{demo\}/);
@@ -158,13 +158,13 @@ test("Sogan Keraton porting prototipe final & Priangan Teduh versi baru Dua Anya
   }
 });
 
-test("Songket Minang & Kamboja Bali porting prototipe final apa adanya", () => {
+test("Songket Minang & Kamboja Bali versi baru pola Sogan", () => {
   const songket = read("components/templates/SongketScene.tsx");
-  for (const marker of ["SongketStage", "tabia", "pucuak", "suntiang", "marawa"]) {
+  for (const marker of ["SongketStage", "gonjong", "songket", "rumah gadang"]) {
     assert.ok(songket.toLowerCase().includes(marker.toLowerCase()), `aset Songket hilang: ${marker}`);
   }
   const kamboja = read("components/templates/KambojaScene.tsx");
-  for (const marker of ["KambojaStage", "candi bentar", "janur", "jepun", "canang"]) {
+  for (const marker of ["KambojaStage", "candi bentar", "kamboja", "penjor"]) {
     assert.ok(kamboja.toLowerCase().includes(marker.toLowerCase()), `aset Kamboja hilang: ${marker}`);
   }
   for (const scene of [songket, kamboja]) {
@@ -182,7 +182,7 @@ test("Songket Minang & Kamboja Bali porting prototipe final apa adanya", () => {
   assert.match(catalog, /<TemplateSongketMinang[^>]*demo=\{demo\}/);
   assert.match(catalog, /<TemplateKambojaBali[^>]*demo=\{demo\}/);
   const templates = read("lib/templates.ts");
-  assert.match(templates, /threshold: "tabia-songket"/);
+  assert.match(templates, /threshold: "gonjong-gate"/);
   assert.match(templates, /threshold: "candi-bentar"/);
   for (const cssPath of ["components/templates/songket.module.css", "components/templates/kamboja.module.css"]) {
     const css = read(cssPath);
