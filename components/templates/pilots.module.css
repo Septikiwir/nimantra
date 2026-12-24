@@ -707,7 +707,7 @@
   gap: 10px;
 }
 
-/* Calendar Mini & Dress Code */
+/* Calendar Mini */
 .sogan .calendarCard {
   padding: 28px 20px 24px;
   border-radius: 20px;
@@ -721,17 +721,6 @@
   color: #faf4e6;
   font-weight: 700;
   box-shadow: 0 0 0 2px #faf4e6, 0 0 0 4px rgba(196, 138, 44, 0.72), 0 8px 18px rgba(50, 28, 14, 0.22);
-}
-.sogan .dressCard {
-  padding: 26px 22px;
-  border-radius: 20px;
-  gap: 14px;
-}
-.sogan .swatch {
-  width: 48px;
-  height: 48px;
-  border: 2.5px solid #faf4e6;
-  box-shadow: 0 0 0 1.5px rgba(84, 49, 24, 0.34), 0 8px 16px rgba(50, 28, 14, 0.14);
 }
 
 /* Story & Gallery */
@@ -1128,8 +1117,8 @@
 .sakinahCover .iconicLg { width: 96px; height: 96px; }
 .sakinah .hero .iconicLg { width: 84px; height: 84px; }
 
-/* ── Tahap A: mini calendar + dress code ───────────────────────── */
-.calendarCard, .dressCard {
+/* ── Tahap A: mini calendar ────────────────────────────────────── */
+.calendarCard {
   width: 100%; padding: 24px 20px;
   border: 1px solid var(--line); border-radius: 20px;
   background-color: var(--card); background-image: var(--noise);
@@ -1163,12 +1152,6 @@
   position: absolute; top: -14px; right: -10px;
   width: 26px; height: 26px; transform: rotate(14deg);
   filter: drop-shadow(0 4px 6px rgba(30, 22, 12, 0.3));
-}
-.swatchRow { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.swatch {
-  width: 46px; height: 46px; border-radius: 999px;
-  border: 2px solid var(--card);
-  box-shadow: 0 0 0 1px var(--line), 0 8px 16px rgba(30, 22, 12, 0.18);
 }
 
 /* ── Tahap A: gift seal ────────────────────────────────────────── */
@@ -1291,7 +1274,7 @@
   outline-offset: 3px;
 }
 .samudra .personCard, .samudra .storyCard, .samudra .liveCard, .samudra .wishCard,
-.samudra .giftCard, .samudra .calendarCard, .samudra .dressCard {
+.samudra .giftCard, .samudra .calendarCard {
   border-radius: 14px;
   border: 1px solid rgba(34, 54, 75, 0.22);
   background: rgba(255, 255, 252, 0.94);
@@ -1352,8 +1335,7 @@
    V1–V4 have no rules here and are untouched. ───────────────────── */
 /* Editorial Gading: sharp magazine geometry everywhere. */
 .editorial .personCard, .editorial .eventCard, .editorial .liveCard,
-.editorial .storyCard, .editorial .giftCard, .editorial .calendarCard,
-.editorial .dressCard, .editorial .wishCard, .editorial .countCell {
+.editorial .storyCard, .editorial .giftCard, .editorial .calendarCard, .editorial .wishCard, .editorial .countCell {
   border-radius: 6px;
 }
 .editorial .galleryItem, .editorial .storyPhoto, .editorial .heroPhoto { border-radius: 4px; }
@@ -1361,14 +1343,14 @@
 .editorial .form input, .editorial .form textarea { border-radius: 6px; }
 .editorial .personPhoto { border-radius: 4px; }
 /* Monogram Sakinah: arch tops carry through every card. */
-.sakinah .giftCard, .sakinah .calendarCard, .sakinah .dressCard {
+.sakinah .giftCard, .sakinah .calendarCard {
   border-radius: 999px 999px 20px 20px; padding-top: 38px;
 }
 .sakinah .countCell { border-radius: 999px 999px 14px 14px; padding-top: 18px; }
 .sakinah .quote { font-style: italic; }
 .sakinah .coverNames, .sakinah .heroNames { letter-spacing: 0.01em; }
 /* Sogan Keraton: refined soga-gold inset double hairline echoing the oval frame. */
-.sogan .giftCard, .sogan .dressCard, .sogan .calendarCard {
+.sogan .giftCard, .sogan .calendarCard {
   border: 1px solid rgba(84, 49, 24, 0.24);
   background: rgba(250, 244, 230, 0.96);
   box-shadow: inset 0 0 0 5px rgba(250, 244, 230, 0.96), inset 0 0 0 6px rgba(196, 138, 44, 0.48), 0 10px 26px rgba(50, 28, 14, 0.06);
@@ -1388,14 +1370,14 @@
 }
 .songket .sectionTitle { text-transform: uppercase; font-size: 28px; letter-spacing: 0.06em; }
 /* Kamboja Bali: round, soft, floral. */
-.kamboja .eventCard, .kamboja .giftCard, .kamboja .calendarCard, .kamboja .dressCard {
+.kamboja .eventCard, .kamboja .giftCard, .kamboja .calendarCard {
   border-radius: 28px;
 }
 .kamboja .coverNames, .kamboja .heroNames { font-style: italic; }
 .kamboja .eyebrow { letter-spacing: 0.34em; }
 /* Ulos Danau: woven sharpness — small radii, contemporary sans names. */
 .ulos .personCard, .ulos .eventCard, .ulos .liveCard, .ulos .storyCard,
-.ulos .giftCard, .ulos .calendarCard, .ulos .dressCard, .ulos .wishCard,
+.ulos .giftCard, .ulos .calendarCard, .ulos .wishCard,
 .ulos .countCell { border-radius: 10px; }
 .ulos .galleryItem, .ulos .storyPhoto, .ulos .heroPhoto { border-radius: 6px; }
 .ulos .form input, .ulos .form textarea { border-radius: 10px; }
@@ -1407,7 +1389,7 @@
 .ulos .sectionTitle { font-size: 29px; }
 .ulos .eyebrow { letter-spacing: 0.22em; }
 /* Pucuk Melayu: arch tops + italic ceremony names. */
-.pucuk .giftCard, .pucuk .calendarCard, .pucuk .dressCard {
+.pucuk .giftCard, .pucuk .calendarCard {
   border-radius: 999px 999px 20px 20px; padding-top: 38px;
 }
 .pucuk .coverNames, .pucuk .heroNames, .pucuk .sectionTitle { font-style: italic; }
@@ -1448,7 +1430,7 @@
 .noir .coverNames { font-size: clamp(36px, 10vw, 50px); }
 .noir .eyebrow { letter-spacing: 0.36em; }
 .noir .personCard, .noir .eventCard, .noir .liveCard, .noir .storyCard,
-.noir .giftCard, .noir .calendarCard, .noir .dressCard, .noir .wishCard,
+.noir .giftCard, .noir .calendarCard, .noir .wishCard,
 .noir .countCell { border-radius: 6px; }
 .noir .galleryItem, .noir .storyPhoto, .noir .heroPhoto, .noir .personPhoto { border-radius: 4px; }
 .noir .primaryBtn, .noir .outlineBtn, .noir .choice { border-radius: 6px; }
@@ -1482,7 +1464,7 @@
 }
 .seoul .coverNames { font-size: clamp(38px, 10.5vw, 52px); }
 .seoul .personPhoto { border-radius: 28px; }
-.seoul .eventCard, .seoul .giftCard, .seoul .calendarCard, .seoul .dressCard,
+.seoul .eventCard, .seoul .giftCard, .seoul .calendarCard,
 .seoul .personCard, .seoul .wishCard { border-radius: 28px; }
 .seoul .countCell { border-radius: 999px; min-width: 70px; }
 .seoul .galleryItem, .seoul .storyPhoto, .seoul .heroPhoto { border-radius: 24px; }
@@ -2138,7 +2120,7 @@
     repeating-linear-gradient(90deg, rgba(66,98,76,0.055) 0 1px, transparent 1px 86px);
 }
 .tamanKaca .personCard, .tamanKaca .storyCard, .tamanKaca .wishCard,
-.tamanKaca .calendarCard, .tamanKaca .dressCard {
+.tamanKaca .calendarCard {
   background: linear-gradient(160deg, rgba(255,253,248,0.92), rgba(238,246,233,0.82));
   border: 1px solid rgba(185,138,62,0.45);
   border-radius: 999px 999px 22px 22px;
@@ -2164,7 +2146,7 @@
 }
 .tamanSage .personPhoto { border-radius: 999px 14px 999px 14px; }
 .tamanSage .personCard, .tamanSage .storyCard, .tamanSage .wishCard,
-.tamanSage .calendarCard, .tamanSage .dressCard {
+.tamanSage .calendarCard {
   background: linear-gradient(165deg, #fffdf6, #f3f0dc);
   border: 1px solid rgba(125,154,106,0.45);
   border-radius: 140px 24px 140px 24px;
