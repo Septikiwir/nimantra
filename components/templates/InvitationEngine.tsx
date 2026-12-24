@@ -47,6 +47,7 @@ import { KapelStage } from "./KapelScene";
 import { AnginStage } from "./AnginScene";
 import { AnginBody } from "./AnginBody";
 import { EditorialBody } from "./EditorialBody";
+import { PrianganBody } from "./PrianganBody";
 import { IlustrasiStage } from "./IlustrasiScene";
 import { NoirStage } from "./NoirScene";
 import { BeludruStage } from "./BeludruScene";
@@ -2525,6 +2526,41 @@ export default function InvitationEngine({
       {/* ── Isi undangan ───────────────────────────────────────── */}
       {variant === "editorial-gading" ? (
         <EditorialBody
+          data={data}
+          titles={titles}
+          opened={opened}
+          preview={preview}
+          inert={!opened || (ta && !preview && !taUnlocked)}
+          heroMedia={heroMedia}
+          openingPhoto={openingPhoto}
+          heroVideoRef={heroVideoRef}
+          parts={parts}
+          calendarUrl={calendarUrl}
+          quoteText={quoteText}
+          quoteRef={quoteRef}
+          greeting={greeting}
+          intro={intro}
+          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          monogramText={monogramText}
+          copyText={copyText}
+          downloadQris={downloadQris}
+          setLightbox={setLightbox}
+          stats={stats}
+          rsvpName={rsvpName}
+          setRsvpName={(v) => {
+            setRsvpName(v);
+            setWishName(v);
+          }}
+          attendance={attendance}
+          setAttendance={setAttendance}
+          wishMessage={wishMessage}
+          setWishMessage={setWishMessage}
+          submitRsvpAndWish={submitRsvpAndWish}
+          wishes={wishes}
+          submitting={submitting}
+        />
+      ) : variant === "priangan-teduh" ? (
+        <PrianganBody
           data={data}
           titles={titles}
           opened={opened}

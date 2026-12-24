@@ -542,7 +542,7 @@ const DUMMIES: Record<string, DummySpec> = {
     daysAhead: 70,
     locationName: "Saung Angklung Udjo",
     locationCity: "Bandung",
-    palette: { sky: ["#f7f0df", "#dce8cf"], sun: "#f2d492", hills: ["#8fb996", "#4e7d5c", "#2c4f38"], silhouette: "#1c3325", accent: "#d9b45b" },
+    palette: { sky: ["#fdf3d8", "#cdeffd"], sun: "#f2b705", hills: ["#7cc98f", "#43a35e", "#256b45"], silhouette: "#1e4630", accent: "#ff6b57" },
     scene: "terraces",
     story: ["Bertemu di antara bukit Priangan.", "Lamaran di saung keluarga.", "Menuju hari teduh kami."],
     bank: "BJB",

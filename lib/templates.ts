@@ -242,13 +242,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "optional",
     character:
-      "Gerbang anyaman bambu terikat simpul dua daun sirih di depan kebun teh terasering berkabut.",
+      "Dua anyaman, satu saung: gerbang anyaman bambu terbelah ke kebun teh dan saung Priangan yang cerah.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "bamboo-gate", tempo: 0.589, particle: "dragonfly", panel: "oval" },
-      iconicObject: "Simpul dua daun sirih",
-      scene: "Simpul sirih terlepas, gerbang anyaman membuka; kamera menyusuri jalan setapak kebun teh, capung melintas, panel oval berbingkai anyaman mendarat.",
+      iconicObject: "Gerbang anyaman bambu & saung",
+      scene: "Cover berkumpul di tengah, seam cahaya menyala, gerbang anyaman terbelah dua; kamera masuk parallax tiga lapis ke kebun teh dan saung, capung melintas, lanskap ditahan tanpa teks, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Tanah Priangan"], events: ["Waktu & Tempat", "Rangkaian Acara"], calendar: ["Penanda Tanggal", "Poé anu Dianti-anti"], story: ["Kisah Kami", "Perjalanan di Antara Bukit"], gallery: ["Galeri", "Potret Teduh Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Kirimkeun Doa Pangsaéna"] },
     },
   },

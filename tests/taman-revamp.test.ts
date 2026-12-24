@@ -126,13 +126,13 @@ test("Editorial Gading versi baru & Monogram Sakinah porting prototipe final", (
   }
 });
 
-test("Sogan Keraton & Priangan Teduh porting prototipe final apa adanya", () => {
+test("Sogan Keraton porting prototipe final & Priangan Teduh versi baru Dua Anyaman Satu Saung", () => {
   const sogan = read("components/templates/SoganScene.tsx");
   for (const marker of ["SoganStage", "gunungan", "joglo", "kawung"]) {
     assert.ok(sogan.toLowerCase().includes(marker.toLowerCase()), `aset Sogan hilang: ${marker}`);
   }
   const priangan = read("components/templates/PrianganScene.tsx");
-  for (const marker of ["PrianganStage", "sirih", "anyaman", "capung"]) {
+  for (const marker of ["PrianganStage", "saung", "anyaman", "capung"]) {
     assert.ok(priangan.toLowerCase().includes(marker.toLowerCase()), `aset Priangan hilang: ${marker}`);
   }
   for (const scene of [sogan, priangan]) {
