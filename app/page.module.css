@@ -1915,6 +1915,31 @@
   overflow: hidden;
 }
 
+/* Cover V1/V4 (template lama) memakai .opening-screen fixed dengan
+   .screen min-height: 100vh — tinggi viewport browser, bukan tinggi
+   kartu 9:16 (stage 390x694). Tanpa penahan ini cover meluber
+   simetris ke atas/bawah di dalam kartu: logo terpotong dan tombol
+   Buka Undangan jatuh di luar kartu. Tahan cover mengisi stage
+   persis, sama seperti penahan pratinjau admin
+   (.admin-preview-screen .opening-screen di app/admin/admin.css).
+   Hanya V1/V4 yang memakai .opening-screen; template baru mengisi
+   stage dengan satuan persen/container dan tidak terpengaruh. */
+.catalogStage :global(.opening-screen) {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.catalogStage :global(.opening-screen)::after {
+  position: absolute;
+}
+
+.catalogStage :global(.opening-screen .screen) {
+  min-height: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+
 .catalogPhone {
   width: 100%;
   border-radius: 24px;
