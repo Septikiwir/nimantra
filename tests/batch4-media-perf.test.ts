@@ -52,7 +52,7 @@ test("probe ffmpeg membaca durasi dan resolusi", () => {
 test("ucapan ditunda sampai cover dibuka dan di-cache CDN", () => {
   const engine = read("components/templates/InvitationEngine.tsx");
   assert.match(engine, /if \(preview \|\| !opened\) return;/);
-  for (const name of ["TemplateV1", "TemplateV2", "TemplateV3", "TemplateV4"]) {
+  for (const name of ["TemplateV1", "TemplateV4"]) {
     assert.match(
       read(`components/${name}.tsx`),
       /if \(!preview && !isInvitationOpen\) return;/,

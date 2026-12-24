@@ -25,8 +25,6 @@ import type { InvitationData } from "@/lib/invitation-data";
 import styles from "./page.module.css";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
-const TemplateV2 = dynamic(() => import("@/components/TemplateV2"), { ssr: false });
-const TemplateV3 = dynamic(() => import("@/components/TemplateV3"), { ssr: false });
 const TemplateV4 = dynamic(() => import("@/components/TemplateV4"), { ssr: false });
 const TemplateEditorialGading = dynamic(() => import("@/components/TemplateEditorialGading"), { ssr: false });
 const TemplateMonogramSakinah = dynamic(() => import("@/components/TemplateMonogramSakinah"), { ssr: false });
@@ -451,6 +449,13 @@ type DummySpec = {
   bank: string;
   /** Scene art for the 8 new templates; absent = legacy V1–V4 dummy. */
   scene?: SceneKind;
+  /** Demo data asli non-sensitif (V1 Fizah & Hanif, V4 Lusi & Raymond):
+   *  hanya nama, tanggal, lokasi, foto — tanpa alamat rumah, nomor HP,
+   *  dan amplop/rekening asli. */
+  fixedDate?: string;
+  photos?: { couple: string; bride: string; groom: string; gallery: string[] };
+  akadTime?: string;
+  resepsiTime?: string;
   greeting?: string;
   intro?: string;
   quote?: { text: string; ref: string };
@@ -459,45 +464,57 @@ type DummySpec = {
 
 /** Realistic fictional showcase data, distinct per template character. */
 const DUMMIES: Record<string, DummySpec> = {
-  // Sage Romantis — light sage garden feel.
+  // Sage Romantis — demo data Fizah & Hanif (non-sensitif saja).
   v1: {
-    bride: { short: "Alya", full: "Alya Prameswari, S.Pd.", father: "Bapak Hartono Wijaya", mother: "Ibu Sri Rahayu" },
-    groom: { short: "Bima", full: "Bima Aditama, S.T.", father: "Bapak Bambang Sutrisno", mother: "Ibu Dewi Lestari" },
-    daysAhead: 84,
-    locationName: "Pendopo Taman Sari",
-    locationCity: "Yogyakarta",
+    bride: { short: "Fizah", full: "Nur Hafizah, S.Pd.", father: "Bapak H. Muhammad Salmani, S.Ag. (Alm)", mother: "Ibu Hj. Yumita, S.H." },
+    groom: { short: "Hanif", full: "Hanif Assalam, M.Pd.", father: "Bapak H. Pandaya, S.Pd.", mother: "Ibu Hj. Rusmiyati, S.Pd.SD." },
+    daysAhead: 0,
+    fixedDate: "2026-05-17",
+    locationName: "Gedung Pancasila",
+    locationCity: "Kabupaten Ketapang",
     palette: { sky: ["#eef4e6", "#c9dcbc"], sun: "#f4e3b2", hills: ["#a8c3a0", "#7d9f74", "#4c6b4f"], silhouette: "#2c4630", accent: "#d9a7b0" },
-    bank: "BCA",
+    photos: {
+      couple: "/fizah-hanif/gallery/1.webp",
+      bride: "/fizah-hanif/Fizah.webp",
+      groom: "/fizah-hanif/Hanif.webp",
+      gallery: [
+        "/fizah-hanif/gallery/1.webp",
+        "/fizah-hanif/gallery/2.webp",
+        "/fizah-hanif/gallery/3.webp",
+        "/fizah-hanif/gallery/4.webp",
+        "/fizah-hanif/gallery/5.webp",
+        "/fizah-hanif/gallery/6.webp",
+      ],
+    },
+    akadTime: "09.00 WIB - Selesai",
+    resepsiTime: "16.00 WIB - Selesai",
+    bank: "Bank Contoh",
   },
-  // Zamrud Klasik — emerald + cream, formal.
-  v2: {
-    bride: { short: "Nadia", full: "Nadia Zahra, S.E.", father: "Bapak Muhammad Ridwan", mother: "Ibu Fatimah Az-Zahra" },
-    groom: { short: "Rizky", full: "Rizky Ramadhan, S.Kom.", father: "Bapak H. Ahmad Fauzi", mother: "Ibu Hj. Nur Hidayah" },
-    daysAhead: 112,
-    locationName: "Gedung Graha Zamrud",
-    locationCity: "Semarang",
-    palette: { sky: ["#f6f1e2", "#d9e4cf"], sun: "#e8cf8f", hills: ["#5b8a72", "#2d6a4f", "#1b4332"], silhouette: "#10281c", accent: "#c9a96e" },
-    bank: "Mandiri",
-  },
-  // Krem Minimalis — bright cream, soft and airy.
-  v3: {
-    bride: { short: "Sekar", full: "Sekar Ayu Lestari, S.Ars.", father: "Bapak Joko Prasetyo", mother: "Ibu Ratna Sari" },
-    groom: { short: "Dimas", full: "Dimas Aryo Nugroho, S.T.", father: "Bapak Slamet Riyadi", mother: "Ibu Endang Wahyuni" },
-    daysAhead: 63,
-    locationName: "Aula Krem Atelier",
-    locationCity: "Bandung",
-    palette: { sky: ["#fdf8ee", "#f3e5cf"], sun: "#f7d9a8", hills: ["#e6d3ae", "#cbb489", "#9a7f52"], silhouette: "#5d4a2a", accent: "#b7c9a8" },
-    bank: "BNI",
-  },
-  // Emerald Premium — deep emerald evening.
+  // Emerald Premium — demo data Lusi & Raymond (raymond-lusi, non-sensitif saja).
   v4: {
-    bride: { short: "Laras", full: "Larasati Maharani, S.H.", father: "Bapak Raden Mas Soedjono", mother: "Ibu Raden Ayu Kartika" },
-    groom: { short: "Fajar", full: "Fajar Nugraha, M.M.", father: "Bapak H. Bambang Hermawan", mother: "Ibu Hj. Siti Aminah" },
-    daysAhead: 140,
-    locationName: "Ballroom Emerald Palace",
-    locationCity: "Jakarta Selatan",
+    bride: { short: "Lusi", full: "Lusi Indah Silvia, S.Tr.Kes.", father: "Bapak Wasiman", mother: "Ibu Yuniar" },
+    groom: { short: "Raymond", full: "Raymond Putra Mardika", father: "Bapak Kuncoro Ismu Mardika", mother: "Ibu Mariana Mardika" },
+    daysAhead: 0,
+    fixedDate: "2026-09-26",
+    locationName: "Gedung Pancasila",
+    locationCity: "Kabupaten Ketapang",
     palette: { sky: ["#123527", "#0b2e1c"], sun: "#e9d8a6", hills: ["#1b4332", "#14532d", "#081f14"], silhouette: "#04120b", accent: "#c9a96e" },
-    bank: "BRI",
+    photos: {
+      couple: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg",
+      bride: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_0_z3k0kjgeqxi.jpeg",
+      groom: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_1_x1cp1xfhttn.jpeg",
+      gallery: [
+        "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_0_z3k0kjgeqxi.jpeg",
+        "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_1_x1cp1xfhttn.jpeg",
+        "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_2_3x4lktibh3o.jpeg",
+        "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_3_q4zo0oxqccr.jpeg",
+        "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_4_od7dqtztyti.jpeg",
+        "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_5_o7m05p3xape.jpeg",
+      ],
+    },
+    akadTime: "08.00 WIB - Selesai",
+    resepsiTime: "16.00 - 20.00 WIB",
+    bank: "Bank Contoh",
   },
   // Editorial Gading — ivory magazine, sage ink, faded gold.
   "editorial-gading": {
@@ -767,23 +784,25 @@ const DUMMIES: Record<string, DummySpec> = {
 function dummyData(version: string): InvitationData {
   const spec = DUMMIES[version] ?? DUMMIES.v1;
   const noPhoto = version === "monogram-sakinah";
-  const date = new Date(Date.now() + spec.daysAhead * 864e5);
-  const iso = date.toISOString().slice(0, 10);
-  const day = date.toLocaleDateString("id-ID", { weekday: "long" });
+  const date = spec.fixedDate
+    ? new Date(`${spec.fixedDate}T12:00:00Z`)
+    : new Date(Date.now() + spec.daysAhead * 864e5);
+  const iso = spec.fixedDate ?? date.toISOString().slice(0, 10);
+  const day = date.toLocaleDateString("id-ID", { weekday: "long", timeZone: "Asia/Jakarta" });
   const displayDate = date.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "Asia/Jakarta",
   });
   const makePhoto = (seed: number) =>
     spec.scene ? photo(spec.scene, spec.palette, seed) : legacyPhoto(spec.palette, seed);
-  const couple = makePhoto(0);
-  const bride = makePhoto(1);
-  const groom = makePhoto(2);
-  const gallery = [0, 1, 2, 3, 4, 5].map((i) => ({
-    src: makePhoto(i),
-    isLandscape: i % 2 === 1,
-  }));
+  const couple = spec.photos?.couple ?? makePhoto(0);
+  const bride = spec.photos?.bride ?? makePhoto(1);
+  const groom = spec.photos?.groom ?? makePhoto(2);
+  const gallery = (spec.photos?.gallery ?? [0, 1, 2, 3, 4, 5].map((i) => makePhoto(i))).map(
+    (src, i) => ({ src, isLandscape: i % 2 === 1 })
+  );
   return {
     couple: {
       bride: {
@@ -810,8 +829,8 @@ function dummyData(version: string): InvitationData {
       locationName: spec.locationName,
       locationCity: spec.locationCity,
       mapsUrl: "",
-      akad: { time: "08.00 WIB - Selesai" },
-      resepsi: { time: "11.00 - 13.00 WIB" },
+      akad: { time: spec.akadTime ?? "08.00 WIB - Selesai" },
+      resepsi: { time: spec.resepsiTime ?? "11.00 - 13.00 WIB" },
       livestream: { time: "", url: "" },
     },
     media: {
@@ -906,10 +925,6 @@ function renderTemplate(
   <TemplateEditorialGading data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "monogram-sakinah" ? (
   <TemplateMonogramSakinah data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
-) : v === "v2" ? (
-  <TemplateV2 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
-) : v === "v3" ? (
-  <TemplateV3 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : v === "v4" ? (
   <TemplateV4 data={data} slug="demo-contoh" preview previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
 ) : (
@@ -919,9 +934,9 @@ function renderTemplate(
 }
 
 /**
- * Undangan demo publik: data pasangan fiktif dari dummy katalog,
- * mode pratinjau sehingga RSVP/ucapan tidak pernah terkirim dan
- * amplop digital tidak menampilkan rekening sungguhan. Template
+ * Undangan demo publik: dummy katalog (V1/V4 memakai data pasangan
+ * asli yang non-sensitif saja), mode pratinjau sehingga RSVP/ucapan
+ * tidak pernah terkirim dan amplop digital kosong. Template
  * Tembus Ambang (Taman Kaca/Sage) memainkan animasi pembukanya
  * sungguhan di demo; kartu katalog tetap statik-inert.
  */
@@ -972,7 +987,11 @@ export function DemoInvitation({ version }: { version: string }) {
           lineHeight: 1.35,
         }}
       >
-        <span>Contoh · data fiktif · RSVP &amp; ucapan tidak dikirim</span>
+        <span>
+          {v === "v1" || v === "v4"
+            ? "Contoh · RSVP & ucapan tidak dikirim"
+            : "Contoh · data fiktif · RSVP & ucapan tidak dikirim"}
+        </span>
         <Link href="/katalog" style={{ color: "#ffffff", textDecoration: "underline" }}>
           Katalog
         </Link>

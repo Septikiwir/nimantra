@@ -10,8 +10,9 @@
  * catalog). Every list, whitelist, and label derives from this file.
  *
  * ID scheme (decided for the 20-template expansion): new templates use
- * stable semantic IDs ("editorial-gading"); V1–V4 stay as legacy aliases
- * forever because customer links already contain them. The ID is what is
+ * stable semantic IDs ("editorial-gading"); V1 and V4 stay as legacy aliases
+ * because customer links already contain them. V2/V3 were removed
+ * entirely on 2026-12-24 (user decision). The ID is what is
  * stored in `invitations.template_version` and what appears in the guest
  * URL `/{slug}/{template-id}` — never rename an ID after it ships. The
  * display name is marketing copy and may change in the CMS.
@@ -108,7 +109,7 @@ export interface TemplateMeta {
   capabilities: TemplateCapabilities;
   /** Visual identity (scene/object/material/titles); engine templates set it. */
   visual?: TemplateVisual;
-  /** True for the pre-registry V1–V4 templates. */
+  /** True for the pre-registry legacy templates (V1, V4). */
   legacy?: boolean;
 }
 
@@ -132,37 +133,6 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character: "Foto besar dan nuansa lembut untuk kesan hangat dan personal.",
     capabilities: FULL,
-    legacy: true,
-  },
-  {
-    id: "v2",
-    displayName: "Zamrud Klasik",
-    category: "Klasik",
-    family: "editorial",
-    photoRequirement: "required",
-    character: "Tata letak klasik yang rapi dengan aksen hijau dalam.",
-    capabilities: {
-      ...FULL,
-      heroVideo: false,
-      greeting: false,
-      livestream: false,
-      paymentLogos: false,
-    },
-    legacy: true,
-  },
-  {
-    id: "v3",
-    displayName: "Krem Minimalis",
-    category: "Klasik",
-    family: "cinematic",
-    photoRequirement: "required",
-    character: "Bersih dan ringan, fokus pada nama dan detail acara.",
-    capabilities: {
-      ...FULL,
-      greeting: false,
-      livestream: false,
-      paymentLogos: false,
-    },
     legacy: true,
   },
   {
@@ -550,8 +520,6 @@ export type TemplateTier = "standard" | "premium" | "signature";
 
 export const TEMPLATE_TIERS: Record<string, TemplateTier> = {
   v1: "standard",
-  v2: "standard",
-  v3: "standard",
   "monogram-sakinah": "standard",
   "priangan-teduh": "standard",
   "ilustrasi-berdua": "standard",

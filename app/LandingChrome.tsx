@@ -471,7 +471,7 @@ const PLATFORM_GROUPS: NavGroup[] = [
     items: [
       {
         href: "/katalog",
-        label: "24 Tema Pilihan",
+        label: "22 Tema Pilihan",
         iconPath: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
       },
       {

@@ -1,6 +1,7 @@
 import {
   TEMPLATE_TIER_LABEL,
   TEMPLATE_TIER_MINIMUM_PLAN,
+  isTemplateId,
   templateTier,
   type TemplateTier,
 } from "./templates.ts";
@@ -208,7 +209,13 @@ export function guestTemplateDecision(
   storedTemplateId: string | null | undefined,
   requestedTemplateId: string
 ): { render: string; redirect: boolean } {
-  if (!storedTemplateId || storedTemplateId === requestedTemplateId) {
+  // Template tersimpan yang sudah dihapus dari registry (v2/v3) tidak
+  // boleh jadi tujuan redirect (404); render yang diminta tamu.
+  if (
+    !storedTemplateId ||
+    !isTemplateId(storedTemplateId) ||
+    storedTemplateId === requestedTemplateId
+  ) {
     return { render: requestedTemplateId, redirect: false };
   }
   if (templateAccess(plan, requestedTemplateId).allowed) {

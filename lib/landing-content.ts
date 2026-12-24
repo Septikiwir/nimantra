@@ -156,7 +156,7 @@ export type LandingContent = {
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
   hero: {
-    badge: "Undangan digital pernikahan · 24 template pilihan",
+    badge: "Undangan digital pernikahan · 22 template pilihan",
     title: "Undangan pernikahan digital yang terasa seperti",
     titleAccent: "undangan sungguhan.",
     subtitle:
@@ -171,20 +171,6 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       character: "Foto besar dan nuansa lembut untuk kesan hangat dan personal.",
       badge: "",
       demoUrl: "/demo/v1",
-    },
-    {
-      version: "v2",
-      name: "Zamrud Klasik",
-      character: "Tata letak klasik yang rapi dengan aksen hijau dalam.",
-      badge: "",
-      demoUrl: "/demo/v2",
-    },
-    {
-      version: "v3",
-      name: "Krem Minimalis",
-      character: "Bersih dan ringan, fokus pada nama dan detail acara.",
-      badge: "",
-      demoUrl: "/demo/v3",
     },
     {
       version: "v4",
@@ -397,7 +383,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       description: "Pilihan kebanyakan pasangan: masa aktif lebih panjang, galeri lebih lega, dan template Premium terbuka.",
       features: [
         "Semua fitur Paket Sederhana",
-        "Template Standard + Premium (19 desain)",
+        "Template Standard + Premium (17 desain)",
         "Masa aktif 12 bulan",
         "Galeri hingga 30 foto + kisah cinta",
         "Storage akun 750 MB",
@@ -415,7 +401,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       description: "Pengalaman paling sinematik dengan video latar dan prioritas pengerjaan.",
       features: [
         "Semua fitur Paket Favorit",
-        "Semua template termasuk Signature (24 desain)",
+        "Semua template termasuk Signature (22 desain)",
         "Masa aktif 24 bulan",
         "Galeri hingga 50 foto",
         "Video hero + 1 video galeri",
@@ -530,7 +516,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       {
         title: "Katalog siap ditunjukkan",
         description:
-          "24 template dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
+          "22 template dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
       },
       {
         title: "Dua cara melayani klien",
@@ -714,7 +700,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       {
         title: "Desain yang punya dunia",
         description:
-          "24 template dari adat sampai modern, masing-masing dengan adegan, ornamen, dan animasi pembuka khasnya sendiri.",
+          "22 template dari adat sampai modern, masing-masing dengan adegan, ornamen, dan animasi pembuka khasnya sendiri.",
       },
       {
         title: "Jujur soal harga",
@@ -837,6 +823,14 @@ const DUMMY_CONTACT_VALUES = new Set([
   "https://tiktok.com/@nimantra.id",
 ]);
 
+/** Jumlah template berubah 24 -> 22 saat V2/V3 dihapus (2026-12-24);
+ *  copy CMS lama yang menyebut angka lama disamakan saat dibaca. */
+function fixTemplateCount(value: string): string {
+  return value
+    .replace(/\b24 (template|desain|Tema)\b/g, "22 $1")
+    .replace(/\b19 desain\b/g, "17 desain");
+}
+
 function scrubContactValue(value: string): string {
   return DUMMY_CONTACT_VALUES.has(value.trim().toLowerCase()) ? "" : value;
 }
@@ -869,7 +863,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
 
   const result: LandingContent = {
     hero: {
-      badge: cleanText(hero.badge, d.hero.badge, 120),
+      badge: fixTemplateCount(cleanText(hero.badge, d.hero.badge, 120)),
       title: cleanText(hero.title, d.hero.title, 200),
       titleAccent: cleanText(hero.titleAccent, d.hero.titleAccent, 200),
       subtitle: cleanText(hero.subtitle, d.hero.subtitle, MAX_LONG_TEXT),
@@ -882,11 +876,15 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       // templates missing from a saved CMS document (e.g. pilots added
       // after the last save) are appended from defaults so new templates
       // reach the catalog without wiping the admin's edits.
-      const cleaned = cleanList(root.templates, d.templates, 24, (item, index) => {
+      const cleaned = cleanList(root.templates, d.templates, 22, (item, index) => {
         const fallback = d.templates[index] ?? d.templates[0];
         const version = cleanText(item.version, fallback.version, 40).toLowerCase();
         const byVersion = d.templates.find((t) => t.version === version);
-        const resolvedVersion = isTemplateId(version) ? version : fallback.version;
+        // Versi yang sudah dihapus dari registry (v2/v3) atau tidak
+        // dikenal dibuang; template registry yang hilang ditambahkan
+        // kembali dari default di bawah.
+        if (!isTemplateId(version)) return null;
+        const resolvedVersion = version;
         const rawBadge = cleanText(item.badge, "", 40);
         return {
           version: resolvedVersion,
@@ -904,11 +902,14 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         };
       });
       const seen = new Set<string>();
-      const deduped = cleaned.filter((t) => (seen.has(t.version) ? false : (seen.add(t.version), true)));
+      const deduped = cleaned.filter(
+        (t): t is NonNullable<typeof t> =>
+          t !== null && (seen.has(t.version) ? false : (seen.add(t.version), true))
+      );
       for (const fallback of d.templates) {
         if (!seen.has(fallback.version)) deduped.push(fallback);
       }
-      return deduped.slice(0, 24);
+      return deduped.slice(0, 22);
     })(),
     features: cleanList(root.features, d.features, 9, (item, index) => {
       const fallback = d.features[index] ?? d.features[0];
@@ -932,7 +933,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         priceValue: cleanNumber(item.priceValue, fallback.priceValue, 0, 100_000_000),
         period: cleanText(item.period, fallback.period, 80),
         description: cleanText(item.description, fallback.description, MAX_LONG_TEXT),
-        features: features.length > 0 ? features : fallback.features,
+        features: (features.length > 0 ? features : fallback.features).map(fixTemplateCount),
         highlighted: item.highlighted === true,
       };
     }),

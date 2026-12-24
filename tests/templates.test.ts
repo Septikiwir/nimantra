@@ -17,7 +17,9 @@ test("registry ids are unique, stable-shaped, and include legacy + pilots", () =
     assert.match(id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert.equal(isTemplateId(id), true);
   }
-  assert.deepEqual(TEMPLATE_IDS.slice(0, 4), ["v1", "v2", "v3", "v4"]);
+  assert.deepEqual(TEMPLATE_IDS.slice(0, 2), ["v1", "v4"]);
+  assert.equal(isTemplateId("v2"), false);
+  assert.equal(isTemplateId("v3"), false);
   assert.equal(isTemplateId("editorial-gading"), true);
   assert.equal(isTemplateId("monogram-sakinah"), true);
   for (const id of ["sogan-keraton", "priangan-teduh", "songket-minang", "kamboja-bali", "ulos-danau", "pucuk-melayu"]) {
@@ -37,7 +39,7 @@ test("registry ids are unique, stable-shaped, and include legacy + pilots", () =
     assert.ok(getTemplateMeta(id)?.visual, id);
     assert.equal(getTemplateMeta(id)?.photoRequirement, "required", id);
   }
-  assert.equal(TEMPLATES.length, 24);
+  assert.equal(TEMPLATES.length, 22);
   assert.equal(isTemplateId("v5"), false);
   assert.equal(isTemplateId(""), false);
   assert.equal(isTemplateId(undefined), false);
@@ -97,7 +99,11 @@ test("normalize keeps CMS edits and appends registry templates added later", () 
   const bogus = normalizeLandingContent({
     templates: [{ version: "tidak-ada", name: "X", demoUrl: "//evil.example" }],
   });
-  assert.equal(isTemplateId(bogus.templates[0].version), true);
+  // Versi tak dikenal dibuang, katalog kembali ke registry penuh.
+  assert.deepEqual(
+    bogus.templates.map((t) => t.version),
+    TEMPLATE_IDS
+  );
 });
 
 test("Baru badge belongs to the latest batch only", () => {
@@ -114,5 +120,5 @@ test("Baru badge belongs to the latest batch only", () => {
   assert.equal(stale.templates.find((t) => t.version === "editorial-gading")?.badge, "");
   assert.equal(stale.templates.find((t) => t.version === "ilustrasi-berdua")?.badge, "");
   assert.equal(stale.templates.find((t) => t.version === "taman-sage")?.badge, "Baru");
-  assert.equal(stale.templates.length, 24);
+  assert.equal(stale.templates.length, 22);
 });

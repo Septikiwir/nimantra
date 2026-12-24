@@ -22,16 +22,16 @@ import {
   type PlanKey,
 } from "../lib/entitlements.ts";
 
-test("24 template terklasifikasi tier lengkap", () => {
-  assert.equal(TEMPLATES.length, 24);
-  assert.equal(Object.keys(TEMPLATE_TIERS).length, 24);
+test("22 template terklasifikasi tier lengkap", () => {
+  assert.equal(TEMPLATES.length, 22);
+  assert.equal(Object.keys(TEMPLATE_TIERS).length, 22);
   for (const template of TEMPLATES) {
     assert.ok(["standard", "premium", "signature"].includes(templateTier(template.id)));
   }
   const counts = { standard: 0, premium: 0, signature: 0 };
   for (const tier of Object.values(TEMPLATE_TIERS)) counts[tier] += 1;
-  assert.deepEqual(counts, { standard: 8, premium: 11, signature: 5 });
-  // V1-V3 standard agar trial/Sederhana tetap punya pilihan klasik;
+  assert.deepEqual(counts, { standard: 6, premium: 11, signature: 5 });
+  // V1 standard agar trial/Sederhana tetap punya pilihan klasik;
   // V4 Emerald Premium signature sesuai namanya.
   assert.equal(templateTier("v1"), "standard");
   assert.equal(templateTier("v4"), "signature");

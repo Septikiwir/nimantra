@@ -6,11 +6,11 @@ user dan SQL manual siap.
 
 ## Keputusan default yang diterapkan
 
-### Tier template (24 template)
+### Tier template (22 template)
 
 | Tier | Template |
 |---|---|
-| Standard (8) | V1 Sage Romantis, V2 Zamrud Klasik, V3 Krem Minimalis, Monogram Sakinah, Priangan Teduh, Ilustrasi Berdua, Pastel Seoul, Terakota Rustic |
+| Standard (6) | V1 Sage Romantis, Monogram Sakinah, Priangan Teduh, Ilustrasi Berdua, Pastel Seoul, Terakota Rustic |
 | Premium (11) | Editorial Gading, Sogan Keraton, Songket Minang, Kamboja Bali, Ulos Danau, Pucuk Melayu, Mihrab Zamrud, Hong Emas, Surat Sepia, Kapel Putih, Angin Samudra |
 | Signature (5) | V4 Emerald Premium, Taman Sage, Noir Sinematik, Beludru Burgundy, Taman Kaca |
 
