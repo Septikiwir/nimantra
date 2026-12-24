@@ -637,7 +637,7 @@ export default function LandingCmsPage() {
       <div style={stack}>
         <Section show={activePage === "landing"} title="Hero" description="Bagian teratas landing: judul besar dan mockup ponsel di sampingnya.">
           <div style={grid}>
-            <Field label="Label kecil" helper="Tampil di atas judul, contoh: 24 template pilihan." value={content.hero.badge} onChange={(v) => patch("hero", { ...content.hero, badge: v })} />
+            <Field label="Label kecil" helper="Tampil di atas judul, contoh: 22 template pilihan." value={content.hero.badge} onChange={(v) => patch("hero", { ...content.hero, badge: v })} />
             <Field label="Judul" value={content.hero.title} onChange={(v) => patch("hero", { ...content.hero, title: v })} />
             <Field label="Judul aksen" helper="Frasa penutup judul yang berganti gaya font setiap 1,5 detik." value={content.hero.titleAccent} onChange={(v) => patch("hero", { ...content.hero, titleAccent: v })} />
             <Field label="Nama mempelai di mockup" value={content.hero.coupleNames} onChange={(v) => patch("hero", { ...content.hero, coupleNames: v })} placeholder="Contoh: Alya & Bima" />

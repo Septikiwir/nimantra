@@ -26,10 +26,10 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
   assert.equal(text.includes("4.000"), false);
   assert.equal(text.includes("4000"), false);
   assert.equal(text.includes("nimara"), false);
-  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 24);
+  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 22);
   assert.deepEqual(
     DEFAULT_LANDING_CONTENT.templates.map((t) => t.version),
-    ["v1", "v2", "v3", "v4", "editorial-gading", "monogram-sakinah", "sogan-keraton", "priangan-teduh", "songket-minang", "kamboja-bali", "ulos-danau", "pucuk-melayu", "mihrab-zamrud", "hong-emas", "surat-sepia", "kapel-putih", "angin-samudra", "ilustrasi-berdua", "taman-sage", "noir-sinematik", "beludru-burgundy", "pastel-seoul", "taman-kaca", "terakota-rustic"]
+    ["v1", "v4", "editorial-gading", "monogram-sakinah", "sogan-keraton", "priangan-teduh", "songket-minang", "kamboja-bali", "ulos-danau", "pucuk-melayu", "mihrab-zamrud", "hong-emas", "surat-sepia", "kapel-putih", "angin-samudra", "ilustrasi-berdua", "taman-sage", "noir-sinematik", "beludru-burgundy", "pastel-seoul", "taman-kaca", "terakota-rustic"]
   );
 });
 

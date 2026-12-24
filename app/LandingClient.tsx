@@ -60,7 +60,7 @@ const OPS_TABS = [
 
 const REV_TABS = [
   {
-    title: "24 Tema Pilihan",
+    title: "22 Tema Pilihan",
     description: "Mulai dari Adat Nusantara, Modern Minimalis, Floral Romantis, hingga Noir Sinematik.",
     href: "/katalog",
     mockTitle: "Pilihan Koleksi Tema",
@@ -131,7 +131,7 @@ const SHOWCASE_HIGHLIGHTS = [
     quote: "Mendukung gambar QRIS pribadi serta rekening bank dan e-wallet langsung atas nama mempelai.",
   },
   {
-    pill: "24 Tema Kurasi",
+    pill: "22 Tema Kurasi",
     title: "Dari adat Jawa, Bali, Minang hingga editorial modern.",
     quote: "Setiap desain dioptimalkan agar tajam di ponsel dan ringan dibuka di berbagai koneksi.",
   },
@@ -722,7 +722,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <h2 className={styles.marqueeTitle}>
               {testimonials.length > 0
                 ? "Cerita pasangan yang memakai Nimantra"
-                : "24 template untuk berbagai tema pernikahan"}
+                : "22 template untuk berbagai tema pernikahan"}
             </h2>
 
             <div className={styles.marqueeWrap} aria-hidden="true">

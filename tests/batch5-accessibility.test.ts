@@ -26,8 +26,6 @@ test("semua modal/sheet/lightbox memakai useDialog", () => {
     "app/admin/InvitationPreview.tsx",
     "components/templates/InvitationEngine.tsx",
     "components/TemplateV1.tsx",
-    "components/TemplateV2.tsx",
-    "components/TemplateV3.tsx",
     "components/TemplateV4.tsx",
   ]) {
     assert.match(read(path), /useDialog\(/, path);

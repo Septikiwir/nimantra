@@ -17,11 +17,9 @@ import "@/lib/template-fonts";
 
 // Only the template named in the URL is loaded for a guest; importing all
 // of them statically would ship every template in one bundle. The valid
-// IDs come from the template registry (lib/templates.ts): legacy v1–v4
+// IDs come from the template registry (lib/templates.ts): legacy v1/v4
 // plus semantic IDs for new templates.
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"));
-const TemplateV2 = dynamic(() => import("@/components/TemplateV2"));
-const TemplateV3 = dynamic(() => import("@/components/TemplateV3"));
 const TemplateV4 = dynamic(() => import("@/components/TemplateV4"));
 const TemplateEditorialGading = dynamic(() => import("@/components/TemplateEditorialGading"));
 const TemplateMonogramSakinah = dynamic(() => import("@/components/TemplateMonogramSakinah"));
@@ -271,7 +269,7 @@ export default async function InvitationPage({
   const element = renderTemplate(decision.render, guestContent, slug);
   if (!element) return notFound();
   // Watermark/branding di shell route, bukan komponen template:
-  // V1–V4 utuh, cover tetap terkunci sampai Buka Undangan.
+  // V1/V4 utuh, cover tetap terkunci sampai Buka Undangan.
   const branding = parseBrandingSnapshot(
     (guestContent as unknown as Record<string, unknown>).brandingSnapshot,
     plan
@@ -288,10 +286,6 @@ function renderTemplate(template: string, data: InvitationData, slug: string) {
   switch (template) {
     case "v1":
       return <TemplateV1 data={data} slug={slug} />;
-    case "v2":
-      return <TemplateV2 data={data} slug={slug} />;
-    case "v3":
-      return <TemplateV3 data={data} slug={slug} />;
     case "v4":
       return <TemplateV4 data={data} slug={slug} />;
     case "editorial-gading":

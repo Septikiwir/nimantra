@@ -37,11 +37,11 @@ test("batch 3: fitur paket kumulatif dan sesuai batas plan", () => {
   assert.ok(sederhana.features.includes("Galeri hingga 10 foto"));
   assert.ok(sederhana.features.includes("Tanpa video hero/galeri"));
   assert.ok(favorit.features.includes("Semua fitur Paket Sederhana"));
-  assert.ok(favorit.features.includes("Template Standard + Premium (19 desain)"));
+  assert.ok(favorit.features.includes("Template Standard + Premium (17 desain)"));
   assert.ok(favorit.features.includes("Galeri hingga 30 foto + kisah cinta"));
   assert.ok(favorit.features.includes("Tanpa watermark"));
   assert.ok(premium.features.includes("Semua fitur Paket Favorit"));
-  assert.ok(premium.features.includes("Semua template termasuk Signature (24 desain)"));
+  assert.ok(premium.features.includes("Semua template termasuk Signature (22 desain)"));
   assert.ok(premium.features.includes("Galeri hingga 50 foto"));
   assert.ok(premium.features.includes("Video hero + 1 video galeri"));
   const text = JSON.stringify(DEFAULT_LANDING_CONTENT.packages);

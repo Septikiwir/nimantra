@@ -6,13 +6,13 @@ import { isTemplateId, templateLabel } from "@/lib/templates";
 export const metadata: Metadata = {
   title: "Demo Template — Nimantra",
   description:
-    "Undangan contoh dengan data fiktif untuk merasakan tampilan dan animasi template Nimantra. RSVP dan ucapan pada demo tidak dikirim.",
+    "Undangan contoh untuk merasakan tampilan dan animasi template Nimantra. RSVP dan ucapan pada demo tidak dikirim.",
   robots: { index: false, follow: false },
 };
 
 /**
- * Demo katalog: undangan contoh fiktif per template. Tidak pernah
- * menautkan undangan pelanggan sungguhan; mode pratinjau membuat
+ * Demo katalog: undangan contoh per template (V1/V4 data pasangan
+ * asli non-sensitif). Mode pratinjau membuat
  * kiriman tamu mati dan amplop digital kosong.
  */
 export default async function DemoPage({

@@ -8,8 +8,6 @@ import { TEMPLATE_TIER_LABEL, templateLabel, templateTier } from "@/lib/template
 import { useDialog } from "@/lib/use-dialog";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
-const TemplateV2 = dynamic(() => import("@/components/TemplateV2"), { ssr: false });
-const TemplateV3 = dynamic(() => import("@/components/TemplateV3"), { ssr: false });
 const TemplateV4 = dynamic(() => import("@/components/TemplateV4"), { ssr: false });
 const TemplateEditorialGading = dynamic(() => import("@/components/TemplateEditorialGading"), { ssr: false });
 const TemplateMonogramSakinah = dynamic(() => import("@/components/TemplateMonogramSakinah"), { ssr: false });
@@ -337,10 +335,6 @@ export default function InvitationPreview({
             <TemplateEditorialGading data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "monogram-sakinah" ? (
             <TemplateMonogramSakinah data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
-          ) : shownTemplate === "v2" ? (
-            <TemplateV2 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
-          ) : shownTemplate === "v3" ? (
-            <TemplateV3 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "v4" ? (
             <TemplateV4 data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : (

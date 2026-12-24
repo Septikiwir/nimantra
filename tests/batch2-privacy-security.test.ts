@@ -18,8 +18,8 @@ test("CSV tamu menetralkan formula dari nama/pesan publik", () => {
   assert.equal(csvCell(null), '""');
 });
 
-test("V1-V4 membaca ucapan/RSVP lewat server, bukan anon key", () => {
-  for (const v of ["TemplateV1", "TemplateV2", "TemplateV3", "TemplateV4"]) {
+test("V1/V4 membaca ucapan/RSVP lewat server, bukan anon key", () => {
+  for (const v of ["TemplateV1", "TemplateV4"]) {
     const source = read(`components/${v}.tsx`);
     assert.ok(source.includes("fetchGuestWishes(slug,"), v);
     assert.ok(!source.includes('from("wishes")'), v);

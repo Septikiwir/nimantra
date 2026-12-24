@@ -161,7 +161,7 @@ set search_path = public
 as $$
   select case
     when p_template in (
-      'v1', 'v2', 'v3', 'monogram-sakinah', 'priangan-teduh',
+      'v1', 'monogram-sakinah', 'priangan-teduh',
       'ilustrasi-berdua', 'pastel-seoul', 'terakota-rustic'
     ) then 'standard'
     when p_template in (
