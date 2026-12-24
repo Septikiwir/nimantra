@@ -54,16 +54,6 @@ import { SongketBody } from "./SongketBody";
 import { SakinahBody } from "./SakinahBody";
 import { HongBody } from "./HongBody";
 import { UlosBody } from "./UlosBody";
-import { TerakotaBody } from "./TerakotaBody";
-import { TamanKacaBody } from "./TamanKacaBody";
-import { PastelBody } from "./PastelBody";
-import { BeludruBody } from "./BeludruBody";
-import { NoirBody } from "./NoirBody";
-import { TamanSageBody } from "./TamanSageBody";
-import { IlustrasiBody } from "./IlustrasiBody";
-import { KapelBody } from "./KapelBody";
-import { SuratBody } from "./SuratBody";
-import { MihrabBody } from "./MihrabBody";
 import { IlustrasiStage } from "./IlustrasiScene";
 import { NoirStage } from "./NoirScene";
 import { BeludruStage } from "./BeludruScene";
@@ -1887,25 +1877,19 @@ export default function InvitationEngine({
     const tempo = opening?.tempo ?? 1;
     // Tempo versi baru pola Sogan: Sogan Keraton, Priangan Teduh,
     // Editorial Gading, Angin Samudra, Kamboja Bali, Pucuk Melayu,
-    // Songket Minang, Monogram Sakinah, Hong Emas, Ulos Danau,
-    // Mihrab Zamrud, Surat Sepia, Kapel Putih, Ilustrasi Berdua,
-    // Taman Sage, Noir Sinematik, Beludru Burgundy, Pastel Seoul,
-    // Taman Kaca & Terakota Rustic ±9,5 detik (unlock 8,9, panel
-    // mendarat terakhir, lalu diam).
+    // Songket Minang, Monogram Sakinah, Hong Emas & Ulos Danau
+    // ±9,5 detik (unlock 8,9, panel mendarat terakhir, lalu diam).
+    // Taman Sage tetap ±6,4 detik.
+    const sageProto = variant === "taman-sage";
     const wekitaProto =
       variant === "sogan-keraton" || variant === "priangan-teduh" ||
       variant === "songket-minang" || variant === "kamboja-bali" ||
       variant === "pucuk-melayu" || variant === "monogram-sakinah" ||
       variant === "hong-emas" || variant === "ulos-danau" ||
-      variant === "mihrab-zamrud" || variant === "surat-sepia" ||
-      variant === "kapel-putih" || variant === "ilustrasi-berdua" ||
-      variant === "taman-sage" || variant === "noir-sinematik" ||
-      variant === "beludru-burgundy" || variant === "pastel-seoul" ||
-      variant === "taman-kaca" || variant === "terakota-rustic" ||
       variant === "angin-samudra" || variant === "editorial-gading";
     taTimersRef.current = [
-      window.setTimeout(() => setTaUnlocked(true), wekitaProto ? 8900 : 5100 / tempo),
-      window.setTimeout(settleTa, wekitaProto ? 9500 : 6100 / tempo),
+      window.setTimeout(() => setTaUnlocked(true), sageProto ? 5850 : wekitaProto ? 8900 : 5100 / tempo),
+      window.setTimeout(settleTa, sageProto ? 6400 : wekitaProto ? 9500 : 6100 / tempo),
     ];
   }, [ta, preview, demo, opening?.tempo, variant, setOpened, settleTa, clearTaTimers]);
   useEffect(() => clearTaTimers, [clearTaTimers]);
@@ -2618,356 +2602,6 @@ export default function InvitationEngine({
           wishes={wishes}
           submitting={submitting}
         />
-      ) : variant === "mihrab-zamrud" ? (
-        <MihrabBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "surat-sepia" ? (
-        <SuratBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "kapel-putih" ? (
-        <KapelBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "ilustrasi-berdua" ? (
-        <IlustrasiBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "taman-sage" ? (
-        <TamanSageBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "noir-sinematik" ? (
-        <NoirBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "beludru-burgundy" ? (
-        <BeludruBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "pastel-seoul" ? (
-        <PastelBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "taman-kaca" ? (
-        <TamanKacaBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
-      ) : variant === "terakota-rustic" ? (
-        <TerakotaBody
-          data={data}
-          titles={titles}
-          opened={opened}
-          preview={preview}
-          inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
-          parts={parts}
-          calendarUrl={calendarUrl}
-          quoteText={quoteText}
-          quoteRef={quoteRef}
-          greeting={greeting}
-          intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
-          monogramText={monogramText}
-          copyText={copyText}
-          downloadQris={downloadQris}
-          setLightbox={setLightbox}
-          stats={stats}
-          rsvpName={rsvpName}
-          setRsvpName={(v) => {
-            setRsvpName(v);
-            setWishName(v);
-          }}
-          attendance={attendance}
-          setAttendance={setAttendance}
-          wishMessage={wishMessage}
-          setWishMessage={setWishMessage}
-          submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
-          submitting={submitting}
-        />
       ) : variant === "pucuk-melayu" ? (
         <PucukBody
           data={data}
@@ -3283,6 +2917,11 @@ export default function InvitationEngine({
               {adat && <TemplateOrnament variant={variant as SceneVariant} />}
               <p className={styles.eyebrow}>{adat ? adat.coverEyebrow : "The Wedding Of"}</p>
               <h2 className={styles.heroNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h2>
+              {!heroMedia && variant === "ilustrasi-berdua" && (
+                <div className={styles.heroScene} aria-hidden="true">
+                  <TemplateScene variant="ilustrasi-berdua" />
+                </div>
+              )}
               {heroMedia && (
                 <div className={styles.heroPhoto}>
                   {isVideoUrl(heroMedia) ? (
