@@ -1127,6 +1127,15 @@ export function DemoInvitation({ version }: { version: string }) {
     <div
       style={{
         minHeight: "100dvh",
+        // position + zIndex membuat pembungkus ini stacking context:
+        // video background V1/V4 (.fixed-bg-video, z-index: -1) lalu
+        // melukis DI ATAS latar hijau pembungkus tetapi tetap di
+        // bawah konten undangan, seperti di halaman tamu asli yang
+        // tidak punya pembungkus berlatar. Tanpa ini latar hijau
+        // menutupi video di seluruh demo (video hanya terlihat di
+        // strip bawah setelah pembungkus berakhir).
+        position: "relative",
+        zIndex: 0,
         background:
           "radial-gradient(90% 60% at 50% 0%, rgba(217,184,120,0.22), transparent 60%), linear-gradient(180deg, #173524, #0f2a1c 55%, #173524)",
       }}
