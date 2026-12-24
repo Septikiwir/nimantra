@@ -56,9 +56,9 @@ test("durasi pembuka kembali tempo prototipe ±5,6 detik", () => {
     return 6100 / Number(m[1]);
   };
   const kaca = tempo("glass-door");
-  const sage = tempo("vine-gate");
+  const sage = tempo("gerbang-sage");
   assert.ok(kaca >= 5400 && kaca <= 5800, `kaca ${kaca}ms`);
-  assert.ok(sage >= 6300 && sage <= 6500, `sage ${sage}ms`);
+  assert.ok(sage >= 10300 && sage <= 10400, `sage ${sage}ms`); // engine wekitaProto men-settle 9,5 dtk
 });
 
 test("cover dan panel mengikuti prototipe", () => {
@@ -82,10 +82,10 @@ test("cover dan panel mengikuti prototipe", () => {
   assert.match(css, /\.taSettled \.taBflyMain \{ opacity: 1; transform: translate\(66cqw, 43cqw\)/);
 });
 
-test("Sage & Taman Kaca memakai VintageStage beraset 9:16", () => {
+test("Sage versi baru pola Sogan & Taman Kaca memakai VintageStage beraset 9:16", () => {
   const sage = read("components/templates/SageScene.tsx");
-  for (const marker of ["VintageStage", 'slug: "taman-sage"', 'panelShape: "arch"', "SageStage"]) {
-    assert.ok(sage.includes(marker), `aset VintageStage Sage hilang: ${marker}`);
+  for (const marker of ["threshold-v2.webp", "landscape-v2.webp", "SageStage"]) {
+    assert.ok(sage.includes(marker), `aset versi baru Sage hilang: ${marker}`);
   }
   const kaca = read("components/templates/TamanKacaScene.tsx");
   for (const marker of ["VintageStage", 'slug: "taman-kaca"', 'panelShape: "quatrefoil"', "TamanKacaStage"]) {

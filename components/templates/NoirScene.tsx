@@ -1,15 +1,41 @@
 "use client";
 
 /**
- * Noir — porting prototipe final yang disetujui user
- * (noir-sinematik.html): aset SVG/CSS dan timeline 9,5 detik
- * prototipe apa adanya; komponen ini hanya mengikatnya ke data undangan
- * (nama/tanggal/kota/tamu) dan fase engine (cover/playing/settled).
- * Cover = keadaan awal prototipe, playing = .stage.playing (padanan
- * .main prototipe), settled = frame akhir timeline lalu diam.
+ * Noir Sinematik versi baru — "Melewati Tirai Marquee, Menuju Jalan
+ * Sinema": sinema vintage WARNA CERAH CERIA (larangan monokrom user):
+ * teal #0e7c86, coral merah #ff6b57/#e94f3d, mustard emas #f2b705,
+ * navy #1d3557, pink neon lembut #ff8fab, krem — tetap sinematik,
+ * bukan hitam-putih.
+ * - Cover terkunci: jalan kota sinema + gedung pertunjukan berlampu
+ *   (`landscape-v2.webp`, atas bersih) + bingkai marquee/tirai/film
+ *   (`frame-v2.webp`, tengah krem, multiply); teks berkumpul di
+ *   tengah layar seperti Sogan — monogram, "The Wedding Of", nama,
+ *   tamu, tombol Buka Undangan — satu kelompok tengah, tanpa
+ *   tanggal/kota/kartu tamu di cover (aturan user 2026-12-24).
+ *   Tanggal/kota tampil di panel akhir.
+ * - Klik: cover terangkat, seam cahaya menyala di celah tengah,
+ *   gerbang marquee bioskop vintage simetris bermedali rol film
+ *   (`threshold-v2.webp`, separuh kiri dicerminkan persis, marquee
+ *   tanpa tulisan, satu file dibelah clip-path 50%) terbelah dua,
+ *   kamera masuk parallax 3 lapis ke jalan sinema (landscape lambat,
+ *   frame sedang, sudut tirai foreground tercepat keluar), burung
+ *   kertas berbintang SVG melintas jalur Bezier, lanskap ditahan
+ *   tanpa teks, panel akhir frosted border ganda (pathLength=100)
+ *   mendarat diam.
+ * - Satu fungsi apply(t) requestAnimationFrame; TOTAL 9,5 detik,
+ *   engine membuka scroll 8,9 dan settle 9,5 (pola wekita).
+ *   Klik/wheel/touch saat playing = skip; reduced-motion settled.
  */
 
-import { useId, useSyncExternalStore, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+  type RefObject,
+} from "react";
+import Image from "next/image";
 import styles from "./noir.module.css";
 
 export type NoirPhase = "cover" | "playing" | "settled";
@@ -31,9 +57,274 @@ export interface NoirStageProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
+const TOTAL = 9.5;
+
+const BULB_MOTES = [
+  { left: "10%", top: "84%", size: 4, delay: "0s", dur: "7.5s" },
+  { left: "22%", top: "90%", size: 3, delay: "1.2s", dur: "8.8s" },
+  { left: "34%", top: "78%", size: 5, delay: "0.4s", dur: "7.2s" },
+  { left: "48%", top: "92%", size: 3.5, delay: "2.1s", dur: "9.4s" },
+  { left: "61%", top: "82%", size: 4.5, delay: "0.9s", dur: "8.0s" },
+  { left: "73%", top: "88%", size: 3, delay: "1.7s", dur: "7.8s" },
+  { left: "86%", top: "76%", size: 5, delay: "2.6s", dur: "8.6s" },
+  { left: "15%", top: "54%", size: 3.5, delay: "3.1s", dur: "9.0s" },
+  { left: "82%", top: "52%", size: 4, delay: "1.5s", dur: "7.6s" },
+  { left: "28%", top: "40%", size: 3, delay: "2.8s", dur: "9.8s" },
+  { left: "70%", top: "36%", size: 4.5, delay: "0.6s", dur: "8.4s" },
+  { left: "92%", top: "64%", size: 3, delay: "3.4s", dur: "9.2s" },
+  { left: "6%", top: "66%", size: 4, delay: "1.9s", dur: "8.2s" },
+  { left: "52%", top: "68%", size: 3.5, delay: "2.4s", dur: "7.9s" },
+] as const;
+
+const PAPER_STARS = [
+  { left: "12%", delay: "0s", dur: "9.5s", size: 14, color: "#ff9d85" },
+  { left: "28%", delay: "2.2s", dur: "11.2s", size: 11, color: "#ffd34d" },
+  { left: "48%", delay: "1.1s", dur: "10.4s", size: 13, color: "#ff6b57" },
+  { left: "68%", delay: "3.6s", dur: "9.8s", size: 12, color: "#a8e6e2" },
+  { left: "84%", delay: "0.5s", dur: "11.6s", size: 14, color: "#fff3e0" },
+  { left: "58%", delay: "4.8s", dur: "10.8s", size: 10, color: "#ffd6e3" },
+] as const;
+
+interface StageRefs {
+  root: HTMLElement;
+  cover: HTMLDivElement | null;
+  seam: HTMLDivElement | null;
+  sun: HTMLDivElement | null;
+  rays: HTMLDivElement | null;
+  halfL: HTMLDivElement | null;
+  halfR: HTMLDivElement | null;
+  gateWrap: HTMLDivElement | null;
+  landscape: HTMLDivElement | null;
+  frame: HTMLDivElement | null;
+  fg: HTMLDivElement | null;
+  paperBird: HTMLDivElement | null;
+  paperBirds: Array<HTMLDivElement | null>;
+  oval: HTMLDivElement | null;
+  borderOuter: SVGRectElement | null;
+  borderInner: SVGRectElement | null;
+  crestTop: HTMLDivElement | null;
+  crestBottom: HTMLDivElement | null;
+  panelText: HTMLDivElement | null;
+}
+
+function clamp01(v: number) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+function seg(t: number, a: number, b: number) {
+  return clamp01((t - a) / (b - a));
+}
+function easeInOut(p: number) {
+  return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+}
+function easeOut(p: number) {
+  return 1 - Math.pow(1 - p, 3);
+}
+
+function apply(t: number, r: StageRefs) {
+  const W = r.root.clientWidth || 390;
+  const H = r.root.clientHeight || 694;
+
+  /* 1. Cover terangkat, gerbang marquee bioskop terungkap */
+  const cp = easeInOut(seg(t, 0, 0.9));
+  if (r.cover) {
+    r.cover.style.transform = `translateY(${-cp * 5}%) scale(${1 + cp * 0.03})`;
+    r.cover.style.opacity = String(1 - cp);
+    r.cover.style.pointerEvents = cp > 0.25 ? "none" : "auto";
+    r.cover.style.visibility = cp >= 1 ? "hidden" : "visible";
+  }
+
+  /* 2. Seam cahaya pagi menyala di celah tengah marquee bioskop */
+  const seamIn = seg(t, 0.4, 1.25);
+  const seamOut = seg(t, 1.35, 2.9);
+  if (r.seam) {
+    r.seam.style.opacity = String(seamIn * (1 - seamOut) * 0.95);
+    r.seam.style.transform = `translateX(-50%) scaleX(${1 + seamOut * 4.2})`;
+  }
+
+  /* 3. Gerbang marquee bioskop terbelah simetris clip-path 50% */
+  const sp = easeInOut(seg(t, 0.95, 3.5));
+  const tremble =
+    t > 0.65 && t < 1.0
+      ? Math.sin(t * 48) * 0.25 * Math.sin(seg(t, 0.65, 1.0) * Math.PI)
+      : 0;
+  if (r.gateWrap) {
+    r.gateWrap.style.opacity = String(1 - seg(t, 2.6, 3.9));
+    r.gateWrap.style.visibility = sp >= 0.99 ? "hidden" : "visible";
+  }
+  if (r.halfL) {
+    r.halfL.style.transform = `translate3d(${(-sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(-sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+  if (r.halfR) {
+    r.halfR.style.transform = `translate3d(${(sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+
+  /* 4. Kamera masuk jalan sinema menuju gedung pertunjukan — parallax 3 lapis:
+   *    landscape (background, lambat), frame (midground, sedang),
+   *    sudut tirai (foreground, tercepat membesar & keluar). */
+  const cam = easeInOut(seg(t, 0.95, 5.4));
+  if (r.landscape) {
+    r.landscape.style.transform = `scale(${(1.02 + cam * 0.08).toFixed(3)}) translate3d(0, ${(-cam * 1.4).toFixed(2)}%, 0)`;
+    r.landscape.style.opacity = String(1 - seg(t, 6.4, 8.6) * 0.06);
+  }
+  if (r.sun) {
+    r.sun.style.opacity = String(
+      seg(t, 1.1, 2.6) * (1 - seg(t, 6.6, 8.6) * 0.35) * 0.85
+    );
+  }
+  if (r.rays) {
+    r.rays.style.opacity = String(
+      seg(t, 1.2, 2.9) * (1 - seg(t, 6.4, 8.6) * 0.45) * 0.48
+    );
+  }
+  const fgP = easeInOut(seg(t, 0.95, 4.6));
+  if (r.fg) {
+    r.fg.style.opacity = String(seg(t, 0.9, 1.7) * (1 - seg(t, 3.2, 4.8)));
+    r.fg.style.transform = `scale(${(1 + fgP * 0.55).toFixed(3)})`;
+    r.fg.style.visibility = fgP >= 0.99 ? "hidden" : "visible";
+  }
+
+  /* 5. Frame mekar dari tepi (multiply, tengah krem transparan) */
+  const fp = easeOut(seg(t, 2.9, 5.6));
+  if (r.frame) {
+    r.frame.style.opacity = String(fp);
+    r.frame.style.transform = `scale(${(1.14 - fp * 0.14).toFixed(3)})`;
+  }
+
+  /* 6. Burung kertas berbintang besar melintasi jalan sinema menuju gedung pertunjukan (jalur Bezier) */
+  const dragonP = seg(t, 3.9, 6.9);
+  if (r.paperBird) {
+    if (dragonP > 0 && dragonP < 1) {
+      const q = 1 - dragonP;
+      const x = (q * q * -0.08 + 2 * q * dragonP * 0.46 + dragonP * dragonP * 1.12) * W;
+      const y =
+        (q * q * 0.62 + 2 * q * dragonP * 0.3 + dragonP * dragonP * 0.18) * H +
+        Math.sin(dragonP * Math.PI * 5) * 9;
+      r.paperBird.style.opacity = String(Math.min(1, dragonP * 6, (1 - dragonP) * 5));
+      r.paperBird.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(-16 + dragonP * 10).toFixed(1)}deg) scale(${(0.85 + dragonP * 0.25).toFixed(3)})`;
+    } else {
+      r.paperBird.style.opacity = "0";
+    }
+  }
+
+  /* 7. Burung kertas berbintang kecil menyusul (Bezier) */
+  const dragonSpecs = [
+    { start: 3.6, end: 7.4, x0: 0.16, y0: 0.3, cx: 0.42, cy: 0.16, x1: 0.88, y1: 0.24, s: 0.92 },
+    { start: 4.2, end: 7.8, x0: 0.84, y0: 0.48, cx: 0.56, cy: 0.34, x1: 0.1, y1: 0.26, s: 0.74 },
+    { start: 4.8, end: 8.1, x0: 0.8, y0: 0.76, cx: 0.56, cy: 0.6, x1: 0.18, y1: 0.64, s: 0.64 },
+  ];
+  r.paperBirds.forEach((el, i) => {
+    if (!el) return;
+    const spec = dragonSpecs[i];
+    const bp = seg(t, spec.start, spec.end);
+    if (bp > 0 && bp < 1) {
+      const q = 1 - bp;
+      const x =
+        (q * q * spec.x0 + 2 * q * bp * spec.cx + bp * bp * spec.x1) * W;
+      const y =
+        (q * q * spec.y0 + 2 * q * bp * spec.cy + bp * bp * spec.y1) * H +
+        Math.sin(bp * Math.PI * 6) * 8;
+      const flip = spec.x1 < spec.x0 ? -1 : 1;
+      el.style.opacity = String(Math.min(1, bp * 6, (1 - bp) * 5) * 0.95);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${spec.s * flip}, ${spec.s}) rotate(${(Math.sin(bp * Math.PI * 5) * 12).toFixed(1)}deg)`;
+    } else {
+      el.style.opacity = "0";
+    }
+  });
+
+  /* 8. Jalan sinema + bale ditahan tanpa teks, lalu panel frosted border ganda
+   *    pathLength=100 mendarat diam (selesai sebelum settle 9,5). */
+  const ovalFade = easeOut(seg(t, 6.4, 7.7));
+  const drawOuter = easeInOut(seg(t, 6.7, 9.15));
+  const drawInner = easeInOut(seg(t, 6.45, 8.9));
+  const crestFade = easeOut(seg(t, 8.4, 9.4));
+  const textFade = easeOut(seg(t, 7.3, 8.7));
+
+  if (r.oval) {
+    r.oval.style.opacity = String(ovalFade);
+    r.oval.style.transform = `scale(${(0.94 + ovalFade * 0.06).toFixed(3)})`;
+  }
+  if (r.borderOuter) {
+    r.borderOuter.style.strokeDashoffset = String(
+      (100 * (1 - drawOuter)).toFixed(2)
+    );
+  }
+  if (r.borderInner) {
+    r.borderInner.style.strokeDashoffset = String(
+      (100 * (1 - drawInner)).toFixed(2)
+    );
+  }
+  if (r.crestTop) {
+    r.crestTop.style.opacity = String(crestFade);
+    r.crestTop.style.transform = `translate(-50%, -50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
+  }
+  if (r.crestBottom) {
+    r.crestBottom.style.opacity = String(crestFade);
+    r.crestBottom.style.transform = `translate(-50%, 50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
+  }
+  if (r.panelText) {
+    r.panelText.style.opacity = String(textFade);
+    r.panelText.style.transform = `translate3d(0, ${((1 - textFade) * 12).toFixed(1)}px, 0)`;
+  }
+}
+
+/**
+ * Burung kertas berbintang orisinal (kepala di kanan): origami
+ * berfaset coral/pink/teal/mustard — sayap jauh dan sayap dekat grup
+ * terpisah mengepak dari pangkal badan, ekor bintang kertas di kiri,
+ * leher-kepala segitiga berparuh mustard, bintang emas di dada.
+ */
+function PaperStarBird() {
+  return (
+    <svg viewBox="0 0 128 92" fill="none" aria-hidden="true">
+      <g className={styles.birdWingL}>
+        <path d="M66 42 L30 6 L58 34 L44 12 L74 38 Z" fill="#ffc2d4" stroke="#e56b9a" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M66 42 L44 14 L62 36 Z" fill="#ff8fab" opacity="0.75" />
+      </g>
+      <g className={styles.birdWingR}>
+        <path d="M68 52 L38 88 L62 58 L52 82 L78 54 Z" fill="#a8e6e2" stroke="#0e7c86" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M68 52 L54 78 L66 56 Z" fill="#0e7c86" opacity="0.55" />
+      </g>
+      {/* ekor bintang kertas */}
+      <path d="M34 46 L10 34 L20 46 L8 56 L34 52 Z" fill="#f2b705" stroke="#b97a00" strokeWidth="1.5" strokeLinejoin="round" />
+      {/* badan origami berfaset */}
+      <path d="M32 46 L66 36 L92 46 L66 58 Z" fill="#1d3557" stroke="#14264a" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M32 46 L66 36 L66 58 Z" fill="#0e7c86" opacity="0.85" />
+      <path d="M66 36 L92 46 L66 46 Z" fill="#ff6b57" opacity="0.9" />
+      {/* bintang emas di dada */}
+      <path d="M66 40 l2.2 4.6 5 .6 -3.7 3.4 1 4.9 -4.5 -2.5 -4.5 2.5 1 -4.9 -3.7 -3.4 5 -.6 Z" fill="#ffd34d" stroke="#b97a00" strokeWidth="1" strokeLinejoin="round" />
+      {/* leher + kepala + paruh */}
+      <path d="M86 42 L104 28 L100 46 L92 50 Z" fill="#fff6e5" stroke="#e56b9a" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M104 28 L118 34 L103 39 Z" fill="#f2b705" stroke="#b97a00" strokeWidth="1.3" strokeLinejoin="round" />
+      <circle cx="100" cy="35" r="2.4" fill="#1d3557" />
+      <circle cx="100.8" cy="34.2" r="0.8" fill="#ffffff" />
+    </svg>
+  );
+}
+
 export function NoirStage(props: NoirStageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const rootRef = useRef<HTMLElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  const seamRef = useRef<HTMLDivElement>(null);
+  const sunRef = useRef<HTMLDivElement>(null);
+  const raysRef = useRef<HTMLDivElement>(null);
+  const halfLRef = useRef<HTMLDivElement>(null);
+  const halfRRef = useRef<HTMLDivElement>(null);
+  const gateWrapRef = useRef<HTMLDivElement>(null);
+  const landscapeRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const fgRef = useRef<HTMLDivElement>(null);
+  const paperBirdRef = useRef<HTMLDivElement>(null);
+  const paperBirdsRef = useRef<Array<HTMLDivElement | null>>([]);
+  const ovalRef = useRef<HTMLDivElement>(null);
+  const borderOuterRef = useRef<SVGRectElement>(null);
+  const borderInnerRef = useRef<SVGRectElement>(null);
+  const crestTopRef = useRef<HTMLDivElement>(null);
+  const crestBottomRef = useRef<HTMLDivElement>(null);
+  const panelTextRef = useRef<HTMLDivElement>(null);
+
   const { phase, headingRef } = props;
+
   const reducedMotion = useSyncExternalStore(
     (onChange) => {
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,228 +332,411 @@ export function NoirStage(props: NoirStageProps) {
       return () => mq.removeEventListener("change", onChange);
     },
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false,
+    () => false
   );
   const instantSettled = phase === "playing" && reducedMotion;
-  const settled = phase === "settled" || instantSettled;
-  const [monoFirst = "", monoSecond = ""] = props.monogram.split("&").map((s) => s.trim());
+  const isSettled = phase === "settled" || instantSettled;
+
+  const [monoFirst = "", monoSecond = ""] = props.monogram
+    .split("&")
+    .map((s) => s.trim());
+  const coverNameLen = props.brideName.length + props.groomName.length + 3;
+  const coverNameSize = `${Math.min(9.0, 122 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+  const panelNameSize = `${Math.min(10.8, 134 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const refs: StageRefs = {
+      root,
+      cover: coverRef.current,
+      seam: seamRef.current,
+      sun: sunRef.current,
+      rays: raysRef.current,
+      halfL: halfLRef.current,
+      halfR: halfRRef.current,
+      gateWrap: gateWrapRef.current,
+      landscape: landscapeRef.current,
+      frame: frameRef.current,
+      fg: fgRef.current,
+      paperBird: paperBirdRef.current,
+      paperBirds: paperBirdsRef.current,
+      oval: ovalRef.current,
+      borderOuter: borderOuterRef.current,
+      borderInner: borderInnerRef.current,
+      crestTop: crestTopRef.current,
+      crestBottom: crestBottomRef.current,
+      panelText: panelTextRef.current,
+    };
+    if (phase === "cover") {
+      apply(0, refs);
+      return;
+    }
+    if (phase === "settled" || instantSettled) {
+      apply(TOTAL, refs);
+      return;
+    }
+
+    let raf = 0;
+    const startAt = performance.now();
+    const step = (now: number) => {
+      const t = (now - startAt) / 1000;
+      if (t >= TOTAL) {
+        apply(TOTAL, refs);
+        return;
+      }
+      apply(t, refs);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, instantSettled]);
 
   return (
     <section
-      className={`${styles.stage}${phase === "playing" && !instantSettled ? ` ${styles.playing}` : ""}${settled ? ` ${styles.sSettled}` : ""}`}
+      ref={rootRef}
+      className={`${styles.stage}${isSettled ? ` ${styles.sSettled}` : ""}`}
       aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
       onClick={phase === "playing" ? props.onSkip : undefined}
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
+      {/* Lapis background: jalan kota sinema + gedung pertunjukan berlampu */}
+      <div className={styles.landscapeLayer} ref={landscapeRef} aria-hidden="true">
+        <div className={styles.landscapeLive}>
+          <Image
+            src="/templates/noir-sinematik/landscape-v2.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich}`}
+          />
+          <div className={styles.marqueeGlowL} />
+          <div className={styles.marqueeGlowR} />
+        </div>
+      </div>
 
+      {/* Matahari pagi + sinar menyapu jalan sinema */}
+      <div className={styles.spotGlow} ref={sunRef} aria-hidden="true" />
+      <div className={styles.spotRays} ref={raysRef} aria-hidden="true" />
 
+      {/* Lapis midground: bingkai (multiply, tengah krem) */}
+      <div className={styles.frameLayer} ref={frameRef} aria-hidden="true">
+        <div className={styles.frameLive}>
+          <Image
+            src="/templates/noir-sinematik/frame-v2.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateFrameRich}`}
+          />
+        </div>
+      </div>
 
-<svg className={`${styles.panggung}`} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id={`${uid}-langitMalam`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#101318" /><stop offset=".6" stopColor="#171a20" /><stop offset="1" stopColor="#1d2027" />
-</linearGradient>
-<linearGradient id={`${uid}-aspal`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#262a32" /><stop offset="1" stopColor="#0e1013" />
-</linearGradient>
-<linearGradient id={`${uid}-karpetMerah`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#7c1d2b" /><stop offset="1" stopColor="#a12a3c" />
-</linearGradient>
-<linearGradient id={`${uid}-layarPutih`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#fbf7ec" /><stop offset="1" stopColor="#e9e2d0" />
-</linearGradient>
-<radialGradient id={`${uid}-pijarLampu`}><stop offset="0" stopColor="#ffe9b0" stopOpacity=".95" />
-<stop offset=".35" stopColor="#e8c476" stopOpacity=".45" /><stop offset="1" stopColor="#e8c476" stopOpacity="0" /></radialGradient>
-<radialGradient id={`${uid}-kabut`}><stop offset="0" stopColor="#c9cdd4" stopOpacity=".34" />
-<stop offset="1" stopColor="#c9cdd4" stopOpacity="0" /></radialGradient>
-<symbol id={`${uid}-lubangFilm`} viewBox="0 0 11 16"><rect width="11" height="16" rx="3" /></symbol>
-<symbol id={`${uid}-lampuJalan`} viewBox="0 0 60 300">
-<rect x="27" y="52" width="6" height="248" fill="#0b0c0f" />
-<rect x="24" y="296" width="12" height="4" fill="#0b0c0f" />
-<path d="M30,52 q0,-26 20,-30" fill="none" stroke="#0b0c0f" strokeWidth="6" />
-<circle cx="52" cy="24" r="24" fill={`url(#${uid}-pijarLampu)`} />
-<circle cx="52" cy="24" r="8" fill="#fff3cf" />
-<path d="M42,14 h20 l-4,-8 h-12 Z" fill="#0b0c0f" />
-</symbol>
-<mask id={`${uid}-lubangDiafragma`}>
-<rect width="390" height="844" fill="#fff" />
-<circle className={`${styles.lubangKamera}`} cx="195" cy="340" r="12" fill="#000" />
-</mask>
-<clipPath id={`${uid}-klipDinding`}><rect x="258" y="190" width="132" height="430" /></clipPath>
-</defs>
+      {/* Lapis foreground parallax: sudut tirai empat penjuru */}
+      <div className={styles.fgLayer} ref={fgRef} aria-hidden="true">
+        <span className={`${styles.fgCorner} ${styles.fgTL}`} />
+        <span className={`${styles.fgCorner} ${styles.fgTR}`} />
+        <span className={`${styles.fgCorner} ${styles.fgBL}`} />
+        <span className={`${styles.fgCorner} ${styles.fgBR}`} />
+      </div>
 
+      {/* Kilau bola lampu marquee melayang di jalan sinema */}
+      <div className={styles.bulbField} aria-hidden="true">
+        {BULB_MOTES.map((m, i) => (
+          <span
+            key={i}
+            className={styles.bulbMote}
+            style={
+              {
+                left: m.left,
+                top: m.top,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDelay: m.delay,
+                animationDuration: m.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
-<g id={`${uid}-jalan`}>
-<g className={`${styles.lapisanBg}`}>
-<rect width="390" height="844" fill={`url(#${uid}-langitMalam)`} />
-<circle cx="322" cy="96" r="30" fill="#f5f2ea" opacity=".9" />
-<circle cx="310" cy="88" r="27" fill="#14161a" opacity=".92" />
-<rect x="-10" y="210" width="86" height="420" fill="#1b1e25" />
-<rect x="66" y="160" width="70" height="470" fill="#191c22" />
-<rect x="262" y="150" width="140" height="480" fill="#1a1d24" />
-<rect x="4" y="240" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="240" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="56" y="240" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="4" y="278" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="278" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="56" y="278" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="4" y="316" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="316" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="56" y="316" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="4" y="354" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="354" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="56" y="354" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="4" y="392" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="392" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="56" y="392" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="4" y="430" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="430" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="56" y="430" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="4" y="468" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="468" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="56" y="468" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="4" y="506" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="506" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="56" y="506" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="4" y="544" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="30" y="544" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="56" y="544" width="13" height="20" rx="2" fill="#23262d" opacity=".8" />
-<rect x="78" y="196" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="196" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="234" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="234" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="272" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="272" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="310" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="310" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="348" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="104" y="348" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="386" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="386" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="424" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="424" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="462" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="462" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="500" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="500" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="78" y="538" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="104" y="538" width="13" height="20" rx="2" fill="#23262d" opacity=".8" />
-<rect x="278" y="190" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="190" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="190" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="190" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="228" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="228" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="228" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="356" y="228" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="266" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="266" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="266" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="266" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="304" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="304" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="304" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="304" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="342" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="342" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="342" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="342" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="380" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="380" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="380" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="380" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="418" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="418" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="418" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="418" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="456" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="304" y="456" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="456" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="456" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="494" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="494" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="494" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="494" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="278" y="532" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="304" y="532" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="330" y="532" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="356" y="532" width="13" height="20" rx="2" fill="#23262d" opacity=".8" />
-<rect x="128" y="240" width="62" height="390" fill="#171a20" /><rect x="196" y="290" width="58" height="340" fill="#15181e" /><rect x="140" y="276" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="166" y="276" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="140" y="314" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="166" y="314" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="140" y="352" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="166" y="352" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="140" y="390" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="166" y="390" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="140" y="428" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="166" y="428" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="140" y="466" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="166" y="466" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="140" y="504" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="166" y="504" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="140" y="542" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="166" y="542" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="208" y="324" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="234" y="324" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="208" y="362" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="234" y="362" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="208" y="400" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="234" y="400" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="208" y="438" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="234" y="438" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="208" y="476" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="234" y="476" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="208" y="514" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="234" y="514" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="208" y="552" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="234" y="552" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><ellipse cx="195" cy="600" rx="230" ry="90" fill={`url(#${uid}-kabut)`} opacity=".55" />
-<ellipse cx="120" cy="520" rx="150" ry="60" fill={`url(#${uid}-kabut)`} opacity=".5" />
-</g>
-<g className={`${styles.lapisanMid}`}>
-<rect x="258" y="190" width="132" height="440" fill="#2b2320" />
-<line x1="258" y1="196" x2="390" y2="196" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="196" x2="258" y2="212" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="196" x2="294" y2="212" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="196" x2="330" y2="212" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="196" x2="366" y2="212" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="212" x2="390" y2="212" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="212" x2="276" y2="228" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="212" x2="312" y2="228" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="212" x2="348" y2="228" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="212" x2="384" y2="228" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="228" x2="390" y2="228" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="228" x2="258" y2="244" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="228" x2="294" y2="244" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="228" x2="330" y2="244" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="228" x2="366" y2="244" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="244" x2="390" y2="244" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="244" x2="276" y2="260" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="244" x2="312" y2="260" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="244" x2="348" y2="260" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="244" x2="384" y2="260" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="260" x2="390" y2="260" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="260" x2="258" y2="276" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="260" x2="294" y2="276" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="260" x2="330" y2="276" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="260" x2="366" y2="276" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="276" x2="390" y2="276" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="276" x2="276" y2="292" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="276" x2="312" y2="292" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="276" x2="348" y2="292" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="276" x2="384" y2="292" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="292" x2="390" y2="292" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="292" x2="258" y2="308" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="292" x2="294" y2="308" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="292" x2="330" y2="308" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="292" x2="366" y2="308" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="308" x2="390" y2="308" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="308" x2="276" y2="324" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="308" x2="312" y2="324" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="308" x2="348" y2="324" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="308" x2="384" y2="324" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="324" x2="390" y2="324" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="324" x2="258" y2="340" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="324" x2="294" y2="340" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="324" x2="330" y2="340" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="324" x2="366" y2="340" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="340" x2="390" y2="340" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="340" x2="276" y2="356" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="340" x2="312" y2="356" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="340" x2="348" y2="356" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="340" x2="384" y2="356" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="356" x2="390" y2="356" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="356" x2="258" y2="372" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="356" x2="294" y2="372" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="356" x2="330" y2="372" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="356" x2="366" y2="372" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="372" x2="390" y2="372" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="372" x2="276" y2="388" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="372" x2="312" y2="388" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="372" x2="348" y2="388" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="372" x2="384" y2="388" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="388" x2="390" y2="388" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="388" x2="258" y2="404" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="388" x2="294" y2="404" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="388" x2="330" y2="404" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="388" x2="366" y2="404" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="404" x2="390" y2="404" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="404" x2="276" y2="420" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="404" x2="312" y2="420" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="404" x2="348" y2="420" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="404" x2="384" y2="420" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="420" x2="390" y2="420" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="420" x2="258" y2="436" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="420" x2="294" y2="436" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="420" x2="330" y2="436" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="420" x2="366" y2="436" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="436" x2="390" y2="436" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="436" x2="276" y2="452" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="436" x2="312" y2="452" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="436" x2="348" y2="452" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="436" x2="384" y2="452" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="452" x2="390" y2="452" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="452" x2="258" y2="468" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="452" x2="294" y2="468" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="452" x2="330" y2="468" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="452" x2="366" y2="468" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="468" x2="390" y2="468" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="468" x2="276" y2="484" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="468" x2="312" y2="484" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="468" x2="348" y2="484" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="468" x2="384" y2="484" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="484" x2="390" y2="484" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="484" x2="258" y2="500" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="484" x2="294" y2="500" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="484" x2="330" y2="500" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="484" x2="366" y2="500" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="500" x2="390" y2="500" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="500" x2="276" y2="516" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="500" x2="312" y2="516" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="500" x2="348" y2="516" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="500" x2="384" y2="516" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="516" x2="390" y2="516" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="516" x2="258" y2="532" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="516" x2="294" y2="532" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="516" x2="330" y2="532" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="516" x2="366" y2="532" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="532" x2="390" y2="532" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="532" x2="276" y2="548" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="532" x2="312" y2="548" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="532" x2="348" y2="548" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="532" x2="384" y2="548" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="548" x2="390" y2="548" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="548" x2="258" y2="564" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="548" x2="294" y2="564" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="548" x2="330" y2="564" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="548" x2="366" y2="564" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="564" x2="390" y2="564" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="564" x2="276" y2="580" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="564" x2="312" y2="580" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="564" x2="348" y2="580" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="564" x2="384" y2="580" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="580" x2="390" y2="580" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="580" x2="258" y2="596" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="580" x2="294" y2="596" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="580" x2="330" y2="596" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="580" x2="366" y2="596" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="596" x2="390" y2="596" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="276" y1="596" x2="276" y2="612" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="312" y1="596" x2="312" y2="612" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="348" y1="596" x2="348" y2="612" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="384" y1="596" x2="384" y2="612" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="258" y1="612" x2="390" y2="612" stroke="#000" strokeWidth="1.4" opacity=".35" /><line x1="258" y1="612" x2="258" y2="628" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="294" y1="612" x2="294" y2="628" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="330" y1="612" x2="330" y2="628" stroke="#000" strokeWidth="1.4" opacity=".3" /><line x1="366" y1="612" x2="366" y2="628" stroke="#000" strokeWidth="1.4" opacity=".3" />
-<g clipPath={`url(#${uid}-klipDinding)`}><polygon points="262,250 390,204 390,220 262,266" fill="#f5f2ea" opacity="0.160" /><polygon points="262,284 390,238 390,254 262,300" fill="#f5f2ea" opacity="0.152" /><polygon points="262,318 390,272 390,288 262,334" fill="#f5f2ea" opacity="0.144" /><polygon points="262,352 390,306 390,322 262,368" fill="#f5f2ea" opacity="0.136" /><polygon points="262,386 390,340 390,356 262,402" fill="#f5f2ea" opacity="0.128" /><polygon points="262,420 390,374 390,390 262,436" fill="#f5f2ea" opacity="0.120" /><polygon points="262,454 390,408 390,424 262,470" fill="#f5f2ea" opacity="0.112" /><polygon points="262,488 390,442 390,458 262,504" fill="#f5f2ea" opacity="0.104" /><polygon points="262,522 390,476 390,492 262,538" fill="#f5f2ea" opacity="0.096" /></g>
-<rect x="292" y="300" width="52" height="76" fill="#0f1114" />
-<rect x="298" y="306" width="40" height="64" fill="#e8c476" opacity=".92" />
-<line x1="318" y1="306" x2="318" y2="370" stroke="#0f1114" strokeWidth="4" />
-<line x1="298" y1="330" x2="338" y2="330" stroke="#0f1114" strokeWidth="4" />
-<line x1="298" y1="350" x2="338" y2="350" stroke="#0f1114" strokeWidth="4" />
-<rect x="-6" y="250" width="96" height="380" fill="#20232b" />
-<rect x="8" y="286" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="34" y="286" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="60" y="286" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="8" y="324" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="34" y="324" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="60" y="324" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="8" y="362" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="34" y="362" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="60" y="362" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="8" y="400" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="34" y="400" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="60" y="400" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="8" y="438" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="34" y="438" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="60" y="438" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="8" y="476" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="34" y="476" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="60" y="476" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="8" y="514" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="34" y="514" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="60" y="514" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="8" y="552" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="34" y="552" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="60" y="552" width="13" height="20" rx="2" fill="#23262d" opacity=".8" />
-<polygon points="0,630 390,630 390,844 0,844" fill={`url(#${uid}-aspal)`} />
-<polygon points="120,630 262,630 330,844 40,844" fill="#31363f" opacity=".55" />
-<line x1="195" y1="640" x2="195" y2="844" stroke="#c9cdd4" strokeWidth="3" strokeDasharray="26 30" opacity=".28" />
-<ellipse cx="96" cy="726" rx="74" ry="13" fill="#e8c476" opacity=".16" />
-<ellipse cx="300" cy="772" rx="88" ry="15" fill="#c9cdd4" opacity=".12" />
-<rect x="86" y="648" width="16" height="120" fill="#e8c476" opacity=".2" />
-<rect x="300" y="640" width="12" height="96" fill="#f5f2ea" opacity=".14" />
-<use href={`#${uid}-lampuJalan`} x="52" y="336" width="60" height="300" />
-<use href={`#${uid}-lampuJalan`} x="300" y="404" width="46" height="230" transform="translate(692,0) scale(-1,1)" />
-<ellipse cx="195" cy="664" rx="250" ry="52" fill={`url(#${uid}-kabut)`} opacity=".45" />
-</g>
-<g className={`${styles.lapisanFg}`}>
-<rect x="-26" y="120" width="30" height="724" fill="#08090b" />
-<rect x="386" y="120" width="30" height="724" fill="#08090b" />
-<use href={`#${uid}-lampuJalan`} x="-16" y="196" width="92" height="460" />
-</g>
-<g className={`${styles.kucing}`}>
-<ellipse cx="4" cy="36" rx="56" ry="6" fill="#000" opacity=".45" />
-<path d="M-38,16 q-24,-2 -34,-26 q-3,-8 4,-8 q6,0 8,8 q4,14 22,18 Z" fill="#08090b" />
-<path d="M-40,24 q-6,-20 14,-27 q26,-8 52,-3 q18,3 24,13 l4,10 q2,9 -8,11 l-72,3 q-13,0 -14,-7Z" fill="#08090b" />
-<circle cx="52" cy="-4" r="12.5" fill="#08090b" />
-<path d="M43,-13 l-3,-13 l11,6 Z M58,-14 l4,-12 l8,10 Z" fill="#08090b" />
-<path d="M-28,29 l-6,17 M-12,31 l-1,16 M26,30 l5,16 M40,27 l9,15" stroke="#08090b" strokeWidth="6.5" strokeLinecap="round" />
-<circle cx="57" cy="-6" r="2.2" fill="#e8c476" />
-</g>
-</g>
+      {/* Kelopak noir gugur saat settled */}
+      <div className={styles.starField} aria-hidden="true">
+        {PAPER_STARS.map((p, i) => (
+          <span
+            key={i}
+            className={styles.paperStar}
+            style={
+              {
+                left: p.left,
+                width: `${p.size}px`,
+                height: `${Math.round(p.size * 0.68)}px`,
+                background: p.color,
+                animationDelay: p.delay,
+                animationDuration: p.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
 
+      {/* Gerbang marquee bioskop terbelah dari tengah */}
+      <div className={styles.gateWrap} ref={gateWrapRef} aria-hidden="true">
+        <div className={`${styles.gateHalf} ${styles.gateHalfL}`} ref={halfLRef}>
+          <Image
+            src="/templates/noir-sinematik/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+        <div className={`${styles.gateHalf} ${styles.gateHalfR}`} ref={halfRRef}>
+          <Image
+            src="/templates/noir-sinematik/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+      </div>
 
-<g className={`${styles.bioskop}`} mask={`url(#${uid}-lubangDiafragma)`}>
-<rect width="390" height="844" fill="#0a0b0e" />
-<polygon id={`${uid}-berkas`} points="188,54 202,54 344,190 46,190" fill="#f5f2ea" opacity=".2" /><circle cx="34" cy="330" r="26" fill={`url(#${uid}-pijarLampu)`} /><circle cx="34" cy="330" r="5" fill="#e8c476" /><circle cx="356" cy="330" r="26" fill={`url(#${uid}-pijarLampu)`} /><circle cx="356" cy="330" r="5" fill="#e8c476" /><rect x="18" y="240" width="8" height="300" fill="#1c1f26" /><rect x="364" y="240" width="8" height="300" fill="#1c1f26" />
-<rect x="182" y="30" width="26" height="30" rx="5" fill="#1c1f26" />
-<circle cx="195" cy="52" r="7" fill="#fff3cf" />
-<circle cx="195" cy="52" r="20" fill={`url(#${uid}-pijarLampu)`} />
-<rect x="38" y="178" width="314" height="336" rx="6" fill="#050607" />
-<rect x="46" y="186" width="298" height="320" rx="4" fill={`url(#${uid}-layarPutih)`} />
-<g className={`${styles.hitungMundur}`}>
-<circle cx="195" cy="340" r="104" fill="none" stroke="#14161a" strokeWidth="3" />
-<circle cx="195" cy="340" r="76" fill="none" stroke="#14161a" strokeWidth="2" />
-<line x1="46" y1="340" x2="344" y2="340" stroke="#14161a" strokeWidth="2" />
-<line x1="195" y1="186" x2="195" y2="506" stroke="#14161a" strokeWidth="2" />
-<text className={`${styles.angkaTiga}`} x="195" y="386" textAnchor="middle" fontFamily="Archivo,sans-serif" fontWeight="700" fontSize="128" fill="#14161a">3</text>
-<text className={`${styles.angkaDua}`} x="195" y="386" textAnchor="middle" fontFamily="Archivo,sans-serif" fontWeight="700" fontSize="128" fill="#14161a" opacity="0">2</text>
-</g>
-<g className={`${styles.bilahDiafragma}`}><path d="M195,340 L313,340 A118,118 0 0 1 250,444 Z" fill="#14161a" opacity=".92" stroke="#c9cdd4" strokeWidth="1.6" /><path d="M195,340 L278,423 A118,118 0 0 1 161,453 Z" fill="#14161a" opacity=".92" stroke="#c9cdd4" strokeWidth="1.6" /><path d="M195,340 L195,458 A118,118 0 0 1 91,395 Z" fill="#14161a" opacity=".92" stroke="#c9cdd4" strokeWidth="1.6" /><path d="M195,340 L112,423 A118,118 0 0 1 82,306 Z" fill="#14161a" opacity=".92" stroke="#c9cdd4" strokeWidth="1.6" /><path d="M195,340 L77,340 A118,118 0 0 1 140,236 Z" fill="#14161a" opacity=".92" stroke="#c9cdd4" strokeWidth="1.6" /><path d="M195,340 L112,257 A118,118 0 0 1 229,227 Z" fill="#14161a" opacity=".92" stroke="#c9cdd4" strokeWidth="1.6" /><path d="M195,340 L195,222 A118,118 0 0 1 299,285 Z" fill="#14161a" opacity=".92" stroke="#c9cdd4" strokeWidth="1.6" /><path d="M195,340 L278,257 A118,118 0 0 1 308,374 Z" fill="#14161a" opacity=".92" stroke="#c9cdd4" strokeWidth="1.6" /></g>
-<path d="M-10,622 q0,-26 26,-26 q26,0 26,26 l0,26 l-52,0 Z" fill="#0c0d10" /><path d="M-6,616 q0,-18 22,-18" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M52,622 q0,-26 26,-26 q26,0 26,26 l0,26 l-52,0 Z" fill="#0c0d10" /><path d="M56,616 q0,-18 22,-18" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M114,622 q0,-26 26,-26 q26,0 26,26 l0,26 l-52,0 Z" fill="#0c0d10" /><path d="M118,616 q0,-18 22,-18" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M176,622 q0,-26 26,-26 q26,0 26,26 l0,26 l-52,0 Z" fill="#0c0d10" /><path d="M180,616 q0,-18 22,-18" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M238,622 q0,-26 26,-26 q26,0 26,26 l0,26 l-52,0 Z" fill="#0c0d10" /><path d="M242,616 q0,-18 22,-18" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M300,622 q0,-26 26,-26 q26,0 26,26 l0,26 l-52,0 Z" fill="#0c0d10" /><path d="M304,616 q0,-18 22,-18" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M362,622 q0,-26 26,-26 q26,0 26,26 l0,26 l-52,0 Z" fill="#0c0d10" /><path d="M366,616 q0,-18 22,-18" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M20,692 q0,-32 32,-32 q32,0 32,32 l0,32 l-64,0 Z" fill="#0c0d10" /><path d="M24,686 q0,-24 28,-24" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M94,692 q0,-32 32,-32 q32,0 32,32 l0,32 l-64,0 Z" fill="#0c0d10" /><path d="M98,686 q0,-24 28,-24" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M168,692 q0,-32 32,-32 q32,0 32,32 l0,32 l-64,0 Z" fill="#0c0d10" /><path d="M172,686 q0,-24 28,-24" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M242,692 q0,-32 32,-32 q32,0 32,32 l0,32 l-64,0 Z" fill="#0c0d10" /><path d="M246,686 q0,-24 28,-24" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M316,692 q0,-32 32,-32 q32,0 32,32 l0,32 l-64,0 Z" fill="#0c0d10" /><path d="M320,686 q0,-24 28,-24" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M390,692 q0,-32 32,-32 q32,0 32,32 l0,32 l-64,0 Z" fill="#0c0d10" /><path d="M394,686 q0,-24 28,-24" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M-10,778 q0,-40 40,-40 q40,0 40,40 l0,40 l-80,0 Z" fill="#0c0d10" /><path d="M-6,772 q0,-32 36,-32" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M82,778 q0,-40 40,-40 q40,0 40,40 l0,40 l-80,0 Z" fill="#0c0d10" /><path d="M86,772 q0,-32 36,-32" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M174,778 q0,-40 40,-40 q40,0 40,40 l0,40 l-80,0 Z" fill="#0c0d10" /><path d="M178,772 q0,-32 36,-32" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M266,778 q0,-40 40,-40 q40,0 40,40 l0,40 l-80,0 Z" fill="#0c0d10" /><path d="M270,772 q0,-32 36,-32" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" /><path d="M358,778 q0,-40 40,-40 q40,0 40,40 l0,40 l-80,0 Z" fill="#0c0d10" /><path d="M362,772 q0,-32 36,-32" fill="none" stroke="#8e2432" strokeWidth="3" opacity=".55" />
-</g>
+      {/* Celah cahaya di tengah gerbang marquee */}
+      <div className={styles.seamGlow} ref={seamRef} aria-hidden="true" />
 
+      {/* Burung kertas berbintang besar melintasi jalan sinema menuju gedung pertunjukan (jalur Bezier) */}
+      <div className={styles.paperBirdMain} ref={paperBirdRef} aria-hidden="true">
+        <PaperStarBird />
+      </div>
 
-<g className={`${styles.karpetScene}`}>
-<rect width="390" height="844" fill={`url(#${uid}-langitMalam)`} />
-<g className={`${styles.sorotKiri}`}><polygon points="30,470 -70,-40 26,-40" fill="#f5f2ea" opacity=".13" /></g>
-<g className={`${styles.sorotKanan}`}><polygon points="360,470 364,-40 460,-40" fill="#f5f2ea" opacity=".13" /></g>
-<rect x="-8" y="300" width="74" height="330" fill="#15171c" />
-<rect x="324" y="300" width="74" height="330" fill="#15171c" />
-<rect x="6" y="336" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="32" y="336" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="6" y="374" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="32" y="374" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="6" y="412" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="32" y="412" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="6" y="450" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="32" y="450" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="6" y="488" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="32" y="488" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="6" y="526" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="32" y="526" width="13" height="20" rx="2" fill="#23262d" opacity=".8" />
-<rect x="338" y="336" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="364" y="336" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="338" y="374" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="364" y="374" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="338" y="412" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="364" y="412" width="13" height="20" rx="2" fill="#e8c476" opacity=".95" /><rect x="338" y="450" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="364" y="450" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="338" y="488" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="364" y="488" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="338" y="526" width="13" height="20" rx="2" fill="#23262d" opacity=".8" /><rect x="364" y="526" width="13" height="20" rx="2" fill="#23262d" opacity=".8" />
-<rect x="62" y="252" width="266" height="378" fill="#1e2129" />
-<rect x="62" y="252" width="266" height="14" fill="#c9cdd4" opacity=".35" />
-<rect x="44" y="120" width="302" height="134" rx="10" fill="#101216" stroke="#c9cdd4" strokeWidth="2.5" />
-<rect x="60" y="136" width="270" height="102" rx="6" fill="#f5f2ea" />
-<text x="195" y="186" textAnchor="middle" fontFamily="Playfair Display,serif" fontWeight="800" fontSize="27" letterSpacing="1" fill="#14161a">{props.brideName.toUpperCase()} ★ {props.groomName.toUpperCase()}</text>
-<text x="195" y="220" textAnchor="middle" fontFamily="Archivo,sans-serif" fontWeight="700" fontSize="12.5" letterSpacing="4" fill="#8e2432">PEMUTARAN PERDANA</text>
-<circle className={`${styles.bola}`} cx="52.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"0.00s"}} /><circle className={`${styles.bola}`} cx="78.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"0.14s"}} /><circle className={`${styles.bola}`} cx="104.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"0.28s"}} /><circle className={`${styles.bola}`} cx="130.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"0.42s"}} /><circle className={`${styles.bola}`} cx="156.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"0.56s"}} /><circle className={`${styles.bola}`} cx="182.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"0.70s"}} /><circle className={`${styles.bola}`} cx="208.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"0.84s"}} /><circle className={`${styles.bola}`} cx="234.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"0.98s"}} /><circle className={`${styles.bola}`} cx="260.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"1.12s"}} /><circle className={`${styles.bola}`} cx="286.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"1.26s"}} /><circle className={`${styles.bola}`} cx="312.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"1.40s"}} /><circle className={`${styles.bola}`} cx="338.0" cy="128.0" r="5" fill="#e8c476" style={{animationDelay:"1.54s"}} /><circle className={`${styles.bola}`} cx="338.0" cy="154.0" r="5" fill="#e8c476" style={{animationDelay:"1.68s"}} /><circle className={`${styles.bola}`} cx="338.0" cy="180.0" r="5" fill="#e8c476" style={{animationDelay:"1.82s"}} /><circle className={`${styles.bola}`} cx="338.0" cy="206.0" r="5" fill="#e8c476" style={{animationDelay:"1.96s"}} /><circle className={`${styles.bola}`} cx="338.0" cy="232.0" r="5" fill="#e8c476" style={{animationDelay:"2.10s"}} /><circle className={`${styles.bola}`} cx="312.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"2.24s"}} /><circle className={`${styles.bola}`} cx="286.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"2.38s"}} /><circle className={`${styles.bola}`} cx="260.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"2.52s"}} /><circle className={`${styles.bola}`} cx="234.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"2.66s"}} /><circle className={`${styles.bola}`} cx="208.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"2.80s"}} /><circle className={`${styles.bola}`} cx="182.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"2.94s"}} /><circle className={`${styles.bola}`} cx="156.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"3.08s"}} /><circle className={`${styles.bola}`} cx="130.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"3.22s"}} /><circle className={`${styles.bola}`} cx="104.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"3.36s"}} /><circle className={`${styles.bola}`} cx="78.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"3.50s"}} /><circle className={`${styles.bola}`} cx="52.0" cy="246.0" r="5" fill="#e8c476" style={{animationDelay:"3.64s"}} /><circle className={`${styles.bola}`} cx="52.0" cy="220.0" r="5" fill="#e8c476" style={{animationDelay:"3.78s"}} /><circle className={`${styles.bola}`} cx="52.0" cy="194.0" r="5" fill="#e8c476" style={{animationDelay:"3.92s"}} /><circle className={`${styles.bola}`} cx="52.0" cy="168.0" r="5" fill="#e8c476" style={{animationDelay:"4.06s"}} />
-<rect x="176" y="266" width="38" height="112" fill="#14161a" />
-<text x="195" y="338" textAnchor="middle" fontSize="30" fill="#e8c476">★</text>
-<rect x="96" y="452" width="198" height="178" fill="#0d0f13" />
-<rect x="110" y="466" width="50" height="164" fill="#e8c476" opacity=".85" />
-<rect x="170" y="466" width="50" height="164" fill="#f2d491" />
-<rect x="230" y="466" width="50" height="164" fill="#e8c476" opacity=".85" />
-<polygon points="150,630 240,630 352,844 38,844" fill={`url(#${uid}-karpetMerah)`} />
-<polygon points="150,630 240,630 352,844 38,844" fill="none" stroke="#e8c476" strokeWidth="3" opacity=".7" />
-<line x1="195" y1="630" x2="195" y2="844" stroke="#5e1420" strokeWidth="4" opacity=".6" />
-<path d="M58,560 Q48.0,640.0 38,668" fill="none" stroke="#8e2432" strokeWidth="7" strokeLinecap="round" /><path d="M58,557 Q48.0,637.0 38,665" fill="none" stroke="#b03a4a" strokeWidth="2.4" strokeLinecap="round" /><path d="M38,668 Q26.0,760.0 14,800" fill="none" stroke="#8e2432" strokeWidth="7" strokeLinecap="round" /><path d="M38,665 Q26.0,757.0 14,797" fill="none" stroke="#b03a4a" strokeWidth="2.4" strokeLinecap="round" /><rect x="54.5" y="560" width="7" height="66" rx="3" fill="#8a6d2f" /><rect x="54.5" y="560" width="2.9" height="66" rx="3" fill="#c9a84c" /><circle cx="58" cy="554" r="7" fill="#e8c476" /><ellipse cx="58" cy="630" rx="15" ry="6" fill="#5c4a1e" /><rect x="33.5" y="668" width="9" height="92" rx="3" fill="#8a6d2f" /><rect x="33.5" y="668" width="3.8" height="92" rx="3" fill="#c9a84c" /><circle cx="38" cy="662" r="9" fill="#e8c476" /><ellipse cx="38" cy="764" rx="19" ry="6" fill="#5c4a1e" /><rect x="8.0" y="800" width="12" height="120" rx="3" fill="#8a6d2f" /><rect x="8.0" y="800" width="5.0" height="120" rx="3" fill="#c9a84c" /><circle cx="14" cy="794" r="11" fill="#e8c476" /><ellipse cx="14" cy="924" rx="25" ry="6" fill="#5c4a1e" /><path d="M332,560 Q342.0,640.0 352,668" fill="none" stroke="#8e2432" strokeWidth="7" strokeLinecap="round" /><path d="M332,557 Q342.0,637.0 352,665" fill="none" stroke="#b03a4a" strokeWidth="2.4" strokeLinecap="round" /><path d="M352,668 Q364.0,760.0 376,800" fill="none" stroke="#8e2432" strokeWidth="7" strokeLinecap="round" /><path d="M352,665 Q364.0,757.0 376,797" fill="none" stroke="#b03a4a" strokeWidth="2.4" strokeLinecap="round" /><rect x="328.5" y="560" width="7" height="66" rx="3" fill="#8a6d2f" /><rect x="328.5" y="560" width="2.9" height="66" rx="3" fill="#c9a84c" /><circle cx="332" cy="554" r="7" fill="#e8c476" /><ellipse cx="332" cy="630" rx="15" ry="6" fill="#5c4a1e" /><rect x="347.5" y="668" width="9" height="92" rx="3" fill="#8a6d2f" /><rect x="347.5" y="668" width="3.8" height="92" rx="3" fill="#c9a84c" /><circle cx="352" cy="662" r="9" fill="#e8c476" /><ellipse cx="352" cy="764" rx="19" ry="6" fill="#5c4a1e" /><rect x="370.0" y="800" width="12" height="120" rx="3" fill="#8a6d2f" /><rect x="370.0" y="800" width="5.0" height="120" rx="3" fill="#c9a84c" /><circle cx="376" cy="794" r="11" fill="#e8c476" /><ellipse cx="376" cy="924" rx="25" ry="6" fill="#5c4a1e" />
-</g>
-</svg>
+      {/* Burung kertas berbintang kecil menyusul */}
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className={styles.paperBird}
+          ref={(el) => {
+            paperBirdsRef.current[i] = el;
+          }}
+          aria-hidden="true"
+        >
+          <PaperStarBird />
+        </div>
+      ))}
 
-<svg className={`${styles.bingkai}`} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><symbol id={`${uid}-lubangBingkai`} viewBox="0 0 11 16"><rect width="11" height="16" rx="3" /></symbol></defs>
-<rect x="7" y="7" width="376" height="830" fill="none" stroke="#c9cdd4" strokeWidth="2" opacity=".75" />
-<rect x="0" y="0" width="26" height="844" fill="#08090b" opacity=".88" />
-<rect x="364" y="0" width="26" height="844" fill="#08090b" opacity=".88" />
-<use href={`#${uid}-lubangBingkai`} x="7.5" y="16" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="50" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="84" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="118" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="152" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="186" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="220" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="254" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="288" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="322" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="356" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="390" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="424" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="458" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="492" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="526" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="560" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="594" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="628" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="662" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="696" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="730" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="764" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="7.5" y="798" width="11" height="16" fill="#c9cdd4" opacity=".8" />
-<use href={`#${uid}-lubangBingkai`} x="371.5" y="16" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="50" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="84" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="118" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="152" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="186" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="220" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="254" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="288" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="322" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="356" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="390" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="424" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="458" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="492" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="526" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="560" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="594" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="628" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="662" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="696" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="730" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="764" width="11" height="16" fill="#c9cdd4" opacity=".8" /><use href={`#${uid}-lubangBingkai`} x="371.5" y="798" width="11" height="16" fill="#c9cdd4" opacity=".8" />
-</svg>
-<div className={`${styles.panel}`}>
-<svg className={`${styles.panelSvg}`} viewBox="0 0 300 440" aria-hidden="true">
-<ellipse cx="150" cy="220" rx="142" ry="212" fill="#14161a" />
-<ellipse cx="150" cy="220" rx="142" ry="212" fill="none" stroke="#c9cdd4" strokeWidth="3" />
-<ellipse cx="150" cy="220" rx="126" ry="196" fill="none" stroke="#8e2432" strokeWidth="2.4" />
-<ellipse cx="150" cy="220" rx="118" ry="188" fill="none" stroke="#c9cdd4" strokeWidth="1.2" opacity=".7" />
-<circle className={`${styles.bola}`} cx="288.0" cy="220.0" r="4.6" fill="#e8c476" style={{animationDelay:"0.00s"}} /><circle className={`${styles.bola}`} cx="286.6" cy="249.6" r="4.6" fill="#e8c476" style={{animationDelay:"0.14s"}} /><circle className={`${styles.bola}`} cx="282.4" cy="278.6" r="4.6" fill="#e8c476" style={{animationDelay:"0.28s"}} /><circle className={`${styles.bola}`} cx="275.5" cy="306.4" r="4.6" fill="#e8c476" style={{animationDelay:"0.42s"}} /><circle className={`${styles.bola}`} cx="266.1" cy="332.5" r="4.6" fill="#e8c476" style={{animationDelay:"0.56s"}} /><circle className={`${styles.bola}`} cx="254.3" cy="356.2" r="4.6" fill="#e8c476" style={{animationDelay:"0.70s"}} /><circle className={`${styles.bola}`} cx="240.4" cy="377.2" r="4.6" fill="#e8c476" style={{animationDelay:"0.84s"}} /><circle className={`${styles.bola}`} cx="224.6" cy="395.0" r="4.6" fill="#e8c476" style={{animationDelay:"0.98s"}} /><circle className={`${styles.bola}`} cx="207.3" cy="409.2" r="4.6" fill="#e8c476" style={{animationDelay:"1.12s"}} /><circle className={`${styles.bola}`} cx="188.9" cy="419.6" r="4.6" fill="#e8c476" style={{animationDelay:"1.26s"}} /><circle className={`${styles.bola}`} cx="169.6" cy="425.9" r="4.6" fill="#e8c476" style={{animationDelay:"1.40s"}} /><circle className={`${styles.bola}`} cx="150.0" cy="428.0" r="4.6" fill="#e8c476" style={{animationDelay:"1.54s"}} /><circle className={`${styles.bola}`} cx="130.4" cy="425.9" r="4.6" fill="#e8c476" style={{animationDelay:"1.68s"}} /><circle className={`${styles.bola}`} cx="111.1" cy="419.6" r="4.6" fill="#e8c476" style={{animationDelay:"1.82s"}} /><circle className={`${styles.bola}`} cx="92.7" cy="409.2" r="4.6" fill="#e8c476" style={{animationDelay:"1.96s"}} /><circle className={`${styles.bola}`} cx="75.4" cy="395.0" r="4.6" fill="#e8c476" style={{animationDelay:"2.10s"}} /><circle className={`${styles.bola}`} cx="59.6" cy="377.2" r="4.6" fill="#e8c476" style={{animationDelay:"2.24s"}} /><circle className={`${styles.bola}`} cx="45.7" cy="356.2" r="4.6" fill="#e8c476" style={{animationDelay:"2.38s"}} /><circle className={`${styles.bola}`} cx="33.9" cy="332.5" r="4.6" fill="#e8c476" style={{animationDelay:"2.52s"}} /><circle className={`${styles.bola}`} cx="24.5" cy="306.4" r="4.6" fill="#e8c476" style={{animationDelay:"2.66s"}} /><circle className={`${styles.bola}`} cx="17.6" cy="278.6" r="4.6" fill="#e8c476" style={{animationDelay:"2.80s"}} /><circle className={`${styles.bola}`} cx="13.4" cy="249.6" r="4.6" fill="#e8c476" style={{animationDelay:"2.94s"}} /><circle className={`${styles.bola}`} cx="12.0" cy="220.0" r="4.6" fill="#e8c476" style={{animationDelay:"3.08s"}} /><circle className={`${styles.bola}`} cx="13.4" cy="190.4" r="4.6" fill="#e8c476" style={{animationDelay:"3.22s"}} /><circle className={`${styles.bola}`} cx="17.6" cy="161.4" r="4.6" fill="#e8c476" style={{animationDelay:"3.36s"}} /><circle className={`${styles.bola}`} cx="24.5" cy="133.6" r="4.6" fill="#e8c476" style={{animationDelay:"3.50s"}} /><circle className={`${styles.bola}`} cx="33.9" cy="107.5" r="4.6" fill="#e8c476" style={{animationDelay:"3.64s"}} /><circle className={`${styles.bola}`} cx="45.7" cy="83.8" r="4.6" fill="#e8c476" style={{animationDelay:"3.78s"}} /><circle className={`${styles.bola}`} cx="59.6" cy="62.8" r="4.6" fill="#e8c476" style={{animationDelay:"3.92s"}} /><circle className={`${styles.bola}`} cx="75.4" cy="45.0" r="4.6" fill="#e8c476" style={{animationDelay:"4.06s"}} /><circle className={`${styles.bola}`} cx="92.7" cy="30.8" r="4.6" fill="#e8c476" style={{animationDelay:"4.20s"}} /><circle className={`${styles.bola}`} cx="111.1" cy="20.4" r="4.6" fill="#e8c476" style={{animationDelay:"4.34s"}} /><circle className={`${styles.bola}`} cx="130.4" cy="14.1" r="4.6" fill="#e8c476" style={{animationDelay:"4.48s"}} /><circle className={`${styles.bola}`} cx="150.0" cy="12.0" r="4.6" fill="#e8c476" style={{animationDelay:"4.62s"}} /><circle className={`${styles.bola}`} cx="169.6" cy="14.1" r="4.6" fill="#e8c476" style={{animationDelay:"4.76s"}} /><circle className={`${styles.bola}`} cx="188.9" cy="20.4" r="4.6" fill="#e8c476" style={{animationDelay:"4.90s"}} /><circle className={`${styles.bola}`} cx="207.3" cy="30.8" r="4.6" fill="#e8c476" style={{animationDelay:"5.04s"}} /><circle className={`${styles.bola}`} cx="224.6" cy="45.0" r="4.6" fill="#e8c476" style={{animationDelay:"5.18s"}} /><circle className={`${styles.bola}`} cx="240.4" cy="62.8" r="4.6" fill="#e8c476" style={{animationDelay:"5.32s"}} /><circle className={`${styles.bola}`} cx="254.3" cy="83.8" r="4.6" fill="#e8c476" style={{animationDelay:"5.46s"}} /><circle className={`${styles.bola}`} cx="266.1" cy="107.5" r="4.6" fill="#e8c476" style={{animationDelay:"5.60s"}} /><circle className={`${styles.bola}`} cx="275.5" cy="133.6" r="4.6" fill="#e8c476" style={{animationDelay:"5.74s"}} /><circle className={`${styles.bola}`} cx="282.4" cy="161.4" r="4.6" fill="#e8c476" style={{animationDelay:"5.88s"}} /><circle className={`${styles.bola}`} cx="286.6" cy="190.4" r="4.6" fill="#e8c476" style={{animationDelay:"6.02s"}} />
-<text x="150" y="58" textAnchor="middle" fontSize="22" fill="#e8c476">★</text>
-</svg><div className={`${styles.panelIsi}`}>
-<div className={`${styles.panelMonogram}`}>{monoFirst}<i>{monoSecond}</i></div>
-<div className={`${styles.panelRule}`}>✦</div>
-<p className={`${styles.panelThe}`}>The Wedding Of</p>
-<h2 className={`${styles.panelNama}`} ref={headingRef} tabIndex={-1}>{props.brideName} <span className={`${styles.dan}`}>&amp;</span> {props.groomName}</h2>
-<p className={`${styles.panelTanggal}`}>{props.day} · {props.displayDate}</p>
-<p className={`${styles.panelTempat}`}>{props.city}</p></div></div>
-<div className={`${styles.sampul}`}>
-<svg className={`${styles.sampulSvg}`} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id={`${uid}-sampulBg`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stopColor="#191c22" /><stop offset=".55" stopColor="#121419" /><stop offset="1" stopColor="#0c0e11" />
-</linearGradient>
-<symbol id={`${uid}-lubangFilmSampul`} viewBox="0 0 11 16"><rect width="11" height="16" rx="3" /></symbol>
-</defs>
-<rect width="390" height="844" fill={`url(#${uid}-sampulBg)`} />
-<polygon points="60,844 330,844 252,560 138,560" fill="#8e2432" opacity=".34" />
-<polygon points="60,844 330,844 252,560 138,560" fill="none" stroke="#e8c476" strokeWidth="2" opacity=".3" />
-<g opacity=".55">
-<rect x="34" y="392" width="58" height="190" fill="#1b1e25" />
-<rect x="300" y="372" width="60" height="210" fill="#1b1e25" />
-<rect x="96" y="428" width="198" height="154" fill="#1e2129" />
-<rect x="118" y="462" width="44" height="120" fill="#e8c476" opacity=".28" />
-<rect x="173" y="462" width="44" height="120" fill="#e8c476" opacity=".4" />
-<rect x="228" y="462" width="44" height="120" fill="#e8c476" opacity=".28" />
-<rect x="108" y="404" width="174" height="40" rx="6" fill="#101216" stroke="#c9cdd4" strokeWidth="1.6" /><text x="195" y="430" textAnchor="middle" fontFamily="Archivo,sans-serif" fontWeight="700" fontSize="10" letterSpacing="2.4" fill="#e8c476" opacity=".75">PEMUTARAN PERDANA</text>
-</g>
-<polygon points="30,560 -60,60 20,40" fill="#f5f2ea" opacity=".07" />
-<polygon points="360,560 370,40 450,60" fill="#f5f2ea" opacity=".07" />
-<rect x="0" y="0" width="24" height="844" fill="#08090b" opacity=".85" />
-<rect x="366" y="0" width="24" height="844" fill="#08090b" opacity=".85" />
-<use href={`#${uid}-lubangFilmSampul`} x="6.5" y="18" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="52" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="86" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="120" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="154" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="188" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="222" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="256" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="290" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="324" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="358" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="392" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="426" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="460" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="494" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="528" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="562" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="596" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="630" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="664" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="698" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="732" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="766" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="6.5" y="800" width="11" height="16" fill="#3a3f47" opacity=".9" />
-<use href={`#${uid}-lubangFilmSampul`} x="372.5" y="18" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="52" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="86" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="120" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="154" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="188" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="222" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="256" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="290" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="324" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="358" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="392" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="426" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="460" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="494" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="528" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="562" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="596" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="630" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="664" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="698" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="732" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="766" width="11" height="16" fill="#3a3f47" opacity=".9" /><use href={`#${uid}-lubangFilmSampul`} x="372.5" y="800" width="11" height="16" fill="#3a3f47" opacity=".9" />
-<circle className={`${styles.bola}`} cx="30.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"0.00s"}} /><circle className={`${styles.bola}`} cx="60.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"0.14s"}} /><circle className={`${styles.bola}`} cx="90.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"0.28s"}} /><circle className={`${styles.bola}`} cx="120.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"0.42s"}} /><circle className={`${styles.bola}`} cx="150.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"0.56s"}} /><circle className={`${styles.bola}`} cx="180.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"0.70s"}} /><circle className={`${styles.bola}`} cx="210.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"0.84s"}} /><circle className={`${styles.bola}`} cx="240.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"0.98s"}} /><circle className={`${styles.bola}`} cx="270.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"1.12s"}} /><circle className={`${styles.bola}`} cx="300.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"1.26s"}} /><circle className={`${styles.bola}`} cx="330.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"1.40s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="44.0" r="4.2" fill="#e8c476" style={{animationDelay:"1.54s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="74.0" r="4.2" fill="#e8c476" style={{animationDelay:"1.68s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="104.0" r="4.2" fill="#e8c476" style={{animationDelay:"1.82s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="134.0" r="4.2" fill="#e8c476" style={{animationDelay:"1.96s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="164.0" r="4.2" fill="#e8c476" style={{animationDelay:"2.10s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="194.0" r="4.2" fill="#e8c476" style={{animationDelay:"2.24s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="224.0" r="4.2" fill="#e8c476" style={{animationDelay:"2.38s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="254.0" r="4.2" fill="#e8c476" style={{animationDelay:"2.52s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="284.0" r="4.2" fill="#e8c476" style={{animationDelay:"2.66s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="314.0" r="4.2" fill="#e8c476" style={{animationDelay:"2.80s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="344.0" r="4.2" fill="#e8c476" style={{animationDelay:"2.94s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="374.0" r="4.2" fill="#e8c476" style={{animationDelay:"3.08s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="404.0" r="4.2" fill="#e8c476" style={{animationDelay:"3.22s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="434.0" r="4.2" fill="#e8c476" style={{animationDelay:"3.36s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="464.0" r="4.2" fill="#e8c476" style={{animationDelay:"3.50s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="494.0" r="4.2" fill="#e8c476" style={{animationDelay:"3.64s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="524.0" r="4.2" fill="#e8c476" style={{animationDelay:"3.78s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="554.0" r="4.2" fill="#e8c476" style={{animationDelay:"3.92s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="584.0" r="4.2" fill="#e8c476" style={{animationDelay:"4.06s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="614.0" r="4.2" fill="#e8c476" style={{animationDelay:"4.20s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="644.0" r="4.2" fill="#e8c476" style={{animationDelay:"4.34s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="674.0" r="4.2" fill="#e8c476" style={{animationDelay:"4.48s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="704.0" r="4.2" fill="#e8c476" style={{animationDelay:"4.62s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="734.0" r="4.2" fill="#e8c476" style={{animationDelay:"4.76s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="764.0" r="4.2" fill="#e8c476" style={{animationDelay:"4.90s"}} /><circle className={`${styles.bola}`} cx="360.0" cy="794.0" r="4.2" fill="#e8c476" style={{animationDelay:"5.04s"}} /><circle className={`${styles.bola}`} cx="330.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"5.18s"}} /><circle className={`${styles.bola}`} cx="300.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"5.32s"}} /><circle className={`${styles.bola}`} cx="270.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"5.46s"}} /><circle className={`${styles.bola}`} cx="240.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"5.60s"}} /><circle className={`${styles.bola}`} cx="210.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"5.74s"}} /><circle className={`${styles.bola}`} cx="180.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"5.88s"}} /><circle className={`${styles.bola}`} cx="150.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"6.02s"}} /><circle className={`${styles.bola}`} cx="120.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"6.16s"}} /><circle className={`${styles.bola}`} cx="90.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"6.30s"}} /><circle className={`${styles.bola}`} cx="60.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"6.44s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="800.0" r="4.2" fill="#e8c476" style={{animationDelay:"6.58s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="770.0" r="4.2" fill="#e8c476" style={{animationDelay:"6.72s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="740.0" r="4.2" fill="#e8c476" style={{animationDelay:"6.86s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="710.0" r="4.2" fill="#e8c476" style={{animationDelay:"7.00s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="680.0" r="4.2" fill="#e8c476" style={{animationDelay:"7.14s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="650.0" r="4.2" fill="#e8c476" style={{animationDelay:"7.28s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="620.0" r="4.2" fill="#e8c476" style={{animationDelay:"7.42s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="590.0" r="4.2" fill="#e8c476" style={{animationDelay:"7.56s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="560.0" r="4.2" fill="#e8c476" style={{animationDelay:"7.70s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="530.0" r="4.2" fill="#e8c476" style={{animationDelay:"7.84s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="500.0" r="4.2" fill="#e8c476" style={{animationDelay:"7.98s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="470.0" r="4.2" fill="#e8c476" style={{animationDelay:"8.12s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="440.0" r="4.2" fill="#e8c476" style={{animationDelay:"8.26s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="410.0" r="4.2" fill="#e8c476" style={{animationDelay:"8.40s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="380.0" r="4.2" fill="#e8c476" style={{animationDelay:"8.54s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="350.0" r="4.2" fill="#e8c476" style={{animationDelay:"8.68s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="320.0" r="4.2" fill="#e8c476" style={{animationDelay:"8.82s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="290.0" r="4.2" fill="#e8c476" style={{animationDelay:"8.96s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="260.0" r="4.2" fill="#e8c476" style={{animationDelay:"9.10s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="230.0" r="4.2" fill="#e8c476" style={{animationDelay:"9.24s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="200.0" r="4.2" fill="#e8c476" style={{animationDelay:"9.38s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="170.0" r="4.2" fill="#e8c476" style={{animationDelay:"9.52s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="140.0" r="4.2" fill="#e8c476" style={{animationDelay:"9.66s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="110.0" r="4.2" fill="#e8c476" style={{animationDelay:"9.80s"}} /><circle className={`${styles.bola}`} cx="30.0" cy="80.0" r="4.2" fill="#e8c476" style={{animationDelay:"9.94s"}} />
-</svg><div className={`${styles.sampulIsi}`}>
-<div className={`${styles.monogram}`}>{monoFirst}<i>{monoSecond}</i></div>
-<div className={`${styles.monogramRule}`}>✦</div>
-<p className={`${styles.theWedding}`}>The Wedding Of</p>
-<h2 className={`${styles.namaMempelai}`}>{props.brideName} <span className={`${styles.dan}`}>&amp;</span> {props.groomName}</h2>
-<p className={`${styles.tanggalSampul}`}>{props.day} · {props.displayDate}</p>
-<div className={`${styles.sampulBawah}`}>
-<p className={`${styles.kepada}`}>Kepada Bapak/Ibu/Saudara/i</p>
-<p className={`${styles.namaTamu}`}>{props.guestName}</p>
-<button className={`${styles.bukaBtn}`} type="button" onClick={(e) => { e.stopPropagation(); props.onOpen(); }}>Buka Undangan</button>
-</div></div></div>
+      {/* Burung kertas berbintang ambient menetap di sekitar panel akhir */}
+      <div className={styles.ambientPaperBirds} aria-hidden="true">
+        {[styles.ambientPaperBird1, styles.ambientPaperBird2].map((cls, i) => (
+          <div key={i} className={cls}>
+            <PaperStarBird />
+          </div>
+        ))}
+      </div>
 
-      {props.showQrButton && settled ? (
-        <button type="button" className={styles.qrBtn} onClick={(e) => { e.stopPropagation(); props.onShowQr(); }}>Tampilkan QR Check-in</button>
-      ) : null}
-      <p className={styles.scrollHint} aria-hidden="true">Gulir ke bawah</p>
+      {/* Panel akhir frosted + border ganda teal/emas-coral */}
+      <section
+        className={styles.panelWrap}
+        aria-label="Panel nama mempelai"
+        aria-hidden={phase === "cover"}
+        inert={phase !== "settled" && !instantSettled}
+      >
+        <div className={styles.oval} ref={ovalRef}>
+          <div className={styles.ovalSheen} aria-hidden="true" />
+
+          <svg
+            className={styles.ovalFrameSvg}
+            viewBox="0 0 280 460"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={`${uid}-tealGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#0e7c86" />
+                <stop offset="45%" stopColor="#14264a" />
+                <stop offset="100%" stopColor="#ff8fab" />
+              </linearGradient>
+              <linearGradient id={`${uid}-goldGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#c99700" />
+                <stop offset="50%" stopColor="#f2b705" />
+                <stop offset="100%" stopColor="#ff6b57" />
+              </linearGradient>
+            </defs>
+            <rect
+              ref={borderOuterRef}
+              x="5"
+              y="5"
+              width="270"
+              height="450"
+              rx="130"
+              ry="130"
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-tealGrad)`}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+            <rect
+              ref={borderInnerRef}
+              x="12"
+              y="12"
+              width="256"
+              height="436"
+              rx="123"
+              ry="123"
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-goldGrad)`}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+          </svg>
+
+          {/* Crest bintang marquee atas & bawah panel */}
+          <div className={styles.crestTop} ref={crestTopRef} aria-hidden="true">
+            <svg viewBox="0 0 64 30" fill="none">
+              <path d="M4 15H20M44 15H60" stroke="#0e7c86" strokeWidth="2.4" strokeLinecap="round" />
+              <circle cx="12" cy="15" r="2.6" fill="#ffd34d" stroke="#b97a00" strokeWidth="1" />
+              <circle cx="52" cy="15" r="2.6" fill="#ffd34d" stroke="#b97a00" strokeWidth="1" />
+              <path d="M32 3 l3.4 7.2 7.8 1 -5.7 5.4 1.5 7.7 -7 -3.8 -7 3.8 1.5 -7.7 -5.7 -5.4 7.8 -1 Z" fill="#ff8fab" stroke="#e56b9a" strokeWidth="1.4" strokeLinejoin="round" />
+              <circle cx="32" cy="15" r="2.4" fill="#fff6e5" />
+            </svg>
+          </div>
+          <div className={styles.crestBottom} ref={crestBottomRef} aria-hidden="true">
+            <svg viewBox="0 0 56 26" fill="none">
+              <path d="M3 13H17M39 13H53" stroke="#0e7c86" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="10" cy="13" r="2.2" fill="#ffd34d" stroke="#b97a00" strokeWidth="0.9" />
+              <circle cx="46" cy="13" r="2.2" fill="#ffd34d" stroke="#b97a00" strokeWidth="0.9" />
+              <path d="M28 3.5 l2.8 5.9 6.4.8 -4.7 4.4 1.2 6.3 -5.7 -3.1 -5.7 3.1 1.2 -6.3 -4.7 -4.4 6.4 -.8 Z" fill="#ffd34d" stroke="#b97a00" strokeWidth="1.2" strokeLinejoin="round" />
+            </svg>
+          </div>
+
+          <div className={styles.panelText} ref={panelTextRef}>
+            <p className={styles.pMono} aria-hidden="true">
+              <span className={styles.pM1}>{monoFirst}</span>
+              {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
+            </p>
+            <p className={styles.pKind}>Pemutaran Perdana</p>
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className={styles.pNames}
+              style={{ fontSize: panelNameSize }}
+              aria-label={`${props.brideName} dan ${props.groomName}`}
+            >
+              <span aria-hidden="true">{props.brideName}</span>{" "}
+              <span className={styles.amp} aria-hidden="true">
+                &amp;
+              </span>{" "}
+              <span aria-hidden="true">{props.groomName}</span>
+            </h2>
+            <div className={styles.pRuleWrap} aria-hidden="true">
+              <span className={styles.pRuleLine} />
+              <span className={styles.pRuleDiamond} />
+              <span className={styles.pRuleLine} />
+            </div>
+            <p className={styles.pDate}>
+              {props.day} · {props.displayDate}
+            </p>
+            {props.city ? <p className={styles.pPlace}>{props.city}</p> : null}
+            {props.showQrButton ? (
+              <button
+                type="button"
+                className={styles.qrBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onShowQr();
+                }}
+              >
+                Tampilkan QR Check-in
+              </button>
+            ) : null}
+            <div className={styles.cardScrollHint} aria-hidden="true">
+              <span className={styles.scrollCapsule}>
+                <span className={styles.scrollDot} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Sampul terkunci: jalan kota sinema + gedung pertunjukan berlampu, bingkai multiply,
+          teks berkumpul di tengah layar seperti Sogan */}
+      <div
+        className={styles.coverScreen}
+        ref={coverRef}
+        inert={phase !== "cover"}
+        aria-hidden={phase !== "cover"}
+      >
+        <div className={styles.coverArt} aria-hidden="true">
+          <Image
+            src="/templates/noir-sinematik/landscape-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgLandscape}`}
+          />
+          <Image
+            src="/templates/noir-sinematik/frame-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgFrame}`}
+          />
+        </div>
+        <div className={styles.coverScrim} aria-hidden="true" />
+        <div className={styles.coverText}>
+          <div className={styles.coverTopBlock}>
+            <p className={styles.coverMono} aria-hidden="true">
+              <span className={styles.m1}>{monoFirst}</span>
+              <span className={styles.m2}>{monoSecond}</span>
+            </p>
+            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p
+              className={styles.coverNames}
+              style={{ "--coverNameSize": coverNameSize } as CSSProperties}
+            >
+              {props.brideName}{" "}
+              <span className={styles.amp}>&amp;</span> {props.groomName}
+            </p>
+            <p className={styles.coverTo}>Kepada Bapak/Ibu/Saudara/i</p>
+            <p className={styles.coverGuest}>{props.guestName}</p>
+          </div>
+          <button
+            className={styles.openBtn}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onOpen();
+            }}
+          >
+            <span className={styles.openBtnSheen} aria-hidden="true" />
+            Buka Undangan
+          </button>
+        </div>
+      </div>
+
+      <div className={styles.vignette} aria-hidden="true" />
+      <div className={styles.grain} aria-hidden="true" />
       {phase === "playing" && !instantSettled ? (
-        <button className={styles.skipBtn} type="button" onClick={(e) => { e.stopPropagation(); props.onSkip(); }}>Lewati</button>
+        <button
+          className={styles.skipBtn}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onSkip();
+          }}
+        >
+          Lewati
+        </button>
       ) : null}
     </section>
   );
