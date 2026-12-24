@@ -76,7 +76,7 @@ export interface TemplateSectionTitles {
  * menambah nilai enum + adegan, bukan primitif baru.
  */
 export interface TemplateOpening {
-  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door" | "gunungan" | "bamboo-gate" | "gonjong-gate" | "candi-bentar" | "ulos-bentangan" | "pucuk-tumbuh" | "gerbang-serambi" | "hong-lepas" | "gerbang-amplop" | "lorong-kapel" | "layar-samudra" | "gerbang-buku-cerita" | "layar-perdana" | "tirai-beludru" | "strip-foto" | "lengkung-terakota" | "gerbang-sage";
+  threshold: "glass-door" | "vine-gate" | "gatefold" | "medallion-door" | "gunungan" | "bamboo-gate" | "gonjong-gate" | "candi-bentar" | "ulos-bentangan" | "pucuk-tumbuh" | "gerbang-serambi" | "hong-lepas" | "gerbang-amplop" | "lorong-kapel" | "layar-samudra" | "gerbang-buku-cerita" | "layar-perdana" | "tirai-beludru" | "hanok-gate" | "lengkung-terakota" | "gerbang-sage";
   /** Tempo multiplier around the shared 5.6s beat map (1 = prototype). */
   tempo: number;
   particle: "butterfly" | "petals" | "bird" | "dragonfly";
@@ -472,13 +472,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "heritage",
     photoRequirement: "required",
     character:
-      "Klasik mewah: tirai beludru burgundy, chandelier emas, bros cameo oval.",
+      "Tirai beludru burgundy cerah terbelah menuju ballroom taman istana berchandelier dan peony.",
     capabilities: FULL,
     visual: {
       material: "velvet",
       opening: { threshold: "tirai-beludru", tempo: 0.589, particle: "butterfly", panel: "oval" },
-      iconicObject: "Bros cameo oval",
-      scene: "Lampu diredupkan dan tirai Austria terangkat; kamera melewati bawah tirai ke panggung, kupu-kupu malam emas melintas, panel bros cameo mendarat.",
+      iconicObject: "Medali chandelier di tirai beludru",
+      scene: "Cover teks di tengah; tirai beludru terbelah simetris, kamera masuk ballroom taman parallax, kupu-kupu melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati dalam Kemewahan Klasik"], events: ["Waktu & Tempat", "Malam Resepsi Agung"], calendar: ["Penanda Tanggal", "Malam yang Dinanti"], story: ["Kisah Kami", "Babak Klasik Kami"], gallery: ["Galeri", "Potret dalam Bingkai Oval"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Sampaikan Doa Terbaik"] },
     },
   },
@@ -489,13 +489,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "illustrated",
     photoRequirement: "required",
     character:
-      "Korean pastel ramah: putih susu, pink-biru lembut, kartu foto dan bunga sakura.",
+      "Gerbang hanok pastel cerah terbelah menuju taman istana Korea bersakura dan paviliun.",
     capabilities: FULL,
     visual: {
       material: "kertas-krem",
-      opening: { threshold: "strip-foto", tempo: 0.589, particle: "bird", panel: "oval" },
-      iconicObject: "Kartu foto sakura",
-      scene: "Strip foto meluncur dari mesin dan kotak keempat menjadi teras kafe sakura; burung pipit melintas, panel oval kartu foto mendarat.",
+      opening: { threshold: "hanok-gate", tempo: 0.589, particle: "butterfly", panel: "oval" },
+      iconicObject: "Medali sakura di gerbang hanok",
+      scene: "Cover teks di tengah; gerbang hanok terbelah simetris, kamera masuk taman istana parallax, kupu-kupu melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati, Satu Album"], events: ["Waktu & Tempat", "Janji di Hari Bahagia"], calendar: ["Penanda Tanggal", "Lingkari dengan Stiker"], story: ["Kisah Kami", "Album Kecil Kami"], gallery: ["Galeri", "Polaroid Kenangan"], gift: ["Amplop Digital", "Kirim Tanda Kasih"], rsvp: ["RSVP", "Bisa Datang, Kan?"], wishes: ["Ucapan & Doa", "Tulis di Kartu Pesan"] },
     },
   },
@@ -506,13 +506,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "cinematic",
     photoRequirement: "required",
     character:
-      "Fairytale floral: rumah kaca terang, tanaman gantung, kelopak dan kupu-kupu.",
+      "Pintu rumah kaca turquoise cerah terbelah menuju glasshouse tropis dan air mancur.",
     capabilities: FULL,
     visual: {
       material: "kaca",
-      opening: { threshold: "glass-door", tempo: 1.09, particle: "butterfly", panel: "oval" },
-      iconicObject: "Kubah kaca bunga",
-      scene: "Rumah kaca melengkung dengan panel bening, tanaman gantung, dan kupu-kupu.",
+      opening: { threshold: "glass-door", tempo: 0.589, particle: "butterfly", panel: "oval" },
+      iconicObject: "Medali kubah kaca di pintu rumah kaca",
+      scene: "Cover teks di tengah; pintu rumah kaca terbelah simetris, kamera masuk glasshouse parallax, kupu-kupu melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati di Rumah Kaca"], events: ["Waktu & Tempat", "Berjumpa di Taman Kaca"], calendar: ["Penanda Tanggal", "Hari Kelopak Jatuh"], story: ["Kisah Kami", "Mekar Perlahan"], gallery: ["Galeri", "Mosaik Bunga Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Titipkan pada Kelopak"] },
     },
   },
@@ -523,13 +523,13 @@ export const TEMPLATES: TemplateMeta[] = [
     family: "illustrated",
     photoRequirement: "required",
     character:
-      "Rustic hangat: lengkung tanah liat, matahari terakota, pampas dan vas gerabah.",
+      "Gerbang lengkung terakota cerah terbelah menuju halaman rustic bunga matahari dan zaitun.",
     capabilities: FULL,
     visual: {
       material: "perkamen",
       opening: { threshold: "lengkung-terakota", tempo: 0.589, particle: "butterfly", panel: "oval" },
-      iconicObject: "Vas gerabah terakota",
-      scene: "Kamera melewati tiga lengkung tanah liat ke halaman bermatahari sore; lebah madu melintas, panel oval cincin tanah liat mendarat.",
+      iconicObject: "Medali matahari di gerbang terakota",
+      scene: "Cover teks di tengah; gerbang terakota terbelah simetris, kamera masuk halaman rustic parallax, lebah melintas, lanskap ditahan, panel frosted border ganda mendarat diam.",
       sectionTitles: { couple: ["Mempelai", "Dua Hati Sehangat Tanah"], events: ["Waktu & Tempat", "Berjumpa di Halaman Rustic"], calendar: ["Penanda Tanggal", "Hari yang Ditandai Tag"], story: ["Kisah Kami", "Timeline Tali Kami"], gallery: ["Galeri", "Papan Foto Kami"], gift: ["Amplop Digital", "Tanda Kasih"], rsvp: ["RSVP", "Konfirmasi Kehadiran"], wishes: ["Ucapan & Doa", "Tulis di Kartu Gantung"] },
     },
   },

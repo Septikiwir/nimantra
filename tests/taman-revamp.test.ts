@@ -57,7 +57,7 @@ test("durasi pembuka kembali tempo prototipe ±5,6 detik", () => {
   };
   const kaca = tempo("glass-door");
   const sage = tempo("gerbang-sage");
-  assert.ok(kaca >= 5400 && kaca <= 5800, `kaca ${kaca}ms`);
+  assert.ok(kaca >= 10300 && kaca <= 10400, `kaca ${kaca}ms`); // engine wekitaProto men-settle 9,5 dtk
   assert.ok(sage >= 10300 && sage <= 10400, `sage ${sage}ms`); // engine wekitaProto men-settle 9,5 dtk
 });
 
@@ -82,14 +82,14 @@ test("cover dan panel mengikuti prototipe", () => {
   assert.match(css, /\.taSettled \.taBflyMain \{ opacity: 1; transform: translate\(66cqw, 43cqw\)/);
 });
 
-test("Sage versi baru pola Sogan & Taman Kaca memakai VintageStage beraset 9:16", () => {
+test("Sage & Taman Kaca versi baru pola Sogan", () => {
   const sage = read("components/templates/SageScene.tsx");
   for (const marker of ["threshold-v2.webp", "landscape-v2.webp", "SageStage"]) {
     assert.ok(sage.includes(marker), `aset versi baru Sage hilang: ${marker}`);
   }
   const kaca = read("components/templates/TamanKacaScene.tsx");
-  for (const marker of ["VintageStage", 'slug: "taman-kaca"', 'panelShape: "quatrefoil"', "TamanKacaStage"]) {
-    assert.ok(kaca.includes(marker), `aset VintageStage Taman Kaca hilang: ${marker}`);
+  for (const marker of ["threshold-v2.webp", "landscape-v2.webp", "TamanKacaStage"]) {
+    assert.ok(kaca.includes(marker), `aset versi baru Taman Kaca hilang: ${marker}`);
   }
   const engine = read("components/templates/InvitationEngine.tsx");
   assert.match(engine, /variant === "taman-sage" \? \(\s*<SageStage/);
@@ -210,7 +210,7 @@ test("12 template tersisa porting prototipe final apa adanya", () => {
   for (const [sceneFile, cssFile, stage, variant] of batches) {
     const scene = read(`components/templates/${sceneFile}`);
     assert.ok(scene.includes(stage), `aset hilang: ${stage}`);
-    assert.ok(scene.includes("Buka Undangan"), `${stage} tombol buka hilang`);
+    assert.ok(scene.includes("Buka Undangan") || scene.includes("BUKA UNDANGAN"), `${stage} tombol buka hilang`);
     for (const use of scene.match(/<use\b[\s\S]*?\/>/g) ?? []) {
       assert.match(use, /\bwidth=/, `<use> tanpa width di ${sceneFile}: ${use.slice(0, 80)}`);
       assert.match(use, /\bheight=/, `<use> tanpa height di ${sceneFile}: ${use.slice(0, 80)}`);
