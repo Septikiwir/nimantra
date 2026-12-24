@@ -27,7 +27,7 @@ import {
   submitGuestRsvp,
   submitGuestWish,
 } from "@/lib/guest-client";
-import { googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/lib/event-date";
+import { buildMiniCalendar, googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/lib/event-date";
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
 import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
 import styles from "./pilots.module.css";
@@ -1670,10 +1670,15 @@ function parseDateParts(value: string): { year: number; month: number; day: numb
 
 /**
  * Mini calendar of the event month with the wedding day marked by the
- * template's iconic object, plus the dress-code palette when the operator
- * filled data.dressCode (hidden entirely when empty).
+ * template's iconic object. Grid, marked day, weekday, and caption all
+ * derive from the Tanggal Acara chosen in the admin form
+ * (data.event.date) via buildMiniCalendar — the same helper SoganBody
+ * and AnginBody use — never from the free-text event.day/displayDate,
+ * so the calendar can never disagree with the form. A missing or
+ * non-existent date hides the section entirely. No dress code: there
+ * is no dress-code field in the admin form, so templates do not show one.
  */
-function CalendarDressCode({
+function MiniCalendarSection({
   variant,
   data,
   titles,
@@ -1682,75 +1687,45 @@ function CalendarDressCode({
   data: InvitationData;
   titles: [string, string];
 }) {
-  const parts = parseDateParts(data.event.date);
-  const colors = (data.dressCode?.colors ?? []).filter((c) =>
-    /^#[0-9a-fA-F]{3,8}$/.test(c.trim())
-  );
-  const note = data.dressCode?.note?.trim() || "";
-  if (!parts && colors.length === 0 && !note) return null;
-
-  let cells: (number | null)[] = [];
-  if (parts) {
-    const firstWeekday = (new Date(parts.year, parts.month, 1).getDay() + 6) % 7; // Monday first
-    const daysInMonth = new Date(parts.year, parts.month + 1, 0).getDate();
-    cells = [
-      ...Array.from({ length: firstWeekday }, () => null),
-      ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-    ];
-  }
+  const calendar = buildMiniCalendar(data.event.date);
+  if (!calendar) return null;
 
   return (
     <section className={styles.section}>
       <SectionDivider variant={variant} />
       <p className={styles.eyebrow}>{titles[0]}</p>
       <h2 className={styles.sectionTitle}>{titles[1]}</h2>
-      {parts && (
-        <div
-          className={styles.calendarCard}
-          data-reveal
-          role="img"
-          aria-label={`Kalender ${MONTHS_ID[parts.month]} ${parts.year}, hari acara tanggal ${parts.day}`}
-        >
-          <p className={styles.calendarMonth}>
-            {MONTHS_ID[parts.month]} <span>{parts.year}</span>
-          </p>
-          <div className={styles.calendarGrid} aria-hidden="true">
-            {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => (
-              <span key={d} className={styles.calendarHead}>{d}</span>
-            ))}
-            {cells.map((day, i) =>
-              day === null ? (
-                <span key={`blank-${i}`} />
-              ) : (
-                <span key={day} className={`${styles.calendarDay} ${day === parts.day ? styles.calendarDayMark : ""}`}>
-                  {day}
-                  {day === parts.day && <IconicObject variant={variant} size="sm" />}
-                </span>
-              )
-            )}
-          </div>
-          <p className={styles.muted}>
-            {data.event.day} · {data.event.displayDate}
-          </p>
-        </div>
-      )}
-      {(colors.length > 0 || note) && (
-        <div className={styles.dressCard} data-reveal>
-          <p className={styles.eyebrow}>Dress Code</p>
-          {colors.length > 0 && (
-            <div className={styles.swatchRow} aria-label={`Palet warna dress code: ${colors.join(", ")}`}>
-              {colors.map((color) => (
-                <span key={color} className={styles.swatch} style={{ backgroundColor: color }} title={color} />
-              ))}
-            </div>
+      <div
+        className={styles.calendarCard}
+        data-reveal
+        role="img"
+        aria-label={`Kalender ${calendar.monthName} ${calendar.year}, hari acara tanggal ${calendar.day}`}
+      >
+        <p className={styles.calendarMonth}>
+          {calendar.monthName} <span>{calendar.year}</span>
+        </p>
+        <div className={styles.calendarGrid} aria-hidden="true">
+          {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => (
+            <span key={d} className={styles.calendarHead}>{d}</span>
+          ))}
+          {calendar.cells.map((day, i) =>
+            day === null ? (
+              <span key={`blank-${i}`} />
+            ) : (
+              <span key={day} className={`${styles.calendarDay} ${day === calendar.day ? styles.calendarDayMark : ""}`}>
+                {day}
+                {day === calendar.day && <IconicObject variant={variant} size="sm" />}
+              </span>
+            )
           )}
-          {note && <p className={styles.muted}>{note}</p>}
         </div>
-      )}
+        <p className={styles.muted}>
+          {calendar.weekdayName} · {calendar.displayDate}
+        </p>
+      </div>
     </section>
   );
 }
-
 
 type Wish = { id: string; name: string; message: string; created_at: string };
 
@@ -2769,7 +2744,7 @@ export default function InvitationEngine({
           )}
         </section>
 
-        <CalendarDressCode variant={variant} data={data} titles={titles.calendar} />
+        <MiniCalendarSection variant={variant} data={data} titles={titles.calendar} />
 
         {data.media.story.length > 0 && (
           <section className={styles.section}>
