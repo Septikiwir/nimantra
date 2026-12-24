@@ -152,7 +152,6 @@ function withDefaults(content: PreviewContent): InvitationData {
         ];
 
   return {
-    dressCode: c.dressCode,
     couple: {
       bride: person(c.couple?.bride, "Wanita", "Nama Lengkap Wanita", "Putri dari", PHOTO_BRIDE),
       groom: person(c.couple?.groom, "Pria", "Nama Lengkap Pria", "Putra dari", PHOTO_GROOM),
