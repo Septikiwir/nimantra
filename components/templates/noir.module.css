@@ -1,128 +1,1153 @@
-/* Noir — porting prototipe final yang disetujui user (noir-sinematik.html):
-   aset SVG/CSS stage prototipe apa adanya; hanya selector id/kebab ->
-   class camelCase module, .main prototipe -> .stage.playing, settled
-   menggeser animasi cerita ke frame akhir (padanan lompat(9.5)), ukuran
-   stage mengikuti engine (pola sogan.module.css), font diganti font
-   self-hosted proyek terdekat (Fraunces/Jost/Cormorant Garamond) karena
-   Playfair Display/Archivo tidak terpasang. */
-.stage{--ink:#14161a; --ink2:#33363e; --muted:#5c6068; --aksen:#8e2432; --rule:#cfd2d9;
-  position:relative;width:100%;height:min(100dvh,900px);min-height:min(600px,100dvh);
-  overflow:hidden;container-type:inline-size;isolation:isolate;
-  font-family:var(--font-jost,"Jost Variable"),system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;
+/* Noir Sinematik versi baru — "Melewati Tirai Marquee, Menuju Jalan
+ * Sinema": sinema vintage warna cerah ceria — teal #0e7c86, coral
+ * merah #ff6b57/#e94f3d, mustard emas #f2b705, navy #1d3557, pink
+ * neon lembut #ff8fab, krem #fdf3d8. TIDAK monokrom, bukan
+ * hitam-putih. Plate /templates/noir-sinematik/: landscape jalan
+ * kota sinema + gedung pertunjukan berlampu (atas bersih), frame
+ * bingkai marquee/tirai/film multiply tengah krem, threshold
+ * gerbang marquee simetris bermedali rol film, marquee tanpa
+ * tulisan. */
+.stage {
+  --parch: #fdf3d8;
+  --paper: #fffaf0;
+  --ink: #1d3557;
+  --ink2: #1d3557;
+  --muted: #5b6b8c;
+  --pink: #e56b9a;
+  --terra: #e94f3d;
+  --terra2: #e8a400;
+  --terraLight: #ffe9a8;
+  --rule: #ff8fab;
+  --coral: #ff6b57; --mustard: #f2b705; --teal: #0e7c86;
+  --navy: #ff8fab; --neon: #ff8fab; --gold: #c99700;
+  position: relative;
+  width: 100%;
+  height: min(100dvh, 900px);
+  min-height: min(600px, 100dvh);
+  overflow: hidden;
+  background: var(--parch);
+  container-type: inline-size;
+  isolation: isolate;
+  font-family: var(--font-jost, "Jost Variable"), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
-:global([data-preview="true"]:not([data-demo="true"])) .stage{height:694px;min-height:694px}
-:global([data-demo="true"]) .stage{height:100dvh;min-height:min(600px,100dvh)}
-:global([data-ta-locked="true"]) .stage{height:100dvh}
-:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *,
-:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *::before,
-:global([data-preview="true"]:not([data-demo="true"])) .stage:not(.sSettled) *::after{animation:none!important;transition:none!important}
-.stage *{box-sizing:border-box;margin:0;padding:0}
-.stage button{font:inherit;cursor:pointer;min-height:44px}
-.stage{overflow:hidden}
-.panggung{position:absolute;inset:0;width:100%;height:100%}
-.lapisanBg,.lapisanMid,.lapisanFg{transform-box:view-box;transform-origin:195px 440px}
-.sampul{position:absolute;inset:0;z-index:30;will-change:transform,opacity}
-.sampulSvg{position:absolute;inset:0;width:100%;height:100%}
-.sampulIsi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-text-align:center;padding:14% 9% 8%}
-.monogram{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:19cqi;line-height:1;letter-spacing:-.04em}
-.monogram i{font-style:italic;margin-left:-.14em}
-.monogramRule{display:flex;align-items:center;gap:10px;margin:12px 0 2px;font-size:15px}
-.monogramRule::before,.monogramRule::after{content:"";width:46px;border-top:1.6px solid currentColor}
-.theWedding{font-size:3.4cqi;font-weight:700;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;margin-top:10px}
-.namaMempelai{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:11.6cqi;line-height:1.12;margin-top:10px;text-wrap:balance;max-width:100%}
-.tanggalSampul{font-size:3.5cqi;font-weight:600;letter-spacing:.24em;text-indent:.24em;margin-top:14px;text-transform:uppercase}
-.sampulBawah{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
-.kepada{font-size:3.9cqi}
-.namaTamu{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:7cqi;line-height:1.15}
-.bukaBtn{margin-top:16px;border:0;border-radius:999px;padding:0 38px;min-height:54px;font-weight:700;font-size:15px;
-letter-spacing:.18em;text-indent:.18em;text-transform:uppercase}
-.bukaBtn:active{transform:translateY(1px)}
-.bingkai{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;opacity:0}
-.panel{position:absolute;z-index:25;left:50%;top:57%;width:68cqi;aspect-ratio:300/440;
-transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none}
-.panelSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.panelIsi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-justify-content:center;text-align:center;padding:18% 15% 12%}
-.panelMonogram{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:700;font-size:10.5cqi;line-height:1}
-.panelMonogram i{font-style:italic;margin-left:-.14em}
-.panelRule{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12px}
-.panelRule::before,.panelRule::after{content:"";width:34px;border-top:1.4px solid currentColor}
-.panelThe{font-size:2.9cqi;font-weight:700;letter-spacing:.38em;text-indent:.38em;text-transform:uppercase;margin-top:8px}
-.panelNama{font-family:var(--font-fraunces,"Fraunces Variable"),Georgia,serif;font-weight:800;font-size:7.4cqi;line-height:1.16;margin-top:8px}
-.panelTanggal{white-space:nowrap;font-size:2.85cqi;font-weight:600;letter-spacing:.08em;text-indent:.08em;text-transform:uppercase;margin-top:12px;line-height:1.5}
-.panelTempat{font-family:var(--font-cormorant-garamond,"Cormorant Garamond Variable"),Georgia,serif;font-style:italic;font-weight:600;font-size:4.5cqi;margin-top:5px;line-height:1.25}
-.stage{background:#14161a}
-.sampul{background:#121419}
-.monogram{color:#f5f2ea;text-shadow:0 4px 24px rgba(0,0,0,.6)}
-.monogram i{color:#e8c476}
-.monogramRule{color:#e8c476}
-.theWedding{color:#c9cdd4}
-.namaMempelai{color:#fdfbf4;text-shadow:0 3px 20px rgba(0,0,0,.65)}
-.namaMempelai .dan{color:#e8c476;font-style:italic}
-.tanggalSampul{color:#c9cdd4;font-size:3.05cqi;letter-spacing:.17em;text-indent:.17em}
-.kepada{color:#dfe2e8}
-.namaTamu{color:#fdfbf4}
-.bukaBtn{background:linear-gradient(180deg,#f5f2ea,#c9cdd4);color:#14161a;box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 #fff}
-.panelMonogram{color:#f5f2ea}
-.panelMonogram i{color:#e8c476}
-.panelRule{color:#e8c476}
-.panelThe{color:#c9cdd4}
-.panelNama{color:#fdfbf4}
-.panelNama .dan{color:#e8c476;font-style:italic}
-.panelTanggal{color:#c9cdd4}
-.panelTempat{color:#e6e2d4}
-.bola{animation:bolaBergantian 3.4s ease-in-out infinite}
-@keyframes bolaBergantian{0%,100%{opacity:.38}18%{opacity:1}42%{opacity:.38}}
-.sorotKiri{transform-box:view-box;transform-origin:30px 470px;animation:sapuKiri 7s ease-in-out infinite alternate}
-.sorotKanan{transform-box:view-box;transform-origin:360px 470px;animation:sapuKanan 8s ease-in-out infinite alternate}
-@keyframes sapuKiri{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
-@keyframes sapuKanan{from{transform:rotate(8deg)}to{transform:rotate(-8deg)}}
-.kucing{opacity:0;transform-box:view-box;transform:translate(-90px,688px)}
-.bilahDiafragma{opacity:0;transform-box:view-box;transform-origin:195px 340px}
-.lubangKamera{transform-box:view-box;transform-origin:195px 340px;transform:scale(.4)}
-.stage.playing .sampul,.stage.sSettled .sampul{animation:sampulNaik 1s .05s cubic-bezier(.62,0,.3,1) forwards}
-@keyframes sampulNaik{0%{transform:translateY(0);opacity:1}78%{opacity:1}
-100%{transform:translateY(-103%);opacity:0;visibility:hidden}}
-.stage.playing .karpetScene,.stage.sSettled .karpetScene{animation:potongKarpet .01s 2.3s steps(1) forwards}
-@keyframes potongKarpet{to{opacity:0;visibility:hidden}}
-.stage.playing .angkaTiga,.stage.sSettled .angkaTiga{animation:angkaPergi .01s 3.5s steps(1) forwards}
-@keyframes angkaPergi{to{opacity:0}}
-.stage.playing .angkaDua,.stage.sSettled .angkaDua{animation:angkaDatang .01s 3.5s steps(1) forwards,angkaPergi2 .01s 4.45s steps(1) forwards}
-@keyframes angkaDatang{to{opacity:1}}
-@keyframes angkaPergi2{to{opacity:0}}
-.stage.playing .hitungMundur,.stage.sSettled .hitungMundur{animation:hitungPergi .5s 4.45s ease-in forwards}
-@keyframes hitungPergi{to{opacity:0}}
-.stage.playing .bilahDiafragma,.stage.sSettled .bilahDiafragma{animation:bilahBuka 1.5s 4.35s cubic-bezier(.5,.05,.3,1) forwards}
-@keyframes bilahBuka{0%{opacity:0;transform:rotate(0deg) scale(1)}
-18%{opacity:1}100%{opacity:0;transform:rotate(74deg) scale(2.6)}}
-.stage.playing .lubangKamera,.stage.sSettled .lubangKamera{animation:lubangMembuka 1.6s 4.5s cubic-bezier(.55,.05,.3,1) forwards}
-@keyframes lubangMembuka{0%{transform:scale(.4)}100%{transform:scale(46)}}
-.stage.playing .bioskop,.stage.sSettled .bioskop{animation:bioskopPergi .45s 5.75s ease-in forwards}
-@keyframes bioskopPergi{to{opacity:0;visibility:hidden}}
-.stage.playing .lapisanBg,.stage.sSettled .lapisanBg{animation:kameraBg 2.4s 4.9s cubic-bezier(.45,.05,.3,1) forwards}
-@keyframes kameraBg{to{transform:scale(1.05) translateY(10px)}}
-.stage.playing .lapisanMid,.stage.sSettled .lapisanMid{animation:kameraMid 2.4s 4.9s cubic-bezier(.45,.05,.3,1) forwards}
-@keyframes kameraMid{to{transform:scale(1.15) translateY(36px)}}
-.stage.playing .lapisanFg,.stage.sSettled .lapisanFg{animation:kameraFg 2.2s 4.9s cubic-bezier(.45,.05,.3,1) forwards}
-@keyframes kameraFg{0%{opacity:1}72%{opacity:1}100%{transform:scale(1.7) translateY(70px);opacity:0}}
-.stage.playing .kucing,.stage.sSettled .kucing{animation:kucingMelintas 1.25s 6.95s linear forwards}
-@keyframes kucingMelintas{0%{opacity:0;transform:translate(-90px,688px)}
-10%{opacity:1}52%{transform:translate(150px,676px)}90%{opacity:1}
-100%{opacity:0;transform:translate(470px,664px)}}
-.stage.playing .bingkai,.stage.sSettled .bingkai{animation:bingkaiTumbuh 1.2s 7s cubic-bezier(.3,.8,.35,1) forwards}
-@keyframes bingkaiTumbuh{from{opacity:0;transform:scale(.962)}to{opacity:1;transform:scale(1)}}
-.stage.playing .panel,.stage.sSettled .panel{animation:panelMendarat 1.35s 8.05s cubic-bezier(.22,1.18,.36,1) forwards}
-@keyframes panelMendarat{0%{opacity:0;transform:translate(-50%,-36%) scale(.55)}
-55%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@media (prefers-reduced-motion:reduce){.bola,.sorotKiri,.sorotKanan{animation:none}.stage.playing .sampul,.stage.sSettled .sampul,.stage.playing .karpetScene,.stage.sSettled .karpetScene,.stage.playing .angkaTiga,.stage.sSettled .angkaTiga,.stage.playing .angkaDua,.stage.sSettled .angkaDua,.stage.playing .hitungMundur,.stage.sSettled .hitungMundur,.stage.playing .bilahDiafragma,.stage.sSettled .bilahDiafragma,.stage.playing .lubangKamera,.stage.sSettled .lubangKamera,.stage.playing .bioskop,.stage.sSettled .bioskop,.stage.playing .lapisanBg,.stage.sSettled .lapisanBg,.stage.playing .lapisanMid,.stage.sSettled .lapisanMid,.stage.playing .lapisanFg,.stage.sSettled .lapisanFg,.stage.playing .kucing,.stage.sSettled .kucing,.stage.playing .bingkai,.stage.sSettled .bingkai,.stage.playing .panel,.stage.sSettled .panel{animation-duration:.01s;animation-delay:0s}}
-/* settled: frame akhir timeline 9,5 detik, panel diam */
-.stage.sSettled .angkaDua,.stage.sSettled .angkaTiga,.stage.sSettled .bilahDiafragma,.stage.sSettled .bingkai,.stage.sSettled .bioskop,.stage.sSettled .hitungMundur,.stage.sSettled .karpetScene,.stage.sSettled .kucing,.stage.sSettled .lapisanBg,.stage.sSettled .lapisanFg,.stage.sSettled .lapisanMid,.stage.sSettled .lubangKamera,.stage.sSettled .panel,.stage.sSettled .sampul{animation-delay:-9.5s!important;animation-play-state:paused!important}
-.panelIsi h2:focus,.panelDalam h2:focus{outline:none}
-.qrBtn{position:absolute;z-index:45;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);white-space:nowrap;min-height:44px;border:0;background:rgba(20,16,12,.88);color:#fff;padding:8px 18px;border-radius:999px;font:700 12px var(--font-jost,"Jost Variable"),sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.scrollHint{position:absolute;z-index:42;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,16,12,.88);color:#fff;border:1px solid rgba(255,255,255,.4);padding:8px 18px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;opacity:0;white-space:nowrap;pointer-events:none;transition:opacity 1.2s ease}
-.stage.sSettled .scrollHint{opacity:1}
-:global([data-demo="true"]) .scrollHint{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
-@media (prefers-reduced-motion:reduce){.scrollHint{transition:none}}
-.skipBtn{position:absolute;top:14px;right:14px;z-index:50;background:rgba(20,16,12,.88);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 14px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;min-height:40px;display:block}
+
+:global([data-preview="true"]:not([data-demo="true"])) .stage {
+  height: 694px; min-height: 694px;
+}
+
+:global([data-demo="true"]) .stage {
+  height: 100dvh;
+  min-height: min(600px, 100dvh);
+}
+
+:global([data-ta-locked="true"]) .stage {
+  height: 100dvh;
+}
+
+:global([data-demo="true"]) .scrollHint {
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+}
+
+:global([data-preview="true"]:not([data-demo="true"])) .stage *,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::before,
+:global([data-preview="true"]:not([data-demo="true"])) .stage *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.stage * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.stage button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.stage button:focus-visible {
+  outline: 2px solid var(--terra2);
+  outline-offset: 3px;
+}
+
+.plateImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.plateRich {
+  filter: saturate(1.04) contrast(1.03) brightness(1);
+}
+
+.plateFrameRich {
+  filter: saturate(1.06) contrast(1.04) brightness(1);
+}
+
+/* Pendaran sorot lampu perdana di bale + kolam teal, dipin ke plate landscape */
+.marqueeGlowL,
+.marqueeGlowR {
+  position: absolute;
+  top: 48%;
+  width: 11cqw;
+  height: 11cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 130, 0.92) 0%,
+    rgba(242, 183, 5, 0.4) 38%,
+    rgba(242, 183, 5, 0) 72%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 3;
+  animation: marqueePulse 4.2s ease-in-out infinite alternate;
+}
+
+.marqueeGlowL { left: 69%; }
+.marqueeGlowR { left: 18%; top: 58%; width: 7cqw; height: 7cqw; opacity: 0.5; animation-delay: 1.4s; }
+
+@keyframes marqueePulse {
+  0% { opacity: 0.42; transform: translate(-50%, -50%) scale(0.88); }
+  100% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.2); }
+}
+
+/* Lapis background: jalan kota sinema + gedung pertunjukan berlampu, Ken Burns lambat */
+.landscapeLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 50% 56%;
+  will-change: transform, opacity;
+}
+
+.landscapeLive {
+  position: absolute;
+  inset: -4%;
+  animation: kenBurns 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1) translate3d(-0.6%, 0.4%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0.8%, -0.6%, 0);
+  }
+}
+
+.spotGlow {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 122cqw;
+  height: 122cqw;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 226, 130, 0.85) 0%,
+    rgba(255, 183, 71, 0.35) 38%,
+    rgba(255, 246, 214, 0) 68%
+  );
+  animation: spotPulse 6s ease-in-out infinite alternate;
+}
+
+@keyframes spotPulse {
+  from {
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+.spotRays {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 170cqw;
+  height: 170cqw;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 232, 150, 0.22) 0deg 8deg,
+    rgba(255, 232, 150, 0) 8deg 24deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 42%, transparent 68%);
+  animation: raysSpin 46s linear infinite;
+}
+
+@keyframes raysSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Lapis midground: bingkai noir/marquee bergoyang berkilau lampu marquee.
+ * mix-blend-mode: multiply sits directly on .frameLayer (sibling of .landscapeLayer)
+ * sehingga tengah kremnya menyatu transparan di atas jalan sinema. */
+.frameLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.frameLive {
+  position: absolute;
+  inset: -2%;
+  animation: frameSway 9.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes frameSway {
+  0% {
+    transform: scale(1) rotate(-0.45deg) translate3d(-0.3%, 0, 0);
+  }
+  100% {
+    transform: scale(1.028) rotate(0.45deg) translate3d(0.3%, -0.3%, 0);
+  }
+}
+
+/* Kilau bola lampu marquee melayang */
+.bulbField {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bulbMote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8 0%, #ffd34d 48%, rgba(255, 183, 71, 0) 100%);
+  box-shadow: 0 0 8px rgba(255, 183, 71, 0.85);
+  opacity: 0;
+  animation: bulbFloat 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes bulbFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.92;
+  }
+  65% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, -135px, 0) scale(1.15);
+  }
+}
+
+/* Kelopak noir gugur beterbangan */
+.starField {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.stage.sSettled .starField {
+  opacity: 1;
+}
+
+.paperStar {
+  position: absolute;
+  top: -24px;
+  clip-path: polygon(50% 0%, 62% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%);
+  opacity: 0.75;
+  filter: drop-shadow(0 2px 3px rgba(29, 53, 87, 0.2));
+  animation: starDrift 10s linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes starDrift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(28px, 46vh, 0) rotate(175deg);
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-16px, 102vh, 0) rotate(340deg);
+    opacity: 0;
+  }
+}
+
+
+/* Lapis foreground parallax: sudut tirai cutout di empat penjuru,
+ * membesar & memudar paling cepat saat kamera masuk jalan sinema. */
+.fgLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.fgCorner {
+  position: absolute;
+  width: 46cqw;
+  aspect-ratio: 1;
+  background: url("/templates/noir-sinematik/elements/curtain-corner-cut.webp") center / contain no-repeat;
+  filter: saturate(1.08);
+}
+.fgTL { left: -6cqw; top: -6cqw; }
+.fgTR { right: -6cqw; top: -6cqw; transform: scaleX(-1); }
+.fgBL { left: -6cqw; bottom: -6cqw; transform: scaleY(-1); }
+.fgBR { right: -6cqw; bottom: -6cqw; transform: scale(-1, -1); }
+
+/* Belahan gerbang marquee bioskop */
+.gateWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.gateHalf {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  filter: drop-shadow(0 18px 28px rgba(29, 53, 87, 0.38));
+}
+
+.gateHalfL {
+  clip-path: inset(0 50% 0 0);
+  transform-origin: 20% 88%;
+}
+
+.gateHalfR {
+  clip-path: inset(0 0 0 50%);
+  transform-origin: 80% 88%;
+}
+
+.seamGlow {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  width: 9cqw;
+  height: 80%;
+  transform: translateX(-50%);
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 214, 90, 0.96),
+    rgba(255, 252, 240, 1),
+    rgba(255, 214, 90, 0.96),
+    transparent
+  );
+  filter: blur(4px);
+}
+
+/* Burung kertas berbintang jalan sinema */
+.paperBirdMain {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22cqw;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 10px rgba(29, 53, 87, 0.22));
+}
+
+.paperBirdMain svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+
+.paperBird {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12cqw;
+  z-index: 14;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 6px rgba(29, 53, 87, 0.18));
+}
+
+.paperBird svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.birdWingL {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: birdFlapL 0.26s ease-in-out infinite alternate;
+}
+
+.birdWingR {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: birdFlapR 0.26s ease-in-out infinite alternate;
+}
+
+@keyframes birdFlapL {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.3);
+  }
+}
+
+@keyframes birdFlapR {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.3);
+  }
+}
+
+/* Burung kertas berbintang ambient di sekitar panel akhir */
+.ambientPaperBirds {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.stage.sSettled .ambientPaperBirds {
+  opacity: 1;
+}
+
+.ambientPaperBird1 {
+  position: absolute;
+  left: 8%;
+  top: 17%;
+  width: 9.5cqw;
+  animation: hoverFloat1 7s ease-in-out infinite alternate;
+}
+
+.ambientPaperBird2 {
+  position: absolute;
+  right: 7%;
+  bottom: 22%;
+  width: 8.5cqw;
+  animation: hoverFloat2 8.2s ease-in-out infinite alternate;
+}
+
+.ambientPaperBird1 svg,
+.ambientPaperBird2 svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+@keyframes hoverFloat1 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-10deg);
+  }
+  100% {
+    transform: translate3d(14px, -18px, 0) rotate(8deg);
+  }
+}
+
+@keyframes hoverFloat2 {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(12deg);
+  }
+  100% {
+    transform: translate3d(-16px, -14px, 0) rotate(-8deg);
+  }
+}
+
+/* Panel oval frosted, jalan sinema + bale terlihat
+ * menembus bagian bawahnya yang tembus pandang. */
+.panelWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5cqw 0;
+  pointer-events: none;
+}
+
+.oval {
+  position: relative;
+  width: 78cqw;
+  aspect-ratio: 280 / 460;
+  max-height: 82%;
+  border-radius: 999px;
+  overflow: visible;
+  opacity: 0;
+  will-change: transform, opacity;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 240, 0.86) 0%,
+    rgba(255, 246, 222, 0.72) 54%,
+    rgba(253, 243, 216, 0.34) 80%,
+    rgba(253, 243, 216, 0.14) 100%
+  );
+  backdrop-filter: blur(1.4px);
+  -webkit-backdrop-filter: blur(1.4px);
+  box-shadow:
+    0 3.2cqw 8.5cqw rgba(29, 53, 87, 0.2),
+    inset 0 0 28px rgba(255, 233, 168, 0.18);
+}
+
+.ovalSheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ovalSheen::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -90%;
+  width: 65%;
+  height: 160%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 250, 230, 0) 0%,
+    rgba(255, 240, 190, 0.42) 50%,
+    rgba(255, 250, 230, 0) 100%
+  );
+  transform: skewX(-18deg);
+  animation: ovalSweep 6.5s ease-in-out infinite;
+}
+
+@keyframes ovalSweep {
+  0%, 35% {
+    left: -95%;
+  }
+  75%, 100% {
+    left: 145%;
+  }
+}
+
+.ovalFrameSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(29, 53, 87, 0.2));
+}
+
+.crestTop {
+  position: absolute;
+  left: 50%;
+  top: 1.5%;
+  width: 18cqw;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.crestBottom {
+  position: absolute;
+  left: 50%;
+  bottom: 1.6%;
+  width: 15cqw;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.crestTop svg,
+.crestBottom svg {
+  width: 100%;
+  display: block;
+}
+
+.panelText {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 13cqw 6.5cqw 11cqw;
+  opacity: 0;
+  will-change: transform, opacity;
+  text-shadow: 0 1px 6px rgba(255, 250, 240, 0.92);
+}
+
+.pMono {
+  position: relative;
+  width: 31cqw;
+  height: 26cqw;
+  margin-bottom: 3.5cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  line-height: 0.86;
+  flex-shrink: 0;
+}
+
+.pM1 {
+  position: absolute;
+  left: 1.5cqw;
+  top: 0;
+  font-weight: 600;
+  font-size: 25cqw;
+  color: #1d3557;
+  text-shadow: 0 2px 10px rgba(255, 250, 240, 0.9);
+}
+
+.pM2 {
+  position: absolute;
+  right: 0.5cqw;
+  bottom: -0.5cqw;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 23.5cqw;
+  background: linear-gradient(145deg, #b97a00 0%, #e8a400 52%, #1d3557 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 4px rgba(255, 250, 240, 0.9));
+}
+
+.pKind {
+  margin-top: 3.4cqw;
+  font-size: 2.85cqw;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+.pNames {
+  margin-top: 2.8cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 10.6cqw;
+  white-space: nowrap;
+  line-height: 1.08;
+  color: var(--ink);
+  text-shadow: 0 1px 8px rgba(255, 252, 244, 0.95);
+}
+
+.pNames .amp {
+  background: linear-gradient(135deg, #e94f3d 0%, #ffd34d 50%, #b97a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 0.86em;
+}
+
+.pRuleWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 34cqw;
+  margin: 4.2cqw auto 0;
+}
+
+.pRuleLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(14, 124, 134, 0.1), rgba(14, 124, 134, 0.85));
+}
+
+.pRuleLine:last-child {
+  background: linear-gradient(270deg, rgba(14, 124, 134, 0.1), rgba(14, 124, 134, 0.85));
+}
+
+.pRuleDiamond {
+  width: 7px;
+  height: 7px;
+  background: var(--terra2);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.pDate {
+  margin-top: 4cqw;
+  font-size: 3.45cqw;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-indent: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink2);
+}
+
+.pPlace {
+  margin-top: 2.4cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 5.8cqw;
+  color: var(--muted);
+}
+
+.cardScrollHint {
+  margin-top: 7.5cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease 0.2s;
+}
+
+.stage.sSettled .cardScrollHint {
+  opacity: 1;
+}
+
+.panelText h2:focus {
+  outline: none;
+}
+
+.qrBtn {
+  margin-top: 3.4cqw;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink2);
+  font: 700 3.1cqw var(--font-jost, "Jost Variable"), sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  pointer-events: none;
+}
+
+.stage.sSettled .qrBtn {
+  pointer-events: auto;
+}
+
+.qrBtn:focus-visible {
+  outline: 3px solid var(--terra2);
+  outline-offset: 3px;
+}
+
+.gateImg {
+  object-position: center center;
+}
+
+/* Sampul terkunci — jalan kota sinema + gedung pertunjukan berlampu penuh + bingkai multiply */
+.coverScreen {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  overflow: hidden;
+  background: #fdf3d8;
+  will-change: transform, opacity;
+}
+
+.coverArt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.coverBgLandscape {
+  opacity: 0.9;
+  filter: saturate(1.03) contrast(1.02) brightness(1.01);
+  transform: scale(1.01);
+}
+
+.coverBgFrame {
+  opacity: 0.96;
+  mix-blend-mode: multiply;
+  filter: saturate(1.06) contrast(1.04);
+  transform: scale(1.01);
+}
+
+.coverScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    86% 50% at 50% 48%,
+    rgba(255, 250, 240, 0.88) 0%,
+    rgba(253, 243, 216, 0.62) 52%,
+    rgba(253, 240, 205, 0.14) 80%,
+    rgba(253, 240, 205, 0) 100%
+  );
+}
+
+.coverText {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5.5cqw;
+  text-align: center;
+  padding: 8% 8cqw;
+  color: #1d3557;
+  text-shadow: 0 1px 0 rgba(255, 252, 242, 0.9), 0 0 2.4cqw rgba(253, 243, 216, 0.85);
+}
+
+.coverTopBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.coverMono {
+  position: relative;
+  height: 20cqw;
+  width: 22cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-weight: 600;
+  font-size: 20cqw;
+  line-height: 0.9;
+  color: #1d3557;
+  letter-spacing: -0.04em;
+}
+
+.coverMono .m1 {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.coverMono .m2 {
+  position: absolute;
+  right: 0;
+  top: 2cqw;
+  font-style: italic;
+  font-weight: 500;
+  color: #d84f35;
+}
+
+.coverKind {
+  margin-top: 3.8cqw;
+  font-family: var(--font-jost, "Jost Variable"), sans-serif;
+  font-weight: 500;
+  font-size: 2.65cqw;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  color: #e56b9a;
+}
+
+.coverNames {
+  margin-top: 2.8cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-weight: 600;
+  font-size: min(calc(var(--coverNameSize, 9cqw) * 1.04), 9.4cqw);
+  line-height: 1.06;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #1d3557;
+}
+
+.coverNames .amp {
+  font-style: italic;
+  font-weight: 500;
+  color: #d84f35;
+  font-size: 0.92em;
+}
+
+.coverTo {
+  margin-top: 4.4cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-weight: 500;
+  font-size: 4.2cqw;
+  letter-spacing: 0.015em;
+  color: #5b6b8c;
+}
+
+.coverGuest {
+  margin-top: 1.2cqw;
+  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 5cqw;
+  line-height: 1.15;
+  color: #14264a;
+}
+
+.coverScreen .openBtn {
+  position: relative;
+  overflow: hidden;
+  width: 52cqw;
+  min-height: max(40px, 9.6cqw);
+  border: 1px solid rgba(255, 233, 168, 0.65);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0e7c86 0%, #14264a 100%);
+  color: #fffaf0;
+  font-family: var(--font-jost, "Jost Variable"), sans-serif;
+  font-size: 2.95cqw;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-transform: uppercase;
+  box-shadow: 0 1.4cqw 3.2cqw rgba(29, 53, 87, 0.36);
+  text-shadow: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.openBtnSheen {
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 240, 196, 0) 0%,
+    rgba(255, 226, 130, 0.35) 50%,
+    rgba(255, 240, 196, 0) 100%
+  );
+  transform: skewX(-20deg);
+  animation: btnSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes btnSweep {
+  0%, 30% {
+    left: -80%;
+  }
+  70%, 100% {
+    left: 140%;
+  }
+}
+
+.coverScreen .openBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2cqw 4.2cqw rgba(74, 51, 25, 0.5);
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.2;
+  background: radial-gradient(rgba(14, 124, 134, 0.08) 1px, transparent 1.5px);
+  background-size: 7px 7px;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  background: radial-gradient(112% 88% at 50% 45%, transparent 58%, rgba(29, 53, 87, 0.28));
+}
+
+.skipBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 50;
+  background: rgba(29, 53, 87, 0.92);
+  color: #fffaf0;
+  border: 1px solid rgba(255, 233, 168, 0.65);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-height: 40px;
+  display: block;
+}
+
+.scrollHint {
+  position: absolute;
+  z-index: 42;
+  left: 50%;
+  bottom: 13cqw;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+.scrollCapsule {
+  width: 22px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.4px solid rgba(29, 53, 87, 0.72);
+  background: rgba(255, 250, 240, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(29, 53, 87, 0.12);
+}
+
+.scrollDot {
+  position: absolute;
+  top: 7px;
+  width: 2.2px;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e8a400 0%, #1d3557 100%);
+  animation: scrollDrop 1.8s ease-in-out infinite;
+}
+
+@keyframes scrollDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+    transform: translateY(15px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.scrollLabel {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  color: rgba(29, 53, 87, 0.78);
+  text-shadow: 0 1px 4px rgba(255, 250, 240, 0.95);
+  white-space: nowrap;
+}
+
+.stage.sSettled .scrollHint {
+  opacity: 1;
+}
+
+@media (max-height: 720px) {
+  .coverText {
+    gap: 4.2cqw;
+    padding: 6% 8cqw;
+  }
+  .coverMono {
+    height: 19cqw;
+    width: 22cqw;
+    font-size: 17.5cqw;
+  }
+  .coverKind {
+    margin-top: 3.4cqw;
+  }
+  .coverTo {
+    margin-top: 3.8cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landscapeLive,
+  .frameLive,
+  .spotGlow,
+  .spotRays,
+  .bulbMote,
+  .paperStar,
+    .birdWingL,
+  .birdWingR,
+  .ambientPaperBird1,
+  .ambientPaperBird2,
+  .ovalSheen::after,
+  .openBtnSheen,
+  .marqueeGlowL,
+  .marqueeGlowR,
+  .scrollDot {
+    animation: none;
+  }
+  .starField,
+  .ambientPaperBirds {
+    display: none;
+  }
+  .scrollHint {
+    transition: none;
+  }
+}
+
+/* ── Noir Sinematik: teks cover berkumpul di tengah seperti Sogan ──
+ * Monogram, "The Wedding Of", nama, tamu, tombol satu kelompok di
+ * tengah layar (justify-content: center pada .coverText di atas),
+ * bukan disebar dari atas ke bawah dan bukan menempel di bawah
+ * (aturan user 2026-12-24). Layar pendek: kelompok menyusut agar
+ * tombol tetap terlihat penuh di dalam viewport. */
+@media (max-height: 560px) {
+  .coverText { gap: 3.6cqw; padding: 5% 8cqw; }
+  .coverMono { height: 13cqw; width: 16cqw; font-size: 13.5cqw; }
+  .coverKind { margin-top: 2.2cqw; }
+  .coverNames { margin-top: 1.8cqw; }
+  .coverTo { margin-top: 3cqw; font-size: 3.8cqw; }
+  .coverGuest { font-size: 4.6cqw; }
+}
