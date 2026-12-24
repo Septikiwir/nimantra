@@ -2290,7 +2290,7 @@ export default function InvitationEngine({
         variant === "editorial-gading" ? (
           <EditorialStage
             phase={taStagePhase}
-            eyebrow="Edisi Hari Bahagia"
+            eyebrow="The Wedding Of"
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
