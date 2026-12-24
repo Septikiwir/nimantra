@@ -53,7 +53,6 @@ type InvitationContent = {
     story?: { src: string; subtitle: string }[];
   };
   payment?: Partial<PaymentCard>[];
-  dressCode?: { colors?: string[]; note?: string };
 };
 
 export default function EditInvitationPage() {
@@ -144,19 +143,6 @@ export default function EditInvitationPage() {
     date: "", displayDate: "", day: "", locationName: "", locationCity: "", mapsUrl: "",
     akadTime: "", resepsiTime: "", livestreamTime: "", livestreamUrl: ""
   });
-
-  // Dress code (opsional): catatan + palet warna hex untuk tamu.
-  // Disimpan sebagai content.dressCode = { colors?: string[], note?: string };
-  // kosong sama sekali berarti field tidak dikirim (data lama tetap aman).
-  const [dressCode, setDressCode] = useState({ note: "", colorsText: "" });
-  const dressColors = Array.from(new Set(
-    dressCode.colorsText.split(/[\s,]+/).map(c => c.trim().toLowerCase())
-      .map(c => (/^[0-9a-f]{6}$/.test(c) ? `#${c}` : c))
-      .filter(c => /^#[0-9a-f]{6}$/.test(c))
-  )).slice(0, 8);
-  const dressCodeValue = dressCode.note.trim() || dressColors.length
-    ? { colors: dressColors, note: dressCode.note.trim() }
-    : undefined;
 
   // Media
   const [media, setMedia] = useState({
@@ -264,11 +250,6 @@ export default function EditInvitationPage() {
         resepsiTime: ev.resepsi?.time || "", 
         livestreamTime: ev.livestream?.time || "", 
         livestreamUrl: ev.livestream?.url || "" 
-      });
-
-      setDressCode({
-        note: c.dressCode?.note || "",
-        colorsText: (c.dressCode?.colors || []).join(", "),
       });
 
       const m = c.media || {};
@@ -487,7 +468,6 @@ export default function EditInvitationPage() {
         isQris: !!p.isQris,
         isAddress: !!p.isAddress
       })),
-      dressCode: dressCodeValue
     };
     
     try {
@@ -578,7 +558,6 @@ export default function EditInvitationPage() {
     event: { date: event.date, displayDate: event.displayDate, day: event.day, locationName: event.locationName, locationCity: event.locationCity, mapsUrl: event.mapsUrl, akad: { time: event.akadTime }, resepsi: { time: event.resepsiTime }, livestream: { time: event.livestreamTime, url: event.livestreamUrl } },
     media: { music: media.music, heroVideo: media.heroVideo, logo: media.logo, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto, quote: { text: media.quoteText, ref: media.quoteRef, background: media.quoteBackground }, greetingText: media.greetingText, introText: media.introText, ogImage: media.ogImage, story: stories, gallery: gallery },
     payment: paymentCards.map((p, i) => ({ ...p, id: String(i), isQris: !!p.isQris, isAddress: !!p.isAddress })),
-    dressCode: dressCodeValue
   };
 
   return (
@@ -706,35 +685,6 @@ export default function EditInvitationPage() {
               <AdvancedFields><div><label style={labelStyle}>Tautan Siaran Langsung<input type="text" className="admin-input" value={event.livestreamUrl || ""} onChange={e => setEvent({...event, livestreamUrl: e.target.value})}  style={{ fontWeight: 400 }} /></label></div></AdvancedFields>
             </div>
 
-            <AdvancedFields>
-              <div style={{ marginTop: "1.5rem" }}>
-                <label style={labelStyle}>Dress Code Tamu (opsional)</label>
-                <p className="admin-helper" style={{ marginBottom: "0.75rem" }}>Tampil di undangan sebagai palet warna dan catatan busana. Kosongkan bila tidak perlu.</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-                  <div>
-                    <label style={labelStyle}>Catatan Dress Code<input type="text" className="admin-input" placeholder="mis. Busana bernuansa sage dan krem" value={dressCode.note} onChange={e => setDressCode({ ...dressCode, note: e.target.value })}  style={{ fontWeight: 400 }} /></label>
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Warna Dress Code (hex, pisahkan koma)<input type="text" className="admin-input" placeholder="mis. #7d9f74, #d9a7b0, #f4e3b2" value={dressCode.colorsText} onChange={e => setDressCode({ ...dressCode, colorsText: e.target.value })}  style={{ fontWeight: 400 }} /></label>
-                    <span className="admin-helper">Maksimal 8 warna format #rrggbb. Klik lingkaran warna untuk mengubahnya.</span>
-                  </div>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.75rem", flexWrap: "wrap" }}>
-                  {dressColors.map((color, i) => (
-                    <label key={`${color}-${i}`} title={color} style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: "0.25rem", cursor: "pointer" }}>
-                      <input type="color" aria-label={`Warna dress code ${i + 1}`} value={color} onChange={e => { const next = [...dressColors]; next[i] = e.target.value; setDressCode({ ...dressCode, colorsText: next.join(", ") }); }} style={{ width: 40, height: 40, padding: 0, border: "1px solid #e2e8f0", borderRadius: "50%", background: "none", cursor: "pointer" }} />
-                      <span style={{ fontSize: "0.6875rem", color: "#64748b" }}>{color}</span>
-                    </label>
-                  ))}
-                  {dressColors.length < 8 && (
-                    <button type="button" className="admin-btn admin-btn-ghost" onClick={() => setDressCode({ ...dressCode, colorsText: [...dressColors, "#7d9f74"].join(", ") })}>+ Tambah Warna</button>
-                  )}
-                  {dressColors.length > 0 && (
-                    <button type="button" className="admin-btn admin-btn-ghost" onClick={() => setDressCode({ ...dressCode, colorsText: "" })}>Hapus Warna</button>
-                  )}
-                </div>
-              </div>
-            </AdvancedFields>
         </FormSection>
 
         {/* Media & Assets Section */}
