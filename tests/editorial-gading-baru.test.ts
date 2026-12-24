@@ -57,7 +57,23 @@ test("Editorial Gading versi baru: aset, stage, body, tempo", () => {
   assert.ok(scene.includes("EditorialStage"), "EditorialStage hilang");
   assert.ok(scene.includes("requestAnimationFrame"), "apply(t) rAF hilang");
   assert.ok(scene.includes("Buka Undangan"), "tombol buka hilang");
-  assert.ok(scene.includes("guestCard"), "kartu tamu cover hilang");
+  // Cover: teks berkumpul di tengah seperti Sogan (aturan user
+  // 2026-12-24) — monogram, "The Wedding Of", nama, tamu, tombol;
+  // tanpa tanggal/kota/kartu tamu di cover, tanpa blok menempel bawah.
+  assert.ok(
+    engine.includes('<EditorialStage\n            phase={taStagePhase}\n            eyebrow="The Wedding Of"'),
+    'eyebrow cover Editorial wajib "The Wedding Of" seperti Sogan'
+  );
+  for (const gone of ["guestCard", "coverBottom", "coverDateLine", "coverCity"]) {
+    assert.ok(!scene.includes(gone), `cover masih memuat ${gone}`);
+    assert.ok(!sceneCss.includes(gone), `css cover masih memuat ${gone}`);
+  }
+  assert.match(
+    sceneCss,
+    /\.coverText\s*\{[^}]*justify-content: center/,
+    "teks cover wajib berkumpul di tengah layar"
+  );
+  assert.doesNotMatch(sceneCss, /margin-top:\s*auto/, "blok cover tidak boleh menempel di bawah");
   assert.ok(scene.includes("PaperButterfly"), "kupu-kupu kertas hilang");
   assert.ok(scene.includes("bWingL") && scene.includes("bWingR"), "sayap kupu-kupu harus terpisah");
   assert.ok(scene.includes("pathLength={100}"), "border panel pathLength hilang");

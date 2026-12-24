@@ -1108,69 +1108,17 @@
   }
 }
 
-/* ── Editorial: cover tengah-bawah, panel oval, layar pendek ──
- * Kartu tamu + BUKA UNDANGAN menempel tengah bawah dan tetap terlihat
- * di layar pendek: blok atas menyusut, blok bawah tidak pernah terdorong
- * keluar viewport (flex column + margin-top:auto, tanpa transform
- * animation-fill-mode pada ancestor elemen fixed). */
-.coverText {
-  justify-content: flex-start;
-  gap: 0;
-  padding: max(24px, 7%) 8cqw calc(22px + env(safe-area-inset-bottom, 0px));
-}
-.coverTopBlock { flex-shrink: 1; min-height: 0; }
-.coverDateLine {
-  margin-top: 3.6cqw;
-  font-size: 3.2cqw;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-indent: 0.16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink2);
-}
-.coverCity {
-  margin-top: 1.4cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
-  font-style: italic;
-  font-weight: 600;
-  font-size: 5cqw;
-  color: var(--muted);
-}
-.coverBottom {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4cqw;
-  width: 100%;
-  flex-shrink: 0;
-}
-.guestCard {
-  width: min(76cqw, 320px);
-  padding: 3.6cqw 5cqw 4cqw;
-  border-radius: 4.5cqw;
-  background: linear-gradient(180deg, rgba(252, 247, 236, 0.88), rgba(246, 236, 214, 0.72));
-  border: 1.6px solid rgba(74, 51, 25, 0.85);
-  box-shadow: inset 0 0 0 4px rgba(252, 247, 236, 0.55), inset 0 0 0 5.2px rgba(185, 138, 47, 0.75), 0 2cqw 5cqw rgba(51, 34, 15, 0.22);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-}
-.guestCard .coverTo { margin-top: 0; }
-.guestCard .coverGuest { margin-top: 1cqw; overflow-wrap: anywhere; }
-@media (max-height: 720px) {
-  .coverText { padding-top: 18px; }
-  .coverMono { height: 15cqw; font-size: 14.5cqw; }
-  .coverKind { margin-top: 2.4cqw; }
-  .coverNames { margin-top: 2cqw; }
-  .coverDateLine { margin-top: 2.4cqw; }
-  .coverCity { margin-top: 0.8cqw; font-size: 4.4cqw; }
-  .coverBottom { gap: 3cqw; }
-  .guestCard { padding: 2.8cqw 5cqw 3.2cqw; }
-}
+/* ── Editorial: teks cover berkumpul di tengah seperti Sogan ──
+ * Monogram, "The Wedding Of", nama, tamu, tombol satu kelompok di
+ * tengah layar (justify-content: center pada .coverText di atas),
+ * bukan disebar dari atas ke bawah dan bukan menempel di bawah
+ * (aturan user 2026-12-24). Layar pendek: kelompok menyusut agar
+ * tombol tetap terlihat penuh di dalam viewport. */
 @media (max-height: 560px) {
-  .coverMono { height: 11cqw; font-size: 11cqw; }
-  .coverCity { display: none; }
-  .guestCard .coverTo { font-size: 3.6cqw; }
-  .guestCard .coverGuest { font-size: 4.4cqw; }
+  .coverText { gap: 3.6cqw; padding: 5% 8cqw; }
+  .coverMono { height: 13cqw; width: 16cqw; font-size: 13.5cqw; }
+  .coverKind { margin-top: 2.2cqw; }
+  .coverNames { margin-top: 1.8cqw; }
+  .coverTo { margin-top: 3cqw; font-size: 3.8cqw; }
+  .coverGuest { font-size: 4.6cqw; }
 }

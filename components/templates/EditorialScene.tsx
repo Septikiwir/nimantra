@@ -3,8 +3,10 @@
 /**
  * Editorial Gading versi baru — "Edisi Hari Bahagia":
  * - Cover terkunci: atelier editor engraving (`landscape-v2.webp`) +
- *   bingkai floral-masthead (`frame-v2.webp`, multiply), monogram/nama/
- *   tanggal/kota, kartu tamu + BUKA UNDANGAN tengah bawah.
+ *   bingkai floral-masthead (`frame-v2.webp`, multiply); teks berkumpul
+ *   di tengah layar seperti Sogan — monogram, "The Wedding Of", nama,
+ *   tamu, tombol — bukan disebar dari atas ke bawah (aturan user
+ *   2026-12-24). Tanggal/kota tampil di panel akhir, bukan di cover.
  * - Cover terangkat mengungkap ambang gatefold majalah gading simetris
  *   (`threshold-v2.webp`, satu file dibelah clip-path 50%); seam emas
  *   menyala, gatefold terbelah ±58% + scale/rotasi, kamera zoom masuk
@@ -671,28 +673,20 @@ export function EditorialStage(props: EditorialStageProps) {
               {props.brideName}{" "}
               <span className={styles.amp}>&amp;</span> {props.groomName}
             </p>
-            <p className={styles.coverDateLine}>
-              {props.day} · {props.displayDate}
-            </p>
-            {props.city ? <p className={styles.coverCity}>{props.city}</p> : null}
+            <p className={styles.coverTo}>Kepada Bapak/Ibu/Saudara/i</p>
+            <p className={styles.coverGuest}>{props.guestName}</p>
           </div>
-          <div className={styles.coverBottom}>
-            <div className={styles.guestCard}>
-              <p className={styles.coverTo}>Kepada Bapak/Ibu/Saudara/i</p>
-              <p className={styles.coverGuest}>{props.guestName}</p>
-            </div>
-            <button
-              className={styles.openBtn}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                props.onOpen();
-              }}
-            >
-              <span className={styles.openBtnSheen} aria-hidden="true" />
-              Buka Undangan
-            </button>
-          </div>
+          <button
+            className={styles.openBtn}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onOpen();
+            }}
+          >
+            <span className={styles.openBtnSheen} aria-hidden="true" />
+            Buka Undangan
+          </button>
         </div>
       </div>
 
