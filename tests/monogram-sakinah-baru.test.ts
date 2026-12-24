@@ -166,7 +166,10 @@ test("Monogram Sakinah versi baru: aset, stage, body, tempo", () => {
     engine.includes('import { SakinahBody } from "./SakinahBody";'),
     "import SakinahBody hilang"
   );
-  assert.match(engine, /variant === "editorial-gading" \|\|\s*\n\s*variant === "monogram-sakinah"/);
+  assert.match(
+    engine,
+    /const wekitaProto =[\s\S]*?variant === "monogram-sakinah"[\s\S]*?variant === "editorial-gading";/
+  );
   assert.ok(!engine.includes("longProto"), "cabang longProto 17 detik masih ada");
   assert.ok(!engine.includes("16400") && !engine.includes("17000"), "timer 17 detik masih ada");
   assert.match(engine, /wekitaProto \? 8900/);

@@ -105,7 +105,7 @@ test("Editorial Gading & Monogram Sakinah versi baru pola Sogan", () => {
     assert.ok(editorial.toLowerCase().includes(marker.toLowerCase()), `aset Editorial hilang: ${marker}`);
   }
   const sakinah = read("components/templates/SakinahScene.tsx");
-  for (const marker of ["SakinahStage", "chain", "medal"]) {
+  for (const marker of ["SakinahStage", "rantai", "medali"]) {
     assert.ok(sakinah.toLowerCase().includes(marker.toLowerCase()), `aset Sakinah hilang: ${marker}`);
   }
   for (const scene of [editorial, sakinah]) {
