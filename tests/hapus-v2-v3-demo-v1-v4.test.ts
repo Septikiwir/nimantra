@@ -58,6 +58,8 @@ test("demo V1/V4 aset persis live, identitas dummy", () => {
     // Aset live V4 raymond-lusi tidak diubah.
     "invitations/raymond-lusy/media/logo_k0tdlxahwz.png",
     "invitations/raymond-lusy/media/music_xdl4l38g69d.mp3",
+    "invitations/raymond-lusi/media/heroVideo_20cyxblngpp.mp4",
+    "invitations/raymond-lusi/media/galleryVideo_pmaabob7snj.mp4",
     "invitations/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg",
     "invitations/raymond-lusi/couple/bridePhoto_8rrf8oivk63.jpeg",
     "invitations/raymond-lusi/couple/groomPhoto_emp7nursph.jpeg",
