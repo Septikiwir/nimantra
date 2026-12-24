@@ -592,9 +592,9 @@ const DUMMIES: Record<string, DummySpec> = {
     livestream: { time: "08.00 - Selesai", url: "https://www.instagram.com/" },
     palette: { sky: ["#123527", "#0b2e1c"], sun: "#e9d8a6", hills: ["#1b4332", "#14532d", "#081f14"], silhouette: "#04120b", accent: "#c9a96e" },
     photos: {
-      couple: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg",
-      bride: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_0_z3k0kjgeqxi.jpeg",
-      groom: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_1_x1cp1xfhttn.jpeg",
+      couple: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg",
+      bride: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/couple/bridePhoto_8rrf8oivk63.jpeg",
+      groom: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/couple/groomPhoto_emp7nursph.jpeg",
       gallery: [
         "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/gallery/gallery_1789097789207_0.jpeg",
         "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/gallery/gallery_1789097792615_0.jpeg",
@@ -613,16 +613,16 @@ const DUMMIES: Record<string, DummySpec> = {
       ],
     },
     media: {
-      music: "",
+      music: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/media/music_xdl4l38g69d.mp3",
       heroVideo: "",
       logo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/media/logo_k0tdlxahwz.png",
-      openingPhoto: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg",
+      openingPhoto: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg",
       galleryVideo: "",
       qrBannerPhoto: "",
       quote: {
         text: "Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan untukmu pasangan-pasangan dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikanNya diantaramu rasa kasih dan sayang.",
         ref: "QS. Ar-Rum : 21",
-        background: "",
+        background: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/quote/quoteBackground_c85atb4yj6c.jpeg",
       },
       greetingText: "Assalamu'alaikum Wr. Wb.",
       introText: "Dengan memohon Rahmat dan Ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan kami",

@@ -57,6 +57,11 @@ test("demo V1/V4 aset persis live, identitas dummy", () => {
     'fixedDate: "2026-05-17"',
     // Aset live V4 raymond-lusi tidak diubah.
     "invitations/raymond-lusy/media/logo_k0tdlxahwz.png",
+    "invitations/raymond-lusy/media/music_xdl4l38g69d.mp3",
+    "invitations/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg",
+    "invitations/raymond-lusi/couple/bridePhoto_8rrf8oivk63.jpeg",
+    "invitations/raymond-lusi/couple/groomPhoto_emp7nursph.jpeg",
+    "invitations/raymond-lusi/quote/quoteBackground_c85atb4yj6c.jpeg",
     "invitations/raymond-lusi/story/storyPhoto_7_m90zykiju0p.jpeg",
     "invitations/raymond-lusi/story/storyPhoto_6_sksx0jd64l9.jpeg",
     'fixedDate: "2026-09-26"',
