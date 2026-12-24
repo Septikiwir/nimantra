@@ -1,22 +1,36 @@
 "use client";
 
 /**
- * Songket Minang — porting prototipe final yang disetujui user
- * (songket-minang.html, "Tabia Songket Dibuka"): sampul tabia pelaminan
- * marun berbenang emas dengan monogram bertaut, dua helai tabia mengumpul
- * ke sisi, kamera menembus celah ke pelaminan bagonjong di celah cahaya
- * senja rumah gadang, itik pulang petang melintas, panel oval bordir
- * songket bermahkota suntiang mendarat terakhir lalu diam. Aset SVG dan
- * timeline CSS 9,5 detik di bawah adalah prototipe apa adanya; komponen
- * ini hanya mengikatnya ke data undangan (nama/tanggal/kota/tamu) dan
- * fase engine (cover/playing/settled): cover = animasi .a berhenti di
- * t=0, playing = kelas .playing menjalankan .a (padanan body.bermain
- * prototipe), settled = .sSettled menggeser delay .a ke -9,5 detik
- * (padanan lompat(9.5)) sehingga semua berhenti di frame akhir, sedangkan
- * ayunan idle (marawa/jurai/itik) yang bukan .a tidak ikut membeku.
+ * Songket Minang versi baru — "Gerbang Gonjong, Halaman Rumah Gadang":
+ * - Cover terkunci: rumah gadang + sawah bertingkat (`landscape-v2.webp`) + bingkai
+ *   (`frame-v2.webp`, tengah krem, multiply); teks berkumpul di tengah
+ *   layar seperti Sogan — monogram, "The Wedding Of", nama, tamu,
+ *   tombol Buka Undangan — satu kelompok tengah, bukan disebar
+ *   atas-bawah, tanpa tanggal/kota/kartu tamu di cover (aturan user
+ *   2026-12-24). Tanggal/kota tampil di panel akhir.
+ * - Klik: cover terangkat, seam cahaya menyala di garis tengah medali songket,
+ *   gerbang gonjong rumah gadang simetris (`threshold-v2.webp`, satu file
+ *   dibelah clip-path 50%) terbelah dua, kamera masuk parallax
+ *   3 lapis ke halaman rumah gadang (sawah bertingkat + gunung) (landscape lambat, frame sedang, sudut
+ *   songket foreground tercepat keluar), kupu-kupu SVG melintas jalur
+ *   Bezier, lanskap ditahan tanpa teks, panel akhir frosted border
+ *   ganda (pathLength=100) mendarat diam.
+ * - Warna UI cerah ceria sesuai tema: emerald segar, kuning
+ *   emas, merah songket songket merah, biru langit, krem — tidak monokrom.
+ * - Satu fungsi apply(t) requestAnimationFrame; TOTAL 9,5 detik,
+ *   engine membuka scroll 8,9 dan settle 9,5 (pola wekita).
+ *   Klik/wheel/touch saat playing = skip; reduced-motion settled.
  */
 
-import { useId, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+  type RefObject,
+} from "react";
+import Image from "next/image";
 import styles from "./songket.module.css";
 
 export type SongketPhase = "cover" | "playing" | "settled";
@@ -38,10 +52,282 @@ export interface SongketStageProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
+const TOTAL = 9.5;
+
+const GOLD_MOTES = [
+  { left: "10%", top: "84%", size: 4, delay: "0s", dur: "7.5s" },
+  { left: "22%", top: "90%", size: 3, delay: "1.2s", dur: "8.8s" },
+  { left: "34%", top: "78%", size: 5, delay: "0.4s", dur: "7.2s" },
+  { left: "48%", top: "92%", size: 3.5, delay: "2.1s", dur: "9.4s" },
+  { left: "61%", top: "82%", size: 4.5, delay: "0.9s", dur: "8.0s" },
+  { left: "73%", top: "88%", size: 3, delay: "1.7s", dur: "7.8s" },
+  { left: "86%", top: "76%", size: 5, delay: "2.6s", dur: "8.6s" },
+  { left: "15%", top: "54%", size: 3.5, delay: "3.1s", dur: "9.0s" },
+  { left: "82%", top: "52%", size: 4, delay: "1.5s", dur: "7.6s" },
+  { left: "28%", top: "40%", size: 3, delay: "2.8s", dur: "9.8s" },
+  { left: "70%", top: "36%", size: 4.5, delay: "0.6s", dur: "8.4s" },
+  { left: "92%", top: "64%", size: 3, delay: "3.4s", dur: "9.2s" },
+  { left: "6%", top: "66%", size: 4, delay: "1.9s", dur: "8.2s" },
+  { left: "52%", top: "68%", size: 3.5, delay: "2.4s", dur: "7.9s" },
+] as const;
+
+const SONGKET_PETALS = [
+  { left: "12%", delay: "0s", dur: "9.5s", size: 14, color: "#ff5a6e" },
+  { left: "28%", delay: "2.2s", dur: "11.2s", size: 11, color: "#ffd34d" },
+  { left: "48%", delay: "1.1s", dur: "10.4s", size: 13, color: "#d7263d" },
+  { left: "68%", delay: "3.6s", dur: "9.8s", size: 12, color: "#a8d8f0" },
+  { left: "84%", delay: "0.5s", dur: "11.6s", size: 14, color: "#ffb3ab" },
+  { left: "58%", delay: "4.8s", dur: "10.8s", size: 10, color: "#b8ecd9" },
+] as const;
+
+interface StageRefs {
+  root: HTMLElement;
+  cover: HTMLDivElement | null;
+  seam: HTMLDivElement | null;
+  sun: HTMLDivElement | null;
+  rays: HTMLDivElement | null;
+  halfL: HTMLDivElement | null;
+  halfR: HTMLDivElement | null;
+  gateWrap: HTMLDivElement | null;
+  landscape: HTMLDivElement | null;
+  frame: HTMLDivElement | null;
+  fg: HTMLDivElement | null;
+  butterfly: HTMLDivElement | null;
+  butterflies: Array<HTMLDivElement | null>;
+  oval: HTMLDivElement | null;
+  borderOuter: SVGRectElement | null;
+  borderInner: SVGRectElement | null;
+  crestTop: HTMLDivElement | null;
+  crestBottom: HTMLDivElement | null;
+  panelText: HTMLDivElement | null;
+}
+
+function clamp01(v: number) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+function seg(t: number, a: number, b: number) {
+  return clamp01((t - a) / (b - a));
+}
+function easeInOut(p: number) {
+  return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+}
+function easeOut(p: number) {
+  return 1 - Math.pow(1 - p, 3);
+}
+
+function apply(t: number, r: StageRefs) {
+  const W = r.root.clientWidth || 390;
+  const H = r.root.clientHeight || 694;
+
+  /* 1. Cover terangkat, gerbang gonjong terungkap */
+  const cp = easeInOut(seg(t, 0, 0.9));
+  if (r.cover) {
+    r.cover.style.transform = `translateY(${-cp * 5}%) scale(${1 + cp * 0.03})`;
+    r.cover.style.opacity = String(1 - cp);
+    r.cover.style.pointerEvents = cp > 0.25 ? "none" : "auto";
+    r.cover.style.visibility = cp >= 1 ? "hidden" : "visible";
+  }
+
+  /* 2. Seam cahaya pagi menyala di garis tengah songket */
+  const seamIn = seg(t, 0.4, 1.25);
+  const seamOut = seg(t, 1.35, 2.9);
+  if (r.seam) {
+    r.seam.style.opacity = String(seamIn * (1 - seamOut) * 0.95);
+    r.seam.style.transform = `translateX(-50%) scaleX(${1 + seamOut * 4.2})`;
+  }
+
+  /* 3. Gerbang gonjong terbelah simetris clip-path 50% */
+  const sp = easeInOut(seg(t, 0.95, 3.5));
+  const tremble =
+    t > 0.65 && t < 1.0
+      ? Math.sin(t * 48) * 0.25 * Math.sin(seg(t, 0.65, 1.0) * Math.PI)
+      : 0;
+  if (r.gateWrap) {
+    r.gateWrap.style.opacity = String(1 - seg(t, 2.6, 3.9));
+    r.gateWrap.style.visibility = sp >= 0.99 ? "hidden" : "visible";
+  }
+  if (r.halfL) {
+    r.halfL.style.transform = `translate3d(${(-sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(-sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+  if (r.halfR) {
+    r.halfR.style.transform = `translate3d(${(sp * 58).toFixed(2)}%, 0, 0) scale(${(1 + sp * 0.16).toFixed(3)}) rotate(${(sp * 3.4 + tremble).toFixed(2)}deg)`;
+  }
+
+  /* 4. Kamera masuk halaman rumah gadang — parallax 3 lapis:
+   *    landscape (background, lambat), frame (midground, sedang),
+   *    sudut songket (foreground, tercepat membesar & keluar). */
+  const cam = easeInOut(seg(t, 0.95, 5.4));
+  if (r.landscape) {
+    r.landscape.style.transform = `scale(${(1.02 + cam * 0.08).toFixed(3)}) translate3d(0, ${(-cam * 1.4).toFixed(2)}%, 0)`;
+    r.landscape.style.opacity = String(1 - seg(t, 6.4, 8.6) * 0.06);
+  }
+  if (r.sun) {
+    r.sun.style.opacity = String(
+      seg(t, 1.1, 2.6) * (1 - seg(t, 6.6, 8.6) * 0.35) * 0.85
+    );
+  }
+  if (r.rays) {
+    r.rays.style.opacity = String(
+      seg(t, 1.2, 2.9) * (1 - seg(t, 6.4, 8.6) * 0.45) * 0.48
+    );
+  }
+  const fgP = easeInOut(seg(t, 0.95, 4.6));
+  if (r.fg) {
+    r.fg.style.opacity = String(seg(t, 0.9, 1.7) * (1 - seg(t, 3.2, 4.8)));
+    r.fg.style.transform = `scale(${(1 + fgP * 0.55).toFixed(3)})`;
+    r.fg.style.visibility = fgP >= 0.99 ? "hidden" : "visible";
+  }
+
+  /* 5. Frame mekar dari tepi (multiply, tengah krem transparan) */
+  const fp = easeOut(seg(t, 2.9, 5.6));
+  if (r.frame) {
+    r.frame.style.opacity = String(fp);
+    r.frame.style.transform = `scale(${(1.14 - fp * 0.14).toFixed(3)})`;
+  }
+
+  /* 6. Kupu-kupu besar melintasi halaman rumah gadang (jalur Bezier) */
+  const butterflyP = seg(t, 3.9, 6.9);
+  if (r.butterfly) {
+    if (butterflyP > 0 && butterflyP < 1) {
+      const q = 1 - butterflyP;
+      const x = (q * q * -0.08 + 2 * q * butterflyP * 0.46 + butterflyP * butterflyP * 1.12) * W;
+      const y =
+        (q * q * 0.62 + 2 * q * butterflyP * 0.3 + butterflyP * butterflyP * 0.18) * H +
+        Math.sin(butterflyP * Math.PI * 5) * 9;
+      r.butterfly.style.opacity = String(Math.min(1, butterflyP * 6, (1 - butterflyP) * 5));
+      r.butterfly.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(-16 + butterflyP * 10).toFixed(1)}deg) scale(${(0.85 + butterflyP * 0.25).toFixed(3)})`;
+    } else {
+      r.butterfly.style.opacity = "0";
+    }
+  }
+
+  /* 7. Kupu-kupu kecil menyusul (Bezier) */
+  const butterflySpecs = [
+    { start: 3.6, end: 7.4, x0: 0.16, y0: 0.3, cx: 0.42, cy: 0.16, x1: 0.88, y1: 0.24, s: 0.92 },
+    { start: 4.2, end: 7.8, x0: 0.84, y0: 0.48, cx: 0.56, cy: 0.34, x1: 0.1, y1: 0.26, s: 0.74 },
+    { start: 4.8, end: 8.1, x0: 0.8, y0: 0.76, cx: 0.56, cy: 0.6, x1: 0.18, y1: 0.64, s: 0.64 },
+  ];
+  r.butterflies.forEach((el, i) => {
+    if (!el) return;
+    const spec = butterflySpecs[i];
+    const bp = seg(t, spec.start, spec.end);
+    if (bp > 0 && bp < 1) {
+      const q = 1 - bp;
+      const x =
+        (q * q * spec.x0 + 2 * q * bp * spec.cx + bp * bp * spec.x1) * W;
+      const y =
+        (q * q * spec.y0 + 2 * q * bp * spec.cy + bp * bp * spec.y1) * H +
+        Math.sin(bp * Math.PI * 6) * 8;
+      const flip = spec.x1 < spec.x0 ? -1 : 1;
+      el.style.opacity = String(Math.min(1, bp * 6, (1 - bp) * 5) * 0.95);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${spec.s * flip}, ${spec.s}) rotate(${(Math.sin(bp * Math.PI * 5) * 12).toFixed(1)}deg)`;
+    } else {
+      el.style.opacity = "0";
+    }
+  });
+
+  /* 8. Halaman rumah gadang ditahan tanpa teks, lalu panel frosted border ganda
+   *    pathLength=100 mendarat diam (selesai sebelum settle 9,5). */
+  const ovalFade = easeOut(seg(t, 6.4, 7.7));
+  const drawOuter = easeInOut(seg(t, 6.7, 9.15));
+  const drawInner = easeInOut(seg(t, 6.45, 8.9));
+  const crestFade = easeOut(seg(t, 8.4, 9.4));
+  const textFade = easeOut(seg(t, 7.3, 8.7));
+
+  if (r.oval) {
+    r.oval.style.opacity = String(ovalFade);
+    r.oval.style.transform = `scale(${(0.94 + ovalFade * 0.06).toFixed(3)})`;
+  }
+  if (r.borderOuter) {
+    r.borderOuter.style.strokeDashoffset = String(
+      (100 * (1 - drawOuter)).toFixed(2)
+    );
+  }
+  if (r.borderInner) {
+    r.borderInner.style.strokeDashoffset = String(
+      (100 * (1 - drawInner)).toFixed(2)
+    );
+  }
+  if (r.crestTop) {
+    r.crestTop.style.opacity = String(crestFade);
+    r.crestTop.style.transform = `translate(-50%, -50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
+  }
+  if (r.crestBottom) {
+    r.crestBottom.style.opacity = String(crestFade);
+    r.crestBottom.style.transform = `translate(-50%, 50%) scale(${(0.65 + crestFade * 0.35).toFixed(3)})`;
+  }
+  if (r.panelText) {
+    r.panelText.style.opacity = String(textFade);
+    r.panelText.style.transform = `translate3d(0, ${((1 - textFade) * 12).toFixed(1)}px, 0)`;
+  }
+}
+
+/**
+ * Kupu-kupu halaman rumah gadang orisinal (tampak atas, kepala di kanan):
+ * sayap depan merah songket berbercak emas/turquoise dan sayap belakang
+ * emerald-turquoise — pasangan atas dan bawah grup terpisah (bWingL/
+ * bWingR), mengepak ke arah badan dari pangkal toraks — badan ramping
+ * cokelat-emas, kepala + antena berujung gada, kaki ramping.
+ */
+function MinangButterfly() {
+  return (
+    <svg viewBox="0 0 128 92" fill="none" aria-hidden="true">
+      <g className={styles.bWingL}>
+        <path d="M80 42 C62 10 36 -2 17 7 C5 13 9 30 27 38 C45 46 68 48 80 42 Z" fill="#d7263d" fillOpacity="0.94" stroke="#b3122e" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M76 44 C58 29 37 27 25 35 C35 46 58 50 76 44 Z" fill="#12b5a5" fillOpacity="0.9" stroke="#0b7a6e" strokeWidth="1.4" strokeLinejoin="round" />
+        <circle cx="34" cy="18" r="5" fill="#f2b705" />
+        <circle cx="50" cy="26" r="3.6" fill="#4aa8d8" />
+        <circle cx="24" cy="30" r="3" fill="#ffffff" opacity="0.9" />
+        <circle cx="44" cy="38" r="2.8" fill="#f2b705" />
+        <path d="M78 41 C58 24 38 14 20 12 M74 43 C56 36 40 33 28 36" stroke="#7c1626" strokeWidth="1" strokeLinecap="round" opacity="0.65" />
+      </g>
+      <g className={styles.bWingR}>
+        <path d="M80 50 C62 82 36 94 17 85 C5 79 9 62 27 54 C45 46 68 44 80 50 Z" fill="#d7263d" fillOpacity="0.94" stroke="#b3122e" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M76 48 C58 63 37 65 25 57 C35 46 58 42 76 48 Z" fill="#0e9f6e" fillOpacity="0.9" stroke="#0b6e4f" strokeWidth="1.4" strokeLinejoin="round" />
+        <circle cx="34" cy="74" r="5" fill="#f2b705" />
+        <circle cx="50" cy="66" r="3.6" fill="#4aa8d8" />
+        <circle cx="24" cy="62" r="3" fill="#ffffff" opacity="0.9" />
+        <circle cx="44" cy="54" r="2.8" fill="#f2b705" />
+        <path d="M78 51 C58 68 38 78 20 80 M74 49 C56 56 40 59 28 56" stroke="#7c1626" strokeWidth="1" strokeLinecap="round" opacity="0.65" />
+      </g>
+      {/* badan + kaki */}
+      <path d="M88 46 C72 41 50 41 34 46 C50 51 72 51 88 46 Z" fill="#5c3a14" stroke="#3d2708" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M80 50 L74 60 M86 49 L84 60 M80 42 L74 32 M86 43 L84 32" stroke="#3d2708" strokeWidth="1.5" strokeLinecap="round" />
+      {/* kepala + antena gada */}
+      <circle cx="94" cy="46" r="7" fill="#3d2708" />
+      <circle cx="96" cy="43" r="2.2" fill="#f2b705" />
+      <circle cx="96" cy="49" r="2.2" fill="#f2b705" />
+      <path d="M98 41 C106 33 112 29 118 28 M98 51 C106 59 112 63 118 64" stroke="#3d2708" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="119" cy="28" r="3" fill="#d7263d" stroke="#b3122e" strokeWidth="1" />
+      <circle cx="119" cy="64" r="3" fill="#d7263d" stroke="#b3122e" strokeWidth="1" />
+    </svg>
+  );
+}
+
 export function SongketStage(props: SongketStageProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const rootRef = useRef<HTMLElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  const seamRef = useRef<HTMLDivElement>(null);
+  const sunRef = useRef<HTMLDivElement>(null);
+  const raysRef = useRef<HTMLDivElement>(null);
+  const halfLRef = useRef<HTMLDivElement>(null);
+  const halfRRef = useRef<HTMLDivElement>(null);
+  const gateWrapRef = useRef<HTMLDivElement>(null);
+  const landscapeRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const fgRef = useRef<HTMLDivElement>(null);
+  const butterflyRef = useRef<HTMLDivElement>(null);
+  const butterfliesRef = useRef<Array<HTMLDivElement | null>>([]);
+  const ovalRef = useRef<HTMLDivElement>(null);
+  const borderOuterRef = useRef<SVGRectElement>(null);
+  const borderInnerRef = useRef<SVGRectElement>(null);
+  const crestTopRef = useRef<HTMLDivElement>(null);
+  const crestBottomRef = useRef<HTMLDivElement>(null);
+  const panelTextRef = useRef<HTMLDivElement>(null);
+
   const { phase, headingRef } = props;
-  // prefers-reduced-motion: playing langsung settled tanpa timeline.
+
   const reducedMotion = useSyncExternalStore(
     (onChange) => {
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -49,203 +335,409 @@ export function SongketStage(props: SongketStageProps) {
       return () => mq.removeEventListener("change", onChange);
     },
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false,
+    () => false
   );
   const instantSettled = phase === "playing" && reducedMotion;
-  const settled = phase === "settled" || instantSettled;
-  // Monogram props berformat "S & R": sampul menampilkan dua inisial
-  // bertaut, panel "S · R" seperti prototipe.
-  const [monoFirst = "", monoSecond = ""] = props.monogram.split("&").map((s) => s.trim());
-  const mono = monoSecond ? `${monoFirst} · ${monoSecond}` : monoFirst;
-  // Nama panjang mengecil bertahap seperti sesuaikanNama() prototipe
-  // (panjang = teks "Nama & Nama" di sampul).
-  const nameLength = props.brideName.length + props.groomName.length + 3;
-  const coverNameStyle: CSSProperties | undefined = nameLength > 14
-    ? { fontSize: `${(17.5 * Math.sqrt(14 / nameLength)).toFixed(2)}cqw` }
-    : undefined;
-  const panelNameStyle: CSSProperties | undefined = nameLength > 11
-    ? { whiteSpace: "normal", fontSize: `${(12.6 * Math.sqrt(11 / nameLength)).toFixed(2)}cqw` }
-    : undefined;
-  const medaliStyle: CSSProperties | undefined = nameLength > 30 ? { display: "none" } : undefined;
-  const panelIsiStyle: CSSProperties | undefined = nameLength > 24 ? { paddingTop: "25%" } : undefined;
+  const isSettled = phase === "settled" || instantSettled;
+
+  const [monoFirst = "", monoSecond = ""] = props.monogram
+    .split("&")
+    .map((s) => s.trim());
+  const coverNameLen = props.brideName.length + props.groomName.length + 3;
+  const coverNameSize = `${Math.min(9.0, 122 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+  const panelNameSize = `${Math.min(10.8, 134 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const refs: StageRefs = {
+      root,
+      cover: coverRef.current,
+      seam: seamRef.current,
+      sun: sunRef.current,
+      rays: raysRef.current,
+      halfL: halfLRef.current,
+      halfR: halfRRef.current,
+      gateWrap: gateWrapRef.current,
+      landscape: landscapeRef.current,
+      frame: frameRef.current,
+      fg: fgRef.current,
+      butterfly: butterflyRef.current,
+      butterflies: butterfliesRef.current,
+      oval: ovalRef.current,
+      borderOuter: borderOuterRef.current,
+      borderInner: borderInnerRef.current,
+      crestTop: crestTopRef.current,
+      crestBottom: crestBottomRef.current,
+      panelText: panelTextRef.current,
+    };
+    if (phase === "cover") {
+      apply(0, refs);
+      return;
+    }
+    if (phase === "settled" || instantSettled) {
+      apply(TOTAL, refs);
+      return;
+    }
+
+    let raf = 0;
+    const startAt = performance.now();
+    const step = (now: number) => {
+      const t = (now - startAt) / 1000;
+      if (t >= TOTAL) {
+        apply(TOTAL, refs);
+        return;
+      }
+      apply(t, refs);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, instantSettled]);
 
   return (
     <section
-      className={`${styles.stage}${phase === "playing" && !instantSettled ? ` ${styles.playing}` : ""}${settled ? ` ${styles.sSettled}` : ""}`}
+      ref={rootRef}
+      className={`${styles.stage}${isSettled ? ` ${styles.sSettled}` : ""}`}
       aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
       onClick={phase === "playing" ? props.onSkip : undefined}
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
-      <svg className={styles.adegan} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-
-      <defs>
-      <linearGradient id={`${uid}-gradBeludru`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#3d0a14"/><stop offset=".45" stopColor="#2a060e"/>
-      <stop offset="1" stopColor="#16030a"/>
-      </linearGradient>
-      <linearGradient id={`${uid}-gradTabia`} x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stopColor="#20040b"/><stop offset=".35" stopColor="#57101f"/>
-      <stop offset=".62" stopColor="#420b18"/><stop offset="1" stopColor="#1c0309"/>
-      </linearGradient>
-      <linearGradient id={`${uid}-gradEmas`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#f6dd9a"/><stop offset=".45" stopColor="#e0aa45"/>
-      <stop offset=".75" stopColor="#b9822a"/><stop offset="1" stopColor="#e9c46a"/>
-      </linearGradient>
-      <linearGradient id={`${uid}-gradKilau`} x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stopColor="#ffe9b0" stopOpacity="0"/>
-      <stop offset=".5" stopColor="#ffe9b0" stopOpacity=".38"/>
-      <stop offset="1" stopColor="#ffe9b0" stopOpacity="0"/>
-      </linearGradient>
-      <radialGradient id={`${uid}-gradCahaya`} cx=".5" cy=".5" r=".5">
-      <stop offset="0" stopColor="#ffca7a" stopOpacity=".85"/>
-      <stop offset=".55" stopColor="#e88f3a" stopOpacity=".28"/>
-      <stop offset="1" stopColor="#e88f3a" stopOpacity="0"/>
-      </radialGradient>
-      <linearGradient id={`${uid}-gradSenja`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#b96f30"/><stop offset=".45" stopColor="#e09a48"/>
-      <stop offset=".78" stopColor="#f2c078"/><stop offset="1" stopColor="#7c2f1a"/>
-      </linearGradient>
-      <linearGradient id={`${uid}-gradKarpet`} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="#6d1220"/><stop offset="1" stopColor="#8f1a2b"/>
-      </linearGradient>
-      <radialGradient id={`${uid}-gradPanel`} cx=".5" cy=".38" r=".85">
-      <stop offset="0" stopColor="#fff8e9"/><stop offset="1" stopColor="#f3e2c2"/>
-      </radialGradient>
-      <filter id={`${uid}-blurDepan`} x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="1.6"/>
-      </filter>
-
-      {/* Pucuak rabuang: tunas rebung berlapis */}
-      <symbol id={`${uid}-rebung`} viewBox="0 0 40 56">
-      <path d="M20 2 C27 15 35 24 37 36 L37 54 L3 54 L3 36 C5 24 13 15 20 2Z"
-      fill="#4a0d1a" stroke="#d9a94e" strokeWidth="2"/>
-      <path d="M7 46 L20 34 L33 46 M10.5 37 L20 27 L29.5 37 M14 28.5 L20 20.5 L26 28.5"
-      stroke="#e9c46a" strokeWidth="2.2" fill="none" strokeLinecap="round"/>
-      <path d="M20 12 L20 20" stroke="#e9c46a" strokeWidth="2.2" strokeLinecap="round"/>
-      <path d="M3 54 L37 54" stroke="#d9a94e" strokeWidth="3"/>
-      </symbol>
-      <symbol id={`${uid}-rebungEmas`} viewBox="0 0 40 56">
-      <path d="M20 2 C27 15 35 24 37 36 L37 54 L3 54 L3 36 C5 24 13 15 20 2Z"
-      fill="rgba(217,169,78,.16)" stroke="#e9c46a" strokeWidth="2"/>
-      <path d="M7 46 L20 34 L33 46 M10.5 37 L20 27 L29.5 37 M14 28.5 L20 20.5 L26 28.5"
-      stroke="#f0d084" strokeWidth="2.2" fill="none" strokeLinecap="round"/>
-      <path d="M20 12 L20 20" stroke="#f0d084" strokeWidth="2.2" strokeLinecap="round"/>
-      </symbol>
-      <symbol id={`${uid}-rebungBordir`} viewBox="0 0 40 56">
-      <path d="M20 3 C26 15 33 23 35 35 L35 52 L5 52 L5 35 C7 23 14 15 20 3Z"
-      fill="#5c1120" stroke="#c9962e" strokeWidth="2.4"/>
-      <path d="M9 44 L20 33 L31 44 M12 35.5 L20 26.5 L28 35.5"
-      stroke="#e9c46a" strokeWidth="2.6" fill="none" strokeLinecap="round"/>
-      </symbol>
-
-      {/* Siriah gadang: daun sirih */}
-      <symbol id={`${uid}-siriahEmas`} viewBox="0 0 42 60">
-      <path d="M21 2 C34 15 38 30 21 58 C4 30 8 15 21 2Z"
-      fill="rgba(217,169,78,.14)" stroke="#e9c46a" strokeWidth="2"/>
-      <path d="M21 8 L21 52 M21 22 L11 15 M21 22 L31 15 M21 34 L12 28 M21 34 L30 28"
-      stroke="#f0d084" strokeWidth="1.7" fill="none" strokeLinecap="round"/>
-      </symbol>
-
-      {/* Kaluak paku: gelung pucuk pakis */}
-      <symbol id={`${uid}-kaluakEmas`} viewBox="0 0 56 58">
-      <path d="M8 56 C7 32 15 12 31 9 C45 6.5 52 19 44 28 C37 36 24.5 31 27.5 21.5 C29.5 15 38 15.5 38.5 22"
-      stroke="#e9c46a" strokeWidth="2.6" fill="none" strokeLinecap="round"/>
-      <path d="M9 44 L2 40 M11 33 L3.5 28 M15.5 22.5 L9 16.5 M22 14.5 L17.5 7.5"
-      stroke="#e9c46a" strokeWidth="2" strokeLinecap="round"/>
-      </symbol>
-
-      {/* Bunga kepingan suntiang */}
-      <symbol id={`${uid}-bungaSuntiang`} viewBox="0 0 40 40">
-      <g fill={`url(#${uid}-gradEmas)`} stroke="#8a5a1d" strokeWidth="1">
-      <ellipse cx="20" cy="8" rx="5" ry="7.5"/>
-      <ellipse cx="20" cy="8" rx="5" ry="7.5" transform="rotate(45 20 20)"/>
-      <ellipse cx="20" cy="8" rx="5" ry="7.5" transform="rotate(90 20 20)"/>
-      <ellipse cx="20" cy="8" rx="5" ry="7.5" transform="rotate(135 20 20)"/>
-      <ellipse cx="20" cy="8" rx="5" ry="7.5" transform="rotate(180 20 20)"/>
-      <ellipse cx="20" cy="8" rx="5" ry="7.5" transform="rotate(225 20 20)"/>
-      <ellipse cx="20" cy="8" rx="5" ry="7.5" transform="rotate(270 20 20)"/>
-      <ellipse cx="20" cy="8" rx="5" ry="7.5" transform="rotate(315 20 20)"/>
-      </g>
-      <circle cx="20" cy="20" r="5.5" fill="#7c1626" stroke="#e9c46a" strokeWidth="1.6"/>
-      </symbol>
-
-      {/* Itik pulang petang: siluet anatomi itik berjalan */}
-      <symbol id={`${uid}-itik`} viewBox="0 0 62 40">
-      <path d="M6 22 C4 15 10 11 16 13 L26 15 C34 13 40 10 43 4 C44.5 1 48 0.5 50 2.5
-      L58 5.5 L50.5 8 C49 12 46 15 42 17 C46 20 46 26 40 29 L18 30
-      C11 30 7.5 27 6 22Z" fill="#1d050a"/>
-      <path d="M14 18 C20 15 30 15 37 19 C31 24 20 24 14 18Z" fill="rgba(247,200,115,.28)"/>
-      <path d="M24 30 L23 37 M23 37 L19 38.5 M23 37 L27 38.5 M34 30 L35 37 M35 37 L31 38.5 M35 37 L39 38.5"
-      stroke="#1d050a" strokeWidth="2" strokeLinecap="round"/>
-      <circle cx="48.5" cy="4.5" r="1.1" fill="#f7c873"/>
-      </symbol>
-
-      {/* Lentera gantung */}
-      <symbol id={`${uid}-lentera`} viewBox="0 0 44 84">
-      <path d="M22 0 L22 16" stroke="#8a5a1d" strokeWidth="2"/>
-      <path d="M10 26 L22 14 L34 26 L31 30 L13 30Z" fill="#3a2410" stroke="#c9962e" strokeWidth="1.6"/>
-      <path d="M13 30 L31 30 L34 62 L22 74 L10 62Z" fill="rgba(255,190,100,.9)" stroke="#8a5a1d" strokeWidth="2"/>
-      <path d="M22 36 C27 44 27 52 22 58 C17 52 17 44 22 36Z" fill="#fff3cf"/>
-      <path d="M22 74 L22 82" stroke="#c9962e" strokeWidth="2"/>
-      <circle cx="22" cy="83" r="1.8" fill="#e8c476"/>
-      </symbol>
-      </defs>
-
-      <g className={`${styles.a} ${styles.lapisBelakang}`}><rect x="-30" y="-30" width="450" height="904" fill={`url(#${uid}-gradBeludru)`}/><clipPath id={`${uid}-clipCelah`}><path d="M34 560 L34 262 C34 142 104 70 195 70 C286 70 356 142 356 262 L356 560Z"/></clipPath><g clipPath={`url(#${uid}-clipCelah)`}><rect x="34" y="70" width="322" height="490" fill={`url(#${uid}-gradSenja)`}/><circle cx="195" cy="330" r="86" fill={`url(#${uid}-gradCahaya)`}/><path d="M20 470 C60 420 84 372 92 330 C104 380 140 424 176 452 L214 452 C250 424 286 380 298 330 C306 372 330 420 370 470 L370 560 L20 560Z" fill="rgba(43,10,16,.72)"/><rect x="20" y="486" width="350" height="74" fill="rgba(30,6,12,.88)"/><path d="M20 486 L370 486" stroke="rgba(255,205,130,.5)" strokeWidth="2"/><ellipse cx="195" cy="462" rx="190" ry="42" fill={`url(#${uid}-gradCahaya)`} opacity=".95"/><ellipse cx="60" cy="458" rx="74" ry="40" fill={`url(#${uid}-gradCahaya)`}/><ellipse cx="330" cy="458" rx="74" ry="40" fill={`url(#${uid}-gradCahaya)`}/><g transform="translate(-150 442)"><g className={`${styles.a} ${styles.itikBarisan}`}><g className={styles.itikBob} style={{ animationDelay: "0.00s" }}><use href={`#${uid}-itik`} x="0.0" y="0.0" width="48.0" height="32.0" /></g><g className={styles.itikBob} style={{ animationDelay: "0.16s" }}><use href={`#${uid}-itik`} x="42.0" y="6.0" width="48.0" height="32.0" /></g><g className={styles.itikBob} style={{ animationDelay: "0.32s" }}><use href={`#${uid}-itik`} x="84.0" y="0.0" width="48.0" height="32.0" /></g><g className={styles.itikBob} style={{ animationDelay: "0.48s" }}><use href={`#${uid}-itik`} x="126.0" y="6.0" width="48.0" height="32.0" /></g><g className={styles.itikBob} style={{ animationDelay: "0.64s" }}><use href={`#${uid}-itik`} x="168.0" y="0.0" width="48.0" height="32.0" /></g></g></g></g><path d="M25 560 L25 260 C25 132 100 58 195 58 C290 58 365 132 365 260 L365 560" stroke="#2e0710" strokeWidth="17" fill="none"/><path d="M25 560 L25 260 C25 132 100 58 195 58 C290 58 365 132 365 260 L365 560" stroke="#c9962e" strokeWidth="2.6" fill="none" opacity=".9"/><path d="M34 560 L34 262 C34 142 104 70 195 70 C286 70 356 142 356 262 L356 560" stroke="rgba(233,196,106,.65)" strokeWidth="1.4" fill="none"/><use href={`#${uid}-rebungEmas`} x="33.2" y="160.6" width="18.0" height="25.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="59.7" y="113.5" width="18.0" height="25.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="95.9" y="77.0" width="18.0" height="25.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="139.1" y="53.9" width="18.0" height="25.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="186.0" y="46.0" width="18.0" height="25.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="232.9" y="53.9" width="18.0" height="25.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="276.1" y="77.0" width="18.0" height="25.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="312.3" y="113.5" width="18.0" height="25.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="338.8" y="160.6" width="18.0" height="25.0" opacity=".85"/><rect x="2" y="90" width="32" height="520" fill="rgba(12,2,5,.55)"/><use href={`#${uid}-kaluakEmas`} x="4.0" y="130.0" width="28.0" height="29.0" opacity=".34"/><use href={`#${uid}-kaluakEmas`} x="4.0" y="250.0" width="28.0" height="29.0" opacity=".34"/><use href={`#${uid}-kaluakEmas`} x="4.0" y="370.0" width="28.0" height="29.0" opacity=".34"/><use href={`#${uid}-kaluakEmas`} x="4.0" y="490.0" width="28.0" height="29.0" opacity=".34"/><rect x="356" y="90" width="32" height="520" fill="rgba(12,2,5,.55)"/><use href={`#${uid}-kaluakEmas`} x="358.0" y="130.0" width="28.0" height="29.0" opacity=".34"/><use href={`#${uid}-kaluakEmas`} x="358.0" y="250.0" width="28.0" height="29.0" opacity=".34"/><use href={`#${uid}-kaluakEmas`} x="358.0" y="370.0" width="28.0" height="29.0" opacity=".34"/><use href={`#${uid}-kaluakEmas`} x="358.0" y="490.0" width="28.0" height="29.0" opacity=".34"/></g><g className={`${styles.a} ${styles.lapisTengah}`}><ellipse cx="195" cy="640" rx="168" ry="30" fill="rgba(0,0,0,.55)"/><path d="M128 622 L262 622 L330 844 L60 844Z" fill={`url(#${uid}-gradKarpet)`}/><path d="M140 622 L250 622 L308 844 L82 844Z" fill="none" stroke="#d9a94e" strokeWidth="2.4"/><path d="M152 622 L238 622 L288 844 L102 844Z" fill="none" stroke="rgba(233,196,106,.55)" strokeWidth="1.4"/><use href={`#${uid}-rebungEmas`} x="143.0" y="648.0" width="16.0" height="22.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="231.0" y="648.0" width="16.0" height="22.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="127.0" y="692.0" width="20.0" height="28.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="243.0" y="692.0" width="20.0" height="28.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="108.0" y="748.0" width="26.0" height="36.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="256.0" y="748.0" width="26.0" height="36.0" opacity=".85"/><use href={`#${uid}-siriahEmas`} x="171.0" y="700.0" width="48.0" height="68.0" opacity=".9"/><path d="M128 622 L60 844 L330 844 L262 622" fill={`url(#${uid}-gradCahaya)`} opacity=".16"/><path d="M37.0 248 C 60.6 239.2, 87.74 198.88, 96 172 C 104.26 198.88, 131.4 239.2, 155.0 242 C 133.76 272, 58.24 272, 37.0 242Z" fill="#33060f" stroke="#d9a94e" strokeWidth="2.2"/><path d="M235.0 248 C 258.6 239.2, 285.74 198.88, 294 172 C 302.26 198.88, 329.4 239.2, 353.0 242 C 331.76 272, 256.24 272, 235.0 242Z" fill="#33060f" stroke="#d9a94e" strokeWidth="2.2"/><path d="M89.0 242 C 131.4 211.6, 180.16 141.04000000000002, 195 94 C 209.84 141.04000000000002, 258.6 211.6, 301.0 236 C 262.84000000000003 266, 127.16 266, 89.0 236Z" fill="#420b18" stroke="#d9a94e" strokeWidth="2.2"/><path d="M111.896 227.6 Q 195 207.6 278.104 227.6" stroke="rgba(217,169,78,.5)" strokeWidth="1.6" fill="none"/><path d="M128.6864 190.64 Q 195 170.64 261.3136 190.64" stroke="rgba(217,169,78,.5)" strokeWidth="1.6" fill="none"/><path d="M145.4768 153.68 Q 195 133.68 244.5232 153.68" stroke="rgba(217,169,78,.5)" strokeWidth="1.6" fill="none"/><path d="M195 100 C192 150 192 205 195 256" stroke="rgba(233,196,106,.55)" strokeWidth="1.8" fill="none"/><path d="M195 96 L195 80" stroke="#d9a94e" strokeWidth="2.4"/><circle cx="195" cy="76" r="4" fill={`url(#${uid}-gradEmas)`}/><path d="M96 174 L96 158" stroke="#d9a94e" strokeWidth="2.4"/><circle cx="96" cy="154" r="4" fill={`url(#${uid}-gradEmas)`}/><path d="M294 174 L294 158" stroke="#d9a94e" strokeWidth="2.4"/><circle cx="294" cy="154" r="4" fill={`url(#${uid}-gradEmas)`}/><path d="M78 262 L312 262 L304 282 L86 282Z" fill="#2a060e" stroke="#c9962e" strokeWidth="1.8"/><use href={`#${uid}-rebung`} x="96.5" y="263.0" width="15.0" height="17.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="126.8" y="263.0" width="15.0" height="17.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="157.2" y="263.0" width="15.0" height="17.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="187.5" y="263.0" width="15.0" height="17.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="217.8" y="263.0" width="15.0" height="17.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="248.2" y="263.0" width="15.0" height="17.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="278.5" y="263.0" width="15.0" height="17.0" opacity="0.9"/><path d="M86 282 C74 380 78 480 96 566 L132 566 C118 470 118 380 128 300Z" fill="#57101f"/><path d="M304 282 C316 380 312 480 294 566 L258 566 C272 470 272 380 262 300Z" fill="#57101f"/><path d="M96 292 C 90 400, 94 490, 100 562" stroke="rgba(0,0,0,.45)" strokeWidth="6" fill="none"/><path d="M109 292 C 103 400, 107 490, 113 562" stroke="rgba(0,0,0,.45)" strokeWidth="6" fill="none"/><path d="M122 292 C 116 400, 120 490, 126 562" stroke="rgba(0,0,0,.45)" strokeWidth="6" fill="none"/><circle cx="108" cy="452" r="7" fill={`url(#${uid}-gradEmas)`}/><path d="M108 459 q -3 22 2 36 M108 459 q 5 20 1 34" stroke="#d9a94e" strokeWidth="2.4" fill="none"/><path d="M294 292 C 300 400, 296 490, 290 562" stroke="rgba(0,0,0,.45)" strokeWidth="6" fill="none"/><path d="M281 292 C 287 400, 283 490, 277 562" stroke="rgba(0,0,0,.45)" strokeWidth="6" fill="none"/><path d="M268 292 C 274 400, 270 490, 264 562" stroke="rgba(0,0,0,.45)" strokeWidth="6" fill="none"/><circle cx="282" cy="452" r="7" fill={`url(#${uid}-gradEmas)`}/><path d="M282 459 q -3 22 2 36 M282 459 q 5 20 1 34" stroke="#d9a94e" strokeWidth="2.4" fill="none"/><path d="M128 300 C118 380 118 470 132 566" stroke="#d9a94e" strokeWidth="2.2" fill="none" opacity=".85"/><path d="M262 300 C272 380 272 470 258 566" stroke="#d9a94e" strokeWidth="2.2" fill="none" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="92.0" y="330.0" width="26.0" height="37.0" opacity=".8"/><use href={`#${uid}-rebungEmas`} x="272.0" y="330.0" width="26.0" height="37.0" opacity=".8"/><path d="M122 566 L122 300 C122 288 268 288 268 300 L268 566Z" fill="#38091a"/><path d="M122 566 L122 302 C160 288 230 288 268 302 L268 566Z" fill="#3d0a16"/><path d="M118 282 L272 282 L272 298 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 L118 282Z" fill="#7c1626" stroke="#d9a94e" strokeWidth="1.8"/><path d="M118 316 L272 316 L272 332 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 L118 316Z" fill="#57101f" stroke="#d9a94e" strokeWidth="1.8"/><path d="M118 348 L272 348 L272 364 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 q -12.8 20 -25.7 0 L118 348Z" fill="#8f1a2b" stroke="#d9a94e" strokeWidth="1.8"/><path d="M126.0 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="126.0" cy="380" r="1.8" fill="#d9a94e"/><path d="M138.5 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="138.5" cy="380" r="1.8" fill="#d9a94e"/><path d="M151.1 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="151.1" cy="380" r="1.8" fill="#d9a94e"/><path d="M163.6 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="163.6" cy="380" r="1.8" fill="#d9a94e"/><path d="M176.2 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="176.2" cy="380" r="1.8" fill="#d9a94e"/><path d="M188.7 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="188.7" cy="380" r="1.8" fill="#d9a94e"/><path d="M201.3 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="201.3" cy="380" r="1.8" fill="#d9a94e"/><path d="M213.8 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="213.8" cy="380" r="1.8" fill="#d9a94e"/><path d="M226.4 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="226.4" cy="380" r="1.8" fill="#d9a94e"/><path d="M238.9 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="238.9" cy="380" r="1.8" fill="#d9a94e"/><path d="M251.5 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="251.5" cy="380" r="1.8" fill="#d9a94e"/><path d="M264.0 366 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="264.0" cy="380" r="1.8" fill="#d9a94e"/><circle cx="195" cy="428" r="47" fill="rgba(20,3,8,.55)" stroke="#d9a94e" strokeWidth="2.2"/><circle cx="195" cy="428" r="40" fill="none" stroke="rgba(233,196,106,.5)" strokeWidth="1.2"/><use href={`#${uid}-siriahEmas`} x="173.0" y="396.0" width="44.0" height="64.0" /><use href={`#${uid}-kaluakEmas`} x="128.0" y="402.0" width="34.0" height="35.0" opacity=".8"/><use href={`#${uid}-kaluakEmas`} x="228.0" y="402.0" width="34.0" height="35.0" opacity=".8" transform="translate(56 0) scale(-1 1)"/><path d="M118 566 L118 486 C118 452 138 438 152 424 C166 438 186 452 186 486 L186 566Z" fill="#4a0d1a" stroke="#d9a94e" strokeWidth="2.2"/><path d="M127 558 L127 490 C127 464 141 452 152 441 C163 452 177 464 177 490 L177 558Z" fill="#5c1120" stroke="rgba(233,196,106,.6)" strokeWidth="1.4"/><use href={`#${uid}-rebungEmas`} x="139.0" y="462.0" width="26.0" height="37.0" opacity=".95"/><rect x="114" y="536" width="76" height="20" rx="9" fill="#7c1626" stroke="#d9a94e" strokeWidth="1.8"/><rect x="128" y="512" width="48" height="27" rx="11" fill="#8f1a2b" stroke="#e9c46a" strokeWidth="1.6"/><use href={`#${uid}-siriahEmas`} x="143.0" y="514.0" width="18.0" height="24.0" opacity=".95"/><path d="M114 536 C106 512 110 496 118 488" stroke="#c9962e" strokeWidth="5" fill="none" strokeLinecap="round"/><path d="M190 536 C198 512 194 496 186 488" stroke="#c9962e" strokeWidth="5" fill="none" strokeLinecap="round"/><path d="M204 566 L204 486 C204 452 224 438 238 424 C252 438 272 452 272 486 L272 566Z" fill="#4a0d1a" stroke="#d9a94e" strokeWidth="2.2"/><path d="M213 558 L213 490 C213 464 227 452 238 441 C249 452 263 464 263 490 L263 558Z" fill="#5c1120" stroke="rgba(233,196,106,.6)" strokeWidth="1.4"/><use href={`#${uid}-rebungEmas`} x="225.0" y="462.0" width="26.0" height="37.0" opacity=".95"/><rect x="200" y="536" width="76" height="20" rx="9" fill="#7c1626" stroke="#d9a94e" strokeWidth="1.8"/><rect x="214" y="512" width="48" height="27" rx="11" fill="#8f1a2b" stroke="#e9c46a" strokeWidth="1.6"/><use href={`#${uid}-siriahEmas`} x="229.0" y="514.0" width="18.0" height="24.0" opacity=".95"/><path d="M200 536 C192 512 196 496 204 488" stroke="#c9962e" strokeWidth="5" fill="none" strokeLinecap="round"/><path d="M276 536 C284 512 280 496 272 488" stroke="#c9962e" strokeWidth="5" fill="none" strokeLinecap="round"/><rect x="78" y="520" width="48" height="44" rx="13" fill="#57101f" stroke="#d9a94e" strokeWidth="1.8"/><use href={`#${uid}-rebungEmas`} x="90.0" y="526.0" width="24.0" height="34.0" /><rect x="264" y="520" width="48" height="44" rx="13" fill="#57101f" stroke="#d9a94e" strokeWidth="1.8"/><use href={`#${uid}-rebungEmas`} x="276.0" y="526.0" width="24.0" height="34.0" /><path d="M72 566 L318 566 L330 596 L60 596Z" fill="#2e0710" stroke="#c9962e" strokeWidth="1.8"/><use href={`#${uid}-rebung`} x="83.5" y="570.0" width="17.0" height="22.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="112.9" y="570.0" width="17.0" height="22.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="142.4" y="570.0" width="17.0" height="22.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="171.8" y="570.0" width="17.0" height="22.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="201.2" y="570.0" width="17.0" height="22.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="230.6" y="570.0" width="17.0" height="22.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="260.1" y="570.0" width="17.0" height="22.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="289.5" y="570.0" width="17.0" height="22.0" opacity="0.9"/><path d="M60 596 L330 596 L342 622 L48 622Z" fill="#22050c" stroke="rgba(201,150,46,.7)" strokeWidth="1.6"/><circle className={`${styles.a} ${styles.cahayaLentera}`} cx="53" cy="348" r="72" fill={`url(#${uid}-gradCahaya)`}/><use href={`#${uid}-lentera`} x="38.0" y="300.0" width="30.0" height="58.0" /><circle className={`${styles.a} ${styles.cahayaLentera}`} cx="337" cy="348" r="72" fill={`url(#${uid}-gradCahaya)`}/><use href={`#${uid}-lentera`} x="322.0" y="300.0" width="30.0" height="58.0" /><path d="M0 200 L240 844 L0 844Z" fill={`url(#${uid}-gradCahaya)`} opacity=".13"/></g><g className={`${styles.a} ${styles.lapisDepan}`} filter={`url(#${uid}-blurDepan)`}><path d="M0 0 L64 0 C44 260 40 560 58 844 L0 844Z" fill="#17030a" opacity=".92"/><path d="M390 0 L326 0 C346 260 350 560 332 844 L390 844Z" fill="#17030a" opacity=".92"/><path d="M64 0 C44 260 40 560 58 844" stroke="#d9a94e" strokeWidth="2.4" fill="none" opacity=".8"/><path d="M326 0 C346 260 350 560 332 844" stroke="#d9a94e" strokeWidth="2.4" fill="none" opacity=".8"/><circle cx="78.0" cy="-4.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="78.0" cy="9.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="78.0" cy="22.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="78.0" cy="35.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="78.0" cy="48.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="78.0" cy="61.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="78.0" cy="74.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="78.0" cy="87.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="78.0" cy="100.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="-4.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="9.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="22.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="35.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="48.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="61.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="74.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="87.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="312.0" cy="100.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="91.0" cy="-4.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="91.0" cy="9.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="91.0" cy="22.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="91.0" cy="35.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="91.0" cy="48.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="91.0" cy="61.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="91.0" cy="74.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="91.0" cy="87.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="299.0" cy="-4.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="299.0" cy="9.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="299.0" cy="22.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="299.0" cy="35.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="299.0" cy="48.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="299.0" cy="61.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="299.0" cy="74.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="299.0" cy="87.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="104.0" cy="-4.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="104.0" cy="9.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="104.0" cy="22.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="104.0" cy="35.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="104.0" cy="48.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="104.0" cy="61.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="104.0" cy="74.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="286.0" cy="-4.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="286.0" cy="9.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="286.0" cy="22.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="286.0" cy="35.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="286.0" cy="48.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="286.0" cy="61.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="286.0" cy="74.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="117.0" cy="-4.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="117.0" cy="9.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="117.0" cy="22.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="117.0" cy="35.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="117.0" cy="48.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="117.0" cy="61.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="273.0" cy="-4.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="273.0" cy="9.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="273.0" cy="22.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="273.0" cy="35.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="273.0" cy="48.0" r="2.6" fill="#e8c476" opacity="0.95"/><circle cx="273.0" cy="61.0" r="2.6" fill="#e8c476" opacity="0.95"/></g>
-      <g className={`${styles.a} ${styles.tabiaKiri}`}><clipPath id={`${uid}-clipTabiaKiri`}><path d="M0 0 L201 0 C 181 180, 205 380, 179 560 C 165 680, 125 770, 120 844 L0 844 Z"/></clipPath><path d="M0 0 L201 0 C 181 180, 205 380, 179 560 C 165 680, 125 770, 120 844 L0 844 Z" fill={`url(#${uid}-gradTabia)`}/><g clipPath={`url(#${uid}-clipTabiaKiri)`}><path d="M14 -10 C 24 260, 4 560, 30 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M23 -10 C 33 260, 13 560, 39 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M42 -10 C 52 260, 32 560, 58 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M51 -10 C 61 260, 41 560, 67 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M70 -10 C 80 260, 60 560, 86 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M79 -10 C 89 260, 69 560, 95 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M98 -10 C 108 260, 88 560, 114 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M107 -10 C 117 260, 97 560, 123 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M126 -10 C 136 260, 116 560, 142 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M135 -10 C 145 260, 125 560, 151 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M152 -10 C 162 260, 142 560, 168 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M161 -10 C 171 260, 151 560, 177 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M176 -10 C 186 260, 166 560, 192 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M185 -10 C 195 260, 175 560, 201 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><use href={`#${uid}-siriahEmas`} x="31.0" y="120.0" width="42.0" height="60.0" opacity=".92"/><use href={`#${uid}-kaluakEmas`} x="92.0" y="93.0" width="52.0" height="54.0" opacity=".9"/><use href={`#${uid}-rebungEmas`} x="65.0" y="273.0" width="38.0" height="54.0" opacity=".92"/><use href={`#${uid}-siriahEmas`} x="129.0" y="240.0" width="42.0" height="60.0" opacity=".92"/><use href={`#${uid}-kaluakEmas`} x="20.0" y="443.0" width="52.0" height="54.0" opacity=".9"/><use href={`#${uid}-rebungEmas`} x="97.0" y="413.0" width="38.0" height="54.0" opacity=".92"/><use href={`#${uid}-siriahEmas`} x="139.0" y="530.0" width="42.0" height="60.0" opacity=".92"/><use href={`#${uid}-kaluakEmas`} x="44.0" y="613.0" width="52.0" height="54.0" opacity=".9"/><use href={`#${uid}-rebungEmas`} x="109.0" y="693.0" width="38.0" height="54.0" opacity=".92"/><rect x="0" y="742" width="390" height="102" fill="rgba(10,2,4,.45)"/><path d="M0 742 L390 742" stroke="#c9962e" strokeWidth="2.5"/><path d="M0 752 L390 752" stroke="#c9962e" strokeWidth="1" opacity=".7"/><use href={`#${uid}-rebung`} x="11.0" y="762.0" width="30.0" height="44.0" opacity="1"/><use href={`#${uid}-rebung`} x="46.5" y="762.0" width="30.0" height="44.0" opacity="1"/><use href={`#${uid}-rebung`} x="82.0" y="762.0" width="30.0" height="44.0" opacity="1"/><use href={`#${uid}-rebung`} x="117.5" y="762.0" width="30.0" height="44.0" opacity="1"/><use href={`#${uid}-rebung`} x="153.0" y="762.0" width="30.0" height="44.0" opacity="1"/><rect className={`${styles.a} ${styles.kilau}`} x="-260" y="-120" width="190" height="1100" fill={`url(#${uid}-gradKilau)`} transform="rotate(18 195 422)"/></g><path d="M201 0 C 181 180, 205 380, 179 560 C 165 680, 125 770, 120 844" stroke="rgba(0,0,0,.65)" strokeWidth="13" fill="none" opacity=".5"/><path d="M201 0 C 181 180, 205 380, 179 560 C 165 680, 125 770, 120 844" stroke="#d9a94e" strokeWidth="2.6" fill="none"/><circle cx="196" cy="40" r="2.6" fill="#e8c476"/><circle cx="190" cy="140" r="2.6" fill="#e8c476"/><circle cx="198" cy="250" r="2.6" fill="#e8c476"/><circle cx="203" cy="360" r="2.6" fill="#e8c476"/><circle cx="192" cy="470" r="2.6" fill="#e8c476"/><circle cx="178" cy="580" r="2.6" fill="#e8c476"/><circle cx="152" cy="690" r="2.6" fill="#e8c476"/><circle cx="128" cy="790" r="2.6" fill="#e8c476"/></g>
-      <g className={`${styles.a} ${styles.tabiaKanan}`}><clipPath id={`${uid}-clipTabiaKanan`}><path d="M390 0 L189 0 C 209 180, 185 380, 211 560 C 225 680, 265 770, 270 844 L390 844 Z"/></clipPath><path d="M390 0 L189 0 C 209 180, 185 380, 211 560 C 225 680, 265 770, 270 844 L390 844 Z" fill={`url(#${uid}-gradTabia)`}/><g clipPath={`url(#${uid}-clipTabiaKanan)`}><path d="M376 -10 C 366 260, 386 560, 360 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M367 -10 C 357 260, 377 560, 351 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M348 -10 C 338 260, 358 560, 332 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M339 -10 C 329 260, 349 560, 323 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M320 -10 C 310 260, 330 560, 304 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M311 -10 C 301 260, 321 560, 295 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M292 -10 C 282 260, 302 560, 276 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M283 -10 C 273 260, 293 560, 267 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M264 -10 C 254 260, 274 560, 248 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M255 -10 C 245 260, 265 560, 239 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M238 -10 C 228 260, 248 560, 222 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M229 -10 C 219 260, 239 560, 213 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><path d="M214 -10 C 204 260, 224 560, 198 854" stroke="rgba(0,0,0,.5)" strokeWidth="17" fill="none" opacity=".55"/><path d="M205 -10 C 195 260, 215 560, 189 854" stroke="rgba(255,190,110,.16)" strokeWidth="7" fill="none"/><use href={`#${uid}-siriahEmas`} x="317.0" y="120.0" width="42.0" height="60.0" opacity=".92"/><use href={`#${uid}-kaluakEmas`} x="246.0" y="93.0" width="52.0" height="54.0" opacity=".9"/><use href={`#${uid}-rebungEmas`} x="287.0" y="273.0" width="38.0" height="54.0" opacity=".92"/><use href={`#${uid}-siriahEmas`} x="219.0" y="240.0" width="42.0" height="60.0" opacity=".92"/><use href={`#${uid}-kaluakEmas`} x="318.0" y="443.0" width="52.0" height="54.0" opacity=".9"/><use href={`#${uid}-rebungEmas`} x="255.0" y="413.0" width="38.0" height="54.0" opacity=".92"/><use href={`#${uid}-siriahEmas`} x="209.0" y="530.0" width="42.0" height="60.0" opacity=".92"/><use href={`#${uid}-kaluakEmas`} x="294.0" y="613.0" width="52.0" height="54.0" opacity=".9"/><use href={`#${uid}-rebungEmas`} x="243.0" y="693.0" width="38.0" height="54.0" opacity=".92"/><rect x="0" y="742" width="390" height="102" fill="rgba(10,2,4,.45)"/><path d="M0 742 L390 742" stroke="#c9962e" strokeWidth="2.5"/><path d="M0 752 L390 752" stroke="#c9962e" strokeWidth="1" opacity=".7"/><use href={`#${uid}-rebung`} x="207.0" y="762.0" width="30.0" height="44.0" opacity="1"/><use href={`#${uid}-rebung`} x="242.5" y="762.0" width="30.0" height="44.0" opacity="1"/><use href={`#${uid}-rebung`} x="278.0" y="762.0" width="30.0" height="44.0" opacity="1"/><use href={`#${uid}-rebung`} x="313.5" y="762.0" width="30.0" height="44.0" opacity="1"/><use href={`#${uid}-rebung`} x="349.0" y="762.0" width="30.0" height="44.0" opacity="1"/><rect className={`${styles.a} ${styles.kilau}`} x="-260" y="-120" width="190" height="1100" fill={`url(#${uid}-gradKilau)`} transform="rotate(18 195 422)"/></g><path d="M189 0 C 209 180, 185 380, 211 560 C 225 680, 265 770, 270 844" stroke="rgba(0,0,0,.65)" strokeWidth="13" fill="none" opacity=".5"/><path d="M189 0 C 209 180, 185 380, 211 560 C 225 680, 265 770, 270 844" stroke="#d9a94e" strokeWidth="2.6" fill="none"/><circle cx="194" cy="40" r="2.6" fill="#e8c476"/><circle cx="200" cy="140" r="2.6" fill="#e8c476"/><circle cx="192" cy="250" r="2.6" fill="#e8c476"/><circle cx="187" cy="360" r="2.6" fill="#e8c476"/><circle cx="198" cy="470" r="2.6" fill="#e8c476"/><circle cx="212" cy="580" r="2.6" fill="#e8c476"/><circle cx="238" cy="690" r="2.6" fill="#e8c476"/><circle cx="262" cy="790" r="2.6" fill="#e8c476"/></g>
-      </svg>
-      <div className={styles.bingkai} aria-hidden="true">
-      <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><rect className={`${styles.a} ${styles.garisBingkai}`} x="12" y="12" width="366" height="820" rx="26" pathLength="100" fill="none" stroke="#d9a94e" strokeWidth="2.4"/><rect className={`${styles.a} ${styles.garisBingkai2}`} x="21" y="21" width="348" height="802" rx="20" pathLength="100" fill="none" stroke="rgba(233,196,106,.55)" strokeWidth="1.2"/><g className={`${styles.a} ${styles.sudutBingkai}`} transform=""><use href={`#${uid}-kaluakEmas`} x="14.0" y="14.0" width="40.0" height="41.0" opacity=".95"/></g><g className={`${styles.a} ${styles.sudutBingkai}`} transform="translate(752 0) scale(-1 1)"><use href={`#${uid}-kaluakEmas`} x="376.0" y="14.0" width="40.0" height="41.0" opacity=".95"/></g><g className={`${styles.a} ${styles.sudutBingkai}`} transform="translate(0 1660) scale(1 -1)"><use href={`#${uid}-kaluakEmas`} x="14.0" y="830.0" width="40.0" height="41.0" opacity=".95"/></g><g className={`${styles.a} ${styles.sudutBingkai}`} transform="translate(752 1660) scale(-1 -1)"><use href={`#${uid}-kaluakEmas`} x="376.0" y="830.0" width="40.0" height="41.0" opacity=".95"/></g></svg>
+      {/* Lapis background: rumah gadang + sawah bertingkat */}
+      <div className={styles.landscapeLayer} ref={landscapeRef} aria-hidden="true">
+        <div className={styles.landscapeLive}>
+          <Image
+            src="/templates/songket-minang/landscape-v2.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich}`}
+          />
+          <div className={styles.gadangGlowL} />
+          <div className={styles.gadangGlowR} />
+        </div>
       </div>
-      <section className={styles.panelWrap} aria-label="Panel nama mempelai" aria-hidden={phase === "cover"} inert={phase !== "settled" && !instantSettled}>
-      <div className={`${styles.panel} ${styles.a}`}>
-      <svg viewBox="0 0 340 492" aria-hidden="true"><ellipse cx="170" cy="246" rx="154" ry="212" fill="rgba(0,0,0,.5)"/><ellipse cx="170" cy="238" rx="151" ry="209" fill="#4a0d1a" stroke="#c9962e" strokeWidth="2.4"/><g transform="translate(170.0 41.0) rotate(0.0)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(203.3 46.7) rotate(13.8)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(234.6 63.6) rotate(27.7)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(262.2 90.5) rotate(41.5)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(284.4 126.1) rotate(55.4)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(300.0 168.1) rotate(69.2)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(308.0 214.3) rotate(83.1)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(308.0 261.7) rotate(96.9)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(300.0 307.9) rotate(110.8)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(284.4 349.9) rotate(124.6)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(262.2 385.5) rotate(138.5)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(234.6 412.4) rotate(152.3)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(203.3 429.3) rotate(166.2)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(170.0 435.0) rotate(180.0)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(136.7 429.3) rotate(193.8)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(105.4 412.4) rotate(207.7)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(77.8 385.5) rotate(221.5)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(55.6 349.9) rotate(235.4)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(40.0 307.9) rotate(249.2)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(32.0 261.7) rotate(263.1)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(32.0 214.3) rotate(276.9)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(40.0 168.1) rotate(290.8)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(55.6 126.1) rotate(304.6)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(77.8 90.5) rotate(318.5)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(105.4 63.6) rotate(332.3)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><g transform="translate(136.7 46.7) rotate(346.2)"><use href={`#${uid}-rebungBordir`} x="-10.5" y="-13.5" width="21.0" height="27.0" /></g><ellipse cx="170" cy="238" rx="125" ry="183" fill={`url(#${uid}-gradPanel)`} stroke="#c9962e" strokeWidth="2"/><ellipse cx="170" cy="238" rx="117" ry="175" fill="none" stroke="rgba(185,130,42,.55)" strokeWidth="1.2"/><use href={`#${uid}-bungaSuntiang`} x="96.0" y="24.0" width="30.0" height="30.0" /><use href={`#${uid}-bungaSuntiang`} x="125.5" y="17.5" width="30.0" height="30.0" /><use href={`#${uid}-bungaSuntiang`} x="155.0" y="11.0" width="30.0" height="30.0" /><use href={`#${uid}-bungaSuntiang`} x="184.5" y="17.5" width="30.0" height="30.0" /><use href={`#${uid}-bungaSuntiang`} x="214.0" y="24.0" width="30.0" height="30.0" /><use href={`#${uid}-bungaSuntiang`} x="80.9" y="54.9" width="28.2" height="28.2" /><use href={`#${uid}-bungaSuntiang`} x="105.9" y="50.6" width="28.2" height="28.2" /><use href={`#${uid}-bungaSuntiang`} x="130.9" y="46.2" width="28.2" height="28.2" /><use href={`#${uid}-bungaSuntiang`} x="155.9" y="41.9" width="28.2" height="28.2" /><use href={`#${uid}-bungaSuntiang`} x="180.9" y="46.2" width="28.2" height="28.2" /><use href={`#${uid}-bungaSuntiang`} x="205.9" y="50.6" width="28.2" height="28.2" /><use href={`#${uid}-bungaSuntiang`} x="230.9" y="54.9" width="28.2" height="28.2" /><use href={`#${uid}-bungaSuntiang`} x="65.9" y="87.9" width="26.3" height="26.3" /><use href={`#${uid}-bungaSuntiang`} x="88.6" y="84.6" width="26.3" height="26.3" /><use href={`#${uid}-bungaSuntiang`} x="111.4" y="81.4" width="26.3" height="26.3" /><use href={`#${uid}-bungaSuntiang`} x="134.1" y="78.1" width="26.3" height="26.3" /><use href={`#${uid}-bungaSuntiang`} x="156.9" y="74.9" width="26.3" height="26.3" /><use href={`#${uid}-bungaSuntiang`} x="179.6" y="78.1" width="26.3" height="26.3" /><use href={`#${uid}-bungaSuntiang`} x="202.4" y="81.4" width="26.3" height="26.3" /><use href={`#${uid}-bungaSuntiang`} x="225.1" y="84.6" width="26.3" height="26.3" /><use href={`#${uid}-bungaSuntiang`} x="247.9" y="87.9" width="26.3" height="26.3" /><path d="M111.0 39 Q 170 10 229.0 39" stroke="#b9822a" strokeWidth="2.4" fill="none"/><path d="M95.0 69 Q 170 40 245.0 69" stroke="#b9822a" strokeWidth="2.4" fill="none"/><path d="M79.0 101 Q 170 72 261.0 101" stroke="#b9822a" strokeWidth="2.4" fill="none"/><g className={styles.juraiSway} style={{ transformOrigin: "84px 96px" }}><circle cx="84.0" cy="102.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="84.0" cy="113.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="84.0" cy="124.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="84.0" cy="135.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="84.0" cy="146.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="84.0" cy="157.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="84.0" cy="168.0" r="2.4" fill="#e8c476" opacity="0.95"/></g><g className={styles.juraiSway} style={{ transformOrigin: "77px 96px" }}><circle cx="77.0" cy="102.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="77.0" cy="113.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="77.0" cy="124.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="77.0" cy="135.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="77.0" cy="146.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="77.0" cy="157.0" r="2.4" fill="#e8c476" opacity="0.95"/></g><g className={styles.juraiSway} style={{ transformOrigin: "70px 96px" }}><circle cx="70.0" cy="102.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="70.0" cy="113.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="70.0" cy="124.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="70.0" cy="135.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="70.0" cy="146.0" r="2.4" fill="#e8c476" opacity="0.95"/></g><g className={styles.juraiSway} style={{ transformOrigin: "256px 96px" }}><circle cx="256.0" cy="102.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="256.0" cy="113.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="256.0" cy="124.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="256.0" cy="135.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="256.0" cy="146.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="256.0" cy="157.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="256.0" cy="168.0" r="2.4" fill="#e8c476" opacity="0.95"/></g><g className={styles.juraiSway} style={{ transformOrigin: "263px 96px" }}><circle cx="263.0" cy="102.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="263.0" cy="113.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="263.0" cy="124.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="263.0" cy="135.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="263.0" cy="146.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="263.0" cy="157.0" r="2.4" fill="#e8c476" opacity="0.95"/></g><g className={styles.juraiSway} style={{ transformOrigin: "270px 96px" }}><circle cx="270.0" cy="102.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="270.0" cy="113.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="270.0" cy="124.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="270.0" cy="135.0" r="2.4" fill="#e8c476" opacity="0.95"/><circle cx="270.0" cy="146.0" r="2.4" fill="#e8c476" opacity="0.95"/></g></svg>
-      <div className={styles.panelIsi} style={panelIsiStyle}>
-      <p className={styles.panelMonogram} aria-hidden="true">{mono}</p>
-      <p className={styles.panelLabel}>Undangan Pernikahan</p>
-      <h2 ref={headingRef} tabIndex={-1} className={styles.panelNama} style={panelNameStyle} aria-label={`${props.brideName} dan ${props.groomName}`}><span aria-hidden="true">{props.brideName}</span> <span className={styles.dan} aria-hidden="true">&amp;</span> <span aria-hidden="true">{props.groomName}</span></h2>
-      <div className={styles.panelGaris} aria-hidden="true"></div>
-      <p className={styles.panelTanggal}>{props.day} · {props.displayDate}</p>
-      {props.city ? <p className={styles.panelTempat}>{props.city}</p> : null}
-      {props.showQrButton ? (
-      <button type="button" className={styles.qrBtn} onClick={(e) => { e.stopPropagation(); props.onShowQr(); }}>Tampilkan QR Check-in</button>
-      ) : null}
+
+      {/* Matahari pagi + sinar menyapu halaman */}
+      <div className={styles.sunGlow} ref={sunRef} aria-hidden="true" />
+      <div className={styles.sunRays} ref={raysRef} aria-hidden="true" />
+
+      {/* Lapis midground: bingkai (multiply, tengah krem) */}
+      <div className={styles.frameLayer} ref={frameRef} aria-hidden="true">
+        <div className={styles.frameLive}>
+          <Image
+            src="/templates/songket-minang/frame-v2.webp"
+            alt=""
+            fill
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateFrameRich}`}
+          />
+        </div>
       </div>
+
+      {/* Lapis foreground parallax: sudut songket empat penjuru */}
+      <div className={styles.fgLayer} ref={fgRef} aria-hidden="true">
+        <span className={`${styles.fgCorner} ${styles.fgTL}`} />
+        <span className={`${styles.fgCorner} ${styles.fgTR}`} />
+        <span className={`${styles.fgCorner} ${styles.fgBL}`} />
+        <span className={`${styles.fgCorner} ${styles.fgBR}`} />
       </div>
+
+      {/* Serbuk sari emas melayang */}
+      <div className={styles.moteField} aria-hidden="true">
+        {GOLD_MOTES.map((m, i) => (
+          <span
+            key={i}
+            className={styles.mote}
+            style={
+              {
+                left: m.left,
+                top: m.top,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDelay: m.delay,
+                animationDuration: m.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+
+      {/* Kelopak songket merah saat settled */}
+      <div className={styles.petalField} aria-hidden="true">
+        {SONGKET_PETALS.map((p, i) => (
+          <span
+            key={i}
+            className={styles.petal}
+            style={
+              {
+                left: p.left,
+                width: `${p.size}px`,
+                height: `${Math.round(p.size * 0.68)}px`,
+                background: p.color,
+                animationDelay: p.delay,
+                animationDuration: p.dur,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+
+      {/* Gerbang gonjong rumah gadang terbelah dari tengah */}
+      <div className={styles.gateWrap} ref={gateWrapRef} aria-hidden="true">
+        <div className={`${styles.gateHalf} ${styles.gateHalfL}`} ref={halfLRef}>
+          <Image
+            src="/templates/songket-minang/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+        <div className={`${styles.gateHalf} ${styles.gateHalfR}`} ref={halfRRef}>
+          <Image
+            src="/templates/songket-minang/threshold-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.plateRich} ${styles.gateImg}`}
+          />
+        </div>
+      </div>
+
+      {/* Celah cahaya garis tengah songket */}
+      <div className={styles.seamGlow} ref={seamRef} aria-hidden="true" />
+
+      {/* Kupu-kupu besar melintasi halaman rumah gadang (jalur Bezier) */}
+      <div className={styles.butterflyMain} ref={butterflyRef} aria-hidden="true">
+        <MinangButterfly />
+      </div>
+
+      {/* Kupu-kupu kecil menyusul */}
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className={styles.butterfly}
+          ref={(el) => {
+            butterfliesRef.current[i] = el;
+          }}
+          aria-hidden="true"
+        >
+          <MinangButterfly />
+        </div>
+      ))}
+
+      {/* Kupu-kupu ambient menetap di sekitar panel akhir */}
+      <div className={styles.ambientButterflies} aria-hidden="true">
+        {[styles.ambientButterfly1, styles.ambientButterfly2].map((cls, i) => (
+          <div key={i} className={cls}>
+            <MinangButterfly />
+          </div>
+        ))}
+      </div>
+
+      {/* Panel akhir frosted + border ganda daun/emas */}
+      <section
+        className={styles.panelWrap}
+        aria-label="Panel nama mempelai"
+        aria-hidden={phase === "cover"}
+        inert={phase !== "settled" && !instantSettled}
+      >
+        <div className={styles.oval} ref={ovalRef}>
+          <div className={styles.ovalSheen} aria-hidden="true" />
+
+          <svg
+            className={styles.ovalFrameSvg}
+            viewBox="0 0 280 460"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={`${uid}-emeraldGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#0b6e4f" />
+                <stop offset="45%" stopColor="#4a0d18" />
+                <stop offset="100%" stopColor="#0e9f6e" />
+              </linearGradient>
+              <linearGradient id={`${uid}-goldGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#e8a400" />
+                <stop offset="50%" stopColor="#f2b705" />
+                <stop offset="100%" stopColor="#d7263d" />
+              </linearGradient>
+            </defs>
+            <rect
+              ref={borderOuterRef}
+              x="5"
+              y="5"
+              width="270"
+              height="450"
+              rx="130"
+              ry="130"
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-emeraldGrad)`}
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+            <rect
+              ref={borderInnerRef}
+              x="12"
+              y="12"
+              width="256"
+              height="436"
+              rx="123"
+              ry="123"
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${uid}-goldGrad)`}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeDasharray="100"
+              strokeDashoffset="100"
+            />
+          </svg>
+
+          {/* Crest medali songket atas & bawah panel */}
+          <div className={styles.crestTop} ref={crestTopRef} aria-hidden="true">
+            <svg viewBox="0 0 64 26" fill="none">
+              <path d="M6 13H24M40 13H58" stroke="#0e9f6e" strokeWidth="2.6" strokeLinecap="round" />
+              <path d="M15 8.5V17.5M49 8.5V17.5" stroke="#e8a400" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M32 1L38.5 13L32 25L25.5 13Z" fill="#0b6e4f" stroke="#f2b705" strokeWidth="1.6" strokeLinejoin="round" />
+              <circle cx="32" cy="13" r="3" fill="#d7263d" />
+            </svg>
+          </div>
+          <div className={styles.crestBottom} ref={crestBottomRef} aria-hidden="true">
+            <svg viewBox="0 0 56 20" fill="none">
+              <path d="M4 10H21M35 10H52" stroke="#0e9f6e" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M28 1L33.5 10L28 19L22.5 10Z" fill="#0b6e4f" stroke="#f2b705" strokeWidth="1.4" strokeLinejoin="round" />
+              <circle cx="28" cy="10" r="2.4" fill="#d7263d" />
+            </svg>
+          </div>
+
+          <div className={styles.panelText} ref={panelTextRef}>
+            <p className={styles.pMono} aria-hidden="true">
+              <span className={styles.pM1}>{monoFirst}</span>
+              {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
+            </p>
+            <p className={styles.pKind}>Undangan Pernikahan</p>
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className={styles.pNames}
+              style={{ fontSize: panelNameSize }}
+              aria-label={`${props.brideName} dan ${props.groomName}`}
+            >
+              <span aria-hidden="true">{props.brideName}</span>{" "}
+              <span className={styles.amp} aria-hidden="true">
+                &amp;
+              </span>{" "}
+              <span aria-hidden="true">{props.groomName}</span>
+            </h2>
+            <div className={styles.pRuleWrap} aria-hidden="true">
+              <span className={styles.pRuleLine} />
+              <span className={styles.pRuleDiamond} />
+              <span className={styles.pRuleLine} />
+            </div>
+            <p className={styles.pDate}>
+              {props.day} · {props.displayDate}
+            </p>
+            {props.city ? <p className={styles.pPlace}>{props.city}</p> : null}
+            {props.showQrButton ? (
+              <button
+                type="button"
+                className={styles.qrBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  props.onShowQr();
+                }}
+              >
+                Tampilkan QR Check-in
+              </button>
+            ) : null}
+            <div className={styles.cardScrollHint} aria-hidden="true">
+              <span className={styles.scrollCapsule}>
+                <span className={styles.scrollDot} />
+              </span>
+            </div>
+          </div>
+        </div>
       </section>
-      <div className={`${styles.sampul} ${styles.a}`} inert={phase !== "cover"} aria-hidden={phase !== "cover"}>
-      <svg className={styles.adegan} viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect x="0" y="0" width="390" height="844" fill={`url(#${uid}-gradBeludru)`}/><circle cx="195" cy="290" r="195" fill={`url(#${uid}-gradCahaya)`} opacity=".4"/><path d="M-17.0 234 C 4.0 185.39999999999998, 38.5 109.4, 58 60 C 77.5 109.4, 112.0 185.39999999999998, 133.0 234 C 106.0 252, 10.0 252, -17.0 234Z" fill="rgba(12,2,6,.6)" stroke="rgba(217,169,78,.5)" strokeWidth="1.6"/><path d="M257.0 234 C 278.0 185.39999999999998, 312.5 109.4, 332 60 C 351.5 109.4, 386.0 185.39999999999998, 407.0 234 C 380.0 252, 284.0 252, 257.0 234Z" fill="rgba(12,2,6,.6)" stroke="rgba(217,169,78,.5)" strokeWidth="1.6"/><path d="M90.0 222 C 119.4 187.0, 167.7 127.0, 195 88 C 222.3 127.0, 270.6 187.0, 300.0 222 C 262.2 240, 127.8 240, 90.0 222Z" fill="rgba(12,2,6,.6)" stroke="rgba(217,169,78,.5)" strokeWidth="1.6"/><use href={`#${uid}-siriahEmas`} x="123.0" y="118.0" width="144.0" height="206.0" opacity=".2"/><use href={`#${uid}-kaluakEmas`} x="92.0" y="572.0" width="64.0" height="66.0" opacity=".38"/><use href={`#${uid}-kaluakEmas`} x="234.0" y="572.0" width="64.0" height="66.0" opacity=".38" transform="translate(532 0) scale(-1 1)"/><path d="M0 0 L98 0 C80 150 74 330 80 505 C86 655 122 772 186 820 L195 826 L195 844 L0 844Z" fill={`url(#${uid}-gradTabia)`} opacity=".97"/><path d="M390 0 L292 0 C310 150 316 330 310 505 C304 655 268 772 204 820 L195 826 L195 844 L390 844Z" fill={`url(#${uid}-gradTabia)`} opacity=".97"/><path d="M26 0 C 34 240, 42 520, 96 800" stroke="rgba(0,0,0,.5)" strokeWidth="13" fill="none" opacity=".5"/><path d="M34 0 C 42 240, 50 520, 104 800" stroke="rgba(255,190,110,.14)" strokeWidth="5" fill="none"/><path d="M52 0 C 60 240, 68 520, 122 800" stroke="rgba(0,0,0,.5)" strokeWidth="13" fill="none" opacity=".5"/><path d="M60 0 C 68 240, 76 520, 130 800" stroke="rgba(255,190,110,.14)" strokeWidth="5" fill="none"/><path d="M80 0 C 88 240, 96 520, 150 800" stroke="rgba(0,0,0,.5)" strokeWidth="13" fill="none" opacity=".5"/><path d="M88 0 C 96 240, 104 520, 158 800" stroke="rgba(255,190,110,.14)" strokeWidth="5" fill="none"/><path d="M364 0 C 356 240, 348 520, 294 800" stroke="rgba(0,0,0,.5)" strokeWidth="13" fill="none" opacity=".5"/><path d="M372 0 C 364 240, 356 520, 302 800" stroke="rgba(255,190,110,.14)" strokeWidth="5" fill="none"/><path d="M338 0 C 330 240, 322 520, 268 800" stroke="rgba(0,0,0,.5)" strokeWidth="13" fill="none" opacity=".5"/><path d="M346 0 C 338 240, 330 520, 276 800" stroke="rgba(255,190,110,.14)" strokeWidth="5" fill="none"/><path d="M310 0 C 302 240, 294 520, 240 800" stroke="rgba(0,0,0,.5)" strokeWidth="13" fill="none" opacity=".5"/><path d="M318 0 C 310 240, 302 520, 248 800" stroke="rgba(255,190,110,.14)" strokeWidth="5" fill="none"/><path d="M98 0 C80 150 74 330 80 505 C86 655 122 772 186 820 L195 826" stroke="#d9a94e" strokeWidth="2.6" fill="none"/><path d="M292 0 C310 150 316 330 310 505 C304 655 268 772 204 820 L195 826" stroke="#d9a94e" strokeWidth="2.6" fill="none"/><circle cx="90" cy="60" r="2.7" fill="#e8c476"/><circle cx="79" cy="190" r="2.7" fill="#e8c476"/><circle cx="76" cy="330" r="2.7" fill="#e8c476"/><circle cx="79" cy="470" r="2.7" fill="#e8c476"/><circle cx="94" cy="610" r="2.7" fill="#e8c476"/><circle cx="130" cy="725" r="2.7" fill="#e8c476"/><circle cx="172" cy="800" r="2.7" fill="#e8c476"/><circle cx="300" cy="60" r="2.7" fill="#e8c476"/><circle cx="311" cy="190" r="2.7" fill="#e8c476"/><circle cx="314" cy="330" r="2.7" fill="#e8c476"/><circle cx="311" cy="470" r="2.7" fill="#e8c476"/><circle cx="296" cy="610" r="2.7" fill="#e8c476"/><circle cx="260" cy="725" r="2.7" fill="#e8c476"/><circle cx="218" cy="800" r="2.7" fill="#e8c476"/><g className={styles.marawaSway} style={{ transformOrigin: "103px 144px" }}><g transform="translate(88 152) scale(1 1)"><rect x="-2" y="-14" width="35" height="5" rx="2.5" fill="#8a5a1d"/><path d="M0.0 -9 C 3.0 79, -3.0 162, 1.0 262 L 9.3 256 C 12.3 157, 6.3 79, 10.3 -9 Z" fill="#14100e" stroke="rgba(0,0,0,.35)" strokeWidth="1"/><path d="M10.3 -9 C 13.3 79, 7.3 162, 11.3 262 L 19.7 256 C 22.7 157, 16.7 79, 20.7 -9 Z" fill="#a41623" stroke="rgba(0,0,0,.35)" strokeWidth="1"/><path d="M20.7 -9 C 23.7 79, 17.7 162, 21.7 262 L 30.0 256 C 33.0 157, 27.0 79, 31.0 -9 Z" fill="#e3a008" stroke="rgba(0,0,0,.35)" strokeWidth="1"/><path d="M1 260 L 30 254" stroke="#d9a94e" strokeWidth="2"/><path d="M2.0 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="2.0" cy="272" r="1.8" fill="#d9a94e"/><path d="M6.5 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="6.5" cy="272" r="1.8" fill="#d9a94e"/><path d="M11.0 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="11.0" cy="272" r="1.8" fill="#d9a94e"/><path d="M15.5 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="15.5" cy="272" r="1.8" fill="#d9a94e"/><path d="M20.0 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="20.0" cy="272" r="1.8" fill="#d9a94e"/><path d="M24.5 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="24.5" cy="272" r="1.8" fill="#d9a94e"/><path d="M29.0 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="29.0" cy="272" r="1.8" fill="#d9a94e"/></g></g><g className={styles.marawaSway} style={{ transformOrigin: "287px 144px", animationDelay: "-2.4s" }}><g transform="translate(271 152) scale(1 1)"><rect x="-2" y="-14" width="35" height="5" rx="2.5" fill="#8a5a1d"/><path d="M0.0 -9 C 3.0 79, -3.0 162, 1.0 262 L 9.3 256 C 12.3 157, 6.3 79, 10.3 -9 Z" fill="#14100e" stroke="rgba(0,0,0,.35)" strokeWidth="1"/><path d="M10.3 -9 C 13.3 79, 7.3 162, 11.3 262 L 19.7 256 C 22.7 157, 16.7 79, 20.7 -9 Z" fill="#a41623" stroke="rgba(0,0,0,.35)" strokeWidth="1"/><path d="M20.7 -9 C 23.7 79, 17.7 162, 21.7 262 L 30.0 256 C 33.0 157, 27.0 79, 31.0 -9 Z" fill="#e3a008" stroke="rgba(0,0,0,.35)" strokeWidth="1"/><path d="M1 260 L 30 254" stroke="#d9a94e" strokeWidth="2"/><path d="M2.0 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="2.0" cy="272" r="1.8" fill="#d9a94e"/><path d="M6.5 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="6.5" cy="272" r="1.8" fill="#d9a94e"/><path d="M11.0 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="11.0" cy="272" r="1.8" fill="#d9a94e"/><path d="M15.5 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="15.5" cy="272" r="1.8" fill="#d9a94e"/><path d="M20.0 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="20.0" cy="272" r="1.8" fill="#d9a94e"/><path d="M24.5 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="24.5" cy="272" r="1.8" fill="#d9a94e"/><path d="M29.0 258 l0 12" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="29.0" cy="272" r="1.8" fill="#d9a94e"/></g></g><use href={`#${uid}-siriahEmas`} x="17.0" y="126.0" width="34.0" height="48.0" opacity=".85"/><use href={`#${uid}-kaluakEmas`} x="17.0" y="416.0" width="42.0" height="44.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="37.0" y="569.0" width="30.0" height="42.0" opacity=".85"/><use href={`#${uid}-siriahEmas`} x="339.0" y="126.0" width="34.0" height="48.0" opacity=".85"/><use href={`#${uid}-kaluakEmas`} x="331.0" y="416.0" width="42.0" height="44.0" opacity=".85"/><use href={`#${uid}-rebungEmas`} x="323.0" y="569.0" width="30.0" height="42.0" opacity=".85"/><path d="M0 800 L390 800" stroke="rgba(201,150,46,.65)" strokeWidth="1.6"/><use href={`#${uid}-rebung`} x="21.0" y="806.0" width="26.0" height="34.0" opacity="0.95"/><use href={`#${uid}-rebung`} x="61.2" y="806.0" width="26.0" height="34.0" opacity="0.95"/><use href={`#${uid}-rebung`} x="101.5" y="806.0" width="26.0" height="34.0" opacity="0.95"/><use href={`#${uid}-rebung`} x="141.8" y="806.0" width="26.0" height="34.0" opacity="0.95"/><use href={`#${uid}-rebung`} x="182.0" y="806.0" width="26.0" height="34.0" opacity="0.95"/><use href={`#${uid}-rebung`} x="222.2" y="806.0" width="26.0" height="34.0" opacity="0.95"/><use href={`#${uid}-rebung`} x="262.5" y="806.0" width="26.0" height="34.0" opacity="0.95"/><use href={`#${uid}-rebung`} x="302.8" y="806.0" width="26.0" height="34.0" opacity="0.95"/><use href={`#${uid}-rebung`} x="343.0" y="806.0" width="26.0" height="34.0" opacity="0.95"/><path d="M0 0 L390 0 L390 26 q -24.4 26 -48.75 0 q -24.4 26 -48.75 0 q -24.4 26 -48.75 0 q -24.4 26 -48.75 0 q -24.4 26 -48.75 0 q -24.4 26 -48.75 0 q -24.4 26 -48.75 0 q -24.4 26 -48.75 0 L0 0Z" fill="#57101f" stroke="#d9a94e" strokeWidth="2"/><path d="M16.0 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="16.0" cy="55" r="1.8" fill="#d9a94e"/><path d="M35.9 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="35.9" cy="55" r="1.8" fill="#d9a94e"/><path d="M55.8 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="55.8" cy="55" r="1.8" fill="#d9a94e"/><path d="M75.7 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="75.7" cy="55" r="1.8" fill="#d9a94e"/><path d="M95.6 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="95.6" cy="55" r="1.8" fill="#d9a94e"/><path d="M115.4 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="115.4" cy="55" r="1.8" fill="#d9a94e"/><path d="M135.3 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="135.3" cy="55" r="1.8" fill="#d9a94e"/><path d="M155.2 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="155.2" cy="55" r="1.8" fill="#d9a94e"/><path d="M175.1 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="175.1" cy="55" r="1.8" fill="#d9a94e"/><path d="M195.0 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="195.0" cy="55" r="1.8" fill="#d9a94e"/><path d="M214.9 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="214.9" cy="55" r="1.8" fill="#d9a94e"/><path d="M234.8 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="234.8" cy="55" r="1.8" fill="#d9a94e"/><path d="M254.7 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="254.7" cy="55" r="1.8" fill="#d9a94e"/><path d="M274.6 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="274.6" cy="55" r="1.8" fill="#d9a94e"/><path d="M294.4 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="294.4" cy="55" r="1.8" fill="#d9a94e"/><path d="M314.3 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="314.3" cy="55" r="1.8" fill="#d9a94e"/><path d="M334.2 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="334.2" cy="55" r="1.8" fill="#d9a94e"/><path d="M354.1 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="354.1" cy="55" r="1.8" fill="#d9a94e"/><path d="M374.0 40 l0 13" stroke="#d9a94e" strokeWidth="1.6"/><circle cx="374.0" cy="55" r="1.8" fill="#d9a94e"/><circle cx="159.0" cy="-2.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="159.0" cy="10.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="159.0" cy="22.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="177.0" cy="-2.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="177.0" cy="10.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="177.0" cy="22.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="177.0" cy="34.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="195.0" cy="-2.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="195.0" cy="10.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="195.0" cy="22.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="195.0" cy="34.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="195.0" cy="46.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="213.0" cy="-2.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="213.0" cy="10.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="213.0" cy="22.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="213.0" cy="34.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="231.0" cy="-2.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="231.0" cy="10.0" r="2.4" fill="#e8c476" opacity="0.85"/><circle cx="231.0" cy="22.0" r="2.4" fill="#e8c476" opacity="0.85"/><use href={`#${uid}-rebung`} x="143.0" y="548.0" width="30.0" height="42.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="180.0" y="548.0" width="30.0" height="42.0" opacity="0.9"/><use href={`#${uid}-rebung`} x="217.0" y="548.0" width="30.0" height="42.0" opacity="0.9"/><circle cx="169.0" cy="596.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="169.0" cy="607.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="169.0" cy="618.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="169.0" cy="629.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="195.0" cy="596.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="195.0" cy="607.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="195.0" cy="618.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="195.0" cy="629.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="221.0" cy="596.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="221.0" cy="607.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="221.0" cy="618.0" r="2.3" fill="#e8c476" opacity="0.9"/><circle cx="221.0" cy="629.0" r="2.3" fill="#e8c476" opacity="0.9"/><ellipse cx="195" cy="420" rx="148" ry="272" fill="rgba(10,2,5,.34)"/>
-      </svg>
-      <div className={styles.sampulIsi}>
-      <div className={styles.monogram} aria-hidden="true">
-      <span className={`${styles.huruf} ${styles.hurufR}`}>{monoSecond}</span>
-      <span className={`${styles.huruf} ${styles.hurufS}`}>{monoFirst}</span>
-      <span className={styles.belahKetupat}></span>
-      </div>
-      <p className={styles.pembuka}>{props.eyebrow}</p>
-      <p className={styles.namaMempelai} style={coverNameStyle}>{props.brideName} <span className={styles.dan}>&amp;</span> {props.groomName}</p>
-      <div className={styles.garisOrnamen} aria-hidden="true"><i></i></div>
-      <p className={styles.tanggalSampul}>{props.day} · {props.displayDate}</p>
-      <div className={styles.medaliSampul} aria-hidden="true" style={medaliStyle}>
-      <svg viewBox="0 0 120 120" width="100%" height="100%">
-      <circle cx="60" cy="60" r="52" fill="rgba(20,3,8,.5)" stroke="#d9a94e" strokeWidth="2"/>
-      <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(233,196,106,.5)" strokeWidth="1.2"/>
-      <use href={`#${uid}-siriahEmas`} x="38" y="28" width="44" height="64"/>
-      </svg>
-      </div>
-      <div className={styles.kepada}>Kepada Bapak/Ibu/Saudara/i<br />
-      <span className={styles.namaTamu}>{props.guestName}</span>
-      </div>
-      <button type="button" className={styles.tombolBuka} onClick={(e) => { e.stopPropagation(); props.onOpen(); }}>Buka Undangan</button>
-      </div>
+
+      {/* Sampul terkunci: rumah gadang + sawah bertingkat, bingkai multiply,
+          teks berkumpul di tengah layar seperti Sogan */}
+      <div
+        className={styles.coverScreen}
+        ref={coverRef}
+        inert={phase !== "cover"}
+        aria-hidden={phase !== "cover"}
+      >
+        <div className={styles.coverArt} aria-hidden="true">
+          <Image
+            src="/templates/songket-minang/landscape-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgLandscape}`}
+          />
+          <Image
+            src="/templates/songket-minang/frame-v2.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 480px) 100vw, 430px"
+            className={`${styles.plateImg} ${styles.coverBgFrame}`}
+          />
+        </div>
+        <div className={styles.coverScrim} aria-hidden="true" />
+        <div className={styles.coverText}>
+          <div className={styles.coverTopBlock}>
+            <p className={styles.coverMono} aria-hidden="true">
+              <span className={styles.m1}>{monoFirst}</span>
+              <span className={styles.m2}>{monoSecond}</span>
+            </p>
+            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p
+              className={styles.coverNames}
+              style={{ "--coverNameSize": coverNameSize } as CSSProperties}
+            >
+              {props.brideName}{" "}
+              <span className={styles.amp}>&amp;</span> {props.groomName}
+            </p>
+            <p className={styles.coverTo}>Kepada Bapak/Ibu/Saudara/i</p>
+            <p className={styles.coverGuest}>{props.guestName}</p>
+          </div>
+          <button
+            className={styles.openBtn}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onOpen();
+            }}
+          >
+            <span className={styles.openBtnSheen} aria-hidden="true" />
+            Buka Undangan
+          </button>
+        </div>
       </div>
 
-      <p className={styles.scrollHint} aria-hidden="true">Gulir ke bawah</p>
+      <div className={styles.vignette} aria-hidden="true" />
+      <div className={styles.grain} aria-hidden="true" />
       {phase === "playing" && !instantSettled ? (
-        <button className={styles.skipBtn} type="button" onClick={(e) => { e.stopPropagation(); props.onSkip(); }}>Lewati</button>
+        <button
+          className={styles.skipBtn}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            props.onSkip();
+          }}
+        >
+          Lewati
+        </button>
       ) : null}
     </section>
   );

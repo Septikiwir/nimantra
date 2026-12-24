@@ -112,7 +112,7 @@ test("Editorial Gading versi baru: aset, stage, body, tempo", () => {
 
   // Wiring engine: body khusus + tempo wekita, Monogram tetap long.
   assert.ok(engine.includes('variant === "editorial-gading" ? (\n        <EditorialBody'), "cabang body editorial hilang");
-  assert.match(engine, /const longProto = variant === "monogram-sakinah";/);
+  assert.ok(!engine.includes("longProto"), "tempo lama Monogram harus pensiun");
   assert.match(engine, /variant === "angin-samudra" \|\| variant === "editorial-gading"/);
   assert.match(engine, /wekitaProto \? 8900/);
   assert.match(engine, /wekitaProto \? 9500/);
