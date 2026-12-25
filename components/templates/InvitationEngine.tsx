@@ -2101,19 +2101,22 @@ export default function InvitationEngine({
       };
       requestAnimationFrame(tick);
     };
+    const reveal = (el: HTMLElement) => {
+      if (el.getAttribute("data-visible") === "true") return;
+      el.setAttribute("data-visible", "true");
+      io.unobserve(el);
+      countUp(el);
+      // Jeda hanya untuk kemunculan; sesudahnya dibersihkan agar
+      // hover/fokus elemen tidak ikut tertunda.
+      const delayMs =
+        Number.parseFloat(el.style.getPropertyValue("--reveal-delay") || "0") * 1000;
+      window.setTimeout(() => el.style.removeProperty("--reveal-delay"), delayMs + 1100);
+    };
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          const el = entry.target as HTMLElement;
-          el.setAttribute("data-visible", "true");
-          io.unobserve(el);
-          countUp(el);
-          // Jeda hanya untuk kemunculan; sesudahnya dibersihkan agar
-          // hover/fokus elemen tidak ikut tertunda.
-          const delayMs =
-            Number.parseFloat(el.style.getPropertyValue("--reveal-delay") || "0") * 1000;
-          window.setTimeout(() => el.style.removeProperty("--reveal-delay"), delayMs + 1100);
+          reveal(entry.target as HTMLElement);
         }
       },
       { threshold: 0.1, rootMargin: "0px 0px -20% 0px" }
@@ -2121,7 +2124,29 @@ export default function InvitationEngine({
     main.querySelectorAll("[data-reveal]").forEach((el) => {
       if (el.getAttribute("data-visible") !== "true") io.observe(el);
     });
-    return () => io.disconnect();
+    // Pengaman ujung halaman (audit footer 2026-12-25): elemen di
+    // 20% terbawah layar tidak pernah masuk zona pemicu rootMargin
+    // -20% saat scroll sudah mentok — kredit footer "Undangan
+    // digital oleh" + logo Ulemika persis di zona itu (terukur
+    // 10px di bawah batas zona di layar 390x844), jadi kalau tamu
+    // swipe cepat langsung ke bawah, kredit itu terkunci opacity 0
+    // selamanya. Begitu scroll mentok di ujung dokumen, semua
+    // elemen yang belum muncul dimunculkan.
+    const revealAtBottom = () => {
+      const doc = document.documentElement;
+      if (window.innerHeight + window.scrollY < doc.scrollHeight - 2) return;
+      main
+        .querySelectorAll<HTMLElement>("[data-reveal]:not([data-visible='true'])")
+        .forEach(reveal);
+    };
+    revealAtBottom();
+    window.addEventListener("scroll", revealAtBottom, { passive: true });
+    window.addEventListener("resize", revealAtBottom);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", revealAtBottom);
+      window.removeEventListener("resize", revealAtBottom);
+    };
   }, [preview, demo, opened, ta, taUnlocked, wishes.length]);
 
   // Sampul terkunci di permukaan tamu: halaman tidak bisa di-scroll

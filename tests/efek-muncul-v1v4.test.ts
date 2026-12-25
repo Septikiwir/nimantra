@@ -84,6 +84,22 @@ test("engine menandai tiap elemen per section dengan jeda berurutan", () => {
   assert.match(engine, /\(now - start\) \/ 1200/);
   // Card profil engine generik memakai varian scale.
   assert.match(engine, /styles\.personCard\} data-reveal="scale"/);
+  // Pengaman ujung halaman (audit footer 2026-12-25): kredit
+  // footer "Undangan digital oleh" + logo berada di 20% terbawah
+  // layar saat scroll mentok, di luar zona pemicu rootMargin -20%,
+  // jadi scroll mentok harus memunculkan elemen yang tersisa agar
+  // kredit itu tidak terkunci opacity 0.
+  assert.match(engine, /const revealAtBottom = \(\) => \{/);
+  assert.match(
+    engine,
+    /window\.innerHeight \+ window\.scrollY < doc\.scrollHeight - 2/
+  );
+  assert.match(
+    engine,
+    /querySelectorAll<HTMLElement>\("\[data-reveal\]:not\(\[data-visible='true'\]\)"\)/
+  );
+  assert.match(engine, /window\.addEventListener\("scroll", revealAtBottom/);
+  assert.match(engine, /window\.removeEventListener\("scroll", revealAtBottom\)/);
 });
 
 test("card profil scale dan angka tanggal count-up di 20 body", () => {
