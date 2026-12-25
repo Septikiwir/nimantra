@@ -213,7 +213,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             </div>
           </section>
 
-          {/* ─── Harga: 3 paket ringkas ─── */}
+          {/* ─── Harga: card paket seperti sebelumnya ─── */}
           <section id="harga" className={styles.section}>
             <div className={styles.container}>
               <div style={{ textAlign: "center" }}>
@@ -233,20 +233,29 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   return (
                     <article
                       key={pkg.name}
-                      className={styles.packageCard}
+                      className={`${styles.packageCard} ${pkg.highlighted ? styles.packageHot : ""}`}
                     >
-                      <h3 style={{ fontSize: "1.65rem", margin: 0 }}>{pkg.name}</h3>
-                      <p className={styles.packageDifferentiator}>
-                        {PACKAGE_DIFFERENTIATORS[i] ?? pkg.description}
-                      </p>
-                      <p className={styles.packagePrice}>
+                      {pkg.highlighted && (
+                        <div className={styles.packageShineWrap} aria-hidden="true">
+                          <span className={styles.packageShineBeam} />
+                        </div>
+                      )}
+                      <h3 style={{ fontSize: "1.65rem", margin: 0, position: "relative", zIndex: 2 }}>{pkg.name}</h3>
+                      <p className={styles.packagePrice} style={{ position: "relative", zIndex: 2 }}>
                         {pkg.price}
                         {pkg.period && <span className={styles.packagePeriod}>{pkg.period}</span>}
+                      </p>
+                      <p
+                        className={`${styles.packageDesc} ${styles.packageDifferentiator}`}
+                        style={{ position: "relative", zIndex: 2 }}
+                      >
+                        {PACKAGE_DIFFERENTIATORS[i] ?? pkg.description}
                       </p>
                       {intent && publicSignupEnabled() ? (
                         <a
                           href={`/login?intent=${intent}`}
-                          className={styles.btnPrimary}
+                          className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                          style={{ position: "relative", zIndex: 2 }}
                         >
                           Pesan Paket Ini →
                         </a>
@@ -261,11 +270,17 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                           }
                           target={whatsapp ? waTarget : undefined}
                           rel={whatsapp ? waRel : undefined}
-                          className={styles.btnPrimary}
+                          className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                          style={{ position: "relative", zIndex: 2 }}
                         >
                           Pesan Paket Ini →
                         </a>
                       )}
+                      <ul className={styles.packageList} style={{ position: "relative", zIndex: 2 }}>
+                        {pkg.features.map((f, j) => (
+                          <li key={j}>{f}</li>
+                        ))}
+                      </ul>
                     </article>
                   );
                 })}

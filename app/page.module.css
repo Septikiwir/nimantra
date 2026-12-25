@@ -2272,7 +2272,7 @@
   overflow: visible;
 }
 
-.packageHot :is(h3, .packagePrice, .packageDesc, .packageList) {
+.packageHot :is(h3, .packagePrice, .packageDesc, .packageList, .packageDifferentiator) {
   color: var(--rm-white);
 }
 

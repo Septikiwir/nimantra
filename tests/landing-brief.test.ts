@@ -70,10 +70,15 @@ test("dokumen CMS lama dimigrasi ke brief baru", () => {
 
 test("yang tidak ada di list brief di-take out dari landing", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
-  // Panel simulasi hero, subtitle hero, daftar fitur paket, chips CTA lama.
+  // Panel simulasi hero, subtitle hero, chips CTA lama.
   assert.doesNotMatch(client, /heroStage|Daftar Tamu Terbaru|Personalisasi Tamu|Undangan Aktif/);
   assert.doesNotMatch(client, /heroSub|content\.hero\.subtitle/);
-  assert.doesNotMatch(client, /packageList|packageHot/);
+  // Card paket dikembalikan seperti sebelumnya: paket tengah menonjol
+  // (packageHot + shine), daftar fitur tampil lagi, tanpa label BEST CHOICE.
+  assert.match(client, /packageHot/);
+  assert.match(client, /packageShineWrap/);
+  assert.match(client, /packageList/);
+  assert.match(client, /pkg\.features\.map/);
   assert.doesNotMatch(client, /LandingCta/);
   // Announcement bar dan tautan Portofolio ke section yang sudah tidak ada.
   assert.doesNotMatch(chrome, /announceBar|Pembaruan Terbaru/);
