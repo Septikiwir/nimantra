@@ -5333,9 +5333,22 @@
   font-weight: 800;
 }
 @media (max-width: 720px) {
+  /* Mobile: pil rata kiri dalam 2 kolom, jadi 3 baris mulai dari kiri
+     yang sama (permintaan user 2026-12-26), bukan tiap baris di tengah. */
+  .packageAll {
+    text-align: left;
+  }
+  .packageAllList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: start;
+  }
   .packageAllItem {
-    font-size: 0.9rem;
-    padding: 8px 14px 8px 9px;
+    justify-content: flex-start;
+    gap: 6px;
+    font-size: 0.85rem;
+    padding: 8px 10px 8px 8px;
+    white-space: nowrap;
   }
 }
 .faqStaticList {

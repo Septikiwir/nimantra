@@ -145,6 +145,17 @@ test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", 
   assert.doesNotMatch(packageAllBlock, /background|border|box-shadow|border-radius/);
   assert.doesNotMatch(cssAll, /\.packageAllLabel/);
   assert.doesNotMatch(client, /packageAllLine/);
+  // Mobile: pil rata kiri 2 kolom x 3 baris, kiri yang sama tiap baris
+  // (permintaan user 2026-12-26), bukan tiap baris di tengah.
+  const packageAllMobile =
+    cssAll.match(/@media \(max-width: 720px\) \{\s*\/\* Mobile: pil rata kiri[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.ok(packageAllMobile, "blok mobile .packageAll ada");
+  assert.match(packageAllMobile, /\.packageAll \{\s*text-align: left;/);
+  assert.match(
+    packageAllMobile,
+    /\.packageAllList \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*justify-content: start;/,
+  );
+  assert.match(packageAllMobile, /\.packageAllItem \{\s*justify-content: flex-start;/);
   assert.ok(client.indexOf("packageAll") < client.indexOf("packageGrid"));
   const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
   assert.deepEqual(sederhana.features, [
