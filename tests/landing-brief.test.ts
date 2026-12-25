@@ -59,12 +59,22 @@ test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", (
   assert.doesNotMatch(client, /perpanjangan masa aktif|metode pembayaran resmi|Bagaimana cara pembayarannya|Berapa lama undangan saya aktif/);
 });
 
-test("CTA penutup tanpa ilustrasi + form langsung ke WhatsApp + strip vendor", () => {
-  // CTA penutup homepage sederhana seperti gambar user: tanpa ilustrasi
-  // panel biru, judul "Siap dibuatkan sampai siap dibagikan?", form
-  // langsung di CTA, strip vendor satu baris di bawahnya.
+test("CTA penutup panel biru tanpa ilustrasi + form langsung ke WhatsApp + strip vendor", () => {
+  // CTA penutup homepage style panel biru besar seperti gambar user,
+  // tanpa ilustrasi; kata-kata dipertahankan: judul "Siap dibuatkan
+  // sampai siap dibagikan?" + teks pendukung, form WhatsApp sebagai
+  // kartu putih di dalam panel, strip vendor satu baris di bawahnya.
   assert.doesNotMatch(client, /<LandingCta/);
+  assert.doesNotMatch(client, /preFooterArt|preFooterPill/);
+  assert.match(client, /ctaFormPanel/);
   assert.match(client, /Siap dibuatkan sampai siap dibagikan\?/);
+  assert.match(client, /Ceritakan tanggal, tema, dan kebutuhanmu lewat form ini/);
+  const ctaCss = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const panel = ctaCss.slice(ctaCss.indexOf(".ctaFormPanel {"), ctaCss.indexOf(".ctaFormTitle {"));
+  assert.match(panel, /background: var\(--rm-blue-600\)/);
+  assert.match(panel, /border-radius: var\(--rm-radius-lg\)/);
+  const formCard = ctaCss.slice(ctaCss.indexOf(".ctaForm {"), ctaCss.indexOf(".ctaForm .formFieldFull"));
+  assert.match(formCard, /background: var\(--rm-white\)/);
   assert.match(client, /<CtaWhatsappForm content=\{content\} \/>/);
   assert.match(client, /vendorStrip/);
   assert.match(client, /program vendor/);

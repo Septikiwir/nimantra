@@ -427,15 +427,25 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             />
           </section>
 
-          {/* ─── CTA penutup: tanpa ilustrasi, kata-kata sederhana,
-              form langsung di CTA yang mengarahkan ke WhatsApp ─── */}
+          {/* ─── CTA penutup: style panel biru besar seperti halaman lain,
+              tanpa ilustrasi; kata-kata dan form WhatsApp dipertahankan,
+              form tampil sebagai kartu putih di dalam panel ─── */}
           <section id="konsultasi" className={styles.ctaFormSection}>
             <div className={styles.container}>
-              <h2 className={styles.ctaFormTitle}>
-                Siap dibuatkan sampai siap dibagikan?
-              </h2>
-              <div className={styles.ctaForm}>
-                <CtaWhatsappForm content={content} />
+              <div className={styles.ctaFormPanel}>
+                <div>
+                  <h2 className={styles.ctaFormTitle}>
+                    Siap dibuatkan sampai siap dibagikan?
+                  </h2>
+                  <p className={styles.ctaFormSub}>
+                    Ceritakan tanggal, tema, dan kebutuhanmu lewat form ini.
+                    Kami bantu pilihkan desain yang tepat dan buatkan
+                    undangannya sampai siap dibagikan ke tamu-tamumu.
+                  </p>
+                </div>
+                <div className={styles.ctaForm}>
+                  <CtaWhatsappForm content={content} />
+                </div>
               </div>
             </div>
           </section>

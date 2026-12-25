@@ -5582,26 +5582,48 @@
   color: #3c4454;
   line-height: 1.7;
 }
-/* CTA penutup homepage: putih, judul tengah, form WhatsApp di tengah. */
+/* CTA penutup homepage: style panel biru besar seperti halaman lain
+   (preFooterCard), tanpa ilustrasi; judul + teks pendukung putih di kiri,
+   form WhatsApp sebagai kartu putih di kanan, panel menimpa transisi
+   krem ke navy footer. */
 .ctaFormSection {
-  background: var(--rm-white);
-  padding: 88px 0 72px;
+  background: linear-gradient(180deg, var(--rm-beige-100) 0, var(--rm-beige-100) 220px, var(--rm-navy-900) 220px, var(--rm-navy-900) 100%);
+  padding: 72px 0 56px;
+}
+.ctaFormPanel {
+  background: var(--rm-blue-600);
+  color: var(--rm-white);
+  border-radius: var(--rm-radius-lg);
+  padding: 56px 52px;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 48px;
+  align-items: center;
+  box-shadow: 0 24px 56px rgba(0, 10, 30, 0.22);
 }
 .ctaFormTitle {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-size: clamp(2.35rem, 4vw, 3.6rem);
   font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.04rem;
-  color: var(--rm-neutral-90);
-  text-align: center;
-  margin: 0 auto 36px;
-  max-width: 56rem;
+  letter-spacing: -0.02em;
+  color: var(--rm-white);
+  margin: 0 0 18px;
+}
+.ctaFormSub {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 30rem;
 }
 .ctaForm {
-  max-width: 760px;
-  margin-inline: auto;
+  background: var(--rm-white);
+  color: var(--rm-navy-900);
+  border-radius: 20px;
+  padding: 28px;
   text-align: left;
+  box-shadow: 0 18px 40px rgba(0, 10, 30, 0.2);
 }
 .ctaForm .formFieldFull {
   grid-column: 1 / -1;
@@ -5612,22 +5634,37 @@
   color: #555c69;
   text-align: center;
 }
+@media (max-width: 900px) {
+  .ctaFormPanel {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 36px 28px;
+  }
+}
 @media (max-width: 720px) {
   .ctaFormSection {
-    padding: 56px 0 48px;
+    background: linear-gradient(180deg, var(--rm-beige-100) 0, var(--rm-beige-100) 140px, var(--rm-navy-900) 140px, var(--rm-navy-900) 100%);
+    padding: 48px 0 40px;
+  }
+  .ctaFormPanel {
+    padding: 32px 22px;
+  }
+  .ctaForm {
+    padding: 22px 18px;
   }
 }
 .vendorStrip {
-  padding: 26px 0 34px;
+  background: var(--rm-navy-900);
+  padding: 4px 0 40px;
   text-align: center;
 }
 .vendorStripText {
   margin: 0;
   font-size: 1rem;
-  color: #2b3344;
+  color: rgba(255, 255, 255, 0.85);
 }
 .vendorStripLink {
-  color: #0156fc;
+  color: #9ec1ff;
   font-weight: 700;
   text-decoration: none;
 }
