@@ -133,7 +133,6 @@
 .sectionDecorBL {
   bottom: 14px;
   left: -34px;
-  transform: rotate(180deg);
 }
 
 .decorLight {
@@ -196,7 +195,7 @@
   left: 50%;
   bottom: 10px;
   width: 50%;
-  aspect-ratio: 880 / 543;
+  aspect-ratio: 760 / 306;
   transform: translateX(-50%);
   background: url("/templates/taman-sage/elements/sage-crown-cut.webp") center bottom / contain no-repeat;
   opacity: 0.84;
@@ -207,7 +206,7 @@
   left: 50%;
   bottom: 24px;
   width: 38%;
-  aspect-ratio: 880 / 543;
+  aspect-ratio: 760 / 306;
   transform: translateX(-50%);
   background: url("/templates/taman-sage/elements/sage-crown-cut.webp") center bottom / contain no-repeat;
   opacity: 0.72;
@@ -218,7 +217,7 @@
   left: 50%;
   bottom: 8px;
   width: 44%;
-  aspect-ratio: 880 / 543;
+  aspect-ratio: 760 / 306;
   transform: translateX(-50%);
   background: url("/templates/taman-sage/elements/sage-crown-cut.webp") center bottom / contain no-repeat;
   opacity: 0.28;
@@ -229,10 +228,10 @@
   right: 2px;
   bottom: 2px;
   width: 144px;
-  aspect-ratio: 880 / 780;
-  transform: scaleY(-1);
+  aspect-ratio: 760 / 552;
   background: url("/templates/taman-sage/elements/sage-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.15;
+  transform: scaleX(-1);
 }
 
 .cardChapterNum {
@@ -281,18 +280,18 @@
   top: -2px;
   right: -2px;
   width: 138px;
-  aspect-ratio: 880 / 780;
+  aspect-ratio: 760 / 552;
   background: url("/templates/taman-sage/elements/sage-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.95;
   filter: drop-shadow(0 8px 18px rgba(18, 9, 4, 0.34));
+  transform: rotate(180deg);
 }
 
 .elemSageBLDark {
   bottom: -2px;
   left: -2px;
   width: 128px;
-  aspect-ratio: 880 / 780;
-  transform: rotate(180deg);
+  aspect-ratio: 760 / 552;
   background: url("/templates/taman-sage/elements/sage-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.9;
   filter: drop-shadow(0 8px 16px rgba(18, 9, 4, 0.32));
@@ -302,28 +301,28 @@
   top: -2px;
   left: -4px;
   width: 126px;
-  aspect-ratio: 880 / 780;
-  transform: scaleX(-1);
+  aspect-ratio: 760 / 552;
   background: url("/templates/taman-sage/elements/sage-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.88;
   filter: drop-shadow(0 8px 16px rgba(18, 9, 4, 0.28));
+  transform: scaleY(-1);
 }
 
 .elemSageSmallTR {
   top: -2px;
   right: -4px;
   width: 108px;
-  aspect-ratio: 880 / 780;
+  aspect-ratio: 760 / 552;
   background: url("/templates/taman-sage/elements/sage-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.74;
+  transform: rotate(180deg);
 }
 
 .elemSageBL {
   bottom: -2px;
   left: -4px;
   width: 118px;
-  aspect-ratio: 880 / 780;
-  transform: rotate(180deg);
+  aspect-ratio: 760 / 552;
   background: url("/templates/taman-sage/elements/sage-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.76;
 }
@@ -342,7 +341,7 @@
 .elemCrownTopBar {
   display: block;
   width: 168px;
-  aspect-ratio: 880 / 543;
+  aspect-ratio: 760 / 306;
   margin-bottom: -16px;
   background: url("/templates/taman-sage/elements/sage-crown-cut.webp") center bottom / contain no-repeat;
   filter: drop-shadow(0 4px 10px rgba(35, 68, 52, 0.16));

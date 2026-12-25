@@ -327,7 +327,7 @@
 .fgCorner {
   position: absolute;
   width: 46cqw;
-  aspect-ratio: 1;
+  aspect-ratio: 612 / 657;
   background: url("/templates/mihrab-zamrud/elements/bougainvillea-corner-cut.webp") center / contain no-repeat;
   filter: saturate(1.08);
 }

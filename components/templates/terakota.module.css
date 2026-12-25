@@ -331,10 +331,10 @@
   background: url("/templates/terakota-rustic/elements/sunflower-corner-cut.webp") center / contain no-repeat;
   filter: saturate(1.08);
 }
-.fgTL { left: -6cqw; top: -6cqw; }
-.fgTR { right: -6cqw; top: -6cqw; transform: scaleX(-1); }
-.fgBL { left: -6cqw; bottom: -6cqw; transform: scaleY(-1); }
-.fgBR { right: -6cqw; bottom: -6cqw; transform: scale(-1, -1); }
+.fgTL { left: -6cqw; top: -6cqw; transform: scaleX(-1); }
+.fgTR { right: -6cqw; top: -6cqw; }
+.fgBL { left: -6cqw; bottom: -6cqw; transform: scaleX(-1); }
+.fgBR { right: -6cqw; bottom: -6cqw; }
 
 /* Belahan gerbang lengkung terakota */
 .gateWrap {

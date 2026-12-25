@@ -316,6 +316,7 @@
   right: -4px;
   width: 108px;
   aspect-ratio: 1;
+  transform: scaleX(-1);
   background: url("/templates/monogram-sakinah/elements/jasmine-corner-cut.webp") left top / contain no-repeat;
   opacity: 0.74;
 }

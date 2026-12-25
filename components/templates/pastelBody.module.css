@@ -135,7 +135,8 @@
 .sectionDecorBL {
   bottom: 14px;
   left: -34px;
-  transform: rotate(180deg);
+  transform: scaleY(-1);
+  width: 84px;
 }
 
 .decorLight {
@@ -230,11 +231,11 @@
   position: absolute;
   right: 2px;
   bottom: 2px;
-  width: 144px;
+  width: 100px;
   aspect-ratio: 660 / 1048;
-  transform: scaleY(-1);
   background: url("/templates/pastel-seoul/elements/sakura-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.15;
+  transform: rotate(180deg);
 }
 
 .cardChapterNum {
@@ -282,30 +283,30 @@
 .elemSakuraTRDark {
   top: -2px;
   right: -2px;
-  width: 138px;
+  width: 96px;
   aspect-ratio: 660 / 1048;
   background: url("/templates/pastel-seoul/elements/sakura-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.95;
   filter: drop-shadow(0 8px 18px rgba(18, 9, 4, 0.34));
+  transform: scaleX(-1);
 }
 
 .elemSakuraBLDark {
   bottom: -2px;
   left: -2px;
-  width: 128px;
+  width: 88px;
   aspect-ratio: 660 / 1048;
-  transform: rotate(180deg);
   background: url("/templates/pastel-seoul/elements/sakura-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.9;
   filter: drop-shadow(0 8px 16px rgba(18, 9, 4, 0.32));
+  transform: scaleY(-1);
 }
 
 .elemSakuraTL {
   top: -2px;
   left: -4px;
-  width: 126px;
+  width: 92px;
   aspect-ratio: 660 / 1048;
-  transform: scaleX(-1);
   background: url("/templates/pastel-seoul/elements/sakura-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.88;
   filter: drop-shadow(0 8px 16px rgba(18, 9, 4, 0.28));
@@ -314,20 +315,21 @@
 .elemSakuraSmallTR {
   top: -2px;
   right: -4px;
-  width: 108px;
+  width: 80px;
   aspect-ratio: 660 / 1048;
   background: url("/templates/pastel-seoul/elements/sakura-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.74;
+  transform: scaleX(-1);
 }
 
 .elemSakuraBL {
   bottom: -2px;
   left: -4px;
-  width: 118px;
+  width: 84px;
   aspect-ratio: 660 / 1048;
-  transform: rotate(180deg);
   background: url("/templates/pastel-seoul/elements/sakura-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.76;
+  transform: scaleY(-1);
 }
 
 /* Teks section selalu di atas ornamen sudut pastel (z-index 0) */

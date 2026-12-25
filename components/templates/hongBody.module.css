@@ -131,7 +131,7 @@
 .sectionDecorBL {
   bottom: 14px;
   left: -34px;
-  transform: rotate(180deg);
+  transform: scaleY(-1);
 }
 
 .decorLight {
@@ -228,9 +228,9 @@
   bottom: 2px;
   width: 144px;
   aspect-ratio: 494 / 500;
-  transform: scaleY(-1);
   background: url("/templates/hong-emas/elements/peony-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.15;
+  transform: rotate(180deg);
 }
 
 .cardChapterNum {
@@ -283,6 +283,7 @@
   background: url("/templates/hong-emas/elements/peony-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.95;
   filter: drop-shadow(0 8px 18px rgba(18, 9, 4, 0.34));
+  transform: scaleX(-1);
 }
 
 .elemPeonyBLDark {
@@ -290,10 +291,10 @@
   left: -2px;
   width: 128px;
   aspect-ratio: 494 / 500;
-  transform: rotate(180deg);
   background: url("/templates/hong-emas/elements/peony-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.9;
   filter: drop-shadow(0 8px 16px rgba(18, 9, 4, 0.32));
+  transform: scaleY(-1);
 }
 
 .elemPeonyTL {
@@ -301,7 +302,6 @@
   left: -4px;
   width: 126px;
   aspect-ratio: 494 / 500;
-  transform: scaleX(-1);
   background: url("/templates/hong-emas/elements/peony-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.88;
   filter: drop-shadow(0 8px 16px rgba(18, 9, 4, 0.28));
@@ -314,6 +314,7 @@
   aspect-ratio: 494 / 500;
   background: url("/templates/hong-emas/elements/peony-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.74;
+  transform: scaleX(-1);
 }
 
 .elemPeonyBL {
@@ -321,9 +322,9 @@
   left: -4px;
   width: 118px;
   aspect-ratio: 494 / 500;
-  transform: rotate(180deg);
   background: url("/templates/hong-emas/elements/peony-corner-cut.webp") right top / contain no-repeat;
   opacity: 0.76;
+  transform: scaleY(-1);
 }
 
 /* Teks section selalu di atas ornamen sudut peony (z-index 0) */
