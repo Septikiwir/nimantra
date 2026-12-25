@@ -1407,7 +1407,7 @@
   gap: 12px;
   text-align: left;
   padding: 18px 20px;
-  border-radius: 26px;
+  border-radius: 16px;
   background: linear-gradient(180deg,
       rgba(252, 247, 236, 0.86) 0%,
       rgba(246, 236, 214, 0.68) 100%);
@@ -1545,8 +1545,7 @@
 .formPanel,
 .liveCard,
 .calendarCard,
-.giftCard,
-.wishCard {
+.giftCard {
   border: 0;
   border-radius: 0;
   background: #1e4630;
@@ -1563,8 +1562,7 @@
 }
 .liveCard,
 .calendarCard,
-.giftCard,
-.wishCard {
+.giftCard {
   clip-path: polygon(0 38.7px, 0 26.4px, 0 23.5px, 0 20.7px, 0 17.9px, 0 15px, 0 13.8px, 0.10% 11.4px, 0.39% 9.8px, 0.89% 9px, 1.58% 9.1px, 9.17% 14px, 10.83% 14.8px, 12.50% 15.1px, 14.17% 14.8px, 15.83% 14px, 21.67% 10.3px, 23.33% 9.5px, 25% 9.2px, 26.67% 9.5px, 28.33% 10.3px, 34.17% 14px, 35.83% 14.8px, 37.50% 15.1px, 39.17% 14.8px, 40.83% 14px, 46.67% 10.3px, 48.33% 9.5px, 50% 9.2px, 51.67% 9.5px, 53.33% 10.3px, 59.17% 14px, 60.83% 14.8px, 62.50% 15.1px, 64.17% 14.8px, 65.83% 14px, 71.67% 10.3px, 73.33% 9.5px, 75% 9.2px, 76.67% 9.5px, 78.33% 10.3px, 84.17% 14px, 85.83% 14.8px, 87.50% 15.1px, 89.17% 14.8px, 90.83% 14px, 98.42% 9.1px, 99.11% 9px, 99.61% 9.8px, 99.90% 11.4px, 100% 13.8px, 100% 15px, 100% 17.9px, 100% 20.7px, 100% 23.5px, 100% 26.4px, 100% 38.7px, 100% calc(100% - 38.7px), 100% calc(100% - 26.4px), 100% calc(100% - 23.5px), 100% calc(100% - 20.7px), 100% calc(100% - 17.9px), 100% calc(100% - 15px), 100% calc(100% - 13.8px), 99.90% calc(100% - 11.4px), 99.61% calc(100% - 9.8px), 99.11% calc(100% - 9px), 98.42% calc(100% - 9.1px), 90.83% calc(100% - 14px), 89.17% calc(100% - 14.8px), 87.50% calc(100% - 15.1px), 85.83% calc(100% - 14.8px), 84.17% calc(100% - 14px), 78.33% calc(100% - 10.3px), 76.67% calc(100% - 9.5px), 75% calc(100% - 9.2px), 73.33% calc(100% - 9.5px), 71.67% calc(100% - 10.3px), 65.83% calc(100% - 14px), 64.17% calc(100% - 14.8px), 62.50% calc(100% - 15.1px), 60.83% calc(100% - 14.8px), 59.17% calc(100% - 14px), 53.33% calc(100% - 10.3px), 51.67% calc(100% - 9.5px), 50% calc(100% - 9.2px), 48.33% calc(100% - 9.5px), 46.67% calc(100% - 10.3px), 40.83% calc(100% - 14px), 39.17% calc(100% - 14.8px), 37.50% calc(100% - 15.1px), 35.83% calc(100% - 14.8px), 34.17% calc(100% - 14px), 28.33% calc(100% - 10.3px), 26.67% calc(100% - 9.5px), 25% calc(100% - 9.2px), 23.33% calc(100% - 9.5px), 21.67% calc(100% - 10.3px), 15.83% calc(100% - 14px), 14.17% calc(100% - 14.8px), 12.50% calc(100% - 15.1px), 10.83% calc(100% - 14.8px), 9.17% calc(100% - 14px), 1.58% calc(100% - 9.1px), 0.89% calc(100% - 9px), 0.39% calc(100% - 9.8px), 0.10% calc(100% - 11.4px), 0 calc(100% - 13.8px), 0 calc(100% - 15px), 0 calc(100% - 17.9px), 0 calc(100% - 20.7px), 0 calc(100% - 23.5px), 0 calc(100% - 26.4px), 0 calc(100% - 38.7px));
 }
 .panel::before,
@@ -1575,8 +1573,7 @@
 .formPanel::before,
 .liveCard::before,
 .calendarCard::before,
-.giftCard::before,
-.wishCard::before {
+.giftCard::before {
   content: "";
   position: absolute;
   inset: 2px;
@@ -1596,8 +1593,7 @@
 }
 .liveCard::before,
 .calendarCard::before,
-.giftCard::before,
-.wishCard::before {
+.giftCard::before {
   clip-path: polygon(0 38.7px, 0 26.4px, 0 23.5px, 0 20.7px, 0 17.9px, 0 15px, 0 13.8px, 0.10% 11.4px, 0.39% 9.8px, 0.89% 9px, 1.58% 9.1px, 9.17% 14px, 10.83% 14.8px, 12.50% 15.1px, 14.17% 14.8px, 15.83% 14px, 21.67% 10.3px, 23.33% 9.5px, 25% 9.2px, 26.67% 9.5px, 28.33% 10.3px, 34.17% 14px, 35.83% 14.8px, 37.50% 15.1px, 39.17% 14.8px, 40.83% 14px, 46.67% 10.3px, 48.33% 9.5px, 50% 9.2px, 51.67% 9.5px, 53.33% 10.3px, 59.17% 14px, 60.83% 14.8px, 62.50% 15.1px, 64.17% 14.8px, 65.83% 14px, 71.67% 10.3px, 73.33% 9.5px, 75% 9.2px, 76.67% 9.5px, 78.33% 10.3px, 84.17% 14px, 85.83% 14.8px, 87.50% 15.1px, 89.17% 14.8px, 90.83% 14px, 98.42% 9.1px, 99.11% 9px, 99.61% 9.8px, 99.90% 11.4px, 100% 13.8px, 100% 15px, 100% 17.9px, 100% 20.7px, 100% 23.5px, 100% 26.4px, 100% 38.7px, 100% calc(100% - 38.7px), 100% calc(100% - 26.4px), 100% calc(100% - 23.5px), 100% calc(100% - 20.7px), 100% calc(100% - 17.9px), 100% calc(100% - 15px), 100% calc(100% - 13.8px), 99.90% calc(100% - 11.4px), 99.61% calc(100% - 9.8px), 99.11% calc(100% - 9px), 98.42% calc(100% - 9.1px), 90.83% calc(100% - 14px), 89.17% calc(100% - 14.8px), 87.50% calc(100% - 15.1px), 85.83% calc(100% - 14.8px), 84.17% calc(100% - 14px), 78.33% calc(100% - 10.3px), 76.67% calc(100% - 9.5px), 75% calc(100% - 9.2px), 73.33% calc(100% - 9.5px), 71.67% calc(100% - 10.3px), 65.83% calc(100% - 14px), 64.17% calc(100% - 14.8px), 62.50% calc(100% - 15.1px), 60.83% calc(100% - 14.8px), 59.17% calc(100% - 14px), 53.33% calc(100% - 10.3px), 51.67% calc(100% - 9.5px), 50% calc(100% - 9.2px), 48.33% calc(100% - 9.5px), 46.67% calc(100% - 10.3px), 40.83% calc(100% - 14px), 39.17% calc(100% - 14.8px), 37.50% calc(100% - 15.1px), 35.83% calc(100% - 14.8px), 34.17% calc(100% - 14px), 28.33% calc(100% - 10.3px), 26.67% calc(100% - 9.5px), 25% calc(100% - 9.2px), 23.33% calc(100% - 9.5px), 21.67% calc(100% - 10.3px), 15.83% calc(100% - 14px), 14.17% calc(100% - 14.8px), 12.50% calc(100% - 15.1px), 10.83% calc(100% - 14.8px), 9.17% calc(100% - 14px), 1.58% calc(100% - 9.1px), 0.89% calc(100% - 9px), 0.39% calc(100% - 9.8px), 0.10% calc(100% - 11.4px), 0 calc(100% - 13.8px), 0 calc(100% - 15px), 0 calc(100% - 17.9px), 0 calc(100% - 20.7px), 0 calc(100% - 23.5px), 0 calc(100% - 26.4px), 0 calc(100% - 38.7px));
 }
 .panel::after,
@@ -1608,8 +1604,7 @@
 .formPanel::after,
 .liveCard::after,
 .calendarCard::after,
-.giftCard::after,
-.wishCard::after {
+.giftCard::after {
   content: "";
   position: absolute;
   inset: 5px;
@@ -1628,16 +1623,19 @@
 }
 .liveCard::after,
 .calendarCard::after,
-.giftCard::after,
-.wishCard::after {
+.giftCard::after {
   clip-path: polygon(0 38.7px, 0 26.4px, 0 23.5px, 0 20.7px, 0 17.9px, 0 15px, 0 13.8px, 0.10% 11.4px, 0.39% 9.8px, 0.89% 9px, 1.58% 9.1px, 9.17% 14px, 10.83% 14.8px, 12.50% 15.1px, 14.17% 14.8px, 15.83% 14px, 21.67% 10.3px, 23.33% 9.5px, 25% 9.2px, 26.67% 9.5px, 28.33% 10.3px, 34.17% 14px, 35.83% 14.8px, 37.50% 15.1px, 39.17% 14.8px, 40.83% 14px, 46.67% 10.3px, 48.33% 9.5px, 50% 9.2px, 51.67% 9.5px, 53.33% 10.3px, 59.17% 14px, 60.83% 14.8px, 62.50% 15.1px, 64.17% 14.8px, 65.83% 14px, 71.67% 10.3px, 73.33% 9.5px, 75% 9.2px, 76.67% 9.5px, 78.33% 10.3px, 84.17% 14px, 85.83% 14.8px, 87.50% 15.1px, 89.17% 14.8px, 90.83% 14px, 98.42% 9.1px, 99.11% 9px, 99.61% 9.8px, 99.90% 11.4px, 100% 13.8px, 100% 15px, 100% 17.9px, 100% 20.7px, 100% 23.5px, 100% 26.4px, 100% 38.7px, 100% calc(100% - 38.7px), 100% calc(100% - 26.4px), 100% calc(100% - 23.5px), 100% calc(100% - 20.7px), 100% calc(100% - 17.9px), 100% calc(100% - 15px), 100% calc(100% - 13.8px), 99.90% calc(100% - 11.4px), 99.61% calc(100% - 9.8px), 99.11% calc(100% - 9px), 98.42% calc(100% - 9.1px), 90.83% calc(100% - 14px), 89.17% calc(100% - 14.8px), 87.50% calc(100% - 15.1px), 85.83% calc(100% - 14.8px), 84.17% calc(100% - 14px), 78.33% calc(100% - 10.3px), 76.67% calc(100% - 9.5px), 75% calc(100% - 9.2px), 73.33% calc(100% - 9.5px), 71.67% calc(100% - 10.3px), 65.83% calc(100% - 14px), 64.17% calc(100% - 14.8px), 62.50% calc(100% - 15.1px), 60.83% calc(100% - 14.8px), 59.17% calc(100% - 14px), 53.33% calc(100% - 10.3px), 51.67% calc(100% - 9.5px), 50% calc(100% - 9.2px), 48.33% calc(100% - 9.5px), 46.67% calc(100% - 10.3px), 40.83% calc(100% - 14px), 39.17% calc(100% - 14.8px), 37.50% calc(100% - 15.1px), 35.83% calc(100% - 14.8px), 34.17% calc(100% - 14px), 28.33% calc(100% - 10.3px), 26.67% calc(100% - 9.5px), 25% calc(100% - 9.2px), 23.33% calc(100% - 9.5px), 21.67% calc(100% - 10.3px), 15.83% calc(100% - 14px), 14.17% calc(100% - 14.8px), 12.50% calc(100% - 15.1px), 10.83% calc(100% - 14.8px), 9.17% calc(100% - 14px), 1.58% calc(100% - 9.1px), 0.89% calc(100% - 9px), 0.39% calc(100% - 9.8px), 0.10% calc(100% - 11.4px), 0 calc(100% - 13.8px), 0 calc(100% - 15px), 0 calc(100% - 17.9px), 0 calc(100% - 20.7px), 0 calc(100% - 23.5px), 0 calc(100% - 26.4px), 0 calc(100% - 38.7px));
 }
 /* Ruang isi menjauhi siluet atas/bawah */
 .panel,
-.quoteCard,
-.formPanel {
+.quoteCard {
   padding-top: 50px;
   padding-bottom: 50px;
+}
+/* Card form RSVP diberi jarak atas-bawah lebih lega */
+.formPanel {
+  padding-top: 68px;
+  padding-bottom: 68px;
 }
 .storyCard {
   padding: 52px 24px;
@@ -1647,9 +1645,6 @@
 .giftCard {
   padding-top: 38px;
   padding-bottom: 38px;
-}
-.wishCard {
-  padding: 26px 24px;
 }
 /* Crest medali duduk di dalam puncak siluet, simetris atas-bawah */
 .cardCrest {

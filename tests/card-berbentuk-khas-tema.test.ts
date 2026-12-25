@@ -10,7 +10,8 @@ const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 // Editorial Gading + Angin Samudra): siluet jelas khas tema, frame
 // outline ganda mengikuti bentuk, atas-bawah dan kanan-kiri simetris
 // persis, satu bahasa bentuk untuk semua jenis card di 20 template
-// versi baru.
+// versi baru. Pengecualian user 2026-12-25: card wishes rectangle
+// sederhana saja, tidak ikut siluet.
 const BODIES = [
   "soganBody", "anginBody", "editorialBody", "prianganBody", "kambojaBody",
   "pucukBody", "songketBody", "sakinahBody", "hongBody", "ulosBody",
@@ -20,7 +21,7 @@ const BODIES = [
 
 const CARD_CLASSES = [
   "panel", "quoteCard", "personCard", "eventCard", "storyCard", "formPanel",
-  "liveCard", "calendarCard", "giftCard", "wishCard",
+  "liveCard", "calendarCard", "giftCard",
 ];
 
 function polygons(css: string): string[] {
