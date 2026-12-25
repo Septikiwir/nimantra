@@ -122,12 +122,24 @@ test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", 
 test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", () => {
   assert.match(client, /Sekali bayar, siap undang tamu/);
   assert.doesNotMatch(client, /tanpa biaya bulanan/);
-  assert.match(
-    client,
-    /Semua paket dapat: konfirmasi kehadiran \(RSVP\) & ucapan tamu · amplop digital transfer & QRIS · musik latar · nama tamu di sampul · peta lokasi & simpan tanggal · tanpa tulisan Ulemika/
-  );
-  // Satu baris itu di atas ketiga kartu.
-  assert.ok(client.indexOf("packageAllLine") < client.indexOf("packageGrid"));
+  // Strip "Semua paket dapat" di atas ketiga kartu: label + pil centang
+  // per isi (permintaan user 2026-12-26 dibuat lebih menarik, bukan
+  // paragraf polos), isinya persis brief.
+  assert.match(client, /packageAllLabel}>Semua paket dapat</);
+  for (const item of [
+    "konfirmasi kehadiran (RSVP) & ucapan tamu",
+    "amplop digital transfer & QRIS",
+    "musik latar",
+    "nama tamu di sampul",
+    "peta lokasi & simpan tanggal",
+    "tanpa tulisan Ulemika",
+  ]) {
+    assert.ok(client.includes(`"${item}"`), item);
+  }
+  assert.match(client, /packageAllItem/);
+  assert.match(client, /packageAllCheck/);
+  assert.doesNotMatch(client, /packageAllLine/);
+  assert.ok(client.indexOf("packageAll") < client.indexOf("packageGrid"));
   const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
   assert.deepEqual(sederhana.features, [
     "8 tema dasar siap pakai",
@@ -147,7 +159,6 @@ test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", 
     "Video pembuka + 1 video galeri",
     "Aktif selamanya",
     "Bebas minta ubah sebelum hari H*",
-    "Dibantu susun kata-kata undangan*",
     "Pengerjaan prioritas, jadi 1 hari kerja*",
   ]);
   // Dokumen CMS lama dengan fitur versi sebelumnya dimigrasi ke brief baru.
@@ -162,4 +173,11 @@ test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", 
     migrated.packages.map((p) => p.features),
     DEFAULT_LANDING_CONTENT.packages.map((p) => p.features)
   );
+  // "Dibantu susun kata-kata undangan" di-take out (user 2026-12-26),
+  // termasuk dari dokumen CMS yang sempat menyimpannya.
+  assert.doesNotMatch(JSON.stringify(DEFAULT_LANDING_CONTENT.packages), /Dibantu susun/);
+  const withRemoved = normalizeLandingContent({
+    packages: [{ name: "Paket Premium", features: ["Semua 22 tema, termasuk Signature", "Dibantu susun kata-kata undangan*"] }],
+  });
+  assert.doesNotMatch(JSON.stringify(withRemoved.packages), /Dibantu susun/);
 });

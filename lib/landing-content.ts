@@ -393,7 +393,6 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Video pembuka + 1 video galeri",
         "Aktif selamanya",
         "Bebas minta ubah sebelum hari H*",
-        "Dibantu susun kata-kata undangan*",
         "Pengerjaan prioritas, jadi 1 hari kerja*",
       ],
       highlighted: false,
@@ -1187,7 +1186,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   // Isi fitur paket brief 2026-12-26: dokumen CMS lama yang masih
   // memuat fitur versi sebelumnya diganti isi brief baru.
   const STALE_PACKAGE_FEATURES =
-    /Masa aktif (6|12|24) bulan|Storage akun|Kredit kecil|Tanpa watermark|Semua fitur Paket|Template Standard \(8 desain\)|Revisi hingga/;
+    /Masa aktif (6|12|24) bulan|Storage akun|Kredit kecil|Tanpa watermark|Semua fitur Paket|Template Standard \(8 desain\)|Revisi hingga|Dibantu susun kata-kata undangan/;
   result.packages = result.packages.map((pkg, index) => {
     const fallback = d.packages.find((x) => x.name === pkg.name) ?? d.packages[index];
     if (!fallback) return pkg;

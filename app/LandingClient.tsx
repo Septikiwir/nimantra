@@ -68,8 +68,16 @@ const CORE_FEATURES = [
   },
 ];
 
-const ALL_PACKAGES_LINE =
-  "Semua paket dapat: konfirmasi kehadiran (RSVP) & ucapan tamu · amplop digital transfer & QRIS · musik latar · nama tamu di sampul · peta lokasi & simpan tanggal · tanpa tulisan Ulemika";
+// Satu baris di atas ketiga kartu: isi yang sama di semua paket,
+// ditampilkan sebagai strip pil centang agar mudah dipindai.
+const ALL_PACKAGES_INCLUDED = [
+  "konfirmasi kehadiran (RSVP) & ucapan tamu",
+  "amplop digital transfer & QRIS",
+  "musik latar",
+  "nama tamu di sampul",
+  "peta lokasi & simpan tanggal",
+  "tanpa tulisan Ulemika",
+];
 
 const ORDER_STEPS = [
   {
@@ -230,7 +238,19 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 </h2>
               </div>
 
-              <p className={styles.packageAllLine}>{ALL_PACKAGES_LINE}</p>
+              <div className={styles.packageAll}>
+                <span className={styles.packageAllLabel}>Semua paket dapat</span>
+                <ul className={styles.packageAllList}>
+                  {ALL_PACKAGES_INCLUDED.map((item) => (
+                    <li key={item} className={styles.packageAllItem}>
+                      <span className={styles.packageAllCheck} aria-hidden="true">
+                        ✓
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
               <div className={styles.packageGrid}>
                 {content.packages.slice(0, 3).map((pkg) => {
