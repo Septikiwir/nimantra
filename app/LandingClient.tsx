@@ -377,7 +377,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   <span className={styles.eyebrowDot} /> Cara Pesan
                 </p>
                 <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
-                  Tiga langkah sampai siap dibagikan
+                  Kamu duduk manis, kami yang bereskan
                 </h2>
               </div>
 

@@ -47,6 +47,9 @@ test("fitur inti 4, sticker segel BEST CHOICE di Favorit, cara pesan 3 langkah",
   assert.doesNotMatch(client, /pilihan kebanyakan/i);
   assert.equal(DEFAULT_LANDING_CONTENT.steps.length, 3);
   assert.doesNotMatch(client, /dibagikan lewat form konsultasi/);
+  // Judul section Cara Pesan dari user (2026-12-26).
+  assert.match(client, /Kamu duduk manis, kami yang bereskan/);
+  assert.doesNotMatch(client, /Tiga langkah sampai siap dibagikan/);
 });
 
 test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", () => {
