@@ -29,8 +29,13 @@ test("countdown 20 template versi baru tanpa card", () => {
   for (const name of CSS) {
     const css = read(`components/templates/${name}.module.css`);
     const cell = block(css, ".countCell");
-    // Tanpa bidang card: tidak ada latar, border, radius, bayangan.
-    assert.doesNotMatch(cell, /background:|border:|border-radius|box-shadow|backdrop-filter/, name);
+    // Tanpa card tegas: tidak ada border, radius, bayangan card.
+    assert.doesNotMatch(cell, /border:|border-radius|box-shadow|backdrop-filter/, name);
+    // Bidang lembut di belakang angka (user 2026-12-25): halo radial
+    // krem memudar ke transparan + text-shadow, agar terlihat.
+    assert.match(cell, /background-image: radial-gradient\(ellipse[^;]*rgba\(255, 252, 244, 0\)/, name);
+    assert.match(css, /\.countCell strong \{[^}]*text-shadow:/, name);
+    assert.match(css, /\.countCell span \{[^}]*text-shadow:/, name);
     // Detail khas tema di atas dan bawah, dicerminkan simetris.
     assert.match(css, /\.countCell::before,\n\.countCell::after \{/, name);
     assert.match(css, /\.countCell::after \{\n  bottom: 2px;\n  transform: scaleY\(-1\);/, name);
@@ -48,5 +53,6 @@ test("countdown generik engine tanpa card, V1/V4 tidak disentuh", () => {
   const pilots = read("components/templates/pilots.module.css");
   const cell = block(pilots, ".countCell");
   assert.doesNotMatch(cell, /background: var\(--card\)|border: 1px|border-radius/, "pilots");
+  assert.match(cell, /background-image: radial-gradient\(ellipse/, "pilots halo");
   assert.doesNotMatch(pilots, /\.(sogan|samudra) \.countCell \{/, "pilots override");
 });

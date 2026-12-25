@@ -251,11 +251,15 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  /* Bidang lembut di belakang angka (user 2026-12-25): halo krem
+     memudar ke transparan, bukan card tegas, agar countdown terlihat. */
+  background-image: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255, 252, 244, 0.88) 0%, rgba(255, 252, 244, 0.58) 48%, rgba(255, 252, 244, 0) 74%);
+  background-repeat: no-repeat;
 }
 .countCell:not(:first-child) {
-  background-image: linear-gradient(rgba(138, 109, 59, 0.4), rgba(138, 109, 59, 0.4));
-  background-size: 1px 52%;
-  background-position: left center;
+  background-image: linear-gradient(rgba(138, 109, 59, 0.4), rgba(138, 109, 59, 0.4)), radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255, 252, 244, 0.88) 0%, rgba(255, 252, 244, 0.58) 48%, rgba(255, 252, 244, 0) 74%);
+  background-size: 1px 52%, 100% 100%;
+  background-position: left center, center;
   background-repeat: no-repeat;
 }
 .countCell::before,
@@ -271,8 +275,8 @@
 }
 .countCell::before { top: 2px; }
 .countCell::after { bottom: 2px; transform: scaleY(-1); }
-.countCell strong { font-size: 24px; font-variant-numeric: tabular-nums; }
-.countCell span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.countCell strong { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(255, 252, 244, 0.95), 0 0 14px rgba(255, 252, 244, 0.95); }
+.countCell span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-weight: 700; text-shadow: 0 1px 0 rgba(255, 252, 244, 0.95), 0 0 10px rgba(255, 252, 244, 0.95); }
 
 /* ── Quote / couple ────────────────────────────────────────────── */
 .quote {

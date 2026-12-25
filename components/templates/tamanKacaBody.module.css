@@ -606,12 +606,16 @@
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  /* Bidang lembut di belakang angka (user 2026-12-25): halo krem
+     memudar ke transparan, bukan card tegas, agar countdown terlihat. */
+  background-image: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255, 252, 244, 0.88) 0%, rgba(255, 252, 244, 0.58) 48%, rgba(255, 252, 244, 0) 74%);
+  background-repeat: no-repeat;
 }
 
 .countCell:not(:first-child) {
-  background-image: linear-gradient(#e0a81c66, #e0a81c66);
-  background-size: 1px 52%;
-  background-position: left center;
+  background-image: linear-gradient(#e0a81c66, #e0a81c66), radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255, 252, 244, 0.88) 0%, rgba(255, 252, 244, 0.58) 48%, rgba(255, 252, 244, 0) 74%);
+  background-size: 1px 52%, 100% 100%;
+  background-position: left center, center;
   background-repeat: no-repeat;
 }
 
@@ -644,6 +648,7 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--tinta);
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.95), 0 0 14px rgba(255, 252, 244, 0.95);
 }
 
 .countCell span {
@@ -653,6 +658,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sea);
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.95), 0 0 10px rgba(255, 252, 244, 0.95);
 }
 
 /* ── 2. Quote / Ayat Sanctuary ────────────────────────────────── */
