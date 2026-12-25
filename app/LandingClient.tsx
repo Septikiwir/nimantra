@@ -182,7 +182,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   <span className={styles.eyebrowDot} /> Contoh Tema
                 </p>
                 <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
-                  Delapan tema untuk mulai memilih
+                  Delapan pilihan untukmu
                 </h2>
                 <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
                   Dari adat Jawa, Sunda, Minang, dan Bali sampai syar&apos;i tanpa foto,

@@ -22,6 +22,10 @@ test("contoh tema 8 kartu + tag filter + view all, marquee dan panel simulasi di
   // Tag filter tampil (tidak disembunyikan), tampilan dibatasi 8 kartu,
   // View All ke katalog, dan seluruh katalog diteruskan agar hitungan
   // chip tag sama seperti katalog (Semua 22, Klasik 2, dst.).
+  // Judul tidak menggantung dan tidak mengulang kata "tema" dari badge
+  // "Contoh Tema" di atasnya.
+  assert.match(client, /Delapan pilihan untukmu/);
+  assert.doesNotMatch(client, /untuk mulai memilih/);
   assert.match(client, /limit=\{8\} showViewAll/);
   assert.doesNotMatch(client, /hideFilters/);
   assert.match(client, /catalogTemplates/);
