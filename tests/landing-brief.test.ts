@@ -36,9 +36,15 @@ test("contoh tema 8 kartu + tag filter + view all, marquee dan panel simulasi di
   assert.doesNotMatch(client, /SwitcherTab|BentoFeatureVisual|SHOWCASE_HIGHLIGHTS/);
 });
 
-test("fitur inti 4, harga tanpa best choice, cara pesan 3 langkah", () => {
+test("fitur inti 4, sticker segel BEST CHOICE di Favorit, cara pesan 3 langkah", () => {
   assert.equal((client.match(/title: "(RSVP|Amplop|Galeri|Peta)/g) ?? []).length, 4);
-  assert.doesNotMatch(client, /BEST|bestChoice|pilihan kebanyakan/i);
+  // Sticker segel emas BEST CHOICE kembali di card paket Favorit
+  // (permintaan user 2026-12-26), frasa "pilihan kebanyakan" tetap tidak dipakai.
+  assert.match(client, /bestChoiceSeal/);
+  assert.match(client, /BEST_CHOICE_STARBURST/);
+  assert.match(client, />\s*BEST\s*</);
+  assert.match(client, />\s*CHOICE\s*</);
+  assert.doesNotMatch(client, /pilihan kebanyakan/i);
   assert.equal(DEFAULT_LANDING_CONTENT.steps.length, 3);
   assert.doesNotMatch(client, /dibagikan lewat form konsultasi/);
 });
@@ -74,7 +80,7 @@ test("yang tidak ada di list brief di-take out dari landing", () => {
   assert.doesNotMatch(client, /heroStage|Daftar Tamu Terbaru|Personalisasi Tamu|Undangan Aktif/);
   assert.doesNotMatch(client, /heroSub|content\.hero\.subtitle/);
   // Card paket dikembalikan seperti sebelumnya: paket tengah menonjol
-  // (packageHot + shine), daftar fitur tampil lagi, tanpa label BEST CHOICE.
+  // (packageHot + shine + sticker segel BEST CHOICE), daftar fitur tampil lagi.
   assert.match(client, /packageHot/);
   assert.match(client, /packageShineWrap/);
   assert.match(client, /packageList/);
