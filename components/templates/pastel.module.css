@@ -326,8 +326,8 @@
 }
 .fgCorner {
   position: absolute;
-  width: 46cqw;
-  aspect-ratio: 1;
+  width: 30cqw;
+  aspect-ratio: 660 / 1048;
   background: url("/templates/pastel-seoul/elements/sakura-corner-cut.webp") center / contain no-repeat;
   filter: saturate(1.08);
 }

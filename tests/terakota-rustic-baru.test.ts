@@ -135,7 +135,9 @@ test("Terakota Rustic versi baru: aset, stage, body, tempo", () => {
   assert.match(bodyCss, /\.stickyBackdrop\s*\{[^}]*position: sticky/);
   assert.match(bodyCss, /\.cardWatermarkCourtyard\s*\{[^}]*mix-blend-mode: multiply/);
   assert.ok(bodyCss.includes("scaleX(-1)"), "bunga matahari cermin hilang");
-  assert.ok(bodyCss.includes("rotate(180deg)"), "bunga matahari rotasi hilang");
+  // Audit arah elemen 2026-12-25: rotasi 180 membuat pot terbalik,
+  // buket tegak hanya boleh dicerminkan horizontal.
+  assert.ok(!bodyCss.includes("rotate(180deg)"), "pot bunga matahari tidak boleh terbalik");
 
   // Dress code dihapus total dari template ini (aturan user).
   for (const [name, src] of [
