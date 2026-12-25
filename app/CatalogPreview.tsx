@@ -1007,7 +1007,10 @@ function dummyData(version: string): InvitationData {
       livestream: spec.livestream ?? { time: "", url: "" },
     },
     media: spec.media ?? {
-      music: "",
+      // Trek demo publik: tanpa ini 20 template versi baru tidak
+      // punya musik sama sekali di /demo. Kartu katalog tidak
+      // mengunduhnya (audio tidak dirender di preview non-demo).
+      music: "/fizah-hanif/music.mp3",
       heroVideo: "",
       logo: "",
       openingPhoto: noPhoto ? "" : couple,
