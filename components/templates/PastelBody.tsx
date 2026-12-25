@@ -232,7 +232,7 @@ export function PastelBody({
     role: string,
     cardVariant: "sakura" | "pavilionCompact"
   ) => (
-    <article className={`${styles.panel} ${styles.personCard}`} data-reveal>
+    <article className={`${styles.panel} ${styles.personCard}`} data-reveal="scale">
       <CardArt variant={cardVariant} />
       <SakuraCrest className={styles.cardCrest} />
       {person.photo ? (
@@ -290,7 +290,7 @@ export function PastelBody({
       <p className={styles.eventWeekday}>{data.event.day}</p>
       {eventDateSplit ? (
         <>
-          <p className={styles.eventDayBig}>{eventDateSplit.dayNum}</p>
+          <p className={styles.eventDayBig} data-countup>{eventDateSplit.dayNum}</p>
           <p className={styles.eventMonthYear}>{eventDateSplit.monthYear}</p>
         </>
       ) : (

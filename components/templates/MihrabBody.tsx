@@ -220,7 +220,7 @@ export function MihrabBody({
     role: string,
     cardVariant: "bougainvillea" | "tamanCompact"
   ) => (
-    <article className={`${styles.panel} ${styles.personCard}`} data-reveal>
+    <article className={`${styles.panel} ${styles.personCard}`} data-reveal="scale">
       <CardArt variant={cardVariant} />
       <GirihCrest className={styles.cardCrest} />
       {person.photo ? (
@@ -278,7 +278,7 @@ export function MihrabBody({
       <p className={styles.eventWeekday}>{data.event.day}</p>
       {eventDateSplit ? (
         <>
-          <p className={styles.eventDayBig}>{eventDateSplit.dayNum}</p>
+          <p className={styles.eventDayBig} data-countup>{eventDateSplit.dayNum}</p>
           <p className={styles.eventMonthYear}>{eventDateSplit.monthYear}</p>
         </>
       ) : (
