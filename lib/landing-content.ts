@@ -360,18 +360,10 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       period: "sekali bayar",
       description: "Untuk pasangan yang ingin undangan digital rapi dan siap bagikan tanpa ribet.",
       features: [
-        "Template Standard (8 desain)",
-        "Masa aktif 6 bulan",
-        "RSVP & ucapan tamu",
-        "Galeri hingga 10 foto",
-        "Amplop digital transfer & QRIS",
-        "Musik latar pilihan",
-        "Nama tamu di sampul undangan",
-        "Peta lokasi & simpan ke kalender",
-        "Storage akun 250 MB",
-        "Tanpa video hero/galeri",
-        "Kredit kecil “Dibuat dengan Ulemika” tampil",
-        "Revisi hingga 2 kali (dibuatkan tim)",
+        "8 tema dasar siap pakai",
+        "Galeri 10 foto kenangan",
+        "Aktif selamanya",
+        "Bebas minta ubah sebelum hari H*",
       ],
       highlighted: false,
     },
@@ -380,16 +372,12 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       price: "Rp 149.000",
       priceValue: 149000,
       period: "sekali bayar",
-      description: "Template Premium terbuka, masa aktif 12 bulan, galeri lebih lega.",
+      description: "17 tema dasar & premium, galeri 30 foto + cerita cinta kalian, aktif selamanya.",
       features: [
-        "Semua fitur Paket Sederhana",
-        "Template Standard + Premium (17 desain)",
-        "Masa aktif 12 bulan",
-        "Galeri hingga 30 foto + kisah cinta",
-        "Storage akun 750 MB",
-        "Tanpa watermark",
-        "Tanpa video hero/galeri",
-        "Revisi hingga 5 kali (dibuatkan tim)",
+        "17 tema dasar & premium",
+        "Galeri 30 foto + cerita cinta kalian",
+        "Aktif selamanya",
+        "Bebas minta ubah sebelum hari H*",
       ],
       highlighted: true,
     },
@@ -400,15 +388,12 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       period: "sekali bayar",
       description: "Pengalaman paling sinematik dengan video latar dan prioritas pengerjaan.",
       features: [
-        "Semua fitur Paket Favorit",
-        "Semua template termasuk Signature (22 desain)",
-        "Masa aktif 24 bulan",
-        "Galeri hingga 50 foto",
-        "Video hero + 1 video galeri",
-        "Storage akun 2 GB",
-        "Prioritas pengerjaan 1 hari kerja (dibuatkan tim)",
-        "Revisi sepuasnya sebelum hari H (dibuatkan tim)",
-        "Bantuan susun teks undangan (dibuatkan tim)",
+        "Semua 22 tema, termasuk Signature",
+        "Galeri 50 foto kenangan",
+        "Video pembuka + 1 video galeri",
+        "Aktif selamanya",
+        "Bebas minta ubah sebelum hari H*",
+        "Pengerjaan prioritas, jadi 1 hari kerja*",
       ],
       highlighted: false,
     },
@@ -1198,6 +1183,17 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     result.hero.title = d.hero.title;
     result.hero.titleAccent = d.hero.titleAccent;
   }
+  // Isi fitur paket brief 2026-12-26: dokumen CMS lama yang masih
+  // memuat fitur versi sebelumnya diganti isi brief baru.
+  const STALE_PACKAGE_FEATURES =
+    /Masa aktif (6|12|24) bulan|Storage akun|Kredit kecil|Tanpa watermark|Semua fitur Paket|Template Standard \(8 desain\)|Revisi hingga|Dibantu susun kata-kata undangan/;
+  result.packages = result.packages.map((pkg, index) => {
+    const fallback = d.packages.find((x) => x.name === pkg.name) ?? d.packages[index];
+    if (!fallback) return pkg;
+    return STALE_PACKAGE_FEATURES.test(pkg.features.join(" "))
+      ? { ...pkg, features: fallback.features }
+      : pkg;
+  });
   for (const pkg of result.packages) {
     if (/pilihan kebanyakan pasangan/i.test(pkg.description)) {
       pkg.description =

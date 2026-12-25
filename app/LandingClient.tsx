@@ -5,7 +5,7 @@
  *
  * Hero menjanjikan pembeda ("dibuatkan sampai siap dibagikan"), contoh
  * tema 8 kartu dengan tag filter dan View All (sisanya di katalog), fitur inti 4 dijelaskan
- * sekali, harga 3 paket ringkas tanpa label pilihan terlaris, cara pesan
+ * sekali, harga 3 paket dengan sticker segel BEST CHOICE di paket Favorit, cara pesan
  * 3 langkah, FAQ 5 pertanyaan dengan jawaban tampil sebagai teks +
  * schema FAQPage, lalu CTA penutup dan strip vendor satu baris.
  * Pita nama template berulang dan panel angka contoh dibuang.
@@ -25,6 +25,14 @@ const HERO_FACTS = [
   "Jadi 1–2 hari kerja",
   "Tamu tanpa install aplikasi",
 ];
+
+const BEST_CHOICE_STARBURST = Array.from({ length: 40 }, (_, i) => {
+  const angle = (i * Math.PI) / 20 - Math.PI / 2;
+  const radius = i % 2 === 0 ? 47 : 39.5;
+  const x = (50 + radius * Math.cos(angle)).toFixed(2);
+  const y = (50 + radius * Math.sin(angle)).toFixed(2);
+  return `${i === 0 ? "M" : "L"}${x} ${y}`;
+}).join(" ") + " Z";
 
 const SHOWCASE_TEMPLATE_IDS = [
   "sogan-keraton",
@@ -60,10 +68,15 @@ const CORE_FEATURES = [
   },
 ];
 
-const PACKAGE_DIFFERENTIATORS = [
-  "Semua fitur inti, masa aktif 6 bulan, template Standard.",
-  "Template Premium terbuka, masa aktif 12 bulan, galeri lebih lega.",
-  "Semua template termasuk Signature, video, masa aktif 24 bulan.",
+// Pil singkat di atas ketiga kartu: isi yang sama di semua paket,
+// tanpa panel card dan tanpa label (permintaan user 2026-12-26).
+const ALL_PACKAGES_INCLUDED = [
+  "RSVP & ucapan",
+  "Amplop & QRIS",
+  "Musik latar",
+  "Nama tamu",
+  "Peta & kalender",
+  "Tanpa watermark",
 ];
 
 const ORDER_STEPS = [
@@ -213,7 +226,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             </div>
           </section>
 
-          {/* ─── Harga: 3 paket ringkas ─── */}
+          {/* ─── Harga: card paket seperti sebelumnya ─── */}
           <section id="harga" className={styles.section}>
             <div className={styles.container}>
               <div style={{ textAlign: "center" }}>
@@ -221,32 +234,121 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   <span className={styles.eyebrowDot} /> Paket &amp; Harga
                 </p>
                 <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
-                  Sekali bayar, tanpa biaya bulanan
+                  Sekali bayar, siap undang tamu
                 </h2>
               </div>
 
+              <div className={styles.packageAll}>
+                <ul className={styles.packageAllList}>
+                  {ALL_PACKAGES_INCLUDED.map((item) => (
+                    <li key={item} className={styles.packageAllItem}>
+                      <span className={styles.packageAllCheck} aria-hidden="true">
+                        ✓
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
               <div className={styles.packageGrid}>
-                {content.packages.slice(0, 3).map((pkg, i) => {
+                {content.packages.slice(0, 3).map((pkg) => {
                   const intent = ["sederhana", "favorit", "premium"].find((code) =>
                     pkg.name.toLowerCase().includes(code)
                   );
                   return (
                     <article
                       key={pkg.name}
-                      className={styles.packageCard}
+                      className={`${styles.packageCard} ${pkg.highlighted ? styles.packageHot : ""}`}
                     >
-                      <h3 style={{ fontSize: "1.65rem", margin: 0 }}>{pkg.name}</h3>
-                      <p className={styles.packageDifferentiator}>
-                        {PACKAGE_DIFFERENTIATORS[i] ?? pkg.description}
-                      </p>
-                      <p className={styles.packagePrice}>
+                      {pkg.highlighted && (
+                        <>
+                          <div className={styles.packageShineWrap} aria-hidden="true">
+                            <span className={styles.packageShineBeam} />
+                          </div>
+                          <div className={styles.bestChoiceSeal} aria-label="Best Choice">
+                            <svg viewBox="0 0 100 100" className={styles.bestChoiceSvg} aria-hidden="true">
+                              <defs>
+                                <linearGradient id="best-choice-foil" x1="0%" y1="0%" x2="100%" y2="100%">
+                                  <stop offset="0%" stopColor="#fff7cf" />
+                                  <stop offset="35%" stopColor="#f7d165" />
+                                  <stop offset="70%" stopColor="#c98e1e" />
+                                  <stop offset="100%" stopColor="#ffefb0" />
+                                </linearGradient>
+                                <linearGradient id="best-choice-gloss" x1="0%" y1="0%" x2="0%" y2="100%">
+                                  <stop offset="0%" stopColor="rgba(255,255,255,0.75)" />
+                                  <stop offset="55%" stopColor="rgba(255,255,255,0.12)" />
+                                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                                </linearGradient>
+                                <linearGradient id="best-choice-sweep" x1="0%" y1="0%" x2="100%" y2="0%">
+                                  <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+                                  <stop offset="45%" stopColor="rgba(255,255,255,0.75)" />
+                                  <stop offset="55%" stopColor="rgba(255,252,224,0.9)" />
+                                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                                </linearGradient>
+                                <clipPath id="best-choice-clip">
+                                  <path d={BEST_CHOICE_STARBURST} />
+                                </clipPath>
+                              </defs>
+                              <path
+                                d={BEST_CHOICE_STARBURST}
+                                fill="url(#best-choice-foil)"
+                                stroke="#fff7d6"
+                                strokeWidth="1.5"
+                                strokeLinejoin="round"
+                              />
+                              <circle cx="50" cy="50" r="35" fill="none" stroke="#6c4503" strokeWidth="1" strokeDasharray="2 2" opacity="0.55" />
+                              <circle cx="50" cy="50" r="31.5" fill="none" stroke="#fff7d6" strokeWidth="0.9" opacity="0.8" />
+                              <path d="M50 25 L51.8 29.2 L56.3 29.6 L52.8 32.6 L53.9 37 L50 34.6 L46.1 37 L47.2 32.6 L43.7 29.6 L48.2 29.2 Z" fill="#543300" />
+                              <text
+                                x="50"
+                                y="50"
+                                textAnchor="middle"
+                                fontSize="10.5"
+                                fontWeight="800"
+                                letterSpacing="0.8"
+                                fill="#4b2d00"
+                                fontFamily="Arial, sans-serif"
+                              >
+                                BEST
+                              </text>
+                              <text
+                                x="50"
+                                y="63"
+                                textAnchor="middle"
+                                fontSize="9.5"
+                                fontWeight="800"
+                                letterSpacing="0.7"
+                                fill="#4b2d00"
+                                fontFamily="Arial, sans-serif"
+                              >
+                                CHOICE
+                              </text>
+                              <path d="M21 38 A31 31 0 0 1 79 38 Q50 50 21 38 Z" fill="url(#best-choice-gloss)" />
+                              <g clipPath="url(#best-choice-clip)">
+                                <rect
+                                  x="-50"
+                                  y="-20"
+                                  width="34"
+                                  height="140"
+                                  fill="url(#best-choice-sweep)"
+                                  className={styles.bestChoiceShineBeam}
+                                />
+                              </g>
+                            </svg>
+                          </div>
+                        </>
+                      )}
+                      <h3 style={{ fontSize: "1.65rem", margin: 0, position: "relative", zIndex: 2 }}>{pkg.name}</h3>
+                      <p className={styles.packagePrice} style={{ position: "relative", zIndex: 2 }}>
                         {pkg.price}
                         {pkg.period && <span className={styles.packagePeriod}>{pkg.period}</span>}
                       </p>
                       {intent && publicSignupEnabled() ? (
                         <a
                           href={`/login?intent=${intent}`}
-                          className={styles.btnPrimary}
+                          className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                          style={{ position: "relative", zIndex: 2 }}
                         >
                           Pesan Paket Ini →
                         </a>
@@ -261,11 +363,17 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                           }
                           target={whatsapp ? waTarget : undefined}
                           rel={whatsapp ? waRel : undefined}
-                          className={styles.btnPrimary}
+                          className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                          style={{ position: "relative", zIndex: 2 }}
                         >
                           Pesan Paket Ini →
                         </a>
                       )}
+                      <ul className={styles.packageList} style={{ position: "relative", zIndex: 2 }}>
+                        {pkg.features.map((f, j) => (
+                          <li key={j}>{f}</li>
+                        ))}
+                      </ul>
                     </article>
                   );
                 })}
@@ -281,7 +389,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   <span className={styles.eyebrowDot} /> Cara Pesan
                 </p>
                 <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
-                  Tiga langkah sampai siap dibagikan
+                  Kamu duduk manis, kami yang bereskan
                 </h2>
               </div>
 

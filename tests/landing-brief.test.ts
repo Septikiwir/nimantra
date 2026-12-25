@@ -36,11 +36,20 @@ test("contoh tema 8 kartu + tag filter + view all, marquee dan panel simulasi di
   assert.doesNotMatch(client, /SwitcherTab|BentoFeatureVisual|SHOWCASE_HIGHLIGHTS/);
 });
 
-test("fitur inti 4, harga tanpa best choice, cara pesan 3 langkah", () => {
+test("fitur inti 4, sticker segel BEST CHOICE di Favorit, cara pesan 3 langkah", () => {
   assert.equal((client.match(/title: "(RSVP|Amplop|Galeri|Peta)/g) ?? []).length, 4);
-  assert.doesNotMatch(client, /BEST|bestChoice|pilihan kebanyakan/i);
+  // Sticker segel emas BEST CHOICE kembali di card paket Favorit
+  // (permintaan user 2026-12-26), frasa "pilihan kebanyakan" tetap tidak dipakai.
+  assert.match(client, /bestChoiceSeal/);
+  assert.match(client, /BEST_CHOICE_STARBURST/);
+  assert.match(client, />\s*BEST\s*</);
+  assert.match(client, />\s*CHOICE\s*</);
+  assert.doesNotMatch(client, /pilihan kebanyakan/i);
   assert.equal(DEFAULT_LANDING_CONTENT.steps.length, 3);
   assert.doesNotMatch(client, /dibagikan lewat form konsultasi/);
+  // Judul section Cara Pesan dari user (2026-12-26).
+  assert.match(client, /Kamu duduk manis, kami yang bereskan/);
+  assert.doesNotMatch(client, /Tiga langkah sampai siap dibagikan/);
 });
 
 test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", () => {
@@ -70,10 +79,15 @@ test("dokumen CMS lama dimigrasi ke brief baru", () => {
 
 test("yang tidak ada di list brief di-take out dari landing", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
-  // Panel simulasi hero, subtitle hero, daftar fitur paket, chips CTA lama.
+  // Panel simulasi hero, subtitle hero, chips CTA lama.
   assert.doesNotMatch(client, /heroStage|Daftar Tamu Terbaru|Personalisasi Tamu|Undangan Aktif/);
   assert.doesNotMatch(client, /heroSub|content\.hero\.subtitle/);
-  assert.doesNotMatch(client, /packageList|packageHot/);
+  // Card paket dikembalikan seperti sebelumnya: paket tengah menonjol
+  // (packageHot + shine + sticker segel BEST CHOICE), daftar fitur tampil lagi.
+  assert.match(client, /packageHot/);
+  assert.match(client, /packageShineWrap/);
+  assert.match(client, /packageList/);
+  assert.match(client, /pkg\.features\.map/);
   assert.doesNotMatch(client, /LandingCta/);
   // Announcement bar dan tautan Portofolio ke section yang sudah tidak ada.
   assert.doesNotMatch(chrome, /announceBar|Pembaruan Terbaru/);
@@ -103,4 +117,84 @@ test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", 
   assert.match(grid, /<strong>\{formatRupiah\(price\.price\)\}<\/strong>/);
   assert.ok(grid.indexOf("<h3>{tpl.name}</h3>") < grid.indexOf("templatePrice"));
   assert.match(css, /\.templateDisc \{[^}]*right: -38px;[^}]*transform: rotate\(45deg\)/);
+});
+
+test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", () => {
+  assert.match(client, /Sekali bayar, siap undang tamu/);
+  assert.doesNotMatch(client, /tanpa biaya bulanan/);
+  // Pil singkat di atas ketiga kartu, tanpa panel card dan tanpa teks
+  // "Semua paket dapat" (permintaan user 2026-12-26: kata-kata jangan
+  // terlalu panjang, jangan ada card-nya, jangan ada label itu).
+  assert.doesNotMatch(client, /Semua paket dapat/);
+  assert.doesNotMatch(client, /packageAllLabel/);
+  for (const item of [
+    "RSVP & ucapan",
+    "Amplop & QRIS",
+    "Musik latar",
+    "Nama tamu",
+    "Peta & kalender",
+    "Tanpa watermark",
+  ]) {
+    assert.ok(client.includes(`"${item}"`), item);
+  }
+  assert.match(client, /packageAllItem/);
+  assert.match(client, /packageAllCheck/);
+  const cssAll = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const packageAllBlock = cssAll.match(/\.packageAll \{[^}]*\}/)?.[0] ?? "";
+  assert.ok(packageAllBlock, "blok .packageAll ada");
+  assert.doesNotMatch(packageAllBlock, /background|border|box-shadow|border-radius/);
+  assert.doesNotMatch(cssAll, /\.packageAllLabel/);
+  assert.doesNotMatch(client, /packageAllLine/);
+  // Mobile: pil rata kiri 2 kolom x 3 baris, kiri yang sama tiap baris
+  // (permintaan user 2026-12-26), bukan tiap baris di tengah.
+  const packageAllMobile =
+    cssAll.match(/@media \(max-width: 720px\) \{\s*\/\* Mobile: pil rata kiri[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.ok(packageAllMobile, "blok mobile .packageAll ada");
+  assert.match(packageAllMobile, /\.packageAll \{\s*text-align: left;/);
+  assert.match(
+    packageAllMobile,
+    /\.packageAllList \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*justify-content: start;/,
+  );
+  assert.match(packageAllMobile, /\.packageAllItem \{\s*justify-content: flex-start;/);
+  assert.ok(client.indexOf("packageAll") < client.indexOf("packageGrid"));
+  const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
+  assert.deepEqual(sederhana.features, [
+    "8 tema dasar siap pakai",
+    "Galeri 10 foto kenangan",
+    "Aktif selamanya",
+    "Bebas minta ubah sebelum hari H*",
+  ]);
+  assert.deepEqual(favorit.features, [
+    "17 tema dasar & premium",
+    "Galeri 30 foto + cerita cinta kalian",
+    "Aktif selamanya",
+    "Bebas minta ubah sebelum hari H*",
+  ]);
+  assert.deepEqual(premium.features, [
+    "Semua 22 tema, termasuk Signature",
+    "Galeri 50 foto kenangan",
+    "Video pembuka + 1 video galeri",
+    "Aktif selamanya",
+    "Bebas minta ubah sebelum hari H*",
+    "Pengerjaan prioritas, jadi 1 hari kerja*",
+  ]);
+  // Dokumen CMS lama dengan fitur versi sebelumnya dimigrasi ke brief baru.
+  const migrated = normalizeLandingContent({
+    packages: [
+      { name: "Paket Sederhana", features: ["Masa aktif 6 bulan", "Storage akun 250 MB"] },
+      { name: "Paket Favorit", features: ["Semua fitur Paket Sederhana", "Tanpa watermark"] },
+      { name: "Paket Premium", features: ["Masa aktif 24 bulan"] },
+    ],
+  });
+  assert.deepEqual(
+    migrated.packages.map((p) => p.features),
+    DEFAULT_LANDING_CONTENT.packages.map((p) => p.features)
+  );
+  // "Dibantu susun kata-kata undangan" di-take out (user 2026-12-26),
+  // termasuk dari dokumen CMS yang sempat menyimpannya.
+  assert.doesNotMatch(JSON.stringify(DEFAULT_LANDING_CONTENT.packages), /Dibantu susun/);
+  const withRemoved = normalizeLandingContent({
+    packages: [{ name: "Paket Premium", features: ["Semua 22 tema, termasuk Signature", "Dibantu susun kata-kata undangan*"] }],
+  });
+  assert.doesNotMatch(JSON.stringify(withRemoved.packages), /Dibantu susun/);
 });
