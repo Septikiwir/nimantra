@@ -398,6 +398,7 @@ export function NoirStage(props: NoirStageProps) {
       className={`${styles.stage}${isSettled ? ` ${styles.sSettled}` : ""}`}
       aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
       onClick={phase === "playing" ? props.onSkip : undefined}
+      onPointerDown={phase === "playing" ? props.onSkip : undefined}
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
@@ -726,18 +727,6 @@ export function NoirStage(props: NoirStageProps) {
 
       <div className={styles.vignette} aria-hidden="true" />
       <div className={styles.grain} aria-hidden="true" />
-      {phase === "playing" && !instantSettled ? (
-        <button
-          className={styles.skipBtn}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            props.onSkip();
-          }}
-        >
-          Lewati
-        </button>
-      ) : null}
     </section>
   );
 }

@@ -478,7 +478,6 @@ export function TerakotaBody({
           <div className={styles.timeline}>
             {data.media.story.map((item, i) => (
               <div className={styles.storyItem} key={i} data-reveal>
-                <span className={styles.storyNode} aria-hidden="true" />
                 <article className={`${styles.panel} ${styles.storyCard}`}>
                   <CardArt variant="chapter" chapterNum={String(i + 1).padStart(2, "0")} />
                   {item.src ? (
