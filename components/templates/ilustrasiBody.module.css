@@ -593,31 +593,50 @@
   margin-top: 4px;
 }
 
+/* Countdown tanpa card (keputusan user 2026-12-25): angka dan label
+   langsung di atas latar, hanya detail kecil khas tema — rumbai bunting piknik —
+   di atas dan bawah tiap satuan, dicerminkan sehingga simetris
+   atas-bawah dan kanan-kiri, dipisah garis tipis antar satuan. */
 .countCell {
   position: relative;
   min-width: 0;
-  padding: 22px 4px 18px;
-  border-radius: 999px;
-  background: linear-gradient(180deg,
-      rgba(252, 247, 236, 0.88) 0%,
-      rgba(245, 234, 210, 0.68) 100%);
-  backdrop-filter: blur(2.5px);
-  -webkit-backdrop-filter: blur(2.5px);
-  border: 1.8px solid #1e4630;
-  box-shadow: 0 10px 22px rgba(30, 70, 48, 0.13);
+  padding: 28px 2px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  /* Bidang lembut di belakang angka (user 2026-12-25): halo krem
+     memudar ke transparan, bukan card tegas, agar countdown terlihat. */
+  background-image: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255, 252, 244, 0.88) 0%, rgba(255, 252, 244, 0.58) 48%, rgba(255, 252, 244, 0) 74%);
+  background-repeat: no-repeat;
+}
+
+.countCell:not(:first-child) {
+  background-image: linear-gradient(#e8a40066, #e8a40066), radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255, 252, 244, 0.88) 0%, rgba(255, 252, 244, 0.58) 48%, rgba(255, 252, 244, 0) 74%);
+  background-size: 1px 52%, 100% 100%;
+  background-position: left center, center;
+  background-repeat: no-repeat;
+}
+
+.countCell::before,
+.countCell::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 56px;
+  height: 18px;
+  margin-left: -28px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2020%27%3E%3Cpath%20d%3D%27M4%204%20Q32%2012%2060%204%27%20fill%3D%27none%27%20stroke%3D%27%231e4630%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M13%206.5%20L19%207.5%20L16%2013%20Z%27%20fill%3D%27%23e8a400%27%2F%3E%3Cpath%20d%3D%27M29%208.5%20L35%208.5%20L32%2014.5%20Z%27%20fill%3D%27%231e4630%27%2F%3E%3Cpath%20d%3D%27M45%207.5%20L51%206.5%20L48%2013%20Z%27%20fill%3D%27%23e8a400%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  pointer-events: none;
 }
 
 .countCell::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border-radius: 999px;
-  border: 1px solid #e8a400;
-  pointer-events: none;
+  top: 2px;
+}
+
+.countCell::after {
+  bottom: 2px;
+  transform: scaleY(-1);
 }
 
 .countCell strong {
@@ -628,6 +647,7 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--tinta);
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.95), 0 0 14px rgba(255, 252, 244, 0.95);
 }
 
 .countCell span {
@@ -637,6 +657,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sea);
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.95), 0 0 10px rgba(255, 252, 244, 0.95);
 }
 
 /* ── 2. Quote / Ayat Sanctuary ────────────────────────────────── */

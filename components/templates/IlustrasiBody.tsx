@@ -19,7 +19,7 @@
  */
 
 import Image from "next/image";
-import type { FormEvent, RefObject } from "react";
+import type { FormEvent } from "react";
 import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
 import type { TemplateSectionTitles } from "@/lib/templates";
 import { buildMiniCalendar } from "@/lib/event-date";
@@ -164,11 +164,7 @@ export interface IlustrasiBodyProps {
   data: InvitationData;
   titles: TemplateSectionTitles;
   opened: boolean;
-  preview: boolean;
   inert: boolean;
-  heroMedia: string;
-  openingPhoto: string;
-  heroVideoRef: RefObject<HTMLVideoElement | null>;
   parts: { days: string; hours: string; mins: string; secs: string };
   calendarUrl: string;
   quoteText: string;
