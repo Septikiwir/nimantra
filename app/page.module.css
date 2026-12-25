@@ -1904,7 +1904,48 @@
   width: 100%;
   background: transparent;
   display: block;
-  overflow: visible;
+  /* Potong ribbon DISC di pojok kanan atas mengikuti radius ponsel. */
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+/* Ribbon diskon diagonal di pojok kanan atas kartu tema. */
+.templateDisc {
+  position: absolute;
+  top: 20px;
+  right: -38px;
+  z-index: 5;
+  width: 140px;
+  padding: 5px 0;
+  transform: rotate(45deg);
+  background: #e63329;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 10, 30, 0.25);
+  pointer-events: none;
+}
+
+/* Harga di bawah nama tema: mark-up dicoret, harga asli menonjol. */
+.templatePrice {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.templatePrice s {
+  font-size: 0.85rem;
+  opacity: 0.55;
+}
+
+.templatePrice strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--rm-blue-600);
 }
 
 .catalogStage {

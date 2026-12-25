@@ -77,3 +77,24 @@ test("yang tidak ada di list brief di-take out dari landing", () => {
   const sections = [...client.matchAll(/<section[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1] ?? "hero-atau-cta");
   assert.deepEqual(sections, ["hero-atau-cta", "katalog", "fitur", "harga", "cara-pesan", "faq", "hero-atau-cta", "vendor"]);
 });
+
+test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", async () => {
+  const grid = readFileSync(new URL("../app/CatalogGrid.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const { TEMPLATE_TIER_PRICE, formatRupiah } = await import("../lib/templates.ts");
+  // Harga asli = paket terendah pembuka tier; coret = mark-up DISC 40%.
+  assert.deepEqual(TEMPLATE_TIER_PRICE.standard, { price: 99000, compareAt: 165000, discountPercent: 40 });
+  assert.deepEqual(TEMPLATE_TIER_PRICE.premium, { price: 149000, compareAt: 249000, discountPercent: 40 });
+  assert.deepEqual(TEMPLATE_TIER_PRICE.signature, { price: 249000, compareAt: 415000, discountPercent: 40 });
+  for (const p of Object.values(TEMPLATE_TIER_PRICE)) {
+    assert.equal(Math.round((1 - p.price / p.compareAt) * 100), p.discountPercent);
+  }
+  assert.equal(formatRupiah(99000), "Rp99.000");
+  // Ribbon di pojok kanan atas kartu, harga coret + asli di bawah nama.
+  assert.match(grid, /templateDisc/);
+  assert.match(grid, /DISC\. \{price\.discountPercent\}%/);
+  assert.match(grid, /<s>\{formatRupiah\(price\.compareAt\)\}<\/s>/);
+  assert.match(grid, /<strong>\{formatRupiah\(price\.price\)\}<\/strong>/);
+  assert.ok(grid.indexOf("<h3>{tpl.name}</h3>") < grid.indexOf("templatePrice"));
+  assert.match(css, /\.templateDisc \{[^}]*right: -38px;[^}]*transform: rotate\(45deg\)/);
+});

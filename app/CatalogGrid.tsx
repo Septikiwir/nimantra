@@ -21,6 +21,8 @@ import type { LandingTemplate } from "@/lib/landing-content";
 import {
   TEMPLATE_TIER_LABEL,
   TEMPLATE_TIER_MINIMUM_PLAN,
+  TEMPLATE_TIER_PRICE,
+  formatRupiah,
   getTemplateMeta,
   templateTags,
   templateTier,
@@ -143,11 +145,15 @@ export default function CatalogGrid({
           const meta = getTemplateMeta(tpl.version);
           const tags = meta ? templateTags(meta) : [];
           const tier = templateTier(tpl.version);
+          const price = TEMPLATE_TIER_PRICE[tier];
           const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
           return (
             <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
               <div className={styles.templateArt}>
                 <CatalogPreview version={tpl.version} />
+                <span className={styles.templateDisc} aria-label={`Diskon ${price.discountPercent} persen`}>
+                  DISC. {price.discountPercent}%
+                </span>
                 <a
                   href={waHref(`Halo Ulemika, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`, tpl.version)}
                   target={waTarget}
@@ -174,7 +180,13 @@ export default function CatalogGrid({
               </div>
               <div className={styles.templateBody}>
                 <div className={styles.templateMeta}>
-                  <h3>{tpl.name}</h3>
+                  <div>
+                    <h3>{tpl.name}</h3>
+                    <p className={styles.templatePrice}>
+                      <s>{formatRupiah(price.compareAt)}</s>
+                      <strong>{formatRupiah(price.price)}</strong>
+                    </p>
+                  </div>
                   <div className={styles.templatePills}>
                     {tags.map((tag) => (
                       <span key={tag} className={styles.templatePill}>{tag}</span>
