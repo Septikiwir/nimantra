@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { LandingContent, LandingFaq } from "@/lib/landing-content";
 import {
@@ -429,7 +428,7 @@ export function UlemikaPartnerForm({ content }: { content: LandingContent }) {
   );
 }
 
-type MenuKey = "platform" | "solusi" | "panduan" | "perusahaan" | null;
+type MenuKey = "solusi" | "panduan" | "perusahaan" | null;
 
 type NavMenuItem = {
   href: string;
@@ -442,87 +441,6 @@ type NavGroup = {
   title: string;
   items: NavMenuItem[];
 };
-
-const PLATFORM_GROUPS: NavGroup[] = [
-  {
-    title: "Pengelolaan Tamu",
-    items: [
-      {
-        href: "/#fitur",
-        label: "RSVP Tamu",
-        iconPath:
-          "M9 11l3 3L21 5M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10",
-      },
-      {
-        href: "/#fitur",
-        label: "Buku Ucapan & Doa",
-        iconPath: "M20 14a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z",
-      },
-      {
-        href: "/#fitur",
-        label: "Link Nama Tamu",
-        iconPath:
-          "M10 13a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.5 1.5M14 11a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.5-1.5",
-        badge: { text: "Baru", tone: "new" },
-      },
-    ],
-  },
-  {
-    title: "Desain & Distribusi",
-    items: [
-      {
-        href: "/katalog",
-        label: "22 Tema Pilihan",
-        iconPath: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
-      },
-      {
-        href: "/katalog?kategori=Adat",
-        label: "Tema Adat Nusantara",
-        iconPath: "M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5",
-      },
-      {
-        href: "/katalog?kategori=Modern",
-        label: "Tema Modern & Luxury",
-        iconPath: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
-      },
-    ],
-  },
-  {
-    title: "Hadiah & Lokasi",
-    items: [
-      {
-        href: "/#fitur",
-        label: "Amplop QRIS & Rekening",
-        iconPath:
-          "M19 12v8H5v-8M3 8h18v4H3zM12 20V8M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8zM12 8h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8z",
-        badge: { text: "Diperbarui", tone: "updated" },
-      },
-      {
-        href: "/#fitur",
-        label: "Peta Google Maps",
-        iconPath:
-          "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-      },
-    ],
-  },
-  {
-    title: "Pengalaman Tamu",
-    items: [
-      {
-        href: "/#fitur",
-        label: "Galeri Foto & Video",
-        iconPath:
-          "M21 18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l2-2.5h4L16 7h3a2 2 0 0 1 2 2zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
-      },
-      {
-        href: "/#fitur",
-        label: "Musik Latar Otomatis",
-        iconPath:
-          "M9 17V6l10-2v11M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM16.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
-      },
-    ],
-  },
-];
 
 const SOLUSI_STYLE_ITEMS: NavMenuItem[] = [
   {
@@ -615,8 +533,8 @@ const PERUSAHAAN_ITEMS: NavMenuItem[] = [
   },
 ];
 
-const TOP_MENU_ICONS: Record<Exclude<MenuKey, null> | "harga" | "portofolio", string> = {
-  platform: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+const TOP_MENU_ICONS: Record<Exclude<MenuKey, null> | "harga" | "katalog" | "portofolio", string> = {
+  katalog: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   solusi: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
   harga:
     "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01",
@@ -805,19 +723,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
           <nav className={styles.navLinks} aria-label="Navigasi utama">
             <button
               type="button"
-              className={`${styles.navDropBtn} ${activeMenu === "platform" ? styles.navDropBtnActive : ""}`}
-              aria-expanded={activeMenu === "platform"}
-              onMouseEnter={() => openMenu("platform")}
-              onClick={() => toggleMenu("platform")}
-            >
-              Platform
-              <svg className={styles.navChevron} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M2.5 4.5 6 8l3.5-3.5" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
               className={`${styles.navDropBtn} ${activeMenu === "solusi" ? styles.navDropBtnActive : ""}`}
               aria-expanded={activeMenu === "solusi"}
               onMouseEnter={() => openMenu("solusi")}
@@ -828,6 +733,15 @@ export function LandingNav({ content }: { content: LandingContent }) {
                 <path d="M2.5 4.5 6 8l3.5-3.5" />
               </svg>
             </button>
+
+            <Link
+              href="/katalog"
+              className={styles.navLink}
+              onMouseEnter={() => setActiveMenu(null)}
+              onClick={() => setActiveMenu(null)}
+            >
+              Katalog
+            </Link>
 
             <Link
               href="/#harga"
@@ -951,64 +865,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
           </div>
         </div>
 
-        {/* Mega Menu: Platform */}
-        {activeMenu === "platform" && (
-          <div className={styles.megaMenu} onMouseEnter={cancelCloseMenu}>
-            <div className={`${styles.container} ${styles.megaGrid4}`}>
-              {PLATFORM_GROUPS.map((group) => (
-                <div key={group.title}>
-                  <p className={styles.megaColTitle}>{group.title}</p>
-                  <div className={styles.megaItemList}>
-                    {group.items.map((item) => (
-                      <Link
-                        key={item.label}
-                        href={item.href}
-                        className={styles.megaItem}
-                        onClick={() => setActiveMenu(null)}
-                      >
-                        <span className={styles.megaItemIcon}><Icon path={item.iconPath} /></span>
-                        {item.label}
-                        {item.badge && (
-                          <span
-                            className={
-                              item.badge.tone === "new"
-                                ? styles.megaBadgeNew
-                                : styles.megaBadgeUpdated
-                            }
-                          >
-                            {item.badge.text}
-                          </span>
-                        )}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className={styles.megaBottomBar}>
-              <div className={`${styles.container} ${styles.megaBottomInner}`}>
-                <div className={styles.megaPartnerPills}>
-                  {[
-                    { src: "/icons/whatsapp.svg", label: "WhatsApp" },
-                    { src: "/icons/google-maps.svg", label: "Google Maps" },
-                    { src: "/icons/google-calendar.svg", label: "Google Calendar" },
-                    { src: "/icons/instagram-color.svg", label: "Instagram" },
-                    { src: "/icons/supabase.svg", label: "Supabase" },
-                    { src: "/icons/vercel.svg", label: "Vercel" },
-                  ].map((item) => (
-                    <span key={item.label} className={styles.megaPartnerTile} title={item.label}>
-                      <Image src={item.src} alt={item.label} width={16} height={16} />
-                    </span>
-                  ))}
-                </div>
-                <Link href="/katalog" className={styles.btnOutline} style={{ padding: "8px 18px" }} onClick={() => setActiveMenu(null)}>
-                  Lihat Semua Tema →
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Mega Menu: Solusi */}
         {activeMenu === "solusi" && (
           <div className={styles.megaMenu} onMouseEnter={cancelCloseMenu}>
@@ -1064,15 +920,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
         {mobileOpen && (
           <nav className={styles.mobileMenu} aria-label="Menu seluler">
             <MobileNavDropdown
-              label="Platform"
-              iconPath={TOP_MENU_ICONS.platform}
-              expanded={mobileSection === "platform"}
-              onToggle={() => toggleMobileSection("platform")}
-              groups={PLATFORM_GROUPS}
-              onNavigate={closeAllMenus}
-            />
-
-            <MobileNavDropdown
               label="Solusi"
               iconPath={TOP_MENU_ICONS.solusi}
               expanded={mobileSection === "solusi"}
@@ -1083,6 +930,15 @@ export function LandingNav({ content }: { content: LandingContent }) {
               ]}
               onNavigate={closeAllMenus}
             />
+
+            <Link href="/katalog" className={styles.mobileNavLink} onClick={closeAllMenus}>
+              <span className={styles.mobileItemLeft}>
+                <span className={styles.megaItemIcon}>
+                  <Icon path={TOP_MENU_ICONS.katalog} />
+                </span>
+                <span>Katalog</span>
+              </span>
+            </Link>
 
             <Link href="/#harga" className={styles.mobileNavLink} onClick={closeAllMenus}>
               <span className={styles.mobileItemLeft}>
