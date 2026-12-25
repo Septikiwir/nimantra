@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { DEFAULT_LANDING_CONTENT, normalizeLandingContent } from "../lib/landing-content.ts";
+
+const client = readFileSync(new URL("../app/LandingClient.tsx", import.meta.url), "utf8");
+
+test("hero brief: H1 janji pembeda, eyebrow adat, fakta terverifikasi", () => {
+  assert.match(client, /Undangan Digital Adat Nusantara/);
+  assert.match(client, /Undangan pernikahan digital,/);
+  assert.match(client, /dibuatkan sampai siap dibagikan\./);
+  assert.match(client, /Sekali bayar mulai Rp99\.000/);
+  assert.match(client, /Jadi 1–2 hari kerja/);
+  assert.match(client, /Tamu tanpa install aplikasi/);
+  assert.equal(DEFAULT_LANDING_CONTENT.hero.badge, "Undangan Digital Adat Nusantara");
+});
+
+test("contoh tema 6 kartu, marquee dan panel simulasi dibuang", () => {
+  for (const id of ["sogan-keraton","priangan-teduh","songket-minang","kamboja-bali","monogram-sakinah","editorial-gading"]) {
+    assert.match(client, new RegExp(id));
+  }
+  assert.doesNotMatch(client, /marquee/i);
+  assert.doesNotMatch(client, /Simulasi Tampilan/);
+  assert.doesNotMatch(client, /SwitcherTab|BentoFeatureVisual|SHOWCASE_HIGHLIGHTS/);
+});
+
+test("fitur inti 4, harga tanpa best choice, cara pesan 3 langkah", () => {
+  assert.equal((client.match(/title: "(RSVP|Amplop|Galeri|Peta)/g) ?? []).length, 4);
+  assert.doesNotMatch(client, /BEST|bestChoice|pilihan kebanyakan/i);
+  assert.equal(DEFAULT_LANDING_CONTENT.steps.length, 3);
+  assert.doesNotMatch(client, /dibagikan lewat form konsultasi/);
+});
+
+test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", () => {
+  assert.equal((client.match(/question: "/g) ?? []).length, 5);
+  assert.match(client, /FAQPage/);
+  assert.match(client, /faqStaticItem/);
+  assert.doesNotMatch(client, /perpanjangan masa aktif|metode pembayaran resmi|Bagaimana cara pembayarannya|Berapa lama undangan saya aktif/);
+});
+
+test("CTA penutup dan strip vendor satu baris", () => {
+  assert.match(client, /LandingCta/);
+  assert.match(client, /vendorStrip/);
+  assert.match(client, /program vendor/);
+});
+
+test("dokumen CMS lama dimigrasi ke brief baru", () => {
+  const old = normalizeLandingContent({
+    hero: { badge: "Undangan digital pernikahan · 22 template pilihan", title: "Undangan pernikahan digital yang terasa seperti", titleAccent: "undangan sungguhan." },
+    packages: [{ name: "Paket Favorit", description: "Pilihan kebanyakan pasangan: x" }],
+    steps: [{ title: "A", description: "x" }, { title: "B", description: "dibagikan lewat form konsultasi" }, { title: "C", description: "y" }, { title: "D", description: "z" }],
+  });
+  assert.equal(old.hero.badge, "Undangan Digital Adat Nusantara");
+  assert.match(old.hero.titleAccent, /siap dibagikan/);
+  assert.doesNotMatch(old.packages[0].description, /kebanyakan/);
+  assert.equal(old.steps.length, 3);
+});

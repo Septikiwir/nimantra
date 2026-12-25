@@ -63,12 +63,14 @@ export default function CatalogGrid({
   limit,
   initialCategory,
   showViewAll = false,
+  hideFilters = false,
 }: {
   templates: LandingTemplate[];
   whatsapp: string;
   limit?: number;
   initialCategory?: string;
   showViewAll?: boolean;
+  hideFilters?: boolean;
 }) {
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -110,6 +112,7 @@ export default function CatalogGrid({
 
   return (
     <>
+      {!hideFilters && (
       <div className={styles.catalogFilters} role="group" aria-label="Filter kategori template">
         {[{ name: ALL, count: templates.length }, ...categories].map(({ name, count }) => (
           <button
@@ -132,6 +135,7 @@ export default function CatalogGrid({
           </button>
         ))}
       </div>
+      )}
 
       <p className="sr-only" role="status" aria-live="polite">Menampilkan {shown.length} dari {filtered.length} template kategori {active}.</p>
       <div className={styles.templateGrid}>

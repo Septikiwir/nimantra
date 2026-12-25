@@ -5210,3 +5210,98 @@
 @media (prefers-reduced-motion: reduce) {
   .skipLink { transition: none; }
 }
+
+/* ─── Brief landing 2026-12-25 ─── */
+.heroFacts {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #2b3344;
+}
+.heroFacts li::before {
+  content: "✓ ";
+  color: #0156fc;
+  font-weight: 800;
+}
+.coreFeatureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 32px;
+}
+.coreFeatureCard {
+  background: #f7f5f2;
+  border: 1px solid #e3ded4;
+  border-radius: 20px;
+  padding: 26px;
+}
+.coreFeatureCard h3 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+}
+.coreFeatureCard p {
+  margin: 0;
+  color: #555c69;
+  line-height: 1.65;
+}
+.packageDifferentiator {
+  margin: 10px 0 0;
+  color: #555c69;
+  line-height: 1.55;
+  position: relative;
+  z-index: 2;
+}
+.faqStaticList {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  max-width: 820px;
+}
+.faqStaticItem {
+  background: #ffffff;
+  border: 1px solid #e3ded4;
+  border-radius: 18px;
+  padding: 22px 24px;
+}
+.faqStaticItem h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+.faqStaticItem p {
+  margin: 0;
+  color: #3c4454;
+  line-height: 1.7;
+}
+.vendorStrip {
+  padding: 26px 0 34px;
+  text-align: center;
+}
+.vendorStripText {
+  margin: 0;
+  font-size: 1rem;
+  color: #2b3344;
+}
+.vendorStripLink {
+  color: #0156fc;
+  font-weight: 700;
+  text-decoration: none;
+}
+.vendorStripLink:hover {
+  text-decoration: underline;
+}
+@media (max-width: 720px) {
+  .coreFeatureGrid {
+    grid-template-columns: 1fr;
+  }
+  .heroFacts {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+}
