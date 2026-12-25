@@ -200,7 +200,7 @@ export function PucukBody({
     role: string,
     cardVariant: "pucuk" | "sungaiCompact"
   ) => (
-    <article className={`${styles.panel} ${styles.personCard}`} data-reveal>
+    <article className={`${styles.panel} ${styles.personCard}`} data-reveal="scale">
       <CardArt variant={cardVariant} />
       <PucukCrest className={styles.cardCrest} />
       {person.photo ? (
@@ -258,7 +258,7 @@ export function PucukBody({
       <p className={styles.eventWeekday}>{data.event.day}</p>
       {eventDateSplit ? (
         <>
-          <p className={styles.eventDayBig}>{eventDateSplit.dayNum}</p>
+          <p className={styles.eventDayBig} data-countup>{eventDateSplit.dayNum}</p>
           <p className={styles.eventMonthYear}>{eventDateSplit.monthYear}</p>
         </>
       ) : (

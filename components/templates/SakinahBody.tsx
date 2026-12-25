@@ -232,7 +232,7 @@ export function SakinahBody({
     cardVariant: "jasmine" | "akadCompact",
     illustration: string
   ) => (
-    <article className={`${styles.panel} ${styles.personCard}`} data-reveal>
+    <article className={`${styles.panel} ${styles.personCard}`} data-reveal="scale">
       <CardArt variant={cardVariant} />
       <GirihCrest className={styles.cardCrest} />
       {/* Syar'i: ilustrasi tanpa wajah, bukan foto mempelai */}
@@ -286,7 +286,7 @@ export function SakinahBody({
       <p className={styles.eventWeekday}>{data.event.day}</p>
       {eventDateSplit ? (
         <>
-          <p className={styles.eventDayBig}>{eventDateSplit.dayNum}</p>
+          <p className={styles.eventDayBig} data-countup>{eventDateSplit.dayNum}</p>
           <p className={styles.eventMonthYear}>{eventDateSplit.monthYear}</p>
         </>
       ) : (

@@ -57,15 +57,28 @@
   box-sizing: border-box;
 }
 
-/* Reusable reveal rhythm (live guests animate; preview forces visible) */
+/* Efek muncul pola V1/V4 (keputusan user 2026-12-25): tiap elemen
+   muncul satu per satu saat masuk layar dengan jeda berurutan di
+   dalam section (--reveal-delay dipasang InvitationEngine), durasi
+   1 detik ease-out, tiga varian gerak up/scale/fade. Preview
+   katalog/admin tetap memaksa semua terlihat. */
 :global([data-reveal]) {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.65s cubic-bezier(0.23, 1, 0.32, 1), transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+  transform: translateY(30px);
+  transition: opacity 1s ease-out, transform 1s ease-out;
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+:global([data-reveal="scale"]) {
+  transform: scale(0.97);
+}
+
+:global([data-reveal="fade"]) {
+  transform: none;
 }
 
 :global([data-reveal][data-visible="true"]),
-:global([data-preview="true"]) :global([data-reveal]) {
+:global([data-preview="true"]:not([data-demo="true"])) :global([data-reveal]) {
   opacity: 1;
   transform: none;
 }

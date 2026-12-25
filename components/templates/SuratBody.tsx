@@ -214,7 +214,7 @@ export function SuratBody({
     role: string,
     cardVariant: "rose" | "taman suratCompact"
   ) => (
-    <article className={`${styles.panel} ${styles.personCard}`} data-reveal>
+    <article className={`${styles.panel} ${styles.personCard}`} data-reveal="scale">
       <CardArt variant={cardVariant} />
       <RoseCrest className={styles.cardCrest} />
       {person.photo ? (
@@ -272,7 +272,7 @@ export function SuratBody({
       <p className={styles.eventWeekday}>{data.event.day}</p>
       {eventDateSplit ? (
         <>
-          <p className={styles.eventDayBig}>{eventDateSplit.dayNum}</p>
+          <p className={styles.eventDayBig} data-countup>{eventDateSplit.dayNum}</p>
           <p className={styles.eventMonthYear}>{eventDateSplit.monthYear}</p>
         </>
       ) : (

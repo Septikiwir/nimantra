@@ -1997,26 +1997,132 @@ export default function InvitationEngine({
     };
   }, [preview, slug, opened]);
 
-  // Reveal-on-scroll, scoped to this template root (legacy templates used
-  // document-wide queries that could touch other surfaces).
+  // Efek muncul pola V1/V4 (keputusan user 2026-12-25): tiap elemen
+  // di dalam section muncul satu per satu saat masuk layar dengan
+  // jeda berurutan 0,1 detik antar elemen di section yang sama,
+  // bukan section utuh yang muncul serentak. Sama seperti V1/V4:
+  // durasi 1 detik, varian up (naik 30px) / scale (0,97) / fade,
+  // pemicu threshold 0.1 + rootMargin bawah -20% sehingga elemen
+  // di tepi bawah layar ditahan sampai benar-benar masuk area
+  // pandang, dan sekali muncul tetap muncul. Penandaan elemen
+  // dilakukan sejak sampul masih terkunci (di balik cover) agar
+  // tidak ada kedipan; pengamatan baru dimulai setelah undangan
+  // terbuka dan opening selesai, seperti hero V1/V4. Preview
+  // katalog/admin tidak ditandai: statis dan inert.
   useEffect(() => {
     const root = rootRef.current;
     if (!root || (preview && !demo)) return;
-    const els = root.querySelectorAll("[data-reveal]");
+    const main = root.querySelector("main");
+    if (!main) return;
+
+    const variantOf = (el: Element): string => {
+      const preset = el.getAttribute("data-reveal");
+      if (preset === "scale" || preset === "fade" || preset === "up") return preset;
+      if (el.tagName === "IMG" || el.tagName === "BUTTON" || el.tagName === "SPAN") return "fade";
+      if (el.tagName === "DIV" && el.querySelector(":scope > img")) return "scale";
+      return "up";
+    };
+    const isDecorative = (el: Element) =>
+      el.tagName !== "IMG" &&
+      (el.getAttribute("aria-hidden") === "true" ||
+        (!el.textContent?.trim() && !el.querySelector("img, button, a, input, textarea, svg")));
+    const tag = (el: Element, step: number) => {
+      if (el.getAttribute("data-visible") === "true") return;
+      el.setAttribute("data-reveal", variantOf(el));
+      (el as HTMLElement).style.setProperty(
+        "--reveal-delay",
+        `${Math.min(step, 6) / 10}s`
+      );
+    };
+    // Satuan reveal adalah elemen bermakna di section: judul, teks,
+    // card, form, tombol. Wadah grid/daftar diuraikan ke anaknya
+    // agar isinya berurutan (card profil dan &, sel countdown, foto
+    // galeri, bab kisah, ucapan), sedangkan isi card tetap satu
+    // kesatuan seperti V1/V4.
+    const collect = (parent: Element) => {
+      let step = 0;
+      for (const child of Array.from(parent.children)) {
+        if (isDecorative(child)) continue;
+        const isUnit =
+          child.hasAttribute("data-reveal") ||
+          ["H2", "H3", "P", "FORM", "ARTICLE", "BUTTON", "A", "IMG"].includes(child.tagName);
+        if (isUnit) {
+          tag(child, step);
+          step += 1;
+          continue;
+        }
+        const kids = Array.from(child.children).filter((kid) => !isDecorative(kid));
+        if (kids.length === 0) {
+          tag(child, step);
+          step += 1;
+          continue;
+        }
+        kids.forEach((kid, i) => {
+          // Daftar panjang (galeri, kisah, ucapan) tidak menumpuk
+          // jeda: foto galeri berurutan per baris, bab kisah dan
+          // ucapan muncul mengikuti scroll-nya masing-masing.
+          const stagger = kids.length <= 4 ? i : kid.tagName === "BUTTON" ? i % 3 : 0;
+          tag(kid, step + stagger);
+        });
+        step += 1;
+      }
+    };
+    for (const section of Array.from(
+      main.querySelectorAll(":scope > header, :scope > section, :scope > footer")
+    )) {
+      // Section kutipan lama ditandai utuh; sekarang isinya yang
+      // muncul satu per satu.
+      section.removeAttribute("data-reveal");
+      collect(section);
+    }
+
+    if (!opened || (ta && !taUnlocked)) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Angka tanggal besar di card acara menghitung naik 1 -> tanggal
+    // selama 1,2 detik saat card-nya masuk layar, seperti V1/V4.
+    const countUp = (card: Element) => {
+      const el = card.querySelector<HTMLElement>("[data-countup]");
+      if (!el || el.dataset.counted === "true") return;
+      el.dataset.counted = "true";
+      const target = Number.parseInt(el.textContent || "", 10);
+      if (reduced || !Number.isFinite(target) || target <= 1) return;
+      const width = (el.textContent || "").trim().length;
+      const delayMs =
+        Number.parseFloat(
+          (card as HTMLElement).style.getPropertyValue("--reveal-delay") || "0"
+        ) * 1000;
+      const start = performance.now() + delayMs;
+      const tick = (now: number) => {
+        if (!el.isConnected) return;
+        const progress = Math.min(Math.max((now - start) / 1200, 0), 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = String(Math.round(1 + (target - 1) * eased)).padStart(width, "0");
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.setAttribute("data-visible", "true");
-            io.unobserve(e.target);
-          }
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const el = entry.target as HTMLElement;
+          el.setAttribute("data-visible", "true");
+          io.unobserve(el);
+          countUp(el);
+          // Jeda hanya untuk kemunculan; sesudahnya dibersihkan agar
+          // hover/fokus elemen tidak ikut tertunda.
+          const delayMs =
+            Number.parseFloat(el.style.getPropertyValue("--reveal-delay") || "0") * 1000;
+          window.setTimeout(() => el.style.removeProperty("--reveal-delay"), delayMs + 1100);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1, rootMargin: "0px 0px -20% 0px" }
     );
-    els.forEach((el) => io.observe(el));
+    main.querySelectorAll("[data-reveal]").forEach((el) => {
+      if (el.getAttribute("data-visible") !== "true") io.observe(el);
+    });
     return () => io.disconnect();
-  }, [preview, demo, opened]);
+  }, [preview, demo, opened, ta, taUnlocked, wishes.length]);
 
   // Sampul terkunci di permukaan tamu: halaman tidak bisa di-scroll
   // sebelum Buka Undangan ditekan. Preview katalog/admin tidak dikunci
@@ -2212,7 +2318,7 @@ export default function InvitationEngine({
   const openingPhoto = noFacePhoto ? "" : data.media.openingPhoto || bride.photo || groom.photo;
 
   const personCard = (person: typeof bride, role: string) => (
-    <article className={styles.personCard} data-reveal>
+    <article className={styles.personCard} data-reveal="scale">
       {!noFacePhoto && person.photo ? (
         <div className={styles.personPhoto}>
           <Image src={person.photo} alt={`Foto ${person.fullName || person.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} />
