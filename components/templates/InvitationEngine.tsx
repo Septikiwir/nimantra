@@ -2025,19 +2025,21 @@ export default function InvitationEngine({
     };
   }, [preview, demo, opened, ta, taUnlocked]);
 
-  // Music + hero video start only after the cover opens, never in preview.
+  // Music + hero video start only after the cover opens. Preview
+  // katalog/admin tidak pernah membunyikan musik, tetapi demo publik
+  // berperilaku seperti tamu: musik jalan setelah Buka Undangan.
   useEffect(() => {
-    if (preview || !opened) return;
+    if ((preview && !demo) || !opened) return;
     if (data.media.music && audioRef.current) {
       audioRef.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     }
     if (!prefersReducedMotion()) {
       heroVideoRef.current?.play().then(() => setVideoPlaying(true)).catch(() => setVideoPlaying(false));
     }
-  }, [preview, opened, data.media.music]);
+  }, [preview, demo, opened, data.media.music]);
 
   useEffect(() => {
-    if (preview) return;
+    if (preview && !demo) return;
     const onVisibility = () => {
       const audio = audioRef.current;
       if (!audio || !data.media.music) return;
@@ -2046,7 +2048,7 @@ export default function InvitationEngine({
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [preview, opened, playing, data.media.music]);
+  }, [preview, demo, opened, playing, data.media.music]);
 
 
   const toggleVideo = () => {
@@ -2308,7 +2310,7 @@ export default function InvitationEngine({
       data-ta={ta ? "true" : "false"}
       data-ta-locked={ta && (!preview || demo) && !taUnlocked ? "true" : "false"}
     >
-      {data.media.music && !preview && (
+      {data.media.music && (!preview || demo) && (
         <audio ref={audioRef} src={data.media.music} preload="none" loop />
       )}
 
@@ -3510,7 +3512,7 @@ export default function InvitationEngine({
       </main>
       )}
 
-      {data.media.music && !preview && opened && (
+      {data.media.music && (!preview || demo) && opened && (
         <button
           type="button"
           className={`${styles.fab} ${playing ? styles.fabSpinning : ""}`}
@@ -3530,7 +3532,7 @@ export default function InvitationEngine({
           QR
         </button>
       )}
-      {!preview && opened && isVideoUrl(heroMedia) && (
+      {(!preview || demo) && opened && isVideoUrl(heroMedia) && (
         <button
           type="button"
           className={styles.fab}
