@@ -726,22 +726,33 @@ export function PastelBody({
       </section>
 
       {/* 10. Penutup — frame-v2 */}
+      {/* Penutup Finale — footer full tinggi layar handphone seperti V1:
+          monogram + garis + teks kehormatan langsung di bawah garis,
+          "Kami yang berbahagia" + nama tepat di tengah section, logo di bawah. */}
       <footer className={styles.closing}>
         <div className={styles.closingBg} aria-hidden="true" />
-        <SectionDivider />
-        <p className={styles.copy}>
-          Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i
-          berkenan hadir dan memberikan doa restu.
-        </p>
-        <p className={styles.eyebrow}>Kami yang berbahagia</p>
-        <p className={styles.closingNames}>
-          {bride.shortName} <span>&amp;</span> {groom.shortName}
-        </p>
-        <div className={styles.finePrint} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-          <span>Undangan digital oleh</span>
-          <span style={{ background: "rgba(255,255,255,0.85)", borderRadius: 16, padding: "8px 14px", display: "inline-flex" }}>
-            <BrandLogo tone="berwarna" height={64} />
-          </span>
+        <div className={styles.closingTop}>
+          <p className={styles.closingMonogram} aria-hidden="true">
+            {sealInitials}
+          </p>
+          <SectionDivider />
+          <p className={`${styles.copy} ${styles.closingCopy}`}>
+            Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i
+            berkenan hadir dan memberikan doa restu.
+          </p>
+        </div>
+        <div className={styles.closingMiddle}>
+          <p className={`${styles.eyebrow} ${styles.closingEyebrow}`}>Kami yang berbahagia</p>
+          <p className={styles.closingNames}>
+            {bride.shortName} <span>&amp;</span> {groom.shortName}
+          </p>
+        </div>
+        <div className={styles.closingBottom}>
+          <SectionDivider />
+          <div className={styles.finePrint}>
+            <span>Undangan digital oleh</span>
+            <BrandLogo tone="putih" height={72} />
+          </div>
         </div>
       </footer>
     </main>
