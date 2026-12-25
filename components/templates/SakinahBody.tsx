@@ -10,13 +10,12 @@
  * (tanggal form admin). Syar'i tanpa foto wajah: foto mempelai, foto
  * kisah, galeri, video hero, dan logo pembayaran TIDAK dirender
  * (capabilities monogram-sakinah: gallery/couplePhotos/heroVideo/
- * galleryVideo/paymentLogos false; engine juga mengosongkan
- * heroMedia/openingPhoto untuk varian ini) — profil memakai
+ * galleryVideo/paymentLogos false) — profil memakai
  * ilustrasi syari tanpa wajah (keputusan user 2026-12-25).
  */
 
 import Image from "next/image";
-import type { FormEvent, RefObject } from "react";
+import type { FormEvent } from "react";
 import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
 import type { TemplateSectionTitles } from "@/lib/templates";
 import { buildMiniCalendar } from "@/lib/event-date";
@@ -170,11 +169,7 @@ export interface SakinahBodyProps {
   data: InvitationData;
   titles: TemplateSectionTitles;
   opened: boolean;
-  preview: boolean;
   inert: boolean;
-  heroMedia: string;
-  openingPhoto: string;
-  heroVideoRef: RefObject<HTMLVideoElement | null>;
   parts: { days: string; hours: string; mins: string; secs: string };
   calendarUrl: string;
   quoteText: string;

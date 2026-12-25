@@ -39,12 +39,13 @@ test("sidebar admin mobile inert saat tertutup + skip link", () => {
   assert.match(read("app/LandingChrome.tsx"), /styles\.skipLink/);
 });
 
-test("reduced-motion: delay direset, scroll JS aman, video hero bergerbang + jeda", () => {
+test("reduced-motion: delay direset, scroll JS aman, tanpa video hitung mundur", () => {
   assert.match(read("app/globals.css"), /animation-delay: 0ms !important/);
   assert.match(read("app/CatalogGrid.tsx"), /motionSafeScrollBehavior/);
+  // Video section hitung mundur + tombol pause/play di-take out dari
+  // template versi baru (keputusan user 2026-12-25).
   const engine = read("components/templates/InvitationEngine.tsx");
-  assert.match(engine, /if \(!prefersReducedMotion\(\)\)/);
-  assert.match(engine, /Jeda video/);
+  assert.doesNotMatch(engine, /<video|Jeda video|Putar video/);
 });
 
 test("kontras admin AA dan target sentuh 44px", () => {

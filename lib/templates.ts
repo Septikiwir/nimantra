@@ -124,6 +124,18 @@ const FULL: TemplateCapabilities = {
   paymentLogos: true,
 };
 
+/**
+ * Template versi baru: video di section hitung mundur dan video
+ * galeri di-take out (keputusan user 2026-12-25), jadi kedua
+ * capability video false agar form admin memberi peringatan jujur.
+ * V1/V4 tetap FULL dan tidak berubah.
+ */
+const VERSI_BARU: TemplateCapabilities = {
+  ...FULL,
+  heroVideo: false,
+  galleryVideo: false,
+};
+
 export const TEMPLATES: TemplateMeta[] = [
   {
     id: "v1",
@@ -153,7 +165,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Majalah gading edisi khusus: gatefold simetris terbelah membuka atelier editor engraving sepia-emas, kupu-kupu kertas melintas, panel oval frosted mendarat.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "gatefold", tempo: 0.589, particle: "butterfly", panel: "oval" },
@@ -196,7 +208,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Pintu Gebyok ukir kayu jati & mahkota Gunungan terbelah menuju Pendopo Agung Joglo berlatar Gunung Merapi, berbingkai batik Parang-Kawung soga dan ronce melati.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "perkamen",
       opening: { threshold: "gunungan", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -213,7 +225,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Dua anyaman, satu saung: gerbang anyaman bambu terbelah ke kebun teh dan saung Priangan yang cerah.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "bamboo-gate", tempo: 0.589, particle: "dragonfly", panel: "oval" },
@@ -230,7 +242,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Gerbang gonjong bermedali songket merah-emas terbelah ke halaman rumah gadang dan sawah bertingkat yang cerah.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "gonjong-gate", tempo: 0.589, particle: "butterfly", panel: "oval" },
@@ -247,7 +259,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Gerbang candi bentar bermedali kamboja terbelah menuju bale halaman pura yang cerah ceria.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "candi-bentar", tempo: 0.589, particle: "dragonfly", panel: "oval" },
@@ -264,7 +276,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Gerbang gorga dan ulos cerah terbelah menuju solu di Danau Toba berlatar Samosir.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "damask",
       opening: { threshold: "ulos-bentangan", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -281,7 +293,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Gerbang pucuk rebung bermedali tanjak terbelah menuju rumah panggung tepi sungai Melayu yang cerah.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "pucuk-tumbuh", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -298,7 +310,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Gerbang serambi zamrud cerah terbelah menuju taman masjid berkubah dan bougainvillea.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "damask",
       opening: { threshold: "gerbang-serambi", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -315,7 +327,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Gerbang paifang vermilion-emas bermedali hong terbelah menuju taman paviliun lampion dan peony yang cerah.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "sutra",
       opening: { threshold: "hong-lepas", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -332,7 +344,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "optional",
     character:
       "Gerbang amplop kantor pos vintage cerah terbelah menuju taman surat dan kotak pos coral.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "perkamen",
       opening: { threshold: "gerbang-amplop", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -349,7 +361,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Gerbang kapel putih cerah terbelah menuju taman mawar dan menara lonceng.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "marmer",
       opening: { threshold: "lorong-kapel", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -366,7 +378,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Dua layar krem bermedali kompas terbelah membuka teluk engraving: tebing kapur, kapel batu putih, dua perahu layar, laut slate-navy, mercusuar terracotta, bingkai kompas serta karang.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "layar-samudra", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -409,7 +421,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Gerbang trellis sage cerah terbelah menuju kebun herba bertingkat dan gazebo kecil.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "gerbang-sage", tempo: 0.589, particle: "butterfly", panel: "oval" },
@@ -426,7 +438,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Tirai marquee bioskop vintage warna cerah terbelah menuju jalan kota sinema berlampu.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "film",
       opening: { threshold: "layar-perdana", tempo: 0.589, particle: "bird", panel: "oval" },
@@ -443,7 +455,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Tirai beludru burgundy cerah terbelah menuju ballroom taman istana berchandelier dan peony.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "velvet",
       opening: { threshold: "tirai-beludru", tempo: 0.589, particle: "butterfly", panel: "oval" },
@@ -460,7 +472,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Gerbang hanok pastel cerah terbelah menuju taman istana Korea bersakura dan paviliun.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kertas-krem",
       opening: { threshold: "hanok-gate", tempo: 0.589, particle: "butterfly", panel: "oval" },
@@ -477,7 +489,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Pintu rumah kaca turquoise cerah terbelah menuju glasshouse tropis dan air mancur.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "kaca",
       opening: { threshold: "glass-door", tempo: 0.589, particle: "butterfly", panel: "oval" },
@@ -494,7 +506,7 @@ export const TEMPLATES: TemplateMeta[] = [
     photoRequirement: "required",
     character:
       "Gerbang lengkung terakota cerah terbelah menuju halaman rustic bunga matahari dan zaitun.",
-    capabilities: FULL,
+    capabilities: VERSI_BARU,
     visual: {
       material: "perkamen",
       opening: { threshold: "lengkung-terakota", tempo: 0.589, particle: "butterfly", panel: "oval" },

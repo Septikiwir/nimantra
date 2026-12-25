@@ -73,7 +73,7 @@ import { TerakotaStage } from "./TerakotaScene";
 import { SongketStage } from "./SongketScene";
 import { KambojaStage } from "./KambojaScene";
 import { TaButterflyProto, TaCorner, TaDefs, TaFore, TaForeNear, TaGate, TaMedallion, TaMid, TaPanelRings, TaSky, TaVineDivider } from "./TamanScene";
-import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
+import { useDialog } from "@/lib/use-dialog";
 
 export type AdatVariant =
   | "sogan-keraton"
@@ -1757,10 +1757,6 @@ function initials(bride: string, groom: string): string {
   return `${first(bride)} & ${first(groom)}`;
 }
 
-function isVideoUrl(url: string): boolean {
-  return /\.(mp4|webm|mov)(\?|#|$)/i.test(url);
-}
-
 function useCountdown(data: InvitationData) {
   const target = useMemo(
     () => parseWeddingDate(data.event.date, data.event.akad.time),
@@ -1847,7 +1843,6 @@ export default function InvitationEngine({
   const monogramText = initials(data.couple.bride.shortName, data.couple.groom.shortName);
   const rootRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const heroVideoRef = useRef<HTMLVideoElement>(null);
   const qrCardRef = useRef<HTMLDivElement>(null);
   const taHeadingRef = useRef<HTMLHeadingElement>(null);
   const taTimersRef = useRef<number[]>([]);
@@ -1916,7 +1911,6 @@ export default function InvitationEngine({
   const [showQr, setShowQr] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [videoPlaying, setVideoPlaying] = useState(false);
   const qrModalRef = useRef<HTMLDivElement | null>(null);
   const lightboxRef = useRef<HTMLDivElement | null>(null);
   useDialog(qrModalRef, showQr, () => setShowQr(false));
@@ -2025,16 +2019,15 @@ export default function InvitationEngine({
     };
   }, [preview, demo, opened, ta, taUnlocked]);
 
-  // Music + hero video start only after the cover opens. Preview
-  // katalog/admin tidak pernah membunyikan musik, tetapi demo publik
-  // berperilaku seperti tamu: musik jalan setelah Buka Undangan.
+  // Music starts only after the cover opens. Preview katalog/admin
+  // tidak pernah membunyikan musik, tetapi demo publik berperilaku
+  // seperti tamu: musik jalan setelah Buka Undangan. Video di
+  // section hitung mundur di-take out dari semua template versi
+  // baru (keputusan user 2026-12-25); V1/V4 tidak berubah.
   useEffect(() => {
     if ((preview && !demo) || !opened) return;
     if (data.media.music && audioRef.current) {
       audioRef.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-    }
-    if (!prefersReducedMotion()) {
-      heroVideoRef.current?.play().then(() => setVideoPlaying(true)).catch(() => setVideoPlaying(false));
     }
   }, [preview, demo, opened, data.media.music]);
 
@@ -2050,16 +2043,6 @@ export default function InvitationEngine({
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [preview, demo, opened, playing, data.media.music]);
 
-
-  const toggleVideo = () => {
-    const video = heroVideoRef.current;
-    if (!video) return;
-    if (video.paused) video.play().then(() => setVideoPlaying(true)).catch(() => setVideoPlaying(false));
-    else {
-      video.pause();
-      setVideoPlaying(false);
-    }
-  };
 
   const toggleMusic = () => {
     const audio = audioRef.current;
@@ -2207,7 +2190,6 @@ export default function InvitationEngine({
     adat?.intro ||
     "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.";
   const openingPhoto = noFacePhoto ? "" : data.media.openingPhoto || bride.photo || groom.photo;
-  const heroMedia = noFacePhoto ? "" : data.media.heroVideo || openingPhoto;
 
   const personCard = (person: typeof bride, role: string) => (
     <article className={styles.personCard} data-reveal>
@@ -2556,11 +2538,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2591,11 +2569,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2626,11 +2600,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2661,11 +2631,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2696,11 +2662,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2731,11 +2693,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2766,11 +2724,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2801,11 +2755,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2836,11 +2786,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2871,11 +2817,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2906,11 +2848,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2941,11 +2879,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -2976,11 +2910,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -3011,11 +2941,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -3046,11 +2972,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -3081,11 +3003,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -3116,11 +3034,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -3151,11 +3065,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -3186,11 +3096,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -3221,11 +3127,7 @@ export default function InvitationEngine({
           data={data}
           titles={titles}
           opened={opened}
-          preview={preview}
           inert={!opened || (ta && !preview && !taUnlocked)}
-          heroMedia={heroMedia}
-          openingPhoto={openingPhoto}
-          heroVideoRef={heroVideoRef}
           parts={parts}
           calendarUrl={calendarUrl}
           quoteText={quoteText}
@@ -3258,21 +3160,6 @@ export default function InvitationEngine({
             <>
               {adat && <TemplateOrnament variant={variant as SceneVariant} />}
               <p className={styles.eyebrow}>Hitung Mundur</p>
-              {isVideoUrl(heroMedia) && (
-                <div className={styles.heroPhoto}>
-                  <video
-                    ref={heroVideoRef}
-                    src={heroMedia}
-                    poster={openingPhoto || undefined}
-                    muted
-                    loop
-                    playsInline
-                    preload={preview ? "none" : "metadata"}
-                    className={styles.heroVideo}
-                    aria-label={`Video ${bride.shortName} dan ${groom.shortName}`}
-                  />
-                </div>
-              )}
             </>
           ) : sakinah ? (
             <>
@@ -3286,22 +3173,9 @@ export default function InvitationEngine({
               {adat && <TemplateOrnament variant={variant as SceneVariant} />}
               <p className={styles.eyebrow}>{adat ? adat.coverEyebrow : "The Wedding Of"}</p>
               <h2 className={styles.heroNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h2>
-              {heroMedia && (
+              {openingPhoto && (
                 <div className={styles.heroPhoto}>
-                  {isVideoUrl(heroMedia) ? (
-                    <video
-                      ref={heroVideoRef}
-                      src={heroMedia}
-                      poster={openingPhoto || undefined}
-                      muted
-                      loop
-                      playsInline
-                      preload={preview ? "none" : "metadata"}
-                      className={styles.heroVideo}
-                    />
-                  ) : (
-                    <Image src={heroMedia} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} />
-                  )}
+                  <Image src={openingPhoto} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="(max-width: 430px) 100vw, 430px" style={{ objectFit: "cover" }} />
                 </div>
               )}
               <p className={styles.muted}>{data.event.day} · {data.event.displayDate}</p>
@@ -3520,20 +3394,6 @@ export default function InvitationEngine({
       {token && !preview && opened && (
         <button type="button" className={`${styles.fab} ${styles.fabQr}`} onClick={() => setShowQr(true)} aria-label="Tampilkan QR check-in">
           QR
-        </button>
-      )}
-      {(!preview || demo) && opened && isVideoUrl(heroMedia) && (
-        <button
-          type="button"
-          className={styles.fab}
-          style={{ bottom: `calc(${20 + (data.media.music ? 58 : 0) + (token ? 58 : 0)}px + env(safe-area-inset-bottom, 0px))` }}
-          onClick={toggleVideo}
-          aria-label={videoPlaying ? "Jeda video" : "Putar video"}
-          aria-pressed={videoPlaying}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            {videoPlaying ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
-          </svg>
         </button>
       )}
 

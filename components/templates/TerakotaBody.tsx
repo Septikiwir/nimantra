@@ -13,7 +13,7 @@
  */
 
 import Image from "next/image";
-import type { FormEvent, RefObject } from "react";
+import type { FormEvent } from "react";
 import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
 import type { TemplateSectionTitles } from "@/lib/templates";
 import { buildMiniCalendar } from "@/lib/event-date";
@@ -21,10 +21,6 @@ import styles from "./terakotaBody.module.css";
 import BrandLogo from "@/components/BrandLogo";
 
 type Wish = { id: string; name: string; message: string; created_at: string };
-
-function isVideoUrl(url: string): boolean {
-  return /\.(mp4|webm|mov)(\?|#|$)/i.test(url);
-}
 
 
 function splitDisplayDate(displayDate: string): { dayNum: string; monthYear: string } | null {
@@ -169,11 +165,7 @@ export interface TerakotaBodyProps {
   data: InvitationData;
   titles: TemplateSectionTitles;
   opened: boolean;
-  preview: boolean;
   inert: boolean;
-  heroMedia: string;
-  openingPhoto: string;
-  heroVideoRef: RefObject<HTMLVideoElement | null>;
   parts: { days: string; hours: string; mins: string; secs: string };
   calendarUrl: string;
   quoteText: string;
@@ -200,11 +192,7 @@ export interface TerakotaBodyProps {
 export function TerakotaBody({
   data,
   titles,
-  preview,
   inert,
-  heroMedia,
-  openingPhoto,
-  heroVideoRef,
   parts,
   calendarUrl,
   quoteText,
@@ -424,21 +412,6 @@ export function TerakotaBody({
           ) : null}
         </p>
         <p className={styles.eyebrow}>Hitung Mundur</p>
-        {isVideoUrl(heroMedia) ? (
-          <div className={styles.heroVideoWrap}>
-            <video
-              ref={heroVideoRef}
-              src={heroMedia}
-              poster={openingPhoto || undefined}
-              muted
-              loop
-              playsInline
-              preload={preview ? "none" : "metadata"}
-              className={styles.heroVideo}
-              aria-label={`Video ${bride.shortName} dan ${groom.shortName}`}
-            />
-          </div>
-        ) : null}
         <div className={styles.countdown} role="timer" aria-label="Hitung mundur acara">
           {(
             [
