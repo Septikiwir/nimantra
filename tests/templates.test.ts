@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   TEMPLATES,
@@ -7,6 +8,7 @@ import {
   isTemplateId,
   photoRequirementLabel,
   templateLabel,
+  templateTags,
   templatesByCategory,
 } from "../lib/templates.ts";
 import { DEFAULT_LANDING_CONTENT, normalizeLandingContent } from "../lib/landing-content.ts";
@@ -34,6 +36,7 @@ test("registry ids are unique, stable-shaped, and include legacy + pilots", () =
   assert.equal(getTemplateMeta("ilustrasi-berdua")?.photoRequirement, "none");
   assert.equal(getTemplateMeta("ilustrasi-berdua")?.capabilities.couplePhotos, false);
   assert.equal(getTemplateMeta("ilustrasi-berdua")?.capabilities.heroVideo, false);
+  assert.equal(getTemplateMeta("ilustrasi-berdua")?.capabilities.gallery, false);
   for (const id of ["taman-sage", "noir-sinematik", "beludru-burgundy", "pastel-seoul", "taman-kaca", "terakota-rustic"]) {
     assert.equal(isTemplateId(id), true, id);
     assert.ok(getTemplateMeta(id)?.visual, id);
@@ -121,4 +124,15 @@ test("Baru badge belongs to the latest batch only", () => {
   assert.equal(stale.templates.find((t) => t.version === "ilustrasi-berdua")?.badge, "");
   assert.equal(stale.templates.find((t) => t.version === "taman-sage")?.badge, "Baru");
   assert.equal(stale.templates.length, 22);
+});
+
+test("tag Tanpa Foto berisi Monogram Sakinah dan Ilustrasi Berdua", () => {
+  const tanpaFoto = TEMPLATES.filter((t) => templateTags(t).includes("Tanpa Foto")).map((t) => t.id);
+  assert.deepEqual(tanpaFoto, ["monogram-sakinah", "ilustrasi-berdua"]);
+  // Monogram tetap memegang kategori Islami sekaligus tag Tanpa Foto.
+  assert.deepEqual(templateTags(getTemplateMeta("monogram-sakinah")!), ["Islami & Syar'i", "Tanpa Foto"]);
+  // Ilustrasi kategorinya memang Tanpa Foto, tidak diduplikat.
+  assert.deepEqual(templateTags(getTemplateMeta("ilustrasi-berdua")!), ["Tanpa Foto"]);
+  const grid = readFileSync(new URL("../app/CatalogGrid.tsx", import.meta.url), "utf8");
+  assert.match(grid, /templateTags\(meta\)\.includes\(active\)/);
 });

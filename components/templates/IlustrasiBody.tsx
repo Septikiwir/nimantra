@@ -10,7 +10,11 @@
  * buildMiniCalendar(data.event.date) (tanggal form admin).
  * Aset dipakai ulang: landscape hero/watermark kartu, frame
  * penutup, scroll-backdrop sticky, sudut piknik + mahkota bunting.
- * Tanpa aturan busana tamu (aturan user 2026-12-24).
+ * Tanpa aturan busana tamu (aturan user 2026-12-24). Tanpa foto
+ * seperti Monogram Sakinah (keputusan user 2026-12-25): foto
+ * mempelai, foto kisah, galeri, dan video hero TIDAK dirender
+ * walau datanya terisi — profil memakai cakram monogram, kisah
+ * teks saja, tidak ada section galeri.
  */
 
 import Image from "next/image";
@@ -22,11 +26,6 @@ import styles from "./ilustrasiBody.module.css";
 import BrandLogo from "@/components/BrandLogo";
 
 type Wish = { id: string; name: string; message: string; created_at: string };
-
-function isVideoUrl(url: string): boolean {
-  return /\.(mp4|webm|mov)(\?|#|$)/i.test(url);
-}
-
 
 function splitDisplayDate(displayDate: string): { dayNum: string; monthYear: string } | null {
   const m = displayDate.trim().match(/^(\d{1,2})\s+(.+)$/);
@@ -195,11 +194,7 @@ export interface IlustrasiBodyProps {
 export function IlustrasiBody({
   data,
   titles,
-  preview,
   inert,
-  heroMedia,
-  openingPhoto,
-  heroVideoRef,
   parts,
   calendarUrl,
   quoteText,
@@ -210,7 +205,6 @@ export function IlustrasiBody({
   monogramText,
   copyText,
   downloadQris,
-  setLightbox,
   stats,
   rsvpName,
   setRsvpName,
@@ -238,21 +232,9 @@ export function IlustrasiBody({
     <article className={`${styles.panel} ${styles.personCard}`} data-reveal>
       <CardArt variant={cardVariant} />
       <PicnicCrest className={styles.cardCrest} />
-      {person.photo ? (
-        <div className={styles.personPhoto}>
-          <Image
-            src={person.photo}
-            alt={`Foto ${person.fullName || person.shortName}`}
-            fill
-            sizes="(max-width: 430px) 100vw, 430px"
-            style={{ objectFit: "cover" }}
-          />
-        </div>
-      ) : (
-        <div className={styles.monogramDisc} aria-hidden="true">
-          {(person.shortName.trim().charAt(0) || "N").toUpperCase()}
-        </div>
-      )}
+      <div className={styles.monogramDisc} aria-hidden="true">
+        {(person.shortName.trim().charAt(0) || "N").toUpperCase()}
+      </div>
       <span className={styles.rolePill}>{role}</span>
       <h3 className={styles.personName}>{person.fullName || person.shortName}</h3>
       <p className={styles.parentsCopy}>
@@ -419,21 +401,6 @@ export function IlustrasiBody({
           ) : null}
         </p>
         <p className={styles.eyebrow}>Hitung Mundur</p>
-        {isVideoUrl(heroMedia) ? (
-          <div className={styles.heroVideoWrap}>
-            <video
-              ref={heroVideoRef}
-              src={heroMedia}
-              poster={openingPhoto || undefined}
-              muted
-              loop
-              playsInline
-              preload={preview ? "none" : "metadata"}
-              className={styles.heroVideo}
-              aria-label={`Video ${bride.shortName} dan ${groom.shortName}`}
-            />
-          </div>
-        ) : null}
         <div className={styles.countdown} role="timer" aria-label="Hitung mundur acara">
           {(
             [
@@ -503,17 +470,6 @@ export function IlustrasiBody({
                 <span className={styles.storyNode} aria-hidden="true" />
                 <article className={`${styles.panel} ${styles.storyCard}`}>
                   <CardArt variant="chapter" chapterNum={String(i + 1).padStart(2, "0")} />
-                  {item.src ? (
-                    <div className={styles.storyPhoto}>
-                      <Image
-                        src={item.src}
-                        alt={item.title || "Kisah kami"}
-                        fill
-                        sizes="(max-width: 430px) 100vw, 430px"
-                        style={{ objectFit: "cover" }}
-                      />
-                    </div>
-                  ) : null}
                   {item.year ? <span className={styles.yearBadge}>{item.year}</span> : null}
                   {item.title ? <h3 className={styles.storyTitle}>{item.title}</h3> : null}
                   {item.subtitle ? <p className={styles.storyCopy}>{item.subtitle}</p> : null}
@@ -605,34 +561,8 @@ export function IlustrasiBody({
         </section>
       ) : null}
 
-      {/* 7. Galeri + lightbox — sudut piknik kiri-bawah (rotasi) */}
-      {data.media.gallery.length > 0 ? (
-        <section className={styles.section}>
-          <span className={styles.elemPicnicBL} aria-hidden="true" />
-          <SectionDivider />
-          <p className={styles.eyebrow}>{titles.gallery[0]}</p>
-          <h2 className={styles.title}>{titles.gallery[1]}</h2>
-          <div className={styles.galleryGrid}>
-            {data.media.gallery.map((item, i) => (
-              <button
-                type="button"
-                key={`${item.src}-${i}`}
-                className={`${styles.galleryItem} ${item.isLandscape ? styles.galleryWide : ""}`}
-                onClick={() => setLightbox(item.src)}
-                aria-label={`Perbesar foto galeri ${i + 1}`}
-              >
-                <Image
-                  src={item.src}
-                  alt=""
-                  fill
-                  sizes={item.isLandscape ? "(max-width: 430px) 66vw, 300px" : "(max-width: 430px) 33vw, 140px"}
-                  style={{ objectFit: "cover" }}
-                />
-              </button>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {/* Galeri sengaja tidak dirender: Ilustrasi Berdua tanpa foto
+          seperti Monogram Sakinah (capabilities gallery=false). */}
 
       {/* 8. Amplop digital — sudut piknik kanan-atas, mahkota bunting dasar kartu */}
       {data.payment.length > 0 ? (

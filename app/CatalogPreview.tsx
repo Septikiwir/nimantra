@@ -586,7 +586,8 @@ const DUMMIES: Record<string, DummySpec> = {
  * template (keputusan user 2026-12-25): section galeri foto seperti
  * V1/V4 — video galeri di atas grid 14 foto — tampil di semua demo,
  * bukan lagi foto pemandangan hasil generate. Monogram Sakinah
- * tetap pengecualian syar'i (tanpa foto wajah/galeri).
+ * (syar'i) dan Ilustrasi Berdua tetap pengecualian tanpa foto:
+ * foto mempelai, foto kisah, galeri, dan video tidak diisi.
  */
 const DEMO_V1_GALLERY: InvitationData["media"]["gallery"] = [
   { src: "/fizah-hanif/gallery/1.webp", isLandscape: true },
@@ -613,7 +614,7 @@ const DEMO_V1_STORY_PHOTOS = [
 
 function dummyData(version: string): InvitationData {
   const spec = DUMMIES[version] ?? DUMMIES.v1;
-  const noPhoto = version === "monogram-sakinah";
+  const noPhoto = version === "monogram-sakinah" || version === "ilustrasi-berdua";
   const date = spec.fixedDate
     ? new Date(`${spec.fixedDate}T12:00:00Z`)
     : new Date(Date.now() + spec.daysAhead * 864e5);

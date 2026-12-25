@@ -388,7 +388,7 @@ export const TEMPLATES: TemplateMeta[] = [
       galleryVideo: false,
       greeting: true,
       livestream: true,
-      gallery: true,
+      gallery: false,
       story: true,
       couplePhotos: false,
       paymentLogos: true,
@@ -581,6 +581,21 @@ export function photoRequirementLabel(req: PhotoRequirement): string {
   if (req === "required") return "Perlu foto";
   if (req === "optional") return "Foto opsional";
   return "Tanpa foto";
+}
+
+/**
+ * Tag katalog sebuah template: kategori utamanya, ditambah tag
+ * "Tanpa Foto" untuk template photoRequirement "none" (Monogram
+ * Sakinah dan Ilustrasi Berdua). Monogram tetap memegang kategori
+ * "Islami & Syar'i" sekaligus masuk tag "Tanpa Foto"; Ilustrasi
+ * Berdua kategorinya memang "Tanpa Foto", jadi tidak diduplikat.
+ */
+export function templateTags(meta: TemplateMeta): string[] {
+  const tags = [meta.category];
+  if (meta.photoRequirement === "none" && !tags.includes("Tanpa Foto")) {
+    tags.push("Tanpa Foto");
+  }
+  return tags;
 }
 
 /** Templates grouped by category, preserving registry order. */

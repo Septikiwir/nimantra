@@ -7,7 +7,8 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 // Keputusan user 2026-12-25: section galeri foto untuk semua demo,
 // media diisi dari data demo V1 Fizah Hanif, grid foto disamakan
 // persis grid V1, dan video galeri di-take out dari semua template
-// selain V1 dan V4.
+// selain V1 dan V4. Monogram Sakinah dan Ilustrasi Berdua tanpa
+// foto: demo dan body-nya tidak menampilkan foto/galeri.
 test("media demo generik diisi dari demo V1", () => {
   const catalog = read("app/CatalogPreview.tsx");
   assert.match(catalog, /const DEMO_V1_GALLERY/);
@@ -16,8 +17,11 @@ test("media demo generik diisi dari demo V1", () => {
   assert.match(catalog, /heroVideo: noPhoto \? "" : "\/fizah-hanif\/hero-video\.mp4"/);
   assert.match(catalog, /spec\.photos\?\.bride \?\? "\/fizah-hanif\/Fizah\.webp"/);
   assert.match(catalog, /spec\.photos\?\.groom \?\? "\/fizah-hanif\/Hanif\.webp"/);
-  // Monogram Sakinah tetap syar'i: galeri kosong.
+  // Monogram Sakinah dan Ilustrasi Berdua tanpa foto: galeri kosong.
+  assert.match(catalog, /const noPhoto = version === "monogram-sakinah" \|\| version === "ilustrasi-berdua";/);
   assert.match(catalog, /gallery: noPhoto \? \[\] : gallery/);
+  assert.match(catalog, /photo: noPhoto \? "" : bride/);
+  assert.match(catalog, /photo: noPhoto \? "" : groom/);
   for (let i = 1; i <= 14; i += 1) {
     assert.equal(
       existsSync(new URL(`../public/fizah-hanif/gallery/${i}.webp`, import.meta.url)),
@@ -29,7 +33,7 @@ test("media demo generik diisi dari demo V1", () => {
 
 test("semua body template versi baru punya section galeri grid tanpa video", () => {
   const bodies = [
-    "AnginBody", "BeludruBody", "EditorialBody", "HongBody", "IlustrasiBody",
+    "AnginBody", "BeludruBody", "EditorialBody", "HongBody",
     "KambojaBody", "KapelBody", "MihrabBody", "NoirBody", "PastelBody",
     "PrianganBody", "PucukBody", "SoganBody", "SongketBody", "SuratBody",
     "TamanKacaBody", "TamanSageBody", "TerakotaBody", "UlosBody",
@@ -55,7 +59,7 @@ test("grid galeri semua template sama persis grid V1", () => {
   assert.match(globals, /\.gallery-grid \{\n  display: grid;\n  grid-template-columns: repeat\(3, 1fr\);\n  gap: var\(--space-sm\);/);
   assert.match(globals, /--space-sm: 16px;/);
   const cssFiles = [
-    "anginBody", "beludruBody", "editorialBody", "hongBody", "ilustrasiBody",
+    "anginBody", "beludruBody", "editorialBody", "hongBody",
     "kambojaBody", "kapelBody", "mihrabBody", "noirBody", "pastelBody",
     "prianganBody", "pucukBody", "soganBody", "songketBody", "suratBody",
     "tamanKacaBody", "tamanSageBody", "terakotaBody", "ulosBody", "pilots",
@@ -75,4 +79,16 @@ test("grid galeri semua template sama persis grid V1", () => {
     assert.match(wide, /height: 160px/, name);
     assert.doesNotMatch(css, /\.galleryVideo/, name);
   }
+});
+
+test("Ilustrasi Berdua tanpa foto seperti Monogram Sakinah", () => {
+  const body = read("components/templates/IlustrasiBody.tsx");
+  assert.doesNotMatch(body, /data\.media\.gallery/);
+  assert.doesNotMatch(body, /person\.photo/);
+  assert.doesNotMatch(body, /storyPhoto|personPhoto|galleryGrid|heroVideoWrap/);
+  assert.match(body, /monogramDisc/);
+  const css = read("components/templates/ilustrasiBody.module.css");
+  assert.doesNotMatch(css, /\.gallery|\.personPhoto|\.storyPhoto|\.heroVideo/);
+  const sakinah = read("components/templates/SakinahBody.tsx");
+  assert.doesNotMatch(sakinah, /data\.media\.gallery/);
 });
