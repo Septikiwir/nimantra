@@ -179,7 +179,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <div className={styles.container}>
               <div style={{ textAlign: "center" }}>
                 <p className={styles.eyebrow}>
-                  <span className={styles.eyebrowDot} /> Contoh Tema
+                  <span className={styles.eyebrowDot} /> Tema Pilihan
                 </p>
                 <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
                   Delapan pilihan untukmu
