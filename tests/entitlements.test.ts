@@ -234,7 +234,7 @@ test("reservasi storage: balapan upload tidak menembus kuota", () => {
   );
 });
 
-test("path storage Nimantra vs URL eksternal", () => {
+test("path storage Ulemika vs URL eksternal", () => {
   assert.equal(
     extractInvitationStoragePath(
       "https://x.supabase.co/storage/v1/object/public/invitations/slug/gallery/a.webp"

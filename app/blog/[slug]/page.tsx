@@ -15,6 +15,7 @@ import {
   serializeJsonLd,
 } from "@/lib/blog-seo";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
+import BrandLogo from "@/components/BrandLogo";
 
 export const revalidate = 60;
 // Artikel CMS diprarender + ISR; slug baru tetap dilayani dinamis
@@ -45,10 +46,10 @@ export async function generateMetadata({
       "undangan pernikahan digital",
       "undangan digital",
       article.category.toLowerCase(),
-      "nimantra",
+      "ulemika",
       "tips pernikahan",
     ],
-    authors: [{ name: "Tim Editorial Nimantra", url: `${SITE_URL}/about-us` }],
+    authors: [{ name: "Tim Editorial Ulemika", url: `${SITE_URL}/about-us` }],
     alternates: {
       canonical: canonicalPath,
     },
@@ -68,18 +69,18 @@ export async function generateMetadata({
       url: canonicalPath,
       title: article.title,
       description: article.excerpt,
-      siteName: "Nimantra",
+      siteName: "Ulemika",
       locale: "id_ID",
       publishedTime: isoDate,
       modifiedTime: isoDate,
       section: article.category,
-      authors: ["Tim Editorial Nimantra"],
+      authors: ["Tim Editorial Ulemika"],
       images: [
         {
           url: coverImage,
           width: 1200,
           height: 675,
-          alt: `${article.title} — Nimantra`,
+          alt: `${article.title} — Ulemika`,
         },
       ],
     },
@@ -109,7 +110,7 @@ export default async function BlogArticlePage({
   const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
-        `Halo Nimantra, saya baru membaca panduan "${article.title}" dan ingin berkonsultasi tentang undangan digital.`
+        `Halo Ulemika, saya baru membaca panduan "${article.title}" dan ingin berkonsultasi tentang undangan digital.`
       )}`
     : "/contact-us";
 
@@ -139,16 +140,16 @@ export default async function BlogArticlePage({
         timeRequired: `PT${readingMinutes}M`,
         author: {
           "@type": "Organization",
-          name: "Tim Editorial Nimantra",
+          name: "Tim Editorial Ulemika",
           url: `${SITE_URL}/about-us`,
         },
         publisher: {
           "@type": "Organization",
-          name: "Nimantra",
+          name: "Ulemika",
           url: SITE_URL,
           logo: {
             "@type": "ImageObject",
-            url: `${SITE_URL}/Nimantra%20S%20-%20White.png`,
+            url: `${SITE_URL}/brand/ulemika-berwarna.svg`,
           },
         },
       },
@@ -228,10 +229,10 @@ export default async function BlogArticlePage({
 
                   <div className={styles.articleByline}>
                     <span className={styles.articleAuthorBadge} aria-hidden="true">
-                      N
+                      <BrandLogo variant="mark" tone="putih" height={24} alt="" />
                     </span>
                     <div>
-                      <span className={styles.articleAuthorName}>Tim Editorial Nimantra</span>
+                      <span className={styles.articleAuthorName}>Tim Editorial Ulemika</span>
                       <span className={styles.articleAuthorRole}>
                         Panduan Resmi Undangan Digital
                       </span>
@@ -243,7 +244,7 @@ export default async function BlogArticlePage({
                   <div className={styles.articleHeroMedia}>
                     <Image
                       src={coverImage}
-                      alt={`${article.title} — panduan undangan digital Nimantra`}
+                      alt={`${article.title} — panduan undangan digital Ulemika`}
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 45vw"
@@ -251,7 +252,7 @@ export default async function BlogArticlePage({
                     />
                   </div>
                   <figcaption className={styles.articleFigcaption}>
-                    Ilustrasi tema {article.category.toLowerCase()} Nimantra
+                    Ilustrasi tema {article.category.toLowerCase()} Ulemika
                   </figcaption>
                 </figure>
               </header>
@@ -273,11 +274,11 @@ export default async function BlogArticlePage({
                   <footer className={styles.articleAuthorBox}>
                     <div className={styles.articleAuthorInfo}>
                       <span className={styles.articleAuthorBadge} aria-hidden="true">
-                        N
+                        <BrandLogo variant="mark" tone="putih" height={24} alt="" />
                       </span>
                       <div>
                         <p className={styles.articleAuthorBoxTitle}>
-                          Ditulis oleh Tim Editorial Nimantra
+                          Ditulis oleh Tim Editorial Ulemika
                         </p>
                         <p className={styles.articleAuthorBoxDesc}>
                           Tim desainer dan spesialis undangan pernikahan digital yang membantu

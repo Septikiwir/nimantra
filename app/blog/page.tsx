@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     "checklist pernikahan",
     "rsvp digital",
     "amplop qris pernikahan",
-    "nimantra",
+    "ulemika",
   ],
   alternates: {
     canonical: "/blog",
@@ -42,23 +42,23 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/blog",
-    title: "Blog & Panduan Undangan Pernikahan Digital — Nimantra",
+    title: "Blog & Panduan Undangan Pernikahan Digital — Ulemika",
     description:
       "Kumpulan panduan praktis memilih desain, menyiapkan data, RSVP digital, dan cara membagikan undangan pernikahan online.",
-    siteName: "Nimantra",
+    siteName: "Ulemika",
     locale: "id_ID",
     images: [
       {
         url: getArticleCoverImage(0),
         width: 1200,
         height: 675,
-        alt: "Blog & Panduan Undangan Digital Nimantra",
+        alt: "Blog & Panduan Undangan Digital Ulemika",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blog & Panduan Undangan Pernikahan Digital — Nimantra",
+    title: "Blog & Panduan Undangan Pernikahan Digital — Ulemika",
     description:
       "Kumpulan panduan praktis memilih desain, menyiapkan data, RSVP digital, dan amplop QRIS.",
     images: [getArticleCoverImage(0)],
@@ -77,12 +77,12 @@ export default async function BlogPage() {
         "@type": "Blog",
         "@id": `${SITE_URL}/blog#blog`,
         url: `${SITE_URL}/blog`,
-        name: "Blog & Panduan Nimantra",
+        name: "Blog & Panduan Ulemika",
         description: blog.subtitle,
         inLanguage: "id-ID",
         publisher: {
           "@type": "Organization",
-          name: "Nimantra",
+          name: "Ulemika",
           url: SITE_URL,
         },
         blogPost: blog.articles.map((article, idx) => ({

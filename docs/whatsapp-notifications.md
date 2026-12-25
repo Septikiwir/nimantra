@@ -81,7 +81,7 @@ jalan; sisanya tertangani jalan berikutnya/oportunistik).
 ## Langkah manual user (sebelum/saat merge)
 
 1. Jalankan `supabase/stage7_whatsapp_notifications.sql` utuh di
-   Supabase SQL Editor project nimantra. Aman dijalankan ulang.
+   Supabase SQL Editor project ulemika. Aman dijalankan ulang.
    Hasil verifikasi akhir: hitungan klaim/notifikasi/bucket (awal 0)
    dan `rowsecurity = true` untuk tiga tabel baru.
 2. Di Vercel (Production) atur env server-only:

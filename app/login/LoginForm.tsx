@@ -13,6 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { clearWorkspaceContext } from "@/lib/workspace-client";
 import { useToast } from "../Toast";
 import "../admin/admin.css";
+import BrandLogo from "@/components/BrandLogo";
 
 function GoogleLogo() {
   return (
@@ -141,12 +142,12 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
                 : "linear-gradient(135deg, #0156fc, #0139a8)",
             }}
           >
-            N
+            <BrandLogo variant="mark" tone="putih" height={44} alt="" />
           </div>
           <h1 className="admin-h1">{isAdmin ? "Masuk Admin" : "Masuk sebagai Pengguna"}</h1>
           <p className="admin-p">
             {isAdmin
-              ? "Khusus admin utama dan operator Nimantra"
+              ? "Khusus admin utama dan operator Ulemika"
               : intent
                 ? `Lanjut dengan ${intentLabel(intent)}`
                 : "Masuk untuk mengelola undanganmu"}
@@ -257,7 +258,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
         </div>
 
         <p className="text-center mt-8 text-sm text-slate-500">
-          &copy; 2026 Nimantra. Seluruh hak cipta dilindungi.
+          &copy; 2026 Ulemika. Seluruh hak cipta dilindungi.
         </p>
       </div>
     </div>

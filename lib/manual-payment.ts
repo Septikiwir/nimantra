@@ -1,7 +1,7 @@
 /**
  * Instruksi pembayaran manual (Batch 3 audit C-03).
  *
- * Tujuan transfer Nimantra TIDAK dikarang di kode dan tidak disimpan di
+ * Tujuan transfer Ulemika TIDAK dikarang di kode dan tidak disimpan di
  * CMS landing (dokumen CMS dapat dibaca publik). Pemilik mengisinya lewat
  * env server-only di Vercel:
  *   MANUAL_PAYMENT_BANK_NAME, MANUAL_PAYMENT_ACCOUNT_NUMBER,
@@ -55,7 +55,7 @@ export function parseManualPaymentConfig(
 
 /** Referensi transfer yang sama dilihat member dan admin. */
 export function manualPaymentReference(orderId: string): string {
-  return `NIMANTRA-${orderId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+  return `ULEMIKA-${orderId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
 export function isManualPaymentMethod(method: unknown): boolean {

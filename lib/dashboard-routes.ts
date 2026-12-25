@@ -1,5 +1,5 @@
 /**
- * Struktur rute final nimantra:
+ * Struktur rute final ulemika:
  * - login pengguna        : /login
  * - dashboard pengguna    : /dashboard (pribadi + vendor)
  * - login admin           : /admin/login

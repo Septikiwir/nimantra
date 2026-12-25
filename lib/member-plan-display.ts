@@ -50,8 +50,8 @@ export function personalPackageFeatures(code: PersonalPackageCode): string[] {
       : "Tanpa video hero/galeri",
     PERSONAL_TIER[code],
     code === "sederhana"
-      ? "Kredit kecil “Dibuat dengan Nimantra” tampil"
-      : "Tanpa watermark Nimantra",
+      ? "Kredit kecil “Dibuat dengan Ulemika” tampil"
+      : "Tanpa watermark Ulemika",
     storage ? `Storage akun ${formatBytes(storage)}` : "Storage tanpa batas",
     "Musik latar, nama tamu di cover, amplop digital/QRIS",
     "RSVP & ucapan tamu terbuka",
@@ -76,8 +76,8 @@ export function vendorPlanFeatures(code: VendorPlanCode): string[] {
     `Undangan klien aktif ${plan.invitationActiveMonths} bulan, galeri ${plan.galleryMax} foto`,
     VENDOR_TIER[code],
     whiteLabel
-      ? "White-label penuh, tanpa watermark Nimantra"
-      : "Branding berdampingan kredit kecil Nimantra",
+      ? "White-label penuh, tanpa watermark Ulemika"
+      : "Branding berdampingan kredit kecil Ulemika",
     `Seat tim ${TEAM_SEAT_LIMITS[code]} termasuk pemilik`,
     storage ? `Storage akun ${formatBytes(storage)}` : "Storage tanpa batas",
   ];

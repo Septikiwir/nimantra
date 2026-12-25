@@ -14,6 +14,7 @@ import {
 } from "@/lib/workspace-client";
 import { memberPathForAdminPath } from "@/lib/dashboard-routes";
 import "./admin.css";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -289,8 +290,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </svg>
         </button>
         <div className="admin-logo-container" style={{ margin: 0, padding: 0 }}>
-          <div className="admin-logo-box" style={{ width: 32, height: 32, fontSize: "0.875rem" }}>N</div>
-          <span className="admin-logo-text" style={{ fontSize: "1rem" }}>Nimantra</span>
+          <div className="admin-logo-box" style={{ width: 32, height: 32 }}><BrandLogo variant="mark" tone="putih" height={24} alt="" /></div>
+          <span className="admin-logo-text" style={{ fontSize: "1rem" }}>Ulemika</span>
         </div>
         <div className="flex items-center gap-2">
           <NotificationBell />
@@ -311,8 +312,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="admin-sidebar-head flex items-center justify-between mb-6 px-2">
           {!isCollapsed && (
             <div className="admin-logo-container" style={{ margin: 0, padding: 0 }}>
-              <div className="admin-logo-box">N</div>
-              <span className="admin-logo-text">Nimantra</span>
+              <div className="admin-logo-box"><BrandLogo variant="mark" tone="putih" height={26} alt="" /></div>
+              <span className="admin-logo-text">Ulemika</span>
             </div>
           )}
           <button
@@ -456,7 +457,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 Akun dinonaktifkan
               </h1>
               <p className="admin-p">
-                Akun ini sedang dinonaktifkan. Hubungi admin Nimantra bila ini keliru.
+                Akun ini sedang dinonaktifkan. Hubungi admin Ulemika bila ini keliru.
               </p>
               <div className="flex gap-3" style={{ marginTop: 20 }}>
                 <Link href="/contact-us" className="admin-btn admin-btn-primary">

@@ -352,7 +352,7 @@ export default function AdminUsersPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `nimantra-akun-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `ulemika-akun-${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
       URL.revokeObjectURL(url);
       const truncated = response.headers.get("X-Export-Truncated") === "1";

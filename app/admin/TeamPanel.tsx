@@ -220,7 +220,7 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
 
       {team?.schemaMissing && (
         <p className="admin-alert" role="status" style={{ marginTop: 12 }}>
-          {team.hint || (member ? "Fitur tim belum aktif. Hubungi admin Nimantra untuk mengaktifkannya." : "Fitur tim belum diaktifkan di server.")}
+          {team.hint || (member ? "Fitur tim belum aktif. Hubungi admin Ulemika untuk mengaktifkannya." : "Fitur tim belum diaktifkan di server.")}
         </p>
       )}
       {error && (

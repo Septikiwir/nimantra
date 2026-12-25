@@ -169,7 +169,7 @@ export async function POST(request: Request) {
     .maybeSingle();
   if (existing && existing.role !== "member") {
     return NextResponse.json(
-      { error: "Email tersebut milik staf internal Nimantra dan tidak bisa menjadi staf vendor." },
+      { error: "Email tersebut milik staf internal Ulemika dan tidak bisa menjadi staf vendor." },
       { status: 403 }
     );
   }

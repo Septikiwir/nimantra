@@ -32,7 +32,7 @@ export function isOperator(account: Pick<AccountRecord, "role">): boolean {
   return account.role === "operator";
 }
 
-/** Staf internal Nimantra (super_admin penuh, operator terbatas). */
+/** Staf internal Ulemika (super_admin penuh, operator terbatas). */
 export function isInternalStaff(account: Pick<AccountRecord, "role">): boolean {
   return isSuperAdmin(account) || isOperator(account);
 }

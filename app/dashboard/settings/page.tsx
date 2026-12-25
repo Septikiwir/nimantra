@@ -187,8 +187,8 @@ export default function MemberSettingsPage() {
             <div className="member-settings-account">
               <span className="member-settings-avatar" aria-hidden="true">{initial}</span>
               <div>
-                <strong>{account.displayName || email || "Pengguna Nimantra"}</strong>
-                <span>Akun {kindLabel} Nimantra</span>
+                <strong>{account.displayName || email || "Pengguna Ulemika"}</strong>
+                <span>Akun {kindLabel} Ulemika</span>
               </div>
             </div>
             <dl className="member-settings-dl">
@@ -218,7 +218,7 @@ export default function MemberSettingsPage() {
               Nama{isVendor ? ", nama usaha, dan kota" : ""} di atas berasal
               dari onboarding dan saat ini belum bisa diubah dari halaman ini.
               Nomor WhatsApp bisa diganti di panel bawah; hubungi admin
-              Nimantra bila data profil lain perlu dikoreksi.
+              Ulemika bila data profil lain perlu dikoreksi.
             </p>
           </>
         )}

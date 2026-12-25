@@ -13,20 +13,20 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://nimantra.vercel.app"),
   title: {
-    default: "Nimantra – Undangan Pernikahan Digital Premium",
-    template: "%s | Nimantra"
+    default: "Ulemika – Undangan Pernikahan Digital Premium",
+    template: "%s | Ulemika"
   },
   description: "Abadikan momen terindah dengan undangan digital elegan. Desain premium dengan RSVP, ucapan, dan amplop digital.",
   icons: {
-    icon: "/Nimantra S - White.png",
-    shortcut: "/Nimantra S - White.png",
-    apple: "/Nimantra S - White.png",
+    icon: "/brand/ulemika-mark-berwarna.svg",
+    shortcut: "/brand/ulemika-mark-berwarna.svg",
+    apple: "/brand/ulemika-mark-berwarna.svg",
   },
   openGraph: {
-    title: "Nimantra – Undangan Pernikahan Digital",
+    title: "Ulemika – Undangan Pernikahan Digital",
     description: "Buat undangan pernikahan digital premium dengan mudah dan cepat.",
     url: "https://nimantra.vercel.app",
-    siteName: "Nimantra",
+    siteName: "Ulemika",
     images: [
       {
         url: "/opengraph-image.jpg",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nimantra – Undangan Pernikahan Digital",
+    title: "Ulemika – Undangan Pernikahan Digital",
     description: "Buat undangan pernikahan digital premium dengan mudah dan cepat.",
     images: ["/opengraph-image.jpg"],
   },

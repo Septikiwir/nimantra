@@ -479,10 +479,10 @@ export async function POST(request: Request) {
 }
 
 /**
- * Hapus media Nimantra dan bebaskan kuota SETELAH file terkonfirmasi
+ * Hapus media Ulemika dan bebaskan kuota SETELAH file terkonfirmasi
  * terhapus dari bucket. Hanya pemilik metadata (atau pemilik undangan
  * untuk media legacy tanpa metadata) dan admin utama. URL eksternal
- * ditolak: bukan file Nimantra, tidak dihitung, tidak dihapus server.
+ * ditolak: bukan file Ulemika, tidak dihitung, tidak dihapus server.
  */
 export async function DELETE(request: Request) {
   const auth = await requireAccount(request);
@@ -504,7 +504,7 @@ export async function DELETE(request: Request) {
     ));
   if (!path) {
     return NextResponse.json(
-      { error: "Hanya file storage Nimantra yang bisa dihapus lewat sini." },
+      { error: "Hanya file storage Ulemika yang bisa dihapus lewat sini." },
       { status: 400 }
     );
   }
@@ -587,7 +587,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json(
         {
           error:
-            "File sudah terhapus tetapi catatan kuota gagal diperbarui. Hubungi admin Nimantra untuk rekonsiliasi.",
+            "File sudah terhapus tetapi catatan kuota gagal diperbarui. Hubungi admin Ulemika untuk rekonsiliasi.",
         },
         { status: 500 }
       );

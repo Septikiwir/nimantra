@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { LandingCta, LandingFooter, LandingNav, NimantraOrderForm } from "../LandingChrome";
+import { LandingCta, LandingFooter, LandingNav, UlemikaOrderForm } from "../LandingChrome";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Contact Us — Nimantra",
+  title: "Contact Us — Ulemika",
   description:
-    "Hubungi Nimantra lewat WhatsApp, email, Instagram, atau TikTok untuk bertanya dan memesan undangan pernikahan digital.",
+    "Hubungi Ulemika lewat WhatsApp, email, Instagram, atau TikTok untuk bertanya dan memesan undangan pernikahan digital.",
 };
 
 export default async function ContactPage({
@@ -24,7 +24,7 @@ export default async function ContactPage({
   const whatsapp = contact.whatsapp || ENV_WHATSAPP;
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
-        "Halo Nimantra, saya ingin bertanya tentang undangan digital."
+        "Halo Ulemika, saya ingin bertanya tentang undangan digital."
       )}`
     : "/#cara-pesan";
 
@@ -78,7 +78,7 @@ export default async function ContactPage({
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>
               <p className={`${styles.eyebrow} ${styles.eyebrowWhite}`}>
-                <span className={styles.eyebrowDot} /> Hubungi Nimantra
+                <span className={styles.eyebrowDot} /> Hubungi Ulemika
               </p>
               <h1 className={styles.heroBlueTitle}>{contactPage.title}</h1>
               <p className={styles.heroBlueSub}>{contactPage.subtitle}</p>
@@ -106,7 +106,7 @@ export default async function ContactPage({
               <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 18px" }}>
                 Lengkapi detail singkat di bawah agar tim kami bisa langsung menyiapkan rekomendasinya.
               </p>
-              <NimantraOrderForm
+              <UlemikaOrderForm
                 content={content}
                 source="contact-us"
                 defaultPackage={

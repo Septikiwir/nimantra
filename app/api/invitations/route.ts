@@ -391,7 +391,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Klaim nomor trial belum diaktifkan di server (WHATSAPP_CLAIM_PEPPER belum diatur). Hubungi admin Nimantra; jalur berbayar tetap bisa dipakai.",
+          "Klaim nomor trial belum diaktifkan di server (WHATSAPP_CLAIM_PEPPER belum diatur). Hubungi admin Ulemika; jalur berbayar tetap bisa dipakai.",
       },
       { status: 503 }
     );

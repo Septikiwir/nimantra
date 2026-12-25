@@ -348,7 +348,7 @@ export default function PersonalPackagePanel({
       {schemaMissing ? (
         <p className="admin-p" style={{ marginTop: 6 }}>
           {member
-            ? "Fitur paket pribadi belum aktif. Hubungi admin Nimantra untuk mengaktifkannya."
+            ? "Fitur paket pribadi belum aktif. Hubungi admin Ulemika untuk mengaktifkannya."
             : "Fitur paket pribadi belum diaktifkan admin utama (SQL paket belum dijalankan)."}
         </p>
       ) : (

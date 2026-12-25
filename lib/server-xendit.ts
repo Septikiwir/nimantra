@@ -177,7 +177,7 @@ export async function ensureXenditInvoice(input: {
         buildInvoiceRequest({
           orderId,
           amountIdr,
-          description: `Nimantra — ${productLabel}`,
+          description: `Ulemika — ${productLabel}`,
           payerEmail: input.payerEmail,
           siteUrl: siteUrl(input.request),
         })

@@ -347,7 +347,7 @@ export default function VendorCreditPanel({
       {schemaMissing ? (
         <p className="admin-p" style={{ marginTop: 6 }}>
           {member
-            ? "Fitur kredit belum aktif. Hubungi admin Nimantra untuk mengaktifkannya."
+            ? "Fitur kredit belum aktif. Hubungi admin Ulemika untuk mengaktifkannya."
             : "Fitur kredit belum diaktifkan admin utama (SQL kredit belum dijalankan)."}
         </p>
       ) : (

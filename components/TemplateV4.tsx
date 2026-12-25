@@ -8,6 +8,7 @@ import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
+import BrandLogo from "@/components/BrandLogo";
 
 // --- TYPES -------------------------------------------------------------------
 
@@ -1068,8 +1069,9 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
             </h2>
           </div>
 
-          <div className="nimantra-credit">
-            <p className="credit-title">Invitation by Nimantra</p>
+          <div className="ulemika-credit">
+            <p className="credit-title">Invitation by</p>
+            <BrandLogo tone="putih" height={84} style={{ margin: "0 auto 24px" }} />
 
             <div className="credit-socials">
               <div className="social-item">
@@ -1086,7 +1088,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
               </div>
             </div>
 
-            <p className="credit-copy">© 2026 Nimantra, All rights reserved.</p>
+            <p className="credit-copy">© 2026 Ulemika, All rights reserved.</p>
           </div>
         </section>
 
@@ -1101,12 +1103,9 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
             <p className="footer-byline reveal reveal-up delay-2">Kami yang berbahagia,</p>
             <h2 className="footer-names reveal reveal-up delay-3" style={{ marginBottom: 0 }}>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</h2>
           </div>
-          <div className="nimantra-credit">
-            <Image src="/Nimantra S - White.png" alt="Nimantra Monogram" width={64} height={32} className="reveal reveal-fade" style={{ height: "32px", width: "auto", margin: "0 auto 16px", display: "block", objectFit: "contain", opacity: 0.8 }} />
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", marginBottom: "24px" }}>
-              <p className="credit-title" style={{ marginBottom: 0 }}>Invitation by</p>
-              <Image src="/Nimantra L - White.png" alt="Nimantra Logo" width={100} height={18} className="reveal reveal-fade" style={{ height: "18px", width: "auto", objectFit: "contain", opacity: 0.8 }} />
-            </div>
+          <div className="ulemika-credit">
+            <p className="credit-title">Invitation by</p>
+            <BrandLogo tone="putih" height={84} style={{ margin: "0 auto 24px" }} />
             <div className="credit-socials">
               <a href="https://wa.me/6285169770397" target="_blank" rel="noopener noreferrer" className="social-item" style={{ textDecoration: 'none' }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">

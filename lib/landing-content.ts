@@ -160,7 +160,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     title: "Undangan pernikahan digital yang terasa seperti",
     titleAccent: "undangan sungguhan.",
     subtitle:
-      "Pilih desain favoritmu, lalu tentukan caranya: dibuatkan tim Nimantra sampai siap dibagikan, atau buat sendiri dari dashboard. Keduanya lengkap dengan RSVP, ucapan, galeri, peta lokasi, dan amplop digital dalam satu tautan yang indah di ponsel tamu.",
+      "Pilih desain favoritmu, lalu tentukan caranya: dibuatkan tim Ulemika sampai siap dibagikan, atau buat sendiri dari dashboard. Keduanya lengkap dengan RSVP, ucapan, galeri, peta lokasi, dan amplop digital dalam satu tautan yang indah di ponsel tamu.",
     coupleNames: "Alya & Bima",
     eventLine: "Sabtu, 14 Februari 2026 · Jakarta",
   },
@@ -370,7 +370,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Peta lokasi & simpan ke kalender",
         "Storage akun 250 MB",
         "Tanpa video hero/galeri",
-        "Kredit kecil “Dibuat dengan Nimantra” tampil",
+        "Kredit kecil “Dibuat dengan Ulemika” tampil",
         "Revisi hingga 2 kali (dibuatkan tim)",
       ],
       highlighted: false,
@@ -508,10 +508,10 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       "Ceritakan tanggal, tema, dan kebutuhanmu lewat WhatsApp. Kami bantu pilihkan desain yang tepat dan buatkan undangannya sampai siap dibagikan ke tamu-tamumu.",
   },
   partner: {
-    title: "Punya klien yang akan menikah? Tawarkan Nimantra.",
+    title: "Punya klien yang akan menikah? Tawarkan Ulemika.",
     subtitle:
-      "Untuk wedding organizer, fotografer, MUA, dekorasi, percetakan, dan reseller undangan digital: pilih Mitra Referral bila ingin tim Nimantra yang membuatkan dan menerima komisi, atau Vendor Self-Serve bila ingin membuat undangan klien sendiri dengan kredit prabayar.",
-    highlightsTitle: "Keuntungan menjadi mitra Nimantra",
+      "Untuk wedding organizer, fotografer, MUA, dekorasi, percetakan, dan reseller undangan digital: pilih Mitra Referral bila ingin tim Ulemika yang membuatkan dan menerima komisi, atau Vendor Self-Serve bila ingin membuat undangan klien sendiri dengan kredit prabayar.",
+    highlightsTitle: "Keuntungan menjadi mitra Ulemika",
     highlights: [
       {
         title: "Katalog siap ditunjukkan",
@@ -534,10 +534,10 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     commissionRate: 20,
     pathsTitle: "Dua jalur kemitraan, pilih yang cocok untuk usahamu",
     pathsSubtitle:
-      "Keduanya tidak dipungut bersamaan pada pesanan yang sama: pilih dibantu tim Nimantra dengan komisi, atau membuat undangan sendiri dengan kredit prabayar.",
+      "Keduanya tidak dipungut bersamaan pada pesanan yang sama: pilih dibantu tim Ulemika dengan komisi, atau membuat undangan sendiri dengan kredit prabayar.",
     referralTitle: "Mitra Referral",
     referralDescription:
-      "Tanpa langganan. Klien membayar harga retail, tim Nimantra yang membuatkan undangannya, dan kamu menerima komisi 20% dari setiap pesanan yang berhasil.",
+      "Tanpa langganan. Klien membayar harga retail, tim Ulemika yang membuatkan undangannya, dan kamu menerima komisi 20% dari setiap pesanan yang berhasil.",
     referralFit: "Cocok untuk 1–3 undangan per bulan",
     selfServeTitle: "Vendor Self-Serve",
     selfServeDescription:
@@ -549,21 +549,21 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       { name: "Silver", price: "Rp 799.000", quota: "30 kredit · berlaku 12 bulan" },
       { name: "Gold", price: "Rp 1.199.000", quota: "50 kredit · berlaku 12 bulan" },
     ],
-    pageTitle: "Kemitraan Vendor & Reseller Nimantra",
+    pageTitle: "Kemitraan Vendor & Reseller Ulemika",
     pageSubtitle:
-      "Bandingkan dua cara menawarkan Nimantra ke klienmu: dibantu tim dengan komisi, atau membuat sendiri dengan kredit prabayar dan harga jual yang kamu tentukan.",
+      "Bandingkan dua cara menawarkan Ulemika ke klienmu: dibantu tim dengan komisi, atau membuat sendiri dengan kredit prabayar dan harga jual yang kamu tentukan.",
     sections: [
       {
         title: "Siapa yang bisa bergabung",
-        body: "Kemitraan ini ditujukan untuk usaha dan perorangan yang rutin bertemu calon pengantin, misalnya:\n- Wedding organizer dan wedding planner\n- Fotografer, videografer, dan MUA\n- Dekorasi, catering, dan venue\n- Percetakan undangan dan suvenir\n- Reseller undangan digital yang sudah punya kanal penjualan sendiri\n\nAda dua jalur: Mitra Referral bila ingin tim Nimantra yang membuatkan undangan klienmu, atau Vendor Self-Serve bila ingin membuat undangan klien sendiri dari dashboard. Seluruh proses berjalan online dan klien dapat dilayani dari seluruh Indonesia.",
+        body: "Kemitraan ini ditujukan untuk usaha dan perorangan yang rutin bertemu calon pengantin, misalnya:\n- Wedding organizer dan wedding planner\n- Fotografer, videografer, dan MUA\n- Dekorasi, catering, dan venue\n- Percetakan undangan dan suvenir\n- Reseller undangan digital yang sudah punya kanal penjualan sendiri\n\nAda dua jalur: Mitra Referral bila ingin tim Ulemika yang membuatkan undangan klienmu, atau Vendor Self-Serve bila ingin membuat undangan klien sendiri dari dashboard. Seluruh proses berjalan online dan klien dapat dilayani dari seluruh Indonesia.",
       },
       {
         title: "Dua cara kerja sama berjalan",
-        body: "## Mitra Referral\n1. Isi form kemitraan dan ceritakan usahamu.\n2. Sepakati skema kemitraan secara tertulis sebelum mulai menjual.\n3. Tawarkan katalog dan demo Nimantra ke klienmu.\n4. Kirim data klien yang sudah sepakat: nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.\n5. Undangan dibuatkan dalam 1–2 hari kerja dan pratinjaunya dikirim untuk diperiksa.\n6. Setelah revisi selesai, tautan undangan siap dibagikan ke tamu dan komisi tercatat atas namamu.\n\n## Vendor Self-Serve\n1. Pilih paket kredit yang sesuai volume klienmu.\n2. Akun vendor aktif setelah pembayaran terkonfirmasi.\n3. Buat undangan klien sendiri dari dashboard vendor, atur branding sesuai plan.\n4. Bagikan tautan ke klien dan pantau RSVP serta ucapan dari dashboard.",
+        body: "## Mitra Referral\n1. Isi form kemitraan dan ceritakan usahamu.\n2. Sepakati skema kemitraan secara tertulis sebelum mulai menjual.\n3. Tawarkan katalog dan demo Ulemika ke klienmu.\n4. Kirim data klien yang sudah sepakat: nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.\n5. Undangan dibuatkan dalam 1–2 hari kerja dan pratinjaunya dikirim untuk diperiksa.\n6. Setelah revisi selesai, tautan undangan siap dibagikan ke tamu dan komisi tercatat atas namamu.\n\n## Vendor Self-Serve\n1. Pilih paket kredit yang sesuai volume klienmu.\n2. Akun vendor aktif setelah pembayaran terkonfirmasi.\n3. Buat undangan klien sendiri dari dashboard vendor, atur branding sesuai plan.\n4. Bagikan tautan ke klien dan pantau RSVP serta ucapan dari dashboard.",
       },
       {
         title: "Pembagian peran di tiap jalur",
-        body: "## Mitra Referral\n- Mitra: menawarkan ke klien, mengumpulkan data dan foto, menagih pembayaran ke klien, dan menjadi penghubung pertama untuk pertanyaan klien.\n- Nimantra: membuatkan undangan dari data yang dikirim, menyiapkan pratinjau, menangani revisi sesuai paket, dan memperbaiki kendala teknis undangan.\n\n## Vendor Self-Serve\n- Vendor: membuat dan memperbarui undangan kliennya sendiri, menentukan harga jual, dan melayani kliennya langsung.\n- Nimantra: menyediakan platform, template, dashboard, dan dukungan teknis platform.",
+        body: "## Mitra Referral\n- Mitra: menawarkan ke klien, mengumpulkan data dan foto, menagih pembayaran ke klien, dan menjadi penghubung pertama untuk pertanyaan klien.\n- Ulemika: membuatkan undangan dari data yang dikirim, menyiapkan pratinjau, menangani revisi sesuai paket, dan memperbaiki kendala teknis undangan.\n\n## Vendor Self-Serve\n- Vendor: membuat dan memperbarui undangan kliennya sendiri, menentukan harga jual, dan melayani kliennya langsung.\n- Ulemika: menyediakan platform, template, dashboard, dan dukungan teknis platform.",
       },
       {
         title: "Komisi, kredit, harga & pembayaran",
@@ -571,11 +571,11 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       },
       {
         title: "Merek, data & ketentuan",
-        body: "Agar kerja sama berjalan rapi, mitra menyepakati hal berikut:\n- Mitra Referral: undangan tampil dengan merek Nimantra; mitra boleh memakai materi promosi resmi yang disediakan.\n- Vendor Self-Serve Starter dan Bronze: logo dan nama usaha vendor dapat tampil, kredit Nimantra tetap ada.\n- Vendor Self-Serve Silver dan Gold: branding white-label penuh.\n- Data dan foto klien hanya dipakai untuk pembuatan undangan dan tidak disebarluaskan.\n- Mitra/vendor bertanggung jawab atas kebenaran data yang dikirim atas nama klien.\n- Komisi hanya berlaku untuk pesanan Mitra Referral yang tercatat; kredit self-serve mengikuti masa berlaku paket kredit.",
+        body: "Agar kerja sama berjalan rapi, mitra menyepakati hal berikut:\n- Mitra Referral: undangan tampil dengan merek Ulemika; mitra boleh memakai materi promosi resmi yang disediakan.\n- Vendor Self-Serve Starter dan Bronze: logo dan nama usaha vendor dapat tampil, kredit Ulemika tetap ada.\n- Vendor Self-Serve Silver dan Gold: branding white-label penuh.\n- Data dan foto klien hanya dipakai untuk pembuatan undangan dan tidak disebarluaskan.\n- Mitra/vendor bertanggung jawab atas kebenaran data yang dikirim atas nama klien.\n- Komisi hanya berlaku untuk pesanan Mitra Referral yang tercatat; kredit self-serve mengikuti masa berlaku paket kredit.",
       },
       {
         title: "Cara mulai di tiap jalur",
-        body: "## Mitra Referral\nIsi form kemitraan, ceritakan usaha dan perkiraan klienmu, lalu sepakati skema tertulis sebelum menjual atas nama Nimantra.\n\n## Vendor Self-Serve\nPilih paket kredit di halaman ini bila pendaftaran dibuka; bila belum, isi form kemitraan dan sebutkan minat Vendor Self-Serve.\n\nInformasi yang disiapkan: nama usaha, penanggung jawab, kota layanan, jenis layanan, perkiraan klien per bulan, dan kanal promosi.",
+        body: "## Mitra Referral\nIsi form kemitraan, ceritakan usaha dan perkiraan klienmu, lalu sepakati skema tertulis sebelum menjual atas nama Ulemika.\n\n## Vendor Self-Serve\nPilih paket kredit di halaman ini bila pendaftaran dibuka; bila belum, isi form kemitraan dan sebutkan minat Vendor Self-Serve.\n\nInformasi yang disiapkan: nama usaha, penanggung jawab, kota layanan, jenis layanan, perkiraan klien per bulan, dan kanal promosi.",
       },
     ],
     faqs: [
@@ -583,13 +583,13 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         category: "Komisi & Alur",
         question: "Apa beda Mitra Referral dan Vendor Self-Serve?",
         answer:
-          "Mitra Referral menawarkan Nimantra ke klien, lalu tim Nimantra yang membuatkan undangannya dan mitra menerima komisi dari pesanan yang berhasil. Vendor Self-Serve membeli kredit undangan prabayar, membuat undangan kliennya sendiri dari dashboard, dan menyimpan 100% harga jualnya tanpa komisi tambahan. Keduanya tidak dipungut bersamaan pada pesanan yang sama.",
+          "Mitra Referral menawarkan Ulemika ke klien, lalu tim Ulemika yang membuatkan undangannya dan mitra menerima komisi dari pesanan yang berhasil. Vendor Self-Serve membeli kredit undangan prabayar, membuat undangan kliennya sendiri dari dashboard, dan menyimpan 100% harga jualnya tanpa komisi tambahan. Keduanya tidak dipungut bersamaan pada pesanan yang sama.",
       },
       {
         category: "Komisi & Alur",
         question: "Siapa yang membuatkan undangan klien saya?",
         answer:
-          "Pada Mitra Referral, tim Nimantra membuatkan undangan dari data klien yang kamu kirim, lalu pratinjaunya dikirim untuk diperiksa. Pada Vendor Self-Serve, kamu membuat dan memperbarui undangan klienmu sendiri dari dashboard vendor.",
+          "Pada Mitra Referral, tim Ulemika membuatkan undangan dari data klien yang kamu kirim, lalu pratinjaunya dikirim untuk diperiksa. Pada Vendor Self-Serve, kamu membuat dan memperbarui undangan klienmu sendiri dari dashboard vendor.",
       },
       {
         category: "Komisi & Alur",
@@ -607,13 +607,13 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         category: "Ketentuan",
         question: "Apakah saya boleh menentukan harga sendiri?",
         answer:
-          "Pada Mitra Referral, harga ke klien mengikuti harga paket/retail yang berlaku agar penawaran konsisten. Pada Vendor Self-Serve, kamu menentukan harga jual ke klienmu sendiri dan menyimpan 100% hasilnya; yang dibayar ke Nimantra adalah paket kredit undangannya.",
+          "Pada Mitra Referral, harga ke klien mengikuti harga paket/retail yang berlaku agar penawaran konsisten. Pada Vendor Self-Serve, kamu menentukan harga jual ke klienmu sendiri dan menyimpan 100% hasilnya; yang dibayar ke Ulemika adalah paket kredit undangannya.",
       },
       {
         category: "Ketentuan",
         question: "Apakah undangan bisa memakai nama dan logo usaha saya?",
         answer:
-          "Pada Mitra Referral, undangan tampil dengan merek Nimantra. Pada Vendor Self-Serve Starter dan Bronze, logo dan nama usahamu dapat tampil dengan kredit Nimantra yang tetap ada. Pada Silver dan Gold, branding bersifat white-label penuh sehingga kredit Nimantra digantikan merek usahamu.",
+          "Pada Mitra Referral, undangan tampil dengan merek Ulemika. Pada Vendor Self-Serve Starter dan Bronze, logo dan nama usahamu dapat tampil dengan kredit Ulemika yang tetap ada. Pada Silver dan Gold, branding bersifat white-label penuh sehingga kredit Ulemika digantikan merek usahamu.",
       },
       {
         category: "Komisi & Alur",
@@ -635,7 +635,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         excerpt:
           "Adat, modern minimalis, atau floral? Pelajari cara memilih tema undangan pernikahan digital berdasarkan konsep acara, ketersediaan foto, dan kenyamanan tamu.",
         date: "12 Desember 2026",
-        body: "Template undangan pernikahan digital yang paling berkesan bukan yang paling ramai ornamennya, melainkan desain yang langsung mencerminkan suasana hari bahagia kalian.\n\n## Mulai dari Konsep Acara dan Lokasi\nSetiap rangkaian pernikahan memiliki karakter visual yang berbeda. Menentukan suasana acara terlebih dahulu akan langsung menyaring puluhan pilihan template menjadi beberapa kandidat yang paling pas.\n- Akad di masjid atau acara bernuansa syar'i cocok dengan tata letak tenang, tipografi kaligrafi lembut, dan palet putih-zamrud.\n- Pemberkatan di gereja atau garden party terasa serasi dengan tema floral botani, watercolor lembut, dan aksen kaca modern.\n- Resepsi adat Nusantara tampil gagah dengan ornamen ukiran daerah, tenun, serta warna marun, emas, atau cokelat hangat.\n\n## Sesuaikan dengan Foto yang Dimiliki\nTidak perlu memaksakan template berbingkai foto penuh apabila jumlah foto prewedding terbatas. Kualitas visual undangan tetap bisa optimal jika pemilihan desain mengikuti bahan foto yang sudah ada.\n- Foto beresolusi tinggi dengan pencahayaan seimbang ideal untuk template bergaya editorial majalah atau sinematik.\n- Jika hanya memiliki beberapa foto santai dari ponsel, pilih tema dengan ilustrasi, monogram inisial, atau bingkai potret berukuran sedang.\n\n## Uji Demo Langsung di Layar Ponsel\nMayoritas tamu membuka tautan undangan dari WhatsApp di ponsel. Karena itu, biasakan menguji pratinjau langsung sebelum menentukan pilihan final.\n1. Buka demo template dari ponsel, bukan sekadar melihat gambar kecil di katalog.\n2. Perhatikan animasi sampul dalam tiga detik pertama — apakah elegan, ringan digulir, dan teks nama tamu tetap jelas terbaca.\n3. Cek keterbacaan jadwal akad, peta Google Maps, kolom RSVP, serta tampilan amplop digital tanpa harus memperbesar layar.\n\n> Di katalog Nimantra, setiap kartu menampilkan pratinjau hidup dari template asli sehingga desain yang kalian pilih sama persis dengan pengalaman yang diterima tamu.\n\n## Putuskan Bersama dan Konsultasikan\nPilih dua hingga tiga desain favorit, lalu diskusikan bersama pasangan agar warna undangan selaras dengan palet dekorasi atau busana acara. Setelah sepakat, tim Nimantra siap menyusun seluruh detailnya hingga tautan siap dibagikan.",
+        body: "Template undangan pernikahan digital yang paling berkesan bukan yang paling ramai ornamennya, melainkan desain yang langsung mencerminkan suasana hari bahagia kalian.\n\n## Mulai dari Konsep Acara dan Lokasi\nSetiap rangkaian pernikahan memiliki karakter visual yang berbeda. Menentukan suasana acara terlebih dahulu akan langsung menyaring puluhan pilihan template menjadi beberapa kandidat yang paling pas.\n- Akad di masjid atau acara bernuansa syar'i cocok dengan tata letak tenang, tipografi kaligrafi lembut, dan palet putih-zamrud.\n- Pemberkatan di gereja atau garden party terasa serasi dengan tema floral botani, watercolor lembut, dan aksen kaca modern.\n- Resepsi adat Nusantara tampil gagah dengan ornamen ukiran daerah, tenun, serta warna marun, emas, atau cokelat hangat.\n\n## Sesuaikan dengan Foto yang Dimiliki\nTidak perlu memaksakan template berbingkai foto penuh apabila jumlah foto prewedding terbatas. Kualitas visual undangan tetap bisa optimal jika pemilihan desain mengikuti bahan foto yang sudah ada.\n- Foto beresolusi tinggi dengan pencahayaan seimbang ideal untuk template bergaya editorial majalah atau sinematik.\n- Jika hanya memiliki beberapa foto santai dari ponsel, pilih tema dengan ilustrasi, monogram inisial, atau bingkai potret berukuran sedang.\n\n## Uji Demo Langsung di Layar Ponsel\nMayoritas tamu membuka tautan undangan dari WhatsApp di ponsel. Karena itu, biasakan menguji pratinjau langsung sebelum menentukan pilihan final.\n1. Buka demo template dari ponsel, bukan sekadar melihat gambar kecil di katalog.\n2. Perhatikan animasi sampul dalam tiga detik pertama — apakah elegan, ringan digulir, dan teks nama tamu tetap jelas terbaca.\n3. Cek keterbacaan jadwal akad, peta Google Maps, kolom RSVP, serta tampilan amplop digital tanpa harus memperbesar layar.\n\n> Di katalog Ulemika, setiap kartu menampilkan pratinjau hidup dari template asli sehingga desain yang kalian pilih sama persis dengan pengalaman yang diterima tamu.\n\n## Putuskan Bersama dan Konsultasikan\nPilih dua hingga tiga desain favorit, lalu diskusikan bersama pasangan agar warna undangan selaras dengan palet dekorasi atau busana acara. Setelah sepakat, tim Ulemika siap menyusun seluruh detailnya hingga tautan siap dibagikan.",
       },
       {
         slug: "data-yang-perlu-disiapkan",
@@ -662,7 +662,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         excerpt:
           "Panduan menghadirkan fitur amplop digital, kode QRIS, dan nomor rekening dengan tata bahasa yang santun agar tetap menjaga makna silaturahmi.",
         date: "25 November 2026",
-        body: "Banyak tamu undangan kini lebih nyaman mengirimkan tanda kasih secara non-tunai, terutama kerabat yang berdomisili di luar kota atau memiliki jadwal bentrok saat hari acara.\n\n## Mengapa Amplop Digital Memudahkan Tamu\nDi undangan Nimantra, bagian tanda kasih disusun rapi agar tidak mendominasi keseluruhan desain undangan.\n- Kode QRIS tampil jelas dan dapat diunduh maupun dipindai langsung dari aplikasi pembayaran di ponsel.\n- Nomor rekening dilengkapi tombol salin satu ketuk untuk mencegah kesalahan input angka.\n- Nama pemilik rekening dan bank tampil transparan sebagai konfirmasi sebelum tamu mengirim.\n\n## Etika dan Hal yang Wajib Dicek Sebelum Sebar\n1. Gunakan bahasa pengantar yang halus dan menegaskan bahwa doa serta kehadiran tamu tetap menjadi kebahagiaan utama.\n2. Lakukan uji pindai kode QRIS dari ponsel lain dan pastikan nama merchant atau penerima sesuai.\n3. Periksa kembali setiap digit nomor rekening pada halaman pratinjau sebelum tautan dibagikan ke tamu pertama.\n\n> Penempatan bagian amplop digital umumnya diletakkan di paruh bawah setelah galeri dan buku ucapan agar alur membaca tetap terasa hangat dan elegan.",
+        body: "Banyak tamu undangan kini lebih nyaman mengirimkan tanda kasih secara non-tunai, terutama kerabat yang berdomisili di luar kota atau memiliki jadwal bentrok saat hari acara.\n\n## Mengapa Amplop Digital Memudahkan Tamu\nDi undangan Ulemika, bagian tanda kasih disusun rapi agar tidak mendominasi keseluruhan desain undangan.\n- Kode QRIS tampil jelas dan dapat diunduh maupun dipindai langsung dari aplikasi pembayaran di ponsel.\n- Nomor rekening dilengkapi tombol salin satu ketuk untuk mencegah kesalahan input angka.\n- Nama pemilik rekening dan bank tampil transparan sebagai konfirmasi sebelum tamu mengirim.\n\n## Etika dan Hal yang Wajib Dicek Sebelum Sebar\n1. Gunakan bahasa pengantar yang halus dan menegaskan bahwa doa serta kehadiran tamu tetap menjadi kebahagiaan utama.\n2. Lakukan uji pindai kode QRIS dari ponsel lain dan pastikan nama merchant atau penerima sesuai.\n3. Periksa kembali setiap digit nomor rekening pada halaman pratinjau sebelum tautan dibagikan ke tamu pertama.\n\n> Penempatan bagian amplop digital umumnya diletakkan di paruh bawah setelah galeri dan buku ucapan agar alur membaca tetap terasa hangat dan elegan.",
       },
       {
         slug: "undangan-tanpa-foto-prewedding",
@@ -671,7 +671,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         excerpt:
           "Tips memilih undangan pernikahan digital tanpa foto wajah memakai monogram inisial, ilustrasi botani, dan tipografi klasik yang tetap mewah.",
         date: "18 November 2026",
-        body: "Tidak semua pasangan memiliki waktu, anggaran, atau keinginan untuk melakukan sesi pemotretan prewedding. Kabar baiknya, undangan digital tanpa foto sering kali terlihat lebih bersih dan abadi.\n\n## Tiga Gaya Desain Andalan Tanpa Foto\n- Monogram Inisial: Menjadikan huruf pertama nama kedua mempelai sebagai lambang visual utama di sampul pembuka.\n- Ilustrasi Tematik: Menggambarkan nuansa pasangan lewat ilustrasi gedung bersejarah, arsitektur adat, atau rangkaian bunga pilihan.\n- Tipografi Editorial: Memadukan jenis huruf serif klasik dan jarak ruang putih yang lega sehingga nama kalian tampil seperti sampul buku eksklusif.\n\n## Cara Menjaga Kesan Personal Tetap Kuat\n1. Pilih palet warna yang selaras dengan konsep akad atau resepsi agar terasa terhubung.\n2. Tambahkan kisah singkat perjalanan bertemu atau kutipan bermakna di bagian cerita cinta.\n3. Jika ada satu atau dua foto kasual bersama keluarga, tampilkan seperlunya di bagian akhir alih-alih di sampul utama.\n\n> Jelajahi pilihan kategori Tanpa Foto dan Islami Syar'i di katalog Nimantra untuk melihat bagaimana ornamen, kaligrafi, dan tipografi membangun kesan mewah tanpa harus memasang foto wajah.",
+        body: "Tidak semua pasangan memiliki waktu, anggaran, atau keinginan untuk melakukan sesi pemotretan prewedding. Kabar baiknya, undangan digital tanpa foto sering kali terlihat lebih bersih dan abadi.\n\n## Tiga Gaya Desain Andalan Tanpa Foto\n- Monogram Inisial: Menjadikan huruf pertama nama kedua mempelai sebagai lambang visual utama di sampul pembuka.\n- Ilustrasi Tematik: Menggambarkan nuansa pasangan lewat ilustrasi gedung bersejarah, arsitektur adat, atau rangkaian bunga pilihan.\n- Tipografi Editorial: Memadukan jenis huruf serif klasik dan jarak ruang putih yang lega sehingga nama kalian tampil seperti sampul buku eksklusif.\n\n## Cara Menjaga Kesan Personal Tetap Kuat\n1. Pilih palet warna yang selaras dengan konsep akad atau resepsi agar terasa terhubung.\n2. Tambahkan kisah singkat perjalanan bertemu atau kutipan bermakna di bagian cerita cinta.\n3. Jika ada satu atau dua foto kasual bersama keluarga, tampilkan seperlunya di bagian akhir alih-alih di sampul utama.\n\n> Jelajahi pilihan kategori Tanpa Foto dan Islami Syar'i di katalog Ulemika untuk melihat bagaimana ornamen, kaligrafi, dan tipografi membangun kesan mewah tanpa harus memasang foto wajah.",
       },
       {
         slug: "membagikan-undangan-ke-tamu",
@@ -680,16 +680,16 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         excerpt:
           "Strategi menyusun kata pengantar WhatsApp yang personal, memanfaatkan fitur nama tamu otomatis, dan menentukan waktu kirim terbaik.",
         date: "10 November 2026",
-        body: "Tautan undangan yang sama dapat terasa seperti panggilan hormat yang tulus atau seperti pesan berantai biasa—perbedaannya ada pada cara kalian menyapa penerimanya.\n\n## Manfaatkan Fitur Nama Tamu di Sampul\nDi Nimantra, satu halaman undangan mendukung kustomisasi parameter nama tamu sehingga sampul pembuka langsung menyebut nama penerima secara personal.\n- Hindari membagikan tautan mentah tanpa menyertakan sapaan di bagian atas pesan.\n- Pisahkan gaya bahasa pesan pengantar untuk keluarga besar, rekan kerja, dan sahabat sebaya.\n\n## Susunan Pesan WhatsApp yang Rapi dan Sopan\n1. Awali dengan salam dan sapaan personal menggunakan nama atau panggilan hormat tamu.\n2. Sebutkan maksud baik serta jadwal ringkas acara di badan pesan agar tamu langsung menangkap tanggal pentingnya.\n3. Sertakan tautan personal dengan instruksi singkat bagi tamu senior untuk menekan tombol Buka Undangan.\n4. Tutup dengan ucapan terima kasih dan permohonan doa restu.\n\n> Waktu terbaik mengirim undangan WhatsApp umumnya pukul 09.00–11.30 atau 19.00–20.30 saat penerima sedang santai memeriksa ponsel.",
+        body: "Tautan undangan yang sama dapat terasa seperti panggilan hormat yang tulus atau seperti pesan berantai biasa—perbedaannya ada pada cara kalian menyapa penerimanya.\n\n## Manfaatkan Fitur Nama Tamu di Sampul\nDi Ulemika, satu halaman undangan mendukung kustomisasi parameter nama tamu sehingga sampul pembuka langsung menyebut nama penerima secara personal.\n- Hindari membagikan tautan mentah tanpa menyertakan sapaan di bagian atas pesan.\n- Pisahkan gaya bahasa pesan pengantar untuk keluarga besar, rekan kerja, dan sahabat sebaya.\n\n## Susunan Pesan WhatsApp yang Rapi dan Sopan\n1. Awali dengan salam dan sapaan personal menggunakan nama atau panggilan hormat tamu.\n2. Sebutkan maksud baik serta jadwal ringkas acara di badan pesan agar tamu langsung menangkap tanggal pentingnya.\n3. Sertakan tautan personal dengan instruksi singkat bagi tamu senior untuk menekan tombol Buka Undangan.\n4. Tutup dengan ucapan terima kasih dan permohonan doa restu.\n\n> Waktu terbaik mengirim undangan WhatsApp umumnya pukul 09.00–11.30 atau 19.00–20.30 saat penerima sedang santai memeriksa ponsel.",
       },
     ],
   },
   about: {
     title: "Undangan yang dibuatkan dengan sungguh-sungguh, untuk hari yang tidak terulang.",
     subtitle:
-      "Nimantra membantu calon pengantin membagikan kabar bahagia lewat satu tautan yang indah di ponsel tamu — tanpa harus bisa desain, tanpa bolak-balik mengurus cetakan.",
+      "Ulemika membantu calon pengantin membagikan kabar bahagia lewat satu tautan yang indah di ponsel tamu — tanpa harus bisa desain, tanpa bolak-balik mengurus cetakan.",
     story:
-      "Nimantra berangkat dari pengamatan sederhana: undangan adalah kesan pertama pernikahan kalian, tetapi mengurusnya sering menjadi beban terakhir di tengah persiapan yang sudah padat.\n\nKarena itu kami memilih jalan yang berbeda. Kalian memilih desain dari katalog yang bisa dilihat langsung demonya, mengirim data lewat WhatsApp, dan kami yang membuatkan undangannya sampai siap dibagikan — lengkap dengan RSVP, ucapan, galeri, peta lokasi, hitung mundur, dan amplop digital.\n\nSetiap template dirancang sebagai dunia kecilnya sendiri: satu adegan, satu benda ikonik, satu material. Ada gerbang kaca taman yang membuka, sulur yang terurai, sampai tenun dan ukiran adat — agar sampul undangan terasa seperti memasuki hari itu, bukan sekadar membuka halaman.\n\nTeks halaman ini contoh awal dan siap direvisi pemilik dari CMS.",
+      "Ulemika berangkat dari pengamatan sederhana: undangan adalah kesan pertama pernikahan kalian, tetapi mengurusnya sering menjadi beban terakhir di tengah persiapan yang sudah padat.\n\nKarena itu kami memilih jalan yang berbeda. Kalian memilih desain dari katalog yang bisa dilihat langsung demonya, mengirim data lewat WhatsApp, dan kami yang membuatkan undangannya sampai siap dibagikan — lengkap dengan RSVP, ucapan, galeri, peta lokasi, hitung mundur, dan amplop digital.\n\nSetiap template dirancang sebagai dunia kecilnya sendiri: satu adegan, satu benda ikonik, satu material. Ada gerbang kaca taman yang membuka, sulur yang terurai, sampai tenun dan ukiran adat — agar sampul undangan terasa seperti memasuki hari itu, bukan sekadar membuka halaman.\n\nTeks halaman ini contoh awal dan siap direvisi pemilik dari CMS.",
     valuesTitle: "Yang kami pegang",
     values: [
       {
@@ -720,7 +720,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       },
       {
         title: "Untuk vendor dan reseller",
-        body: "Wedding organizer, fotografer, MUA, dekorasi, dan reseller undangan digital dapat menawarkan katalog Nimantra ke kliennya, sementara kami yang membuatkan undangannya. Skema kemitraan dijelaskan terbuka di halaman Vendor & Reseller.",
+        body: "Wedding organizer, fotografer, MUA, dekorasi, dan reseller undangan digital dapat menawarkan katalog Ulemika ke kliennya, sementara kami yang membuatkan undangannya. Skema kemitraan dijelaskan terbuka di halaman Vendor & Reseller.",
       },
     ],
   },
@@ -833,6 +833,27 @@ function fixTemplateCount(value: string): string {
 
 function scrubContactValue(value: string): string {
   return DUMMY_CONTACT_VALUES.has(value.trim().toLowerCase()) ? "" : value;
+}
+
+/** Rebranding 2026-12-25: dokumen CMS lama yang masih menyebut nama
+ *  lama disamakan ke ulemika saat dibaca, tanpa simpan ulang. Host dan
+ *  handle lama (nimantra.vercel.app / nimantra.id) dipertahankan sampai
+ *  domain dan akun resmi diganti pemiliknya. */
+function rebrandText(value: string): string {
+  return value
+    .replace(/Nimantra(?!\.id|\.vercel\.app)/g, "Ulemika")
+    .replace(/nimantra(?!\.id|\.vercel\.app)/g, "ulemika");
+}
+
+function rebrandDeep<T>(value: T): T {
+  if (typeof value === "string") return rebrandText(value) as T;
+  if (Array.isArray(value)) return value.map(rebrandDeep) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, k === "contact" ? v : rebrandDeep(v)])
+    ) as T;
+  }
+  return value;
 }
 
 /** Latest released batch — the only templates allowed a "Baru" badge. */
@@ -1042,7 +1063,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           date: cleanText(item.date, fallback.date, 80),
           // Batas lebih besar agar beberapa foto isi artikel (baris
           // markdown URL storage) tidak terpotong; foto ber-host di luar
-          // storage Nimantra dibuang saat normalisasi.
+          // storage Ulemika dibuang saat normalisasi.
           body: sanitizeCmsBodyImages(cleanText(item.body, fallback.body, 20000)),
         };
       }),
@@ -1087,7 +1108,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   // teks tersimpan masih memuat penanda lama yang dikenal. Editan pemilik
   // yang sudah berbeda tidak ditimpa.
   const OLD_PARTNER_MARKERS =
-    /Nimantra yang membuatkan|tampil dengan merek Nimantra|mengikuti harga paket di halaman ini|tanggal 5 bulan berikutnya|Dibuatkan sampai jadi|Komisi yang jelas|kami yang membuatkan undangannya|Halaman ini menjelaskan cara kerja sama/;
+    /Ulemika yang membuatkan|tampil dengan merek Ulemika|mengikuti harga paket di halaman ini|tanggal 5 bulan berikutnya|Dibuatkan sampai jadi|Komisi yang jelas|kami yang membuatkan undangannya|Halaman ini menjelaskan cara kerja sama/;
   if (OLD_PARTNER_MARKERS.test(result.partner.subtitle)) result.partner.subtitle = d.partner.subtitle;
   if (OLD_PARTNER_MARKERS.test(result.partner.pageSubtitle)) result.partner.pageSubtitle = d.partner.pageSubtitle;
   if (result.partner.highlights.some((h) => OLD_PARTNER_MARKERS.test(`${h.title} ${h.description}`))) {
@@ -1176,5 +1197,5 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     result.partner.referralDescription = honest(result.partner.referralDescription);
     result.partner.selfServeDescription = honest(result.partner.selfServeDescription);
   }
-  return result;
+  return rebrandDeep(result);
 }

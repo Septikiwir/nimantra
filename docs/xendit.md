@@ -8,7 +8,7 @@ dashboard Xendit.
 
 ## 1. Jalankan SQL
 
-Di Supabase SQL Editor project nimantra, jalankan
+Di Supabase SQL Editor project ulemika, jalankan
 `supabase/xendit_gateway.sql` (aman diulang). Sebelum SQL ini jalan,
 checkout Xendit menjawab 503 dan pembayaran manual tetap berjalan.
 
@@ -22,7 +22,7 @@ checkout Xendit menjawab 503 dan pembayaran manual tetap berjalan.
 4. Settings → Developers → Webhooks: salin **webhook verification
    token**, lalu set URL webhook invoice (invoice paid) ke:
    `https://nimantra.vercel.app/api/webhooks/xendit`
-5. Di Vercel project nimantra → Settings → Environment Variables
+5. Di Vercel project ulemika → Settings → Environment Variables
    (Production), isi:
    - `XENDIT_SECRET_KEY` = secret key sandbox
    - `XENDIT_CALLBACK_TOKEN` = token webhook sandbox
@@ -51,7 +51,7 @@ checkout Xendit menjawab 503 dan pembayaran manual tetap berjalan.
 
 ## Perilaku yang sudah ditegakkan kode
 
-- Satu order = satu invoice (`external_id` = `nimantra-<order_id>`);
+- Satu order = satu invoice (`external_id` = `ulemika-<order_id>`);
   klik ganda/retry tidak menggandakan order, invoice, atau aktivasi.
 - Webhook diverifikasi tokennya (constant-time); token salah ditolak.
 - Nominal terbayar harus persis sama dengan nominal order server;

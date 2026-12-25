@@ -1,7 +1,7 @@
 /**
  * Aturan gateway Xendit sebagai fungsi murni (bisa dites tanpa jaringan).
  *
- * Model: satu order nimantra = satu invoice Xendit. external_id
+ * Model: satu order ulemika = satu invoice Xendit. external_id
  * diturunkan deterministik dari id order, jadi retry checkout/webhook
  * selalu menunjuk invoice yang sama dan tidak menggandakan aktivasi.
  * Aktivasi sebenarnya tetap lewat RPC konfirmasi yang sama dengan
@@ -74,13 +74,13 @@ export function readXenditConfig(
 }
 
 export function xenditExternalId(orderId: string): string {
-  return `nimantra-${orderId}`;
+  return `ulemika-${orderId}`;
 }
 
 export function orderIdFromExternalId(externalId: unknown): string | null {
   if (typeof externalId !== "string") return null;
   const match =
-    /^nimantra-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(
+    /^(?:ulemika|nimantra)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(
       externalId.trim()
     );
   return match ? match[1].toLowerCase() : null;

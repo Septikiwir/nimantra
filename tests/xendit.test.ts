@@ -45,8 +45,8 @@ test("konfigurasi Xendit: sandbox/live dari awalan kunci, mismatch ditolak", () 
 });
 
 test("external_id deterministik dari order dan bisa dibaca balik", () => {
-  assert.equal(xenditExternalId(ORDER_ID), `nimantra-${ORDER_ID}`);
-  assert.equal(orderIdFromExternalId(`nimantra-${ORDER_ID}`), ORDER_ID);
+  assert.equal(xenditExternalId(ORDER_ID), `ulemika-${ORDER_ID}`);
+  assert.equal(orderIdFromExternalId(`ulemika-${ORDER_ID}`), ORDER_ID);
   assert.equal(orderIdFromExternalId("order-lain"), null);
   assert.equal(orderIdFromExternalId(null), null);
 });
@@ -63,11 +63,11 @@ test("permintaan invoice: nominal server, IDR, redirect dashboard", () => {
   const request = buildInvoiceRequest({
     orderId: ORDER_ID,
     amountIdr: 149_000,
-    description: "Nimantra — Paket favorit",
+    description: "Ulemika — Paket favorit",
     payerEmail: "pembeli@example.com",
     siteUrl: "https://nimantra.vercel.app/",
   });
-  assert.equal(request.external_id, `nimantra-${ORDER_ID}`);
+  assert.equal(request.external_id, `ulemika-${ORDER_ID}`);
   assert.equal(request.amount, 149_000);
   assert.equal(request.currency, "IDR");
   assert.equal(request.payer_email, "pembeli@example.com");
@@ -85,7 +85,7 @@ test("permintaan invoice: nominal server, IDR, redirect dashboard", () => {
 test("webhook PAID nominal sama mengaktifkan, selisih nominal tidak", () => {
   const paid = parseXenditWebhook({
     id: "inv_1",
-    external_id: `nimantra-${ORDER_ID}`,
+    external_id: `ulemika-${ORDER_ID}`,
     status: "PAID",
     amount: 149_000,
     paid_amount: 149_000,
@@ -105,7 +105,7 @@ test("webhook PAID nominal sama mengaktifkan, selisih nominal tidak", () => {
 test("webhook EXPIRED, FAILED, refund, dan payload rusak", () => {
   const expired = parseXenditWebhook({
     id: "inv_2",
-    external_id: `nimantra-${ORDER_ID}`,
+    external_id: `ulemika-${ORDER_ID}`,
     status: "EXPIRED",
     amount: 99_000,
   });
@@ -114,7 +114,7 @@ test("webhook EXPIRED, FAILED, refund, dan payload rusak", () => {
 
   const failed = parseXenditWebhook({
     id: "inv_3",
-    external_id: `nimantra-${ORDER_ID}`,
+    external_id: `ulemika-${ORDER_ID}`,
     status: "FAILED",
     amount: 99_000,
   });
@@ -128,7 +128,7 @@ test("webhook EXPIRED, FAILED, refund, dan payload rusak", () => {
     event: "refund.succeeded",
     data: {
       id: "inv_4",
-      external_id: `nimantra-${ORDER_ID}`,
+      external_id: `ulemika-${ORDER_ID}`,
       status: "REFUNDED",
       amount: 99_000,
       refund_amount: 99_000,
@@ -145,7 +145,7 @@ test("webhook EXPIRED, FAILED, refund, dan payload rusak", () => {
 test("kunci dedupe event stabil untuk retry yang sama", () => {
   const body = {
     id: "inv_1",
-    external_id: `nimantra-${ORDER_ID}`,
+    external_id: `ulemika-${ORDER_ID}`,
     status: "PAID",
     amount: 149_000,
     paid_amount: 149_000,

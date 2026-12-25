@@ -29,7 +29,7 @@ const STATUS_TEXT: Record<WhatsappStatus["status"], string> = {
     "Klaim nomor pernah dilepas admin. Hubungi admin bila kamu perlu trial lagi.",
   conflict: "Nomor ini tidak bisa dipakai untuk trial.",
   no_number: "Belum ada nomor WhatsApp tersimpan.",
-  schema_missing: "Klaim nomor trial belum aktif. Hubungi admin Nimantra untuk mengaktifkannya.",
+  schema_missing: "Klaim nomor trial belum aktif. Hubungi admin Ulemika untuk mengaktifkannya.",
 };
 
 /**

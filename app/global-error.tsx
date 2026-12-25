@@ -24,7 +24,7 @@ export default function GlobalError({
         <div style={{ maxWidth: 440, textAlign: "center" }}>
           <h1 style={{ fontSize: 28, margin: "0 0 12px" }}>Ada yang tidak beres</h1>
           <p style={{ lineHeight: 1.6, margin: "0 0 24px" }}>
-            Nimantra gagal dimuat. Coba lagi sebentar lagi.
+            Ulemika gagal dimuat. Coba lagi sebentar lagi.
           </p>
           <button
             type="button"

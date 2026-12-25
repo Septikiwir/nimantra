@@ -57,7 +57,7 @@ export default function AboutInteractive({ about }: { about: AboutData }) {
       <div className={styles.vendorGuideHeader}>
         <div>
           <p className={styles.eyebrow}>
-            <span className={styles.eyebrowDot} /> Kenali Nimantra
+            <span className={styles.eyebrowDot} /> Kenali Ulemika
           </p>
           <h2 className={styles.sectionTitle} style={{ marginBottom: 0 }}>
             Cerita dan cara kami bekerja, langkah demi langkah

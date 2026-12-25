@@ -1,4 +1,5 @@
 import React from "react";
+import BrandLogo from "@/components/BrandLogo";
 import {
   watermarkFor,
   type BrandingSnapshot,
@@ -6,7 +7,7 @@ import {
 } from "@/lib/entitlements";
 
 /**
- * Shell tamu Batch 2: kredit Nimantra dan/atau branding vendor.
+ * Shell tamu Batch 2: kredit Ulemika dan/atau branding vendor.
  *
  * Diterapkan di wrapper route, BUKAN di komponen template, sehingga
  * V1–V4 tidak diubah. Pil kecil di kiri bawah dengan safe-area:
@@ -89,8 +90,9 @@ export default function GuestShell({
             whiteSpace: "nowrap",
           }}
         >
+          <BrandLogo variant="mark" tone="berwarna" height={22} alt="" />
           Dibuat dengan{" "}
-          <strong style={{ color: "#0f2a5c" }}>Nimantra</strong>
+          <strong style={{ color: "#0f2a5c" }}>ulemika</strong>
         </span>
       )}
     </>

@@ -62,7 +62,7 @@ export default function SetPasswordPage() {
         <div className="admin-card">
           <h1 className="admin-h1">Atur Kata Sandi</h1>
           <p className="admin-p" style={{ marginBottom: 16 }}>
-            Buat kata sandi untuk akun nimantra Anda, lalu lanjutkan onboarding.
+            Buat kata sandi untuk akun ulemika Anda, lalu lanjutkan onboarding.
           </p>
           {error && (
             <div className="admin-alert error" role="alert" style={{ marginBottom: 16 }}>

@@ -69,7 +69,7 @@ export type CmsBlock =
   | { type: "image"; src: string; alt: string; caption: string };
 
 /**
- * Foto di dalam isi artikel hanya boleh berasal dari storage Nimantra
+ * Foto di dalam isi artikel hanya boleh berasal dari storage Ulemika
  * sendiri (folder blog hasil unggahan admin utama) atau aset lokal situs.
  * Host eksternal ditolak agar isi CMS tidak bisa menanam gambar pihak
  * ketiga (pelacak, konten berubah, atau media undangan pasangan lain).
@@ -134,7 +134,7 @@ export type ArticleHeading = {
 /**
  * Parse plain CMS text cleanly without accepting arbitrary HTML markup.
  * Supports `## heading`, `### subheading`, `> callout`, `- bullet`, `1. step`,
- * `![alt](url "caption")` photos from Nimantra storage, and paragraph
+ * `![alt](url "caption")` photos from Ulemika storage, and paragraph
  * lines separated by newlines. Photo lines with a disallowed host are
  * dropped, never rendered.
  */

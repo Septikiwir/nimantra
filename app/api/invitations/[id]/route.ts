@@ -275,7 +275,7 @@ export async function PATCH(
         return NextResponse.json(
           {
             error:
-              "Slug berubah tetapi data tamu gagal dipindahkan. Hubungi admin Nimantra.",
+              "Slug berubah tetapi data tamu gagal dipindahkan. Hubungi admin Ulemika.",
           },
           { status: 500 }
         );

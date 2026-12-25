@@ -172,7 +172,7 @@ export default function SettingsPage() {
                 <span className="admin-settings-avatar" aria-hidden="true">{initial}</span>
                 <div className="admin-settings-account-text">
                   <strong>{email || "Administrator"}</strong>
-                  <span>Administrator Nimantra</span>
+                  <span>Administrator Ulemika</span>
                 </div>
               </div>
               <dl className="admin-dl">
@@ -190,7 +190,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <dt>Peran</dt>
-                  <dd>Administrator Nimantra</dd>
+                  <dd>Administrator Ulemika</dd>
                 </div>
               </dl>
             </>

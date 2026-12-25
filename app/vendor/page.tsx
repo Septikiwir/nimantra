@@ -5,7 +5,7 @@ import {
   LandingFaqSection,
   LandingFooter,
   LandingNav,
-  NimantraPartnerForm,
+  UlemikaPartnerForm,
 } from "../LandingChrome";
 import {
   VendorCommissionSimulator,
@@ -18,9 +18,9 @@ import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Vendor & Reseller — Nimantra",
+  title: "Vendor & Reseller — Ulemika",
   description:
-    "Kemitraan vendor dan reseller undangan pernikahan digital Nimantra: cara kerja sama, pembagian peran, komisi, syarat, dan cara mendaftar.",
+    "Kemitraan vendor dan reseller undangan pernikahan digital Ulemika: cara kerja sama, pembagian peran, komisi, syarat, dan cara mendaftar.",
 };
 
 export default async function VendorPage() {
@@ -28,15 +28,15 @@ export default async function VendorPage() {
   const partner = content.partner;
   const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
   const waMessage =
-    "Halo Nimantra, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital.";
+    "Halo Ulemika, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital.";
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(waMessage)}`
     : "#form-kemitraan";
   // Rincian plan dari lib/plans.ts + lib/entitlements.ts (tier, branding,
   // seat, storage) agar kartu kredit tidak hanya menampilkan harga.
   const planDetail: Record<string, string> = {
-    starter: "Template Standard + Premium · logo vendor + kredit Nimantra · 2 seat tim · storage 2 GB",
-    bronze: "Template Standard + Premium · logo vendor + kredit Nimantra · 5 seat tim · storage 5 GB",
+    starter: "Template Standard + Premium · logo vendor + kredit Ulemika · 2 seat tim · storage 2 GB",
+    bronze: "Template Standard + Premium · logo vendor + kredit Ulemika · 5 seat tim · storage 5 GB",
     silver: "Semua template termasuk Signature · white-label penuh · 10 seat tim · storage 10 GB",
     gold: "Semua template termasuk Signature · white-label penuh · 20 seat tim · storage 20 GB",
   };
@@ -81,7 +81,7 @@ export default async function VendorPage() {
               <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 18px" }}>
                 Isi data usaha atau WO kamu dan pilih jalur Mitra Referral atau Vendor Self-Serve.
               </p>
-              <NimantraPartnerForm content={content} />
+              <UlemikaPartnerForm content={content} />
             </div>
           </div>
         </section>
@@ -102,7 +102,7 @@ export default async function VendorPage() {
                 <ul className={styles.partnerPathList}>
                   <li>Tanpa biaya langganan</li>
                   <li>Klien membayar harga retail</li>
-                  <li>Tim Nimantra yang membuatkan undangan</li>
+                  <li>Tim Ulemika yang membuatkan undangan</li>
                 </ul>
                 <div className={styles.partnerPathCta}>
                   <a
@@ -166,11 +166,11 @@ export default async function VendorPage() {
                 </thead>
                 <tbody>
                   {[
-                    ["Siapa membuat undangan", "Tim Nimantra dari data klien yang dikirim mitra", "Vendor sendiri dari dashboard"],
+                    ["Siapa membuat undangan", "Tim Ulemika dari data klien yang dikirim mitra", "Vendor sendiri dari dashboard"],
                     ["Yang dibayar", "Tanpa langganan; klien membayar harga retail paket", "Kredit undangan prabayar; tidak hangus bulanan, berlaku 12 bulan"],
                     ["Penghasilan vendor", `Komisi ${partner.commissionRate}% per pesanan berhasil`, "Menyimpan 100% harga jual ke klien; tanpa komisi tambahan"],
                     ["Harga ke klien", "Mengikuti harga paket/retail yang berlaku", "Ditentukan vendor sendiri"],
-                    ["Merek di undangan", "Merek Nimantra", "Starter/Bronze: logo dan nama vendor, kredit Nimantra tetap tampil. Silver/Gold: white-label penuh"],
+                    ["Merek di undangan", "Merek Ulemika", "Starter/Bronze: logo dan nama vendor, kredit Ulemika tetap tampil. Silver/Gold: white-label penuh"],
                     ["Masa aktif undangan klien", "Mengikuti paket yang dipilih klien", "12 bulan, galeri 50 foto"],
                     ["Cocok untuk", partner.referralFit, partner.selfServeFit],
                     ["Cara mulai", "Isi form kemitraan dan sepakati skema sebelum menjual", publicSignupEnabled() ? "Pilih plan kredit, lalu buat undangan dari dashboard" : "Isi form kemitraan dan sebutkan minat Vendor Self-Serve"],
@@ -231,9 +231,9 @@ export default async function VendorPage() {
 
         <LandingCta
           content={content}
-          title="Siap menawarkan Nimantra ke klienmu?"
+          title="Siap menawarkan Ulemika ke klienmu?"
           subtitle="Ceritakan volume klien dan cara kerja yang kamu inginkan. Kami bantu tentukan jalur Mitra Referral atau Vendor Self-Serve yang paling cocok."
-          message="Halo Nimantra, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital."
+          message="Halo Ulemika, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital."
         />
       </main>
       <LandingFooter content={content} />

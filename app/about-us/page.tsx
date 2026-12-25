@@ -5,7 +5,7 @@ import {
   LandingCta,
   LandingFooter,
   LandingNav,
-  NimantraOrderForm,
+  UlemikaOrderForm,
 } from "../LandingChrome";
 import styles from "../page.module.css";
 import { loadLandingContent } from "@/lib/landing-server";
@@ -13,9 +13,9 @@ import { loadLandingContent } from "@/lib/landing-server";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "About Us — Nimantra",
+  title: "About Us — Ulemika",
   description:
-    "Nimantra adalah layanan undangan pernikahan digital yang dibuatkan sampai siap dibagikan: pilih desain, kirim data lewat WhatsApp, bagikan satu tautan.",
+    "Ulemika adalah layanan undangan pernikahan digital yang dibuatkan sampai siap dibagikan: pilih desain, kirim data lewat WhatsApp, bagikan satu tautan.",
 };
 
 /*
@@ -38,7 +38,7 @@ export default async function AboutPage() {
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>
               <p className={`${styles.eyebrow} ${styles.eyebrowWhite}`}>
-                <span className={styles.eyebrowDot} /> Tentang Nimantra
+                <span className={styles.eyebrowDot} /> Tentang Ulemika
               </p>
               <h1 className={styles.heroBlueTitle}>{about.title}</h1>
               <p className={styles.heroBlueSub}>{about.subtitle}</p>
@@ -65,7 +65,7 @@ export default async function AboutPage() {
               <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 18px" }}>
                 Isi data singkat di bawah, lalu kami bantu buatkan undanganmu sampai siap dibagikan.
               </p>
-              <NimantraOrderForm
+              <UlemikaOrderForm
                 content={content}
                 submitLabel="Mulai Buat Undangan"
                 defaultPackage={content.packages.find((p) => p.highlighted)?.name}
