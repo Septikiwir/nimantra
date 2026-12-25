@@ -1715,3 +1715,121 @@
 .eventCard {
   padding-bottom: 122px;
 }
+
+/* ── FOOTER FULL LAYAR ─────────────────────────────────────────────
+ * Penutup memenuhi full tinggi layar handphone seperti V1: monogram
+ * + garis + teks kehormatan langsung di bawah garis, "Kami yang
+ * berbahagia" + nama tepat di tengah section, logo di bawah.
+ * Latar landscape asli tema digelapkan (overlay 0,72–0,93) agar teks
+ * krem lolos audit kontras WCAG (kecil ≥4,5:1, besar ≥3:1) bahkan
+ * di titik latar terterang sekalipun. */
+.closing {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 64px 26px 60px;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+:global([data-preview="true"]:not([data-demo="true"])) .closing {
+  min-height: 694px;
+}
+
+@supports (height: 100cqh) {
+  :global(.admin-preview-screen) .closing {
+    min-height: 100cqh;
+  }
+}
+
+.closingBg {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(29, 22, 8, 0.78) 0%,
+      rgba(29, 22, 8, 0.72) 34%,
+      rgba(29, 22, 8, 0.76) 58%,
+      rgba(29, 22, 8, 0.88) 82%,
+      rgba(29, 22, 8, 0.93) 100%
+    ),
+    url("/templates/editorial-gading/landscape-v2.webp") center center / cover no-repeat;
+}
+
+.closingTop,
+.closingMiddle,
+.closingBottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.closingMiddle {
+  position: absolute;
+  top: 50%;
+  left: 26px;
+  right: 26px;
+  width: auto;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.closingMonogram {
+  margin: 0;
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: clamp(56px, 15vw, 68px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #fbf7ec;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+
+.closingCopy {
+  color: #fbf7ec;
+  font-weight: 500;
+  word-spacing: 0.06em;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.8);
+}
+
+.closingEyebrow {
+  margin-top: 0;
+  color: #f7e8c8;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
+}
+
+.closingNames {
+  font-size: clamp(42px, 11.5vw, 52px);
+  color: #fbf7ec;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+
+.closingNames span {
+  color: #f2c79b;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+}
+
+.finePrint {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(251, 247, 236, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+
+@media (max-height: 720px) {
+  .closing {
+    padding: 40px 26px 36px;
+  }
+
+  .closingTop {
+    gap: 12px;
+  }
+
+  .closingMonogram {
+    font-size: 48px;
+  }
+}

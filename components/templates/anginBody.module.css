@@ -1505,51 +1505,167 @@
   overflow-wrap: break-word;
 }
 
-/* ── 10. Closing Finale ───────────────────────────────────────── */
+/* ── 10. Closing Finale ─────────────────────────────────────────
+ * Footer full tinggi layar handphone seperti V1 (keputusan user
+ * 2026-12-25): memenuhi satu layar penuh, monogram di atas, teks +
+ * nama di tengah, logo di bawah, di atas landscape samudra template
+ * ini yang digelapkan menyeluruh agar teks + logo krem kontras
+ * seperti footer V1. */
 .closing {
   position: relative;
   z-index: 1;
-  padding: 68px 26px 128px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 64px 26px 60px;
   border-top: 1px solid rgba(192, 95, 60, 0.34);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 28px;
   overflow: hidden;
   isolation: isolate;
+}
+
+/* Preview katalog/admin: footer setinggi panggung pratinjau. */
+:global([data-preview="true"]:not([data-demo="true"])) .closing {
+  min-height: 694px;
+}
+
+@supports (height: 100cqh) {
+  :global(.admin-preview-screen) .closing {
+    min-height: 100cqh;
+  }
 }
 
 .closingBg {
   position: absolute;
   inset: 0;
   z-index: -1;
+  /* Audit kontras 2026-12-25: overlay lama (0,38–0,52 di atas-tengah)
+   * membuat teks krem di atas langit/bebatuan terang hanya 2,3–2,7:1.
+   * Overlay digelapkan ke 0,66–0,72 di zona teks atas-tengah agar semua
+   * teks lolos WCAG (kecil ≥4,5:1, besar ≥3:1) di titik latar
+   * terterang sekalipun, landscape tetap terlihat seperti footer V1. */
   background:
-    radial-gradient(88% 56% at 50% 42%, rgba(250, 244, 230, 0.92) 0%, rgba(240, 229, 207, 0.68) 68%, rgba(240, 229, 207, 0.24) 100%),
-    url("/templates/angin-samudra/frame-v2.webp") center bottom / cover no-repeat;
+    linear-gradient(
+      180deg,
+      rgba(13, 27, 40, 0.72) 0%,
+      rgba(13, 27, 40, 0.66) 34%,
+      rgba(13, 27, 40, 0.7) 58%,
+      rgba(12, 25, 38, 0.86) 82%,
+      rgba(10, 21, 33, 0.93) 100%
+    ),
+    url("/templates/angin-samudra/landscape-v2.webp") center center / cover no-repeat;
   pointer-events: none;
+}
+
+.closing .dividerLine {
+  background: linear-gradient(90deg, rgba(232, 180, 140, 0), rgba(232, 180, 140, 0.9));
+}
+
+.closing .dividerLine:last-child {
+  background: linear-gradient(270deg, rgba(232, 180, 140, 0), rgba(232, 180, 140, 0.9));
+}
+
+.closing .crestMini {
+  filter: brightness(1.7) saturate(0.75);
+}
+
+.closingTop,
+.closingMiddle,
+.closingBottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+
+/* "Kami yang berbahagia" + nama tepat di tengah section: diposisikan
+ * absolut di 50% tinggi footer, bukan di tengah sisa ruang antara
+ * grup atas dan bawah (yang tingginya tidak sama). */
+.closingMiddle {
+  position: absolute;
+  top: 50%;
+  left: 26px;
+  right: 26px;
+  width: auto;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.closingMonogram {
+  margin: 0;
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-size: clamp(56px, 15vw, 68px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #fbf7ec;
+  text-shadow: 0 2px 14px rgba(10, 21, 33, 0.9);
+}
+
+.closingCopy {
+  color: #fbf7ec;
+  font-weight: 500;
+  word-spacing: 0.06em;
+  text-shadow:
+    0 1px 12px rgba(10, 21, 33, 0.95),
+    0 0 3px rgba(10, 21, 33, 0.8);
+}
+
+.closingEyebrow {
+  margin-top: 0;
+  color: #f7e8c8;
+  text-shadow: 0 1px 10px rgba(10, 21, 33, 0.95);
 }
 
 .closingNames {
   margin: 2px 0;
   font-family: var(--font-cormorant-garamond), Georgia, serif;
-  font-size: clamp(38px, 10.5vw, 44px);
+  font-size: clamp(42px, 11.5vw, 52px);
   font-weight: 600;
   line-height: 1.1;
-  color: var(--tinta);
-  text-shadow: 0 1px 10px rgba(250, 244, 230, 0.96);
+  color: #fbf7ec;
+  text-shadow: 0 2px 14px rgba(10, 21, 33, 0.9);
 }
 
 .closingNames span {
   font-style: italic;
-  color: var(--terra-ink);
+  /* Diterangkan dari #e8b48c (hanya 1,8:1 di bebatuan terang). */
+  color: #f2c79b;
+  text-shadow: 0 1px 10px rgba(10, 21, 33, 0.9);
 }
 
 .finePrint {
-  margin: 8px 0 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   font-size: 11.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(251, 247, 236, 0.92);
+  text-shadow: 0 1px 8px rgba(16, 32, 46, 0.9);
+}
+
+/* Layar pendek: grup atas dipadatkan agar teks kehormatan tidak
+ * menabrak grup tengah yang tepat di 50% tinggi section. */
+@media (max-height: 720px) {
+  .closing {
+    padding: 40px 26px 36px;
+  }
+
+  .closingTop {
+    gap: 12px;
+  }
+
+  .closingMonogram {
+    font-size: 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
