@@ -255,3 +255,30 @@ test("navbar: Platform di-take out, Katalog di kiri Harga ke halaman katalog", (
   assert.match(mobile, /href="\/katalog"[\s\S]*?<span>Katalog<\/span>[\s\S]*?href="\/#harga"/);
   assert.doesNotMatch(mobile, /label="Platform"/);
 });
+
+test("floating WhatsApp kiri bawah: pil Gratis Konsultasi, panel chat, kirim ke wa.me", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  // Widget ada dan dipasang di chrome publik (footer bersama semua halaman).
+  assert.match(chrome, /export function FloatingWhatsapp/);
+  assert.match(chrome, /<FloatingWhatsapp content=\{content\} \/>/);
+  assert.match(chrome, /Gratis Konsultasi!/);
+  assert.match(chrome, /Tulis pesanmu\.\.\./);
+  assert.match(chrome, /Kirim pesan/);
+  // Kirim langsung mengarahkan ke WhatsApp dengan pesan terisi.
+  assert.match(chrome, /window\.open\(waHref\(text\), "_blank", "noopener,noreferrer"\)/);
+  // Nomor dari CMS/env saja: tanpa nomor widget tidak tampil, tidak ada
+  // nomor karangan yang tertanam di komponen.
+  assert.match(chrome, /if \(!whatsapp\) return null;/);
+  const widget = chrome.slice(
+    chrome.indexOf("export function FloatingWhatsapp"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  assert.doesNotMatch(widget, /wa\.me\/\d|62\d{8,}/);
+  // Posisi pojok kiri bawah, bukan kanan.
+  const wrap = css.slice(css.indexOf(".waFloatWrap {"), css.indexOf(".waFloat {"));
+  assert.match(wrap, /position: fixed;/);
+  assert.match(wrap, /left: 20px;/);
+  assert.match(wrap, /bottom: 20px;/);
+  assert.doesNotMatch(wrap, /right:/);
+});
