@@ -7,9 +7,9 @@
  * katalog (kategori template + tag "Tanpa Foto" untuk template
  * photoRequirement "none": Monogram Sakinah dan Ilustrasi Berdua),
  * bukan daftar karangan.
- * Di landing (limit=12) tampilan awal 12 template pertama; memilih
+ * Di landing (limit=8) tampilan awal 8 template pertama; memilih
  * kategori memfilter dari seluruh katalog lalu hasilnya tetap
- * dibatasi 12, supaya kategori yang anggotanya berada di urutan
+ * dibatasi 8, supaya kategori yang anggotanya berada di urutan
  * belakang (mis. Floral, Luxury) tetap bisa dipilih dari landing.
  * Tombol View All membawa kategori aktif ke /katalog.
  * Di halaman /katalog semua template ditampilkan dengan chip yang sama.
@@ -21,6 +21,8 @@ import type { LandingTemplate } from "@/lib/landing-content";
 import {
   TEMPLATE_TIER_LABEL,
   TEMPLATE_TIER_MINIMUM_PLAN,
+  TEMPLATE_TIER_PRICE,
+  formatRupiah,
   getTemplateMeta,
   templateTags,
   templateTier,
@@ -63,12 +65,14 @@ export default function CatalogGrid({
   limit,
   initialCategory,
   showViewAll = false,
+  hideFilters = false,
 }: {
   templates: LandingTemplate[];
   whatsapp: string;
   limit?: number;
   initialCategory?: string;
   showViewAll?: boolean;
+  hideFilters?: boolean;
 }) {
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -110,6 +114,7 @@ export default function CatalogGrid({
 
   return (
     <>
+      {!hideFilters && (
       <div className={styles.catalogFilters} role="group" aria-label="Filter kategori template">
         {[{ name: ALL, count: templates.length }, ...categories].map(({ name, count }) => (
           <button
@@ -132,6 +137,7 @@ export default function CatalogGrid({
           </button>
         ))}
       </div>
+      )}
 
       <p className="sr-only" role="status" aria-live="polite">Menampilkan {shown.length} dari {filtered.length} template kategori {active}.</p>
       <div className={styles.templateGrid}>
@@ -139,11 +145,15 @@ export default function CatalogGrid({
           const meta = getTemplateMeta(tpl.version);
           const tags = meta ? templateTags(meta) : [];
           const tier = templateTier(tpl.version);
+          const price = TEMPLATE_TIER_PRICE[tier];
           const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
           return (
             <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
               <div className={styles.templateArt}>
                 <CatalogPreview version={tpl.version} />
+                <span className={styles.templateDisc} aria-label={`Diskon ${price.discountPercent} persen`}>
+                  DISC. {price.discountPercent}%
+                </span>
                 <a
                   href={waHref(`Halo Ulemika, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`, tpl.version)}
                   target={waTarget}
@@ -170,7 +180,13 @@ export default function CatalogGrid({
               </div>
               <div className={styles.templateBody}>
                 <div className={styles.templateMeta}>
-                  <h3>{tpl.name}</h3>
+                  <div>
+                    <h3>{tpl.name}</h3>
+                    <p className={styles.templatePrice}>
+                      <s>{formatRupiah(price.compareAt)}</s>
+                      <strong>{formatRupiah(price.price)}</strong>
+                    </p>
+                  </div>
                   <div className={styles.templatePills}>
                     {tags.map((tag) => (
                       <span key={tag} className={styles.templatePill}>{tag}</span>

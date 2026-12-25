@@ -156,9 +156,9 @@ export type LandingContent = {
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
   hero: {
-    badge: "Undangan digital pernikahan · 22 template pilihan",
-    title: "Undangan pernikahan digital yang terasa seperti",
-    titleAccent: "undangan sungguhan.",
+    badge: "Undangan Digital Adat Nusantara",
+    title: "Undangan pernikahan digital,",
+    titleAccent: "dibuatkan sampai siap dibagikan.",
     subtitle:
       "Pilih desain favoritmu, lalu tentukan caranya: dibuatkan tim Ulemika sampai siap dibagikan, atau buat sendiri dari dashboard. Keduanya lengkap dengan RSVP, ucapan, galeri, peta lokasi, dan amplop digital dalam satu tautan yang indah di ponsel tamu.",
     coupleNames: "Alya & Bima",
@@ -380,7 +380,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       price: "Rp 149.000",
       priceValue: 149000,
       period: "sekali bayar",
-      description: "Pilihan kebanyakan pasangan: masa aktif lebih panjang, galeri lebih lega, dan template Premium terbuka.",
+      description: "Template Premium terbuka, masa aktif 12 bulan, galeri lebih lega.",
       features: [
         "Semua fitur Paket Sederhana",
         "Template Standard + Premium (17 desain)",
@@ -415,24 +415,19 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   ],
   steps: [
     {
-      title: "Pilih template",
+      title: "Pilih tema & paket",
       description:
-        "Jelajahi katalog dan buka demo tiap desain. Rasakan animasi pembukanya, lalu tentukan yang paling cocok dengan tema acaramu.",
+        "Buka demo tema yang kamu suka, lalu tentukan paketnya. Harga sekali bayar mulai Rp99.000.",
     },
     {
-      title: "Pilih cara & kirim data",
+      title: "Kirim data acaramu",
       description:
-        "Dibuatkan tim: hubungi kami lewat WhatsApp, lalu kirim nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital. Buat sendiri: susun langsung dari dashboard akunmu.",
+        "Kirim nama mempelai, tanggal dan lokasi acara, foto pilihan, serta rekening atau QRIS bila memakai amplop digital.",
     },
     {
-      title: "Dibuatkan atau buat sendiri",
+      title: "Periksa, revisi, bagikan",
       description:
-        "Jalur dibuatkan tim selesai dalam 1–2 hari kerja setelah data lengkap dan pratinjaunya dikirim untuk kamu periksa. Jalur buat sendiri bisa kamu ubah kapan pun dari dashboard selama masa aktif.",
-    },
-    {
-      title: "Revisi & bagikan",
-      description:
-        "Minta perbaikan bila ada yang kurang pas. Setelah final, satu tautan siap dibagikan ke seluruh tamu lewat WhatsApp.",
+        "Undangan jadi 1–2 hari kerja dan pratinjaunya kamu periksa dulu. Setelah final, satu tautan siap dibagikan ke seluruh tamu.",
     },
   ],
   testimonials: [],
@@ -1196,6 +1191,21 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     result.partner.pathsSubtitle = honest(result.partner.pathsSubtitle);
     result.partner.referralDescription = honest(result.partner.referralDescription);
     result.partner.selfServeDescription = honest(result.partner.selfServeDescription);
+  }
+  // --- Brief landing 2026-12-25: migrasi dokumen CMS lama ---
+  if (/22 template pilihan/.test(result.hero.badge)) result.hero.badge = d.hero.badge;
+  if (/terasa seperti/.test(result.hero.title)) {
+    result.hero.title = d.hero.title;
+    result.hero.titleAccent = d.hero.titleAccent;
+  }
+  for (const pkg of result.packages) {
+    if (/pilihan kebanyakan pasangan/i.test(pkg.description)) {
+      pkg.description =
+        d.packages.find((x) => x.name === pkg.name)?.description ?? pkg.description;
+    }
+  }
+  if (result.steps.length !== 3 || result.steps.some((x) => /dibagikan lewat form konsultasi/.test(x.description))) {
+    result.steps = d.steps;
   }
   return rebrandDeep(result);
 }

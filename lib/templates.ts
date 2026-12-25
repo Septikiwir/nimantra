@@ -568,6 +568,24 @@ export const TEMPLATE_TIER_MINIMUM_PLAN: Record<TemplateTier, string> = {
   signature: "Paket Premium atau vendor Silver",
 };
 
+/**
+ * Harga tampil di kartu katalog per tier: harga paket terendah yang
+ * membuka tier itu (Sederhana/Favorit/Premium), dengan harga coret
+ * mark-up dan badge DISC 40% di pojok kartu.
+ */
+export const TEMPLATE_TIER_PRICE: Record<
+  TemplateTier,
+  { price: number; compareAt: number; discountPercent: number }
+> = {
+  standard: { price: 99000, compareAt: 165000, discountPercent: 40 },
+  premium: { price: 149000, compareAt: 249000, discountPercent: 40 },
+  signature: { price: 249000, compareAt: 415000, discountPercent: 40 },
+};
+
+export function formatRupiah(value: number): string {
+  return `Rp${value.toLocaleString("id-ID")}`;
+}
+
 export function templateTier(id: string): TemplateTier {
   return TEMPLATE_TIERS[id] ?? "standard";
 }

@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { DEFAULT_LANDING_CONTENT, normalizeLandingContent } from "../lib/landing-content.ts";
+
+const client = readFileSync(new URL("../app/LandingClient.tsx", import.meta.url), "utf8");
+
+test("hero brief: H1 janji pembeda, eyebrow adat, fakta terverifikasi", () => {
+  assert.match(client, /Undangan Digital Adat Nusantara/);
+  assert.match(client, /Undangan pernikahan digital,/);
+  assert.match(client, /dibuatkan sampai siap dibagikan\./);
+  assert.match(client, /Sekali bayar mulai Rp99\.000/);
+  assert.match(client, /Jadi 1–2 hari kerja/);
+  assert.match(client, /Tamu tanpa install aplikasi/);
+  assert.equal(DEFAULT_LANDING_CONTENT.hero.badge, "Undangan Digital Adat Nusantara");
+});
+
+test("contoh tema 8 kartu + tag filter + view all, marquee dan panel simulasi dibuang", () => {
+  for (const id of ["sogan-keraton","priangan-teduh","songket-minang","kamboja-bali","monogram-sakinah","editorial-gading","angin-samudra","kapel-putih"]) {
+    assert.match(client, new RegExp(id));
+  }
+  // Tag filter tampil (tidak disembunyikan), tampilan dibatasi 8 kartu,
+  // View All ke katalog, dan seluruh katalog diteruskan agar hitungan
+  // chip tag sama seperti katalog (Semua 22, Klasik 2, dst.).
+  // Judul tidak menggantung dan tidak mengulang kata "tema" dari badge
+  // "Tema Pilihan" di atasnya (bukan "Contoh Tema").
+  assert.match(client, /Tema Pilihan/);
+  assert.doesNotMatch(client, /Contoh Tema/);
+  assert.match(client, /Delapan pilihan untukmu/);
+  assert.doesNotMatch(client, /untuk mulai memilih/);
+  assert.match(client, /limit=\{8\} showViewAll/);
+  assert.doesNotMatch(client, /hideFilters/);
+  assert.match(client, /catalogTemplates/);
+  assert.doesNotMatch(client, /marquee/i);
+  assert.doesNotMatch(client, /Simulasi Tampilan/);
+  assert.doesNotMatch(client, /SwitcherTab|BentoFeatureVisual|SHOWCASE_HIGHLIGHTS/);
+});
+
+test("fitur inti 4, harga tanpa best choice, cara pesan 3 langkah", () => {
+  assert.equal((client.match(/title: "(RSVP|Amplop|Galeri|Peta)/g) ?? []).length, 4);
+  assert.doesNotMatch(client, /BEST|bestChoice|pilihan kebanyakan/i);
+  assert.equal(DEFAULT_LANDING_CONTENT.steps.length, 3);
+  assert.doesNotMatch(client, /dibagikan lewat form konsultasi/);
+});
+
+test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", () => {
+  assert.equal((client.match(/question: "/g) ?? []).length, 5);
+  assert.match(client, /FAQPage/);
+  assert.match(client, /faqStaticItem/);
+  assert.doesNotMatch(client, /perpanjangan masa aktif|metode pembayaran resmi|Bagaimana cara pembayarannya|Berapa lama undangan saya aktif/);
+});
+
+test("CTA penutup dan strip vendor satu baris", () => {
+  assert.match(client, /Siap dibuatkan sampai siap dibagikan\?/);
+  assert.match(client, /vendorStrip/);
+  assert.match(client, /program vendor/);
+});
+
+test("dokumen CMS lama dimigrasi ke brief baru", () => {
+  const old = normalizeLandingContent({
+    hero: { badge: "Undangan digital pernikahan · 22 template pilihan", title: "Undangan pernikahan digital yang terasa seperti", titleAccent: "undangan sungguhan." },
+    packages: [{ name: "Paket Favorit", description: "Pilihan kebanyakan pasangan: x" }],
+    steps: [{ title: "A", description: "x" }, { title: "B", description: "dibagikan lewat form konsultasi" }, { title: "C", description: "y" }, { title: "D", description: "z" }],
+  });
+  assert.equal(old.hero.badge, "Undangan Digital Adat Nusantara");
+  assert.match(old.hero.titleAccent, /siap dibagikan/);
+  assert.doesNotMatch(old.packages[0].description, /kebanyakan/);
+  assert.equal(old.steps.length, 3);
+});
+
+test("yang tidak ada di list brief di-take out dari landing", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  // Panel simulasi hero, subtitle hero, daftar fitur paket, chips CTA lama.
+  assert.doesNotMatch(client, /heroStage|Daftar Tamu Terbaru|Personalisasi Tamu|Undangan Aktif/);
+  assert.doesNotMatch(client, /heroSub|content\.hero\.subtitle/);
+  assert.doesNotMatch(client, /packageList|packageHot/);
+  assert.doesNotMatch(client, /LandingCta/);
+  // Announcement bar dan tautan Portofolio ke section yang sudah tidak ada.
+  assert.doesNotMatch(chrome, /announceBar|Pembaruan Terbaru/);
+  assert.doesNotMatch(chrome, /#testimoni|Portofolio/);
+  // Section landing persis list brief: hero, contoh tema, fitur, harga,
+  // cara pesan, FAQ, CTA penutup, strip vendor.
+  const sections = [...client.matchAll(/<section[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1] ?? "hero-atau-cta");
+  assert.deepEqual(sections, ["hero-atau-cta", "katalog", "fitur", "harga", "cara-pesan", "faq", "hero-atau-cta", "vendor"]);
+});
+
+test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", async () => {
+  const grid = readFileSync(new URL("../app/CatalogGrid.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const { TEMPLATE_TIER_PRICE, formatRupiah } = await import("../lib/templates.ts");
+  // Harga asli = paket terendah pembuka tier; coret = mark-up DISC 40%.
+  assert.deepEqual(TEMPLATE_TIER_PRICE.standard, { price: 99000, compareAt: 165000, discountPercent: 40 });
+  assert.deepEqual(TEMPLATE_TIER_PRICE.premium, { price: 149000, compareAt: 249000, discountPercent: 40 });
+  assert.deepEqual(TEMPLATE_TIER_PRICE.signature, { price: 249000, compareAt: 415000, discountPercent: 40 });
+  for (const p of Object.values(TEMPLATE_TIER_PRICE)) {
+    assert.equal(Math.round((1 - p.price / p.compareAt) * 100), p.discountPercent);
+  }
+  assert.equal(formatRupiah(99000), "Rp99.000");
+  // Ribbon di pojok kanan atas kartu, harga coret + asli di bawah nama.
+  assert.match(grid, /templateDisc/);
+  assert.match(grid, /DISC\. \{price\.discountPercent\}%/);
+  assert.match(grid, /<s>\{formatRupiah\(price\.compareAt\)\}<\/s>/);
+  assert.match(grid, /<strong>\{formatRupiah\(price\.price\)\}<\/strong>/);
+  assert.ok(grid.indexOf("<h3>{tpl.name}</h3>") < grid.indexOf("templatePrice"));
+  assert.match(css, /\.templateDisc \{[^}]*right: -38px;[^}]*transform: rotate\(45deg\)/);
+});
