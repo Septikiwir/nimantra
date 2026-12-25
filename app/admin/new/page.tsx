@@ -290,7 +290,7 @@ export default function NewInvitationPage() {
       
       const publicUrl = result.publicUrl;
       applyUploadedUrl(field, publicUrl);
-      if (isMember) notify("success", result.processed ? "Berkas terunggah dan dikompresi agar storage hemat; QRIS tetap PNG tajam." : "Berkas terunggah apa adanya (sudah dalam batas ukuran).");
+      if (isMember) notify("success", result.processed ? "Berkas terunggah dan dikompresi agar storage hemat; QRIS tetap PNG tajam." : "Berkas terunggah apa adanya (sudah kecil dan pas, tanpa kompresi ulang).");
       URL.revokeObjectURL(localPreviewUrl);
     } catch (err) { notify("error", "Gagal mengunggah: " + (err instanceof Error ? err.message : String(err))); }
     finally { setUploading(prev => ({ ...prev, [field]: false })); }
@@ -624,7 +624,7 @@ export default function NewInvitationPage() {
 
         {/* Media & Assets Section */}
         <div className="flex flex-col gap-6 md:gap-8">
-            <FormSection {...sectionProps("aset")} title="Berkas Aset"><p className="admin-helper" style={{marginBottom:"1rem"}}>Klik kotak unggah untuk memilih berkas. Gambar JPG/PNG/WebP dikompresi otomatis ke WebP (QRIS tetap PNG tajam), video MP4/WebM/MOV maks. 60 detik, musik MP3/WAV maks. 10 menit. Pratinjau muncul setelah terunggah.</p>
+            <FormSection {...sectionProps("aset")} title="Berkas Aset"><p className="admin-helper" style={{marginBottom:"1rem"}}>Klik kotak unggah untuk memilih berkas. Foto dikompresi otomatis hemat kualitas HP (WebP, logo dan QRIS tetap tajam), video MP4/WebM/MOV maks. 60 detik menjadi 720p, musik maks. 10 menit menjadi AAC 128 kbps. Pratinjau muncul setelah terunggah.</p>
               <div className="admin-asset-grid">
                 <div>
                   <label style={labelStyle}>Musik Latar{featureLock?.music ? ` (tidak tersedia di ${featureLock.label})` : ""}<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" disabled={Boolean(featureLock?.music)} onChange={e => handleFileUpload(e, "music", "media")}  style={{ fontWeight: 400 }} /></label>

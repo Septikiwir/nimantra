@@ -1,9 +1,14 @@
 /**
- * Batas media bersama klien + server (Batch 4 performa/upload).
+ * Batas + preset kompresi media bersama klien + server.
  *
- * Prinsip: server tidak boleh dibebani file raksasa. Foto dikecilkan
- * dulu di browser lalu di-WebP-kan server; video/musik dibatasi
- * ukuran + durasi dan ditranskode server bila ffmpeg tersedia.
+ * Prinsip (keputusan user 2026-12-25): undangan ditampilkan di HP,
+ * jadi kualitas dijaga pada ukuran tampil HP, sedangkan file yang
+ * disimpan dibuat hemat. Kompresi hanya satu kali dari file asli;
+ * file yang sudah kecil dan dimensinya sudah pas disimpan apa adanya
+ * tanpa kompresi ulang. Foto menjadi WebP kualitas 80–85 dengan
+ * dimensi sesuai slot tampilnya; logo dan QRIS lossless agar tetap
+ * tajam dan terbaca; video background 720p tanpa audio; video
+ * galeri 720p; musik AAC 128 kbps.
  * Angka di sini satu-satunya sumber kebenaran untuk pesan ke pengguna.
  */
 
@@ -28,6 +33,89 @@ export const MEDIA_LIMITS = {
   imageMaxPixels: 50_000_000,
   /** Sisi terpanjang video hasil transkode (720x1280 / 1280x720). */
   videoMaxEdge: 1280,
+} as const;
+
+/**
+ * Preset foto per slot tampil di HP (lebar undangan maks ±430px,
+ * layar retina ±2,5x). `hint` adalah nama field form (segmen ketiga
+ * path unggah), misalnya "openingPhoto" atau "paymentQris_0".
+ * Lossless untuk logo/QRIS: kualitas persis, tetap tajam terbaca.
+ */
+export interface ImagePreset {
+  maxWidth: number;
+  maxHeight: number;
+  /** Kualitas WebP 80–85 untuk foto; 100 untuk slot lossless. */
+  quality: number;
+  lossless: boolean;
+  /** Di bawah ukuran ini + dimensi pas + format sudah final = simpan apa adanya. */
+  keepAsIsBytes: number;
+}
+
+export function imagePreset(folder: string, hint: string): ImagePreset {
+  const field = hint.toLowerCase();
+  // QRIS, logo bank, chip pembayaran: lossless, tidak boleh ada artefak.
+  if (folder === "payment") {
+    return { maxWidth: 1200, maxHeight: 1200, quality: 100, lossless: true, keepAsIsBytes: 300 * 1024 };
+  }
+  // Logo undangan dan logo branding vendor: lossless, transparansi utuh.
+  if (folder === "branding" || field.includes("logo")) {
+    return { maxWidth: 800, maxHeight: 800, quality: 100, lossless: true, keepAsIsBytes: 300 * 1024 };
+  }
+  if (folder === "gallery" || folder === "story") {
+    return { maxWidth: 1080, maxHeight: 1440, quality: 82, lossless: false, keepAsIsBytes: 350 * 1024 };
+  }
+  if (folder === "couple") {
+    return { maxWidth: 1000, maxHeight: 1250, quality: 85, lossless: false, keepAsIsBytes: 350 * 1024 };
+  }
+  if (field.includes("openingphoto")) {
+    return { maxWidth: 1080, maxHeight: 1920, quality: 85, lossless: false, keepAsIsBytes: 450 * 1024 };
+  }
+  if (field.includes("ogimage")) {
+    return { maxWidth: 1200, maxHeight: 630, quality: 85, lossless: false, keepAsIsBytes: 350 * 1024 };
+  }
+  if (folder === "quote") {
+    return { maxWidth: 1080, maxHeight: 1440, quality: 82, lossless: false, keepAsIsBytes: 350 * 1024 };
+  }
+  if (folder === "blog") {
+    // Artikel dibaca juga di desktop, jadi sedikit lebih besar.
+    return { maxWidth: 1600, maxHeight: 1200, quality: 85, lossless: false, keepAsIsBytes: 500 * 1024 };
+  }
+  return { maxWidth: 1080, maxHeight: 1440, quality: 85, lossless: false, keepAsIsBytes: 350 * 1024 };
+}
+
+/**
+ * Preset video per slot. Background (heroVideo) senyap dan tertutup
+ * teks, jadi audio dibuang dan CRF sedikit lebih hemat; video galeri
+ * benar-benar ditonton tamu, CRF lebih rendah (lebih bagus) dan
+ * audionya dipertahankan AAC 96 kbps. Keduanya 720p (sisi panjang
+ * maks 1280) dan maks 30 fps, cukup tajam di layar HP.
+ */
+export interface VideoPreset {
+  slot: "background" | "gallery" | "generic";
+  maxEdge: number;
+  crf: number;
+  /** null = buang trek audio. */
+  audioBitrateKbps: number | null;
+  maxFps: number;
+  /** MP4 H.264 di bawah bitrate ini + dimensi pas = simpan apa adanya. */
+  keepAsIsBitrateKbps: number;
+}
+
+export function videoPreset(hint: string): VideoPreset {
+  const field = hint.toLowerCase();
+  if (field.includes("herovideo") || field.includes("background")) {
+    return { slot: "background", maxEdge: 1280, crf: 27, audioBitrateKbps: null, maxFps: 30, keepAsIsBitrateKbps: 1800 };
+  }
+  if (field.includes("galleryvideo")) {
+    return { slot: "gallery", maxEdge: 1280, crf: 24, audioBitrateKbps: 96, maxFps: 30, keepAsIsBitrateKbps: 2600 };
+  }
+  return { slot: "generic", maxEdge: 1280, crf: 25, audioBitrateKbps: 96, maxFps: 30, keepAsIsBitrateKbps: 2200 };
+}
+
+/** Musik: AAC 128 kbps stereo; file yang sudah ≤160 kbps disimpan apa adanya. */
+export const AUDIO_PRESET = {
+  bitrateKbps: 128,
+  keepAsIsBitrateKbps: 160,
 } as const;
 
 export function mediaKindOf(mimeType: string): MediaKind | null {
@@ -72,7 +160,7 @@ export function mediaTooLargeMessage(kind: MediaKind, bytes: number): string {
     (kind === "video"
       ? "Potong durasinya (maks. 60 detik) atau kompres ke 720p dulu."
       : kind === "audio"
-        ? "Potong durasinya (maks. 10 menit) atau kompres ke MP3 128 kbps dulu."
+        ? "Potong durasinya (maks. 10 menit) atau kompres ke AAC/MP3 96–128 kbps dulu."
         : "Kecilkan resolusinya dulu, lalu coba lagi.")
   );
 }
@@ -83,7 +171,7 @@ export function platformBodyMessage(kind: MediaKind, bytes: number): string {
     `sekali kirim (${formatMediaBytes(MEDIA_LIMITS.platformBodyBytes)}). ` +
     (kind === "video"
       ? "Kompres ke 720p dan potong maks. 60 detik agar muat dan ringan dibuka tamu."
-      : "Kompres ke MP3/Opus 96–128 kbps agar muat dan ringan diputar tamu.")
+      : "Kompres ke AAC/MP3 96–128 kbps agar muat dan ringan diputar tamu.")
   );
 }
 
@@ -135,23 +223,30 @@ export function detectMediaType(head: Uint8Array): string | null {
   return null;
 }
 
-/** Parse durasi + resolusi dari stderr `ffmpeg -i` (tanpa ffprobe). */
+/** Parse durasi + resolusi + codec dari stderr `ffmpeg -i` (tanpa ffprobe). */
 export function parseFfmpegProbe(stderr: string): {
   durationSeconds: number | null;
   width: number | null;
   height: number | null;
   bitrateKbps: number | null;
+  videoCodec: string | null;
+  hasAudio: boolean;
+  fps: number | null;
 } {
   const duration = stderr.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
   const durationSeconds = duration
     ? Number(duration[1]) * 3600 + Number(duration[2]) * 60 + Number(duration[3])
     : null;
-  const video = stderr.match(/Video:[^\n]*?(\d{2,5})x(\d{2,5})/);
+  const video = stderr.match(/Video:\s*([a-z0-9]+)[^\n]*?(\d{2,5})x(\d{2,5})/i);
   const bitrate = stderr.match(/bitrate:\s*(\d+)\s*kb\/s/);
+  const fps = stderr.match(/(\d+(?:\.\d+)?)\s*fps/);
   return {
     durationSeconds,
-    width: video ? Number(video[1]) : null,
-    height: video ? Number(video[2]) : null,
+    width: video ? Number(video[2]) : null,
+    height: video ? Number(video[3]) : null,
     bitrateKbps: bitrate ? Number(bitrate[1]) : null,
+    videoCodec: video ? video[1].toLowerCase() : null,
+    hasAudio: /Stream #[^\n]*Audio:/.test(stderr),
+    fps: fps ? Number(fps[1]) : null,
   };
 }

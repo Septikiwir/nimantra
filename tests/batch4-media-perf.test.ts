@@ -68,14 +68,14 @@ test("ucapan ditunda sampai cover dibuka dan di-cache CDN", () => {
 test("upload: WebP, transkode terbatas, QRIS PNG, konkurensi satu", () => {
   const upload = read("app/api/upload/route.ts");
   assert.match(upload, /detectMediaType/);
-  assert.match(upload, /sharp\.concurrency\(1\)/);
-  assert.match(upload, /limitInputPixels/);
-  assert.match(upload, /\.png\(\{ compressionLevel: 9 \}\)/);
+  assert.match(read("lib/server-media.ts"), /sharp\.concurrency\(1\)/);
+  assert.match(read("lib/server-media.ts"), /limitInputPixels/);
+  assert.match(read("lib/server-media.ts"), /\.png\(\{ compressionLevel: 9 \}\)/);
   const media = read("lib/server-media.ts");
   assert.match(media, /activeTranscodes >= 1/);
   assert.match(media, /VIDEO_TIMEOUT_MS = 25_000/);
   assert.match(media, /libx264/);
-  assert.match(media, /libmp3lame/);
+  assert.match(media, /"-c:a", "aac"/);
   assert.match(read("lib/client-media.ts"), /downscalePhoto/);
 });
 
