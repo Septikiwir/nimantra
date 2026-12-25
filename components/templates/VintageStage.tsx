@@ -400,6 +400,7 @@ export function VintageStage({
       className={`${styles.stage}${isDark ? ` ${styles.stageDark}` : ""}${isSettled ? ` ${styles.sSettled}` : ""}`}
       aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
       onClick={phase === "playing" ? props.onSkip : undefined}
+      onPointerDown={phase === "playing" ? props.onSkip : undefined}
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
@@ -790,18 +791,6 @@ export function VintageStage({
       <p className={styles.scrollHint} aria-hidden="true">
         Gulir ke bawah
       </p>
-      {phase === "playing" && !instantSettled ? (
-        <button
-          className={styles.skipBtn}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            props.onSkip();
-          }}
-        >
-          Lewati
-        </button>
-      ) : null}
     </section>
   );
 }

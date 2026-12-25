@@ -1161,38 +1161,17 @@
 .timeline {
   position: relative;
   width: 100%;
-  padding-left: 24px;
   display: flex;
   flex-direction: column;
   gap: 18px;
   text-align: left;
 }
 
-.timeline::before {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: 10px;
-  bottom: 10px;
-  width: 1.5px;
-  background: linear-gradient(180deg, rgba(242, 183, 5, 0.18), rgba(242, 183, 5, 0.85), rgba(242, 183, 5, 0.18));
-}
 
 .storyItem {
   position: relative;
 }
 
-.storyNode {
-  position: absolute;
-  left: -22px;
-  top: 22px;
-  width: 11px;
-  height: 11px;
-  transform: rotate(45deg);
-  background: var(--vermilion);
-  border: 2px solid var(--emas);
-  box-shadow: 0 0 0 3px var(--kertas);
-}
 
 .storyCard {
   padding: 18px 18px 22px;

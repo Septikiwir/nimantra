@@ -1529,6 +1529,7 @@ function TembusAmbangStage(props: TaStageProps) {
       className={`${styles.taStage} ${sage ? styles.taSage : ""} ${phase === "playing" ? styles.taPlaying : ""} ${phase === "settled" ? styles.taSettled : styles.taCoverPhase}`}
       aria-label={phase === "cover" ? "Sampul undangan" : "Pembuka undangan"}
       onClick={phase === "playing" ? props.onSkip : undefined}
+      onPointerDown={phase === "playing" ? props.onSkip : undefined}
       onWheel={phase === "playing" ? props.onSkip : undefined}
       onTouchMove={phase === "playing" ? props.onSkip : undefined}
     >
@@ -1666,11 +1667,6 @@ function TembusAmbangStage(props: TaStageProps) {
         ) : null}
       </div>
 
-      {phase === "playing" ? (
-        <button type="button" className={styles.taSkip} onClick={(e) => { e.stopPropagation(); props.onSkip(); }}>
-          Lewati
-        </button>
-      ) : null}
       <p className={styles.taScrollCue} aria-hidden="true">Gulir ke bawah</p>
     </section>
   );
@@ -1905,6 +1901,30 @@ export default function InvitationEngine({
     ];
   }, [ta, preview, demo, opening?.tempo, variant, setOpened, settleTa, clearTaTimers]);
   useEffect(() => clearTaTimers, [clearTaTimers]);
+
+  // Tidak ada tombol Lewati (keputusan user 2026-12-25): opening
+  // dilewati by aksi user saja — scroll (wheel/sentuh geser) atau
+  // ketuk/tekan (pointer di stage, atau tombol keyboard). Listener
+  // window ini menampung scroll di luar stage (mis. di atas banner
+  // demo) dan keyboard, karena scroll halaman terkunci selama
+  // opening berjalan.
+  useEffect(() => {
+    if (!ta || (preview && !demo) || taPhase !== "playing") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (["Escape", "Enter", " ", "ArrowDown", "PageDown"].includes(e.key)) {
+        e.preventDefault();
+        settleTa();
+      }
+    };
+    window.addEventListener("wheel", settleTa, { passive: true });
+    window.addEventListener("touchmove", settleTa, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("wheel", settleTa);
+      window.removeEventListener("touchmove", settleTa);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [ta, preview, demo, taPhase, settleTa]);
 
   const [guestName, setGuestName] = useState("Tamu Undangan");
   const [token, setToken] = useState("");

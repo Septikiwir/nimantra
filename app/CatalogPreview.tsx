@@ -97,7 +97,6 @@ type DummySpec = {
   greeting?: string;
   intro?: string;
   quote?: { text: string; ref: string };
-  story?: [string, string, string];
 };
 
 /** Realistic fictional showcase data, distinct per template character. */
@@ -325,7 +324,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Jakarta Selatan",
     palette: { sky: ["#f7f2e9", "#e9dfc9"], sun: "#e6cf9e", hills: ["#b9c2ab", "#7d8b6f", "#52624f"], silhouette: "#2b332a", accent: "#b99b5f" },
     scene: "editorial",
-    story: ["Bab pertama: pertemuan di galeri.", "Bab kedua: lamaran yang diterbitkan keluarga.", "Bab ketiga: hari bahagia kami."],
     bank: "BCA",
   },
   // Monogram Sakinah — syar'i, no couple photos anywhere in the preview.
@@ -337,7 +335,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Jakarta Selatan",
     palette: { sky: ["#faf6ee", "#e7dcc4"], sun: "#e2c98f", hills: ["#9db8a8", "#4e7a68", "#2f5d50"], silhouette: "#1e3d34", accent: "#be9a5e" },
     scene: "medallion",
-    story: ["Taaruf yang dijaga adab.", "Khitbah dengan restu kedua keluarga.", "Menuju akad yang sakinah."],
     bank: "BSI",
   },
   // Sogan Keraton — authentic Yogyakarta sogan brown, teak wood, olive leaf & prada gold.
@@ -349,7 +346,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Yogyakarta",
     palette: { sky: ["#f0e5cf", "#e3d3b1"], sun: "#ebd08c", hills: ["#5d6246", "#543118", "#321c0e"], silhouette: "#321c0e", accent: "#c48a2c" },
     scene: "joglo",
-    story: ["Bertemu di sore tenang Yogyakarta berbalut hangat batik soga.", "Lamaran hangat bersama keluarga dalam tata cara adat Keraton.", "Menuju pawiwahan kami di bawah naungan Pendopo Agung."],
     bank: "BCA",
   },
   // Priangan Teduh — Sundanese mountain green.
@@ -361,7 +357,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Bandung",
     palette: { sky: ["#fdf3d8", "#cdeffd"], sun: "#f2b705", hills: ["#7cc98f", "#43a35e", "#256b45"], silhouette: "#1e4630", accent: "#ff6b57" },
     scene: "terraces",
-    story: ["Bertemu di antara bukit Priangan.", "Lamaran di saung keluarga.", "Menuju hari teduh kami."],
     bank: "BJB",
   },
   // Songket Minang — maroon and gold.
@@ -373,7 +368,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Padang",
     palette: { sky: ["#f7ead2", "#ecc9a0"], sun: "#f0d48a", hills: ["#a34a52", "#6e1423", "#3d0a14"], silhouette: "#24060d", accent: "#d4af37" },
     scene: "gonjong",
-    story: ["Bertemu di ranah Minang.", "Maresek dan lamaran keluarga.", "Menuju baralek gadang kami."],
     bank: "Nagari",
   },
   // Kamboja Bali — white sand, leaf green, frangipani.
@@ -402,7 +396,6 @@ const DUMMIES: Record<string, DummySpec> = {
     greeting: "Salam sejahtera bagi kita semua",
     intro: "Dengan penuh syukur, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
     quote: { text: "Kasih yang tulus mengikat dua keluarga menjadi satu, sehangat ulos yang menyelimuti.", ref: "—" },
-    story: ["Bertemu di tepi danau yang tenang.", "Lamaran dengan ulos kasih sayang.", "Menuju hari bahagia kami."],
     bank: "BRI",
   },
   // Pucuk Melayu — emerald, gold, ivory.
@@ -414,7 +407,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Pekanbaru",
     palette: { sky: ["#f8f1df", "#d8e8d2"], sun: "#ecd28e", hills: ["#5d9a7d", "#175c46", "#0c3527"], silhouette: "#08241a", accent: "#c8a24a" },
     scene: "rebung",
-    story: ["Bertemu di balai adat Melayu.", "Lamaran berbalas pantun keluarga.", "Menuju hari anggun kami."],
     bank: "BSI",
   },
   // Mihrab Zamrud — Islami modern, emerald and soft gold.
@@ -426,7 +418,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Semarang",
     palette: { sky: ["#f8f3e7", "#dce8d8"], sun: "#e6cf9e", hills: ["#7fae94", "#2d6a4f", "#14532d"], silhouette: "#0c3527", accent: "#c9a45c" },
     scene: "mihrab",
-    story: ["Dipertemukan dalam majelis ilmu.", "Khitbah dengan restu keluarga.", "Menuju akad di bawah lengkung mihrab."],
     bank: "BSI",
   },
   // Hong Emas — Tionghoa kontemporer, red and gold.
@@ -441,7 +432,6 @@ const DUMMIES: Record<string, DummySpec> = {
     greeting: "Salam Sejahtera",
     intro: "Dengan penuh sukacita, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
     quote: { text: "Benang merah yang tak terlihat mengikat dua hati yang ditakdirkan bertemu, sejauh apa pun jaraknya.", ref: "—" },
-    story: ["Bertemu di perayaan keluarga.", "Sangjit dan tea pai penuh tawa.", "Menuju hari merah keemasan kami."],
     bank: "BCA",
   },
   // Surat Sepia — vintage letter, sepia and burgundy.
@@ -453,7 +443,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Jakarta Barat",
     palette: { sky: ["#f4ead2", "#e8dcc4"], sun: "#e2c98f", hills: ["#c2a878", "#7a3b3b", "#4a3428"], silhouette: "#33241b", accent: "#a98a54" },
     scene: "sepia",
-    story: ["Kartu pos pertama dari kota lama.", "Surat lamaran bersegel lilin.", "Menuju bab terakhir yang bahagia."],
     bank: "Mandiri",
   },
   // Kapel Putih — pemberkatan terang, white and pale gold.
@@ -468,7 +457,6 @@ const DUMMIES: Record<string, DummySpec> = {
     greeting: "Salam Sejahtera",
     intro: "Atas kasih dan penyertaan Tuhan, kami bermaksud menyelenggarakan pemberkatan pernikahan putra-putri kami.",
     quote: { text: "Kasih itu sabar, kasih itu murah hati; ia tidak cemburu, tidak memegahkan diri, dan tidak sombong.", ref: "1 Korintus 13:4" },
-    story: ["Bertemu dalam pelayanan yang sama.", "Lamaran di hadapan keluarga.", "Menuju pemberkatan kami."],
     bank: "BCA",
   },
   // Angin Samudra — slate-navy coastal engraving, terracotta lighthouse, cotton ivory.
@@ -480,7 +468,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Badung, Bali",
     palette: { sky: ["#f5f6f0", "#e6ecee"], sun: "#de8a66", hills: ["#6e8a96", "#22364b", "#1b2e42"], silhouette: "#1f3347", accent: "#c85a32" },
     scene: "samudra",
-    story: ["Bertemu di tebing kapur menatap cakrawala laut sore.", "Lamaran hangat di bawah cahaya mercusuar pesisir.", "Berlayar bersama menuju hari bahagia kami."],
     bank: "BNI",
   },
   // Ilustrasi Berdua — playful, no couple photos.
@@ -495,7 +482,6 @@ const DUMMIES: Record<string, DummySpec> = {
     greeting: "Halo, Keluarga dan Sahabat!",
     intro: "Kami punya kabar bahagia: dua tokoh utama cerita ini akan menikah, dan kamu diundang merayakannya.",
     quote: { text: "Cerita terbaik selalu dimulai dengan dua orang yang memilih berjalan berdua.", ref: "—" },
-    story: ["Panel satu: bertemu di kedai kopi.", "Panel dua: lamaran dengan balon hati.", "Panel terakhir: hari bahagia kami!"],
     bank: "BRI",
   },
   // Taman Sage — bright morning garden.
@@ -507,7 +493,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Cianjur",
     palette: { sky: ["#fbf7ee", "#e4ecd8"], sun: "#f2dfae", hills: ["#a8c3a0", "#6f8f6a", "#35523b"], silhouette: "#26382a", accent: "#d9a7a0" },
     scene: "sagegarden",
-    story: ["Bertemu di taman kota saat piknik.", "Lamaran di bawah gerbang sulur.", "Menuju hari taman kami."],
     bank: "BCA",
   },
   // Noir Sinematik — premium film night.
@@ -522,7 +507,6 @@ const DUMMIES: Record<string, DummySpec> = {
     greeting: "Salam Sejahtera",
     intro: "Dengan penuh sukacita, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
     quote: { text: "Setiap kisah cinta itu indah, tetapi kisah kami adalah favoritku.", ref: "—" },
-    story: ["Adegan pertama: bertemu di festival film.", "Adegan lamaran di bawah lampu kota.", "Premiere hari bahagia kami."],
     bank: "Mandiri",
   },
   // Beludru Burgundy — classic velvet luxury.
@@ -537,7 +521,6 @@ const DUMMIES: Record<string, DummySpec> = {
     greeting: "Salam Sejahtera",
     intro: "Dengan penuh sukacita dan rasa syukur, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
     quote: { text: "Cinta yang sejati tidak lekang oleh waktu; ia justru semakin dalam.", ref: "—" },
-    story: ["Bertemu di konser musik klasik.", "Lamaran dalam balutan beludru.", "Menuju malam resepsi agung."],
     bank: "BCA",
   },
   // Pastel Seoul — Korean pastel, friendly.
@@ -552,7 +535,6 @@ const DUMMIES: Record<string, DummySpec> = {
     greeting: "Halo, Keluarga dan Sahabat!",
     intro: "Kabar bahagia dari kami: dua hati ini akan menikah, dan kami ingin merayakannya bersama orang-orang tersayang.",
     quote: { text: "Bersamamu, hari biasa pun terasa seperti adegan favorit.", ref: "—" },
-    story: ["Foto pertama di kafe sakura.", "Lamaran dengan kartu foto.", "Menuju album hari bahagia."],
     bank: "BRI",
   },
   // Taman Kaca — glasshouse fairytale.
@@ -564,7 +546,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Bogor",
     palette: { sky: ["#fff8ee", "#eef3e2"], sun: "#f2dfae", hills: ["#a8bfa5", "#6f8f6a", "#42624c"], silhouette: "#2c3a30", accent: "#d8be8a" },
     scene: "glasshouse",
-    story: ["Bertemu di rumah kaca kebun raya.", "Lamaran di antara tanaman gantung.", "Menuju hari kelopak jatuh."],
     bank: "BNI",
   },
   // Terakota Rustic — warm clay rustic.
@@ -576,7 +557,6 @@ const DUMMIES: Record<string, DummySpec> = {
     locationCity: "Yogyakarta",
     palette: { sky: ["#f6ebdd", "#efdcc4"], sun: "#e8b07d", hills: ["#d9a37e", "#b56545", "#96482a"], silhouette: "#3d2a20", accent: "#c47b58" },
     scene: "clayarch",
-    story: ["Bertemu di bengkel gerabah.", "Lamaran saat matahari terbenam.", "Menuju hari sehangat tanah."],
     bank: "Mandiri",
   },
 };
@@ -605,11 +585,15 @@ const DEMO_V1_GALLERY: InvitationData["media"]["gallery"] = [
   { src: "/fizah-hanif/gallery/13.webp", isLandscape: false },
   { src: "/fizah-hanif/gallery/14.webp", isLandscape: false },
 ];
-const DEMO_V1_STORY_PHOTOS = [
-  "/fizah-hanif/1.webp",
-  "/fizah-hanif/2.webp",
-  "/fizah-hanif/3.webp",
-  "/fizah-hanif/4.webp",
+// Isi kisah demo semua template disamakan dengan kisah V1
+// (keputusan user 2026-12-25): 4 bab persis demo V1, foto dan
+// ceritanya. Template tanpa foto tetap menampilkan ceritanya
+// sebagai teks saja.
+const DEMO_V1_STORY: InvitationData["media"]["story"] = [
+  { src: "/fizah-hanif/1.webp", subtitle: "Yogyakarta, 8 Mei 2018, kota tempat pertama kali bertemu. Pertemanan sederhana yang berkembang menjadi sesuatu yang lebih dalam." },
+  { src: "/fizah-hanif/2.webp", subtitle: "Waktu membawa kami ke ketinggian Gunung Prau—pendakian pertama kami bersama. Di sanalah, hati kami mulai saling mengenal." },
+  { src: "/fizah-hanif/3.webp", subtitle: "Seiring berjalannya waktu, —hingga cinta dengan lembut menemukan jalannya dalam hidup kami. 13 September 2025, kami mengikat janji, dan pada 17 Mei 2026, kami memulai selamanya." },
+  { src: "/fizah-hanif/4.webp", subtitle: "Pertemuan yang menjadi perjalanan seumur hidup—ini adalah kisah kami, cerita kami, cinta kami." },
 ];
 
 function dummyData(version: string): InvitationData {
@@ -682,13 +666,9 @@ function dummyData(version: string): InvitationData {
         spec.intro ??
         "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.",
       ogImage: "",
-      story: (spec.story ?? [
-        "Pertemuan pertama kami di kota ini.",
-        "Hari lamaran yang membahagiakan.",
-        "Menuju hari bahagia kami.",
-      ]).map((subtitle, i) => ({
-        src: noPhoto ? "" : DEMO_V1_STORY_PHOTOS[i % DEMO_V1_STORY_PHOTOS.length],
-        subtitle,
+      story: DEMO_V1_STORY.map((item) => ({
+        src: noPhoto ? "" : item.src,
+        subtitle: item.subtitle,
       })),
       gallery: noPhoto ? [] : gallery,
     },
