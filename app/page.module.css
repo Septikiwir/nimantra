@@ -5315,8 +5315,11 @@
   border: 1px solid #dbe6fd;
   box-shadow: 0 4px 14px rgba(1, 57, 168, 0.08);
   color: #1d2b45;
-  font-size: 0.95rem;
-  font-weight: 600;
+  /* Ukuran + ketebalan teks sama persis dengan tag tema (.catalogChip:
+     0.875rem/500, mobile 0.8125rem) — permintaan user 2026-12-26. */
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.35;
 }
 .packageAllCheck {
@@ -5346,7 +5349,7 @@
   .packageAllItem {
     justify-content: flex-start;
     gap: 6px;
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
     padding: 8px 10px 8px 8px;
     white-space: nowrap;
   }

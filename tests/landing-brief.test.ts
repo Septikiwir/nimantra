@@ -156,6 +156,19 @@ test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", 
     /\.packageAllList \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*justify-content: start;/,
   );
   assert.match(packageAllMobile, /\.packageAllItem \{\s*justify-content: flex-start;/);
+  // Ukuran + ketebalan teks pil fitur sama persis dengan tag tema
+  // (.catalogChip) di desktop maupun mobile (permintaan user 2026-12-26:
+  // yang paling kerasa beda adalah ukuran dan ketebalan teksnya).
+  const chipBlock = cssAll.match(/\.catalogChip \{[^}]*\}/)?.[0] ?? "";
+  const packageItemBlock = cssAll.match(/\.packageAllItem \{[^}]*\}/)?.[0] ?? "";
+  for (const prop of [/font-size: ([^;]+);/, /font-weight: ([^;]+);/, /font-family: ([^;]+);/]) {
+    assert.ok(chipBlock.match(prop), `tag tema punya ${prop}`);
+    assert.equal(packageItemBlock.match(prop)?.[1], chipBlock.match(prop)?.[1]);
+  }
+  const chipMobileFont = cssAll.match(/\.catalogChip \{\s*flex-shrink: 0;[\s\S]*?font-size: ([^;]+);/)?.[1];
+  const packageMobileFont = packageAllMobile.match(/\.packageAllItem \{[\s\S]*?font-size: ([^;]+);/)?.[1];
+  assert.ok(chipMobileFont, "tag tema mobile punya font-size");
+  assert.equal(packageMobileFont, chipMobileFont);
   assert.ok(client.indexOf("packageAll") < client.indexOf("packageGrid"));
   const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
   assert.deepEqual(sederhana.features, [
