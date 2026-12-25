@@ -448,7 +448,16 @@ export function EditorialBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "floral")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: peony 2D menyatu dengan huruf, krem-emas
+              kontras di band gelap sepia, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/editorial-gading/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={456}
+          />
           {renderPerson(groom, "Mempelai Pria", "atelierCompact")}
         </div>
       </section>

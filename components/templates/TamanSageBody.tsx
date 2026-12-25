@@ -473,7 +473,16 @@ export function TamanSageBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "wildflower")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: bunga liar dan daun sage 2D menyatu dengan huruf, terang
+              kontras di band gelap hijau, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/taman-sage/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={428}
+          />
           {renderPerson(groom, "Mempelai Pria", "gazeboCompact")}
         </div>
       </section>

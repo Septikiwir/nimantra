@@ -113,7 +113,9 @@ test("Monogram Sakinah versi baru: aset, stage, body, tempo", () => {
     assert.match(src, /#f08a6b|#e0704f/i, `${name}: coral lembut hilang`);
     assert.match(src, /#7fc4e8|#4a9ec9/i, `${name}: biru langit pucat hilang`);
   }
-  assert.match(bodyCss, /#d9efe2/i, "sakinahBody.module.css: mint hilang");
+  // Mint dulu di lingkaran & yang dihapus 2026-12-25 (& per tema
+  // tanpa lingkaran); warna mint kini dicek di scene.
+  assert.match(sceneCss, /#d9efe2/i, "sakinah.module.css: mint hilang");
 
   // Body: kontrak PrianganBody, kalender dari form admin, backdrop
   // scroll sticky, watermark landscape multiply, ornamen melati

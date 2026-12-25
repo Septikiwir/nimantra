@@ -456,7 +456,16 @@ export function MihrabBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "bougainvillea")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: bougenville dan lengkung mihrab 2D menyatu dengan huruf, terang
+              kontras di band gelap zamrud, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/mihrab-zamrud/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={507}
+          />
           {renderPerson(groom, "Mempelai Pria", "tamanCompact")}
         </div>
       </section>

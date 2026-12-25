@@ -490,7 +490,16 @@ export function KapelBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "rose")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: mawar dan kaca patri 2D menyatu dengan huruf, terang
+              kontras di band gelap slate, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/kapel-putih/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={476}
+          />
           {renderPerson(groom, "Mempelai Pria", "kapelCompact")}
         </div>
       </section>

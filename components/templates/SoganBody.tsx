@@ -444,7 +444,16 @@ export function SoganBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "flora")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: batik sogan flora 2D menyatu dengan huruf, terang
+              kontras di band gelap sogan, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/sogan-keraton/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={431}
+          />
           {renderPerson(groom, "Mempelai Pria", "jogloCompact")}
         </div>
       </section>

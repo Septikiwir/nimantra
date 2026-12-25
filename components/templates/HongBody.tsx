@@ -446,7 +446,16 @@ export function HongBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "peony")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: peony dan atap pagoda 2D menyatu dengan huruf, terang
+              kontras di band gelap vermilion, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/hong-emas/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={528}
+          />
           {renderPerson(groom, "Mempelai Pria", "paviliunCompact")}
         </div>
       </section>

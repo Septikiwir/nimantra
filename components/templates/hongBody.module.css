@@ -834,20 +834,15 @@
   transform: translateY(-1px);
 }
 
-.ampMedallion {
-  width: 52px;
-  height: 52px;
-  margin: 2px 0;
-  border-radius: 999px;
-  border: 1px solid rgba(242, 183, 5, 0.56);
-  background: radial-gradient(circle, #fffdf6 0%, #ffe9d6 100%);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
-  font-style: italic;
-  font-size: 30px;
-  color: var(--emas-ink);
-  box-shadow: 0 6px 16px rgba(87, 18, 14, 0.08);
+/* & khas tema Hong Emas: gambar peony dan atap pagoda 2D menyatu dengan huruf,
+   terang kontras di band gelap vermilion, berdiri bebas tanpa
+   lingkaran/card di antara card profil. */
+.ampArt {
+  width: clamp(63px, 18.24vw, 78px);
+  height: auto;
+  margin: 12px 0;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* ── 4. Events & Live Streaming ───────────────────────────────── */

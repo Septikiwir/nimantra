@@ -472,7 +472,16 @@ export function BeludruBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "peony")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: anggrek dan swag tirai 2D menyatu dengan huruf, terang
+              kontras di band gelap hijau, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/beludru-burgundy/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={425}
+          />
           {renderPerson(groom, "Mempelai Pria", "palaceCompact")}
         </div>
       </section>

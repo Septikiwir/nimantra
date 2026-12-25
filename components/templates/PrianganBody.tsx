@@ -440,7 +440,16 @@ export function PrianganBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "bamboo")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: bambu dan daun teh 2D menyatu dengan huruf, terang
+              kontras di band gelap hijau, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/priangan-teduh/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={398}
+          />
           {renderPerson(groom, "Mempelai Pria", "saungCompact")}
         </div>
       </section>

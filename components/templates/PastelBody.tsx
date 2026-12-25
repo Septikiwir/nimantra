@@ -468,7 +468,16 @@ export function PastelBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "sakura")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: sakura dan atap hanok 2D menyatu dengan huruf, terang
+              kontras di band gelap plum, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/pastel-seoul/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={396}
+          />
           {renderPerson(groom, "Mempelai Pria", "pavilionCompact")}
         </div>
       </section>
