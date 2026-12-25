@@ -1244,33 +1244,23 @@
 }
 
 /* ── 7. Gallery Print Mat Grid ────────────────────────────────── */
-.galleryVideo {
-  width: 100%;
-  border-radius: 16px;
-  outline: 1.5px solid rgba(242, 183, 5, 0.55);
-  outline-offset: 3px;
-  box-shadow: 0 14px 30px rgba(30, 70, 48, 0.14);
-  display: block;
-}
 
 .galleryGrid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
 }
 
 .galleryItem {
   position: relative;
-  aspect-ratio: 3 / 4;
+  height: 160px;
   border: 0;
   padding: 0;
   border-radius: 14px;
   overflow: hidden;
   cursor: zoom-in;
   background: var(--paper);
-  outline: 1px solid rgba(242, 183, 5, 0.45);
-  outline-offset: 2px;
   box-shadow: 0 8px 20px rgba(30, 70, 48, 0.1);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -1282,7 +1272,7 @@
 
 .galleryWide {
   grid-column: span 2;
-  aspect-ratio: 16 / 9;
+  height: 160px;
 }
 
 /* ── 8. Pisungsung Digital Gift ───────────────────────────────── */

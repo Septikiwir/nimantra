@@ -144,7 +144,7 @@ test("Monogram Sakinah versi baru: aset, stage, body, tempo", () => {
   ]) {
     assert.ok(!body.includes(gone), `body syar'i masih memuat ${gone}`);
   }
-  assert.ok(body.includes("monogramDisc"), "cakram monogram profil hilang");
+  assert.ok(body.includes("ilustrasi-wanita-syari.webp") && body.includes("ilustrasi-pria-syari.webp"), "ilustrasi syari profil hilang");
 
   // Dress code dihapus total dari template ini (aturan user).
   for (const [name, src] of [

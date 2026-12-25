@@ -3386,20 +3386,10 @@ export default function InvitationEngine({
           </section>
         )}
 
-        {!sakinah && (data.media.gallery.length > 0 || data.media.galleryVideo) && (
+        {!sakinah && data.media.gallery.length > 0 && (
           <section className={styles.section}>
             <p className={styles.eyebrow}>{titles.gallery[0]}</p>
             <h2 className={styles.sectionTitle}>{titles.gallery[1]}</h2>
-            {data.media.galleryVideo && (
-              <video
-                src={data.media.galleryVideo}
-                controls
-                playsInline
-                preload={preview ? "none" : "metadata"}
-                poster={openingPhoto || undefined}
-                className={styles.galleryVideo}
-              />
-            )}
             <div className={styles.galleryGrid}>
               {data.media.gallery.map((item, i) => (
                 <button
@@ -3409,7 +3399,7 @@ export default function InvitationEngine({
                   onClick={() => setLightbox(item.src)}
                   aria-label={`Perbesar foto galeri ${i + 1}`}
                 >
-                  <Image src={item.src} alt="" fill sizes="(max-width: 430px) 50vw, 215px" style={{ objectFit: "cover" }} />
+                  <Image src={item.src} alt="" fill sizes={item.isLandscape ? "(max-width: 430px) 66vw, 300px" : "(max-width: 430px) 33vw, 140px"} style={{ objectFit: "cover" }} />
                 </button>
               ))}
             </div>

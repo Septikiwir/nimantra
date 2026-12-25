@@ -3,8 +3,10 @@
 /**
  * Grid katalog bersama landing + halaman /katalog.
  *
- * Chip filter kategori diturunkan dari kategori yang benar-benar ada
- * pada data katalog (metadata template), bukan daftar karangan.
+ * Chip filter diturunkan dari tag yang benar-benar ada pada data
+ * katalog (kategori template + tag "Tanpa Foto" untuk template
+ * photoRequirement "none": Monogram Sakinah dan Ilustrasi Berdua),
+ * bukan daftar karangan.
  * Di landing (limit=12) tampilan awal 12 template pertama; memilih
  * kategori memfilter dari seluruh katalog lalu hasilnya tetap
  * dibatasi 12, supaya kategori yang anggotanya berada di urutan
@@ -20,6 +22,7 @@ import {
   TEMPLATE_TIER_LABEL,
   TEMPLATE_TIER_MINIMUM_PLAN,
   getTemplateMeta,
+  templateTags,
   templateTier,
 } from "@/lib/templates";
 import CatalogPreview from "./CatalogPreview";
@@ -70,8 +73,11 @@ export default function CatalogGrid({
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
     for (const tpl of templates) {
-      const category = getTemplateMeta(tpl.version)?.category;
-      if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
+      const meta = getTemplateMeta(tpl.version);
+      if (!meta) continue;
+      for (const tag of templateTags(meta)) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      }
     }
     return [...counts.entries()].map(([name, count]) => ({ name, count }));
   }, [templates]);
@@ -83,7 +89,10 @@ export default function CatalogGrid({
   const filtered =
     active === ALL
       ? templates
-      : templates.filter((tpl) => getTemplateMeta(tpl.version)?.category === active);
+      : templates.filter((tpl) => {
+          const meta = getTemplateMeta(tpl.version);
+          return meta ? templateTags(meta).includes(active) : false;
+        });
   const shown = limit ? filtered.slice(0, limit) : filtered;
 
   // Tanpa nomor WhatsApp, konsultasi template membawa konteks template
@@ -127,7 +136,8 @@ export default function CatalogGrid({
       <p className="sr-only" role="status" aria-live="polite">Menampilkan {shown.length} dari {filtered.length} template kategori {active}.</p>
       <div className={styles.templateGrid}>
         {shown.map((tpl, i) => {
-          const category = getTemplateMeta(tpl.version)?.category;
+          const meta = getTemplateMeta(tpl.version);
+          const tags = meta ? templateTags(meta) : [];
           const tier = templateTier(tpl.version);
           const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
           return (
@@ -162,7 +172,9 @@ export default function CatalogGrid({
                 <div className={styles.templateMeta}>
                   <h3>{tpl.name}</h3>
                   <div className={styles.templatePills}>
-                    {category && <span className={styles.templatePill}>{category}</span>}
+                    {tags.map((tag) => (
+                      <span key={tag} className={styles.templatePill}>{tag}</span>
+                    ))}
                     <span
                       className={styles.templatePill}
                       title={`Template ${TEMPLATE_TIER_LABEL[tier]} — ${TEMPLATE_TIER_MINIMUM_PLAN[tier]}`}

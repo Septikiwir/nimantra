@@ -332,11 +332,10 @@
 }
 .storyPhoto { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; }
 .storyTitle { font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 24px; margin: 0; }
-.galleryVideo { width: 100%; border-radius: 16px; display: block; background: #000; }
-.galleryGrid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.galleryGrid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .galleryItem {
   position: relative;
-  aspect-ratio: 3 / 4;
+  height: 160px;
   border: 0;
   border-radius: 14px;
   overflow: hidden;
@@ -344,7 +343,7 @@
   cursor: pointer;
   background: var(--card);
 }
-.galleryWide { grid-column: span 2; aspect-ratio: 16 / 9; }
+.galleryWide { grid-column: span 2; height: 160px; }
 
 /* ── Gift ──────────────────────────────────────────────────────── */
 .giftGrid { width: 100%; display: flex; flex-direction: column; gap: 14px; }
@@ -739,13 +738,7 @@
   outline-offset: 3px;
   margin-bottom: 4px;
 }
-.sogan .galleryVideo {
-  border-radius: 16px;
-  outline: 1px solid rgba(196, 138, 44, 0.48);
-  outline-offset: 3px;
-  box-shadow: 0 12px 26px rgba(50, 28, 14, 0.12);
-}
-.sogan .galleryItem {
+.sogan .sogan .galleryItem {
   border-radius: 14px;
   outline: 1px solid rgba(196, 138, 44, 0.42);
   outline-offset: 2px;
