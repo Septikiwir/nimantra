@@ -618,7 +618,7 @@ export function IlustrasiBody({
               controls
               playsInline
               preload={preview ? "none" : "metadata"}
-              poster={openingPhoto || undefined}
+              poster={data.media.gallery[0]?.src || openingPhoto || undefined}
               className={styles.galleryVideo}
             />
           ) : null}

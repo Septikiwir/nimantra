@@ -1231,6 +1231,8 @@
 
 /* ── 7. Gallery Print Mat Grid ────────────────────────────────── */
 .galleryVideo {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   width: 100%;
   border-radius: 16px;
   outline: 1.5px solid rgba(196, 138, 44, 0.55);
