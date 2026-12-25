@@ -17,7 +17,7 @@ import { MotionConfig } from "framer-motion";
 import type { LandingContent } from "@/lib/landing-content";
 import CatalogGrid from "./CatalogGrid";
 import { publicSignupEnabled } from "@/lib/onboarding";
-import { LandingFooter, LandingNav, useWhatsapp } from "./LandingChrome";
+import { LandingCta, LandingFooter, LandingNav, useWhatsapp } from "./LandingChrome";
 import styles from "./page.module.css";
 
 const HERO_FACTS = [
@@ -427,23 +427,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             />
           </section>
 
-          {/* ─── CTA penutup ─── */}
-          <section className={`${styles.section} ${styles.sectionWhite}`}>
-            <div className={styles.container} style={{ textAlign: "center" }}>
-              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
-                Siap dibuatkan sampai siap dibagikan?
-              </h2>
-              <a
-                href={waHref("Halo Ulemika, saya ingin membuat undangan digital.")}
-                target={waTarget}
-                rel={waRel}
-                className={styles.btnPrimary}
-              >
-                {whatsapp ? "Pesan via WhatsApp" : "Mulai Konsultasi"} →
-              </a>
-            </div>
-          </section>
-
           {/* ─── Strip vendor satu baris ─── */}
           <section id="vendor" className={styles.vendorStrip}>
             <div className={styles.container}>
@@ -455,6 +438,10 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               </p>
             </div>
           </section>
+
+          {/* ─── CTA penutup: panel biru besar seperti halaman lain,
+              menimpa transisi ke footer gelap ─── */}
+          <LandingCta content={content} />
         </main>
 
         <LandingFooter content={content} />

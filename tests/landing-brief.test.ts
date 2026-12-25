@@ -59,10 +59,25 @@ test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", (
   assert.doesNotMatch(client, /perpanjangan masa aktif|metode pembayaran resmi|Bagaimana cara pembayarannya|Berapa lama undangan saya aktif/);
 });
 
-test("CTA penutup dan strip vendor satu baris", () => {
-  assert.match(client, /Siap dibuatkan sampai siap dibagikan\?/);
+test("CTA penutup panel biru besar dan strip vendor satu baris", () => {
+  // CTA penutup homepage memakai panel biru besar yang sama dengan
+  // halaman lain (LandingCta): judul serif putih, tombol putih,
+  // ilustrasi garis ponsel + tiga pil melayang, menimpa footer gelap.
+  assert.match(client, /<LandingCta content=\{content\} \/>/);
+  assert.doesNotMatch(client, /Siap dibuatkan sampai siap dibagikan\?/);
+  assert.equal(
+    DEFAULT_LANDING_CONTENT.cta.title,
+    "Hari bahagiamu pantas diumumkan dengan indah.",
+  );
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  assert.match(chrome, /preFooterCard/);
+  assert.match(chrome, /Dibantu sampai jadi/);
+  assert.match(chrome, /Revisi sesuai paket/);
+  assert.match(chrome, /Konsultasi via form/);
   assert.match(client, /vendorStrip/);
   assert.match(client, /program vendor/);
+  // Strip vendor sebelum CTA agar panel biru langsung menimpa footer.
+  assert.ok(client.indexOf("vendorStrip") < client.indexOf("<LandingCta"));
 });
 
 test("dokumen CMS lama dimigrasi ke brief baru", () => {
@@ -88,14 +103,14 @@ test("yang tidak ada di list brief di-take out dari landing", () => {
   assert.match(client, /packageShineWrap/);
   assert.match(client, /packageList/);
   assert.match(client, /pkg\.features\.map/);
-  assert.doesNotMatch(client, /LandingCta/);
   // Announcement bar dan tautan Portofolio ke section yang sudah tidak ada.
   assert.doesNotMatch(chrome, /announceBar|Pembaruan Terbaru/);
   assert.doesNotMatch(chrome, /#testimoni|Portofolio/);
   // Section landing persis list brief: hero, contoh tema, fitur, harga,
-  // cara pesan, FAQ, CTA penutup, strip vendor.
-  const sections = [...client.matchAll(/<section[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1] ?? "hero-atau-cta");
-  assert.deepEqual(sections, ["hero-atau-cta", "katalog", "fitur", "harga", "cara-pesan", "faq", "hero-atau-cta", "vendor"]);
+  // cara pesan, FAQ, strip vendor, lalu CTA penutup panel biru
+  // (LandingCta, section-nya di LandingChrome).
+  const sections = [...client.matchAll(/<section[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1] ?? "hero");
+  assert.deepEqual(sections, ["hero", "katalog", "fitur", "harga", "cara-pesan", "faq", "vendor"]);
 });
 
 test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", async () => {
@@ -210,4 +225,28 @@ test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", 
     packages: [{ name: "Paket Premium", features: ["Semua 22 tema, termasuk Signature", "Dibantu susun kata-kata undangan*"] }],
   });
   assert.doesNotMatch(JSON.stringify(withRemoved.packages), /Dibantu susun/);
+});
+
+test("navbar: Platform di-take out, Katalog di kiri Harga ke halaman katalog", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  // Navbar saja (footer kolom Platform tidak disentuh): dropdown Platform,
+  // mega menu-nya, dan grup datanya hilang dari navigasi desktop + mobile.
+  const nav = chrome.slice(
+    chrome.indexOf("export function LandingNav"),
+    chrome.indexOf("export function LandingCta"),
+  );
+  assert.doesNotMatch(nav, /Platform|platform/);
+  assert.doesNotMatch(chrome, /PLATFORM_GROUPS/);
+  // Urutan desktop: Solusi, Katalog, Harga, Panduan, Perusahaan.
+  const desktop = nav.slice(nav.indexOf('aria-label="Navigasi utama"'), nav.indexOf("navActions"));
+  const order = ["Solusi", "Katalog", "Harga", "Panduan", "Perusahaan"].map((label) =>
+    desktop.search(new RegExp(`\\n\\s+${label}\\n`)),
+  );
+  assert.ok(order.every((i) => i >= 0), `semua label navbar ada: ${order}`);
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  // Katalog mengarah ke halaman katalog, tepat sebelum Harga (desktop + mobile).
+  assert.match(desktop, /href="\/katalog"[\s\S]*?Katalog[\s\S]*?href="\/#harga"/);
+  const mobile = nav.slice(nav.indexOf('aria-label="Menu seluler"'));
+  assert.match(mobile, /href="\/katalog"[\s\S]*?<span>Katalog<\/span>[\s\S]*?href="\/#harga"/);
+  assert.doesNotMatch(mobile, /label="Platform"/);
 });
