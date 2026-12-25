@@ -68,11 +68,8 @@ const CORE_FEATURES = [
   },
 ];
 
-const PACKAGE_DIFFERENTIATORS = [
-  "Semua fitur inti, masa aktif 6 bulan, template Standard.",
-  "Template Premium terbuka, masa aktif 12 bulan, galeri lebih lega.",
-  "Semua template termasuk Signature, video, masa aktif 24 bulan.",
-];
+const ALL_PACKAGES_LINE =
+  "Semua paket dapat: konfirmasi kehadiran (RSVP) & ucapan tamu · amplop digital transfer & QRIS · musik latar · nama tamu di sampul · peta lokasi & simpan tanggal · tanpa tulisan Ulemika";
 
 const ORDER_STEPS = [
   {
@@ -229,12 +226,14 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   <span className={styles.eyebrowDot} /> Paket &amp; Harga
                 </p>
                 <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
-                  Sekali bayar, tanpa biaya bulanan
+                  Sekali bayar, siap undang tamu
                 </h2>
               </div>
 
+              <p className={styles.packageAllLine}>{ALL_PACKAGES_LINE}</p>
+
               <div className={styles.packageGrid}>
-                {content.packages.slice(0, 3).map((pkg, i) => {
+                {content.packages.slice(0, 3).map((pkg) => {
                   const intent = ["sederhana", "favorit", "premium"].find((code) =>
                     pkg.name.toLowerCase().includes(code)
                   );
@@ -325,12 +324,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                       <p className={styles.packagePrice} style={{ position: "relative", zIndex: 2 }}>
                         {pkg.price}
                         {pkg.period && <span className={styles.packagePeriod}>{pkg.period}</span>}
-                      </p>
-                      <p
-                        className={`${styles.packageDesc} ${styles.packageDifferentiator}`}
-                        style={{ position: "relative", zIndex: 2 }}
-                      >
-                        {PACKAGE_DIFFERENTIATORS[i] ?? pkg.description}
                       </p>
                       {intent && publicSignupEnabled() ? (
                         <a

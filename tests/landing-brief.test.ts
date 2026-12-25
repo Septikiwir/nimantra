@@ -118,3 +118,48 @@ test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", 
   assert.ok(grid.indexOf("<h3>{tpl.name}</h3>") < grid.indexOf("templatePrice"));
   assert.match(css, /\.templateDisc \{[^}]*right: -38px;[^}]*transform: rotate\(45deg\)/);
 });
+
+test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", () => {
+  assert.match(client, /Sekali bayar, siap undang tamu/);
+  assert.doesNotMatch(client, /tanpa biaya bulanan/);
+  assert.match(
+    client,
+    /Semua paket dapat: konfirmasi kehadiran \(RSVP\) & ucapan tamu · amplop digital transfer & QRIS · musik latar · nama tamu di sampul · peta lokasi & simpan tanggal · tanpa tulisan Ulemika/
+  );
+  // Satu baris itu di atas ketiga kartu.
+  assert.ok(client.indexOf("packageAllLine") < client.indexOf("packageGrid"));
+  const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
+  assert.deepEqual(sederhana.features, [
+    "8 tema dasar siap pakai",
+    "Galeri 10 foto kenangan",
+    "Aktif selamanya",
+    "Bebas minta ubah sebelum hari H*",
+  ]);
+  assert.deepEqual(favorit.features, [
+    "17 tema dasar & premium",
+    "Galeri 30 foto + cerita cinta kalian",
+    "Aktif selamanya",
+    "Bebas minta ubah sebelum hari H*",
+  ]);
+  assert.deepEqual(premium.features, [
+    "Semua 22 tema, termasuk Signature",
+    "Galeri 50 foto kenangan",
+    "Video pembuka + 1 video galeri",
+    "Aktif selamanya",
+    "Bebas minta ubah sebelum hari H*",
+    "Dibantu susun kata-kata undangan*",
+    "Pengerjaan prioritas, jadi 1 hari kerja*",
+  ]);
+  // Dokumen CMS lama dengan fitur versi sebelumnya dimigrasi ke brief baru.
+  const migrated = normalizeLandingContent({
+    packages: [
+      { name: "Paket Sederhana", features: ["Masa aktif 6 bulan", "Storage akun 250 MB"] },
+      { name: "Paket Favorit", features: ["Semua fitur Paket Sederhana", "Tanpa watermark"] },
+      { name: "Paket Premium", features: ["Masa aktif 24 bulan"] },
+    ],
+  });
+  assert.deepEqual(
+    migrated.packages.map((p) => p.features),
+    DEFAULT_LANDING_CONTENT.packages.map((p) => p.features)
+  );
+});

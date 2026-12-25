@@ -2272,7 +2272,7 @@
   overflow: visible;
 }
 
-.packageHot :is(h3, .packagePrice, .packageDesc, .packageList, .packageDifferentiator) {
+.packageHot :is(h3, .packagePrice, .packageDesc, .packageList) {
   color: var(--rm-white);
 }
 
@@ -5291,12 +5291,13 @@
   color: #555c69;
   line-height: 1.65;
 }
-.packageDifferentiator {
-  margin: 10px 0 0;
+.packageAllLine {
+  margin: 18px auto 30px;
+  max-width: 880px;
+  text-align: center;
   color: #555c69;
-  line-height: 1.55;
-  position: relative;
-  z-index: 2;
+  font-size: 0.98rem;
+  line-height: 1.65;
 }
 .faqStaticList {
   display: grid;

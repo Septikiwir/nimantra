@@ -31,19 +31,18 @@ test("batch 3: landing dan vendor menjelaskan dibuatkan tim vs buat sendiri", ()
   assert.doesNotMatch(partnerText, /tanggal 5/);
 });
 
-test("batch 3: fitur paket kumulatif dan sesuai batas plan", () => {
+test("batch 3: fitur paket sesuai brief harga 2026-12-26", () => {
   const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
-  assert.ok(sederhana.features.includes("Template Standard (8 desain)"));
-  assert.ok(sederhana.features.includes("Galeri hingga 10 foto"));
-  assert.ok(sederhana.features.includes("Tanpa video hero/galeri"));
-  assert.ok(favorit.features.includes("Semua fitur Paket Sederhana"));
-  assert.ok(favorit.features.includes("Template Standard + Premium (17 desain)"));
-  assert.ok(favorit.features.includes("Galeri hingga 30 foto + kisah cinta"));
-  assert.ok(favorit.features.includes("Tanpa watermark"));
-  assert.ok(premium.features.includes("Semua fitur Paket Favorit"));
-  assert.ok(premium.features.includes("Semua template termasuk Signature (22 desain)"));
-  assert.ok(premium.features.includes("Galeri hingga 50 foto"));
-  assert.ok(premium.features.includes("Video hero + 1 video galeri"));
+  assert.ok(sederhana.features.includes("8 tema dasar siap pakai"));
+  assert.ok(sederhana.features.includes("Galeri 10 foto kenangan"));
+  assert.ok(favorit.features.includes("17 tema dasar & premium"));
+  assert.ok(favorit.features.includes("Galeri 30 foto + cerita cinta kalian"));
+  assert.ok(premium.features.includes("Semua 22 tema, termasuk Signature"));
+  assert.ok(premium.features.includes("Galeri 50 foto kenangan"));
+  assert.ok(premium.features.includes("Video pembuka + 1 video galeri"));
+  for (const pkg of [sederhana, favorit, premium]) {
+    assert.ok(pkg.features.includes("Aktif selamanya"));
+  }
   const text = JSON.stringify(DEFAULT_LANDING_CONTENT.packages);
   assert.doesNotMatch(text, /jumlah tamu|Masih Ragu/);
 });
