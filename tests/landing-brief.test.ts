@@ -59,25 +59,31 @@ test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", (
   assert.doesNotMatch(client, /perpanjangan masa aktif|metode pembayaran resmi|Bagaimana cara pembayarannya|Berapa lama undangan saya aktif/);
 });
 
-test("CTA penutup panel biru besar dan strip vendor satu baris", () => {
-  // CTA penutup homepage memakai panel biru besar yang sama dengan
-  // halaman lain (LandingCta): judul serif putih, tombol putih,
-  // ilustrasi garis ponsel + tiga pil melayang, menimpa footer gelap.
-  assert.match(client, /<LandingCta content=\{content\} \/>/);
-  assert.doesNotMatch(client, /Siap dibuatkan sampai siap dibagikan\?/);
-  assert.equal(
-    DEFAULT_LANDING_CONTENT.cta.title,
-    "Hari bahagiamu pantas diumumkan dengan indah.",
-  );
-  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
-  assert.match(chrome, /preFooterCard/);
-  assert.match(chrome, /Dibantu sampai jadi/);
-  assert.match(chrome, /Revisi sesuai paket/);
-  assert.match(chrome, /Konsultasi via form/);
+test("CTA penutup tanpa ilustrasi + form langsung ke WhatsApp + strip vendor", () => {
+  // CTA penutup homepage sederhana seperti gambar user: tanpa ilustrasi
+  // panel biru, judul "Siap dibuatkan sampai siap dibagikan?", form
+  // langsung di CTA, strip vendor satu baris di bawahnya.
+  assert.doesNotMatch(client, /<LandingCta/);
+  assert.match(client, /Siap dibuatkan sampai siap dibagikan\?/);
+  assert.match(client, /<CtaWhatsappForm content=\{content\} \/>/);
   assert.match(client, /vendorStrip/);
   assert.match(client, /program vendor/);
-  // Strip vendor sebelum CTA agar panel biru langsung menimpa footer.
-  assert.ok(client.indexOf("vendorStrip") < client.indexOf("<LandingCta"));
+  assert.ok(client.indexOf("CtaWhatsappForm") < client.indexOf("vendorStrip"));
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const form = chrome.slice(
+    chrome.indexOf("export function CtaWhatsappForm"),
+    chrome.indexOf("const BUSINESS_TYPES"),
+  );
+  // Form menyimpan lead sungguhan dan, bila nomor WhatsApp terisi,
+  // langsung membuka WhatsApp dengan ringkasan terisi. Nomor tidak
+  // dikarang: default CMS tetap kosong.
+  assert.match(form, /submitLead\(\{/);
+  assert.match(form, /source: "landing-cta"/);
+  assert.match(form, /window\.open\(waHref\(summary\)/);
+  assert.match(form, /Kirim via WhatsApp/);
+  assert.match(form, /Nama Lengkap/);
+  assert.match(form, /Nomor WhatsApp/);
+  assert.equal(DEFAULT_LANDING_CONTENT.contact.whatsapp, "");
 });
 
 test("dokumen CMS lama dimigrasi ke brief baru", () => {
@@ -107,10 +113,9 @@ test("yang tidak ada di list brief di-take out dari landing", () => {
   assert.doesNotMatch(chrome, /announceBar|Pembaruan Terbaru/);
   assert.doesNotMatch(chrome, /#testimoni|Portofolio/);
   // Section landing persis list brief: hero, contoh tema, fitur, harga,
-  // cara pesan, FAQ, strip vendor, lalu CTA penutup panel biru
-  // (LandingCta, section-nya di LandingChrome).
+  // cara pesan, FAQ, CTA penutup berform WhatsApp, strip vendor.
   const sections = [...client.matchAll(/<section[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1] ?? "hero");
-  assert.deepEqual(sections, ["hero", "katalog", "fitur", "harga", "cara-pesan", "faq", "vendor"]);
+  assert.deepEqual(sections, ["hero", "katalog", "fitur", "harga", "cara-pesan", "faq", "konsultasi", "vendor"]);
 });
 
 test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", async () => {

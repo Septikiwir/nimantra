@@ -286,6 +286,155 @@ export function UlemikaOrderForm({
   );
 }
 
+/**
+ * Form CTA penutup homepage. Customer mengisi form langsung di CTA;
+ * kiriman tersimpan lewat /api/leads (dibaca admin di /admin/leads) dan,
+ * bila nomor WhatsApp Ulemika terisi di CMS/env, WhatsApp langsung dibuka
+ * dengan pesan yang sudah terisi ringkasan form. Nomor tidak pernah
+ * dikarang: selama kosong, form hanya menyimpan kiriman dan tim
+ * menghubungi nomor WhatsApp yang diisi customer.
+ */
+export function CtaWhatsappForm({ content }: { content: LandingContent }) {
+  const { whatsapp, waHref } = useWhatsapp(content);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [couple, setCouple] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [pkg, setPkg] = useState(
+    content.packages.find((p) => p.highlighted)?.name ??
+      content.packages[0]?.name ??
+      ""
+  );
+  const [website, setWebsite] = useState("");
+  const [state, setState] = useState<LeadState>({ phase: "idle" });
+  const { showToast, toastNode } = useToast();
+  const baseId = useId();
+  const today = todayInJakarta();
+  const dateWarning = eventDate && isPastEventDate(eventDate, today)
+    ? PAST_EVENT_DATE_MESSAGE
+    : "";
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim()) {
+      showToast("warning", "Nama lengkap dan nomor WhatsApp wajib diisi.");
+      document.getElementById(`${baseId}-${name.trim() ? "phone" : "name"}`)?.focus();
+      return;
+    }
+    if (dateWarning) {
+      showToast("warning", dateWarning);
+      document.getElementById(`${baseId}-date`)?.focus();
+      return;
+    }
+    const summary = [
+      `Halo Ulemika, saya ingin membuat undangan digital.`,
+      `Nama: ${name || "-"}`,
+      `Pasangan: ${couple || "-"}`,
+      `Tanggal Acara: ${eventDate || "-"}`,
+      `Paket: ${pkg}`,
+      phone ? `No. WhatsApp: ${phone}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    // Buka WhatsApp langsung dari gestur submit agar tidak diblokir
+    // popup blocker; penyimpanan lead menyusul dan hasilnya dilaporkan
+    // apa adanya lewat toast.
+    if (whatsapp) {
+      window.open(waHref(summary), "_blank", "noopener,noreferrer");
+    }
+    setState({ phase: "sending" });
+    const result = await submitLead({
+      kind: "order",
+      source: "landing-cta",
+      name,
+      whatsapp: phone,
+      couple,
+      eventDate,
+      packageName: pkg,
+      website,
+    });
+    if (result.ok) {
+      setState({ phase: "saved", summary });
+      showToast(
+        "success",
+        whatsapp
+          ? "Terima kasih, datamu sudah tersimpan dan WhatsApp dibuka dengan pesan yang sudah terisi."
+          : "Terima kasih, datamu sudah tersimpan. Tim kami akan menghubungimu lewat nomor WhatsApp yang kamu isi."
+      );
+    } else {
+      setState({ phase: "failed", summary, message: result.message });
+      showToast(
+        "error",
+        whatsapp
+          ? `WhatsApp sudah dibuka, tetapi kiriman belum tersimpan: ${result.message}`
+          : result.message
+      );
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate style={{ position: "relative" }}>
+      {toastNode}
+      <Honeypot value={website} onChange={setWebsite} />
+      <div className={styles.formGrid}>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-name`}>Nama Lengkap</label>
+          <input id={`${baseId}-name`} className={styles.formInput} type="text" required placeholder="Contoh: Alya Putri" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-phone`}>Nomor WhatsApp</label>
+          <input id={`${baseId}-phone`} className={styles.formInput} type="tel" required placeholder="+62 812-xxxx-xxxx" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-couple`}>Nama Mempelai</label>
+          <input id={`${baseId}-couple`} className={styles.formInput} type="text" placeholder="Alya & Bima" value={couple} onChange={(e) => setCouple(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-date`}>Tanggal Acara</label>
+          <input
+            id={`${baseId}-date`}
+            className={`${styles.formInput}${dateWarning ? ` ${styles.formInputWarning}` : ""}`}
+            type="date"
+            min={today}
+            value={eventDate}
+            aria-invalid={dateWarning ? true : undefined}
+            aria-describedby={dateWarning ? `${baseId}-date-warning` : undefined}
+            onChange={(e) => setEventDate(e.target.value)}
+          />
+          {dateWarning && (
+            <p id={`${baseId}-date-warning`} className={styles.formFieldWarning} role="alert">
+              {dateWarning}
+            </p>
+          )}
+        </div>
+        <div className={styles.formFieldFull}>
+          <label className={styles.formLabel} htmlFor={`${baseId}-pkg`}>Pilihan Paket</label>
+          <select id={`${baseId}-pkg`} className={styles.formSelect} value={pkg} onChange={(e) => setPkg(e.target.value)}>
+            {content.packages.map((p) => (
+              <option key={p.name} value={p.name}>{p.name} ({p.price})</option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.formFieldFull}>
+          <button type="submit" className={styles.btnPrimary} style={{ width: "100%" }} disabled={state.phase === "sending"}>
+            {state.phase === "sending"
+              ? "Menyimpan…"
+              : whatsapp
+                ? "Kirim via WhatsApp →"
+                : "Mulai Konsultasi →"}
+          </button>
+          <p className={styles.ctaFormNote}>
+            {whatsapp
+              ? "Pesanmu terisi otomatis di WhatsApp, tinggal tekan kirim."
+              : "Isi form ini, tim kami akan menghubungimu lewat WhatsApp."}
+          </p>
+        </div>
+      </div>
+      <LeadResult state={state} whatsapp={whatsapp} waHref={waHref}/>
+    </form>
+  );
+}
+
 const BUSINESS_TYPES = [
   "Wedding Organizer",
   "Fotografer / Videografer",
