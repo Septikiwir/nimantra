@@ -697,7 +697,6 @@ function MobileNavDropdown({
 }
 
 export function LandingNav({ content }: { content: LandingContent }) {
-  const [announceOpen, setAnnounceOpen] = useState(true);
   const [activeMenu, setActiveMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MenuKey>(null);
@@ -784,28 +783,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
       >
         Lewati ke konten
       </a>
-      {announceOpen && (
-        <div className={styles.announceBar}>
-          <Link href="/katalog" className={styles.announceLink}>
-            <span className={styles.announcePrefix}>Pembaruan Terbaru</span>
-            <span className={styles.announceDivider} aria-hidden="true">|</span>
-            <span>
-              <strong>Ulemika Studio:</strong> {content.templates.length} Template Pilihan —{" "}
-              <strong>Lihat Katalog →</strong>
-            </span>
-          </Link>
-          <button
-            type="button"
-            className={styles.announceClose}
-            aria-label="Tutup pengumuman"
-            onClick={() => setAnnounceOpen(false)}
-          >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
-          </button>
-        </div>
-      )}
 
       {activeMenu && (
         <div
@@ -859,14 +836,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
               onClick={() => setActiveMenu(null)}
             >
               Harga
-            </Link>
-            <Link
-              href="/#testimoni"
-              className={styles.navLink}
-              onMouseEnter={() => setActiveMenu(null)}
-              onClick={() => setActiveMenu(null)}
-            >
-              Portofolio
             </Link>
 
             <div
@@ -1124,14 +1093,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
               </span>
             </Link>
 
-            <Link href="/#testimoni" className={styles.mobileNavLink} onClick={closeAllMenus}>
-              <span className={styles.mobileItemLeft}>
-                <span className={styles.megaItemIcon}>
-                  <Icon path={TOP_MENU_ICONS.portofolio} />
-                </span>
-                <span>Portofolio</span>
-              </span>
-            </Link>
 
             <MobileNavDropdown
               label="Panduan"
@@ -1518,7 +1479,6 @@ export function LandingFooter({ content }: { content: LandingContent }) {
                 <Link href="/vendor">Wedding Organizer</Link>
                 <Link href="/vendor">Vendor &amp; Reseller</Link>
                 <Link href="/#cara-pesan">Cara Pemesanan</Link>
-                <Link href="/#testimoni">Portofolio</Link>
               </nav>
               <nav className={styles.footerCol} aria-label="Perusahaan & Bantuan">
                 <h3>Perusahaan</h3>

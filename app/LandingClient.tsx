@@ -17,7 +17,7 @@ import { MotionConfig } from "framer-motion";
 import type { LandingContent } from "@/lib/landing-content";
 import CatalogGrid from "./CatalogGrid";
 import { publicSignupEnabled } from "@/lib/onboarding";
-import { LandingCta, LandingFooter, LandingNav, useWhatsapp } from "./LandingChrome";
+import { LandingFooter, LandingNav, useWhatsapp } from "./LandingChrome";
 import styles from "./page.module.css";
 
 const HERO_FACTS = [
@@ -142,7 +142,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 Undangan pernikahan digital,{" "}
                 <span className={styles.heroAccentBox}>dibuatkan sampai siap dibagikan.</span>
               </h1>
-              <p className={styles.heroSub}>{content.hero.subtitle}</p>
               <div className={styles.heroCtas}>
                 <Link href="/katalog" className={styles.btnPrimary}>
                   Lihat Katalog Tema
@@ -162,53 +161,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 ))}
               </ul>
 
-              <div className={styles.heroStage}>
-                <div className={styles.heroStageGrid}>
-                  <div className={styles.heroStageCard}>
-                    <span className={styles.bentoPillOk}>Contoh tampilan · RSVP tamu</span>
-                    <h2 style={{ fontSize: "1.25rem", margin: "12px 0 8px" }}>Daftar Tamu Terbaru</h2>
-                    <div className={styles.bentoRow}>
-                      <span>Keluarga Besar</span>
-                      <span className={styles.bentoPillOk}>Hadir</span>
-                    </div>
-                    <div className={styles.bentoRow}>
-                      <span>Rekan Studio</span>
-                      <span className={styles.bentoPillOk}>Hadir</span>
-                    </div>
-                    <div className={styles.bentoRow}>
-                      <span>Sahabat Kampus</span>
-                      <span className={styles.bentoPillBlue}>Ucapan Baru</span>
-                    </div>
-                  </div>
-
-                  <div className={styles.heroStageCardPrimary}>
-                    <span className={styles.heroStagePill}>● Undangan Aktif</span>
-                    <p className={styles.heroStageCouple}>
-                      {content.hero.coupleNames || "Alya & Bima"}
-                    </p>
-                    <p className={styles.heroStageMeta}>
-                      {content.hero.eventLine || "Minggu, 17 Mei 2026 • Siap Dibagikan"}
-                    </p>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      <span className={styles.megaPartnerPill}>RSVP &amp; Doa</span>
-                      <span className={styles.megaPartnerPill}>QRIS Amplop</span>
-                      <span className={styles.megaPartnerPill}>Google Maps</span>
-                    </div>
-                  </div>
-
-                  <div className={styles.heroStageCard}>
-                    <span className={styles.bentoPillBlue}>{content.templates.length} Template Pilihan</span>
-                    <h2 style={{ fontSize: "1.25rem", margin: "12px 0 8px" }}>Personalisasi Tamu</h2>
-                    <p style={{ fontSize: "0.9rem", color: "#555c69", margin: "0 0 10px" }}>
-                      Satu tautan fleksibel untuk menyapa setiap tamu secara personal di sampul.
-                    </p>
-                    <div className={styles.bentoRow}>
-                      <span>nimantra.vercel.app</span>
-                      <span className={styles.bentoPillOk}>HTTPS</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </section>
 
@@ -276,7 +228,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   return (
                     <article
                       key={pkg.name}
-                      className={`${styles.packageCard} ${pkg.highlighted ? styles.packageHot : ""}`}
+                      className={styles.packageCard}
                     >
                       <h3 style={{ fontSize: "1.65rem", margin: 0 }}>{pkg.name}</h3>
                       <p className={styles.packageDifferentiator}>
@@ -289,7 +241,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                       {intent && publicSignupEnabled() ? (
                         <a
                           href={`/login?intent=${intent}`}
-                          className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                          className={styles.btnPrimary}
                         >
                           Pesan Paket Ini →
                         </a>
@@ -304,16 +256,11 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                           }
                           target={whatsapp ? waTarget : undefined}
                           rel={whatsapp ? waRel : undefined}
-                          className={pkg.highlighted ? styles.btnSecondary : styles.btnPrimary}
+                          className={styles.btnPrimary}
                         >
                           Pesan Paket Ini →
                         </a>
                       )}
-                      <ul className={styles.packageList}>
-                        {pkg.features.slice(0, 6).map((f, j) => (
-                          <li key={j}>{f}</li>
-                        ))}
-                      </ul>
                     </article>
                   );
                 })}
@@ -367,7 +314,22 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             />
           </section>
 
-          <LandingCta content={content} />
+          {/* ─── CTA penutup ─── */}
+          <section className={`${styles.section} ${styles.sectionWhite}`}>
+            <div className={styles.container} style={{ textAlign: "center" }}>
+              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                Siap dibuatkan sampai siap dibagikan?
+              </h2>
+              <a
+                href={waHref("Halo Ulemika, saya ingin membuat undangan digital.")}
+                target={waTarget}
+                rel={waRel}
+                className={styles.btnPrimary}
+              >
+                {whatsapp ? "Pesan via WhatsApp" : "Mulai Konsultasi"} →
+              </a>
+            </div>
+          </section>
 
           {/* ─── Strip vendor satu baris ─── */}
           <section id="vendor" className={styles.vendorStrip}>

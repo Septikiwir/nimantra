@@ -39,7 +39,7 @@ test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", (
 });
 
 test("CTA penutup dan strip vendor satu baris", () => {
-  assert.match(client, /LandingCta/);
+  assert.match(client, /Siap dibuatkan sampai siap dibagikan\?/);
   assert.match(client, /vendorStrip/);
   assert.match(client, /program vendor/);
 });
@@ -54,4 +54,20 @@ test("dokumen CMS lama dimigrasi ke brief baru", () => {
   assert.match(old.hero.titleAccent, /siap dibagikan/);
   assert.doesNotMatch(old.packages[0].description, /kebanyakan/);
   assert.equal(old.steps.length, 3);
+});
+
+test("yang tidak ada di list brief di-take out dari landing", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  // Panel simulasi hero, subtitle hero, daftar fitur paket, chips CTA lama.
+  assert.doesNotMatch(client, /heroStage|Daftar Tamu Terbaru|Personalisasi Tamu|Undangan Aktif/);
+  assert.doesNotMatch(client, /heroSub|content\.hero\.subtitle/);
+  assert.doesNotMatch(client, /packageList|packageHot/);
+  assert.doesNotMatch(client, /LandingCta/);
+  // Announcement bar dan tautan Portofolio ke section yang sudah tidak ada.
+  assert.doesNotMatch(chrome, /announceBar|Pembaruan Terbaru/);
+  assert.doesNotMatch(chrome, /#testimoni|Portofolio/);
+  // Section landing persis list brief: hero, contoh tema, fitur, harga,
+  // cara pesan, FAQ, CTA penutup, strip vendor.
+  const sections = [...client.matchAll(/<section[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1] ?? "hero-atau-cta");
+  assert.deepEqual(sections, ["hero-atau-cta", "katalog", "fitur", "harga", "cara-pesan", "faq", "hero-atau-cta", "vendor"]);
 });
