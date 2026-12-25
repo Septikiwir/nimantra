@@ -4,7 +4,7 @@
  * Landing Ulemika — brief 2026-12-25.
  *
  * Hero menjanjikan pembeda ("dibuatkan sampai siap dibagikan"), contoh
- * tema hanya 6 kartu (sisanya di katalog), fitur inti 4 dijelaskan
+ * tema 8 kartu dengan tag filter dan View All (sisanya di katalog), fitur inti 4 dijelaskan
  * sekali, harga 3 paket ringkas tanpa label pilihan terlaris, cara pesan
  * 3 langkah, FAQ 5 pertanyaan dengan jawaban tampil sebagai teks +
  * schema FAQPage, lalu CTA penutup dan strip vendor satu baris.
@@ -33,6 +33,8 @@ const SHOWCASE_TEMPLATE_IDS = [
   "kamboja-bali",
   "monogram-sakinah",
   "editorial-gading",
+  "angin-samudra",
+  "kapel-putih",
 ];
 
 const CORE_FEATURES = [
@@ -112,10 +114,18 @@ const LANDING_FAQS = [
 
 export default function LandingClient({ content }: { content: LandingContent }) {
   const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
+  // 8 tema pilihan tampil pertama; seluruh katalog tetap diteruskan
+  // agar chip tag menampilkan hitungan semua template (Semua 22, dst.)
+  // dan filter tag bekerja dari seluruh katalog. Grid membatasi
+  // tampilan 8 kartu, sisanya lewat View All ke /katalog.
   const showcaseTemplates = SHOWCASE_TEMPLATE_IDS.flatMap((id) => {
     const tpl = content.templates.find((t) => t.version === id);
     return tpl ? [tpl] : [];
   });
+  const catalogTemplates = [
+    ...showcaseTemplates,
+    ...content.templates.filter((t) => !SHOWCASE_TEMPLATE_IDS.includes(t.version)),
+  ];
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -164,7 +174,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             </div>
           </section>
 
-          {/* ─── Contoh tema: 6 kartu, sisanya di katalog ─── */}
+          {/* ─── Contoh tema: 8 kartu + tag filter + View All ─── */}
           <section id="katalog" className={styles.section}>
             <div className={styles.container}>
               <div style={{ textAlign: "center" }}>
@@ -172,21 +182,16 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                   <span className={styles.eyebrowDot} /> Contoh Tema
                 </p>
                 <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
-                  Enam tema untuk mulai memilih
+                  Delapan tema untuk mulai memilih
                 </h2>
                 <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
-                  Dari adat Jawa, Sunda, Minang, dan Bali sampai syar&apos;i tanpa foto dan
-                  editorial modern. Buka demonya, rasakan animasi pembukanya.
+                  Dari adat Jawa, Sunda, Minang, dan Bali sampai syar&apos;i tanpa foto,
+                  editorial modern, samudra, dan kapel. Saring lewat tag, buka demonya,
+                  rasakan animasi pembukanya.
                 </p>
               </div>
 
-              <CatalogGrid templates={showcaseTemplates} whatsapp={whatsapp} hideFilters />
-
-              <div className={styles.catalogViewAll}>
-                <Link href="/katalog" className={styles.btnOutline}>
-                  Lihat semua {content.templates.length} template di katalog
-                </Link>
-              </div>
+              <CatalogGrid templates={catalogTemplates} whatsapp={whatsapp} limit={8} showViewAll />
             </div>
           </section>
 

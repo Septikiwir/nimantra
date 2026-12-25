@@ -7,9 +7,9 @@
  * katalog (kategori template + tag "Tanpa Foto" untuk template
  * photoRequirement "none": Monogram Sakinah dan Ilustrasi Berdua),
  * bukan daftar karangan.
- * Di landing (limit=12) tampilan awal 12 template pertama; memilih
+ * Di landing (limit=8) tampilan awal 8 template pertama; memilih
  * kategori memfilter dari seluruh katalog lalu hasilnya tetap
- * dibatasi 12, supaya kategori yang anggotanya berada di urutan
+ * dibatasi 8, supaya kategori yang anggotanya berada di urutan
  * belakang (mis. Floral, Luxury) tetap bisa dipilih dari landing.
  * Tombol View All membawa kategori aktif ke /katalog.
  * Di halaman /katalog semua template ditampilkan dengan chip yang sama.

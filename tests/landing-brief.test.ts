@@ -15,10 +15,16 @@ test("hero brief: H1 janji pembeda, eyebrow adat, fakta terverifikasi", () => {
   assert.equal(DEFAULT_LANDING_CONTENT.hero.badge, "Undangan Digital Adat Nusantara");
 });
 
-test("contoh tema 6 kartu, marquee dan panel simulasi dibuang", () => {
-  for (const id of ["sogan-keraton","priangan-teduh","songket-minang","kamboja-bali","monogram-sakinah","editorial-gading"]) {
+test("contoh tema 8 kartu + tag filter + view all, marquee dan panel simulasi dibuang", () => {
+  for (const id of ["sogan-keraton","priangan-teduh","songket-minang","kamboja-bali","monogram-sakinah","editorial-gading","angin-samudra","kapel-putih"]) {
     assert.match(client, new RegExp(id));
   }
+  // Tag filter tampil (tidak disembunyikan), tampilan dibatasi 8 kartu,
+  // View All ke katalog, dan seluruh katalog diteruskan agar hitungan
+  // chip tag sama seperti katalog (Semua 22, Klasik 2, dst.).
+  assert.match(client, /limit=\{8\} showViewAll/);
+  assert.doesNotMatch(client, /hideFilters/);
+  assert.match(client, /catalogTemplates/);
   assert.doesNotMatch(client, /marquee/i);
   assert.doesNotMatch(client, /Simulasi Tampilan/);
   assert.doesNotMatch(client, /SwitcherTab|BentoFeatureVisual|SHOWCASE_HIGHLIGHTS/);
