@@ -68,15 +68,15 @@ const CORE_FEATURES = [
   },
 ];
 
-// Satu baris di atas ketiga kartu: isi yang sama di semua paket,
-// ditampilkan sebagai strip pil centang agar mudah dipindai.
+// Pil singkat di atas ketiga kartu: isi yang sama di semua paket,
+// tanpa panel card dan tanpa label (permintaan user 2026-12-26).
 const ALL_PACKAGES_INCLUDED = [
-  "konfirmasi kehadiran (RSVP) & ucapan tamu",
-  "amplop digital transfer & QRIS",
-  "musik latar",
-  "nama tamu di sampul",
-  "peta lokasi & simpan tanggal",
-  "tanpa tulisan Ulemika",
+  "RSVP & ucapan",
+  "Amplop & QRIS",
+  "Musik latar",
+  "Nama tamu",
+  "Peta & kalender",
+  "Tanpa watermark",
 ];
 
 const ORDER_STEPS = [
@@ -239,7 +239,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               </div>
 
               <div className={styles.packageAll}>
-                <span className={styles.packageAllLabel}>Semua paket dapat</span>
                 <ul className={styles.packageAllList}>
                   {ALL_PACKAGES_INCLUDED.map((item) => (
                     <li key={item} className={styles.packageAllItem}>

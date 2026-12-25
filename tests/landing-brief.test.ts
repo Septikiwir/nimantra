@@ -122,22 +122,28 @@ test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", 
 test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", () => {
   assert.match(client, /Sekali bayar, siap undang tamu/);
   assert.doesNotMatch(client, /tanpa biaya bulanan/);
-  // Strip "Semua paket dapat" di atas ketiga kartu: label + pil centang
-  // per isi (permintaan user 2026-12-26 dibuat lebih menarik, bukan
-  // paragraf polos), isinya persis brief.
-  assert.match(client, /packageAllLabel}>Semua paket dapat</);
+  // Pil singkat di atas ketiga kartu, tanpa panel card dan tanpa teks
+  // "Semua paket dapat" (permintaan user 2026-12-26: kata-kata jangan
+  // terlalu panjang, jangan ada card-nya, jangan ada label itu).
+  assert.doesNotMatch(client, /Semua paket dapat/);
+  assert.doesNotMatch(client, /packageAllLabel/);
   for (const item of [
-    "konfirmasi kehadiran (RSVP) & ucapan tamu",
-    "amplop digital transfer & QRIS",
-    "musik latar",
-    "nama tamu di sampul",
-    "peta lokasi & simpan tanggal",
-    "tanpa tulisan Ulemika",
+    "RSVP & ucapan",
+    "Amplop & QRIS",
+    "Musik latar",
+    "Nama tamu",
+    "Peta & kalender",
+    "Tanpa watermark",
   ]) {
     assert.ok(client.includes(`"${item}"`), item);
   }
   assert.match(client, /packageAllItem/);
   assert.match(client, /packageAllCheck/);
+  const cssAll = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const packageAllBlock = cssAll.match(/\.packageAll \{[^}]*\}/)?.[0] ?? "";
+  assert.ok(packageAllBlock, "blok .packageAll ada");
+  assert.doesNotMatch(packageAllBlock, /background|border|box-shadow|border-radius/);
+  assert.doesNotMatch(cssAll, /\.packageAllLabel/);
   assert.doesNotMatch(client, /packageAllLine/);
   assert.ok(client.indexOf("packageAll") < client.indexOf("packageGrid"));
   const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
