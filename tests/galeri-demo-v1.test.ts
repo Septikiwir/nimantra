@@ -68,6 +68,8 @@ test("grid galeri semua template sama persis grid V1", () => {
     const item = css.match(/\.galleryItem \{[^}]*\}/)?.[0] ?? "";
     assert.match(item, /height: 160px/, name);
     assert.doesNotMatch(item, /aspect-ratio/, name);
+    // Keputusan user 2026-12-25: grid galeri tanpa outline.
+    assert.doesNotMatch(item, /outline/, name);
     const wide = css.match(/\.galleryWide \{[^}]*\}/)?.[0] ?? "";
     assert.match(wide, /grid-column: span 2/, name);
     assert.match(wide, /height: 160px/, name);

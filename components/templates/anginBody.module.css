@@ -1245,8 +1245,6 @@
   overflow: hidden;
   cursor: zoom-in;
   background: var(--paper);
-  outline: 1px solid rgba(192, 95, 60, 0.45);
-  outline-offset: 2px;
   box-shadow: 0 8px 20px rgba(29, 47, 63, 0.1);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
