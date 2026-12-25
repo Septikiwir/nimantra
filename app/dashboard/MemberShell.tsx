@@ -9,6 +9,7 @@ import { planDisplayName } from "@/lib/member-plan-display";
 import WorkspaceChrome from "../admin/WorkspaceChrome";
 import styles from "./member.module.css";
 import { useDialog } from "@/lib/use-dialog";
+import BrandLogo from "@/components/BrandLogo";
 
 export type MemberCredit = {
   available: number;
@@ -276,10 +277,10 @@ export default function MemberShell({
 
       {/* Sidebar desktop / rail tablet */}
       <aside className={styles.sidebar} aria-label="Navigasi dashboard">
-        <Link href="/dashboard" className={styles.brand} aria-label="Nimantra — Beranda">
-          <span className={styles.logoBox} aria-hidden="true">N</span>
+        <Link href="/dashboard" className={styles.brand} aria-label="Ulemika — Beranda">
+          <span className={styles.logoBox} aria-hidden="true"><BrandLogo variant="mark" tone="putih" height={28} alt="" /></span>
           <span className={styles.brandText}>
-            <span className={styles.brandName}>Nimantra</span>
+            <span className={styles.brandName}>ulemika</span>
             <br />
             <span className={styles.brandKind}>
               {isVendor ? "Dashboard Vendor" : "Dashboard Pribadi"}

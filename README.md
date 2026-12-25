@@ -1,4 +1,4 @@
-# Nimantra
+# Ulemika
 
 Platform undangan pernikahan digital. Admin membuat undangan per pasangan
 (slug + pilihan template); tamu membuka undangan, mengisi RSVP dan ucapan,

@@ -414,7 +414,7 @@ export default function EditInvitationPage() {
     const target = gallery[idx];
     if (!target) return;
     if (target.src.includes("/storage/v1/object/public/invitations/")) {
-      if (!window.confirm("Hapus foto ini permanen dari storage Nimantra? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan, termasuk bila perubahan form dibatalkan.")) return;
+      if (!window.confirm("Hapus foto ini permanen dari storage Ulemika? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan, termasuk bila perubahan form dibatalkan.")) return;
       try {
         const response = await fetch("/api/upload", {
           method: "DELETE",
@@ -615,8 +615,8 @@ export default function EditInvitationPage() {
                 </label>
                 <p className="admin-helper" style={{marginTop:"0.5rem"}}>
                   {brandingRight(planKey) === "white_label"
-                    ? "White-label penuh: logo + nama brand menggantikan kredit Nimantra."
-                    : "Logo + nama brand tampil berdampingan dengan kredit kecil “Dibuat dengan Nimantra”."}
+                    ? "White-label penuh: logo + nama brand menggantikan kredit Ulemika."
+                    : "Logo + nama brand tampil berdampingan dengan kredit kecil “Dibuat dengan Ulemika”."}
                   {" "}Menyalakan ulang membekukan snapshot profil branding saat ini; snapshot lama tidak berubah sendiri.
                 </p>
               </div>

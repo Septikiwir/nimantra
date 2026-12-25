@@ -785,7 +785,7 @@ export default function LandingCmsPage() {
 
         <Section
           show={activePage === "landing"} title="Testimoni"
-          description="Kutipan dari pasangan yang sudah memakai Nimantra. Tampilkan hanya yang asli dan sudah mendapat izin."
+          description="Kutipan dari pasangan yang sudah memakai Ulemika. Tampilkan hanya yang asli dan sudah mendapat izin."
           action={
             content.testimonials.length < 9 ? (
               <button type="button" className="admin-btn admin-btn-ghost" onClick={() => patch("testimonials", [...content.testimonials, { name: "", detail: "", quote: "" }])}>
@@ -977,7 +977,7 @@ export default function LandingCmsPage() {
           <Subhead title="Judul halaman" description="Tampil di bagian teratas halaman about us." />
           <Field label="Judul" value={content.about.title} onChange={(v) => patch("about", { ...content.about, title: v })} />
           <Field label="Subjudul" textarea value={content.about.subtitle} onChange={(v) => patch("about", { ...content.about, subtitle: v })} />
-          <Subhead title="Cerita kami" description="Cerita awal berdirinya Nimantra." />
+          <Subhead title="Cerita kami" description="Cerita awal berdirinya Ulemika." />
           <Field
             label="Isi cerita"
             textarea

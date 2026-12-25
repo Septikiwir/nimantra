@@ -7,7 +7,7 @@ export type ToastType = "success" | "error" | "warning";
 type ToastState = { id: number; type: ToastType; message: string } | null;
 
 /**
- * Toast notification bersama nimantra (success / error / warning).
+ * Toast notification bersama ulemika (success / error / warning).
  * Selalu melayang di kanan atas, bisa ditutup, hilang sendiri 6,5 detik.
  * Dipakai form landing, login, onboarding, auth, dan permukaan pengguna
  * lain di luar dashboard admin. Peringatan yang melekat pada satu field

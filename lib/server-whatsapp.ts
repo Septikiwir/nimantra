@@ -26,12 +26,12 @@ function hmacHex(domain: string, value: string, pepper: string): string {
 
 /** Hash klaim dari nomor E.164 digit (hasil normalisasi ketat). */
 export function hashWhatsappClaim(e164Digits: string, pepper: string): string {
-  return hmacHex("nimantra:whatsapp-trial-claim:v1", e164Digits, pepper);
+  return hmacHex("ulemika:whatsapp-trial-claim:v1", e164Digits, pepper);
 }
 
 /** Hash IP untuk bucket rate limit; IP mentah tidak disimpan. */
 export function hashIp(ip: string, pepper: string): string {
-  return hmacHex("nimantra:rate-limit-ip:v1", ip, pepper);
+  return hmacHex("ulemika:rate-limit-ip:v1", ip, pepper);
 }
 
 /**

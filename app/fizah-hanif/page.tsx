@@ -12,6 +12,7 @@ import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
+import BrandLogo from "@/components/BrandLogo";
 
 type CountdownState = {
   days: string;
@@ -1678,8 +1679,9 @@ export default function Home() {
             </h2>
           </div>
 
-          <div className="nimantra-credit">
-            <p className="credit-title">Invitation by Nimantra</p>
+          <div className="ulemika-credit">
+            <p className="credit-title">Invitation by</p>
+            <BrandLogo tone="putih" height={84} style={{ margin: "0 auto 24px" }} />
 
             <div className="credit-socials">
               <div className="social-item">
@@ -1696,7 +1698,7 @@ export default function Home() {
               </div>
             </div>
 
-            <p className="credit-copy">© 2026 Nimantra, All rights reserved.</p>
+            <p className="credit-copy">© 2026 Ulemika, All rights reserved.</p>
           </div>
         </footer>
       </main>

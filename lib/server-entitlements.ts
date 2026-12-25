@@ -15,7 +15,7 @@ import {
 
 /**
  * Server-only Batch 2 Tahap 7: profil branding vendor, pemakaian
- * storage per akun, dan verifikasi kepemilikan file Nimantra yang
+ * storage per akun, dan verifikasi kepemilikan file Ulemika yang
  * dirujuk content undangan. Semua keputusan hak ada di
  * lib/entitlements.ts (murni, dites); file ini hanya membaca DB.
  */
@@ -255,7 +255,7 @@ export async function buildBrandingSnapshot(
 }
 
 /**
- * Content undangan tidak boleh merujuk file storage Nimantra milik
+ * Content undangan tidak boleh merujuk file storage Ulemika milik
  * akun lain / tanpa metadata (bypass kuota + IDOR media). URL
  * eksternal bebas dan tidak dihitung. Path yang sudah ada di content
  * lama (grandfather media legacy) tetap boleh saat edit.
@@ -313,8 +313,8 @@ export async function verifyContentStorageOwnership(
       ok: false,
       status: 403,
       error:
-        "Media Nimantra harus diunggah lewat form akun ini agar tercatat kuotanya. " +
-        "URL file Nimantra dari akun lain atau tanpa catatan unggahan ditolak; " +
+        "Media Ulemika harus diunggah lewat form akun ini agar tercatat kuotanya. " +
+        "URL file Ulemika dari akun lain atau tanpa catatan unggahan ditolak; " +
         "unggah ulang file tersebut, atau pakai URL eksternal milikmu sendiri.",
     };
   }

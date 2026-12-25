@@ -135,7 +135,7 @@ export default function CatalogGrid({
               <div className={styles.templateArt}>
                 <CatalogPreview version={tpl.version} />
                 <a
-                  href={waHref(`Halo Nimantra, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`, tpl.version)}
+                  href={waHref(`Halo Ulemika, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`, tpl.version)}
                   target={waTarget}
                   rel={waRel}
                   aria-label={whatsapp ? `Pesan template ${tpl.name} lewat WhatsApp` : `Konsultasi template ${tpl.name}`}

@@ -228,7 +228,7 @@ export async function transcodeMedia(input: {
     };
   }
   activeTranscodes += 1;
-  const dir = await mkdtemp(join(tmpdir(), "nimantra-media-"));
+  const dir = await mkdtemp(join(tmpdir(), "ulemika-media-"));
   try {
     const inputPath = join(dir, `input.${input.sourceExtension}`);
     await writeFile(inputPath, input.buffer);

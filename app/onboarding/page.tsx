@@ -18,6 +18,7 @@ import { PERSONAL_PACKAGES, VENDOR_PLANS } from "@/lib/plans";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "../Toast";
 import "../admin/admin.css";
+import BrandLogo from "@/components/BrandLogo";
 
 type AccountKind = "personal" | "vendor";
 
@@ -102,7 +103,7 @@ export default function OnboardingPage() {
         serviceCity,
         intent,
       });
-      showToast("success", "Profil tersimpan. Selamat datang di Nimantra.");
+      showToast("success", "Profil tersimpan. Selamat datang di Ulemika.");
       router.replace(destinationForAccount(updated));
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal menyimpan onboarding";
@@ -145,9 +146,9 @@ export default function OnboardingPage() {
       <div className="admin-login-card-wrap animate-fade-in" style={{ maxWidth: 640 }}>
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-2xl font-bold rounded-2xl shadow-lg mb-4">
-            N
+            <BrandLogo variant="mark" tone="putih" height={44} alt="" />
           </div>
-          <h1 className="admin-h1">Selamat datang di Nimantra</h1>
+          <h1 className="admin-h1">Selamat datang di Ulemika</h1>
           <p className="admin-p">
             {account
               ? `Masuk sebagai ${account.email}. Lengkapi profil singkat ini untuk mulai.`

@@ -250,8 +250,8 @@ export default function AdminLeadsPage() {
                 className="admin-btn admin-btn-primary"
                 href={`https://wa.me/${lead.whatsapp}?text=${encodeURIComponent(
                   lead.kind === "partner"
-                    ? `Halo ${lead.name}, terima kasih sudah mengajukan kemitraan vendor Nimantra. Kami tindak lanjuti di sini ya.`
-                    : `Halo ${lead.name}, terima kasih sudah mengisi form pesanan undangan Nimantra. Kami bantu lanjutkan di sini ya.`
+                    ? `Halo ${lead.name}, terima kasih sudah mengajukan kemitraan vendor Ulemika. Kami tindak lanjuti di sini ya.`
+                    : `Halo ${lead.name}, terima kasih sudah mengisi form pesanan undangan Ulemika. Kami bantu lanjutkan di sini ya.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

@@ -9,9 +9,9 @@ import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Katalog Template — Nimantra",
+  title: "Katalog Template — Ulemika",
   description:
-    "Semua template undangan pernikahan digital Nimantra. Saring per kategori, lihat pratinjau langsungnya, dan buka demonya.",
+    "Semua template undangan pernikahan digital Ulemika. Saring per kategori, lihat pratinjau langsungnya, dan buka demonya.",
 };
 
 export default async function KatalogPage() {
@@ -25,7 +25,7 @@ export default async function KatalogPage() {
         <section className={styles.subpageHeader}>
           <div className={styles.container}>
             <p className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} /> Katalog Tema Nimantra
+              <span className={styles.eyebrowDot} /> Katalog Tema Ulemika
             </p>
             <h1 className={styles.displayHero}>
               {content.templates.length} desain, satu yang terasa paling pas.

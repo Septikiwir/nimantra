@@ -32,7 +32,7 @@ kontennya. Hanya ganti ke template terkunci *lain* yang ditolak.
 
 - Trial: tanda trial yang sudah ada (tidak ditambah kredit kedua).
 - Paket Sederhana dan vendor Starter/Bronze/manual: kredit kecil
-  “Dibuat dengan Nimantra” di shell tamu (pil kiri bawah, safe-area,
+  “Dibuat dengan Ulemika” di shell tamu (pil kiri bawah, safe-area,
   tidak menutupi nama/cover/tombol).
 - Paket Favorit/Premium dan vendor Silver/Gold: tanpa watermark.
 - Komponen/CSS V1–V4 tidak diubah; watermark/branding hidup di wrapper
@@ -45,7 +45,7 @@ kontennya. Hanya ganti ke template terkunci *lain* yang ditolak.
   ≥ 4,5:1 di latar putih), tautan opsional (https domain publik saja).
 - Pilihan per undangan di form buat/edit: memakai branding atau tidak.
 - Starter/Bronze/manual: logo + nama tampil berdampingan dengan kredit
-  Nimantra. Silver/Gold: white-label penuh menggantikan kredit.
+  Ulemika. Silver/Gold: white-label penuh menggantikan kredit.
 - Personal dan trial tidak white-label.
 - **Snapshot:** branding dibekukan di `content.brandingSnapshot` saat
   undangan dibuat/dipilih, ditulis server (browser tidak bisa memalsukan
@@ -67,7 +67,7 @@ Kuota default: trial 100 MB, Sederhana 250 MB, Favorit 750 MB, Premium
   bucket dulu, baru kuota dibebaskan. Menghapus undangan (soft delete)
   tidak menghapus file; media tetap dihitung sampai dihapus.
 - URL eksternal tidak dihitung. Content yang merujuk file storage
-  Nimantra milik akun lain / tanpa metadata ditolak (anti bypass/IDOR);
+  Ulemika milik akun lain / tanpa metadata ditolak (anti bypass/IDOR);
   path media lama yang sudah ada di content tetap boleh saat edit.
 - Media lama tanpa metadata: tidak memblokir. Admin utama menjalankan
   **Rekonsiliasi Storage Legacy** di `/admin/users` untuk mencatatnya
@@ -79,7 +79,7 @@ Kuota default: trial 100 MB, Sederhana 250 MB, Favorit 750 MB, Premium
 
 ## SQL manual (wajib sebelum/saat merge)
 
-Jalankan utuh di Supabase SQL Editor project nimantra, setelah SQL
+Jalankan utuh di Supabase SQL Editor project ulemika, setelah SQL
 tahap sebelumnya termasuk `stage7_whatsapp_notifications.sql`:
 
 ```text

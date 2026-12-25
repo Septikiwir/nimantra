@@ -267,7 +267,7 @@ export async function requireAccount(
     return {
       ok: false,
       status: 403,
-      error: "Akun belum terdaftar sebagai pengguna Nimantra",
+      error: "Akun belum terdaftar sebagai pengguna Ulemika",
     };
   }
 
@@ -322,7 +322,7 @@ export async function requireInternalStaff(
   const auth = await requireAccount(request);
   if (!auth.ok) return auth;
   if (!isSuperAdmin(auth.account) && !isOperator(auth.account)) {
-    return { ok: false, status: 403, error: "Khusus staf Nimantra" };
+    return { ok: false, status: 403, error: "Khusus staf Ulemika" };
   }
   return auth;
 }

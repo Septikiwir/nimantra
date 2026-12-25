@@ -4,9 +4,9 @@ import { DemoInvitation } from "../../CatalogPreview";
 import { isTemplateId, templateLabel } from "@/lib/templates";
 
 export const metadata: Metadata = {
-  title: "Demo Template — Nimantra",
+  title: "Demo Template — Ulemika",
   description:
-    "Undangan contoh untuk merasakan tampilan dan animasi template Nimantra. RSVP dan ucapan pada demo tidak dikirim.",
+    "Undangan contoh untuk merasakan tampilan dan animasi template Ulemika. RSVP dan ucapan pada demo tidak dikirim.",
   robots: { index: false, follow: false },
 };
 

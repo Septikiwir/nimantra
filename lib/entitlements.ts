@@ -25,10 +25,10 @@ import {
  *   lain yang ditolak.
  * - Watermark: trial memakai tanda trial yang sudah ada; Sederhana
  *   dan vendor Starter/Bronze/manual menampilkan kredit kecil
- *   "Dibuat dengan Nimantra" di shell tamu; Favorit/Premium dan
+ *   "Dibuat dengan Ulemika" di shell tamu; Favorit/Premium dan
  *   Silver/Gold tanpa watermark.
  * - Branding: hanya vendor berbayar. Starter/Bronze/manual boleh
- *   logo+nama tetapi kredit Nimantra tetap tampil; Silver/Gold
+ *   logo+nama tetapi kredit Ulemika tetap tampil; Silver/Gold
  *   white-label penuh menggantikan watermark. Personal tidak
  *   white-label. Snapshot branding dibekukan di undangan saat
  *   dibuat/dipilih; mengubah profil tidak mengubah undangan lama.
@@ -127,7 +127,7 @@ export const PLAN_LABEL: Record<PlanKey, string> = {
   silver: "Vendor Silver",
   gold: "Vendor Gold",
   manual: "Vendor Manual",
-  internal: "Internal Nimantra",
+  internal: "Internal Ulemika",
   legacy: "Undangan Lama",
 };
 
@@ -243,7 +243,7 @@ export type WatermarkKind = "trial" | "nimantra_credit" | "none";
 
 /**
  * Watermark shell tamu. Snapshot branding white-label yang sah
- * (Silver/Gold) menggantikan kredit Nimantra; branding Starter/
+ * (Silver/Gold) menggantikan kredit Ulemika; branding Starter/
  * Bronze tampil BERDAMPINGAN dengan kredit, tidak menghapusnya.
  * Snapshot tidak dipercaya begitu saja: white-label hanya berlaku
  * bila plan undangan memang Silver/Gold.
@@ -376,7 +376,7 @@ export function validateBrandingProfile(
   }
   const logoUrl = typeof body.logoUrl === "string" ? body.logoUrl.trim() : "";
   if (logoUrl.length > 500 || (logoUrl && !/^https:\/\//i.test(logoUrl))) {
-    return { ok: false, error: "Logo harus hasil unggahan Nimantra (https)." };
+    return { ok: false, error: "Logo harus hasil unggahan Ulemika (https)." };
   }
   return { ok: true, value: { brandName, logoUrl, accentColor, linkUrl } };
 }
@@ -488,9 +488,9 @@ export function canReserveStorage(input: {
 }
 
 /**
- * Ekstrak path storage Nimantra dari URL publik bucket invitations.
+ * Ekstrak path storage Ulemika dari URL publik bucket invitations.
  * URL eksternal mengembalikan null: tidak dihitung kuota dan tidak
- * bisa dipakai menyamar sebagai file Nimantra.
+ * bisa dipakai menyamar sebagai file Ulemika.
  */
 export function extractInvitationStoragePath(value: unknown): string | null {
   if (typeof value !== "string") return null;

@@ -14,6 +14,7 @@ import { useToast } from "./Toast";
 import { useDialog } from "@/lib/use-dialog";
 import styles from "./page.module.css";
 import "@/lib/display-fonts";
+import BrandLogo from "@/components/BrandLogo";
 
 const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
 
@@ -119,7 +120,7 @@ function Honeypot({
   );
 }
 
-export function NimantraOrderForm({
+export function UlemikaOrderForm({
   content,
   submitLabel = "Jadwalkan Konsultasi Gratis",
   defaultPackage,
@@ -174,7 +175,7 @@ export function NimantraOrderForm({
       return;
     }
     const summary = [
-      `Halo Nimantra, saya ingin membuat undangan digital.`,
+      `Halo Ulemika, saya ingin membuat undangan digital.`,
       `Nama: ${name || "-"}`,
       `Pasangan: ${couple || "-"}`,
       `Tanggal Acara: ${eventDate || "-"}`,
@@ -297,7 +298,7 @@ const BUSINESS_TYPES = [
 ];
 
 /** Partner application form for /vendor — business data, stored as a lead. */
-export function NimantraPartnerForm({ content }: { content: LandingContent }) {
+export function UlemikaPartnerForm({ content }: { content: LandingContent }) {
   const { whatsapp, waHref } = useWhatsapp(content);
   const [businessName, setBusinessName] = useState("");
   const [name, setName] = useState("");
@@ -327,7 +328,7 @@ export function NimantraPartnerForm({ content }: { content: LandingContent }) {
       return;
     }
     const summary = [
-      `Halo Nimantra, saya ingin mengajukan kemitraan vendor/reseller.`,
+      `Halo Ulemika, saya ingin mengajukan kemitraan vendor/reseller.`,
       `Nama Usaha: ${businessName || "-"}`,
       `Penanggung Jawab: ${name || "-"}`,
       `Jenis Usaha: ${businessType}`,
@@ -789,7 +790,7 @@ export function LandingNav({ content }: { content: LandingContent }) {
             <span className={styles.announcePrefix}>Pembaruan Terbaru</span>
             <span className={styles.announceDivider} aria-hidden="true">|</span>
             <span>
-              <strong>Nimantra Studio:</strong> {content.templates.length} Template Pilihan —{" "}
+              <strong>Ulemika Studio:</strong> {content.templates.length} Template Pilihan —{" "}
               <strong>Lihat Katalog →</strong>
             </span>
           </Link>
@@ -819,9 +820,9 @@ export function LandingNav({ content }: { content: LandingContent }) {
         onMouseLeave={scheduleCloseMenu}
       >
         <div className={styles.navInner}>
-          <Link href="/" className={styles.logo} aria-label="Nimantra — beranda" onClick={() => setActiveMenu(null)}>
-            <span className={styles.logoMark} aria-hidden="true">N</span>
-            <span className={styles.logoWordmark}>nimantra</span>
+          <Link href="/" className={styles.logo} aria-label="Ulemika — beranda" onClick={() => setActiveMenu(null)}>
+            <BrandLogo variant="mark" tone="berwarna" height={34} alt="" />
+            <span className={styles.logoWordmark}>ulemika</span>
           </Link>
 
           <nav className={styles.navLinks} aria-label="Navigasi utama">
@@ -1181,7 +1182,7 @@ export function LandingNav({ content }: { content: LandingContent }) {
           className={styles.modalBackdrop}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="nimantra-order-modal-title"
+          aria-labelledby="ulemika-order-modal-title"
           onClick={(e) => {
             if (e.target === e.currentTarget) setModalOpen(false);
           }}
@@ -1200,13 +1201,13 @@ export function LandingNav({ content }: { content: LandingContent }) {
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowDot} /> Konsultasi &amp; Pemesanan
             </p>
-            <h2 id="nimantra-order-modal-title" style={{ fontSize: "2rem", margin: "0 0 8px" }}>
+            <h2 id="ulemika-order-modal-title" style={{ fontSize: "2rem", margin: "0 0 8px" }}>
               Pesan Undangan Digitalmu
             </h2>
             <p style={{ fontSize: "0.95rem", color: "#555c69", margin: "0 0 22px" }}>
-              Isi detail acaramu di bawah, lalu kirim langsung ke tim Nimantra untuk disiapkan hingga siap dibagikan.
+              Isi detail acaramu di bawah, lalu kirim langsung ke tim Ulemika untuk disiapkan hingga siap dibagikan.
             </p>
-            <NimantraOrderForm content={content} />
+            <UlemikaOrderForm content={content} />
           </div>
         </div>
       )}
@@ -1218,7 +1219,7 @@ export function LandingCta({
   content,
   title,
   subtitle,
-  message = "Halo Nimantra, saya ingin membuat undangan digital.",
+  message = "Halo Ulemika, saya ingin membuat undangan digital.",
   chips,
 }: {
   content: LandingContent;
@@ -1420,9 +1421,9 @@ export function LandingFooter({ content }: { content: LandingContent }) {
         <div className={styles.container}>
           <div className={styles.footerTop}>
             <div className={styles.footerBrandPanel}>
-              <Link href="/" className={styles.logo} style={{ color: "#ffffff" }} aria-label="Nimantra">
-                <span className={styles.logoMark} aria-hidden="true">N</span>
-                <span className={styles.logoWordmark} style={{ color: "#ffffff" }}>nimantra</span>
+              <Link href="/" className={styles.logo} style={{ color: "#ffffff" }} aria-label="Ulemika">
+                <BrandLogo variant="mark" tone="putih" height={34} alt="" />
+                <span className={styles.logoWordmark} style={{ color: "#ffffff" }}>ulemika</span>
               </Link>
               <h2 className={styles.footerNewsletterTitle}>Dapatkan inspirasi tema &amp; promo</h2>
               <form
@@ -1472,22 +1473,22 @@ export function LandingFooter({ content }: { content: LandingContent }) {
               </div>
               <div className={styles.footerSocials}>
                 {whatsapp && (
-                  <a href={waHref()} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="WhatsApp Nimantra">
+                  <a href={waHref()} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="WhatsApp Ulemika">
                     <Icon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </a>
                 )}
                 {content.contact.instagram && (
-                  <a href={content.contact.instagram} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="Instagram Nimantra">
+                  <a href={content.contact.instagram} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="Instagram Ulemika">
                     <Icon path="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01" />
                   </a>
                 )}
                 {content.contact.tiktok && (
-                  <a href={content.contact.tiktok} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="TikTok Nimantra">
+                  <a href={content.contact.tiktok} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="TikTok Ulemika">
                     <Icon path="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
                   </a>
                 )}
                 {content.contact.email && (
-                  <a href={`mailto:${content.contact.email}`} className={styles.footerSocialTile} aria-label="Email Nimantra">
+                  <a href={`mailto:${content.contact.email}`} className={styles.footerSocialTile} aria-label="Email Ulemika">
                     <Icon path="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6" />
                   </a>
                 )}
@@ -1526,7 +1527,7 @@ export function LandingFooter({ content }: { content: LandingContent }) {
                 <Link href="/#faq">FAQ</Link>
                 <Link href="/contact-us">Hubungi Kami</Link>
                 {whatsapp ? (
-                  <a href={waHref("Halo Nimantra, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>
+                  <a href={waHref("Halo Ulemika, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>
                     Chat WhatsApp
                   </a>
                 ) : (
@@ -1550,7 +1551,7 @@ export function LandingFooter({ content }: { content: LandingContent }) {
           </div>
 
           <div className={styles.footerBottom}>
-            <p style={{ margin: 0 }}>© {new Date().getFullYear()} Nimantra. Seluruh hak cipta dilindungi.</p>
+            <p style={{ margin: 0 }}>© {new Date().getFullYear()} Ulemika. Seluruh hak cipta dilindungi.</p>
             <div className={styles.footerLegal}>
               <Link href="/about-us">Tentang</Link>
               <Link href="/contact-us">Kontak</Link>
@@ -1562,7 +1563,7 @@ export function LandingFooter({ content }: { content: LandingContent }) {
         <div className={styles.footerGiant} aria-hidden="true">
           <svg viewBox="0 0 1200 215" preserveAspectRatio="xMidYMax meet" focusable="false">
             <defs>
-              <linearGradient id="nimantra-giant-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <linearGradient id="ulemika-giant-glow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#80aafd" />
                 <stop offset="50%" stopColor="#ffffff" />
                 <stop offset="100%" stopColor="#fcffc4" />
@@ -1576,7 +1577,7 @@ export function LandingFooter({ content }: { content: LandingContent }) {
               lengthAdjust="spacingAndGlyphs"
               className={styles.footerGiantBase}
             >
-              Nimantra
+              Ulemika
             </text>
             <text
               x="600"
@@ -1584,10 +1585,10 @@ export function LandingFooter({ content }: { content: LandingContent }) {
               textAnchor="middle"
               textLength="1120"
               lengthAdjust="spacingAndGlyphs"
-              stroke="url(#nimantra-giant-glow)"
+              stroke="url(#ulemika-giant-glow)"
               className={styles.footerGiantHighlight}
             >
-              Nimantra
+              Ulemika
             </text>
           </svg>
         </div>

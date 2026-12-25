@@ -85,7 +85,7 @@ export function decideClaim(
  * atau kapan nomor dipakai, agar endpoint tidak jadi alat enumerasi.
  */
 export const WHATSAPP_CLAIM_CONFLICT_MESSAGE =
-  "Nomor WhatsApp ini tidak bisa dipakai untuk trial. Periksa kembali nomornya, gunakan nomor WhatsApp milikmu sendiri, atau lanjutkan dengan paket/plan berbayar (tidak wajib klaim nomor). Bila kamu yakin belum pernah trial dengan nomor ini, hubungi admin Nimantra.";
+  "Nomor WhatsApp ini tidak bisa dipakai untuk trial. Periksa kembali nomornya, gunakan nomor WhatsApp milikmu sendiri, atau lanjutkan dengan paket/plan berbayar (tidak wajib klaim nomor). Bila kamu yakin belum pernah trial dengan nomor ini, hubungi admin Ulemika.";
 
 export const WHATSAPP_INVALID_MESSAGE =
   "Nomor WhatsApp tidak valid. Gunakan nomor seluler Indonesia, mis. 081234567890.";

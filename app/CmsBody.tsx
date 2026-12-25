@@ -3,7 +3,7 @@ import styles from "./page.module.css";
 
 // Badan teks CMS adalah teks polos: tanpa HTML mentah, sehingga copy
 // dari CMS aman dan terstruktur rapi (## subjudul, - daftar, 1. urutan,
-// > kutipan, ![alt](url "caption") foto dari storage Nimantra).
+// > kutipan, ![alt](url "caption") foto dari storage Ulemika).
 export default function CmsBody({ body }: { body: string }) {
   const blocks = parseCmsBlocks(body);
 

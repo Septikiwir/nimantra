@@ -18,7 +18,7 @@ import { requireWorkspace, writeWorkspaceAudit } from "@/lib/server-workspace";
  * Profil branding vendor milik akun login. Profil ini hanya sumber
  * snapshot: undangan yang sudah dibuat tidak berubah saat profil
  * diubah. Hak tampil ditentukan plan undangan (Starter/Bronze
- * branded + kredit Nimantra; Silver/Gold white-label).
+ * branded + kredit Ulemika; Silver/Gold white-label).
  */
 export async function GET(request: Request) {
   const auth = await requireAccount(request, { allowPending: true });

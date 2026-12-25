@@ -1,6 +1,6 @@
 /**
  * Template registry — the single source of truth for every invitation
- * template Nimantra offers.
+ * template Ulemika offers.
  *
  * Before this registry, the template list was re-typed by hand in the guest
  * dispatcher, API validation, both admin forms, the admin preview, the

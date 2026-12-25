@@ -54,7 +54,7 @@ export default function ManualPaymentInstructions({
   const claimed = Boolean(order.manualPaymentClaimedAt);
   const wa = instructions?.confirmationWhatsapp;
   const waText = encodeURIComponent(
-    `Halo Nimantra, saya sudah transfer untuk ${productLabel} sebesar Rp ${order.amountIdr.toLocaleString("id-ID")} dengan referensi ${reference}. Mohon dikonfirmasi.`
+    `Halo Ulemika, saya sudah transfer untuk ${productLabel} sebesar Rp ${order.amountIdr.toLocaleString("id-ID")} dengan referensi ${reference}. Mohon dikonfirmasi.`
   );
 
   async function claim() {
@@ -122,7 +122,7 @@ export default function ManualPaymentInstructions({
             </>
           ) : (
             <>
-              {" "}— tujuan transfer belum diatur admin Nimantra di sistem.
+              {" "}— tujuan transfer belum diatur admin Ulemika di sistem.
               Jangan transfer ke nomor mana pun sebelum admin mengonfirmasi
               tujuan resminya kepadamu.
             </>
@@ -157,7 +157,7 @@ export default function ManualPaymentInstructions({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={instructions.qrisImageUrl}
-          alt="QRIS pembayaran Nimantra"
+          alt="QRIS pembayaran Ulemika"
           style={{ marginTop: 10, width: 200, maxWidth: "100%", borderRadius: 12 }}
         />
       )}

@@ -21,6 +21,7 @@ import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
 import type { TemplateSectionTitles } from "@/lib/templates";
 import { buildMiniCalendar } from "@/lib/event-date";
 import styles from "./noirBody.module.css";
+import BrandLogo from "@/components/BrandLogo";
 
 type Wish = { id: string; name: string; message: string; created_at: string };
 
@@ -748,7 +749,12 @@ export function NoirBody({
         <p className={styles.closingNames}>
           {bride.shortName} <span>&amp;</span> {groom.shortName}
         </p>
-        <p className={styles.finePrint}>Undangan digital oleh Nimantra</p>
+        <div className={styles.finePrint} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+          <span>Undangan digital oleh</span>
+          <span style={{ background: "rgba(255,255,255,0.85)", borderRadius: 16, padding: "8px 14px", display: "inline-flex" }}>
+            <BrandLogo tone="berwarna" height={64} />
+          </span>
+        </div>
       </footer>
     </main>
   );

@@ -1663,8 +1663,8 @@ main {
   margin-bottom: 3rem;
 }
 
-/* ─── NIMANTRA CREDIT FOOTER ─── */
-.nimantra-credit {
+/* ─── ULEMIKA CREDIT FOOTER ─── */
+.ulemika-credit {
   margin-top: 64px;
   padding-top: 40px;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
@@ -3955,7 +3955,7 @@ main {
 }
 
 /* Credit Sage Overrides */
-.v2-theme .nimantra-credit {
+.v2-theme .ulemika-credit {
   margin-top: 48px;
   padding-top: 32px;
   border-top: 1px solid var(--sage-cream-dark);
@@ -5460,7 +5460,7 @@ main {
 }
 
 /* ─── V3 Credit Overrides ─── */
-.v3-theme .nimantra-credit {
+.v3-theme .ulemika-credit {
   margin-top: 48px;
   padding-top: 32px;
   border-top: 1px solid var(--v3-cream-dark);

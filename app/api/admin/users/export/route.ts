@@ -68,7 +68,7 @@ export async function GET(request: Request) {
   return new NextResponse(buildAccountsCsv(rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="nimantra-akun-${stamp}.csv"`,
+      "Content-Disposition": `attachment; filename="ulemika-akun-${stamp}.csv"`,
       "Cache-Control": "no-store",
       "X-Export-Rows": String(rows.length),
       "X-Export-Truncated": rows.length >= EXPORT_LIMIT ? "1" : "0",

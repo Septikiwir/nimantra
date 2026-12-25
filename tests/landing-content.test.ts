@@ -50,7 +50,7 @@ test("normalize sanitizes urls and whatsapp", () => {
     contact: {
       whatsapp: "+62 812-3456-7890",
       instagram: "javascript:alert(1)",
-      tiktok: "https://tiktok.com/@nimantra",
+      tiktok: "https://tiktok.com/@ulemika",
     },
     templates: [{ version: "v9", name: "X", demoUrl: "//evil.example" }],
   });
@@ -62,7 +62,7 @@ test("normalize sanitizes urls and whatsapp", () => {
   const cleared = normalizeLandingContent({ contact: { email: "" } });
   assert.equal(cleared.contact.email, "");
   assert.equal(content.contact.instagram, DEFAULT_LANDING_CONTENT.contact.instagram);
-  assert.equal(content.contact.tiktok, "https://tiktok.com/@nimantra");
+  assert.equal(content.contact.tiktok, "https://tiktok.com/@ulemika");
   assert.equal(content.templates[0].version, "v1");
   assert.equal(content.templates[0].demoUrl, DEFAULT_LANDING_CONTENT.templates[0].demoUrl);
 });

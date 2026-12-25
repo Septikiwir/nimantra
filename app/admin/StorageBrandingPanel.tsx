@@ -11,6 +11,7 @@ import {
 } from "@/lib/entitlements";
 import { useToast } from "../Toast";
 import { storageWarningLevel } from "@/lib/member-plan-display";
+import BrandLogo from "@/components/BrandLogo";
 
 type StorageInfo = {
   planLabel: string;
@@ -39,11 +40,11 @@ type BrandingInfo = {
 
 const RIGHT_TEXT: Record<BrandingRight, string> = {
   none:
-    "Branding tampil di undangan vendor berplan. Selama trial, undangan memakai tanda trial Nimantra.",
+    "Branding tampil di undangan vendor berplan. Selama trial, undangan memakai tanda trial Ulemika.",
   branded:
-    "Plan ini boleh menampilkan logo + nama brand di undangan klien, berdampingan dengan kredit kecil \u201cDibuat dengan Nimantra\u201d.",
+    "Plan ini boleh menampilkan logo + nama brand di undangan klien, berdampingan dengan kredit kecil \u201cDibuat dengan Ulemika\u201d.",
   white_label:
-    "Plan ini white-label penuh: logo + nama brand menggantikan kredit Nimantra di undangan klien.",
+    "Plan ini white-label penuh: logo + nama brand menggantikan kredit Ulemika di undangan klien.",
 };
 
 /**
@@ -198,8 +199,8 @@ export default function StorageBrandingPanel({
         ) : storage.schemaMissing ? (
           <p className="admin-p" style={{ marginTop: 6 }}>
             {member
-              ? "Pencatatan storage belum aktif. Undangan lama tetap tampil; unggahan baru menunggu aktivasi admin Nimantra."
-              : "Pencatatan storage belum diaktifkan di server. Undangan lama tetap tampil; upload baru menunggu aktivasi admin Nimantra."}
+              ? "Pencatatan storage belum aktif. Undangan lama tetap tampil; unggahan baru menunggu aktivasi admin Ulemika."
+              : "Pencatatan storage belum diaktifkan di server. Undangan lama tetap tampil; upload baru menunggu aktivasi admin Ulemika."}
           </p>
         ) : (
           <>
@@ -279,8 +280,8 @@ export default function StorageBrandingPanel({
               Nama, logo, warna, dan tautan di sini dipakai undangan klien
               baru yang memilih branding. Mengubah profil tidak mengubah
               undangan klien yang sudah dibuat. Starter/Bronze menampilkan
-              branding berdampingan kredit kecil Nimantra; Silver/Gold
-              white-label penuh tanpa kredit Nimantra.
+              branding berdampingan kredit kecil Ulemika; Silver/Gold
+              white-label penuh tanpa kredit Ulemika.
             </p>
           )}
           <p className="admin-p" style={{ marginTop: 6 }}>
@@ -289,7 +290,7 @@ export default function StorageBrandingPanel({
           {branding?.schemaMissing ? (
             <p className="admin-p" style={{ marginTop: 6 }}>
               {member
-                ? "Branding belum aktif. Hubungi admin Nimantra untuk mengaktifkannya."
+                ? "Branding belum aktif. Hubungi admin Ulemika untuk mengaktifkannya."
                 : "Branding belum diaktifkan di server."}
             </p>
           ) : (
@@ -442,7 +443,7 @@ export default function StorageBrandingPanel({
                 </span>
                 {branding?.right !== "white_label" && (
                   <span style={{ fontSize: 11, color: "#475569", borderLeft: "1px solid #e2e8f0", paddingLeft: 10 }}>
-                    Dibuat dengan <strong style={{ color: "#0f2a5c" }}>Nimantra</strong>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><BrandLogo variant="mark" tone="berwarna" height={20} alt="" />Dibuat dengan <strong style={{ color: "#0f2a5c" }}>ulemika</strong></span>
                   </span>
                 )}
               </div>

@@ -75,7 +75,7 @@ export async function reportServerError(
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        text: `[nimantra] ${event}: ${message}`,
+        text: `[ulemika] ${event}: ${message}`,
         event,
         message,
         context: safe,

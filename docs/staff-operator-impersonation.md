@@ -88,7 +88,7 @@ sensitif (tamu, order, dashboard/kredit).
 
 ## SQL manual
 
-Jalankan utuh di Supabase SQL Editor project nimantra, setelah SQL
+Jalankan utuh di Supabase SQL Editor project ulemika, setelah SQL
 tahap sebelumnya termasuk `stage7_template_branding_storage.sql`:
 
 ```text

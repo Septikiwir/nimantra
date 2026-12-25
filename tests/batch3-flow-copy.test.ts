@@ -19,7 +19,7 @@ function read(path: string) {
 
 test("batch 3: landing dan vendor menjelaskan dibuatkan tim vs buat sendiri", () => {
   const d = DEFAULT_LANDING_CONTENT;
-  assert.match(d.hero.subtitle, /dibuatkan tim Nimantra/);
+  assert.match(d.hero.subtitle, /dibuatkan tim Ulemika/);
   assert.match(d.hero.subtitle, /buat sendiri dari dashboard/);
   assert.equal(d.faqs[0].question, "Apa beda dibuatkan tim dan buat sendiri?");
   assert.equal(d.partner.faqs.length, 7);
@@ -97,14 +97,14 @@ test("batch 3: tujuan manual hanya dari env server dan tidak dikarang", () => {
     parseManualPaymentConfig({
       MANUAL_PAYMENT_BANK_NAME: "Bank Contoh",
       MANUAL_PAYMENT_ACCOUNT_NUMBER: "bukan-nomor",
-      MANUAL_PAYMENT_ACCOUNT_HOLDER: "Nimantra",
+      MANUAL_PAYMENT_ACCOUNT_HOLDER: "Ulemika",
     }).configured,
     false
   );
   const configured = parseManualPaymentConfig({
     MANUAL_PAYMENT_BANK_NAME: "Bank Contoh",
     MANUAL_PAYMENT_ACCOUNT_NUMBER: "1234567890",
-    MANUAL_PAYMENT_ACCOUNT_HOLDER: "Nimantra",
+    MANUAL_PAYMENT_ACCOUNT_HOLDER: "Ulemika",
     MANUAL_PAYMENT_QRIS_IMAGE_URL: "javascript:alert(1)",
     MANUAL_PAYMENT_CONFIRMATION_WHATSAPP: "+62 812-3456-7890",
   });
@@ -113,7 +113,7 @@ test("batch 3: tujuan manual hanya dari env server dan tidak dikarang", () => {
   assert.equal(configured.confirmationWhatsapp, "6281234567890");
   assert.equal(
     manualPaymentReference("12345678-90ab-cdef-1234-567890abcdef"),
-    "NIMANTRA-12345678"
+    "ULEMIKA-12345678"
   );
   assert.equal(isManualPaymentMethod("manual_transfer"), true);
   assert.equal(isManualPaymentMethod("qris_manual"), true);

@@ -351,14 +351,14 @@ export default function NewInvitationPage() {
     }
   };
 
-  // Hapus foto galeri: file Nimantra dihapus permanen dari storage
+  // Hapus foto galeri: file Ulemika dihapus permanen dari storage
   // dan kuotanya bebas setelah server mengonfirmasi. URL eksternal
   // hanya dilepas dari daftar.
   const removeGalleryPhoto = async (idx: number) => {
     const target = gallery[idx];
     if (!target) return;
     if (target.src.includes("/storage/v1/object/public/invitations/")) {
-      if (!window.confirm("Hapus foto ini permanen dari storage Nimantra? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan.")) return;
+      if (!window.confirm("Hapus foto ini permanen dari storage Ulemika? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan.")) return;
       try {
         const response = await fetch("/api/upload", {
           method: "DELETE",

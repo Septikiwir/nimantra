@@ -153,7 +153,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="admin-card" style={{ maxWidth: 640, margin: "40px auto" }}>
           <h1 className="admin-h1">Akun dinonaktifkan</h1>
           <p className="admin-p">
-            Akun ini sedang dinonaktifkan. Hubungi admin Nimantra bila ini keliru.
+            Akun ini sedang dinonaktifkan. Hubungi admin Ulemika bila ini keliru.
           </p>
           <div className="flex gap-3" style={{ marginTop: 20 }}>
             <Link href="/contact-us" className="admin-btn admin-btn-primary">

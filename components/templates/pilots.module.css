@@ -454,8 +454,8 @@
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
 }
 .fabQr { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); font-size: 13px; font-weight: 700; }
-.fabSpinning { animation: nimantra-spin 6s linear infinite; }
-@keyframes nimantra-spin { to { transform: rotate(360deg); } }
+.fabSpinning { animation: ulemika-spin 6s linear infinite; }
+@keyframes ulemika-spin { to { transform: rotate(360deg); } }
 .modalBackdrop {
   position: fixed;
   inset: 0;
@@ -1054,10 +1054,10 @@
 }
 .sceneWrap:has(.sceneSeal) { margin-bottom: 40px; }
 /* Gentle parallax drift on the live guest surface only. */
-.root[data-preview="false"] .sceneBack { animation: nimantra-drift 14s ease-in-out infinite alternate; }
-.root[data-preview="false"] .sceneMid { animation: nimantra-drift 11s ease-in-out infinite alternate-reverse; }
-.root[data-preview="false"] .sceneFront { animation: nimantra-drift 8s ease-in-out infinite alternate; }
-@keyframes nimantra-drift {
+.root[data-preview="false"] .sceneBack { animation: ulemika-drift 14s ease-in-out infinite alternate; }
+.root[data-preview="false"] .sceneMid { animation: ulemika-drift 11s ease-in-out infinite alternate-reverse; }
+.root[data-preview="false"] .sceneFront { animation: ulemika-drift 8s ease-in-out infinite alternate; }
+@keyframes ulemika-drift {
   from { transform: translateX(-3px); }
   to { transform: translateX(3px); }
 }

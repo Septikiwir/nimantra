@@ -116,7 +116,7 @@ const CATEGORY_CARDS = [
 
 const SHOWCASE_HIGHLIGHTS = [
   {
-    pill: "Dibantu Tim Nimantra",
+    pill: "Dibantu Tim Ulemika",
     title: "Proses cepat tanpa perlu paham desain atau coding.",
     quote: "Cukup kirim teks, foto, dan detail acara via WhatsApp—semua tata letak langsung disiapkan rapi.",
   },
@@ -657,7 +657,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 Lihat Katalog Tema
               </Link>
               <a
-                href={waHref("Halo Nimantra, saya ingin konsultasi undangan digital.")}
+                href={waHref("Halo Ulemika, saya ingin konsultasi undangan digital.")}
                 target={waTarget}
                 rel={waRel}
                 className={styles.btnOutline}
@@ -701,7 +701,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 </div>
 
                 <div className={styles.heroStageCard}>
-                  <span className={styles.bentoPillBlue}>24 Template Pilihan</span>
+                  <span className={styles.bentoPillBlue}>22 Template Pilihan</span>
                   <h2 style={{ fontSize: "1.25rem", margin: "12px 0 8px" }}>Personalisasi Tamu</h2>
                   <p style={{ fontSize: "0.9rem", color: "#555c69", margin: "0 0 10px" }}>
                     Satu tautan fleksibel untuk menyapa setiap tamu secara personal di sampul.
@@ -721,7 +721,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
           <div className={styles.container}>
             <h2 className={styles.marqueeTitle}>
               {testimonials.length > 0
-                ? "Cerita pasangan yang memakai Nimantra"
+                ? "Cerita pasangan yang memakai Ulemika"
                 : "22 template untuk berbagai tema pernikahan"}
             </h2>
 
@@ -833,7 +833,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               <span className={styles.eyebrowDot} /> Keunggulan Platform
             </p>
             <h2 className={styles.sectionTitle}>
-              Mengapa pasangan memilih Nimantra untuk hari bahagianya
+              Mengapa pasangan memilih Ulemika untuk hari bahagianya
             </h2>
             <p className={styles.sectionSub}>
               Semua kebutuhan tamu dan mempelai tersusun rapi dalam satu tautan undangan yang ringan, cepat, dan mudah diperbarui.
@@ -1012,7 +1012,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               <div className={styles.hAccordionSticky}>
                 <div style={{ textAlign: "center" }}>
                   <p className={styles.eyebrow}>
-                    <span className={styles.eyebrowDot} /> Standar Kualitas Nimantra
+                    <span className={styles.eyebrowDot} /> Standar Kualitas Ulemika
                   </p>
                   <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
                     Dibangun untuk momen sekali seumur hidup
@@ -1152,7 +1152,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                       <a
                         href={
                           whatsapp
-                            ? waHref(`Halo Nimantra, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)
+                            ? waHref(`Halo Ulemika, saya tertarik dengan ${pkg.name}. Boleh minta info lebih lanjut?`)
                             : `/contact-us?paket=${encodeURIComponent(pkg.name)}`
                         }
                         target={whatsapp ? waTarget : undefined}
@@ -1186,7 +1186,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 Dibuatkan tim, atau buat sendiri
               </h2>
               <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
-                Pasangan dan vendor bisa memilih dibantu tim Nimantra, atau mengatur undangan
+                Pasangan dan vendor bisa memilih dibantu tim Ulemika, atau mengatur undangan
                 sendiri dari dashboard. Ketentuan harga, revisi, komisi, dan merek mengikuti
                 jalur yang dipilih.
               </p>
@@ -1194,7 +1194,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <div className={styles.partnerPathsGrid}>
               <article className={styles.partnerPathCard}>
                 <span className={styles.partnerPathBadge}>Tanpa perlu mengatur sendiri</span>
-                <h3 className={styles.partnerPathTitle}>Dibuatkan Tim Nimantra</h3>
+                <h3 className={styles.partnerPathTitle}>Dibuatkan Tim Ulemika</h3>
                 <ul className={styles.partnerPathList}>
                   <li>Pasangan: kirim data lewat form konsultasi, tim menyusun undangan dan mengirim pratinjau untuk diperiksa.</li>
                   <li>Pasangan: revisi mengikuti paket yang dipilih.</li>
@@ -1203,7 +1203,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 </ul>
                 <div className={styles.partnerPathCta}>
                   <a
-                    href={waHref("Halo Nimantra, saya ingin undangan saya dibuatkan tim.")}
+                    href={waHref("Halo Ulemika, saya ingin undangan saya dibuatkan tim.")}
                     target={whatsapp ? waTarget : undefined}
                     rel={whatsapp ? waRel : undefined}
                     className={styles.btnPrimary}
@@ -1403,7 +1403,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             <div className={styles.midBanner}>
               <h2>Platform undangan pernikahan digital yang elegan dan praktis</h2>
               <a
-                href={waHref("Halo Nimantra, saya ingin memulai pemesanan undangan digital.")}
+                href={waHref("Halo Ulemika, saya ingin memulai pemesanan undangan digital.")}
                 target={waTarget}
                 rel={waRel}
                 className={styles.btnSecondary}
@@ -1418,7 +1418,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         <LandingFaqSection
           eyebrow="Pertanyaan Umum"
           title="Sering ditanyakan"
-          subtitle="Temukan jawaban seputar pemesanan, pengisian data, revisi, dan fitur undangan Nimantra."
+          subtitle="Temukan jawaban seputar pemesanan, pengisian data, revisi, dan fitur undangan Ulemika."
           faqs={content.faqs}
         />
 

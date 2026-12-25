@@ -28,6 +28,7 @@ import {
   submitGuestWish,
 } from "@/lib/guest-client";
 import { buildMiniCalendar, googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/lib/event-date";
+import BrandLogo from "@/components/BrandLogo";
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
 import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
 import styles from "./pilots.module.css";
@@ -248,7 +249,7 @@ function isScene(variant: EngineVariant): variant is SceneVariant {
 
 /**
  * Original SVG ornament band per adat variant. Generic geometric motifs
- * drawn for Nimantra — no sacred symbols, no copied artwork.
+ * drawn for Ulemika — no sacred symbols, no copied artwork.
  */
 function TemplateOrnament({ variant }: { variant: SceneVariant }) {
   const common = {
@@ -500,7 +501,7 @@ function TemplateOrnament({ variant }: { variant: SceneVariant }) {
 
 /**
  * Tahap A visual layer: one scene, one iconic object, one material per
- * template. All artwork below is original SVG geometry drawn for Nimantra
+ * template. All artwork below is original SVG geometry drawn for Ulemika
  * (layered landscapes, medallions, seals) — no reference assets or text.
  * Motion is CSS-only, disabled in preview/catalog and under
  * prefers-reduced-motion (see pilots.module.css).
@@ -1937,7 +1938,7 @@ export default function InvitationEngine({
     title: `Pernikahan ${bride.shortName} & ${groom.shortName}`,
     start: target,
     location: [data.event.locationName, data.event.locationCity].filter(Boolean).join(", "),
-    details: "Undangan pernikahan digital Nimantra",
+    details: "Undangan pernikahan digital Ulemika",
   });
 
   const showToast = useCallback(
@@ -2084,7 +2085,7 @@ export default function InvitationEngine({
       const href = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = href;
-      a.download = "qris-nimantra.png";
+      a.download = "qris-ulemika.png";
       a.click();
       URL.revokeObjectURL(href);
     } catch {
@@ -3499,7 +3500,12 @@ export default function InvitationEngine({
           </p>
           <p className={styles.eyebrow}>Kami yang berbahagia</p>
           <p className={styles.closingNames}>{bride.shortName} &amp; {groom.shortName}</p>
-          <p className={styles.finePrint}>Undangan digital oleh Nimantra</p>
+          <div className={styles.finePrint} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+          <span>Undangan digital oleh</span>
+          <span style={{ background: "rgba(255,255,255,0.85)", borderRadius: 16, padding: "8px 14px", display: "inline-flex" }}>
+            <BrandLogo tone="berwarna" height={64} />
+          </span>
+        </div>
         </footer>
       </main>
       )}

@@ -53,7 +53,7 @@ export async function POST(
       targetAccountId = target?.user_id ?? null;
       if (!targetAccountId) {
         return NextResponse.json(
-          { error: "Email tujuan belum terdaftar sebagai akun nimantra" },
+          { error: "Email tujuan belum terdaftar sebagai akun ulemika" },
           { status: 404 }
         );
       }

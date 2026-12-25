@@ -11,7 +11,7 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("[nimantra] page error", error.digest || error.message);
+    console.error("[ulemika] page error", error.digest || error.message);
   }, [error]);
 
   return (

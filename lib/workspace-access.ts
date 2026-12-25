@@ -177,7 +177,7 @@ export function inviteClaimable(input: {
 }
 
 /**
- * Operator internal Nimantra: support terbatas. Boleh dashboard
+ * Operator internal Ulemika: support terbatas. Boleh dashboard
  * operasional, lihat undangan/tamu/analitik/leads, dan BANTU EDIT
  * undangan yang sudah ada (izin eksplisit batch ini). Semua sisanya
  * ditolak server, bukan hanya disembunyikan UI.
