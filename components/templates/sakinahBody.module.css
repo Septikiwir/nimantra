@@ -731,22 +731,22 @@
 }
 
 
-.monogramDisc {
-  width: 92px;
-  height: 92px;
+.personIllustration {
+  position: relative;
+  width: 172px;
+  aspect-ratio: 3 / 4;
   margin: 6px 0 8px;
-  border-radius: 999px;
-  border: 1.5px solid var(--emas);
-  outline: 1px solid rgba(74, 51, 25, 0.2);
-  outline-offset: 4px;
-  background: radial-gradient(circle at 35% 30%, #fffdf6, #f7e8c2);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
-  font-size: 40px;
-  font-weight: 600;
-  color: var(--emerald);
-  box-shadow: 0 10px 22px rgba(20, 83, 45, 0.1);
+  border-radius: 999px 999px 14px 14px;
+  overflow: hidden;
+  outline: 1.5px solid var(--emas);
+  outline-offset: 5px;
+  box-shadow: 0 14px 28px rgba(30, 70, 48, 0.14);
+  background: #fffdf6;
+}
+
+.personIllustrationImg {
+  object-fit: cover;
+  object-position: center top;
 }
 
 .rolePill {

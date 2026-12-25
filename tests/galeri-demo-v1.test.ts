@@ -86,9 +86,14 @@ test("Ilustrasi Berdua tanpa foto seperti Monogram Sakinah", () => {
   assert.doesNotMatch(body, /data\.media\.gallery/);
   assert.doesNotMatch(body, /person\.photo/);
   assert.doesNotMatch(body, /storyPhoto|personPhoto|galleryGrid|heroVideoWrap/);
-  assert.match(body, /monogramDisc/);
+  assert.match(body, /personIllustration/);
+  assert.match(body, /ilustrasi-wanita\.webp/);
+  assert.match(body, /ilustrasi-pria\.webp/);
   const css = read("components/templates/ilustrasiBody.module.css");
   assert.doesNotMatch(css, /\.gallery|\.personPhoto|\.storyPhoto|\.heroVideo/);
   const sakinah = read("components/templates/SakinahBody.tsx");
   assert.doesNotMatch(sakinah, /data\.media\.gallery/);
+  assert.doesNotMatch(sakinah, /person\.photo/);
+  assert.match(sakinah, /ilustrasi-wanita-syari\.webp/);
+  assert.match(sakinah, /ilustrasi-pria-syari\.webp/);
 });

@@ -11,8 +11,8 @@
  * kisah, galeri, video hero, dan logo pembayaran TIDAK dirender
  * (capabilities monogram-sakinah: gallery/couplePhotos/heroVideo/
  * galleryVideo/paymentLogos false; engine juga mengosongkan
- * heroMedia/openingPhoto untuk varian ini) — profil memakai cakram
- * monogram medali.
+ * heroMedia/openingPhoto untuk varian ini) — profil memakai
+ * ilustrasi syari tanpa wajah (keputusan user 2026-12-25).
  */
 
 import Image from "next/image";
@@ -234,14 +234,21 @@ export function SakinahBody({
   const renderPerson = (
     person: typeof bride,
     role: string,
-    cardVariant: "jasmine" | "akadCompact"
+    cardVariant: "jasmine" | "akadCompact",
+    illustration: string
   ) => (
     <article className={`${styles.panel} ${styles.personCard}`} data-reveal>
       <CardArt variant={cardVariant} />
       <GirihCrest className={styles.cardCrest} />
-      {/* Syar'i: cakram monogram medali, tanpa foto wajah */}
-      <div className={styles.monogramDisc} aria-hidden="true">
-        {(person.shortName.trim().charAt(0) || "N").toUpperCase()}
+      {/* Syar'i: ilustrasi tanpa wajah, bukan foto mempelai */}
+      <div className={styles.personIllustration}>
+        <Image
+          src={illustration}
+          alt={`Ilustrasi syari ${role.toLowerCase()} tanpa wajah`}
+          fill
+          sizes="172px"
+          className={styles.personIllustrationImg}
+        />
       </div>
 
       <span className={styles.rolePill}>{role}</span>
@@ -451,9 +458,9 @@ export function SakinahBody({
         <p className={styles.greeting}>{greeting}</p>
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
-          {renderPerson(bride, "Mempelai Wanita", "jasmine")}
+          {renderPerson(bride, "Mempelai Wanita", "jasmine", "/templates/monogram-sakinah/ilustrasi-wanita-syari.webp")}
           <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
-          {renderPerson(groom, "Mempelai Pria", "akadCompact")}
+          {renderPerson(groom, "Mempelai Pria", "akadCompact", "/templates/monogram-sakinah/ilustrasi-pria-syari.webp")}
         </div>
       </section>
 

@@ -13,8 +13,9 @@
  * Tanpa aturan busana tamu (aturan user 2026-12-24). Tanpa foto
  * seperti Monogram Sakinah (keputusan user 2026-12-25): foto
  * mempelai, foto kisah, galeri, dan video hero TIDAK dirender
- * walau datanya terisi — profil memakai cakram monogram, kisah
- * teks saja, tidak ada section galeri.
+ * walau datanya terisi — profil memakai ilustrasi mempelai
+ * bermuka (keputusan user 2026-12-25), kisah teks saja, tidak
+ * ada section galeri.
  */
 
 import Image from "next/image";
@@ -227,13 +228,20 @@ export function IlustrasiBody({
   const renderPerson = (
     person: typeof bride,
     role: string,
-    cardVariant: "rose" | "picnicCompact"
+    cardVariant: "rose" | "picnicCompact",
+    illustration: string
   ) => (
     <article className={`${styles.panel} ${styles.personCard}`} data-reveal>
       <CardArt variant={cardVariant} />
       <PicnicCrest className={styles.cardCrest} />
-      <div className={styles.monogramDisc} aria-hidden="true">
-        {(person.shortName.trim().charAt(0) || "N").toUpperCase()}
+      <div className={styles.personIllustration}>
+        <Image
+          src={illustration}
+          alt={`Ilustrasi ${role.toLowerCase()}`}
+          fill
+          sizes="172px"
+          className={styles.personIllustrationImg}
+        />
       </div>
       <span className={styles.rolePill}>{role}</span>
       <h3 className={styles.personName}>{person.fullName || person.shortName}</h3>
@@ -452,9 +460,9 @@ export function IlustrasiBody({
         <p className={styles.greeting}>{greeting}</p>
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
-          {renderPerson(bride, "Mempelai Wanita", "rose")}
+          {renderPerson(bride, "Mempelai Wanita", "rose", "/templates/ilustrasi-berdua/ilustrasi-wanita.webp")}
           <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
-          {renderPerson(groom, "Mempelai Pria", "picnicCompact")}
+          {renderPerson(groom, "Mempelai Pria", "picnicCompact", "/templates/ilustrasi-berdua/ilustrasi-pria.webp")}
         </div>
       </section>
 
