@@ -445,7 +445,16 @@ export function AnginBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "karang")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: karang dan ombak 2D menyatu dengan huruf, terang
+              kontras di band gelap laut, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/angin-samudra/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={416}
+          />
           {renderPerson(groom, "Mempelai Pria", "telukCompact")}
         </div>
       </section>

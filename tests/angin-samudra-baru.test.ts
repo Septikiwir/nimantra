@@ -39,6 +39,7 @@ test("Angin Samudra versi baru: aset, stage, body, tempo", () => {
     new URL("../public/templates/angin-samudra/elements/", import.meta.url)
   ).sort();
   assert.deepEqual(elementFiles, [
+    "ampersand.webp",
     "compass-crown-cut.webp",
     "coral-corner-cut.webp",
   ]);

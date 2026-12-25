@@ -451,7 +451,16 @@ export function NoirBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "curtain")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: strip film dan mawar 2D menyatu dengan huruf, terang
+              kontras di band gelap navy, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/noir-sinematik/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={447}
+          />
           {renderPerson(groom, "Mempelai Pria", "cinemaCompact")}
         </div>
       </section>

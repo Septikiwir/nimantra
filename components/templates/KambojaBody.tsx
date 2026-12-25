@@ -468,7 +468,16 @@ export function KambojaBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "frangipani")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: kamboja dan janur 2D menyatu dengan huruf, terang
+              kontras di band gelap daun, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/kamboja-bali/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={474}
+          />
           {renderPerson(groom, "Mempelai Pria", "baleCompact")}
         </div>
       </section>

@@ -438,7 +438,16 @@ export function UlosBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "ulos")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: tenun ulos dan ombak 2D menyatu dengan huruf, terang
+              kontras di band gelap danau, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/ulos-danau/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={342}
+          />
           {renderPerson(groom, "Mempelai Pria", "soluCompact")}
         </div>
       </section>

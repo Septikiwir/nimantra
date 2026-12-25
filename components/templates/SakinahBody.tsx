@@ -454,7 +454,16 @@ export function SakinahBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "jasmine", "/templates/monogram-sakinah/ilustrasi-wanita-syari.webp")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: melati dan medali 2D menyatu dengan huruf, terang
+              kontras di band gelap emerald, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/monogram-sakinah/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={416}
+          />
           {renderPerson(groom, "Mempelai Pria", "akadCompact", "/templates/monogram-sakinah/ilustrasi-pria-syari.webp")}
         </div>
       </section>

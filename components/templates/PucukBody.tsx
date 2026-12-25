@@ -436,7 +436,16 @@ export function PucukBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "pucuk")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: pucuk rebung 2D menyatu dengan huruf, terang
+              kontras di band gelap teal, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/pucuk-melayu/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={437}
+          />
           {renderPerson(groom, "Mempelai Pria", "sungaiCompact")}
         </div>
       </section>

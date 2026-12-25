@@ -468,7 +468,16 @@ export function TamanKacaBody({
         <p className={styles.copy}>{intro}</p>
         <div className={styles.personGrid}>
           {renderPerson(bride, "Mempelai Wanita", "orchid")}
-          <div className={styles.ampMedallion} aria-hidden="true">&amp;</div>
+          {/* & khas tema: anggrek dan faset kaca 2D menyatu dengan huruf, terang
+              kontras di band gelap hijau, tanpa lingkaran/card */}
+          <Image
+            className={styles.ampArt}
+            src="/templates/taman-kaca/elements/ampersand.webp"
+            alt=""
+            aria-hidden="true"
+            width={420}
+            height={483}
+          />
           {renderPerson(groom, "Mempelai Pria", "glasshouseCompact")}
         </div>
       </section>

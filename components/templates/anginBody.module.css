@@ -821,20 +821,15 @@
   transform: translateY(-1px);
 }
 
-.ampMedallion {
-  width: 52px;
-  height: 52px;
-  margin: 2px 0;
-  border-radius: 999px;
-  border: 1px solid rgba(192, 95, 60, 0.56);
-  background: radial-gradient(circle, #fffcf5 0%, #eee1c8 100%);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
-  font-style: italic;
-  font-size: 30px;
-  color: var(--terra-ink);
-  box-shadow: 0 6px 16px rgba(29, 47, 63, 0.08);
+/* & khas tema Angin Samudra: gambar karang dan ombak 2D menyatu dengan huruf,
+   terang kontras di band gelap laut, berdiri bebas tanpa
+   lingkaran/card di antara card profil. */
+.ampArt {
+  width: clamp(63px, 18.24vw, 78px);
+  height: auto;
+  margin: 12px 0;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* ── 4. Events & Live Streaming ───────────────────────────────── */
