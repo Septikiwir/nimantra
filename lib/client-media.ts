@@ -7,10 +7,13 @@ import {
 } from "./media-limits";
 
 /**
- * Persiapan unggah di browser agar server tidak dibebani (Batch 4):
- * foto dikecilkan dulu (sisi maks 1920px) sebelum naik, sehingga
- * unggahan kamera belasan MB tidak memakan bandwidth/memori server;
- * server tetap mengonversi final ke WebP (QRIS tetap PNG tajam).
+ * Persiapan unggah di browser (preset hemat kualitas HP 2026-12-25):
+ * kompresi final hanya satu kali di server dari file asli, jadi foto
+ * yang muat sekali kirim dikirim apa adanya tanpa dikecilkan dulu di
+ * browser (menghindari kompresi ganda yang menurunkan kualitas).
+ * Hanya foto yang melewati batas body platform (±4,5 MB) yang
+ * dikecilkan seperlunya di browser sebagai perantara kualitas
+ * tinggi; server tetap menerapkan preset final per slot.
  * Video/musik yang melewati batas body platform ditolak jujur di
  * sini dengan panduan kompresi, bukan gagal di tengah unggah.
  */
@@ -19,19 +22,18 @@ export type PreparedUpload =
   | { ok: true; file: File }
   | { ok: false; error: string };
 
-const PHOTO_MAX_EDGE = 1920;
+/** Sisi perantara untuk foto raksasa; preset final server lebih kecil. */
+const INTERMEDIATE_MAX_EDGE = 2560;
 const PAYMENT_MAX_EDGE = 1600;
 
 async function downscalePhoto(file: File, folder: string): Promise<File> {
   if (file.type === "image/gif") return file;
+  // Muat sekali kirim: kirim file asli, server mengompres satu kali.
+  if (file.size <= MEDIA_LIMITS.platformBodyBytes) return file;
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) return file;
-  const maxEdge = folder === "payment" ? PAYMENT_MAX_EDGE : PHOTO_MAX_EDGE;
+  const maxEdge = folder === "payment" ? PAYMENT_MAX_EDGE : INTERMEDIATE_MAX_EDGE;
   const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
-  if (scale >= 1 && file.size <= MEDIA_LIMITS.platformBodyBytes) {
-    bitmap.close();
-    return file;
-  }
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -46,7 +48,7 @@ async function downscalePhoto(file: File, folder: string): Promise<File> {
   // JPEG kualitas tinggi sebagai perantara, server menjadikannya WebP.
   const keepPng = folder === "payment" || file.type === "image/png";
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, keepPng ? "image/png" : "image/jpeg", 0.9)
+    canvas.toBlob(resolve, keepPng ? "image/png" : "image/jpeg", 0.92)
   );
   if (!blob || blob.size >= file.size) return file;
   const name = file.name.replace(/\.[^.]+$/, keepPng ? ".png" : ".jpg");

@@ -23,19 +23,13 @@ import {
   resolveAccountPlan,
 } from "@/lib/server-entitlements";
 import { isIdempotencyKey } from "@/lib/vendor-credit";
-import sharp from "sharp";
 import {
-  MEDIA_LIMITS,
   detectMediaType,
   mediaByteLimit,
   mediaKindOf,
   mediaTooLargeMessage,
 } from "@/lib/media-limits";
-import { transcodeMedia } from "@/lib/server-media";
-
-// Beban server terkendali: satu utas libvips, tanpa cache antar-request.
-sharp.concurrency(1);
-sharp.cache(false);
+import { processImage, transcodeMedia } from "@/lib/server-media";
 
 // Only the media types the admin form actually uploads. The stored extension
 // is derived from the MIME type, never from the client-supplied filename.
@@ -56,21 +50,13 @@ const ALLOWED_TYPES: Record<string, string> = {
   "audio/x-m4a": "m4a",
 };
 
-// Batas per jenis ada di lib/media-limits (foto 15 MB, GIF 8 MB,
-// video 25 MB/60 dtk, musik 12 MB/10 mnt) — bukan lagi 50 MB rata.
-// Cached egress is billed per byte served to guests, so photos are stored
-// as resized WebP instead of the camera original. Gallery/story photos are
-// shown small (quality 80, max 1200px); cover/hero/couple photos get
-// quality 88, max 1600px. Payment/QRIS images stay PNG (lossless, scannable)
-// and are only capped at 1200px. GIFs (possibly animated) pass through.
+// Batas per jenis + preset kompresi ada di lib/media-limits (foto
+// 15 MB, GIF 8 MB, video 25 MB/60 dtk, musik 12 MB/10 mnt).
+// Preset hemat kualitas HP (2026-12-25): foto WebP kualitas 80–85
+// dengan dimensi sesuai slot tampilnya, logo/QRIS lossless tajam,
+// video background 720p tanpa audio, video galeri 720p, musik AAC
+// 128 kbps; file yang sudah kecil dan pas disimpan apa adanya.
 const CONVERTIBLE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
-
-function imageProfile(folder: string, hint: string) {
-  if (folder === "gallery" || folder === "story") return { maxWidth: 1200, quality: 80 };
-  if (folder === "blog") return { maxWidth: 1600, quality: 88 };
-  if (hint.includes("logo")) return { maxWidth: 800, quality: 90 };
-  return { maxWidth: 1600, quality: 88 };
-}
 const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quote", "branding", "blog"];
 const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 
@@ -282,10 +268,12 @@ export async function POST(request: Request) {
     let storedContentType = detectedType;
     let processed = false;
 
+    const hint = (segments[2] || "").toLowerCase();
     if (kind === "video" || kind === "audio") {
       const transcoded = await transcodeMedia({
         buffer,
         kind,
+        hint,
         sourceExtension: extension,
         sourceContentType: detectedType,
       });
@@ -301,44 +289,16 @@ export async function POST(request: Request) {
       processed = transcoded.processed;
     } else if (CONVERTIBLE_TYPES.includes(detectedType)) {
       try {
-        const hint = (segments[2] || "").toLowerCase();
-        const sharpOptions = {
-          limitInputPixels: MEDIA_LIMITS.imageMaxPixels,
-          animated: detectedType === "image/gif",
-        };
-        if (folder === "payment" && detectedType !== "image/gif") {
-          // QRIS/bank images must stay crisp and scannable: keep PNG,
-          // only cap the width losslessly.
-          if (detectedType === "image/png") {
-            buffer = await sharp(buffer, sharpOptions)
-              .rotate()
-              .resize({ width: 1200, withoutEnlargement: true })
-              .png({ compressionLevel: 9 })
-              .toBuffer();
-          } else {
-            buffer = await sharp(buffer, sharpOptions)
-              .rotate()
-              .resize({ width: 1200, withoutEnlargement: true })
-              .webp({ quality: 95 })
-              .toBuffer();
-            storedExtension = "webp";
-            storedContentType = "image/webp";
-          }
-        } else {
-          const { maxWidth, quality } = isBrandingUpload
-            ? { maxWidth: 800, quality: 90 }
-            : detectedType === "image/gif"
-              ? { maxWidth: 800, quality: 80 }
-              : imageProfile(folder, hint);
-          buffer = await sharp(buffer, sharpOptions)
-            .rotate()
-            .resize({ width: maxWidth, withoutEnlargement: true })
-            .webp({ quality })
-            .toBuffer();
-          storedExtension = "webp";
-          storedContentType = "image/webp";
-        }
-        processed = true;
+        const image = await processImage({
+          buffer,
+          folder,
+          hint,
+          detectedType,
+        });
+        buffer = image.buffer;
+        storedExtension = image.extension;
+        storedContentType = image.contentType;
+        processed = image.processed;
       } catch (conversionError) {
         // File rusak/terlalu besar pikselnya ditolak jujur, bukan
         // disimpan mentah memenuhi storage.
