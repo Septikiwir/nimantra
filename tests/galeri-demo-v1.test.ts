@@ -4,9 +4,10 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-// Keputusan user 2026-12-25: section galeri foto seperti V1/V4
-// (video galeri + grid foto) untuk semua demo, media diisi dari
-// data demo V1 Fizah Hanif.
+// Keputusan user 2026-12-25: section galeri foto untuk semua demo,
+// media diisi dari data demo V1 Fizah Hanif, grid foto disamakan
+// persis grid V1, dan video galeri di-take out dari semua template
+// selain V1 dan V4.
 test("media demo generik diisi dari demo V1", () => {
   const catalog = read("app/CatalogPreview.tsx");
   assert.match(catalog, /const DEMO_V1_GALLERY/);
@@ -26,7 +27,7 @@ test("media demo generik diisi dari demo V1", () => {
   }
 });
 
-test("semua body template versi baru punya section galeri video + grid", () => {
+test("semua body template versi baru punya section galeri grid tanpa video", () => {
   const bodies = [
     "AnginBody", "BeludruBody", "EditorialBody", "HongBody", "IlustrasiBody",
     "KambojaBody", "KapelBody", "MihrabBody", "NoirBody", "PastelBody",
@@ -35,7 +36,41 @@ test("semua body template versi baru punya section galeri video + grid", () => {
   ];
   for (const body of bodies) {
     const src = read(`components/templates/${body}.tsx`);
-    assert.match(src, /data\.media\.gallery\.length > 0 \|\| data\.media\.galleryVideo/, body);
+    assert.match(src, /data\.media\.gallery\.length > 0 \? \(/, body);
     assert.match(src, /galleryGrid/, body);
+    // Video galeri hanya milik V1/V4.
+    assert.doesNotMatch(src, /galleryVideo/, body);
+  }
+  const engine = read("components/templates/InvitationEngine.tsx");
+  assert.doesNotMatch(engine, /galleryVideo/);
+  assert.match(read("components/TemplateV1.tsx"), /data\.media\.galleryVideo/);
+  assert.match(read("components/TemplateV4.tsx"), /data\.media\.galleryVideo/);
+});
+
+test("grid galeri semua template sama persis grid V1", () => {
+  // Grid V1 (app/globals.css .gallery-grid): 3 kolom, gap
+  // var(--space-sm) = 16px, thumbnail tinggi tetap 160px,
+  // landscape melebar span 2 dengan tinggi yang sama.
+  const globals = read("app/globals.css");
+  assert.match(globals, /\.gallery-grid \{\n  display: grid;\n  grid-template-columns: repeat\(3, 1fr\);\n  gap: var\(--space-sm\);/);
+  assert.match(globals, /--space-sm: 16px;/);
+  const cssFiles = [
+    "anginBody", "beludruBody", "editorialBody", "hongBody", "ilustrasiBody",
+    "kambojaBody", "kapelBody", "mihrabBody", "noirBody", "pastelBody",
+    "prianganBody", "pucukBody", "soganBody", "songketBody", "suratBody",
+    "tamanKacaBody", "tamanSageBody", "terakotaBody", "ulosBody", "pilots",
+  ];
+  for (const name of cssFiles) {
+    const css = read(`components/templates/${name}.module.css`);
+    const grid = css.match(/\.galleryGrid \{[^}]*\}/)?.[0] ?? "";
+    assert.match(grid, /grid-template-columns: repeat\(3, 1fr\)/, name);
+    assert.match(grid, /gap: 16px/, name);
+    const item = css.match(/\.galleryItem \{[^}]*\}/)?.[0] ?? "";
+    assert.match(item, /height: 160px/, name);
+    assert.doesNotMatch(item, /aspect-ratio/, name);
+    const wide = css.match(/\.galleryWide \{[^}]*\}/)?.[0] ?? "";
+    assert.match(wide, /grid-column: span 2/, name);
+    assert.match(wide, /height: 160px/, name);
+    assert.doesNotMatch(css, /\.galleryVideo/, name);
   }
 });

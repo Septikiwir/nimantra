@@ -598,22 +598,12 @@ export function NoirBody({
       ) : null}
 
       {/* 7. Galeri + lightbox — noir kiri-bawah (rotasi) */}
-      {data.media.gallery.length > 0 || data.media.galleryVideo ? (
+      {data.media.gallery.length > 0 ? (
         <section className={styles.section}>
           <span className={styles.elemCurtainBL} aria-hidden="true" />
           <SectionDivider />
           <p className={styles.eyebrow}>{titles.gallery[0]}</p>
           <h2 className={styles.title}>{titles.gallery[1]}</h2>
-          {data.media.galleryVideo ? (
-            <video
-              src={data.media.galleryVideo}
-              controls
-              playsInline
-              preload={preview ? "none" : "metadata"}
-              poster={data.media.gallery[0]?.src || openingPhoto || undefined}
-              className={styles.galleryVideo}
-            />
-          ) : null}
           <div className={styles.galleryGrid}>
             {data.media.gallery.map((item, i) => (
               <button
@@ -627,7 +617,7 @@ export function NoirBody({
                   src={item.src}
                   alt=""
                   fill
-                  sizes="(max-width: 430px) 50vw, 215px"
+                  sizes={item.isLandscape ? "(max-width: 430px) 66vw, 300px" : "(max-width: 430px) 33vw, 140px"}
                   style={{ objectFit: "cover" }}
                 />
               </button>
