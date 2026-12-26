@@ -347,8 +347,8 @@ test("kredit template V1/V4 memakai Instagram resmi @ulemika.id", () => {
 
 test("footer dan halaman kontak menampilkan WhatsApp resmi", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
-  // Tile sosial footer: ikon WhatsApp asli (bukan bubble chat generik), sebelum Instagram/TikTok.
-  assert.match(chrome, /aria-label="WhatsApp Ulemika"[\s\S]{0,200}WHATSAPP_ICON_PATH/);
+  // Tile sosial footer: logo WhatsApp original (bukan bubble chat generik), sebelum Instagram/TikTok.
+  assert.match(chrome, /aria-label="WhatsApp Ulemika"[\s\S]{0,200}src="\/icons\/whatsapp\.svg"/);
   assert.ok(chrome.indexOf('aria-label="WhatsApp Ulemika"') < chrome.indexOf('aria-label="Instagram Ulemika"'));
   assert.match(chrome, /Chat WhatsApp/);
   // Kartu kontak WhatsApp dengan nomor terformat dari nomor resmi.
@@ -357,4 +357,15 @@ test("footer dan halaman kontak menampilkan WhatsApp resmi", () => {
   assert.match(contact, /icon: "\/icons\/whatsapp\.svg"/);
   const content = readFileSync(new URL("../lib/landing-content.ts", import.meta.url), "utf8");
   assert.match(content, /whatsapp: OFFICIAL_WHATSAPP_NUMBER/);
+});
+
+test("tile sosial footer memakai logo platform original", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  // WhatsApp, Instagram, TikTok: logo original berwarna, bukan ikon garis generik.
+  assert.match(chrome, /aria-label="WhatsApp Ulemika"[\s\S]{0,200}src="\/icons\/whatsapp\.svg"/);
+  assert.match(chrome, /aria-label="Instagram Ulemika"[\s\S]{0,200}src="\/icons\/instagram-color\.svg"/);
+  assert.match(chrome, /aria-label="TikTok Ulemika"[\s\S]{0,200}src="\/icons\/tiktok\.svg"/);
+  // Urutan tile: WhatsApp, Instagram, TikTok.
+  assert.ok(chrome.indexOf('aria-label="WhatsApp Ulemika"') < chrome.indexOf('aria-label="Instagram Ulemika"'));
+  assert.ok(chrome.indexOf('aria-label="Instagram Ulemika"') < chrome.indexOf('aria-label="TikTok Ulemika"'));
 });
