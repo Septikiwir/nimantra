@@ -107,7 +107,7 @@ export default async function BlogArticlePage({
   const isoDate = parseIndonesianDateToIso(article.date);
   const { headings, wordCount, readingMinutes } = extractArticleStats(article.body);
   const canonicalUrl = `${SITE_URL}/blog/${article.slug}`;
-  const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
+  const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
         `Halo Ulemika, saya baru membaca panduan "${article.title}" dan ingin berkonsultasi tentang undangan digital.`

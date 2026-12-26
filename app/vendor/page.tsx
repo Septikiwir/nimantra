@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export default async function VendorPage() {
   const content = await loadLandingContent();
   const partner = content.partner;
-  const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
+  const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
   const waMessage =
     "Halo Ulemika, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital.";
   const waHref = whatsapp

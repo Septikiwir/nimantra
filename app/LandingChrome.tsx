@@ -29,7 +29,7 @@ export const LANDING_NAV_LINKS = [
 ];
 
 export function useWhatsapp(content: LandingContent) {
-  const whatsapp = content.contact.whatsapp || ENV_WHATSAPP;
+  const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
   const waHref = (message?: string) =>
     whatsapp
       ? `https://wa.me/${whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`
