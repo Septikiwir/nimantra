@@ -28,10 +28,21 @@ export default async function ContactPage({
       )}`
     : "/#cara-pesan";
 
+  // Tampilan kontak: nomor terformat +62 851-3886-3221 dan handle
+  // @ulemika.id, diturunkan dari nilai kontak yang sama dengan tautannya
+  // agar yang terlihat selalu sama dengan tujuan kliknya.
+  const whatsappDisplay = whatsapp.startsWith("62")
+    ? `+62 ${whatsapp.slice(2).replace(/(\d{3})(\d{4})(\d+)/, "$1-$2-$3")}`
+    : `+${whatsapp}`;
+  const handleOf = (url: string) => {
+    const path = url.replace(/^https?:\/\/(www\.)?[^/]+\//, "").replace(/\/$/, "");
+    return path ? (path.startsWith("@") ? path : `@${path}`) : url;
+  };
+
   const channels = [
     whatsapp && {
       label: "WhatsApp",
-      value: `+${whatsapp}`,
+      value: whatsappDisplay,
       hint: "Cara tercepat bertanya dan memesan. Balasan pada jam layanan.",
       href: waHref,
       external: true,
@@ -47,7 +58,7 @@ export default async function ContactPage({
     },
     contact.instagram && {
       label: "Instagram",
-      value: "Lihat portofolio dan desain terbaru",
+      value: handleOf(contact.instagram),
       hint: "Contoh undangan, promo, dan inspirasi tema pernikahan.",
       href: contact.instagram,
       external: true,
@@ -55,7 +66,7 @@ export default async function ContactPage({
     },
     contact.tiktok && {
       label: "TikTok",
-      value: "Lihat video demo template",
+      value: handleOf(contact.tiktok),
       hint: "Animasi pembuka dan detail template dalam video singkat.",
       href: contact.tiktok,
       external: true,
