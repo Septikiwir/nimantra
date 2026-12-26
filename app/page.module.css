@@ -2960,6 +2960,13 @@
   height: 17px;
 }
 
+/* Logo platform original (WhatsApp/Instagram/TikTok) di tile footer. */
+.footerSocialTile img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
 .footerMatrix {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { DEFAULT_LANDING_CONTENT, normalizeLandingContent } from "../lib/landing-content.ts";
+import { DEFAULT_LANDING_CONTENT, OFFICIAL_INSTAGRAM_URL, OFFICIAL_TIKTOK_URL, OFFICIAL_WHATSAPP_NUMBER, normalizeLandingContent } from "../lib/landing-content.ts";
 
 const client = readFileSync(new URL("../app/LandingClient.tsx", import.meta.url), "utf8");
 
@@ -84,16 +84,18 @@ test("CTA penutup panel biru tanpa ilustrasi + form langsung ke WhatsApp + strip
     chrome.indexOf("export function CtaWhatsappForm"),
     chrome.indexOf("const BUSINESS_TYPES"),
   );
-  // Form menyimpan lead sungguhan dan, bila nomor WhatsApp terisi,
-  // langsung membuka WhatsApp dengan ringkasan terisi. Nomor tidak
-  // dikarang: default CMS tetap kosong.
+  // Form menyimpan lead sungguhan dan langsung membuka WhatsApp resmi
+  // Ulemika dengan ringkasan terisi.
   assert.match(form, /submitLead\(\{/);
   assert.match(form, /source: "landing-cta"/);
   assert.match(form, /window\.open\(waHref\(summary\)/);
   assert.match(form, /Kirim via WhatsApp/);
   assert.match(form, /Nama Lengkap/);
   assert.match(form, /Nomor WhatsApp/);
-  assert.equal(DEFAULT_LANDING_CONTENT.contact.whatsapp, "");
+  assert.equal(DEFAULT_LANDING_CONTENT.contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
+  assert.equal(DEFAULT_LANDING_CONTENT.contact.instagram, OFFICIAL_INSTAGRAM_URL);
+  assert.equal(DEFAULT_LANDING_CONTENT.contact.tiktok, OFFICIAL_TIKTOK_URL);
+  assert.equal(normalizeLandingContent({ contact: { whatsapp: "", instagram: "", tiktok: "" } }).contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
 });
 
 test("dokumen CMS lama dimigrasi ke brief baru", () => {
@@ -277,8 +279,8 @@ test("floating WhatsApp kanan bawah: pil Gratis Konsultasi, panel chat, kirim ke
   assert.match(chrome, /Kirim pesan/);
   // Kirim langsung mengarahkan ke WhatsApp dengan pesan terisi.
   assert.match(chrome, /window\.open\(waHref\(text\), "_blank", "noopener,noreferrer"\)/);
-  // Nomor dari CMS/env saja: tanpa nomor widget tidak tampil, tidak ada
-  // nomor karangan yang tertanam di komponen.
+  // Nomor resmi terpusat di landing-content, tidak tertanam di komponen;
+  // widget tetap menunggu aksi pertama user sebelum tampil.
   assert.match(chrome, /if \(!whatsapp \|\| !revealed\) return null;/);
   const widget = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
@@ -329,4 +331,41 @@ test("floating WhatsApp: muncul setelah aksi user, ada di demo, tidak di undanga
     const src = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
     assert.doesNotMatch(src, /FloatingWhatsapp|waFloat|Gratis Konsultasi/, page);
   }
+});
+
+test("kredit template V1/V4 memakai Instagram resmi @ulemika.id", () => {
+  for (const file of ["../components/TemplateV1.tsx", "../components/TemplateV4.tsx", "../app/fizah-hanif/page.tsx"]) {
+    const src = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.equal(src.includes("nimantra.id"), false, file);
+    assert.match(src, /ulemika\.id/);
+  }
+  const v1 = readFileSync(new URL("../components/TemplateV1.tsx", import.meta.url), "utf8");
+  const v4 = readFileSync(new URL("../components/TemplateV4.tsx", import.meta.url), "utf8");
+  assert.match(v1, /https:\/\/instagram\.com\/ulemika\.id/);
+  assert.match(v4, /https:\/\/instagram\.com\/ulemika\.id/);
+});
+
+test("footer dan halaman kontak menampilkan WhatsApp resmi", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  // Tile sosial footer: logo WhatsApp original (bukan bubble chat generik), sebelum Instagram/TikTok.
+  assert.match(chrome, /aria-label="WhatsApp Ulemika"[\s\S]{0,200}src="\/icons\/whatsapp\.svg"/);
+  assert.ok(chrome.indexOf('aria-label="WhatsApp Ulemika"') < chrome.indexOf('aria-label="Instagram Ulemika"'));
+  assert.match(chrome, /Chat WhatsApp/);
+  // Kartu kontak WhatsApp dengan nomor terformat dari nomor resmi.
+  const contact = readFileSync(new URL("../app/contact-us/page.tsx", import.meta.url), "utf8");
+  assert.match(contact, /label: "WhatsApp"/);
+  assert.match(contact, /icon: "\/icons\/whatsapp\.svg"/);
+  const content = readFileSync(new URL("../lib/landing-content.ts", import.meta.url), "utf8");
+  assert.match(content, /whatsapp: OFFICIAL_WHATSAPP_NUMBER/);
+});
+
+test("tile sosial footer memakai logo platform original", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  // WhatsApp, Instagram, TikTok: logo original berwarna, bukan ikon garis generik.
+  assert.match(chrome, /aria-label="WhatsApp Ulemika"[\s\S]{0,200}src="\/icons\/whatsapp\.svg"/);
+  assert.match(chrome, /aria-label="Instagram Ulemika"[\s\S]{0,200}src="\/icons\/instagram-color\.svg"/);
+  assert.match(chrome, /aria-label="TikTok Ulemika"[\s\S]{0,200}src="\/icons\/tiktok\.svg"/);
+  // Urutan tile: WhatsApp, Instagram, TikTok.
+  assert.ok(chrome.indexOf('aria-label="WhatsApp Ulemika"') < chrome.indexOf('aria-label="Instagram Ulemika"'));
+  assert.ok(chrome.indexOf('aria-label="Instagram Ulemika"') < chrome.indexOf('aria-label="TikTok Ulemika"'));
 });
