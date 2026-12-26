@@ -344,3 +344,14 @@ test("kredit template V1/V4 memakai Instagram resmi @ulemika.id", () => {
   assert.match(v1, /https:\/\/instagram\.com\/ulemika\.id/);
   assert.match(v4, /https:\/\/instagram\.com\/ulemika\.id/);
 });
+
+test("tile sosial footer memakai logo platform original", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  // WhatsApp, Instagram, TikTok: logo original berwarna, bukan ikon garis generik.
+  assert.match(chrome, /aria-label="WhatsApp Ulemika"[\s\S]{0,200}src="\/icons\/whatsapp\.svg"/);
+  assert.match(chrome, /aria-label="Instagram Ulemika"[\s\S]{0,200}src="\/icons\/instagram-color\.svg"/);
+  assert.match(chrome, /aria-label="TikTok Ulemika"[\s\S]{0,200}src="\/icons\/tiktok\.svg"/);
+  // Urutan tile: WhatsApp, Instagram, TikTok.
+  assert.ok(chrome.indexOf('aria-label="WhatsApp Ulemika"') < chrome.indexOf('aria-label="Instagram Ulemika"'));
+  assert.ok(chrome.indexOf('aria-label="Instagram Ulemika"') < chrome.indexOf('aria-label="TikTok Ulemika"'));
+});

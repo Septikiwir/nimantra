@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { LandingContent, LandingFaq } from "@/lib/landing-content";
 import {
@@ -1572,17 +1573,17 @@ export function LandingFooter({ content }: { content: LandingContent }) {
               <div className={styles.footerSocials}>
                 {whatsapp && (
                   <a href={waHref()} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="WhatsApp Ulemika" title="WhatsApp Ulemika">
-                    <Icon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    <Image src="/icons/whatsapp.svg" alt="" width={24} height={24} />
                   </a>
                 )}
                 {content.contact.instagram && (
                   <a href={content.contact.instagram} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="Instagram Ulemika" title="Instagram @ulemika.id">
-                    <Icon path="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01" />
+                    <Image src="/icons/instagram-color.svg" alt="" width={24} height={24} />
                   </a>
                 )}
                 {content.contact.tiktok && (
                   <a href={content.contact.tiktok} target="_blank" rel="noopener noreferrer" className={styles.footerSocialTile} aria-label="TikTok Ulemika" title="TikTok @ulemika.id">
-                    <Icon path="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                    <Image src="/icons/tiktok.svg" alt="" width={24} height={24} />
                   </a>
                 )}
                 {content.contact.email && (
