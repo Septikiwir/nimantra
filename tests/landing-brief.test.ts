@@ -332,3 +332,15 @@ test("floating WhatsApp: muncul setelah aksi user, ada di demo, tidak di undanga
     assert.doesNotMatch(src, /FloatingWhatsapp|waFloat|Gratis Konsultasi/, page);
   }
 });
+
+test("kredit template V1/V4 memakai Instagram resmi @ulemika.id", () => {
+  for (const file of ["../components/TemplateV1.tsx", "../components/TemplateV4.tsx", "../app/fizah-hanif/page.tsx"]) {
+    const src = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.equal(src.includes("nimantra.id"), false, file);
+    assert.match(src, /ulemika\.id/);
+  }
+  const v1 = readFileSync(new URL("../components/TemplateV1.tsx", import.meta.url), "utf8");
+  const v4 = readFileSync(new URL("../components/TemplateV4.tsx", import.meta.url), "utf8");
+  assert.match(v1, /https:\/\/instagram\.com\/ulemika\.id/);
+  assert.match(v4, /https:\/\/instagram\.com\/ulemika\.id/);
+});
