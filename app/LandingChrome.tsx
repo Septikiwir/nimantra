@@ -10,6 +10,10 @@ import {
   todayInJakarta,
 } from "@/lib/lead-validation";
 import { publicSignupEnabled } from "@/lib/onboarding";
+import {
+  OPEN_WHATSAPP_PANEL_EVENT,
+  type OpenWhatsappPanelDetail,
+} from "@/lib/wa-panel";
 import { useToast } from "./Toast";
 import { useDialog } from "@/lib/use-dialog";
 import styles from "./page.module.css";
@@ -1387,7 +1391,7 @@ const WHATSAPP_ICON_PATH =
  * ditekan langsung mengarahkan ke WhatsApp. Tombol kirim di panel juga
  * langsung mengarahkan ke WhatsApp dengan pesan yang sudah terisi. Nomor
  * diambil dari konten CMS (default nomor resmi Ulemika) atau env lewat
- * useWhatsapp.
+ * useWhatsapp. Tombol chat di kartu tema juga memunculkan panel ini.
  */
 export function FloatingWhatsapp({
   content,
@@ -1402,9 +1406,11 @@ export function FloatingWhatsapp({
   const [message, setMessage] = useState("");
   // Panel chat muncul terbuka hanya setelah user beraksi
   // (scroll/klik/sentuh/keyboard), supaya tidak mengganggu flow awal
-  // halaman maupun cover demo. Sekali ditutup user, tidak terbuka lagi.
+  // halaman maupun cover demo. Sekali ditutup user, tidak terbuka lagi
+  // sendiri — hanya tombol chat kartu tema yang membukanya lagi.
   const [revealed, setRevealed] = useState(false);
   const panelId = useId();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!whatsapp || revealed) return;
@@ -1430,6 +1436,24 @@ export function FloatingWhatsapp({
       window.removeEventListener("keydown", reveal);
     };
   }, [whatsapp, revealed]);
+
+  // Tombol chat di kartu tema juga memunculkan panel ini (selain aksi
+  // awal user): panel dibuka lagi walau sebelumnya sudah ditutup, pesan
+  // konteks template diisikan, dan kotak tulis difokuskan.
+  useEffect(() => {
+    if (!whatsapp) return;
+    const onOpenPanel = (e: Event) => {
+      const detail = (e as CustomEvent<OpenWhatsappPanelDetail>).detail;
+      if (detail?.message) setMessage(detail.message);
+      setRevealed(true);
+      setOpen(true);
+      window.setTimeout(() => {
+        inputRef.current?.focus({ preventScroll: true });
+      }, 60);
+    };
+    window.addEventListener(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel);
+    return () => window.removeEventListener(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel);
+  }, [whatsapp]);
 
   if (!whatsapp || !revealed) return null;
 
@@ -1482,6 +1506,7 @@ export function FloatingWhatsapp({
             }}
           >
             <textarea
+              ref={inputRef}
               className={styles.waPanelInput}
               rows={3}
               value={message}

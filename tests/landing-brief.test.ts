@@ -384,3 +384,28 @@ test("tile sosial footer memakai logo platform original", () => {
   assert.ok(chrome.indexOf('aria-label="WhatsApp Ulemika"') < chrome.indexOf('aria-label="Instagram Ulemika"'));
   assert.ok(chrome.indexOf('aria-label="Instagram Ulemika"') < chrome.indexOf('aria-label="TikTok Ulemika"'));
 });
+
+test("tombol chat kartu tema memunculkan panel chat WhatsApp", () => {
+  const grid = readFileSync(new URL("../app/CatalogGrid.tsx", import.meta.url), "utf8");
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const bridge = readFileSync(new URL("../lib/wa-panel.ts", import.meta.url), "utf8");
+  // Jembatan event bersama antara kartu tema dan panel melayang.
+  assert.match(bridge, /OPEN_WHATSAPP_PANEL_EVENT = "ulemika:open-whatsapp-panel"/);
+  assert.match(bridge, /export function openWhatsappPanel/);
+  // Tombol chat kartu tema (homepage + /katalog, grid yang sama) membuka
+  // panel dengan pesan konteks template, bukan langsung melompat ke wa.me.
+  assert.match(grid, /openWhatsappPanel\(\s*`Halo Ulemika, saya tertarik dengan template \$\{tpl\.name\}/);
+  assert.match(grid, /aria-label=\{`Chat WhatsApp tentang template \$\{tpl\.name\}`\}/);
+  assert.doesNotMatch(grid, /wa\.me/);
+  // Tanpa nomor WhatsApp, fallback konsultasi berkoteks template tetap ada.
+  assert.match(grid, /\/contact-us\?template=/);
+  // Panel mendengarkan event: muncul terbuka lagi walau sudah ditutup,
+  // pesan konteks diisikan ke kotak tulis.
+  const widget = chrome.slice(
+    chrome.indexOf("export function FloatingWhatsapp"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  assert.match(widget, /addEventListener\(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel\)/);
+  assert.match(widget, /if \(detail\?\.message\) setMessage\(detail\.message\);/);
+  assert.match(widget, /setRevealed\(true\);\s*setOpen\(true\);/);
+});
