@@ -1385,14 +1385,72 @@ const WHATSAPP_ICON_PATH =
 
 /**
  * Floating WhatsApp di pojok kanan bawah semua halaman publik dan halaman
- * demo — TIDAK di halaman undangan live pelanggan. Setelah user beraksi
- * (scroll/klik/sentuh/keyboard), panel chat WhatsApp langsung muncul
- * terbuka. Pil "Gratis Konsultasi!" di bawahnya BUKAN membuka panel:
- * ditekan langsung mengarahkan ke WhatsApp. Tombol kirim di panel juga
+ * demo — TIDAK di halaman undangan live pelanggan. Pil "Gratis
+ * Konsultasi!" langsung muncul sejak halaman dibuka, tanpa menunggu aksi
+ * user, dan ditekan langsung mengarahkan ke WhatsApp (BUKAN membuka
+ * panel). Panel chat WhatsApp di atasnya baru muncul terbuka setelah user
+ * beraksi (scroll/klik/sentuh/keyboard). Tombol kirim di panel juga
  * langsung mengarahkan ke WhatsApp dengan pesan yang sudah terisi. Nomor
  * diambil dari konten CMS (default nomor resmi Ulemika) atau env lewat
  * useWhatsapp. Tombol chat di kartu tema juga memunculkan panel ini.
  */
+const WA_GREETING =
+  "Halo! Selamat datang di Ulemika. Chat kami untuk konsultasi tema dan paket undanganmu.";
+
+/**
+ * Bubble teks sambutan panel chat: diketik huruf demi huruf setiap panel
+ * muncul (komponen ini baru terpasang saat panel terbuka, jadi animasi
+ * terputar ulang tiap dibuka), diawali indikator mengetik sebentar dan
+ * jeda alami setelah tanda baca, supaya panel terasa benar-benar
+ * interaktif dan aktif seperti chat sungguhan. User yang memilih
+ * reduced-motion langsung melihat teks utuh tanpa animasi.
+ */
+function WaPanelGreeting() {
+  const [typedCount, setTypedCount] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? WA_GREETING.length
+      : 0,
+  );
+
+  useEffect(() => {
+    if (typedCount >= WA_GREETING.length) return;
+    let count = 0;
+    let timer = 0;
+    const tick = () => {
+      count += 1;
+      setTypedCount(count);
+      if (count >= WA_GREETING.length) return;
+      const ch = WA_GREETING[count - 1];
+      const delay = ch === "." || ch === "!" ? 280 : ch === "," ? 160 : 24;
+      timer = window.setTimeout(tick, delay);
+    };
+    timer = window.setTimeout(tick, 650);
+    return () => window.clearTimeout(timer);
+    // Hanya sekali saat bubble terpasang (panel dibuka).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <p className={styles.waPanelBubble} aria-label={WA_GREETING}>
+      {typedCount === 0 ? (
+        <span className={styles.waTypingDots} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : (
+        <span aria-hidden="true">
+          {WA_GREETING.slice(0, typedCount)}
+          {typedCount < WA_GREETING.length && (
+            <span className={styles.waTypingCaret} />
+          )}
+        </span>
+      )}
+    </p>
+  );
+}
+
 export function FloatingWhatsapp({
   content,
   lifted = false,
@@ -1404,19 +1462,26 @@ export function FloatingWhatsapp({
   const { whatsapp, waHref } = useWhatsapp(content);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
+  // Pil "Gratis Konsultasi!" langsung tampil sejak halaman dibuka.
   // Panel chat muncul terbuka hanya setelah user beraksi
   // (scroll/klik/sentuh/keyboard), supaya tidak mengganggu flow awal
   // halaman maupun cover demo. Sekali ditutup user, tidak terbuka lagi
   // sendiri — hanya tombol chat kartu tema yang membukanya lagi.
-  const [revealed, setRevealed] = useState(false);
+  const [panelRevealed, setPanelRevealed] = useState(false);
   const panelId = useId();
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    if (!whatsapp || revealed) return;
+    if (!whatsapp || panelRevealed) return;
     const reveal = () => {
-      setRevealed(true);
+      setPanelRevealed(true);
       setOpen(true);
+    };
+    // Klik pada pil itu sendiri langsung ke WhatsApp; jangan ikut
+    // memunculkan panel di belakang tab WhatsApp yang baru terbuka.
+    const onPointerDown = (e: PointerEvent) => {
+      if ((e.target as Element | null)?.closest?.("[data-wa-pill]")) return;
+      reveal();
     };
     const onScroll = () => {
       if (window.scrollY > 80) reveal();
@@ -1425,17 +1490,17 @@ export function FloatingWhatsapp({
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", reveal, opts);
     window.addEventListener("touchmove", reveal, opts);
-    window.addEventListener("pointerdown", reveal, opts);
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("keydown", reveal, { once: true });
     onScroll();
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("wheel", reveal);
       window.removeEventListener("touchmove", reveal);
-      window.removeEventListener("pointerdown", reveal);
+      window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", reveal);
     };
-  }, [whatsapp, revealed]);
+  }, [whatsapp, panelRevealed]);
 
   // Tombol chat di kartu tema juga memunculkan panel ini (selain aksi
   // awal user): panel dibuka lagi walau sebelumnya sudah ditutup, pesan
@@ -1445,7 +1510,7 @@ export function FloatingWhatsapp({
     const onOpenPanel = (e: Event) => {
       const detail = (e as CustomEvent<OpenWhatsappPanelDetail>).detail;
       if (detail?.message) setMessage(detail.message);
-      setRevealed(true);
+      setPanelRevealed(true);
       setOpen(true);
       window.setTimeout(() => {
         inputRef.current?.focus({ preventScroll: true });
@@ -1455,7 +1520,7 @@ export function FloatingWhatsapp({
     return () => window.removeEventListener(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel);
   }, [whatsapp]);
 
-  if (!whatsapp || !revealed) return null;
+  if (!whatsapp) return null;
 
   const send = () => {
     const text =
@@ -1493,10 +1558,7 @@ export function FloatingWhatsapp({
           </div>
           <div className={styles.waPanelBody}>
             <span className={styles.waPanelDay}>HARI INI</span>
-            <p className={styles.waPanelBubble}>
-              Halo! Selamat datang di Ulemika. Chat kami untuk konsultasi tema
-              dan paket undanganmu.
-            </p>
+            <WaPanelGreeting />
           </div>
           <form
             className={styles.waPanelForm}
@@ -1521,6 +1583,7 @@ export function FloatingWhatsapp({
         </section>
       )}
       <a
+        data-wa-pill="true"
         className={styles.waFloat}
         href={waHref("Halo Ulemika, saya mau konsultasi undangan digital.")}
         target="_blank"

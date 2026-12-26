@@ -268,7 +268,7 @@ test("navbar: Platform di-take out, Katalog di kiri Harga ke halaman katalog", (
   assert.doesNotMatch(mobile, /label="Platform"/);
 });
 
-test("floating WhatsApp kanan bawah: panel chat muncul setelah aksi, pil langsung ke wa.me", () => {
+test("floating WhatsApp kanan bawah: pil langsung muncul + ke wa.me, panel chat setelah aksi", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
   // Widget ada dan dipasang di chrome publik (footer bersama semua halaman).
@@ -286,12 +286,14 @@ test("floating WhatsApp kanan bawah: panel chat muncul setelah aksi, pil langsun
   );
   assert.match(
     widgetPil,
-    /<a\s+className=\{styles\.waFloat\}\s+href=\{waHref\("Halo Ulemika, saya mau konsultasi undangan digital\."\)\}\s+target="_blank"\s+rel="noopener noreferrer"/,
+    /<a\s+data-wa-pill="true"\s+className=\{styles\.waFloat\}\s+href=\{waHref\("Halo Ulemika, saya mau konsultasi undangan digital\."\)\}\s+target="_blank"\s+rel="noopener noreferrer"/,
   );
   assert.doesNotMatch(widgetPil, /aria-expanded|setOpen\(\(v\) => !v\)/);
-  // Nomor resmi terpusat di landing-content, tidak tertanam di komponen;
-  // widget tetap menunggu aksi pertama user sebelum tampil.
-  assert.match(chrome, /if \(!whatsapp \|\| !revealed\) return null;/);
+  // Nomor resmi terpusat di landing-content, tidak tertanam di komponen.
+  // Pil langsung tampil sejak halaman dibuka: render widget hanya
+  // menunggu nomor, BUKAN menunggu aksi pertama user.
+  assert.match(chrome, /if \(!whatsapp\) return null;/);
+  assert.doesNotMatch(chrome, /!panelRevealed\) return null/);
   const widget = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
     chrome.indexOf("export function LandingFooter"),
@@ -308,27 +310,34 @@ test("floating WhatsApp kanan bawah: panel chat muncul setelah aksi, pil langsun
   assert.match(css, /@media \(max-width: 720px\) \{\s*\.waFloatWrap \{\s*right: 16px;/);
 });
 
-test("floating WhatsApp: muncul setelah aksi user, ada di demo, tidak di undangan live", () => {
+test("floating WhatsApp: pil langsung muncul, panel setelah aksi user, ada di demo, tidak di undangan live", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
   const widget = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
     chrome.indexOf("export function LandingFooter"),
   );
-  // Tersembunyi sampai aksi pertama: scroll bermakna, wheel, sentuh,
-  // klik, atau keyboard. Yang muncul setelah aksi adalah panel chat
-  // dalam keadaan terbuka (bukan pil saja yang menunggu diklik).
-  assert.match(widget, /const \[revealed, setRevealed\] = useState\(false\);/);
+  // Pil langsung muncul tanpa menunggu aksi; yang menunggu aksi
+  // pertama (scroll bermakna, wheel, sentuh, klik, atau keyboard)
+  // adalah panel chat dalam keadaan terbuka.
+  assert.match(widget, /const \[panelRevealed, setPanelRevealed\] = useState\(false\);/);
+  assert.match(widget, /if \(!whatsapp\) return null;/);
+  assert.doesNotMatch(widget, /!panelRevealed\) return null/);
   assert.match(widget, /window\.scrollY > 80/);
   for (const ev of ["scroll", "wheel", "touchmove", "pointerdown", "keydown"]) {
     assert.match(widget, new RegExp(`addEventListener\\("${ev}"`));
   }
-  assert.match(widget, /if \(!whatsapp \|\| !revealed\) return null;/);
-  assert.match(widget, /const reveal = \(\) => \{\s*setRevealed\(true\);\s*setOpen\(true\);\s*\};/);
+  assert.match(widget, /const reveal = \(\) => \{\s*setPanelRevealed\(true\);\s*setOpen\(true\);\s*\};/);
+  // Klik pada pil sendiri langsung ke WhatsApp, tidak ikut
+  // memunculkan panel; listener klik tidak once agar klik berikutnya
+  // di tempat lain tetap memunculkan panel.
+  assert.match(widget, /data-wa-pill="true"/);
+  assert.match(widget, /closest\?\.\("\[data-wa-pill\]"\)/);
+  assert.match(widget, /addEventListener\("pointerdown", onPointerDown, \{ passive: true \}\)/);
   // Panel bisa ditutup user (tombol × / Escape) dan tidak terbuka lagi
-  // karena effect berhenti setelah revealed.
+  // karena effect berhenti setelah panelRevealed.
   assert.match(widget, /onClick=\{\(\) => setOpen\(false\)\}/);
-  assert.match(widget, /if \(!whatsapp \|\| revealed\) return;/);
+  assert.match(widget, /if \(!whatsapp \|\| panelRevealed\) return;/);
   // Animasi masuk halus backwards (bukan both) + reduced motion.
   assert.match(css, /animation: waFloatIn 0\.35s ease-out backwards;/);
   assert.doesNotMatch(css, /waFloatIn[^;]*both/);
@@ -407,5 +416,36 @@ test("tombol chat kartu tema memunculkan panel chat WhatsApp", () => {
   );
   assert.match(widget, /addEventListener\(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel\)/);
   assert.match(widget, /if \(detail\?\.message\) setMessage\(detail\.message\);/);
-  assert.match(widget, /setRevealed\(true\);\s*setOpen\(true\);/);
+  assert.match(widget, /setPanelRevealed\(true\);\s*setOpen\(true\);/);
+});
+
+test("teks sambutan panel chat WhatsApp diketik huruf demi huruf", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const widget = chrome.slice(
+    chrome.indexOf("const WA_GREETING"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  // Teks sambutan persis, satu sumber untuk animasi dan aria-label.
+  assert.match(
+    widget,
+    /const WA_GREETING =\s*"Halo! Selamat datang di Ulemika\. Chat kami untuk konsultasi tema dan paket undanganmu\.";/,
+  );
+  assert.match(widget, /aria-label=\{WA_GREETING\}/);
+  // Huruf muncul satu per satu setiap panel dibuka, dengan indikator
+  // mengetik sebelum huruf pertama dan kursor selama mengetik.
+  assert.match(widget, /function WaPanelGreeting\(\)/);
+  assert.match(widget, /<WaPanelGreeting \/>/);
+  assert.match(widget, /WA_GREETING\.slice\(0, typedCount\)/);
+  assert.match(widget, /styles\.waTypingDots/);
+  assert.match(widget, /styles\.waTypingCaret/);
+  assert.match(widget, /window\.setTimeout\(tick, 650\)/);
+  // Reduced-motion: teks utuh langsung, tanpa animasi ketik.
+  assert.match(widget, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+  assert.match(widget, /\? WA_GREETING\.length\s*: 0/);
+  // Tinggi bubble dicadangkan agar panel tidak melonjak saat mengetik;
+  // titik mengetik dan kursor punya animasinya sendiri.
+  assert.match(css, /\.waPanelBubble \{[^}]*min-height: calc\(1\.45em \* 3 \+ 20px\);/);
+  assert.match(css, /@keyframes waTypingBounce/);
+  assert.match(css, /@keyframes waCaretBlink/);
 });
