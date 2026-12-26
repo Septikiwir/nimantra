@@ -21,7 +21,7 @@ export default async function ContactPage({
   const { paket, template } = await searchParams;
   const content = await loadLandingContent();
   const { contact, contactPage } = content;
-  const whatsapp = contact.whatsapp || ENV_WHATSAPP;
+  const whatsapp = ENV_WHATSAPP || contact.whatsapp;
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
         "Halo Ulemika, saya ingin bertanya tentang undangan digital."

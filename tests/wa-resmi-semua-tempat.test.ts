@@ -44,7 +44,7 @@ test("nomor WhatsApp resmi satu sumber untuk footer, form, floating, katalog, ve
   assert.match(chrome, /export function LandingFooter/);
   assert.match(chrome, /export function CtaWhatsappForm/);
   assert.match(chrome, /export function FloatingWhatsapp/);
-  assert.match(chrome, /const whatsapp = content\.contact\.whatsapp \|\| ENV_WHATSAPP;/);
+  assert.match(chrome, /const whatsapp = ENV_WHATSAPP \|\| content\.contact\.whatsapp;/);
 });
 
 test("footer kredit template dan fizah-hanif memakai nomor resmi, nomor lama hilang", () => {
