@@ -1381,13 +1381,13 @@ const WHATSAPP_ICON_PATH =
 
 /**
  * Floating WhatsApp di pojok kanan bawah semua halaman publik dan halaman
- * demo — TIDAK di halaman undangan live pelanggan. Pil "Gratis
- * Konsultasi!" membuka panel chat bergaya website; tombol kirim langsung
- * mengarahkan ke WhatsApp dengan pesan yang sudah terisi. Nomor diambil
- * dari konten CMS (default nomor resmi Ulemika) atau env lewat
- * useWhatsapp. Widget baru muncul
- * setelah user beraksi (scroll/klik/sentuh/keyboard) dan panel tidak
- * pernah terbuka sendiri, supaya tidak mengganggu flow user.
+ * demo — TIDAK di halaman undangan live pelanggan. Setelah user beraksi
+ * (scroll/klik/sentuh/keyboard), panel chat WhatsApp langsung muncul
+ * terbuka. Pil "Gratis Konsultasi!" di bawahnya BUKAN membuka panel:
+ * ditekan langsung mengarahkan ke WhatsApp. Tombol kirim di panel juga
+ * langsung mengarahkan ke WhatsApp dengan pesan yang sudah terisi. Nomor
+ * diambil dari konten CMS (default nomor resmi Ulemika) atau env lewat
+ * useWhatsapp.
  */
 export function FloatingWhatsapp({
   content,
@@ -1400,14 +1400,18 @@ export function FloatingWhatsapp({
   const { whatsapp, waHref } = useWhatsapp(content);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
-  // Muncul hanya setelah user beraksi (scroll/klik/sentuh/keyboard),
-  // supaya tidak mengganggu flow awal halaman maupun cover demo.
+  // Panel chat muncul terbuka hanya setelah user beraksi
+  // (scroll/klik/sentuh/keyboard), supaya tidak mengganggu flow awal
+  // halaman maupun cover demo. Sekali ditutup user, tidak terbuka lagi.
   const [revealed, setRevealed] = useState(false);
   const panelId = useId();
 
   useEffect(() => {
     if (!whatsapp || revealed) return;
-    const reveal = () => setRevealed(true);
+    const reveal = () => {
+      setRevealed(true);
+      setOpen(true);
+    };
     const onScroll = () => {
       if (window.scrollY > 80) reveal();
     };
@@ -1491,19 +1495,18 @@ export function FloatingWhatsapp({
           </form>
         </section>
       )}
-      <button
-        type="button"
+      <a
         className={styles.waFloat}
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-label={open ? "Tutup chat WhatsApp" : "Buka chat WhatsApp, gratis konsultasi"}
-        onClick={() => setOpen((v) => !v)}
+        href={waHref("Halo Ulemika, saya mau konsultasi undangan digital.")}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Gratis konsultasi, langsung chat WhatsApp Ulemika"
       >
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d={WHATSAPP_ICON_PATH} />
         </svg>
         Gratis Konsultasi!
-      </button>
+      </a>
     </div>
   );
 }

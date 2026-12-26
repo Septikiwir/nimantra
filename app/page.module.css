@@ -3158,6 +3158,7 @@
   line-height: 1;
   padding: 14px 20px 14px 16px;
   cursor: pointer;
+  text-decoration: none;
   box-shadow: 0 12px 28px rgba(1, 86, 252, 0.35);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }

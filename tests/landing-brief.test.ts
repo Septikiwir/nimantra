@@ -268,7 +268,7 @@ test("navbar: Platform di-take out, Katalog di kiri Harga ke halaman katalog", (
   assert.doesNotMatch(mobile, /label="Platform"/);
 });
 
-test("floating WhatsApp kanan bawah: pil Gratis Konsultasi, panel chat, kirim ke wa.me", () => {
+test("floating WhatsApp kanan bawah: panel chat muncul setelah aksi, pil langsung ke wa.me", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
   // Widget ada dan dipasang di chrome publik (footer bersama semua halaman).
@@ -277,8 +277,18 @@ test("floating WhatsApp kanan bawah: pil Gratis Konsultasi, panel chat, kirim ke
   assert.match(chrome, /Gratis Konsultasi!/);
   assert.match(chrome, /Tulis pesanmu\.\.\./);
   assert.match(chrome, /Kirim pesan/);
-  // Kirim langsung mengarahkan ke WhatsApp dengan pesan terisi.
+  // Kirim di panel langsung mengarahkan ke WhatsApp dengan pesan terisi.
   assert.match(chrome, /window\.open\(waHref\(text\), "_blank", "noopener,noreferrer"\)/);
+  // Pil Gratis Konsultasi BUKAN membuka panel: tautan langsung ke wa.me.
+  const widgetPil = chrome.slice(
+    chrome.indexOf("export function FloatingWhatsapp"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  assert.match(
+    widgetPil,
+    /<a\s+className=\{styles\.waFloat\}\s+href=\{waHref\("Halo Ulemika, saya mau konsultasi undangan digital\."\)\}\s+target="_blank"\s+rel="noopener noreferrer"/,
+  );
+  assert.doesNotMatch(widgetPil, /aria-expanded|setOpen\(\(v\) => !v\)/);
   // Nomor resmi terpusat di landing-content, tidak tertanam di komponen;
   // widget tetap menunggu aksi pertama user sebelum tampil.
   assert.match(chrome, /if \(!whatsapp \|\| !revealed\) return null;/);
@@ -306,14 +316,19 @@ test("floating WhatsApp: muncul setelah aksi user, ada di demo, tidak di undanga
     chrome.indexOf("export function LandingFooter"),
   );
   // Tersembunyi sampai aksi pertama: scroll bermakna, wheel, sentuh,
-  // klik, atau keyboard. Panel tidak pernah terbuka sendiri.
+  // klik, atau keyboard. Yang muncul setelah aksi adalah panel chat
+  // dalam keadaan terbuka (bukan pil saja yang menunggu diklik).
   assert.match(widget, /const \[revealed, setRevealed\] = useState\(false\);/);
   assert.match(widget, /window\.scrollY > 80/);
   for (const ev of ["scroll", "wheel", "touchmove", "pointerdown", "keydown"]) {
     assert.match(widget, new RegExp(`addEventListener\\("${ev}"`));
   }
   assert.match(widget, /if \(!whatsapp \|\| !revealed\) return null;/);
-  assert.doesNotMatch(widget, /setOpen\(true\)/);
+  assert.match(widget, /const reveal = \(\) => \{\s*setRevealed\(true\);\s*setOpen\(true\);\s*\};/);
+  // Panel bisa ditutup user (tombol × / Escape) dan tidak terbuka lagi
+  // karena effect berhenti setelah revealed.
+  assert.match(widget, /onClick=\{\(\) => setOpen\(false\)\}/);
+  assert.match(widget, /if \(!whatsapp \|\| revealed\) return;/);
   // Animasi masuk halus backwards (bukan both) + reduced motion.
   assert.match(css, /animation: waFloatIn 0\.35s ease-out backwards;/);
   assert.doesNotMatch(css, /waFloatIn[^;]*both/);
