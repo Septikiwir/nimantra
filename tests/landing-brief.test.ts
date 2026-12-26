@@ -59,10 +59,41 @@ test("FAQ 5 teks tampil + schema, dua topik menunggu keputusan tidak ditulis", (
   assert.doesNotMatch(client, /perpanjangan masa aktif|metode pembayaran resmi|Bagaimana cara pembayarannya|Berapa lama undangan saya aktif/);
 });
 
-test("CTA penutup dan strip vendor satu baris", () => {
+test("CTA penutup panel biru tanpa ilustrasi + form langsung ke WhatsApp + strip vendor", () => {
+  // CTA penutup homepage style panel biru besar seperti gambar user,
+  // tanpa ilustrasi; kata-kata dipertahankan: judul "Siap dibuatkan
+  // sampai siap dibagikan?" + teks pendukung, form WhatsApp sebagai
+  // kartu putih di dalam panel, strip vendor satu baris di bawahnya.
+  assert.doesNotMatch(client, /<LandingCta/);
+  assert.doesNotMatch(client, /preFooterArt|preFooterPill/);
+  assert.match(client, /ctaFormPanel/);
   assert.match(client, /Siap dibuatkan sampai siap dibagikan\?/);
+  assert.match(client, /Ceritakan tanggal, tema, dan kebutuhanmu lewat form ini/);
+  const ctaCss = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const panel = ctaCss.slice(ctaCss.indexOf(".ctaFormPanel {"), ctaCss.indexOf(".ctaFormTitle {"));
+  assert.match(panel, /background: var\(--rm-blue-600\)/);
+  assert.match(panel, /border-radius: var\(--rm-radius-lg\)/);
+  const formCard = ctaCss.slice(ctaCss.indexOf(".ctaForm {"), ctaCss.indexOf(".ctaForm .formFieldFull"));
+  assert.match(formCard, /background: var\(--rm-white\)/);
+  assert.match(client, /<CtaWhatsappForm content=\{content\} \/>/);
   assert.match(client, /vendorStrip/);
   assert.match(client, /program vendor/);
+  assert.ok(client.indexOf("CtaWhatsappForm") < client.indexOf("vendorStrip"));
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const form = chrome.slice(
+    chrome.indexOf("export function CtaWhatsappForm"),
+    chrome.indexOf("const BUSINESS_TYPES"),
+  );
+  // Form menyimpan lead sungguhan dan, bila nomor WhatsApp terisi,
+  // langsung membuka WhatsApp dengan ringkasan terisi. Nomor tidak
+  // dikarang: default CMS tetap kosong.
+  assert.match(form, /submitLead\(\{/);
+  assert.match(form, /source: "landing-cta"/);
+  assert.match(form, /window\.open\(waHref\(summary\)/);
+  assert.match(form, /Kirim via WhatsApp/);
+  assert.match(form, /Nama Lengkap/);
+  assert.match(form, /Nomor WhatsApp/);
+  assert.equal(DEFAULT_LANDING_CONTENT.contact.whatsapp, "");
 });
 
 test("dokumen CMS lama dimigrasi ke brief baru", () => {
@@ -88,14 +119,13 @@ test("yang tidak ada di list brief di-take out dari landing", () => {
   assert.match(client, /packageShineWrap/);
   assert.match(client, /packageList/);
   assert.match(client, /pkg\.features\.map/);
-  assert.doesNotMatch(client, /LandingCta/);
   // Announcement bar dan tautan Portofolio ke section yang sudah tidak ada.
   assert.doesNotMatch(chrome, /announceBar|Pembaruan Terbaru/);
   assert.doesNotMatch(chrome, /#testimoni|Portofolio/);
   // Section landing persis list brief: hero, contoh tema, fitur, harga,
-  // cara pesan, FAQ, CTA penutup, strip vendor.
-  const sections = [...client.matchAll(/<section[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1] ?? "hero-atau-cta");
-  assert.deepEqual(sections, ["hero-atau-cta", "katalog", "fitur", "harga", "cara-pesan", "faq", "hero-atau-cta", "vendor"]);
+  // cara pesan, FAQ, CTA penutup berform WhatsApp, strip vendor.
+  const sections = [...client.matchAll(/<section[^>]*>/g)].map((m) => m[0].match(/id="([^"]+)"/)?.[1] ?? "hero");
+  assert.deepEqual(sections, ["hero", "katalog", "fitur", "harga", "cara-pesan", "faq", "konsultasi", "vendor"]);
 });
 
 test("kartu tema: harga di bawah nama, coret mark-up, ribbon DISC pojok kanan", async () => {
@@ -156,6 +186,19 @@ test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", 
     /\.packageAllList \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*justify-content: start;/,
   );
   assert.match(packageAllMobile, /\.packageAllItem \{\s*justify-content: flex-start;/);
+  // Ukuran + ketebalan teks pil fitur sama persis dengan tag tema
+  // (.catalogChip) di desktop maupun mobile (permintaan user 2026-12-26:
+  // yang paling kerasa beda adalah ukuran dan ketebalan teksnya).
+  const chipBlock = cssAll.match(/\.catalogChip \{[^}]*\}/)?.[0] ?? "";
+  const packageItemBlock = cssAll.match(/\.packageAllItem \{[^}]*\}/)?.[0] ?? "";
+  for (const prop of [/font-size: ([^;]+);/, /font-weight: ([^;]+);/, /font-family: ([^;]+);/]) {
+    assert.ok(chipBlock.match(prop), `tag tema punya ${prop}`);
+    assert.equal(packageItemBlock.match(prop)?.[1], chipBlock.match(prop)?.[1]);
+  }
+  const chipMobileFont = cssAll.match(/\.catalogChip \{\s*flex-shrink: 0;[\s\S]*?font-size: ([^;]+);/)?.[1];
+  const packageMobileFont = packageAllMobile.match(/\.packageAllItem \{[\s\S]*?font-size: ([^;]+);/)?.[1];
+  assert.ok(chipMobileFont, "tag tema mobile punya font-size");
+  assert.equal(packageMobileFont, chipMobileFont);
   assert.ok(client.indexOf("packageAll") < client.indexOf("packageGrid"));
   const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
   assert.deepEqual(sederhana.features, [
@@ -197,4 +240,93 @@ test("harga brief 2026-12-26: judul, satu baris semua paket, isi fitur persis", 
     packages: [{ name: "Paket Premium", features: ["Semua 22 tema, termasuk Signature", "Dibantu susun kata-kata undangan*"] }],
   });
   assert.doesNotMatch(JSON.stringify(withRemoved.packages), /Dibantu susun/);
+});
+
+test("navbar: Platform di-take out, Katalog di kiri Harga ke halaman katalog", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  // Navbar saja (footer kolom Platform tidak disentuh): dropdown Platform,
+  // mega menu-nya, dan grup datanya hilang dari navigasi desktop + mobile.
+  const nav = chrome.slice(
+    chrome.indexOf("export function LandingNav"),
+    chrome.indexOf("export function LandingCta"),
+  );
+  assert.doesNotMatch(nav, /Platform|platform/);
+  assert.doesNotMatch(chrome, /PLATFORM_GROUPS/);
+  // Urutan desktop: Solusi, Katalog, Harga, Panduan, Perusahaan.
+  const desktop = nav.slice(nav.indexOf('aria-label="Navigasi utama"'), nav.indexOf("navActions"));
+  const order = ["Solusi", "Katalog", "Harga", "Panduan", "Perusahaan"].map((label) =>
+    desktop.search(new RegExp(`\\n\\s+${label}\\n`)),
+  );
+  assert.ok(order.every((i) => i >= 0), `semua label navbar ada: ${order}`);
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  // Katalog mengarah ke halaman katalog, tepat sebelum Harga (desktop + mobile).
+  assert.match(desktop, /href="\/katalog"[\s\S]*?Katalog[\s\S]*?href="\/#harga"/);
+  const mobile = nav.slice(nav.indexOf('aria-label="Menu seluler"'));
+  assert.match(mobile, /href="\/katalog"[\s\S]*?<span>Katalog<\/span>[\s\S]*?href="\/#harga"/);
+  assert.doesNotMatch(mobile, /label="Platform"/);
+});
+
+test("floating WhatsApp kanan bawah: pil Gratis Konsultasi, panel chat, kirim ke wa.me", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  // Widget ada dan dipasang di chrome publik (footer bersama semua halaman).
+  assert.match(chrome, /export function FloatingWhatsapp/);
+  assert.match(chrome, /<FloatingWhatsapp content=\{content\} \/>/);
+  assert.match(chrome, /Gratis Konsultasi!/);
+  assert.match(chrome, /Tulis pesanmu\.\.\./);
+  assert.match(chrome, /Kirim pesan/);
+  // Kirim langsung mengarahkan ke WhatsApp dengan pesan terisi.
+  assert.match(chrome, /window\.open\(waHref\(text\), "_blank", "noopener,noreferrer"\)/);
+  // Nomor dari CMS/env saja: tanpa nomor widget tidak tampil, tidak ada
+  // nomor karangan yang tertanam di komponen.
+  assert.match(chrome, /if \(!whatsapp \|\| !revealed\) return null;/);
+  const widget = chrome.slice(
+    chrome.indexOf("export function FloatingWhatsapp"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  assert.doesNotMatch(widget, /wa\.me\/\d|62\d{8,}/);
+  // Posisi pojok kanan bawah, bukan kiri; panel rata kanan di atas pil.
+  const wrap = css.slice(css.indexOf(".waFloatWrap {"), css.indexOf(".waFloat {"));
+  assert.match(wrap, /position: fixed;/);
+  assert.match(wrap, /right: 20px;/);
+  assert.match(wrap, /bottom: 20px;/);
+  assert.match(wrap, /align-items: flex-end;/);
+  assert.doesNotMatch(wrap, /left:/);
+  // Mobile tetap kanan bawah.
+  assert.match(css, /@media \(max-width: 720px\) \{\s*\.waFloatWrap \{\s*right: 16px;/);
+});
+
+test("floating WhatsApp: muncul setelah aksi user, ada di demo, tidak di undangan live", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const widget = chrome.slice(
+    chrome.indexOf("export function FloatingWhatsapp"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  // Tersembunyi sampai aksi pertama: scroll bermakna, wheel, sentuh,
+  // klik, atau keyboard. Panel tidak pernah terbuka sendiri.
+  assert.match(widget, /const \[revealed, setRevealed\] = useState\(false\);/);
+  assert.match(widget, /window\.scrollY > 80/);
+  for (const ev of ["scroll", "wheel", "touchmove", "pointerdown", "keydown"]) {
+    assert.match(widget, new RegExp(`addEventListener\\("${ev}"`));
+  }
+  assert.match(widget, /if \(!whatsapp \|\| !revealed\) return null;/);
+  assert.doesNotMatch(widget, /setOpen\(true\)/);
+  // Animasi masuk halus backwards (bukan both) + reduced motion.
+  assert.match(css, /animation: waFloatIn 0\.35s ease-out backwards;/);
+  assert.doesNotMatch(css, /waFloatIn[^;]*both/);
+  // Semua halaman publik lewat LandingFooter bersama.
+  for (const page of ["app/LandingClient.tsx", "app/katalog/page.tsx", "app/vendor/page.tsx", "app/blog/page.tsx", "app/blog/[slug]/page.tsx", "app/about-us/page.tsx", "app/contact-us/page.tsx"]) {
+    const src = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
+    assert.match(src, /<LandingFooter content=\{content\} \/>/, page);
+  }
+  // Halaman demo: floating tampil, diangkat di atas banner contoh.
+  const demo = readFileSync(new URL("../app/demo/[template]/page.tsx", import.meta.url), "utf8");
+  assert.match(demo, /<FloatingWhatsapp content=\{content\} lifted \/>/);
+  assert.match(css, /\.waFloatWrap\.waFloatLifted \{[^}]*bottom: 80px;/);
+  // Halaman undangan live pelanggan: tidak ada floating WhatsApp.
+  for (const page of ["app/[slug]/[template]/page.tsx", "app/fizah-hanif/page.tsx"]) {
+    const src = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /FloatingWhatsapp|waFloat|Gratis Konsultasi/, page);
+  }
 });

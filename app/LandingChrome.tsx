@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { LandingContent, LandingFaq } from "@/lib/landing-content";
 import {
@@ -287,6 +286,155 @@ export function UlemikaOrderForm({
   );
 }
 
+/**
+ * Form CTA penutup homepage. Customer mengisi form langsung di CTA;
+ * kiriman tersimpan lewat /api/leads (dibaca admin di /admin/leads) dan,
+ * bila nomor WhatsApp Ulemika terisi di CMS/env, WhatsApp langsung dibuka
+ * dengan pesan yang sudah terisi ringkasan form. Nomor tidak pernah
+ * dikarang: selama kosong, form hanya menyimpan kiriman dan tim
+ * menghubungi nomor WhatsApp yang diisi customer.
+ */
+export function CtaWhatsappForm({ content }: { content: LandingContent }) {
+  const { whatsapp, waHref } = useWhatsapp(content);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [couple, setCouple] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [pkg, setPkg] = useState(
+    content.packages.find((p) => p.highlighted)?.name ??
+      content.packages[0]?.name ??
+      ""
+  );
+  const [website, setWebsite] = useState("");
+  const [state, setState] = useState<LeadState>({ phase: "idle" });
+  const { showToast, toastNode } = useToast();
+  const baseId = useId();
+  const today = todayInJakarta();
+  const dateWarning = eventDate && isPastEventDate(eventDate, today)
+    ? PAST_EVENT_DATE_MESSAGE
+    : "";
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim()) {
+      showToast("warning", "Nama lengkap dan nomor WhatsApp wajib diisi.");
+      document.getElementById(`${baseId}-${name.trim() ? "phone" : "name"}`)?.focus();
+      return;
+    }
+    if (dateWarning) {
+      showToast("warning", dateWarning);
+      document.getElementById(`${baseId}-date`)?.focus();
+      return;
+    }
+    const summary = [
+      `Halo Ulemika, saya ingin membuat undangan digital.`,
+      `Nama: ${name || "-"}`,
+      `Pasangan: ${couple || "-"}`,
+      `Tanggal Acara: ${eventDate || "-"}`,
+      `Paket: ${pkg}`,
+      phone ? `No. WhatsApp: ${phone}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+    // Buka WhatsApp langsung dari gestur submit agar tidak diblokir
+    // popup blocker; penyimpanan lead menyusul dan hasilnya dilaporkan
+    // apa adanya lewat toast.
+    if (whatsapp) {
+      window.open(waHref(summary), "_blank", "noopener,noreferrer");
+    }
+    setState({ phase: "sending" });
+    const result = await submitLead({
+      kind: "order",
+      source: "landing-cta",
+      name,
+      whatsapp: phone,
+      couple,
+      eventDate,
+      packageName: pkg,
+      website,
+    });
+    if (result.ok) {
+      setState({ phase: "saved", summary });
+      showToast(
+        "success",
+        whatsapp
+          ? "Terima kasih, datamu sudah tersimpan dan WhatsApp dibuka dengan pesan yang sudah terisi."
+          : "Terima kasih, datamu sudah tersimpan. Tim kami akan menghubungimu lewat nomor WhatsApp yang kamu isi."
+      );
+    } else {
+      setState({ phase: "failed", summary, message: result.message });
+      showToast(
+        "error",
+        whatsapp
+          ? `WhatsApp sudah dibuka, tetapi kiriman belum tersimpan: ${result.message}`
+          : result.message
+      );
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate style={{ position: "relative" }}>
+      {toastNode}
+      <Honeypot value={website} onChange={setWebsite} />
+      <div className={styles.formGrid}>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-name`}>Nama Lengkap</label>
+          <input id={`${baseId}-name`} className={styles.formInput} type="text" required placeholder="Contoh: Alya Putri" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-phone`}>Nomor WhatsApp</label>
+          <input id={`${baseId}-phone`} className={styles.formInput} type="tel" required placeholder="+62 812-xxxx-xxxx" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-couple`}>Nama Mempelai</label>
+          <input id={`${baseId}-couple`} className={styles.formInput} type="text" placeholder="Alya & Bima" value={couple} onChange={(e) => setCouple(e.target.value)} />
+        </div>
+        <div>
+          <label className={styles.formLabel} htmlFor={`${baseId}-date`}>Tanggal Acara</label>
+          <input
+            id={`${baseId}-date`}
+            className={`${styles.formInput}${dateWarning ? ` ${styles.formInputWarning}` : ""}`}
+            type="date"
+            min={today}
+            value={eventDate}
+            aria-invalid={dateWarning ? true : undefined}
+            aria-describedby={dateWarning ? `${baseId}-date-warning` : undefined}
+            onChange={(e) => setEventDate(e.target.value)}
+          />
+          {dateWarning && (
+            <p id={`${baseId}-date-warning`} className={styles.formFieldWarning} role="alert">
+              {dateWarning}
+            </p>
+          )}
+        </div>
+        <div className={styles.formFieldFull}>
+          <label className={styles.formLabel} htmlFor={`${baseId}-pkg`}>Pilihan Paket</label>
+          <select id={`${baseId}-pkg`} className={styles.formSelect} value={pkg} onChange={(e) => setPkg(e.target.value)}>
+            {content.packages.map((p) => (
+              <option key={p.name} value={p.name}>{p.name} ({p.price})</option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.formFieldFull}>
+          <button type="submit" className={styles.btnPrimary} style={{ width: "100%" }} disabled={state.phase === "sending"}>
+            {state.phase === "sending"
+              ? "Menyimpan…"
+              : whatsapp
+                ? "Kirim via WhatsApp →"
+                : "Mulai Konsultasi →"}
+          </button>
+          <p className={styles.ctaFormNote}>
+            {whatsapp
+              ? "Pesanmu terisi otomatis di WhatsApp, tinggal tekan kirim."
+              : "Isi form ini, tim kami akan menghubungimu lewat WhatsApp."}
+          </p>
+        </div>
+      </div>
+      <LeadResult state={state} whatsapp={whatsapp} waHref={waHref}/>
+    </form>
+  );
+}
+
 const BUSINESS_TYPES = [
   "Wedding Organizer",
   "Fotografer / Videografer",
@@ -429,7 +577,7 @@ export function UlemikaPartnerForm({ content }: { content: LandingContent }) {
   );
 }
 
-type MenuKey = "platform" | "solusi" | "panduan" | "perusahaan" | null;
+type MenuKey = "solusi" | "panduan" | "perusahaan" | null;
 
 type NavMenuItem = {
   href: string;
@@ -442,87 +590,6 @@ type NavGroup = {
   title: string;
   items: NavMenuItem[];
 };
-
-const PLATFORM_GROUPS: NavGroup[] = [
-  {
-    title: "Pengelolaan Tamu",
-    items: [
-      {
-        href: "/#fitur",
-        label: "RSVP Tamu",
-        iconPath:
-          "M9 11l3 3L21 5M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10",
-      },
-      {
-        href: "/#fitur",
-        label: "Buku Ucapan & Doa",
-        iconPath: "M20 14a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z",
-      },
-      {
-        href: "/#fitur",
-        label: "Link Nama Tamu",
-        iconPath:
-          "M10 13a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1.5 1.5M14 11a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1.5-1.5",
-        badge: { text: "Baru", tone: "new" },
-      },
-    ],
-  },
-  {
-    title: "Desain & Distribusi",
-    items: [
-      {
-        href: "/katalog",
-        label: "22 Tema Pilihan",
-        iconPath: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
-      },
-      {
-        href: "/katalog?kategori=Adat",
-        label: "Tema Adat Nusantara",
-        iconPath: "M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5",
-      },
-      {
-        href: "/katalog?kategori=Modern",
-        label: "Tema Modern & Luxury",
-        iconPath: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
-      },
-    ],
-  },
-  {
-    title: "Hadiah & Lokasi",
-    items: [
-      {
-        href: "/#fitur",
-        label: "Amplop QRIS & Rekening",
-        iconPath:
-          "M19 12v8H5v-8M3 8h18v4H3zM12 20V8M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8zM12 8h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8z",
-        badge: { text: "Diperbarui", tone: "updated" },
-      },
-      {
-        href: "/#fitur",
-        label: "Peta Google Maps",
-        iconPath:
-          "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-      },
-    ],
-  },
-  {
-    title: "Pengalaman Tamu",
-    items: [
-      {
-        href: "/#fitur",
-        label: "Galeri Foto & Video",
-        iconPath:
-          "M21 18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l2-2.5h4L16 7h3a2 2 0 0 1 2 2zM12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
-      },
-      {
-        href: "/#fitur",
-        label: "Musik Latar Otomatis",
-        iconPath:
-          "M9 17V6l10-2v11M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM16.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
-      },
-    ],
-  },
-];
 
 const SOLUSI_STYLE_ITEMS: NavMenuItem[] = [
   {
@@ -615,8 +682,8 @@ const PERUSAHAAN_ITEMS: NavMenuItem[] = [
   },
 ];
 
-const TOP_MENU_ICONS: Record<Exclude<MenuKey, null> | "harga" | "portofolio", string> = {
-  platform: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+const TOP_MENU_ICONS: Record<Exclude<MenuKey, null> | "harga" | "katalog" | "portofolio", string> = {
+  katalog: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   solusi: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
   harga:
     "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01",
@@ -805,19 +872,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
           <nav className={styles.navLinks} aria-label="Navigasi utama">
             <button
               type="button"
-              className={`${styles.navDropBtn} ${activeMenu === "platform" ? styles.navDropBtnActive : ""}`}
-              aria-expanded={activeMenu === "platform"}
-              onMouseEnter={() => openMenu("platform")}
-              onClick={() => toggleMenu("platform")}
-            >
-              Platform
-              <svg className={styles.navChevron} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M2.5 4.5 6 8l3.5-3.5" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
               className={`${styles.navDropBtn} ${activeMenu === "solusi" ? styles.navDropBtnActive : ""}`}
               aria-expanded={activeMenu === "solusi"}
               onMouseEnter={() => openMenu("solusi")}
@@ -828,6 +882,15 @@ export function LandingNav({ content }: { content: LandingContent }) {
                 <path d="M2.5 4.5 6 8l3.5-3.5" />
               </svg>
             </button>
+
+            <Link
+              href="/katalog"
+              className={styles.navLink}
+              onMouseEnter={() => setActiveMenu(null)}
+              onClick={() => setActiveMenu(null)}
+            >
+              Katalog
+            </Link>
 
             <Link
               href="/#harga"
@@ -951,64 +1014,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
           </div>
         </div>
 
-        {/* Mega Menu: Platform */}
-        {activeMenu === "platform" && (
-          <div className={styles.megaMenu} onMouseEnter={cancelCloseMenu}>
-            <div className={`${styles.container} ${styles.megaGrid4}`}>
-              {PLATFORM_GROUPS.map((group) => (
-                <div key={group.title}>
-                  <p className={styles.megaColTitle}>{group.title}</p>
-                  <div className={styles.megaItemList}>
-                    {group.items.map((item) => (
-                      <Link
-                        key={item.label}
-                        href={item.href}
-                        className={styles.megaItem}
-                        onClick={() => setActiveMenu(null)}
-                      >
-                        <span className={styles.megaItemIcon}><Icon path={item.iconPath} /></span>
-                        {item.label}
-                        {item.badge && (
-                          <span
-                            className={
-                              item.badge.tone === "new"
-                                ? styles.megaBadgeNew
-                                : styles.megaBadgeUpdated
-                            }
-                          >
-                            {item.badge.text}
-                          </span>
-                        )}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className={styles.megaBottomBar}>
-              <div className={`${styles.container} ${styles.megaBottomInner}`}>
-                <div className={styles.megaPartnerPills}>
-                  {[
-                    { src: "/icons/whatsapp.svg", label: "WhatsApp" },
-                    { src: "/icons/google-maps.svg", label: "Google Maps" },
-                    { src: "/icons/google-calendar.svg", label: "Google Calendar" },
-                    { src: "/icons/instagram-color.svg", label: "Instagram" },
-                    { src: "/icons/supabase.svg", label: "Supabase" },
-                    { src: "/icons/vercel.svg", label: "Vercel" },
-                  ].map((item) => (
-                    <span key={item.label} className={styles.megaPartnerTile} title={item.label}>
-                      <Image src={item.src} alt={item.label} width={16} height={16} />
-                    </span>
-                  ))}
-                </div>
-                <Link href="/katalog" className={styles.btnOutline} style={{ padding: "8px 18px" }} onClick={() => setActiveMenu(null)}>
-                  Lihat Semua Tema →
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Mega Menu: Solusi */}
         {activeMenu === "solusi" && (
           <div className={styles.megaMenu} onMouseEnter={cancelCloseMenu}>
@@ -1064,15 +1069,6 @@ export function LandingNav({ content }: { content: LandingContent }) {
         {mobileOpen && (
           <nav className={styles.mobileMenu} aria-label="Menu seluler">
             <MobileNavDropdown
-              label="Platform"
-              iconPath={TOP_MENU_ICONS.platform}
-              expanded={mobileSection === "platform"}
-              onToggle={() => toggleMobileSection("platform")}
-              groups={PLATFORM_GROUPS}
-              onNavigate={closeAllMenus}
-            />
-
-            <MobileNavDropdown
               label="Solusi"
               iconPath={TOP_MENU_ICONS.solusi}
               expanded={mobileSection === "solusi"}
@@ -1083,6 +1079,15 @@ export function LandingNav({ content }: { content: LandingContent }) {
               ]}
               onNavigate={closeAllMenus}
             />
+
+            <Link href="/katalog" className={styles.mobileNavLink} onClick={closeAllMenus}>
+              <span className={styles.mobileItemLeft}>
+                <span className={styles.megaItemIcon}>
+                  <Icon path={TOP_MENU_ICONS.katalog} />
+                </span>
+                <span>Katalog</span>
+              </span>
+            </Link>
 
             <Link href="/#harga" className={styles.mobileNavLink} onClick={closeAllMenus}>
               <span className={styles.mobileItemLeft}>
@@ -1370,6 +1375,138 @@ export function LandingFaqSection({
   );
 }
 
+const WHATSAPP_ICON_PATH =
+  "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413";
+
+/**
+ * Floating WhatsApp di pojok kanan bawah semua halaman publik dan halaman
+ * demo — TIDAK di halaman undangan live pelanggan. Pil "Gratis
+ * Konsultasi!" membuka panel chat bergaya website; tombol kirim langsung
+ * mengarahkan ke WhatsApp dengan pesan yang sudah terisi. Nomor diambil
+ * dari CMS/env lewat useWhatsapp — selama nomor belum diisi, widget tidak
+ * ditampilkan sama sekali (tidak ada nomor karangan). Widget baru muncul
+ * setelah user beraksi (scroll/klik/sentuh/keyboard) dan panel tidak
+ * pernah terbuka sendiri, supaya tidak mengganggu flow user.
+ */
+export function FloatingWhatsapp({
+  content,
+  lifted = false,
+}: {
+  content: LandingContent;
+  /** Naikkan di atas pil demo agar tidak menimpa banner contoh. */
+  lifted?: boolean;
+}) {
+  const { whatsapp, waHref } = useWhatsapp(content);
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  // Muncul hanya setelah user beraksi (scroll/klik/sentuh/keyboard),
+  // supaya tidak mengganggu flow awal halaman maupun cover demo.
+  const [revealed, setRevealed] = useState(false);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!whatsapp || revealed) return;
+    const reveal = () => setRevealed(true);
+    const onScroll = () => {
+      if (window.scrollY > 80) reveal();
+    };
+    const opts: AddEventListenerOptions = { passive: true, once: true };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", reveal, opts);
+    window.addEventListener("touchmove", reveal, opts);
+    window.addEventListener("pointerdown", reveal, opts);
+    window.addEventListener("keydown", reveal, { once: true });
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", reveal);
+      window.removeEventListener("touchmove", reveal);
+      window.removeEventListener("pointerdown", reveal);
+      window.removeEventListener("keydown", reveal);
+    };
+  }, [whatsapp, revealed]);
+
+  if (!whatsapp || !revealed) return null;
+
+  const send = () => {
+    const text =
+      message.trim() || "Halo Ulemika, saya mau konsultasi undangan digital.";
+    window.open(waHref(text), "_blank", "noopener,noreferrer");
+  };
+
+  return (
+    <div
+      className={`${styles.waFloatWrap}${lifted ? ` ${styles.waFloatLifted}` : ""}`}
+      data-wa-float="true"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      {open && (
+        <section id={panelId} className={styles.waPanel} aria-label="Chat WhatsApp Ulemika">
+          <div className={styles.waPanelHeader}>
+            <span className={styles.waPanelAvatar}>
+              <BrandLogo variant="mark" height={26} alt="" />
+              <i className={styles.waPanelOnline} aria-hidden="true" />
+            </span>
+            <span className={styles.waPanelTitle}>
+              <strong>Ulemika</strong>
+              <small>Online · konsultasi undangan digital</small>
+            </span>
+            <button
+              type="button"
+              className={styles.waPanelClose}
+              aria-label="Tutup chat WhatsApp"
+              onClick={() => setOpen(false)}
+            >
+              ×
+            </button>
+          </div>
+          <div className={styles.waPanelBody}>
+            <span className={styles.waPanelDay}>HARI INI</span>
+            <p className={styles.waPanelBubble}>
+              Halo! Selamat datang di Ulemika. Chat kami untuk konsultasi tema
+              dan paket undanganmu.
+            </p>
+          </div>
+          <form
+            className={styles.waPanelForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              send();
+            }}
+          >
+            <textarea
+              className={styles.waPanelInput}
+              rows={3}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Tulis pesanmu..."
+              aria-label="Tulis pesanmu"
+            />
+            <button type="submit" className={styles.waPanelSend}>
+              Kirim pesan
+            </button>
+          </form>
+        </section>
+      )}
+      <button
+        type="button"
+        className={styles.waFloat}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={open ? "Tutup chat WhatsApp" : "Buka chat WhatsApp, gratis konsultasi"}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d={WHATSAPP_ICON_PATH} />
+        </svg>
+        Gratis Konsultasi!
+      </button>
+    </div>
+  );
+}
+
 export function LandingFooter({ content }: { content: LandingContent }) {
   const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
   const [subInput, setSubInput] = useState("");
@@ -1554,13 +1691,7 @@ export function LandingFooter({ content }: { content: LandingContent }) {
         </div>
       </footer>
 
-      {whatsapp && (
-        <a href={waHref()} target="_blank" rel="noopener noreferrer" className={styles.waFloat} aria-label="Chat WhatsApp">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413" />
-          </svg>
-        </a>
-      )}
+      <FloatingWhatsapp content={content} />
     </>
   );
 }
