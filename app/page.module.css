@@ -2055,10 +2055,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border: 0;
   border-radius: 999px;
   background: var(--rm-white);
   color: var(--rm-blue-600);
+  font: inherit;
   text-decoration: none;
+  cursor: pointer;
   box-shadow: 0 6px 16px rgba(0, 10, 30, 0.22);
   opacity: 0;
   pointer-events: none;
@@ -3158,6 +3161,7 @@
   line-height: 1;
   padding: 14px 20px 14px 16px;
   cursor: pointer;
+  text-decoration: none;
   box-shadow: 0 12px 28px rgba(1, 86, 252, 0.35);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }

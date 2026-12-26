@@ -28,6 +28,7 @@ import {
   templateTier,
 } from "@/lib/templates";
 import CatalogPreview from "./CatalogPreview";
+import { openWhatsappPanel } from "@/lib/wa-panel";
 import { motionSafeScrollBehavior } from "@/lib/use-dialog";
 import styles from "./page.module.css";
 
@@ -99,16 +100,12 @@ export default function CatalogGrid({
         });
   const shown = limit ? filtered.slice(0, limit) : filtered;
 
-  // Tanpa nomor WhatsApp, konsultasi template membawa konteks template
-  // pilihan ke form order (Batch 3), bukan /contact-us polos.
-  const waHref = (message: string, templateVersion?: string) =>
-    whatsapp
-      ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`
-      : templateVersion
-        ? `/contact-us?template=${encodeURIComponent(templateVersion)}`
-        : "/contact-us";
-  const waTarget = whatsapp ? "_blank" : undefined;
-  const waRel = whatsapp ? "noopener noreferrer" : undefined;
+  // Tombol chat kartu tema memunculkan panel chat WhatsApp dengan pesan
+  // konteks template sudah terisi (kirimnya tetap langsung ke WhatsApp).
+  // Tanpa nomor WhatsApp, konsultasi membawa konteks template pilihan ke
+  // form order (Batch 3), bukan /contact-us polos.
+  const contactHref = (templateVersion: string) =>
+    `/contact-us?template=${encodeURIComponent(templateVersion)}`;
 
   const viewAllHref = active === ALL ? "/katalog" : `/katalog?kategori=${encodeURIComponent(active)}`;
 
@@ -154,16 +151,30 @@ export default function CatalogGrid({
                 <span className={styles.templateDisc} aria-label={`Diskon ${price.discountPercent} persen`}>
                   DISC. {price.discountPercent}%
                 </span>
-                <a
-                  href={waHref(`Halo Ulemika, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`, tpl.version)}
-                  target={waTarget}
-                  rel={waRel}
-                  aria-label={whatsapp ? `Pesan template ${tpl.name} lewat WhatsApp` : `Konsultasi template ${tpl.name}`}
-                  title={whatsapp ? "Pesan lewat WhatsApp" : "Konsultasi template ini"}
-                  className={`${styles.templateFab} ${styles.templateFabLeft}`}
-                >
-                  <ChipIcon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </a>
+                {whatsapp ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openWhatsappPanel(
+                        `Halo Ulemika, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`,
+                      )
+                    }
+                    aria-label={`Chat WhatsApp tentang template ${tpl.name}`}
+                    title="Chat WhatsApp"
+                    className={`${styles.templateFab} ${styles.templateFabLeft}`}
+                  >
+                    <ChipIcon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </button>
+                ) : (
+                  <a
+                    href={contactHref(tpl.version)}
+                    aria-label={`Konsultasi template ${tpl.name}`}
+                    title="Konsultasi template ini"
+                    className={`${styles.templateFab} ${styles.templateFabLeft}`}
+                  >
+                    <ChipIcon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </a>
+                )}
                 {tpl.demoUrl && (
                   <a
                     href={tpl.demoUrl}
