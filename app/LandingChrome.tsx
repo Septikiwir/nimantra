@@ -1383,8 +1383,8 @@ const WHATSAPP_ICON_PATH =
  * demo — TIDAK di halaman undangan live pelanggan. Pil "Gratis
  * Konsultasi!" membuka panel chat bergaya website; tombol kirim langsung
  * mengarahkan ke WhatsApp dengan pesan yang sudah terisi. Nomor diambil
- * dari CMS/env lewat useWhatsapp — selama nomor belum diisi, widget tidak
- * ditampilkan sama sekali (tidak ada nomor karangan). Widget baru muncul
+ * dari konten CMS (default nomor resmi Ulemika) atau env lewat
+ * useWhatsapp. Widget baru muncul
  * setelah user beraksi (scroll/klik/sentuh/keyboard) dan panel tidak
  * pernah terbuka sendiri, supaya tidak mengganggu flow user.
  */

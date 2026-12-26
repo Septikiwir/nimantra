@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DEFAULT_LANDING_CONTENT,
+  OFFICIAL_WHATSAPP_NUMBER,
   normalizeLandingContent,
 } from "../lib/landing-content.ts";
 
@@ -14,9 +15,10 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
   assert.equal(d.testimonials.length, 0);
   assert.equal(d.faqs.length, 9);
   assert.ok(d.faqs.every((f) => f.answer.length > 40));
-  // Kontak/sosial dummy terisi; WhatsApp sengaja kosong agar tombol chat
-  // tidak mengarah ke nomor dummy milik orang lain.
-  assert.equal(d.contact.whatsapp, "");
+  // WhatsApp memakai nomor resmi Ulemika dari pemilik (2026-12-26);
+  // kontak/sosial lain tetap kosong sampai ada yang asli.
+  assert.equal(OFFICIAL_WHATSAPP_NUMBER, "6285138863221");
+  assert.equal(d.contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
   assert.equal(d.contact.email, "");
   assert.equal(d.contact.instagram, "");
   assert.equal(d.contact.tiktok, "");
@@ -34,15 +36,16 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
 });
 
 test("normalize falls back to dummy for malformed input", () => {
-  // Selama WhatsApp kosong, copy default yang menyebut WhatsApp
+  // Nomor resmi terpasang, jadi copy yang menyebut WhatsApp tidak lagi
   // diluruskan ke form konsultasi saat normalisasi.
   const normalized = normalizeLandingContent(null);
   assert.equal(normalized.hero.title, DEFAULT_LANDING_CONTENT.hero.title);
-  assert.doesNotMatch(normalized.hero.subtitle, /lewat WhatsApp/);
+  assert.equal(normalized.contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
+  assert.match(normalized.cta.subtitle, /lewat WhatsApp/);
   assert.equal(normalizeLandingContent("x").hero.title, DEFAULT_LANDING_CONTENT.hero.title);
   const partial = normalizeLandingContent({ hero: { title: "Judul baru" } });
   assert.equal(partial.hero.title, "Judul baru");
-  assert.doesNotMatch(partial.hero.subtitle, /lewat WhatsApp/);
+  assert.equal(partial.contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
 });
 
 test("normalize sanitizes urls and whatsapp", () => {
@@ -55,6 +58,12 @@ test("normalize sanitizes urls and whatsapp", () => {
     templates: [{ version: "v9", name: "X", demoUrl: "//evil.example" }],
   });
   assert.equal(content.contact.whatsapp, "6281234567890");
+  // Dokumen CMS lama yang nomor WhatsApp-nya masih kosong memakai nomor
+  // resmi, agar floating dan form CTA aktif tanpa simpan ulang.
+  assert.equal(
+    normalizeLandingContent({ contact: { whatsapp: "" } }).contact.whatsapp,
+    OFFICIAL_WHATSAPP_NUMBER
+  );
   // Field kontak yang tidak ada di dokumen lama jatuh ke dummy default,
   // tetapi string kosong yang disengaja tetap kosong.
   const noContact = normalizeLandingContent({});

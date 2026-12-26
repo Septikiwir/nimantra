@@ -9,7 +9,9 @@
  *   MANUAL_PAYMENT_CONFIRMATION_WHATSAPP (opsional),
  *   MANUAL_PAYMENT_INSTRUCTIONS (opsional)
  * Bila belum lengkap, configured=false dan UI menampilkan pemberitahuan
- * jujur + deadline + referensi order, bukan tujuan karangan.
+ * jujur + deadline + referensi order, bukan tujuan karangan. Konfirmasi
+ * WhatsApp memakai nomor resmi Ulemika (+62 851-3886-3221, sama dengan
+ * footer/form/floating) bila env konfirmasi tidak diisi.
  */
 
 export type ManualPaymentInstructions = {
@@ -39,11 +41,19 @@ export function parseManualPaymentConfig(
   const qrisImageUrl =
     rawQris && /^https:\/\/[^\s]+$/.test(rawQris) ? rawQris : null;
   const rawWa = (env.MANUAL_PAYMENT_CONFIRMATION_WHATSAPP || "").replace(/[^0-9]/g, "");
+  const configured = Boolean(bankName && accountNumber && accountHolder);
+  // Sama dengan OFFICIAL_WHATSAPP_NUMBER di lib/landing-content.ts; tidak
+  // diimpor dari sana agar modul ini tetap ringan untuk komponen klien.
+  // Fallback hanya saat tujuan transfer benar-benar terkonfigurasi.
   const confirmationWhatsapp =
-    rawWa.length >= 10 && rawWa.length <= 15 ? rawWa : null;
+    rawWa.length >= 10 && rawWa.length <= 15
+      ? rawWa
+      : configured
+        ? "6285138863221"
+        : null;
   const instructions = clean(env.MANUAL_PAYMENT_INSTRUCTIONS, 1000);
   return {
-    configured: Boolean(bankName && accountNumber && accountHolder),
+    configured,
     bankName,
     accountNumber,
     accountHolder,

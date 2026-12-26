@@ -1055,7 +1055,7 @@ export default function LandingCmsPage() {
               value={content.contact.whatsapp}
               onChange={(v) => patch("contact", { ...content.contact, whatsapp: v })}
               placeholder="6281234567890"
-              helper="Format internasional tanpa tanda +, contoh 62812… Kosongkan bila belum siap; tombol chat mengarah ke Cara Pesan."
+              helper="Format internasional tanpa tanda +, contoh 62812… Bila dikosongkan, nomor WhatsApp resmi Ulemika tetap dipakai."
             />
             <Field label="Email" value={content.contact.email} onChange={(v) => patch("contact", { ...content.contact, email: v })} placeholder="halo@contoh.id" />
             <Field label="Instagram" value={content.contact.instagram} onChange={(v) => patch("contact", { ...content.contact, instagram: v })} placeholder="https://instagram.com/…" />

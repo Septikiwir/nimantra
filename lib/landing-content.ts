@@ -10,12 +10,15 @@
  * copywriting-nya sendiri dari CMS. Angka harga, komisi vendor, testimoni,
  * kontak/sosial, masa aktif, dan ketentuan di sini BUKAN fakta final —
  * ganti di CMS sebelum dipromosikan sebagai penawaran asli. Nomor WhatsApp
- * sengaja dikosongkan agar tombol chat tidak mengarah ke nomor orang lain;
- * isi nomor asli di CMS (atau env NEXT_PUBLIC_WHATSAPP_NUMBER).
+ * resmi Ulemika diberikan pemilik pada 2026-12-26 dan dipasang sebagai
+ * default; nomor lain yang disimpan di CMS tetap dapat menggantikannya.
  */
 
 import { sanitizeCmsBodyImages } from "./blog-seo.ts";
 import { isTemplateId } from "./templates.ts";
+
+/** Nomor WhatsApp resmi Ulemika (format internasional, tanpa tanda +). */
+export const OFFICIAL_WHATSAPP_NUMBER = "6285138863221";
 
 export type LandingTemplate = {
   version: string;
@@ -473,9 +476,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     },
   ],
   contact: {
-    // Sengaja kosong: isi nomor WhatsApp asli di CMS agar tombol chat
-    // tidak mengarah ke nomor dummy milik orang lain.
-    whatsapp: "",
+    // Nomor resmi dari pemilik; CMS dapat menggantinya bila nomor berubah.
+    whatsapp: OFFICIAL_WHATSAPP_NUMBER,
     email: "",
     instagram: "",
     tiktok: "",
@@ -962,7 +964,12 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       };
     }),
     contact: {
-      whatsapp: cleanText(contact.whatsapp, d.contact.whatsapp, 30).replace(/[^0-9]/g, ""),
+      // Dokumen CMS lama yang nomornya masih kosong memakai nomor resmi,
+      // agar floating WhatsApp dan form CTA langsung aktif tanpa simpan
+      // ulang. Nomor lain yang tersimpan di CMS tetap dipertahankan.
+      whatsapp:
+        cleanText(contact.whatsapp, d.contact.whatsapp, 30).replace(/[^0-9]/g, "") ||
+        d.contact.whatsapp,
       email: cleanText(contact.email, d.contact.email, 160),
       instagram: cleanUrl(contact.instagram, d.contact.instagram),
       tiktok: cleanUrl(contact.tiktok, d.contact.tiktok),
