@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DEFAULT_LANDING_CONTENT,
+  OFFICIAL_INSTAGRAM_URL,
+  OFFICIAL_TIKTOK_URL,
   OFFICIAL_WHATSAPP_NUMBER,
   normalizeLandingContent,
 } from "../lib/landing-content.ts";
@@ -15,13 +17,16 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
   assert.equal(d.testimonials.length, 0);
   assert.equal(d.faqs.length, 9);
   assert.ok(d.faqs.every((f) => f.answer.length > 40));
-  // WhatsApp memakai nomor resmi Ulemika dari pemilik (2026-12-26);
-  // kontak/sosial lain tetap kosong sampai ada yang asli.
+  // Kontak resmi Ulemika dari pemilik (2026-12-26): WhatsApp, Instagram,
+  // dan TikTok terpasang sebagai default; email/alamat tetap kosong
+  // sampai ada yang asli.
   assert.equal(OFFICIAL_WHATSAPP_NUMBER, "6285138863221");
+  assert.equal(OFFICIAL_INSTAGRAM_URL, "https://www.instagram.com/ulemika.id");
+  assert.equal(OFFICIAL_TIKTOK_URL, "https://www.tiktok.com/@ulemika.id");
   assert.equal(d.contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
   assert.equal(d.contact.email, "");
-  assert.equal(d.contact.instagram, "");
-  assert.equal(d.contact.tiktok, "");
+  assert.equal(d.contact.instagram, OFFICIAL_INSTAGRAM_URL);
+  assert.equal(d.contact.tiktok, OFFICIAL_TIKTOK_URL);
   assert.equal(d.contact.address, "");
   assert.ok(d.contact.hours.length > 0);
   const text = JSON.stringify(DEFAULT_LANDING_CONTENT).toLowerCase();
@@ -36,11 +41,13 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
 });
 
 test("normalize falls back to dummy for malformed input", () => {
-  // Nomor resmi terpasang, jadi copy yang menyebut WhatsApp tidak lagi
+  // Kontak resmi terpasang, jadi copy yang menyebut WhatsApp tidak lagi
   // diluruskan ke form konsultasi saat normalisasi.
   const normalized = normalizeLandingContent(null);
   assert.equal(normalized.hero.title, DEFAULT_LANDING_CONTENT.hero.title);
   assert.equal(normalized.contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
+  assert.equal(normalized.contact.instagram, OFFICIAL_INSTAGRAM_URL);
+  assert.equal(normalized.contact.tiktok, OFFICIAL_TIKTOK_URL);
   assert.match(normalized.cta.subtitle, /lewat WhatsApp/);
   assert.equal(normalizeLandingContent("x").hero.title, DEFAULT_LANDING_CONTENT.hero.title);
   const partial = normalizeLandingContent({ hero: { title: "Judul baru" } });
@@ -58,12 +65,6 @@ test("normalize sanitizes urls and whatsapp", () => {
     templates: [{ version: "v9", name: "X", demoUrl: "//evil.example" }],
   });
   assert.equal(content.contact.whatsapp, "6281234567890");
-  // Dokumen CMS lama yang nomor WhatsApp-nya masih kosong memakai nomor
-  // resmi, agar floating dan form CTA aktif tanpa simpan ulang.
-  assert.equal(
-    normalizeLandingContent({ contact: { whatsapp: "" } }).contact.whatsapp,
-    OFFICIAL_WHATSAPP_NUMBER
-  );
   // Field kontak yang tidak ada di dokumen lama jatuh ke dummy default,
   // tetapi string kosong yang disengaja tetap kosong.
   const noContact = normalizeLandingContent({});
@@ -184,11 +185,41 @@ test("batch 1: demo fiktif, dummy CMS dan klaim WhatsApp diluruskan", () => {
   assert.equal(content.templates[0].demoUrl, "/demo/taman-kaca");
   assert.deepEqual(content.testimonials.map((t) => t.name), ["C & D"]);
   assert.equal(content.contact.email, "");
-  assert.equal(content.contact.instagram, "");
+  // Handle lama era dummy diganti akun resmi, bukan dikosongkan.
+  assert.equal(content.contact.instagram, OFFICIAL_INSTAGRAM_URL);
+  assert.equal(content.contact.tiktok, OFFICIAL_TIKTOK_URL);
+  assert.equal(content.contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
   assert.equal(content.contact.address, "");
   assert.equal(content.partner.vendorPlans[0].price, "Rp 449.000");
   assert.equal(content.partner.sections[0].body, "Isi resmi.");
   assert.ok(
     DEFAULT_LANDING_CONTENT.templates.every((t) => t.demoUrl === `/demo/${t.version}`)
   );
+});
+
+test("kontak resmi konsisten: CMS kosong/lama jatuh ke resmi, nilai CMS lain dipertahankan", () => {
+  const empty = normalizeLandingContent({
+    contact: { whatsapp: "", instagram: "", tiktok: "" },
+  });
+  assert.equal(empty.contact.whatsapp, OFFICIAL_WHATSAPP_NUMBER);
+  assert.equal(empty.contact.instagram, OFFICIAL_INSTAGRAM_URL);
+  assert.equal(empty.contact.tiktok, OFFICIAL_TIKTOK_URL);
+  const oldHandles = normalizeLandingContent({
+    contact: {
+      instagram: "https://www.instagram.com/nimantra.id",
+      tiktok: "https://www.tiktok.com/@nimantra.id",
+    },
+  });
+  assert.equal(oldHandles.contact.instagram, OFFICIAL_INSTAGRAM_URL);
+  assert.equal(oldHandles.contact.tiktok, OFFICIAL_TIKTOK_URL);
+  const custom = normalizeLandingContent({
+    contact: {
+      whatsapp: "6281200000000",
+      instagram: "https://www.instagram.com/contoh.lain",
+      tiktok: "https://www.tiktok.com/@contoh.lain",
+    },
+  });
+  assert.equal(custom.contact.whatsapp, "6281200000000");
+  assert.equal(custom.contact.instagram, "https://www.instagram.com/contoh.lain");
+  assert.equal(custom.contact.tiktok, "https://www.tiktok.com/@contoh.lain");
 });

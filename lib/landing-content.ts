@@ -8,17 +8,20 @@
  * Semua default di bawah adalah DUMMY lengkap dan realistis yang diisi atas
  * permintaan pemilik agar tampilan landing utuh; pemilik merevisi
  * copywriting-nya sendiri dari CMS. Angka harga, komisi vendor, testimoni,
- * kontak/sosial, masa aktif, dan ketentuan di sini BUKAN fakta final —
- * ganti di CMS sebelum dipromosikan sebagai penawaran asli. Nomor WhatsApp
- * resmi Ulemika diberikan pemilik pada 2026-12-26 dan dipasang sebagai
- * default; nomor lain yang disimpan di CMS tetap dapat menggantikannya.
+ * masa aktif, dan ketentuan di sini BUKAN fakta final — ganti di CMS
+ * sebelum dipromosikan sebagai penawaran asli. Pengecualian: kontak resmi
+ * Ulemika di bawah (WhatsApp, Instagram, TikTok) diberikan pemilik pada
+ * 2026-12-26 dan menjadi default; CMS tetap dapat menggantinya.
  */
 
 import { sanitizeCmsBodyImages } from "./blog-seo.ts";
 import { isTemplateId } from "./templates.ts";
 
-/** Nomor WhatsApp resmi Ulemika (format internasional, tanpa tanda +). */
+/** Kontak resmi Ulemika dari pemilik (2026-12-26), satu sumber untuk
+ *  floating WhatsApp, form CTA, footer, dan halaman kontak. */
 export const OFFICIAL_WHATSAPP_NUMBER = "6285138863221";
+export const OFFICIAL_INSTAGRAM_URL = "https://www.instagram.com/ulemika.id";
+export const OFFICIAL_TIKTOK_URL = "https://www.tiktok.com/@ulemika.id";
 
 export type LandingTemplate = {
   version: string;
@@ -476,11 +479,11 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     },
   ],
   contact: {
-    // Nomor resmi dari pemilik; CMS dapat menggantinya bila nomor berubah.
+    // Kontak resmi Ulemika; CMS dapat menggantinya bila berubah.
     whatsapp: OFFICIAL_WHATSAPP_NUMBER,
     email: "",
-    instagram: "",
-    tiktok: "",
+    instagram: OFFICIAL_INSTAGRAM_URL,
+    tiktok: OFFICIAL_TIKTOK_URL,
     address: "",
     hours: "Senin–Sabtu · 09.00–21.00 WIB",
   },
@@ -802,7 +805,9 @@ function scrubDummyText(value: string): string {
 const DUMMY_CONTACT_VALUES = new Set([
   "halo@nimantra.id",
   "https://instagram.com/nimantra.id",
+  "https://www.instagram.com/nimantra.id",
   "https://tiktok.com/@nimantra.id",
+  "https://www.tiktok.com/@nimantra.id",
 ]);
 
 /** Jumlah template berubah 24 -> 22 saat V2/V3 dihapus (2026-12-24);
@@ -964,15 +969,16 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       };
     }),
     contact: {
-      // Dokumen CMS lama yang nomornya masih kosong memakai nomor resmi,
-      // agar floating WhatsApp dan form CTA langsung aktif tanpa simpan
-      // ulang. Nomor lain yang tersimpan di CMS tetap dipertahankan.
+      // Dokumen CMS lama yang kontaknya masih kosong memakai kontak
+      // resmi, agar floating WhatsApp, form CTA, footer, dan halaman
+      // kontak langsung aktif tanpa simpan ulang. Nilai lain yang
+      // tersimpan di CMS tetap dipertahankan.
       whatsapp:
         cleanText(contact.whatsapp, d.contact.whatsapp, 30).replace(/[^0-9]/g, "") ||
         d.contact.whatsapp,
       email: cleanText(contact.email, d.contact.email, 160),
-      instagram: cleanUrl(contact.instagram, d.contact.instagram),
-      tiktok: cleanUrl(contact.tiktok, d.contact.tiktok),
+      instagram: cleanUrl(contact.instagram, d.contact.instagram) || d.contact.instagram,
+      tiktok: cleanUrl(contact.tiktok, d.contact.tiktok) || d.contact.tiktok,
       address: cleanText(contact.address, d.contact.address, 300),
       hours: cleanText(contact.hours, d.contact.hours, 160),
     },
@@ -1144,8 +1150,11 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     (t) => !/\(contoh\)/i.test(`${t.name} ${t.detail} ${t.quote}`)
   );
   result.contact.email = scrubContactValue(result.contact.email);
-  result.contact.instagram = scrubContactValue(result.contact.instagram);
-  result.contact.tiktok = scrubContactValue(result.contact.tiktok);
+  // Handle lama era dummy diganti akun resmi Ulemika, bukan dikosongkan.
+  result.contact.instagram =
+    scrubContactValue(result.contact.instagram) || OFFICIAL_INSTAGRAM_URL;
+  result.contact.tiktok =
+    scrubContactValue(result.contact.tiktok) || OFFICIAL_TIKTOK_URL;
   if (/dummy/i.test(result.contact.address)) result.contact.address = "";
   result.about.story = scrubDummyText(result.about.story);
   for (const section of [...result.partner.sections, ...result.about.sections]) {

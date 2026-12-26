@@ -1058,8 +1058,8 @@ export default function LandingCmsPage() {
               helper="Format internasional tanpa tanda +, contoh 62812… Bila dikosongkan, nomor WhatsApp resmi Ulemika tetap dipakai."
             />
             <Field label="Email" value={content.contact.email} onChange={(v) => patch("contact", { ...content.contact, email: v })} placeholder="halo@contoh.id" />
-            <Field label="Instagram" value={content.contact.instagram} onChange={(v) => patch("contact", { ...content.contact, instagram: v })} placeholder="https://instagram.com/…" />
-            <Field label="TikTok" value={content.contact.tiktok} onChange={(v) => patch("contact", { ...content.contact, tiktok: v })} placeholder="https://tiktok.com/@…" />
+            <Field label="Instagram" value={content.contact.instagram} onChange={(v) => patch("contact", { ...content.contact, instagram: v })} placeholder="https://www.instagram.com/ulemika.id" />
+            <Field label="TikTok" value={content.contact.tiktok} onChange={(v) => patch("contact", { ...content.contact, tiktok: v })} placeholder="https://www.tiktok.com/@ulemika.id" />
             <Field label="Alamat" optional value={content.contact.address} onChange={(v) => patch("contact", { ...content.contact, address: v })} />
             <Field label="Jam operasional" optional value={content.contact.hours} onChange={(v) => patch("contact", { ...content.contact, hours: v })} placeholder="Senin–Sabtu 09.00–21.00 WIB" />
           </div>
