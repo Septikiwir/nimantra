@@ -418,3 +418,34 @@ test("tombol chat kartu tema memunculkan panel chat WhatsApp", () => {
   assert.match(widget, /if \(detail\?\.message\) setMessage\(detail\.message\);/);
   assert.match(widget, /setPanelRevealed\(true\);\s*setOpen\(true\);/);
 });
+
+test("teks sambutan panel chat WhatsApp diketik huruf demi huruf", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const widget = chrome.slice(
+    chrome.indexOf("const WA_GREETING"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  // Teks sambutan persis, satu sumber untuk animasi dan aria-label.
+  assert.match(
+    widget,
+    /const WA_GREETING =\s*"Halo! Selamat datang di Ulemika\. Chat kami untuk konsultasi tema dan paket undanganmu\.";/,
+  );
+  assert.match(widget, /aria-label=\{WA_GREETING\}/);
+  // Huruf muncul satu per satu setiap panel dibuka, dengan indikator
+  // mengetik sebelum huruf pertama dan kursor selama mengetik.
+  assert.match(widget, /function WaPanelGreeting\(\)/);
+  assert.match(widget, /<WaPanelGreeting \/>/);
+  assert.match(widget, /WA_GREETING\.slice\(0, typedCount\)/);
+  assert.match(widget, /styles\.waTypingDots/);
+  assert.match(widget, /styles\.waTypingCaret/);
+  assert.match(widget, /window\.setTimeout\(tick, 650\)/);
+  // Reduced-motion: teks utuh langsung, tanpa animasi ketik.
+  assert.match(widget, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+  assert.match(widget, /\? WA_GREETING\.length\s*: 0/);
+  // Tinggi bubble dicadangkan agar panel tidak melonjak saat mengetik;
+  // titik mengetik dan kursor punya animasinya sendiri.
+  assert.match(css, /\.waPanelBubble \{[^}]*min-height: calc\(1\.45em \* 3 \+ 20px\);/);
+  assert.match(css, /@keyframes waTypingBounce/);
+  assert.match(css, /@keyframes waCaretBlink/);
+});

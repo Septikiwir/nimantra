@@ -1394,6 +1394,63 @@ const WHATSAPP_ICON_PATH =
  * diambil dari konten CMS (default nomor resmi Ulemika) atau env lewat
  * useWhatsapp. Tombol chat di kartu tema juga memunculkan panel ini.
  */
+const WA_GREETING =
+  "Halo! Selamat datang di Ulemika. Chat kami untuk konsultasi tema dan paket undanganmu.";
+
+/**
+ * Bubble teks sambutan panel chat: diketik huruf demi huruf setiap panel
+ * muncul (komponen ini baru terpasang saat panel terbuka, jadi animasi
+ * terputar ulang tiap dibuka), diawali indikator mengetik sebentar dan
+ * jeda alami setelah tanda baca, supaya panel terasa benar-benar
+ * interaktif dan aktif seperti chat sungguhan. User yang memilih
+ * reduced-motion langsung melihat teks utuh tanpa animasi.
+ */
+function WaPanelGreeting() {
+  const [typedCount, setTypedCount] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? WA_GREETING.length
+      : 0,
+  );
+
+  useEffect(() => {
+    if (typedCount >= WA_GREETING.length) return;
+    let count = 0;
+    let timer = 0;
+    const tick = () => {
+      count += 1;
+      setTypedCount(count);
+      if (count >= WA_GREETING.length) return;
+      const ch = WA_GREETING[count - 1];
+      const delay = ch === "." || ch === "!" ? 280 : ch === "," ? 160 : 24;
+      timer = window.setTimeout(tick, delay);
+    };
+    timer = window.setTimeout(tick, 650);
+    return () => window.clearTimeout(timer);
+    // Hanya sekali saat bubble terpasang (panel dibuka).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <p className={styles.waPanelBubble} aria-label={WA_GREETING}>
+      {typedCount === 0 ? (
+        <span className={styles.waTypingDots} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : (
+        <span aria-hidden="true">
+          {WA_GREETING.slice(0, typedCount)}
+          {typedCount < WA_GREETING.length && (
+            <span className={styles.waTypingCaret} />
+          )}
+        </span>
+      )}
+    </p>
+  );
+}
+
 export function FloatingWhatsapp({
   content,
   lifted = false,
@@ -1501,10 +1558,7 @@ export function FloatingWhatsapp({
           </div>
           <div className={styles.waPanelBody}>
             <span className={styles.waPanelDay}>HARI INI</span>
-            <p className={styles.waPanelBubble}>
-              Halo! Selamat datang di Ulemika. Chat kami untuk konsultasi tema
-              dan paket undanganmu.
-            </p>
+            <WaPanelGreeting />
           </div>
           <form
             className={styles.waPanelForm}

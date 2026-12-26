@@ -3296,6 +3296,10 @@
 .waPanelBubble {
   margin: 0;
   max-width: 88%;
+  /* Tinggi tiga baris teks sambutan dicadangkan sejak awal agar panel
+     tidak melonjak selama animasi ketik huruf demi huruf berjalan. */
+  min-height: calc(1.45em * 3 + 20px);
+  box-sizing: border-box;
   background: var(--rm-white);
   color: var(--rm-neutral-80);
   font-size: 0.9375rem;
@@ -3304,6 +3308,71 @@
   padding: 10px 14px;
   border-radius: 4px 14px 14px 14px;
   box-shadow: 0 1px 2px rgba(2, 29, 85, 0.1);
+}
+
+/* Indikator "sedang mengetik" sebelum huruf pertama teks sambutan. */
+.waTypingDots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 7px 2px;
+}
+
+.waTypingDots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--rm-slate-300);
+  animation: waTypingBounce 1s ease-in-out infinite;
+}
+
+.waTypingDots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.waTypingDots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes waTypingBounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* Kursor berkedip mengikuti huruf terakhir selama teks diketik. */
+.waTypingCaret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--rm-blue-600);
+  animation: waCaretBlink 0.8s steps(1) infinite;
+}
+
+@keyframes waCaretBlink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waTypingDots i,
+  .waTypingCaret {
+    animation: none;
+  }
 }
 
 .waPanelForm {
