@@ -266,7 +266,7 @@ test("navbar: Platform di-take out, Katalog di kiri Harga ke halaman katalog", (
   assert.doesNotMatch(mobile, /label="Platform"/);
 });
 
-test("floating WhatsApp kiri bawah: pil Gratis Konsultasi, panel chat, kirim ke wa.me", () => {
+test("floating WhatsApp kanan bawah: pil Gratis Konsultasi, panel chat, kirim ke wa.me", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
   // Widget ada dan dipasang di chrome publik (footer bersama semua halaman).
@@ -279,16 +279,54 @@ test("floating WhatsApp kiri bawah: pil Gratis Konsultasi, panel chat, kirim ke 
   assert.match(chrome, /window\.open\(waHref\(text\), "_blank", "noopener,noreferrer"\)/);
   // Nomor dari CMS/env saja: tanpa nomor widget tidak tampil, tidak ada
   // nomor karangan yang tertanam di komponen.
-  assert.match(chrome, /if \(!whatsapp\) return null;/);
+  assert.match(chrome, /if \(!whatsapp \|\| !revealed\) return null;/);
   const widget = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
     chrome.indexOf("export function LandingFooter"),
   );
   assert.doesNotMatch(widget, /wa\.me\/\d|62\d{8,}/);
-  // Posisi pojok kiri bawah, bukan kanan.
+  // Posisi pojok kanan bawah, bukan kiri; panel rata kanan di atas pil.
   const wrap = css.slice(css.indexOf(".waFloatWrap {"), css.indexOf(".waFloat {"));
   assert.match(wrap, /position: fixed;/);
-  assert.match(wrap, /left: 20px;/);
+  assert.match(wrap, /right: 20px;/);
   assert.match(wrap, /bottom: 20px;/);
-  assert.doesNotMatch(wrap, /right:/);
+  assert.match(wrap, /align-items: flex-end;/);
+  assert.doesNotMatch(wrap, /left:/);
+  // Mobile tetap kanan bawah.
+  assert.match(css, /@media \(max-width: 720px\) \{\s*\.waFloatWrap \{\s*right: 16px;/);
+});
+
+test("floating WhatsApp: muncul setelah aksi user, ada di demo, tidak di undangan live", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
+  const widget = chrome.slice(
+    chrome.indexOf("export function FloatingWhatsapp"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  // Tersembunyi sampai aksi pertama: scroll bermakna, wheel, sentuh,
+  // klik, atau keyboard. Panel tidak pernah terbuka sendiri.
+  assert.match(widget, /const \[revealed, setRevealed\] = useState\(false\);/);
+  assert.match(widget, /window\.scrollY > 80/);
+  for (const ev of ["scroll", "wheel", "touchmove", "pointerdown", "keydown"]) {
+    assert.match(widget, new RegExp(`addEventListener\\("${ev}"`));
+  }
+  assert.match(widget, /if \(!whatsapp \|\| !revealed\) return null;/);
+  assert.doesNotMatch(widget, /setOpen\(true\)/);
+  // Animasi masuk halus backwards (bukan both) + reduced motion.
+  assert.match(css, /animation: waFloatIn 0\.35s ease-out backwards;/);
+  assert.doesNotMatch(css, /waFloatIn[^;]*both/);
+  // Semua halaman publik lewat LandingFooter bersama.
+  for (const page of ["app/LandingClient.tsx", "app/katalog/page.tsx", "app/vendor/page.tsx", "app/blog/page.tsx", "app/blog/[slug]/page.tsx", "app/about-us/page.tsx", "app/contact-us/page.tsx"]) {
+    const src = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
+    assert.match(src, /<LandingFooter content=\{content\} \/>/, page);
+  }
+  // Halaman demo: floating tampil, diangkat di atas banner contoh.
+  const demo = readFileSync(new URL("../app/demo/[template]/page.tsx", import.meta.url), "utf8");
+  assert.match(demo, /<FloatingWhatsapp content=\{content\} lifted \/>/);
+  assert.match(css, /\.waFloatWrap\.waFloatLifted \{[^}]*bottom: 80px;/);
+  // Halaman undangan live pelanggan: tidak ada floating WhatsApp.
+  for (const page of ["app/[slug]/[template]/page.tsx", "app/fizah-hanif/page.tsx"]) {
+    const src = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /FloatingWhatsapp|waFloat|Gratis Konsultasi/, page);
+  }
 });

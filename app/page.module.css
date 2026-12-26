@@ -3085,17 +3085,56 @@
   to { stroke-dashoffset: 0; }
 }
 
-/* Floating WhatsApp pojok kiri bawah + panel chat */
+/* Floating WhatsApp pojok kanan bawah + panel chat. Muncul setelah aksi
+   pertama user dengan animasi masuk halus (backwards, bukan both). */
 .waFloatWrap {
+  /* Variabel didefinisikan sendiri agar widget tampil benar juga di
+     halaman demo yang tidak memakai wrapper .root landing. */
+  --rm-beige-100: #f7f5f2;
+  --rm-white: #ffffff;
+  --rm-neutral-80: #1e1919;
+  --rm-slate-300: #555c69;
+  --rm-blue-800: #0139a8;
+  --rm-blue-700: #0148d2;
+  --rm-blue-600: #0156fc;
+  --rm-blue-500: #2b58fc;
+  --rm-blue-300: #80aafd;
+  --rm-blue-100: #ccddfe;
+  --font-ui: var(--font-plus-jakarta-sans), Arial, sans-serif;
   position: fixed;
-  left: 20px;
+  right: 20px;
   bottom: 20px;
   z-index: 45;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 12px;
   font-family: var(--font-ui);
+  animation: waFloatIn 0.35s ease-out backwards;
+}
+
+@keyframes waFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Di halaman demo, naik di atas banner contoh dan tombol musik kanan
+   bawah (bottom 20px + tinggi 48px) agar tidak bertabrakan. */
+.waFloatWrap.waFloatLifted {
+  bottom: 80px;
+  z-index: 60;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waFloatWrap {
+    animation: none;
+  }
 }
 
 .waFloat {
@@ -3304,7 +3343,7 @@
 
 @media (max-width: 720px) {
   .waFloatWrap {
-    left: 16px;
+    right: 16px;
     bottom: 16px;
   }
 
