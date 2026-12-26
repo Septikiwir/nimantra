@@ -21,3 +21,40 @@ export function openWhatsappPanel(message?: string) {
     }),
   );
 }
+
+/**
+ * Penanda panel chat sudah pernah muncul dalam sesi ini.
+ *
+ * Setiap halaman publik memasang FloatingWhatsapp-nya sendiri, jadi
+ * state React saja tidak cukup: tanpa penanda bersama, panel yang
+ * sudah muncul (dan ditutup) di satu halaman akan muncul otomatis
+ * lagi begitu user pindah halaman lewat navbar/footer atau membuka
+ * halaman template/demo. Penanda disimpan di sessionStorage agar
+ * bertahan antarhalaman selama tab/sesi yang sama — sesi baru
+ * (tab dibuka lagi) panel boleh muncul otomatis sekali lagi.
+ * Variabel modul menjadi cadangan untuk navigasi sisi klien bila
+ * sessionStorage tidak tersedia.
+ */
+export const WHATSAPP_PANEL_AUTO_SHOWN_KEY = "ulemika:wa-panel-auto-shown";
+
+let autoShownInMemory = false;
+
+export function hasWhatsappPanelAutoShown(): boolean {
+  if (autoShownInMemory) return true;
+  try {
+    return window.sessionStorage.getItem(WHATSAPP_PANEL_AUTO_SHOWN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markWhatsappPanelAutoShown() {
+  autoShownInMemory = true;
+  try {
+    window.sessionStorage.setItem(WHATSAPP_PANEL_AUTO_SHOWN_KEY, "1");
+  } catch {
+    // Tanpa sessionStorage penanda hanya hidup selama navigasi
+    // sisi klien dalam tab ini; panel tetap tidak muncul berulang
+    // selama user tidak memuat ulang halaman secara penuh.
+  }
+}
