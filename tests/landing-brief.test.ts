@@ -320,14 +320,14 @@ test("floating WhatsApp: pil langsung muncul, panel setelah aksi user, ada di de
   // Pil langsung muncul tanpa menunggu aksi; yang menunggu aksi
   // pertama (scroll bermakna, wheel, sentuh, klik, atau keyboard)
   // adalah panel chat dalam keadaan terbuka.
-  assert.match(widget, /const \[panelRevealed, setPanelRevealed\] = useState\(false\);/);
+  assert.match(widget, /const \[panelRevealed, setPanelRevealed\] = useState\(\s*\(\) => typeof window !== "undefined" && hasWhatsappPanelAutoShown\(\),\s*\);/);
   assert.match(widget, /if \(!whatsapp\) return null;/);
   assert.doesNotMatch(widget, /!panelRevealed\) return null/);
   assert.match(widget, /window\.scrollY > 80/);
   for (const ev of ["scroll", "wheel", "touchmove", "pointerdown", "keydown"]) {
     assert.match(widget, new RegExp(`addEventListener\\("${ev}"`));
   }
-  assert.match(widget, /const reveal = \(\) => \{\s*setPanelRevealed\(true\);\s*setOpen\(true\);\s*\};/);
+  assert.match(widget, /const reveal = \(\) => \{[\s\S]*?markWhatsappPanelAutoShown\(\);\s*setPanelRevealed\(true\);\s*setOpen\(true\);\s*\};/);
   // Klik pada pil sendiri langsung ke WhatsApp, tidak ikut
   // memunculkan panel; listener klik tidak once agar klik berikutnya
   // di tempat lain tetap memunculkan panel.
@@ -416,7 +416,52 @@ test("tombol chat kartu tema memunculkan panel chat WhatsApp", () => {
   );
   assert.match(widget, /addEventListener\(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel\)/);
   assert.match(widget, /if \(detail\?\.message\) setMessage\(detail\.message\);/);
-  assert.match(widget, /setPanelRevealed\(true\);\s*setOpen\(true\);/);
+  assert.match(widget, /markWhatsappPanelAutoShown\(\);\s*setPanelRevealed\(true\);\s*setOpen\(true\);/);
+});
+
+test("panel chat WhatsApp hanya muncul otomatis sekali per sesi", () => {
+  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const bridge = readFileSync(new URL("../lib/wa-panel.ts", import.meta.url), "utf8");
+  const widget = chrome.slice(
+    chrome.indexOf("export function FloatingWhatsapp"),
+    chrome.indexOf("export function LandingFooter"),
+  );
+  // Penanda bersama antarhalaman hidup di sessionStorage, bukan
+  // hanya state React per halaman — inilah yang mencegah panel
+  // muncul lagi saat pindah halaman lewat navbar/footer atau
+  // membuka halaman template/demo dalam sesi yang sama.
+  assert.match(bridge, /WHATSAPP_PANEL_AUTO_SHOWN_KEY = "ulemika:wa-panel-auto-shown"/);
+  assert.match(bridge, /window\.sessionStorage\.getItem\(WHATSAPP_PANEL_AUTO_SHOWN_KEY\) === "1"/);
+  assert.match(bridge, /window\.sessionStorage\.setItem\(WHATSAPP_PANEL_AUTO_SHOWN_KEY, "1"\)/);
+  assert.match(bridge, /export function hasWhatsappPanelAutoShown/);
+  assert.match(bridge, /export function markWhatsappPanelAutoShown/);
+  // Effect memeriksa penanda sebelum memasang listener aksi pertama:
+  // bila sudah pernah muncul di sesi ini, listener tidak dipasang
+  // dan panel tidak terbuka sendiri di halaman baru (termasuk
+  // mendarat lewat anchor dengan scrollY sudah > 80).
+  const effect = widget.slice(
+    widget.indexOf("useEffect(() => {"),
+    widget.indexOf("// Tombol chat di kartu tema"),
+  );
+  assert.ok(
+    effect.indexOf("hasWhatsappPanelAutoShown()") >= 0 &&
+      effect.indexOf("hasWhatsappPanelAutoShown()") <
+        effect.indexOf('addEventListener("scroll"'),
+  );
+  assert.match(effect, /if \(hasWhatsappPanelAutoShown\(\)\) return;/);
+  // State awal juga dibaca dari penanda sesi, jadi halaman baru
+  // dalam sesi yang sama langsung tahu panel sudah pernah muncul.
+  assert.match(widget, /useState\(\s*\(\) => typeof window !== "undefined" && hasWhatsappPanelAutoShown\(\),\s*\)/);
+  // Kemunculan otomatis menandai sesi sebelum panel dibuka, dan
+  // pembukaan manual dari tombol kartu tema juga menandainya.
+  assert.match(widget, /markWhatsappPanelAutoShown\(\);\s*setPanelRevealed\(true\);\s*setOpen\(true\);/g);
+  assert.equal(
+    (widget.match(/markWhatsappPanelAutoShown\(\);/g) || []).length,
+    2,
+  );
+  // Pil Gratis Konsultasi tetap langsung tampil di setiap halaman.
+  assert.match(widget, /if \(!whatsapp\) return null;/);
+  assert.match(widget, /data-wa-pill="true"/);
 });
 
 test("teks sambutan panel chat WhatsApp diketik huruf demi huruf", () => {

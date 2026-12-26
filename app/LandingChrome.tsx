@@ -11,6 +11,8 @@ import {
 } from "@/lib/lead-validation";
 import { publicSignupEnabled } from "@/lib/onboarding";
 import {
+  hasWhatsappPanelAutoShown,
+  markWhatsappPanelAutoShown,
   OPEN_WHATSAPP_PANEL_EVENT,
   type OpenWhatsappPanelDetail,
 } from "@/lib/wa-panel";
@@ -1465,15 +1467,27 @@ export function FloatingWhatsapp({
   // Pil "Gratis Konsultasi!" langsung tampil sejak halaman dibuka.
   // Panel chat muncul terbuka hanya setelah user beraksi
   // (scroll/klik/sentuh/keyboard), supaya tidak mengganggu flow awal
-  // halaman maupun cover demo. Sekali ditutup user, tidak terbuka lagi
-  // sendiri — hanya tombol chat kartu tema yang membukanya lagi.
-  const [panelRevealed, setPanelRevealed] = useState(false);
+  // halaman maupun cover demo. Kemunculan otomatis itu hanya sekali
+  // per sesi: penandanya disimpan di sessionStorage (lib/wa-panel),
+  // jadi pindah halaman lewat navbar/footer atau membuka halaman
+  // template/demo tidak memunculkannya lagi, walau komponen ini
+  // terpasang ulang di halaman baru. Sekali ditutup user, panel hanya
+  // dibuka lagi oleh tombol chat kartu tema.
+  const [panelRevealed, setPanelRevealed] = useState(
+    () => typeof window !== "undefined" && hasWhatsappPanelAutoShown(),
+  );
   const panelId = useId();
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!whatsapp || panelRevealed) return;
+    // Sudah pernah muncul otomatis di sesi ini (halaman mana pun):
+    // jangan pasang listener aksi pertama sama sekali.
+    if (hasWhatsappPanelAutoShown()) return;
     const reveal = () => {
+      // Tandai sebelum membuka, agar navigasi berikutnya dalam sesi
+      // yang sama tidak memunculkan panel ini lagi secara otomatis.
+      markWhatsappPanelAutoShown();
       setPanelRevealed(true);
       setOpen(true);
     };
@@ -1510,6 +1524,9 @@ export function FloatingWhatsapp({
     const onOpenPanel = (e: Event) => {
       const detail = (e as CustomEvent<OpenWhatsappPanelDetail>).detail;
       if (detail?.message) setMessage(detail.message);
+      // User sudah melihat panel lewat tombol kartu tema, jadi
+      // kemunculan otomatis tidak perlu terjadi lagi di sesi ini.
+      markWhatsappPanelAutoShown();
       setPanelRevealed(true);
       setOpen(true);
       window.setTimeout(() => {
