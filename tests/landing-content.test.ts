@@ -7,6 +7,7 @@ import {
   OFFICIAL_WHATSAPP_NUMBER,
   normalizeLandingContent,
 } from "../lib/landing-content.ts";
+import { computeRoundedCompareAt, resolveTemplateCategory } from "../lib/templates.ts";
 
 test("dummy defaults are complete, realistic, and marked for CMS revision", () => {
   const d = DEFAULT_LANDING_CONTENT;
@@ -259,4 +260,35 @@ test("harga katalog per kategori memiliki default yang benar dan dapat diedit le
     edited.catalogPrices.Mewah,
     DEFAULT_LANDING_CONTENT.catalogPrices.Mewah
   );
+
+  assert.equal(computeRoundedCompareAt(99000, 20), 124000);
+  assert.equal(computeRoundedCompareAt(149000, 25), 199000);
+  assert.equal(computeRoundedCompareAt(199000, 30), 285000);
+  assert.equal(computeRoundedCompareAt(249000, 40), 415000);
+  assert.equal(computeRoundedCompareAt(150000, 0), 0);
+  assert.equal(computeRoundedCompareAt(0, 20), 0);
+});
+
+test("kategori katalog template dapat diatur lewat CMS dan aman terhadap nilai tidak dikenal", () => {
+  assert.equal(resolveTemplateCategory({ version: "pastel-seoul" }), "Minimalis");
+  assert.equal(
+    resolveTemplateCategory({ version: "pastel-seoul", category: "Mewah" }),
+    "Mewah"
+  );
+  assert.equal(
+    resolveTemplateCategory({ version: "pastel-seoul", category: "Kategori Palsu" }),
+    "Minimalis"
+  );
+
+  const edited = normalizeLandingContent({
+    templates: [
+      { version: "pastel-seoul", name: "Pastel Seoul", category: "Mewah" },
+      { version: "editorial-gading", name: "Editorial Gading", category: "Kategori Ngawur" },
+    ],
+  });
+  const pastel = edited.templates.find((t) => t.version === "pastel-seoul");
+  const gading = edited.templates.find((t) => t.version === "editorial-gading");
+  assert.equal(pastel?.category, "Mewah");
+  assert.equal(gading?.category, undefined);
+  assert.equal(resolveTemplateCategory(gading!), "Minimalis");
 });

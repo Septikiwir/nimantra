@@ -16,10 +16,12 @@ import Link from "next/link";
 import type { LandingTemplate } from "@/lib/landing-content";
 import {
   CATALOG_CATEGORIES,
+  CATALOG_CATEGORY_PRICE,
   formatRupiah,
   getTemplateMeta,
   isCatalogCategory,
   parseCatalogCategoryQuery,
+  resolveTemplateCategory,
   templateCatalogPrice,
   templateSupportsNoPhoto,
   templateSupportsPhoto,
@@ -107,16 +109,14 @@ export default function CatalogGrid({
     const counts = new Map<string, number>();
     for (const cat of CATALOG_CATEGORIES) counts.set(cat, 0);
     for (const tpl of photoFiltered) {
-      const meta = getTemplateMeta(tpl.version);
-      if (!meta) continue;
-      counts.set(meta.category, (counts.get(meta.category) ?? 0) + 1);
+      const cat = resolveTemplateCategory(tpl);
+      counts.set(cat, (counts.get(cat) ?? 0) + 1);
     }
     return counts;
   }, [photoFiltered]);
 
   const filtered = photoFiltered.filter((tpl) => {
-    const meta = getTemplateMeta(tpl.version);
-    return meta?.category === active;
+    return resolveTemplateCategory(tpl) === active;
   });
   const shown = limit ? filtered.slice(0, limit) : filtered;
   const isNoPhoto = photoMode === "no-photo";
@@ -133,8 +133,18 @@ export default function CatalogGrid({
 
   const handlePhotoModeChange = (nextMode: CatalogPhotoMode) => {
     setPhotoMode(nextMode);
-    if (nextMode === "no-photo" && active === "Sinematik Video") {
-      setActive(DEFAULT_CATEGORY);
+    const nextCounts = new Map<string, number>();
+    for (const cat of CATALOG_CATEGORIES) nextCounts.set(cat, 0);
+    for (const tpl of templates) {
+      if (!matchesPhotoMode(tpl, nextMode)) continue;
+      const cat = resolveTemplateCategory(tpl);
+      nextCounts.set(cat, (nextCounts.get(cat) ?? 0) + 1);
+    }
+    if ((nextCounts.get(active) ?? 0) === 0) {
+      const firstAvailable =
+        CATALOG_CATEGORIES.find((cat) => (nextCounts.get(cat) ?? 0) > 0) ??
+        DEFAULT_CATEGORY;
+      setActive(firstAvailable);
     }
   };
 
@@ -197,11 +207,13 @@ export default function CatalogGrid({
       <div className={styles.templateGrid} data-cols={adaptiveCols}>
         {shown.map((tpl, i) => {
           const meta = getTemplateMeta(tpl.version);
-          const category = meta?.category ?? DEFAULT_CATEGORY;
+          const category = resolveTemplateCategory(tpl);
           const price =
             catalogPrices && isCatalogCategory(category)
               ? catalogPrices[category]
-              : templateCatalogPrice(tpl.version);
+              : isCatalogCategory(category)
+                ? CATALOG_CATEGORY_PRICE[category]
+                : templateCatalogPrice(tpl.version);
           const hasDiscount = price.discountPercent > 0 && price.compareAt > price.price;
           const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
           const canNoPhoto = meta ? templateSupportsNoPhoto(meta) : false;

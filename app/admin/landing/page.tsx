@@ -16,10 +16,12 @@ import {
 } from "@/lib/landing-cms-pages";
 import {
   CATALOG_CATEGORIES,
-  TEMPLATES,
+  computeRoundedCompareAt,
   formatRupiah,
   getTemplateMeta,
   isCatalogCategory,
+  photoRequirementLabel,
+  resolveTemplateCategory,
   templateLabel,
   type CatalogCategory,
 } from "@/lib/templates";
@@ -420,6 +422,7 @@ function LandingCmsPageInner() {
   const [savedOnce, setSavedOnce] = useState(false);
   const [baseline, setBaseline] = useState<LandingContent>(DEFAULT_LANDING_CONTENT);
   const [templateQuery, setTemplateQuery] = useState("");
+  const [templateCategoryFilter, setTemplateCategoryFilter] = useState<"Semua" | CatalogCategory>("Semua");
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(
     DEFAULT_OPEN_SECTIONS
   );
@@ -720,12 +723,14 @@ function LandingCmsPageInner() {
         >
           {CATALOG_CATEGORIES.map((category: CatalogCategory) => {
             const entry = content.catalogPrices[category];
-            const themeCount = TEMPLATES.filter((t) => t.category === category).length;
+            const themeCount = content.templates.filter(
+              (t) => resolveTemplateCategory(t) === category
+            ).length;
             const hasDiscount = entry.discountPercent > 0 && entry.compareAt > entry.price;
-            const autoDiscount =
-              entry.compareAt > entry.price && entry.compareAt > 0
-                ? Math.min(99, Math.max(1, Math.round(((entry.compareAt - entry.price) / entry.compareAt) * 100)))
-                : 0;
+            const roundedAutoCompareAt = computeRoundedCompareAt(
+              entry.price,
+              entry.discountPercent
+            );
 
             const updatePriceField = (patchEntry: Partial<typeof entry>) =>
               patch("catalogPrices", {
@@ -734,17 +739,19 @@ function LandingCmsPageInner() {
               });
 
             return (
-              <ItemBox
-                key={category}
-                title={`${category} (${themeCount} tema)`}
-              >
-                <div className="flex items-center justify-between gap-2 flex-wrap px-3 py-2 rounded-xl bg-white border border-[var(--color-admin-border)]">
-                  <span className="text-xs font-medium text-admin-text-sub">
-                    Pratinjau tampilan di kartu katalog:
-                  </span>
-                  <div className="flex items-center gap-2">
+              <div key={category} className="admin-price-card">
+                <div className="admin-price-head">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <strong className="text-[15px] font-bold text-[#0b1b3a]">
+                      {category}
+                    </strong>
+                    <span className="admin-badge admin-badge-blue">
+                      {themeCount} tema
+                    </span>
+                  </div>
+                  <div className="admin-price-preview">
                     {hasDiscount && (
-                      <span className="admin-badge admin-badge-amber">
+                      <span className="admin-badge admin-badge-amber" style={{ fontSize: "0.7rem", padding: "0.12rem 0.5rem" }}>
                         DISC. {entry.discountPercent}%
                       </span>
                     )}
@@ -758,59 +765,81 @@ function LandingCmsPageInner() {
                     </strong>
                   </div>
                 </div>
-                <div style={grid}>
+
+                <div className="admin-price-grid">
                   <Field
                     label="Harga jual (Rp)"
                     value={String(entry.price)}
                     placeholder="99000"
                     helper={`Tampil: ${formatRupiah(entry.price)}`}
-                    onChange={(v) =>
+                    onChange={(v) => {
+                      const nextPrice = Math.min(
+                        50_000_000,
+                        Number(v.replace(/[^0-9]/g, "")) || 0
+                      );
                       updatePriceField({
-                        price: Math.min(50_000_000, Number(v.replace(/[^0-9]/g, "")) || 0),
-                      })
-                    }
+                        price: nextPrice,
+                        compareAt: computeRoundedCompareAt(
+                          nextPrice,
+                          entry.discountPercent
+                        ),
+                      });
+                    }}
                   />
                   <Field
-                    label="Harga coret / asli (Rp)"
-                    value={String(entry.compareAt)}
-                    placeholder="124000"
-                    helper="Isi 0 jika tidak ingin menampilkan harga coret."
-                    onChange={(v) =>
+                    label="Diskon (%)"
+                    value={String(entry.discountPercent)}
+                    placeholder="20"
+                    helper="Isi 0 untuk menyembunyikan diskon."
+                    onChange={(v) => {
+                      const nextDiscount = Math.min(
+                        99,
+                        Number(v.replace(/[^0-9]/g, "")) || 0
+                      );
                       updatePriceField({
-                        compareAt: Math.min(50_000_000, Number(v.replace(/[^0-9]/g, "")) || 0),
-                      })
-                    }
+                        discountPercent: nextDiscount,
+                        compareAt: computeRoundedCompareAt(
+                          entry.price,
+                          nextDiscount
+                        ),
+                      });
+                    }}
                   />
                   <div style={{ display: "grid", gap: "0.4rem" }}>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="admin-label">Diskon tampil (%)</span>
-                      {autoDiscount > 0 && autoDiscount !== entry.discountPercent && (
-                        <button
-                          type="button"
-                          className="text-xs font-semibold text-[#0156fc] hover:underline bg-transparent border-0 cursor-pointer p-0"
-                          onClick={() => updatePriceField({ discountPercent: autoDiscount })}
-                        >
-                          Hitung otomatis ({autoDiscount}%)
-                        </button>
-                      )}
+                      <span className="admin-label">Harga coret (Rp)</span>
+                      {entry.discountPercent > 0 &&
+                        entry.compareAt !== roundedAutoCompareAt && (
+                          <button
+                            type="button"
+                            className="text-xs font-semibold text-[#0156fc] hover:underline bg-transparent border-0 cursor-pointer p-0"
+                            onClick={() =>
+                              updatePriceField({ compareAt: roundedAutoCompareAt })
+                            }
+                          >
+                            Reset ({formatRupiah(roundedAutoCompareAt)})
+                          </button>
+                        )}
                     </div>
                     <input
                       className="admin-input"
-                      value={String(entry.discountPercent)}
-                      placeholder="20"
+                      value={String(entry.compareAt)}
+                      placeholder="124000"
                       onChange={(e) =>
                         updatePriceField({
-                          discountPercent: Math.min(
-                            99,
+                          compareAt: Math.min(
+                            50_000_000,
                             Number(e.target.value.replace(/[^0-9]/g, "")) || 0
                           ),
                         })
                       }
                     />
-                    <span className="admin-helper">Isi 0 untuk menyembunyikan badge DISC.</span>
+                    <span className="admin-helper">
+                      Terisi &amp; digenapkan otomatis ke Rp1.000 saat harga/diskon diubah.
+                    </span>
                   </div>
                 </div>
-              </ItemBox>
+              </div>
             );
           })}
         </Section>
@@ -865,7 +894,7 @@ function LandingCmsPageInner() {
                   : undefined
               }
             >
-              <div style={grid}>
+              <div className="admin-price-grid">
                 <Field
                   label="Nama paket"
                   value={pkg.name}
@@ -973,7 +1002,7 @@ function LandingCmsPageInner() {
           show={activePage === "katalog"}
           title="Katalog Template"
           badge={`${content.templates.length} template`}
-          description="Atur nama jual dan label tiap template yang tampil di Homepage dan /katalog."
+          description="Atur nama jual, kategori, dan label tiap template yang tampil di Homepage dan /katalog."
           action={
             <Link
               href="/admin/landing?page=landing#landing-catalog-prices"
@@ -983,29 +1012,69 @@ function LandingCmsPageInner() {
             </Link>
           }
         >
-          <Field
-            label="Cari template"
-            value={templateQuery}
-            onChange={setTemplateQuery}
-            placeholder="Ketik nama template, contoh: Taman"
-            helper="Klik nama template untuk mengubah nama jual atau labelnya."
-          />
+          <div style={grid}>
+            <Field
+              label="Cari template"
+              value={templateQuery}
+              onChange={setTemplateQuery}
+              placeholder="Ketik nama template, contoh: Taman"
+              helper="Klik nama template untuk mengubah nama jual, kategori, atau labelnya."
+            />
+            <label style={{ display: "grid", gap: "0.4rem" }}>
+              <span className="admin-label">Saring per kategori</span>
+              <select
+                className="admin-input"
+                value={templateCategoryFilter}
+                aria-label="Saring template per kategori"
+                onChange={(e) =>
+                  setTemplateCategoryFilter(e.target.value as "Semua" | CatalogCategory)
+                }
+              >
+                <option value="Semua">
+                  Semua Kategori ({content.templates.length})
+                </option>
+                {CATALOG_CATEGORIES.map((cat) => {
+                  const count = content.templates.filter(
+                    (t) => resolveTemplateCategory(t) === cat
+                  ).length;
+                  return (
+                    <option key={cat} value={cat}>
+                      {cat} ({count})
+                    </option>
+                  );
+                })}
+              </select>
+              <span className="admin-helper">
+                Kategori menentukan tab filter dan tarif tema di katalog publik.
+              </span>
+            </label>
+          </div>
           {content.templates
-            .map((tpl, i) => ({ tpl, i }))
-            .filter(({ tpl }) =>
-              `${tpl.name} ${templateLabel(tpl.version)}`
+            .map((tpl, i) => ({
+              tpl,
+              i,
+              category: resolveTemplateCategory(tpl),
+            }))
+            .filter(({ tpl, category }) => {
+              const catMatch =
+                templateCategoryFilter === "Semua" ||
+                category === templateCategoryFilter;
+              if (!catMatch) return false;
+              const q = templateQuery.trim().toLowerCase();
+              if (!q) return true;
+              return `${tpl.name} ${templateLabel(tpl.version)} ${category}`
                 .toLowerCase()
-                .includes(templateQuery.trim().toLowerCase())
-            )
-            .map(({ tpl, i }) => {
+                .includes(q);
+            })
+            .map(({ tpl, i, category }) => {
               const meta = getTemplateMeta(tpl.version);
-              const category = meta?.category;
-              const priceEntry =
-                category && isCatalogCategory(category)
-                  ? content.catalogPrices[category]
-                  : null;
+              const priceEntry = isCatalogCategory(category)
+                ? content.catalogPrices[category]
+                : null;
               const priceLabel = priceEntry ? formatRupiah(priceEntry.price) : "";
               const demoPath = `/demo/${tpl.version}`;
+              const isOverridden =
+                Boolean(meta?.category) && meta?.category !== category;
               const cardTitle = [
                 tpl.name || templateLabel(tpl.version),
                 category,
@@ -1021,7 +1090,7 @@ function LandingCmsPageInner() {
                   collapsible
                   defaultOpen={false}
                 >
-                  <div style={grid}>
+                  <div className="admin-price-grid">
                     <Field
                       label="Nama jual template"
                       value={tpl.name}
@@ -1034,6 +1103,58 @@ function LandingCmsPageInner() {
                         )
                       }
                     />
+                    <label style={{ display: "grid", gap: "0.4rem" }}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="admin-label">Kategori katalog</span>
+                        {isOverridden && meta?.category && (
+                          <button
+                            type="button"
+                            className="text-xs font-semibold text-[#0156fc] hover:underline bg-transparent border-0 cursor-pointer p-0"
+                            onClick={() =>
+                              patch(
+                                "templates",
+                                content.templates.map((t, j) =>
+                                  j === i
+                                    ? {
+                                        ...t,
+                                        category: isCatalogCategory(meta.category)
+                                          ? meta.category
+                                          : undefined,
+                                      }
+                                    : t
+                                )
+                              )
+                            }
+                          >
+                            Default ({meta.category})
+                          </button>
+                        )}
+                      </div>
+                      <select
+                        className="admin-input"
+                        value={category}
+                        aria-label={`Kategori template ${tpl.name || tpl.version}`}
+                        onChange={(e) => {
+                          const nextCat = e.target.value;
+                          if (!isCatalogCategory(nextCat)) return;
+                          patch(
+                            "templates",
+                            content.templates.map((t, j) =>
+                              j === i ? { ...t, category: nextCat } : t
+                            )
+                          );
+                        }}
+                      >
+                        {CATALOG_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat} — {formatRupiah(content.catalogPrices[cat].price)}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="admin-helper">
+                        Mengikuti harga &amp; filter tab {category}.
+                      </span>
+                    </label>
                     <Field
                       label="Label promo"
                       optional
@@ -1047,13 +1168,20 @@ function LandingCmsPageInner() {
                         )
                       }
                       placeholder="Contoh: Populer atau Baru"
-                      helper="Catatan: badge 'Baru' otomatis hanya berlaku untuk rilisan batch terbaru."
+                      helper="Badge 'Baru' otomatis hanya untuk rilisan terbaru."
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2 flex-wrap pt-1 text-xs text-admin-text-sub">
                     <span>
-                      Kategori: <strong>{category || "Minimalis"}</strong>
-                      {priceLabel ? ` · Harga aktif ${priceLabel}` : ""}
+                      Sifat tema:{" "}
+                      <strong>
+                        {meta ? photoRequirementLabel(meta.photoRequirement) : "Standar"}
+                      </strong>
+                      {meta?.photoRequirement === "required"
+                        ? " (khusus mode Dengan Foto)"
+                        : meta?.photoRequirement === "none"
+                          ? " (khusus mode Tanpa Foto)"
+                          : " (mendukung Dengan Foto & Tanpa Foto)"}
                     </span>
                     <a
                       href={demoPath}
@@ -1068,14 +1196,20 @@ function LandingCmsPageInner() {
                 </ItemBox>
               );
             })}
-          {content.templates.every(
-            (tpl) =>
-              !`${tpl.name} ${templateLabel(tpl.version)}`
-                .toLowerCase()
-                .includes(templateQuery.trim().toLowerCase())
-          ) && (
+          {content.templates.every((tpl) => {
+            const cat = resolveTemplateCategory(tpl);
+            const catMatch =
+              templateCategoryFilter === "Semua" ||
+              cat === templateCategoryFilter;
+            if (!catMatch) return true;
+            const q = templateQuery.trim().toLowerCase();
+            if (!q) return false;
+            return !`${tpl.name} ${templateLabel(tpl.version)} ${cat}`
+              .toLowerCase()
+              .includes(q);
+          }) && (
             <p className="admin-p">
-              Tidak ada template yang cocok dengan pencarian itu.
+              Tidak ada template yang cocok dengan pencarian dan filter kategori ini.
             </p>
           )}
         </Section>

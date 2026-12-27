@@ -18,7 +18,9 @@ import { isAllowedCmsImageUrl, sanitizeCmsBodyImages } from "./blog-seo.ts";
 import {
   CATALOG_CATEGORIES,
   CATALOG_CATEGORY_PRICE,
+  isCatalogCategory,
   isTemplateId,
+  type CatalogCategory,
   type CatalogCategoryPrices,
 } from "./templates.ts";
 
@@ -34,6 +36,7 @@ export type LandingTemplate = {
   character: string;
   badge: string;
   demoUrl: string;
+  category?: CatalogCategory;
 };
 
 export type LandingPackage = {
@@ -940,6 +943,9 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           // Demo selalu undangan contoh fiktif /demo/<template>; tautan
           // CMS lama ke undangan pelanggan tidak pernah dipakai publik.
           demoUrl: `/demo/${resolvedVersion}`,
+          ...(isCatalogCategory(item.category)
+            ? { category: item.category }
+            : {}),
         };
       });
       const seen = new Set<string>();

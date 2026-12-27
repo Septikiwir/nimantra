@@ -634,6 +634,32 @@ export function isCatalogCategory(value: unknown): value is CatalogCategory {
   return typeof value === "string" && (CATALOG_CATEGORIES as readonly string[]).includes(value);
 }
 
+/** Kategori katalog efektif: mengutamakan pilihan CMS lalu fallback registry. */
+export function resolveTemplateCategory(tpl: {
+  version: string;
+  category?: string | null;
+}): CatalogCategory {
+  if (isCatalogCategory(tpl.category)) return tpl.category;
+  const metaCategory = getTemplateMeta(tpl.version)?.category;
+  return isCatalogCategory(metaCategory) ? metaCategory : CATALOG_CATEGORIES[0];
+}
+
+/**
+ * Hitung harga coret otomatis dari harga jual dan persen diskon,
+ * lalu dibulatkan (digenapkan) ke kelipatan Rp1.000 ke atas.
+ */
+export function computeRoundedCompareAt(
+  price: number,
+  discountPercent: number
+): number {
+  if (!Number.isFinite(price) || price <= 0) return 0;
+  if (!Number.isFinite(discountPercent) || discountPercent <= 0 || discountPercent >= 100) {
+    return 0;
+  }
+  const raw = price / (1 - discountPercent / 100);
+  return Math.min(50_000_000, Math.ceil(raw / 1000) * 1000);
+}
+
 export function templateCatalogPrice(id: string): {
   price: number;
   compareAt: number;

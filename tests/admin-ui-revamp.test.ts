@@ -115,16 +115,22 @@ test("halaman Konten Website memakai navigasi sidebar tanpa kartu tab ganda, qui
 
 test("CMS admin hanya menampilkan field aktif dan menyediakan editor harga katalog", () => {
   const landingCms = readRepoFile("app/admin/landing/page.tsx");
+  const css = readRepoFile("app/admin/admin.css");
   const catalogGrid = readRepoFile("app/CatalogGrid.tsx");
   const landingClient = readRepoFile("app/LandingClient.tsx");
   const katalogPage = readRepoFile("app/katalog/page.tsx");
 
   assert.match(landingCms, /landing-catalog-prices/);
+  assert.match(landingCms, /computeRoundedCompareAt/);
+  assert.match(landingCms, /resolveTemplateCategory/);
+  assert.match(landingCms, /admin-price-grid/);
+  assert.match(css, /\.admin-price-grid/);
   assert.doesNotMatch(
     landingCms,
     /Deskripsi karakter desain|Checklist sebelum chat|Section Vendor di Landing|Fitur Unggulan|Cara Pesan|Testimoni/
   );
   assert.match(catalogGrid, /catalogPrices/);
+  assert.match(catalogGrid, /resolveTemplateCategory/);
   assert.match(landingClient, /catalogPrices=\{content\.catalogPrices\}/);
   assert.match(katalogPage, /catalogPrices=\{content\.catalogPrices\}/);
 });
