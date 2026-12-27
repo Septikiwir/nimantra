@@ -134,7 +134,7 @@ test("noindex terpasang di /fizah-hanif dan semua halaman publik memakai generat
   assert.match(read("app/fizah-hanif/layout.tsx"), /index:\s*false,\s*follow:\s*false/);
   assert.match(read("app/robots.ts"), /\/tamu/);
   assert.match(read("app/sitemap.ts"), /buildPublicSitemapEntries/);
-  assert.match(read("middleware.ts"), /CANONICAL_HOST/);
+  assert.match(read("proxy.ts"), /CANONICAL_HOST/);
 
   for (const pageFile of [
     "app/page.tsx",
@@ -258,9 +258,9 @@ test("Fitur 5 pratinjau draf, noindex preview, riwayat versi, & konfirmasi perub
   assert.equal(normalizePreviewPath("/harga"), "/harga");
   assert.equal(normalizePreviewPath("/undangan-digital-adat-jawa"), "/undangan-digital-adat-jawa");
 
-  // Pastikan endpoint pratinjau & revisi memakai requireWebsiteOrSuperAdmin, dan middleware memaksa noindex.
-  assert.match(read("middleware.ts"), /__prerender_bypass/);
-  assert.match(read("middleware.ts"), /X-Robots-Tag/);
+  // Pastikan endpoint pratinjau & revisi memakai requireWebsiteOrSuperAdmin, dan proxy memaksa noindex.
+  assert.match(read("proxy.ts"), /__prerender_bypass/);
+  assert.match(read("proxy.ts"), /X-Robots-Tag/);
   assert.match(read("app/layout.tsx"), /isLandingDraftPreview/);
   assert.match(read("app/api/admin/landing/draft/route.ts"), /requireWebsiteOrSuperAdmin/);
   assert.match(read("app/api/admin/landing/revisions/route.ts"), /requireWebsiteOrSuperAdmin/);

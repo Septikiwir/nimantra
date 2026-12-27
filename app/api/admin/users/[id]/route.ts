@@ -15,7 +15,7 @@ import {
   resolveAccountPlan,
 } from "@/lib/server-entitlements";
 import { PLAN_LABEL } from "@/lib/entitlements";
-import { userPayload } from "../route";
+import { userPayload } from "@/lib/admin-user-payload";
 
 const USER_COLUMNS =
   "user_id, email, display_name, account_kind, role, status, trial_state, current_plan_code, plan_expires_at, whatsapp, business_name, service_city, signup_intent, onboarding_completed_at, trial_started_at, trial_invitation_id, source_lead_id, invited_at, storage_quota_override_bytes, notes, suspend_reason, created_at, updated_at";

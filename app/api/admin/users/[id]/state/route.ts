@@ -3,7 +3,7 @@ import { requireSuperAdmin } from "@/lib/server-auth";
 import { validateSensitiveReason } from "@/lib/admin-main";
 import { WEBSITE_ADMIN_SQL_HINT } from "@/lib/server-invite";
 import { isUuid, mapRpcError } from "@/lib/vendor-credit";
-import { userPayload } from "../../route";
+import { userPayload } from "@/lib/admin-user-payload";
 
 const ACTIONS = ["suspend", "activate", "set_role", "set_kind", "set_status"] as const;
 

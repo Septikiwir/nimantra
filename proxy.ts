@@ -1,10 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Proxy Next.js untuk menangani subdomain portal pengantin (`tamu.<domain>`)
- * secara agnostik terhadap domain induk (berlaku untuk `tamu.nimantra.vercel.app`
- * maupun domain baru seperti `tamu.domainbaru.com`).
+ * Proxy Next.js (konvensi Next.js 16 pengganti `middleware.ts`) untuk:
+ * 1. Menangani subdomain portal pengantin (`tamu.<domain>`) secara agnostik
+ *    terhadap domain induk (`tamu.nimantra.vercel.app` maupun `tamu.ulemika.id`).
+ * 2. Redirect 301 per-URL ke domain kanonik final bila `CANONICAL_HOST` diisi.
+ * 3. Memaksa header `X-Robots-Tag: noindex, nofollow` pada sesi Draft Preview.
  */
+function withPreviewNoIndex(request: NextRequest, response: NextResponse): NextResponse {
+  if (request.cookies.has("__prerender_bypass")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
+}
+
 export function proxy(request: NextRequest) {
   const rawHost =
     request.headers.get("x-forwarded-host") ||
@@ -13,29 +22,45 @@ export function proxy(request: NextRequest) {
     "";
   const host = rawHost.split(",")[0].split(":")[0].trim().toLowerCase();
 
-  if (!host.startsWith("tamu.")) {
-    return NextResponse.next();
+  if (host.startsWith("tamu.")) {
+    const { pathname } = request.nextUrl;
+
+    if (pathname === "/api/tamu" || pathname.startsWith("/api/tamu/")) {
+      return withPreviewNoIndex(request, NextResponse.next());
+    }
+
+    if (pathname === "/" || pathname === "/tamu") {
+      const rewriteUrl = request.nextUrl.clone();
+      rewriteUrl.pathname = "/tamu";
+      return withPreviewNoIndex(request, NextResponse.rewrite(rewriteUrl));
+    }
+
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    const fallbackUrl = request.nextUrl.clone();
+    fallbackUrl.pathname = "/";
+    return NextResponse.redirect(fallbackUrl);
   }
 
-  const { pathname } = request.nextUrl;
-
-  if (pathname === "/api/tamu" || pathname.startsWith("/api/tamu/")) {
-    return NextResponse.next();
+  const canonicalHost = (process.env.CANONICAL_HOST || "").trim().toLowerCase();
+  const method = request.method.toUpperCase();
+  if (
+    canonicalHost &&
+    (method === "GET" || method === "HEAD") &&
+    Boolean(host) &&
+    host !== canonicalHost &&
+    (host === "nimantra.vercel.app" || host === `www.${canonicalHost}`)
+  ) {
+    const target = new URL(request.url);
+    target.protocol = "https:";
+    target.host = canonicalHost;
+    target.port = "";
+    return NextResponse.redirect(target, 301);
   }
 
-  if (pathname === "/" || pathname === "/tamu") {
-    const rewriteUrl = request.nextUrl.clone();
-    rewriteUrl.pathname = "/tamu";
-    return NextResponse.rewrite(rewriteUrl);
-  }
-
-  if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
-
-  const fallbackUrl = request.nextUrl.clone();
-  fallbackUrl.pathname = "/";
-  return NextResponse.redirect(fallbackUrl);
+  return withPreviewNoIndex(request, NextResponse.next());
 }
 
 export const config = {
