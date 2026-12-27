@@ -422,6 +422,7 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
  */
 export const RESERVED_SLUGS = new Set([
   "fizah-hanif",
+  "tamu",
   "admin",
   "dashboard",
   "login",

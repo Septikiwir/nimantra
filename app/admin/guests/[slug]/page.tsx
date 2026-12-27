@@ -7,6 +7,7 @@ import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { useParams, useRouter } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
 import SharePanel from "./SharePanel";
+import { PortalAccessCard } from "../../PortalAccessCard";
 import { useToast } from "../../../Toast";
 import { attendanceRate } from "@/lib/member-guest-analytics";
 import { csvCell } from "@/lib/csv";
@@ -23,6 +24,7 @@ type InvitationMeta = {
   templateVersion: string | null;
   entitlementType: string | null;
   packageCode: string | null;
+  eventDate?: string | null;
   religion?: string | null;
   coupleNames: string;
 } | null;
@@ -231,14 +233,22 @@ export default function GuestsPage() {
       )}
 
       {!isMember && invitationMeta && (
-        <SharePanel
-          key={slug}
-          slug={slug}
-          templateVersion={invitationMeta.templateVersion}
-          coupleNames={invitationMeta.coupleNames}
-          entitlementType={invitationMeta.entitlementType}
-          religion={invitationMeta.religion}
-        />
+        <>
+          <PortalAccessCard
+            slug={slug}
+            coupleNames={invitationMeta.coupleNames}
+            eventDate={invitationMeta.eventDate}
+            editHref={`${base}/edit/${slug}`}
+          />
+          <SharePanel
+            key={slug}
+            slug={slug}
+            templateVersion={invitationMeta.templateVersion}
+            coupleNames={invitationMeta.coupleNames}
+            entitlementType={invitationMeta.entitlementType}
+            religion={invitationMeta.religion}
+          />
+        </>
       )}
 
       <div className="admin-stat-grid admin-guest-stats" aria-label="Ringkasan tamu">
@@ -297,6 +307,12 @@ export default function GuestsPage() {
           role="tabpanel"
           aria-labelledby="member-guest-tab-share"
         >
+          <PortalAccessCard
+            slug={slug}
+            coupleNames={invitationMeta.coupleNames}
+            eventDate={invitationMeta.eventDate}
+            editHref={`${base}/edit/${slug}`}
+          />
           <SharePanel
             key={slug}
             slug={slug}

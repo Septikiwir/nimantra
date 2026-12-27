@@ -167,6 +167,8 @@ test("seluruh template (V1, V4, InvitationEngine, 20 Scene & Body), admin form, 
   const newForm = readFileSync("app/admin/new/page.tsx", "utf8");
   const editForm = readFileSync("app/admin/edit/[slug]/page.tsx", "utf8");
   const shareApi = readFileSync("app/api/admin/share/route.ts", "utf8");
+  const tamuShareApi = readFileSync("app/api/tamu/share/route.ts", "utf8");
+  const serverShare = readFileSync("lib/server-share.ts", "utf8");
   const sharePanel = readFileSync("app/admin/guests/[slug]/SharePanel.tsx", "utf8");
 
   assert.ok(v1.includes("resolveInvitationCopy"), "TemplateV1 wajib memakai resolveInvitationCopy");
@@ -178,7 +180,9 @@ test("seluruh template (V1, V4, InvitationEngine, 20 Scene & Body), admin form, 
     assert.ok(form.includes("ReligiousPresetPanel"), "form admin/dashboard wajib menampilkan pemilih 6 agama");
     assert.ok(form.includes("akadTitle") && form.includes("resepsiTitle"), "form wajib mendukung judul acara dinamis");
   }
-  assert.ok(shareApi.includes("defaultShareTemplateForReligion"));
+  assert.ok(serverShare.includes("defaultShareTemplateForReligion"));
+  assert.ok(shareApi.includes("loadInvitationShareState"));
+  assert.ok(tamuShareApi.includes("loadInvitationShareState"));
   assert.ok(sharePanel.includes("defaultShareTemplateForReligion"));
 
   const templatesDir = "components/templates";

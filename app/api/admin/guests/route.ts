@@ -72,6 +72,7 @@ export async function GET(request: Request) {
         bride?: { shortName?: string };
         groom?: { shortName?: string };
       };
+      event?: { date?: string; displayDate?: string };
       media?: { religion?: unknown };
     } | null;
     const couple = contentObj?.couple;
@@ -84,6 +85,7 @@ export async function GET(request: Request) {
       expiresAt: owned.invitation.expires_at ?? null,
       guestSubmissionsEnabled:
         owned.invitation.guest_submissions_enabled ?? null,
+      eventDate: contentObj?.event?.date ?? null,
       religion: isReligionKey(contentObj?.media?.religion)
         ? contentObj.media.religion
         : null,

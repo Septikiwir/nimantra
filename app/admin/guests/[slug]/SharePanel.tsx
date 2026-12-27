@@ -10,6 +10,7 @@ import {
   renderShareMessage,
   whatsappShareUrl,
 } from "@/lib/share";
+import { mainOriginFromOrigin } from "@/lib/guest-portal";
 import { useToast } from "../../../Toast";
 import {
   countBulkNames,
@@ -36,6 +37,10 @@ export default function SharePanel({
   entitlementType,
   religion = null,
   member = false,
+  apiEndpoint = "/api/admin/share",
+  useAuthToken = true,
+  linkOrigin,
+  onUnauthorized,
 }: {
   slug: string;
   templateVersion: string | null;
@@ -44,6 +49,14 @@ export default function SharePanel({
   religion?: string | null;
   /** Revamp Tahap D: toast kanan atas + cari/filter hanya di /dashboard. */
   member?: boolean;
+  /** Endpoint API opsional (dipakai ulang oleh Portal Pengantin `/tamu`). */
+  apiEndpoint?: string;
+  /** Portal pengantin memakai cookie sesi HttpOnly, bukan header Bearer admin. */
+  useAuthToken?: boolean;
+  /** Override origin untuk link undangan tamu agar bebas prefiks `tamu.`. */
+  linkOrigin?: string;
+  /** Dipanggil ketika sesi portal berakhir (401). */
+  onUnauthorized?: () => void;
 }) {
   const { showToast, toastNode } = useToast();
   const [activeReligion, setActiveReligion] = useState<string | null>(religion);
@@ -66,13 +79,23 @@ export default function SharePanel({
   const removeModalRef = useRef<HTMLDivElement | null>(null);
   useDialog(removeModalRef, Boolean(pendingRemove), () => { if (busy === null) setPendingRemove(null); });
 
+  const requestHeaders = useCallback(
+    async (extra?: Record<string, string>) =>
+      useAuthToken ? authHeaders(extra) : extra || {},
+    [useAuthToken]
+  );
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const response = await fetch(
-        `/api/admin/share?slug=${encodeURIComponent(slug)}`,
-        { headers: await authHeaders() }
+        `${apiEndpoint}?slug=${encodeURIComponent(slug)}`,
+        { headers: await requestHeaders() }
       );
+      if (response.status === 401 && onUnauthorized) {
+        onUnauthorized();
+        return;
+      }
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal memuat share");
       const nextReligion = payload.religion ?? religion ?? null;
@@ -88,18 +111,22 @@ export default function SharePanel({
     } finally {
       setLoading(false);
     }
-  }, [slug, member]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [slug, member, apiEndpoint, requestHeaders, onUnauthorized]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     void load();
   }, [load]);
 
   async function post(body: Record<string, unknown>) {
-    const response = await fetch("/api/admin/share", {
+    const response = await fetch(apiEndpoint, {
       method: "POST",
-      headers: await authHeaders({ "Content-Type": "application/json" }),
+      headers: await requestHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ slug, ...body }),
     });
+    if (response.status === 401 && onUnauthorized) {
+      onUnauthorized();
+      throw new Error("Sesi berakhir, masukkan PIN kembali.");
+    }
     const payload = await response.json().catch(() => null);
     if (!response.ok) throw new Error(payload?.error || "Gagal menyimpan");
     return payload;
@@ -160,11 +187,15 @@ export default function SharePanel({
     setBusy(guest.id);
     setError("");
     try {
-      const response = await fetch("/api/admin/share", {
+      const response = await fetch(apiEndpoint, {
         method: "PATCH",
-        headers: await authHeaders({ "Content-Type": "application/json" }),
+        headers: await requestHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ slug, id: guest.id, sent: !guest.sentAt }),
       });
+      if (response.status === 401 && onUnauthorized) {
+        onUnauthorized();
+        return;
+      }
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal mengubah status");
       setGuests((prev) =>
@@ -185,11 +216,15 @@ export default function SharePanel({
     setBusy(guest.id);
     setError("");
     try {
-      const response = await fetch("/api/admin/share", {
+      const response = await fetch(apiEndpoint, {
         method: "DELETE",
-        headers: await authHeaders({ "Content-Type": "application/json" }),
+        headers: await requestHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ slug, id: guest.id }),
       });
+      if (response.status === 401 && onUnauthorized) {
+        onUnauthorized();
+        return;
+      }
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal menghapus tamu");
       setGuests((prev) => prev.filter((item) => item.id !== guest.id));
@@ -204,12 +239,12 @@ export default function SharePanel({
   }
 
   function linkFor(name: string): string {
-    return personalizedLink(
-      window.location.origin,
-      slug,
-      templateVersion || "v1",
-      name
-    );
+    const baseOrigin =
+      linkOrigin ||
+      (typeof window !== "undefined"
+        ? mainOriginFromOrigin(window.location.origin)
+        : "https://nimantra.vercel.app");
+    return personalizedLink(baseOrigin, slug, templateVersion || "v1", name);
   }
 
   async function copyLink(name: string) {

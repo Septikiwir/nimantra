@@ -2,34 +2,19 @@ import { NextResponse } from "next/server";
 import { requireAccount } from "@/lib/server-auth";
 import { workspaceForInvitationOwner } from "@/lib/server-workspace";
 import type { WorkspacePermission } from "@/lib/workspace-access";
-import { isUuid } from "@/lib/vendor-credit";
-import {
-  DEFAULT_SHARE_TEMPLATE,
-  cleanGuestName,
-  defaultShareTemplateForReligion,
-  parseGuestNames,
-  validateShareTemplate,
-} from "@/lib/share";
 import { isReligionKey } from "@/lib/religious-presets";
+import {
+  addInvitationShareGuests,
+  loadInvitationShareState,
+  removeInvitationShareGuest,
+  saveInvitationShareTemplate,
+  toggleInvitationShareGuestSent,
+} from "@/lib/server-share";
 
 /**
- * Share terpersonalisasi per undangan: template teks kiriman dan daftar
- * nama tamu (status terkirim ditandai manual). Akses mengikuti
- * workspace undangan: viewer/operator/impersonasi baca saja,
- * editor/admin/owner menulis. Tidak pernah masuk content publik.
+ * Share terpersonalisasi per undangan (admin/vendor login): template teks
+ * kiriman dan daftar nama tamu (status terkirim ditandai manual).
  */
-
-const SHARE_SQL_HINT =
-  "Fitur share belum diaktifkan. Jalankan supabase/personal_packages.sql di Supabase SQL Editor.";
-
-function isMissingShareSchema(error: { code?: string; message?: string } | null) {
-  if (!error) return false;
-  return (
-    error.code === "42P01" ||
-    error.code === "PGRST205" ||
-    /invitation_share/.test(error.message || "")
-  );
-}
 
 async function resolveInvitation(
   request: Request,
@@ -76,42 +61,21 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
   const { auth, invitation } = resolved;
-  const [settings, guests] = await Promise.all([
-    auth.supabase
-      .from("invitation_share_settings")
-      .select("message_template, updated_at")
-      .eq("invitation_id", invitation.id)
-      .maybeSingle(),
-    auth.supabase
-      .from("invitation_share_guests")
-      .select("id, name, sent_at, created_at")
-      .eq("invitation_id", invitation.id)
-      .order("created_at", { ascending: true })
-      .limit(1000),
-  ]);
-  const failed = [settings, guests].find((r) => r.error);
-  if (failed?.error) {
-    if (isMissingShareSchema(failed.error)) {
-      return NextResponse.json(
-        { error: SHARE_SQL_HINT, shareSchemaMissing: true },
-        { status: 503 }
-      );
-    }
-    console.error("[admin/share] list failed:", failed.error.message);
-    return NextResponse.json({ error: "Gagal memuat daftar share" }, { status: 500 });
+  const result = await loadInvitationShareState(
+    auth.supabase,
+    invitation.id,
+    invitation.religion
+  );
+  if (!result.ok) {
+    return NextResponse.json(
+      { error: result.error, shareSchemaMissing: result.shareSchemaMissing },
+      { status: result.status }
+    );
   }
   return NextResponse.json({
-    template:
-      settings.data?.message_template ||
-      defaultShareTemplateForReligion(invitation.religion) ||
-      DEFAULT_SHARE_TEMPLATE,
+    template: result.data.template,
     religion: invitation.religion,
-    guests: (guests.data || []).map((row) => ({
-      id: row.id,
-      name: row.name,
-      sentAt: row.sent_at ?? null,
-      createdAt: row.created_at,
-    })),
+    guests: result.data.guests,
   });
 }
 
@@ -125,88 +89,27 @@ export async function POST(request: Request) {
   }
   const { auth, invitation } = resolved;
 
-  // Simpan template teks kiriman.
   if (input.template !== undefined) {
-    const validated = validateShareTemplate(input.template);
-    if (!validated.ok) {
-      return NextResponse.json({ error: validated.error }, { status: 400 });
+    const saved = await saveInvitationShareTemplate(
+      auth.supabase,
+      invitation.id,
+      input.template,
+      auth.userId
+    );
+    if (!saved.ok) {
+      return NextResponse.json({ error: saved.error }, { status: saved.status });
     }
-    const { error } = await auth.supabase
-      .from("invitation_share_settings")
-      .upsert(
-        {
-          invitation_id: invitation.id,
-          message_template: validated.template,
-          updated_by: auth.userId,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "invitation_id" }
-      );
-    if (error) {
-      if (isMissingShareSchema(error)) {
-        return NextResponse.json({ error: SHARE_SQL_HINT }, { status: 503 });
-      }
-      console.error("[admin/share] template save failed:", error.message);
-      return NextResponse.json({ error: "Gagal menyimpan template" }, { status: 500 });
-    }
-    return NextResponse.json({ template: validated.template });
+    return NextResponse.json(saved.data);
   }
 
-  // Tambah tamu: satu nama, atau tempel banyak baris sekaligus.
-  const parsed =
-    typeof input.namesText === "string"
-      ? parseGuestNames(input.namesText)
-      : { names: [cleanGuestName(input.name)].filter(Boolean), truncated: false };
-  if (parsed.names.length === 0) {
-    return NextResponse.json({ error: "Nama tamu wajib diisi" }, { status: 400 });
-  }
-  // Duplikat yang sudah ada dilewati; unique index database tetap
-  // menjadi penjaga terakhir bila dua request bersamaan.
-  const { data: existingRows, error: existingError } = await auth.supabase
-    .from("invitation_share_guests")
-    .select("name")
-    .eq("invitation_id", invitation.id)
-    .limit(5000);
-  if (existingError) {
-    if (isMissingShareSchema(existingError)) {
-      return NextResponse.json({ error: SHARE_SQL_HINT }, { status: 503 });
-    }
-    console.error("[admin/share] existing guests failed:", existingError.message);
-    return NextResponse.json({ error: "Gagal menambah tamu" }, { status: 500 });
-  }
-  const existingNames = new Set(
-    (existingRows || []).map((row) => String(row.name).trim().toLowerCase())
-  );
-  const freshNames = parsed.names.filter(
-    (name) => !existingNames.has(name.toLowerCase())
-  );
-  const { data, error } =
-    freshNames.length === 0
-      ? { data: [], error: null }
-      : await auth.supabase
-          .from("invitation_share_guests")
-          .insert(
-            freshNames.map((name) => ({ invitation_id: invitation.id, name }))
-          )
-          .select("id, name, sent_at, created_at");
-  if (error) {
-    if (isMissingShareSchema(error)) {
-      return NextResponse.json({ error: SHARE_SQL_HINT }, { status: 503 });
-    }
-    console.error("[admin/share] add guests failed:", error.message);
-    return NextResponse.json({ error: "Gagal menambah tamu" }, { status: 500 });
-  }
-  const added = (data || []).map((row) => ({
-    id: row.id,
-    name: row.name,
-    sentAt: row.sent_at ?? null,
-    createdAt: row.created_at,
-  }));
-  return NextResponse.json({
-    added,
-    skipped: parsed.names.length - added.length,
-    truncated: parsed.truncated,
+  const added = await addInvitationShareGuests(auth.supabase, invitation.id, {
+    namesText: input.namesText,
+    name: input.name,
   });
+  if (!added.ok) {
+    return NextResponse.json({ error: added.error }, { status: added.status });
+  }
+  return NextResponse.json(added.data);
 }
 
 export async function PATCH(request: Request) {
@@ -217,37 +120,16 @@ export async function PATCH(request: Request) {
   if (!resolved.ok) {
     return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
-  if (!isUuid(input.id) || typeof input.sent !== "boolean") {
-    return NextResponse.json({ error: "Data tamu tidak valid" }, { status: 400 });
+  const toggled = await toggleInvitationShareGuestSent(
+    resolved.auth.supabase,
+    resolved.invitation.id,
+    input.id,
+    input.sent
+  );
+  if (!toggled.ok) {
+    return NextResponse.json({ error: toggled.error }, { status: toggled.status });
   }
-  const { data, error } = await resolved.auth.supabase
-    .from("invitation_share_guests")
-    .update({
-      sent_at: input.sent ? new Date().toISOString() : null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", input.id)
-    .eq("invitation_id", resolved.invitation.id)
-    .select("id, name, sent_at, created_at")
-    .maybeSingle();
-  if (error) {
-    if (isMissingShareSchema(error)) {
-      return NextResponse.json({ error: SHARE_SQL_HINT }, { status: 503 });
-    }
-    console.error("[admin/share] mark sent failed:", error.message);
-    return NextResponse.json({ error: "Gagal mengubah status terkirim" }, { status: 500 });
-  }
-  if (!data) {
-    return NextResponse.json({ error: "Tamu tidak ditemukan" }, { status: 404 });
-  }
-  return NextResponse.json({
-    guest: {
-      id: data.id,
-      name: data.name,
-      sentAt: data.sent_at ?? null,
-      createdAt: data.created_at,
-    },
-  });
+  return NextResponse.json(toggled.data);
 }
 
 export async function DELETE(request: Request) {
@@ -258,20 +140,13 @@ export async function DELETE(request: Request) {
   if (!resolved.ok) {
     return NextResponse.json({ error: resolved.error }, { status: resolved.status });
   }
-  if (!isUuid(input.id)) {
-    return NextResponse.json({ error: "Data tamu tidak valid" }, { status: 400 });
+  const removed = await removeInvitationShareGuest(
+    resolved.auth.supabase,
+    resolved.invitation.id,
+    input.id
+  );
+  if (!removed.ok) {
+    return NextResponse.json({ error: removed.error }, { status: removed.status });
   }
-  const { error } = await resolved.auth.supabase
-    .from("invitation_share_guests")
-    .delete()
-    .eq("id", input.id)
-    .eq("invitation_id", resolved.invitation.id);
-  if (error) {
-    if (isMissingShareSchema(error)) {
-      return NextResponse.json({ error: SHARE_SQL_HINT }, { status: 503 });
-    }
-    console.error("[admin/share] delete guest failed:", error.message);
-    return NextResponse.json({ error: "Gagal menghapus tamu" }, { status: 500 });
-  }
-  return NextResponse.json({ success: true });
+  return NextResponse.json(removed.data);
 }
