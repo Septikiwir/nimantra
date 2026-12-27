@@ -116,15 +116,23 @@ test("Portal Pengantin memakai styling homepage Ulemika, Hasil Generate, dan mod
   }
   assert.ok(portalClient.includes("Hasil Generate"));
   assert.ok(portalClient.includes("Kirim Undangan via WhatsApp"));
+  assert.ok(portalClient.includes("WHATSAPP_ICON_PATH"));
+  assert.ok(portalClient.includes("M17.472 14.382"));
   assert.ok(portalClient.includes("Bagikan ke Media Sosial Lainnya"));
+  assert.ok(portalClient.includes("navigator.share({"));
+  assert.ok(
+    !/navigator\.share\(\{[^}]*\burl\b/.test(portalClient),
+    "navigator.share tidak boleh mengirim properti url terpisah agar pesan tidak dibuang aplikasi medsos"
+  );
   assert.ok(!portalClient.includes("Daftar Tamu Tersimpan"));
   assert.ok(!portalClient.includes("Riwayat Tamu & Tambah Massal"));
   assert.ok(portalClient.includes("Reset default"));
   assert.ok(portalClient.includes("Terapkan"));
 
-  // Token warna dan font homepage Ulemika hadir di CSS modul portal
+  // Token warna dan font homepage Ulemika + tombol Salin/Tes sejajar di mobile
   assert.ok(portalCss.includes("#f7f5f2"));
   assert.ok(portalCss.includes("#0156fc"));
   assert.ok(portalCss.includes("--font-fraunces"));
   assert.ok(portalCss.includes("--font-plus-jakarta-sans"));
+  assert.ok(portalCss.includes("white-space: nowrap"));
 });
