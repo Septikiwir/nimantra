@@ -60,3 +60,18 @@ test("referensi kode memakai nama file set bersih, nama lama hilang", () => {
     assert.equal(sources.includes(stale), false, stale);
   }
 });
+
+test("Doa.webp tampil sebagai latar kutipan di halaman fizah-hanif dan demo V1", () => {
+  // File-nya ada di set bersih, tetapi sebelum perbaikan tidak dirujuk
+  // kode mana pun (quote.background demo V1 kosong dan quote-section
+  // halaman hardcoded tanpa background), jadi tidak pernah tampil.
+  // Nama file peka huruf besar-kecil: "Doa.webp", bukan "doa.webp".
+  assert.equal(
+    read("app/fizah-hanif/page.tsx").includes('quoteBackground: "/fizah-hanif/Doa.webp"'),
+    true
+  );
+  assert.equal(
+    read("app/CatalogPreview.tsx").includes('background: "/fizah-hanif/Doa.webp"'),
+    true
+  );
+});
