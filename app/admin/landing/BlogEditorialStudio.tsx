@@ -439,8 +439,8 @@ export default function BlogEditorialStudio({
             {studioTab === "write" ? (
               <div style={{ display: "grid", gap: "1.15rem" }}>
                 {/* Headline H1 */}
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                <div style={{ display: "grid", gap: "0.4rem" }}>
+                  <div className="flex items-center justify-between gap-2">
                     <label htmlFor="blog-title-input" className="admin-label">
                       Judul Artikel (H1)
                     </label>
@@ -473,8 +473,8 @@ export default function BlogEditorialStudio({
                 </div>
 
                 {/* Slug & Permalink */}
-                <div>
-                  <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+                <div style={{ display: "grid", gap: "0.4rem" }}>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <label htmlFor="blog-slug-input" className="admin-label">
                       Permalink / URL Slug
                     </label>
@@ -566,90 +566,125 @@ export default function BlogEditorialStudio({
                     </div>
                   </div>
 
-                  {/* Formatting Toolbar */}
-                  <div className="admin-blog-toolbar" role="toolbar" aria-label="Alat format tulisan artikel">
-                    <button
-                      type="button"
-                      className="admin-blog-tool-btn"
-                      title="Subjudul utama (H2)"
-                      onClick={() => insertTextAtCursor("## Subjudul Bagian", { newLineBlock: true })}
-                    >
-                      H2
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-blog-tool-btn"
-                      title="Sub-poin (H3)"
-                      onClick={() => insertTextAtCursor("### Sub-poin", { newLineBlock: true })}
-                    >
-                      H3
-                    </button>
-                    <span className="admin-blog-tool-sep" aria-hidden="true" />
-                    <button
-                      type="button"
-                      className="admin-blog-tool-btn"
-                      title="Teks tebal"
-                      onClick={() => insertTextAtCursor("", { wrap: ["**", "**"], placeholder: "teks penting" })}
-                    >
-                      <strong>B</strong>
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-blog-tool-btn"
-                      title="Teks miring"
-                      onClick={() => insertTextAtCursor("", { wrap: ["*", "*"], placeholder: "teks miring" })}
-                    >
-                      <em>I</em>
-                    </button>
-                    <span className="admin-blog-tool-sep" aria-hidden="true" />
-                    <button
-                      type="button"
-                      className="admin-blog-tool-btn"
-                      title="Daftar poin"
-                      onClick={() => insertTextAtCursor("- Poin pembahasan", { newLineBlock: true })}
-                    >
-                      • Poin
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-blog-tool-btn"
-                      title="Daftar bernomor"
-                      onClick={() => insertTextAtCursor("1. Langkah pertama", { newLineBlock: true })}
-                    >
-                      1. Urutan
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-blog-tool-btn"
-                      title="Kotak sorotan / kutipan"
-                      onClick={() => insertTextAtCursor("> Tips editorial: ", { newLineBlock: true })}
-                    >
-                      “ Kutipan
-                    </button>
-                    <span className="admin-blog-tool-sep" aria-hidden="true" />
-                    <button
-                      type="button"
-                      className={`admin-blog-tool-btn ${linkPanelOpen ? "active" : ""}`}
-                      aria-expanded={linkPanelOpen}
-                      onClick={() => {
-                        setLinkPanelOpen((v) => !v);
-                        setPhotoPanelOpen(false);
-                      }}
-                    >
-                      Tautan SEO
-                    </button>
-                    <button
-                      type="button"
-                      className={`admin-blog-tool-btn ${photoPanelOpen ? "active" : ""}`}
-                      aria-expanded={photoPanelOpen}
-                      onClick={() => {
-                        setPhotoPanelOpen((v) => !v);
-                        setLinkPanelOpen(false);
-                      }}
-                    >
-                      + Foto
-                    </button>
-                  </div>
+                  <div className="admin-blog-editor-shell">
+                    {/* Formatting Toolbar */}
+                    <div className="admin-blog-toolbar" role="toolbar" aria-label="Alat format tulisan artikel">
+                      <div className="admin-blog-tool-groups">
+                        <button
+                          type="button"
+                          className="admin-blog-tool-btn"
+                          title="Subjudul utama (H2)"
+                          onClick={() => insertTextAtCursor("## Subjudul Bagian", { newLineBlock: true })}
+                        >
+                          H2
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-blog-tool-btn"
+                          title="Sub-poin (H3)"
+                          onClick={() => insertTextAtCursor("### Sub-poin", { newLineBlock: true })}
+                        >
+                          H3
+                        </button>
+                        <span className="admin-blog-tool-sep" aria-hidden="true" />
+                        <button
+                          type="button"
+                          className="admin-blog-tool-btn admin-blog-tool-btn-square"
+                          title="Teks tebal"
+                          aria-label="Teks tebal"
+                          onClick={() => insertTextAtCursor("", { wrap: ["**", "**"], placeholder: "teks penting" })}
+                        >
+                          <strong>B</strong>
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-blog-tool-btn admin-blog-tool-btn-square"
+                          title="Teks miring"
+                          aria-label="Teks miring"
+                          onClick={() => insertTextAtCursor("", { wrap: ["*", "*"], placeholder: "teks miring" })}
+                        >
+                          <em style={{ fontFamily: "Georgia, serif" }}>I</em>
+                        </button>
+                        <span className="admin-blog-tool-sep" aria-hidden="true" />
+                        <button
+                          type="button"
+                          className="admin-blog-tool-btn"
+                          title="Daftar poin"
+                          onClick={() => insertTextAtCursor("- Poin pembahasan", { newLineBlock: true })}
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <line x1="9" y1="6" x2="20" y2="6" />
+                            <line x1="9" y1="12" x2="20" y2="12" />
+                            <line x1="9" y1="18" x2="20" y2="18" />
+                            <circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none" />
+                            <circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none" />
+                            <circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none" />
+                          </svg>
+                          Poin
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-blog-tool-btn"
+                          title="Daftar bernomor"
+                          onClick={() => insertTextAtCursor("1. Langkah pertama", { newLineBlock: true })}
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <line x1="10" y1="6" x2="21" y2="6" />
+                            <line x1="10" y1="12" x2="21" y2="12" />
+                            <line x1="10" y1="18" x2="21" y2="18" />
+                            <path d="M4 6h1v4" />
+                            <path d="M4 10h2" />
+                            <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" />
+                          </svg>
+                          Urutan
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-blog-tool-btn"
+                          title="Kotak sorotan / kutipan"
+                          onClick={() => insertTextAtCursor("> Tips editorial: ", { newLineBlock: true })}
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4" />
+                            <path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4" />
+                          </svg>
+                          Kutipan
+                        </button>
+                      </div>
+                      <div className="admin-blog-tool-inserts">
+                        <button
+                          type="button"
+                          className={`admin-blog-tool-btn admin-blog-tool-btn-accent ${linkPanelOpen ? "active" : ""}`}
+                          aria-expanded={linkPanelOpen}
+                          onClick={() => {
+                            setLinkPanelOpen((v) => !v);
+                            setPhotoPanelOpen(false);
+                          }}
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                          </svg>
+                          Tautan SEO
+                        </button>
+                        <button
+                          type="button"
+                          className={`admin-blog-tool-btn admin-blog-tool-btn-accent ${photoPanelOpen ? "active" : ""}`}
+                          aria-expanded={photoPanelOpen}
+                          onClick={() => {
+                            setPhotoPanelOpen((v) => !v);
+                            setLinkPanelOpen(false);
+                          }}
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                          </svg>
+                          + Foto
+                        </button>
+                      </div>
+                    </div>
 
                   {/* Inline Link Builder Popover */}
                   {linkPanelOpen && (
@@ -795,45 +830,56 @@ export default function BlogEditorialStudio({
                     </div>
                   )}
 
-                  {/* Body Textarea */}
-                  <textarea
-                    ref={bodyRef}
-                    spellCheck={false}
-                    className="admin-input admin-blog-body-input"
-                    rows={18}
-                    placeholder="Mulai tulis artikel di sini, atau pilih kerangka artikel SEO di kanan atas..."
-                    value={activeArticle.body}
-                    onChange={(e) =>
-                      patchArticle(activeIndex, (prev) => ({
-                        ...prev,
-                        body: e.target.value,
-                      }))
-                    }
-                    onFocus={() => {
-                      bodyFocusedRef.current = true;
-                    }}
-                  />
+                    {/* Body Textarea */}
+                    <textarea
+                      ref={bodyRef}
+                      spellCheck={false}
+                      className="admin-input admin-blog-body-input"
+                      rows={18}
+                      placeholder="Mulai tulis artikel di sini, atau pilih kerangka artikel SEO di kanan atas..."
+                      value={activeArticle.body}
+                      onChange={(e) =>
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          body: e.target.value,
+                        }))
+                      }
+                      onFocus={() => {
+                        bodyFocusedRef.current = true;
+                      }}
+                    />
 
-                  <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-admin-text-muted">
-                    <span>
-                      Format: <code>## Subjudul</code>, <code>### Sub-poin</code>,{" "}
-                      <code>**tebal**</code>, <code>*miring*</code>,{" "}
-                      <code>[teks](/katalog)</code>, <code>- poin</code>,{" "}
-                      <code>1. langkah</code>, <code>&gt; kutipan</code>
-                    </span>
-                    <span className="tabular-nums font-medium">
-                      {seo.stats.wordCount} kata · ~{seo.stats.readingMinutes} mnt baca
-                    </span>
+                    <div className="admin-blog-editor-footer">
+                      <span>
+                        Format: <code>## Subjudul</code>, <code>### Sub-poin</code>,{" "}
+                        <code>**tebal**</code>, <code>*miring*</code>,{" "}
+                        <code>[teks](/katalog)</code>, <code>- poin</code>,{" "}
+                        <code>1. langkah</code>, <code>&gt; kutipan</code>
+                      </span>
+                      <span className="tabular-nums font-medium">
+                        {seo.stats.wordCount} kata · ~{seo.stats.readingMinutes} mnt baca
+                      </span>
+                    </div>
                   </div>
 
                   {bodyImages.length > 0 && (
-                    <div className="pt-2 border-t border-[var(--color-admin-border)]">
-                      <span className="admin-helper block mb-2">
+                    <div
+                      style={{
+                        display: "grid",
+                        gap: "0.55rem",
+                        paddingTop: "0.75rem",
+                        borderTop: "1px solid var(--color-admin-border)",
+                      }}
+                    >
+                      <span className="admin-helper">
                         {bodyImages.length} foto terpasang di isi artikel:
                       </span>
                       <div className="flex gap-3 flex-wrap">
                         {bodyImages.map((img, i) => (
-                          <figure key={`${img.src}-${i}`} style={{ margin: 0, width: 120 }}>
+                          <figure
+                            key={`${img.src}-${i}`}
+                            style={{ margin: 0, width: 120, display: "grid", gap: "0.3rem" }}
+                          >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={img.src}
@@ -846,12 +892,12 @@ export default function BlogEditorialStudio({
                                 border: "1px solid var(--color-admin-border)",
                               }}
                             />
-                            <figcaption className="admin-helper truncate mt-1" title={img.alt}>
+                            <figcaption className="admin-helper truncate" title={img.alt}>
                               {img.alt}
                             </figcaption>
                             <button
                               type="button"
-                              className="admin-btn admin-btn-danger mt-1"
+                              className="admin-btn admin-btn-danger"
                               style={{ minHeight: 32, padding: "0.2rem 0.5rem", fontSize: "0.72rem" }}
                               onClick={() => removeBodyImage(img.src)}
                             >
@@ -945,17 +991,18 @@ export default function BlogEditorialStudio({
           <aside className="admin-blog-rail" aria-label="Asisten SEO & Pengaturan Artikel">
             <section className="admin-card" style={{ padding: "1.15rem", display: "grid", gap: "0.9rem" }}>
               {/* Compact SEO Score Header */}
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="admin-blog-seo-summary">
+                <div className="admin-blog-seo-header">
                   <span className="text-xs font-bold uppercase tracking-wider text-admin-text-muted">
                     Ringkasan SEO
                   </span>
-                  <div className="flex items-center gap-2">
-                    <span className={tone.badge} style={{ fontSize: "0.7rem", padding: "0.15rem 0.55rem" }}>
+                  <div className="admin-blog-seo-score-wrap">
+                    <span className={tone.badge} style={{ fontSize: "0.7rem", padding: "0.18rem 0.55rem" }}>
                       {seo.grade}
                     </span>
-                    <span className="font-bold text-base tabular-nums" style={{ color: tone.text }}>
-                      {seo.score}/100
+                    <span className="admin-blog-seo-score" style={{ color: tone.text }}>
+                      {seo.score}
+                      <small>/100</small>
                     </span>
                   </div>
                 </div>
@@ -965,23 +1012,16 @@ export default function BlogEditorialStudio({
                     style={{ width: `${seo.score}%`, background: tone.bar }}
                   />
                 </div>
-                <div className="grid grid-cols-4 gap-1.5 mt-2.5 text-center">
+                <div className="admin-blog-stat-grid">
                   {[
                     { label: "Kata", value: seo.stats.wordCount },
                     { label: "H2", value: seo.stats.h2Count },
                     { label: "Link", value: seo.stats.internalLinks },
                     { label: "Foto", value: seo.stats.bodyImages },
                   ].map((stat) => (
-                    <div
-                      key={stat.label}
-                      className="rounded-lg py-1.5 px-1 bg-[#f7f5f2] border border-[var(--color-admin-border)]"
-                    >
-                      <div className="text-sm font-bold text-[#0b1b3a] tabular-nums leading-tight">
-                        {stat.value}
-                      </div>
-                      <div className="text-[10px] font-semibold text-admin-text-muted uppercase">
-                        {stat.label}
-                      </div>
+                    <div key={stat.label} className="admin-blog-stat-tile">
+                      <span className="admin-blog-stat-val">{stat.value}</span>
+                      <span className="admin-blog-stat-label">{stat.label}</span>
                     </div>
                   ))}
                 </div>
@@ -1444,52 +1484,57 @@ export default function BlogEditorialStudio({
           </button>
         </div>
       ) : (
-        <div style={{ display: "grid", gap: "0.75rem" }}>
+        <div className="admin-blog-list-grid">
           {filteredArticles.map(({ article, idx }) => {
             const seo = evaluateArticleSeo(article);
             const tone = scoreTone(seo.score);
             const cover = resolveArticleCover(article, idx);
             const liveReady = Boolean(article.slug) && savedSlugs.has(article.slug);
+            const readingMinutes = Math.max(1, Math.round(seo.stats.wordCount / 200));
 
             return (
               <article key={`${article.slug}-${idx}`} className="admin-card admin-blog-list-card">
                 <div className="admin-blog-list-thumb">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={cover} alt={article.coverAlt || article.title || "Sampul"} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    {idx === 0 && (
-                      <span className="admin-badge admin-badge-amber">Unggulan Utama</span>
-                    )}
-                    <span className="admin-badge admin-badge-blue">
-                      {article.category || "Panduan"}
-                    </span>
+                  <div className="admin-blog-card-badges">
+                    <div className="admin-blog-card-badges-left">
+                      {idx === 0 && (
+                        <span className="admin-badge admin-badge-amber">Unggulan</span>
+                      )}
+                      <span className="admin-badge admin-blog-card-cat-badge">
+                        {article.category || "Panduan"}
+                      </span>
+                    </div>
                     <span className={tone.badge}>
                       SEO {seo.score}/100
                     </span>
-                    {article.date && (
-                      <span className="text-xs text-admin-text-muted">{article.date}</span>
-                    )}
-                  </div>
-                  <h3 className="text-[15px] font-bold text-[#0b1b3a] leading-snug mb-1 truncate">
-                    {article.title || "(Artikel belum diberi judul)"}
-                  </h3>
-                  <p className="text-xs text-admin-text-sub line-clamp-2 mb-2">
-                    {article.excerpt || "Belum ada ringkasan meta description."}
-                  </p>
-                  <div className="flex items-center gap-3 flex-wrap text-[11px] text-admin-text-muted">
-                    <code>/blog/{article.slug}</code>
-                    <span>· {seo.stats.wordCount} kata</span>
-                    <span>· {seo.stats.h2Count} subjudul</span>
-                    {article.focusKeyword && <span>· Keyword: {article.focusKeyword}</span>}
                   </div>
                 </div>
-                <div className="admin-blog-list-actions">
+                <div className="admin-blog-card-body">
+                  <div className="admin-blog-card-meta">
+                    <span>{article.date || "Belum bertanggal"}</span>
+                    <span>
+                      {seo.stats.wordCount} kata · {seo.stats.h2Count} H2 · {readingMinutes} mnt
+                    </span>
+                  </div>
+                  <h3 className="admin-blog-card-title">
+                    {article.title || "(Artikel belum diberi judul)"}
+                  </h3>
+                  <p className="admin-blog-card-excerpt">
+                    {article.excerpt || "Belum ada ringkasan meta description."}
+                  </p>
+                  <div className="admin-blog-card-slug-row">
+                    <code className="admin-blog-card-slug">/blog/{article.slug}</code>
+                    {article.focusKeyword && (
+                      <span className="admin-blog-card-kw">KW: {article.focusKeyword}</span>
+                    )}
+                  </div>
+                </div>
+                <footer className="admin-blog-card-footer">
                   <button
                     type="button"
-                    className="admin-btn admin-btn-primary"
-                    style={{ minHeight: 40, padding: "0.4rem 0.9rem", fontSize: "0.8rem" }}
+                    className="admin-btn admin-btn-primary admin-blog-card-edit-btn"
                     onClick={() => {
                       setEditingIndex(idx);
                       setStudioTab("write");
@@ -1497,39 +1542,39 @@ export default function BlogEditorialStudio({
                   >
                     Edit Artikel
                   </button>
-                  {idx > 0 && (
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-ghost"
-                      style={{ minHeight: 40, padding: "0.4rem 0.8rem", fontSize: "0.78rem" }}
-                      onClick={() => promoteFeatured(idx)}
-                      title="Jadikan artikel unggulan pertama di /blog"
-                    >
-                      Jadikan Utama
-                    </button>
-                  )}
-                  {liveReady && (
-                    <a
-                      href={`/blog/${article.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="admin-btn admin-btn-ghost"
-                      style={{ minHeight: 40, padding: "0.4rem 0.8rem", fontSize: "0.78rem" }}
-                    >
-                      Lihat
-                    </a>
-                  )}
-                  {blog.articles.length > 1 && (
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-danger"
-                      style={{ minHeight: 40, padding: "0.4rem 0.8rem", fontSize: "0.78rem" }}
-                      onClick={() => removeArticle(idx)}
-                    >
-                      Hapus
-                    </button>
-                  )}
-                </div>
+                  <div className="admin-blog-list-actions">
+                    {idx > 0 && (
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-ghost admin-blog-card-btn"
+                        onClick={() => promoteFeatured(idx)}
+                        title="Jadikan artikel unggulan pertama di /blog"
+                        aria-label="Jadikan artikel utama"
+                      >
+                        Utama
+                      </button>
+                    )}
+                    {liveReady && (
+                      <a
+                        href={`/blog/${article.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="admin-btn admin-btn-ghost admin-blog-card-btn"
+                      >
+                        Lihat
+                      </a>
+                    )}
+                    {blog.articles.length > 1 && (
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-danger admin-blog-card-btn admin-blog-card-delete-btn"
+                        onClick={() => removeArticle(idx)}
+                      >
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                </footer>
               </article>
             );
           })}

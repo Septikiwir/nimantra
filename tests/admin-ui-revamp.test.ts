@@ -105,12 +105,22 @@ test("halaman Konten Website memakai navigasi sidebar tanpa kartu tab ganda, qui
 
   const studio = readRepoFile("app/admin/landing/BlogEditorialStudio.tsx");
   assert.match(studio, /admin-blog-toolbar/);
+  assert.match(studio, /admin-blog-editor-shell/);
+  assert.match(studio, /admin-blog-seo-summary/);
+  assert.match(studio, /admin-blog-stat-grid/);
   assert.match(studio, /admin-blog-serp/);
   assert.match(studio, /admin-blog-meter-track/);
   assert.match(studio, /admin-blog-rail-tabs/);
+  assert.match(studio, /admin-blog-list-grid/);
+  assert.match(studio, /admin-blog-card-footer/);
   assert.match(studio, /EDITORIAL_TEMPLATES/);
   assert.match(studio, /evaluateArticleSeo/);
   assert.match(css, /\.admin-blog-rail-tabs/);
+  assert.match(css, /\.admin-blog-editor-shell/);
+  assert.match(css, /\.admin-blog-seo-summary/);
+  assert.match(css, /\.admin-blog-stat-grid/);
+  assert.match(css, /\.admin-blog-list-grid/);
+  assert.match(css, /\.admin-blog-card-footer/);
 });
 
 test("CMS admin hanya menampilkan field aktif dan menyediakan editor harga katalog", () => {
