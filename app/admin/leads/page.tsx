@@ -161,17 +161,22 @@ export default function AdminLeadsPage() {
   }
 
   return (
-    <div style={{ display: "grid", gap: "1.25rem", padding: "1.5rem", maxWidth: 1100, margin: "0 auto", width: "100%" }}>
-      <div>
-        <h1 className="admin-h1">Kiriman Masuk</h1>
-        <p className="admin-p" style={{ margin: "0.35rem 0 0" }}>
-          Pengajuan dari form pesanan dan form kemitraan vendor tersimpan di sini
-          {newCount > 0 ? ` — ${newCount} belum ditindaklanjuti.` : "."}
-          {readOnly ? " Mode operator baca-saja: nomor tersamar, status tidak bisa diubah." : ""}
-        </p>
+    <div style={{ display: "grid", gap: "1.25rem", width: "100%" }}>
+      <div className="admin-page-head" style={{ marginBottom: 0 }}>
+        <div>
+          <h1 className="admin-h1">Kiriman Masuk</h1>
+          <p className="admin-p">
+            Pengajuan dari form pesanan dan form kemitraan vendor tersimpan di sini
+            {newCount > 0 ? ` — ${newCount} belum ditindaklanjuti.` : "."}
+            {readOnly ? " Mode operator baca-saja: nomor tersamar, status tidak bisa diubah." : ""}
+          </p>
+        </div>
+        <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void load()}>
+          Muat Ulang
+        </button>
       </div>
 
-      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+      <div className="admin-card" style={{ padding: "0.875rem 1rem", display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "end" }}>
         <label style={{ display: "grid", gap: "0.35rem" }}>
           <span className="admin-label">Jenis</span>
           <select className="admin-input" value={kindFilter} onChange={(e) => setKindFilter(e.target.value as typeof kindFilter)}>
@@ -189,9 +194,6 @@ export default function AdminLeadsPage() {
             ))}
           </select>
         </label>
-        <button type="button" className="admin-btn admin-btn-ghost" style={{ alignSelf: "end" }} onClick={() => void load()}>
-          Muat ulang
-        </button>
       </div>
 
       {error && (

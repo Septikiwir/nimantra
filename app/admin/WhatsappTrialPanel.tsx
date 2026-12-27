@@ -189,7 +189,7 @@ export default function WhatsappTrialPanel({ member = false }: { member?: boolea
         </button>
       </form>
       {message && (
-        <p className="admin-p" role="status" style={{ marginTop: 8, color: "#047857" }}>
+        <p className="admin-p" role="status" style={{ marginTop: 8, color: "#15803d" }}>
           {message}
         </p>
       )}

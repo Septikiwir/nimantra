@@ -384,12 +384,16 @@ export default function AdminUsersPage() {
 
   return (
     <div className="animate-fade-in">
-      <h1 className="admin-h1">Pengguna, Kredit Vendor & Paket Pribadi</h1>
-      <p className="admin-p" style={{ marginBottom: 16 }}>
-        Admin utama: corong konversi, role, status, trial, kredit, paket,
-        pembayaran, dan alih kepemilikan. Setiap perubahan hak tercatat di
-        audit log (siapa, kapan, alasannya).
-      </p>
+      <div className="admin-page-head">
+        <div>
+          <h1 className="admin-h1">Pengguna, Kredit Vendor &amp; Paket Pribadi</h1>
+          <p className="admin-p">
+            Admin utama: corong konversi, role, status, trial, kredit, paket,
+            pembayaran, dan alih kepemilikan. Setiap perubahan hak tercatat di
+            audit log (siapa, kapan, alasannya).
+          </p>
+        </div>
+      </div>
 
       {schemaMissing && (
         <div className="admin-alert error" role="alert" style={{ marginBottom: 16 }}>
@@ -411,12 +415,20 @@ export default function AdminUsersPage() {
             Konversi keseluruhan {funnel.rates.overallRate}% ·{" "}
             {funnel.byKind.map((row) => `${row.kind}: ${row.registered} terdaftar, ${row.upgraded} upgrade`).join(" · ")}
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginTop: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginTop: 14 }}>
             {funnelCards.map((card) => (
-              <div key={card.label} style={{ border: "1px solid var(--color-admin-border, #e2e8f0)", borderRadius: 12, padding: 12 }}>
-                <div className="admin-p">{card.label}</div>
-                <strong style={{ fontSize: 24 }}>{card.value}</strong>
-                <div className="admin-p">{card.sub}</div>
+              <div
+                key={card.label}
+                style={{
+                  border: "1px solid var(--color-admin-border, #e5e1d8)",
+                  background: "var(--color-admin-bg, #f7f5f2)",
+                  borderRadius: 14,
+                  padding: "14px 16px",
+                }}
+              >
+                <div className="admin-stat-label" style={{ marginBottom: 6 }}>{card.label}</div>
+                <div className="admin-stat-value" style={{ fontSize: "1.625rem", marginBottom: 4 }}>{card.value}</div>
+                <div className="admin-p" style={{ fontSize: "0.75rem" }}>{card.sub}</div>
               </div>
             ))}
           </div>

@@ -53,7 +53,7 @@ export default function AdminLoginPage() {
         }}
       >
         <span
-          className="inline-block w-8 h-8 border-2 border-emerald-600/30 border-t-emerald-600 rounded-full animate-spin"
+          className="inline-block w-8 h-8 border-2 border-blue-600/30 border-t-blue-600 rounded-full animate-spin"
           role="status"
           aria-label="Memeriksa sesi"
         />

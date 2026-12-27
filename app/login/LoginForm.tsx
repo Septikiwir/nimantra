@@ -13,6 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { clearWorkspaceContext } from "@/lib/workspace-client";
 import { useToast } from "../Toast";
 import "../admin/admin.css";
+import "@/lib/display-fonts";
 import BrandLogo from "@/components/BrandLogo";
 
 function GoogleLogo() {
@@ -138,8 +139,8 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
             className="inline-flex items-center justify-center w-16 h-16 text-white text-2xl font-bold rounded-2xl shadow-lg mb-4"
             style={{
               background: isAdmin
-                ? "linear-gradient(135deg, #047857, #065f46)"
-                : "linear-gradient(135deg, #0156fc, #0139a8)",
+                ? "linear-gradient(140deg, #0148d2, #021d55)"
+                : "linear-gradient(140deg, #0156fc, #0139a8)",
             }}
           >
             <BrandLogo variant="mark" tone="putih" height={44} alt="" />

@@ -15,6 +15,7 @@ import {
 import { fetchAccountOverview, invalidateAccountCache } from "@/lib/account-client";
 import { memberPathForAdminPath } from "@/lib/dashboard-routes";
 import "./admin.css";
+import "@/lib/display-fonts";
 import BrandLogo from "@/components/BrandLogo";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -262,6 +263,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return crumbs;
   }, [pathname]);
 
+  const mobileBottomItems = visibleNavItems.slice(0, 3);
+
   const sidebarWidth = isCollapsed ? "72px" : "260px";
 
   if (pathname === "/admin/login") {
@@ -272,7 +275,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!authChecked) {
     return (
       <div className="admin-body" style={{ display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center" }}>
-        <span className="inline-block w-8 h-8 border-2 border-emerald-600/30 border-t-emerald-600 rounded-full animate-spin" role="status" aria-label="Memeriksa sesi" />
+        <span className="inline-block w-8 h-8 border-2 border-blue-600/30 border-t-blue-600 rounded-full animate-spin" role="status" aria-label="Memeriksa sesi" />
       </div>
     );
   }
@@ -303,12 +306,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </svg>
         </button>
         <div className="admin-logo-container" style={{ margin: 0, padding: 0 }}>
-          <div className="admin-logo-box" style={{ width: 32, height: 32 }}><BrandLogo variant="mark" tone="putih" height={24} alt="" /></div>
-          <span className="admin-logo-text" style={{ fontSize: "1rem" }}>Ulemika</span>
+          <div className="admin-logo-box" style={{ width: 32, height: 32 }}><BrandLogo variant="mark" tone="putih" height={22} alt="" /></div>
+          <div>
+            <span className="admin-logo-text" style={{ fontSize: "1rem" }}>Ulemika</span>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <NotificationBell />
-          <Link href="/admin/settings" aria-label="Pengaturan akun" title={userEmail || "Pengaturan akun"} className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold" style={{ marginRight: 4 }}>
+          <Link href="/admin/settings" aria-label="Pengaturan akun" title={userEmail || "Pengaturan akun"} className="w-9 h-9 rounded-full bg-gradient-to-br from-[#2b58fc] to-[#0139a8] flex items-center justify-center text-white text-xs font-bold" style={{ marginRight: 2 }}>
             {(userEmail?.[0] || "A").toUpperCase()}
           </Link>
         </div>
@@ -322,11 +327,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         aria-hidden={isMobile && !mobileOpen}
       >
         {/* Logo */}
-        <div className="admin-sidebar-head flex items-center justify-between mb-6 px-2">
+        <div className="admin-sidebar-head flex items-center justify-between mb-5 px-1">
           {!isCollapsed && (
             <div className="admin-logo-container" style={{ margin: 0, padding: 0 }}>
-              <div className="admin-logo-box"><BrandLogo variant="mark" tone="putih" height={26} alt="" /></div>
-              <span className="admin-logo-text">Ulemika</span>
+              <div className="admin-logo-box"><BrandLogo variant="mark" tone="putih" height={24} alt="" /></div>
+              <div>
+                <span className="admin-logo-text">Ulemika</span>
+                <span className="admin-logo-role">
+                  {accountRole === "operator" ? "Operator Panel" : "Admin Utama"}
+                </span>
+              </div>
             </div>
           )}
           <button
@@ -352,8 +362,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Navigation */}
         <nav className="flex-1">
-          <div className={`px-3 mb-3 ${isCollapsed ? "hidden" : ""}`}>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-admin-text-muted">Menu</span>
+          {accountRole !== "operator" && !impersonating && (
+            <Link
+              href="/admin/new"
+              className="admin-nav-cta"
+              title="Buat Undangan Baru"
+              aria-label="Buat Undangan"
+              onClick={() => setMobileOpen(false)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              {!isCollapsed && <span>Buat Undangan</span>}
+            </Link>
+          )}
+          <div className={`px-3 mb-2 ${isCollapsed ? "hidden" : ""}`}>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-admin-text-muted">Navigasi</span>
           </div>
           {visibleNavItems.map((item) => {
             const isActive = isNavActive(item.href);
@@ -368,6 +392,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 }}
                 title={item.name}
                 aria-label={item.name}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => setMobileOpen(false)}
               >
                 {item.icon}
@@ -375,23 +400,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Link>
             );
           })}
-          {accountRole !== "operator" && !impersonating && (
-          <Link href="/admin/new" className="admin-nav-link" title="Buat Undangan" aria-label="Buat Undangan" style={{ justifyContent: isCollapsed ? "center" : "flex-start", padding: isCollapsed ? "0.625rem 0" : undefined }} onClick={() => setMobileOpen(false)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            {!isCollapsed && <span>Buat Undangan</span>}
-          </Link>
-          )}
         </nav>
 
         {/* Bottom section */}
         <div className="pt-3 mt-auto" style={{ borderTop: "1px solid var(--color-admin-border)" }}>
           {!isCollapsed && (
-            <div className="flex items-center gap-2.5 px-3 py-2 mb-2">
-              <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+            <div className="flex items-center gap-2.5 px-2.5 py-2 mb-2 rounded-xl" style={{ background: "#faf8f4", border: "1px solid var(--color-admin-border)" }}>
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#2b58fc] to-[#0139a8] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                 {(userEmail?.[0] || "A").toUpperCase()}
               </div>
               <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-admin-text truncate">{accountRole === "super_admin" ? "Admin Utama" : accountRole === "operator" ? "Operator" : "Member"}</div>
+                <div className="text-[13px] font-bold text-admin-text truncate">{accountRole === "super_admin" ? "Admin Utama" : accountRole === "operator" ? "Operator" : "Member"}</div>
                 <div className="text-[11px] text-admin-text-muted truncate" title={userEmail}>{userEmail || "admin@nimantra.id"}</div>
               </div>
             </div>
@@ -405,7 +424,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             onClick={handleLogout}
             title="Keluar"
             aria-label="Keluar"
-            className="admin-nav-link w-full text-red-500 hover:bg-red-50 hover:text-red-600"
+            className="admin-nav-link w-full text-red-600 hover:bg-red-50 hover:text-red-700"
             style={{
               justifyContent: isCollapsed ? "center" : "flex-start",
               padding: isCollapsed ? "0.625rem 0" : undefined,
@@ -443,10 +462,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           {/* Right side: notifications + account menu */}
-          <div className="admin-topbar-account" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="admin-topbar-account" style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <NotificationBell />
-            <button type="button" className="admin-topbar-avatar" onClick={() => setAccountOpen(!accountOpen)} aria-haspopup="menu" aria-expanded={accountOpen} title={userEmail || "Akun"} aria-label="Menu akun">
-              {(userEmail?.[0] || "A").toUpperCase()}
+            <button
+              type="button"
+              className="admin-topbar-account-btn"
+              onClick={() => setAccountOpen(!accountOpen)}
+              aria-haspopup="menu"
+              aria-expanded={accountOpen}
+              title={userEmail || "Akun"}
+              aria-label="Menu akun"
+            >
+              <span className="admin-topbar-avatar" aria-hidden="true">
+                {(userEmail?.[0] || "A").toUpperCase()}
+              </span>
+              <span className="admin-topbar-role">
+                {accountRole === "super_admin" ? "Admin" : accountRole === "operator" ? "Operator" : "Akun"}
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" style={{ color: "var(--color-admin-text-muted)" }}>
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
             </button>
             {accountOpen && (
               <>
@@ -489,14 +524,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* ═══ Mobile Bottom Navigation ═══ */}
       {!isFormPage && (
-        <nav className="admin-bottom-nav">
-          {visibleNavItems.map((item) => {
+        <nav className="admin-bottom-nav" aria-label="Navigasi utama admin">
+          {mobileBottomItems.map((item) => {
             const isActive = isNavActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={`admin-bottom-nav-item ${isActive ? "active" : ""}`}
+                aria-current={isActive ? "page" : undefined}
               >
                 {item.icon}
                 <span>{item.name}</span>
@@ -504,12 +540,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             );
           })}
           {accountRole !== "operator" && !impersonating && (
-          <Link href="/admin/new" className="admin-bottom-nav-item fab-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-          </Link>
+            <Link href="/admin/new" className="admin-bottom-nav-item fab-item" aria-label="Buat Undangan Baru">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </Link>
           )}
+          <button
+            type="button"
+            className="admin-bottom-nav-item"
+            onClick={() => { setIsCollapsed(false); setMobileOpen(true); }}
+            aria-label="Menu lainnya"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+            <span>Menu</span>
+          </button>
         </nav>
       )}
     </div>
