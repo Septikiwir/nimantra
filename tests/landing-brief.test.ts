@@ -75,17 +75,19 @@ test("fitur inti 4, sticker segel BEST CHOICE di Favorit, cara pesan 3 langkah",
   assert.doesNotMatch(client, /Tiga langkah sampai siap dibagikan/);
 });
 
-test("FAQ 5 teks tampil + schema, disamakan di semua halaman publik yang cocok", () => {
+test("FAQ beranda memakai CMS, HTML awal terbaca mesin, + schema FAQPage seragam di semua halaman publik", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
-  assert.equal((client.match(/question: "/g) ?? []).length, 5);
-  assert.match(client, /FAQPage/);
+  assert.match(client, /filterVisibleFaqs\(content\.faqs\)/);
+  assert.match(client, /buildFaqSchema/);
+  assert.match(client, /content\.homepageFaq\.title/);
   assert.match(client, /<LandingFaqContent/);
   assert.match(client, /showTabs=\{false\}/);
   assert.match(client, /contactIcon=\{whatsapp \? "\/icons\/whatsapp\.svg" : undefined\}/);
   assert.doesNotMatch(client, /Tanya Lewat Form|dashboard akun pribadi/);
   assert.match(chrome, /export function LandingFaqContent/);
   assert.match(chrome, /showTabs = false/);
-  assert.doesNotMatch(client, /perpanjangan masa aktif|metode pembayaran resmi|Bagaimana cara pembayarannya|Berapa lama undangan saya aktif/);
+  assert.match(chrome, /<p className=\{styles\.faqAnswer\} hidden=\{!open\}>/);
+  assert.match(chrome, /buildFaqSchema/);
 
   // Halaman publik yang cocok memakai LandingFaqSection seragam (tanpa tabs, dengan WA & schema FAQPage)
   // dengan daftar pertanyaan khusus tiap halaman.

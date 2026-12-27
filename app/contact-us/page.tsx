@@ -11,14 +11,20 @@ import {
 import styles from "../page.module.css";
 import { CONTACT_FAQS } from "@/lib/page-faqs";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildPageMetadata,
+  buildWebSiteSchema,
+  serializeJsonLd,
+} from "@/lib/seo-schema";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Contact Us — Ulemika",
-  description:
-    "Hubungi Ulemika lewat WhatsApp, email, Instagram, atau TikTok untuk bertanya dan memesan undangan pernikahan digital.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await loadLandingContent();
+  return buildPageMetadata(content, "contact");
+}
 
 export default async function ContactPage({
   searchParams,
@@ -28,6 +34,17 @@ export default async function ContactPage({
   const { paket, template } = await searchParams;
   const content = await loadLandingContent();
   const { contact, contactPage } = content;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganizationSchema(content),
+      buildWebSiteSchema(),
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Contact Us", path: "/contact-us" },
+      ]),
+    ],
+  };
   const whatsapp = ENV_WHATSAPP || contact.whatsapp;
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
@@ -92,6 +109,10 @@ export default async function ContactPage({
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
         <section className={styles.heroBlue}>
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>

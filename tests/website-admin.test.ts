@@ -66,15 +66,17 @@ test("role website_admin dikenali dan digating seperti peran admin", () => {
   );
 });
 
-test("website_admin hanya bisa membuka path promo, konten website, dan pengaturan akun", () => {
+test("website_admin hanya bisa membuka path promo, konten website, inquiry website, dan pengaturan akun", () => {
   const webAdmin = account();
   assert.equal(canSeeAdminPath(webAdmin, "/admin/promo"), true);
   assert.equal(canSeeAdminPath(webAdmin, "/admin/landing"), true);
   assert.equal(canSeeAdminPath(webAdmin, "/admin/landing?page=blog"), true);
+  assert.equal(canSeeAdminPath(webAdmin, "/admin/inquiry"), true);
   assert.equal(canSeeAdminPath(webAdmin, "/admin/settings"), true);
 
   assert.equal(websiteAdminCanSeePath("/admin/promo"), true);
   assert.equal(websiteAdminCanSeePath("/admin/landing"), true);
+  assert.equal(websiteAdminCanSeePath("/admin/inquiry"), true);
   assert.equal(websiteAdminCanSeePath("/admin/settings"), true);
 
   for (const blocked of [
@@ -201,6 +203,7 @@ test("route server dan UI admin menegakkan batas akses website_admin", () => {
   assert.match(createRoute, /createDirectAccount/);
 
   const usersPage = read("app/admin/users/page.tsx");
+  assert.match(usersPage, /admin-mode-tabs/);
   assert.match(usersPage, /\/api\/admin\/users\/create/);
   assert.match(usersPage, /<option value="website_admin">/);
   assert.match(usersPage, /Jadikan Admin Website/);

@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { draftMode } from "next/headers";
 import { revalidateTag } from "next/cache";
 import { requireWebsiteOrSuperAdmin } from "@/lib/server-auth";
 import {
   DEFAULT_LANDING_CONTENT,
   normalizeLandingContent,
 } from "@/lib/landing-content";
+import { summarizeLandingChanges } from "@/lib/landing-versions";
 
 /**
  * CMS storage for the landing page: one JSON document in `landing_content`
@@ -44,11 +46,46 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Gagal memuat konten landing" }, { status: 500 });
   }
 
+  let draftMeta: {
+    hasDraft: boolean;
+    draftData: ReturnType<typeof normalizeLandingContent> | null;
+    draftUpdatedAt: string | null;
+    draftUpdatedByEmail: string | null;
+    stage9SetupRequired: boolean;
+  } = {
+    hasDraft: false,
+    draftData: null,
+    draftUpdatedAt: null,
+    draftUpdatedByEmail: null,
+    stage9SetupRequired: false,
+  };
+
+  const draftRes = await auth.supabase
+    .from("landing_content_drafts")
+    .select("content, updated_at, updated_by_email")
+    .eq("id", "main")
+    .maybeSingle();
+
+  if (draftRes.error) {
+    if (/(does not exist|schema cache|relation)/i.test(draftRes.error.message)) {
+      draftMeta.stage9SetupRequired = true;
+    }
+  } else if (draftRes.data) {
+    draftMeta = {
+      hasDraft: true,
+      draftData: normalizeLandingContent(draftRes.data.content),
+      draftUpdatedAt: draftRes.data.updated_at ?? null,
+      draftUpdatedByEmail: draftRes.data.updated_by_email ?? null,
+      stage9SetupRequired: false,
+    };
+  }
+
   return NextResponse.json({
     data: data ? normalizeLandingContent(data.content) : DEFAULT_LANDING_CONTENT,
     saved: Boolean(data),
     setupRequired: false,
     updatedAt: data?.updated_at ?? null,
+    ...draftMeta,
   });
 }
 
@@ -67,10 +104,20 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Body harus berupa JSON" }, { status: 400 });
   }
 
+  const existingRow = await auth.supabase
+    .from("landing_content")
+    .select("content")
+    .eq("id", "main")
+    .maybeSingle();
+  const prevContent = existingRow.data?.content
+    ? normalizeLandingContent(existingRow.data.content)
+    : DEFAULT_LANDING_CONTENT;
+
   const content = normalizeLandingContent(body);
+  const now = new Date().toISOString();
   const { data, error } = await auth.supabase
     .from("landing_content")
-    .upsert({ id: "main", content, updated_at: new Date().toISOString() })
+    .upsert({ id: "main", content, updated_at: now })
     .select("updated_at")
     .single();
 
@@ -89,6 +136,35 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Gagal menyimpan konten landing" }, { status: 500 });
   }
 
+  // Simpan snapshot riwayat versi & bersihkan draf aktif jika tabel Stage 9 sudah terpasang.
+  const summary = summarizeLandingChanges(prevContent, content);
+  const revInsert = await auth.supabase.from("landing_content_revisions").insert({
+    landing_id: "main",
+    actor_id: auth.account.user_id,
+    actor_email: auth.account.email,
+    actor_role: auth.account.role,
+    action_type: "publish",
+    section_summary: summary,
+    snapshot: content,
+    created_at: now,
+  });
+  if (!revInsert.error) {
+    await auth.supabase.from("landing_content_drafts").delete().eq("id", "main");
+  }
+
+  try {
+    const dm = await draftMode();
+    if (dm.isEnabled) dm.disable();
+  } catch {
+    // Abaikan di luar konteks request HTTP penuh.
+  }
+
   revalidateTag("landing-content", "max");
-  return NextResponse.json({ data: content, saved: true, updatedAt: data.updated_at });
+  return NextResponse.json({
+    data: content,
+    saved: true,
+    updatedAt: data.updated_at,
+    hasDraft: false,
+    revisionSaved: !revInsert.error,
+  });
 }

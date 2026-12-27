@@ -3,7 +3,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { LandingContent, LandingFaq } from "@/lib/landing-content";
+import {
+  filterVisibleFaqs,
+  type LandingContent,
+  type LandingFaq,
+} from "@/lib/landing-content";
+import { buildFaqSchema, serializeJsonLd } from "@/lib/seo-schema";
 import {
   isPastEventDate,
   PAST_EVENT_DATE_MESSAGE,
@@ -16,6 +21,11 @@ import {
   OPEN_WHATSAPP_PANEL_EVENT,
   type OpenWhatsappPanelDetail,
 } from "@/lib/wa-panel";
+import {
+  buildTrackedWhatsappHref,
+  captureUtmSource,
+  trackWebsiteInquiry,
+} from "@/lib/website-inquiry";
 import { useToast } from "./Toast";
 import { useDialog } from "@/lib/use-dialog";
 import styles from "./page.module.css";
@@ -41,7 +51,25 @@ export function useWhatsapp(content: LandingContent) {
       : "/contact-us";
   const waTarget = whatsapp ? "_blank" : undefined;
   const waRel = whatsapp ? "noopener noreferrer" : undefined;
-  return { whatsapp, waHref, waTarget, waRel };
+  const trackWa = (
+    targetKey: string,
+    event?: React.MouseEvent<HTMLAnchorElement>,
+    rawMessage?: string
+  ) => {
+    const utm = captureUtmSource();
+    trackWebsiteInquiry({ eventType: "whatsapp_click", targetKey, utmSource: utm });
+    if (event && whatsapp) {
+      const sourceLabel =
+        typeof window !== "undefined" ? window.location.pathname : "/";
+      event.currentTarget.href = buildTrackedWhatsappHref({
+        phone: whatsapp,
+        text: rawMessage || "Halo Ulemika, saya ingin konsultasi undangan digital.",
+        sourceLabel,
+        utmSource: utm,
+      });
+    }
+  };
+  return { whatsapp, waHref, waTarget, waRel, trackWa };
 }
 
 function Icon({ path }: { path: string }) {
@@ -101,6 +129,18 @@ function LeadResult({
         href={waHref(state.summary)}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={(e) => {
+          const utm = captureUtmSource();
+          trackWebsiteInquiry({ eventType: "whatsapp_click", targetKey: "lead-form", utmSource: utm });
+          if (whatsapp) {
+            e.currentTarget.href = buildTrackedWhatsappHref({
+              phone: whatsapp,
+              text: state.summary,
+              sourceLabel: typeof window !== "undefined" ? window.location.pathname : "/",
+              utmSource: utm,
+            });
+          }
+        }}
       >
         Lanjut via WhatsApp →
       </a>
@@ -1171,7 +1211,7 @@ export function LandingCta({
   message?: string;
   chips?: [string, string, string];
 }) {
-  const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
+  const { whatsapp, waHref, waTarget, waRel, trackWa } = useWhatsapp(content);
   const shownChips =
     chips ??
     ([
@@ -1191,6 +1231,7 @@ export function LandingCta({
                 href={waHref(message)}
                 target={waTarget}
                 rel={waRel}
+                onClick={(e) => trackWa("cta-banner", e, message)}
                 className={styles.btnSecondary}
               >
                 {whatsapp ? "Pesan via WhatsApp" : "Mulai Konsultasi"} →
@@ -1286,12 +1327,13 @@ export function LandingFaqContent({
   const resolvedIcon = contactIcon ?? (whatsapp ? "/icons/whatsapp.svg" : undefined);
   const resolvedLabel = contactLabel ?? (whatsapp ? "Chat WhatsApp" : "Hubungi Kami →");
 
+  const visibleFaqs = filterVisibleFaqs(faqs);
   const filteredFaqs = showTabs
-    ? faqs.filter((faq) => {
+    ? visibleFaqs.filter((faq) => {
         if (faqTab === "all") return true;
         return faq.category === (faqTab === "first" ? tabLabels[1] : tabLabels[2]);
       })
-    : faqs;
+    : visibleFaqs;
 
   const tabs: Array<{ key: "all" | "first" | "second"; label: string }> = [
     { key: "all", label: tabLabels[0] },
@@ -1325,6 +1367,12 @@ export function LandingFaqContent({
               href={resolvedHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackWebsiteInquiry({
+                  eventType: "whatsapp_click",
+                  targetKey: "faq-cta",
+                })
+              }
               className={styles.btnSecondary}
             >
               {contactBtnContent}
@@ -1384,7 +1432,10 @@ export function LandingFaqContent({
                     </svg>
                   </span>
                 </button>
-                {open && <p className={styles.faqAnswer}>{faq.answer}</p>}
+                {/* Selalu render jawaban di HTML SSR awal agar terbaca mesin & AI Overview */}
+                <p className={styles.faqAnswer} hidden={!open}>
+                  {faq.answer}
+                </p>
               </div>
             );
           })}
@@ -1400,17 +1451,10 @@ export function LandingFaqSection({
   includeSchema = true,
   ...props
 }: LandingFaqSectionProps) {
-  const faqSchema = includeSchema
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: props.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: { "@type": "Answer", text: faq.answer },
-        })),
-      }
-    : null;
+  const visibleFaqs = filterVisibleFaqs(props.faqs);
+  if (visibleFaqs.length === 0) return null;
+
+  const faqSchema = includeSchema ? buildFaqSchema(visibleFaqs) : null;
 
   return (
     <section
@@ -1419,12 +1463,12 @@ export function LandingFaqSection({
         surface === "white" ? `${styles.section} ${styles.sectionWhite}` : styles.section
       }
     >
-      <LandingFaqContent {...props} />
+      <LandingFaqContent {...props} faqs={visibleFaqs} />
       {faqSchema && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+            __html: serializeJsonLd(faqSchema),
           }}
         />
       )}
@@ -1520,7 +1564,7 @@ export function FloatingWhatsapp({
   /** Sejajarkan widget dengan tepi kanan kolom undangan 430px di desktop. */
   columnAligned?: boolean;
 }) {
-  const { whatsapp, waHref } = useWhatsapp(content);
+  const { whatsapp, waHref, trackWa } = useWhatsapp(content);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   // Pil "Gratis Konsultasi!" langsung tampil sejak halaman dibuka.
@@ -1537,6 +1581,10 @@ export function FloatingWhatsapp({
   );
   const panelId = useId();
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    captureUtmSource();
+  }, []);
 
   useEffect(() => {
     if (!whatsapp || panelRevealed) return;
@@ -1600,8 +1648,23 @@ export function FloatingWhatsapp({
   if (!whatsapp) return null;
 
   const send = () => {
-    const text =
+    const rawText =
       message.trim() || "Halo Ulemika, saya mau konsultasi undangan digital.";
+    const utm = captureUtmSource();
+    trackWebsiteInquiry({
+      eventType: "whatsapp_click",
+      targetKey: "floating-panel",
+      utmSource: utm,
+    });
+    const sourceLabel =
+      typeof window !== "undefined" ? window.location.pathname : "";
+    const meta = [
+      sourceLabel ? `halaman ${sourceLabel}` : "",
+      utm ? `utm:${utm}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const text = meta ? `${rawText} [${meta}]` : rawText;
     window.open(waHref(text), "_blank", "noopener,noreferrer");
   };
 
@@ -1665,6 +1728,13 @@ export function FloatingWhatsapp({
         href={waHref("Halo Ulemika, saya mau konsultasi undangan digital.")}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={(e) =>
+          trackWa(
+            "floating-pill",
+            e,
+            "Halo Ulemika, saya mau konsultasi undangan digital."
+          )
+        }
         aria-label="Gratis konsultasi, langsung chat WhatsApp Ulemika"
       >
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

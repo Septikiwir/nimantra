@@ -1,0 +1,155 @@
+import { CATALOG_CATEGORIES, formatRupiah } from "./templates.ts";
+import type { LandingContent } from "./landing-content.ts";
+
+export type SensitiveChangeItem = {
+  category: string;
+  label: string;
+  before: string;
+  after: string;
+};
+
+/**
+ * Deteksi perubahan sensitif komersial sebelum diterbitkan (harga katalog,
+ * harga kredit vendor, komisi mitra, dan nomor WhatsApp resmi) agar CMS
+ * selalu menampilkan konfirmasi eksplisit `Nilai Lama -> Nilai Baru`.
+ */
+export function detectSensitiveChanges(
+  before: LandingContent,
+  after: LandingContent
+): SensitiveChangeItem[] {
+  const changes: SensitiveChangeItem[] = [];
+
+  for (const cat of CATALOG_CATEGORIES) {
+    const prev = before.catalogPrices[cat];
+    const next = after.catalogPrices[cat];
+    if (!prev || !next) continue;
+    if (
+      prev.price !== next.price ||
+      prev.compareAt !== next.compareAt ||
+      prev.discountPercent !== next.discountPercent
+    ) {
+      const formatEntry = (e: typeof prev) =>
+        `${formatRupiah(e.price)}${
+          e.discountPercent > 0 ? ` (DISC ${e.discountPercent}%, coret ${formatRupiah(e.compareAt)})` : ""
+        }`;
+      changes.push({
+        category: "Harga Katalog",
+        label: `Kategori ${cat}`,
+        before: formatEntry(prev),
+        after: formatEntry(next),
+      });
+    }
+  }
+
+  const maxPlans = Math.max(
+    before.partner.vendorPlans.length,
+    after.partner.vendorPlans.length
+  );
+  for (let i = 0; i < maxPlans; i += 1) {
+    const prevPlan = before.partner.vendorPlans[i];
+    const nextPlan = after.partner.vendorPlans[i];
+    if (!prevPlan && nextPlan) {
+      changes.push({
+        category: "Kredit Vendor",
+        label: `Plan ${nextPlan.name}`,
+        before: "(Belum ada)",
+        after: `${nextPlan.price} (${nextPlan.quota})`,
+      });
+      continue;
+    }
+    if (prevPlan && !nextPlan) {
+      changes.push({
+        category: "Kredit Vendor",
+        label: `Plan ${prevPlan.name}`,
+        before: `${prevPlan.price} (${prevPlan.quota})`,
+        after: "(Dihapus)",
+      });
+      continue;
+    }
+    if (
+      prevPlan &&
+      nextPlan &&
+      (prevPlan.price !== nextPlan.price ||
+        prevPlan.quota !== nextPlan.quota ||
+        prevPlan.name !== nextPlan.name)
+    ) {
+      changes.push({
+        category: "Kredit Vendor",
+        label: `Plan ${nextPlan.name || prevPlan.name}`,
+        before: `${prevPlan.name}: ${prevPlan.price} (${prevPlan.quota})`,
+        after: `${nextPlan.name}: ${nextPlan.price} (${nextPlan.quota})`,
+      });
+    }
+  }
+
+  if (before.partner.commissionRate !== after.partner.commissionRate) {
+    changes.push({
+      category: "Komisi Mitra",
+      label: "Persentase Komisi Referral",
+      before: `${before.partner.commissionRate}%`,
+      after: `${after.partner.commissionRate}%`,
+    });
+  }
+
+  if (before.contact.whatsapp !== after.contact.whatsapp) {
+    changes.push({
+      category: "Kontak Resmi",
+      label: "Nomor WhatsApp Utama",
+      before: before.contact.whatsapp || "(Kosong / Fallback Env)",
+      after: after.contact.whatsapp || "(Kosong / Fallback Env)",
+    });
+  }
+
+  return changes;
+}
+
+const SECTION_LABELS: Array<{ key: keyof LandingContent; label: string }> = [
+  { key: "catalogPrices", label: "Harga Katalog" },
+  { key: "packages", label: "Paket Form" },
+  { key: "faqs", label: "FAQ Beranda" },
+  { key: "homepageFaq", label: "Judul FAQ Beranda" },
+  { key: "templates", label: "Katalog Template" },
+  { key: "pricingPage", label: "Halaman /harga" },
+  { key: "examplesPage", label: "Halaman /contoh" },
+  { key: "adatPages", label: "Halaman Adat" },
+  { key: "partner", label: "Halaman Vendor" },
+  { key: "blog", label: "Artikel Blog" },
+  { key: "about", label: "About Us" },
+  { key: "contactPage", label: "Contact Us" },
+  { key: "contact", label: "Kontak & Sosmed" },
+  { key: "cta", label: "CTA Banner" },
+  { key: "pageSeo", label: "Meta & Google SEO" },
+];
+
+export function summarizeLandingChanges(
+  before: LandingContent,
+  after: LandingContent
+): string {
+  const changed: string[] = [];
+  for (const item of SECTION_LABELS) {
+    if (JSON.stringify(before[item.key]) !== JSON.stringify(after[item.key])) {
+      changed.push(item.label);
+    }
+  }
+  if (changed.length === 0) return "Simpan ulang konten website";
+  if (changed.length <= 4) return changed.join(", ");
+  return `${changed.slice(0, 3).join(", ")}, +${changed.length - 3} bagian lain`;
+}
+
+/**
+ * Validasi path pratinjau internal agar bebas open-redirect dan tidak pernah
+ * mengizinkan pratinjau mengarah ke domain luar maupun `/admin`.
+ */
+export function normalizePreviewPath(raw: unknown): string {
+  if (typeof raw !== "string") return "/";
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+    return "/";
+  }
+  if (trimmed.startsWith("/admin") || trimmed.startsWith("/api") || trimmed.startsWith("/dashboard")) {
+    return "/";
+  }
+  const [pathname] = trimmed.split(/[?#]/);
+  if (!/^\/[a-z0-9\-/]*$/i.test(pathname)) return "/";
+  return pathname || "/";
+}

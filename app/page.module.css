@@ -3097,6 +3097,10 @@
   color: var(--rm-slate-300);
 }
 
+.faqAnswer[hidden] {
+  display: none;
+}
+
 /* ─── Section 11: Pre-Footer Bridge CTA + Deep Navy Footer ─── */
 .preFooterWrap {
   background: linear-gradient(180deg, var(--rm-beige-100) 0%, var(--rm-beige-100) 50%, var(--rm-navy-900) 50%, var(--rm-navy-900) 100%);
@@ -6849,6 +6853,199 @@
 
 @media (max-width: 720px) {
   .vendorPriceGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Halaman Harga, Contoh, dan Panduan Adat (Fitur 3) ─── */
+.seoBreadcrumb {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--rm-slate-300);
+  margin-bottom: 16px;
+}
+
+.seoBreadcrumb a {
+  color: var(--rm-blue-600);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.seoBreadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.seoDirectBox {
+  max-width: 760px;
+  margin: 20px auto 0;
+  padding: 20px 24px;
+  border-radius: var(--rm-radius-lg);
+  background: var(--rm-white);
+  border: 1px solid rgba(1, 86, 252, 0.14);
+  color: var(--rm-neutral-90);
+  font-size: 1rem;
+  line-height: 1.72;
+  text-align: left;
+  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.04);
+}
+
+.seoPriceCard {
+  position: relative;
+  background: var(--rm-white);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  border-radius: var(--rm-radius-lg);
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.seoPriceCardHighlight {
+  border-color: var(--rm-blue-600);
+  box-shadow: 0 16px 38px rgba(1, 86, 252, 0.12);
+}
+
+.seoPriceRibbon {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #fdf2ec;
+  color: #b54708;
+}
+
+.seoPriceAmount {
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  line-height: 1.05;
+  color: var(--rm-neutral-100);
+  margin: 4px 0 0;
+}
+
+.seoPriceStrike {
+  font-size: 0.92rem;
+  color: var(--rm-slate-300);
+  text-decoration: line-through;
+}
+
+.seoPriceFeatures {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: var(--rm-neutral-80);
+  line-height: 1.5;
+}
+
+.adatSpotlightCard {
+  background: var(--rm-white);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  border-radius: var(--rm-radius-lg);
+  padding: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.adatQuoteCard {
+  background: var(--rm-white);
+  border: 1px solid var(--rm-blue-100);
+  border-left: 4px solid var(--rm-blue-600);
+  border-radius: var(--rm-radius-lg);
+  padding: 28px 32px;
+}
+
+.adatQuoteCard blockquote {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  line-height: 1.55;
+  color: var(--rm-neutral-100);
+}
+
+.adatProcessionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.adatProcessionCard {
+  background: var(--rm-white);
+  border: 1px solid rgba(17, 17, 17, 0.07);
+  border-radius: var(--rm-radius-lg);
+  padding: 22px 24px;
+}
+
+.adatProcessionCard h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--rm-blue-800);
+}
+
+.adatProcessionCard p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--rm-neutral-80);
+}
+
+.internalLinkGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.internalLinkCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: var(--rm-radius-lg);
+  background: var(--rm-white);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  text-decoration: none;
+  color: var(--rm-neutral-100);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.internalLinkCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--rm-blue-600);
+}
+
+.internalLinkCard strong {
+  font-size: 0.98rem;
+  color: var(--rm-blue-700);
+}
+
+.internalLinkCard span {
+  font-size: 0.86rem;
+  color: var(--rm-slate-300);
+  line-height: 1.45;
+}
+
+@media (max-width: 960px) {
+  .adatSpotlightCard,
+  .adatProcessionGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .internalLinkGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .internalLinkGrid {
     grid-template-columns: 1fr;
   }
 }

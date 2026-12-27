@@ -527,6 +527,8 @@ export const RESERVED_SLUGS = new Set([
   "dashboard",
   "login",
   "katalog",
+  "harga",
+  "contoh",
   "vendor",
   "blog",
   "about-us",
@@ -534,6 +536,13 @@ export const RESERVED_SLUGS = new Set([
   "api",
   "auth",
   "onboarding",
+  "undangan-digital-adat-jawa",
+  "undangan-digital-adat-sunda",
+  "undangan-digital-adat-minang",
+  "undangan-digital-adat-bali",
+  "undangan-digital-adat-batak",
+  "undangan-digital-adat-melayu",
+  "undangan-digital-adat-tionghoa",
 ]);
 const MAX_CONTENT_BYTES = 200_000;
 
@@ -564,7 +573,7 @@ export function validateInvitationPayload(
       return { ok: false, error: "slug must be a string" };
     }
     const slug = input.slug.trim().toLowerCase();
-    if (RESERVED_SLUGS.has(slug)) {
+    if (RESERVED_SLUGS.has(slug) || slug.startsWith("undangan-digital-adat-")) {
       return { ok: false, error: "slug tersebut dicadangkan sistem, pilih slug lain" };
     }
     if (slug.length < 3 || slug.length > 80 || !SLUG_PATTERN.test(slug)) {

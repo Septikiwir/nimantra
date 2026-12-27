@@ -15,7 +15,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { MotionConfig } from "framer-motion";
-import type { LandingContent, LandingFaq } from "@/lib/landing-content";
+import {
+  filterVisibleFaqs,
+  type LandingContent,
+} from "@/lib/landing-content";
+import { buildFaqSchema, serializeJsonLd } from "@/lib/seo-schema";
 import CatalogGrid from "./CatalogGrid";
 import { getDemoFeatureSnapshot } from "./CatalogPreview";
 import { CoreFeatureStage, type CoreFeatureKey } from "./CoreFeatureShowcase";
@@ -95,39 +99,6 @@ const ORDER_STEPS = [
   },
 ];
 
-const LANDING_FAQS: LandingFaq[] = [
-  {
-    category: "Pemesanan",
-    question: "Apa beda dibuatkan tim dan buat sendiri?",
-    answer:
-      "Untuk pernikahanmu sendiri, undangan selalu dibuatkan tim Ulemika sampai siap dibagikan — cukup kirim data dan periksa pratinjau. Jalur buat sendiri dari dashboard tersedia khusus untuk Vendor Self-Serve (wedding organizer & mitra) memakai kredit prabayar.",
-  },
-  {
-    category: "Pemesanan",
-    question: "Berapa lama proses pembuatannya?",
-    answer:
-      "Umumnya 1–2 hari kerja setelah data dan foto lengkap kami terima. Pratinjau selalu dikirim untuk kamu periksa sebelum undangan dibagikan ke tamu.",
-  },
-  {
-    category: "Pemesanan",
-    question: "Data apa saja yang perlu saya siapkan?",
-    answer:
-      "Nama kedua mempelai beserta nama orang tua, tanggal dan lokasi akad/resepsi, foto pilihan, serta nomor rekening atau QRIS bila ingin memakai amplop digital. Bila belum lengkap, datanya bisa menyusul.",
-  },
-  {
-    category: "Fitur & Foto",
-    question: "Bagaimana tamu membuka undangannya?",
-    answer:
-      "Tamu cukup mengetuk tautan yang kamu bagikan. Undangan terbuka langsung di browser ponsel tanpa perlu memasang aplikasi, dan nama tamu bisa tampil di sampulnya agar terasa personal.",
-  },
-  {
-    category: "Fitur & Foto",
-    question: "Saya tidak punya foto prewedding, bisa tetap pesan?",
-    answer:
-      "Bisa. 20 tema di kategori Minimalis, Adat, serta Mewah mendukung mode Tanpa Foto (otomatis memakai monogram rapi tanpa foto wajah), dan kamu bisa langsung mencobanya lewat tombol Tanpa Foto di katalog.",
-  },
-];
-
 export default function LandingClient({ content }: { content: LandingContent }) {
   const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
   const [demoSnapshot] = useState(() => getDemoFeatureSnapshot());
@@ -143,15 +114,8 @@ export default function LandingClient({ content }: { content: LandingContent }) 
     ...showcaseTemplates,
     ...content.templates.filter((t) => !SHOWCASE_TEMPLATE_IDS.includes(t.version)),
   ];
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: LANDING_FAQS.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
-    })),
-  };
+  const visibleFaqs = filterVisibleFaqs(content.faqs);
+  const faqSchema = buildFaqSchema(visibleFaqs);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -263,26 +227,28 @@ export default function LandingClient({ content }: { content: LandingContent }) 
             </div>
           </section>
 
-          {/* ─── FAQ: layout 2 kolom & accordion seperti halaman vendor + schema FAQPage ─── */}
-          <section id="faq" className={`${styles.section} ${styles.sectionWhite}`}>
-            <LandingFaqContent
-              eyebrow="Pertanyaan Umum"
-              title="Sering ditanyakan"
-              subtitle="Semua hal penting soal alur pemesanan, persiapan data acara, dan cara tamu membuka undanganmu."
-              contactTitle="Masih ada pertanyaan?"
-              contactSubtitle="Ceritakan tanggal dan tema yang kamu inginkan, tim kami siap membantu memilihkan."
-              contactHref={waHref("Halo Ulemika, saya ingin bertanya tentang undangan digital.")}
-              contactExternal={Boolean(whatsapp)}
-              contactIcon={whatsapp ? "/icons/whatsapp.svg" : undefined}
-              contactLabel={whatsapp ? "Chat WhatsApp" : "Hubungi Kami →"}
-              faqs={LANDING_FAQS}
-              showTabs={false}
-            />
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-            />
-          </section>
+          {/* ─── FAQ: layout 2 kolom & accordion dari CMS + schema FAQPage sinkron ─── */}
+          {visibleFaqs.length > 0 && (
+            <section id="faq" className={`${styles.section} ${styles.sectionWhite}`}>
+              <LandingFaqContent
+                eyebrow="Pertanyaan Umum"
+                title={content.homepageFaq.title}
+                subtitle={content.homepageFaq.subtitle}
+                contactTitle="Masih ada pertanyaan?"
+                contactSubtitle="Ceritakan tanggal dan tema yang kamu inginkan, tim kami siap membantu memilihkan."
+                contactHref={waHref("Halo Ulemika, saya ingin bertanya tentang undangan digital.")}
+                contactExternal={Boolean(whatsapp)}
+                contactIcon={whatsapp ? "/icons/whatsapp.svg" : undefined}
+                contactLabel={whatsapp ? "Chat WhatsApp" : "Hubungi Kami →"}
+                faqs={visibleFaqs}
+                showTabs={false}
+              />
+              <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
+              />
+            </section>
+          )}
 
           {/* ─── CTA penutup: style panel biru besar seperti halaman lain,
               tanpa ilustrasi; kata-kata dan form WhatsApp dipertahankan,

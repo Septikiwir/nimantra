@@ -1,4 +1,6 @@
-export const SITE_URL = "https://nimantra.vercel.app";
+import { SITE_URL, toAbsoluteSiteUrl } from "./site-url.ts";
+
+export { SITE_URL };
 
 export const ARTICLE_COVER_IMAGES = [
   "/categories/modern-minimalis.jpg",
@@ -33,8 +35,7 @@ export function resolveArticleCover(
 }
 
 export function toAbsoluteBlogImageUrl(src: string): string {
-  if (src.startsWith("https://")) return src;
-  return `${SITE_URL}${src.startsWith("/") ? src : `/${src}`}`;
+  return toAbsoluteSiteUrl(src);
 }
 
 const INDONESIAN_MONTHS: Record<string, string> = {

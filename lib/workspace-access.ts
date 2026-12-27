@@ -288,6 +288,7 @@ export function websiteAdminCanSeePath(path: string): boolean {
   const pathname = path.split(/[?#]/, 1)[0] || path;
   if (pathname === "/admin/promo" || pathname.startsWith("/admin/promo/")) return true;
   if (pathname === "/admin/landing" || pathname.startsWith("/admin/landing/")) return true;
+  if (pathname === "/admin/inquiry" || pathname.startsWith("/admin/inquiry/")) return true;
   if (pathname === "/admin/settings" || pathname.startsWith("/admin/settings/")) return true;
   return false;
 }

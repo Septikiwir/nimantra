@@ -29,6 +29,7 @@ import {
 } from "@/lib/templates";
 import CatalogPreview from "./CatalogPreview";
 import { openWhatsappPanel } from "@/lib/wa-panel";
+import { trackWebsiteInquiry } from "@/lib/website-inquiry";
 import { motionSafeScrollBehavior } from "@/lib/use-dialog";
 import styles from "./page.module.css";
 
@@ -239,11 +240,15 @@ export default function CatalogGrid({
                 {whatsapp ? (
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      trackWebsiteInquiry({
+                        eventType: "whatsapp_click",
+                        targetKey: `card:${tpl.version}`,
+                      });
                       openWhatsappPanel(
                         `Halo Ulemika, saya tertarik dengan template ${tpl.name}${previewNoPhoto ? " (Tanpa Foto)" : ""}. Boleh minta info lebih lanjut?`,
-                      )
-                    }
+                      );
+                    }}
                     aria-label={`Chat WhatsApp tentang template ${tpl.name}`}
                     title="Chat WhatsApp"
                     className={`${styles.templateFab} ${styles.templateFabLeft}`}
@@ -253,6 +258,12 @@ export default function CatalogGrid({
                 ) : (
                   <a
                     href={contactHref(tpl.version)}
+                    onClick={() =>
+                      trackWebsiteInquiry({
+                        eventType: "whatsapp_click",
+                        targetKey: `card:${tpl.version}`,
+                      })
+                    }
                     aria-label={`Konsultasi template ${tpl.name}`}
                     title="Konsultasi template ini"
                     className={`${styles.templateFab} ${styles.templateFabLeft}`}
@@ -265,6 +276,12 @@ export default function CatalogGrid({
                     href={demoHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackWebsiteInquiry({
+                        eventType: "demo_click",
+                        targetKey: tpl.version,
+                      })
+                    }
                     aria-label={`Lihat demo template ${tpl.name}`}
                     title="Lihat Demo"
                     className={`${styles.templateFab} ${styles.templateFabRight}`}

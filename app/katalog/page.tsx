@@ -11,23 +11,46 @@ import {
 import { KATALOG_FAQS } from "@/lib/page-faqs";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
+import {
+  buildBreadcrumbSchema,
+  buildCatalogProductSchema,
+  buildOrganizationSchema,
+  buildPageMetadata,
+  buildWebSiteSchema,
+  serializeJsonLd,
+} from "@/lib/seo-schema";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Katalog Template — Ulemika",
-  description:
-    "Semua template undangan pernikahan digital Ulemika. Saring per kategori, lihat pratinjau langsungnya, dan buka demonya.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await loadLandingContent();
+  return buildPageMetadata(content, "katalog");
+}
 
 export default async function KatalogPage() {
   const content = await loadLandingContent();
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganizationSchema(content),
+      buildWebSiteSchema(),
+      buildCatalogProductSchema(content),
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Katalog", path: "/katalog" },
+      ]),
+    ],
+  };
 
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
         <section className={styles.subpageHeader}>
           <div className={styles.container}>
             <p className={styles.eyebrow}>

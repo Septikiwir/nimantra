@@ -1,6 +1,9 @@
 export type CmsPageId =
   | "landing"
   | "katalog"
+  | "harga"
+  | "contoh"
+  | "adat"
   | "vendor"
   | "blog"
   | "about"
@@ -34,6 +37,31 @@ export const CMS_PAGES: CmsPageMeta[] = [
     path: "/katalog",
     description:
       "Atur nama jual dan label badge tiap template. Tarif tiap kategori diatur di menu Harga & Beranda.",
+  },
+  {
+    id: "harga",
+    label: "Harga",
+    navLabel: "Harga (/harga)",
+    path: "/harga",
+    description:
+      "Halaman khusus transparansi tarif, tabel perbandingan layanan, FAQ harga, dan SEO /harga.",
+  },
+  {
+    id: "contoh",
+    label: "Contoh",
+    navLabel: "Contoh (/contoh)",
+    path: "/contoh",
+    description:
+      "Direktori 22 contoh undangan siap coba dengan tautan live demo per template & SEO /contoh.",
+  },
+  {
+    id: "adat",
+    label: "Halaman Adat",
+    navLabel: "Halaman Adat",
+    path: "/undangan-digital-adat-jawa",
+    pathLabel: "/undangan-digital-adat-*",
+    description:
+      "Halaman panduan dan demo undangan adat Nusantara (Jawa, Sunda, Minang, Bali, Batak, Melayu, Tionghoa).",
   },
   {
     id: "vendor",

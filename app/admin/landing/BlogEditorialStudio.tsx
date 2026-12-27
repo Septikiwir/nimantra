@@ -18,7 +18,16 @@ import {
 } from "@/lib/blog-seo";
 import { authHeaders } from "@/lib/client-auth";
 import { prepareUploadFile } from "@/lib/client-media";
-import type { LandingBlogArticle, LandingContent } from "@/lib/landing-content";
+import {
+  DEFAULT_LANDING_CONTENT,
+  type LandingBlogArticle,
+  type LandingContent,
+} from "@/lib/landing-content";
+import {
+  buildPublicLinkDirectory,
+  filterInternalLinks,
+  type InternalLinkItem,
+} from "@/lib/internal-links";
 
 type BlogState = LandingContent["blog"];
 
@@ -74,10 +83,12 @@ function scoreTone(score: number): {
 export default function BlogEditorialStudio({
   blog,
   savedSlugs,
+  internalLinks,
   onChange,
 }: {
   blog: BlogState;
   savedSlugs: Set<string>;
+  internalLinks?: InternalLinkItem[];
   onChange: (next: BlogState) => void;
 }) {
   const { showToast, toastNode } = useToast();
@@ -99,8 +110,24 @@ export default function BlogEditorialStudio({
   const [uploadingCover, setUploadingCover] = useState(false);
 
   const [linkPanelOpen, setLinkPanelOpen] = useState(false);
+  const [linkSearch, setLinkSearch] = useState("");
   const [linkLabel, setLinkLabel] = useState("");
   const [linkHref, setLinkHref] = useState("/katalog");
+
+  const resolvedInternalLinks = useMemo(
+    () =>
+      internalLinks ??
+      buildPublicLinkDirectory({
+        ...DEFAULT_LANDING_CONTENT,
+        blog,
+      }),
+    [internalLinks, blog]
+  );
+
+  const filteredInternalLinks = useMemo(
+    () => filterInternalLinks(resolvedInternalLinks, linkSearch).slice(0, 18),
+    [resolvedInternalLinks, linkSearch]
+  );
 
   const categories = useMemo(() => {
     const unique = new Set<string>(ARTICLE_CATEGORIES);
@@ -691,7 +718,7 @@ export default function BlogEditorialStudio({
                     <div className="admin-blog-popover">
                       <div className="flex items-center justify-between gap-2">
                         <strong className="text-xs text-[#0b1b3a]">
-                          Sisipkan Tautan Internal / Referensi
+                          Pemilih Tautan Internal (Cari Halaman / Adat / Artikel)
                         </strong>
                         <button
                           type="button"
@@ -701,32 +728,43 @@ export default function BlogEditorialStudio({
                           Tutup
                         </button>
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          { label: "Katalog Tema", href: "/katalog" },
-                          { label: "Program Vendor", href: "/vendor" },
-                          { label: "Semua Blog", href: "/blog" },
-                          { label: "Konsultasi WA", href: "/contact-us" },
-                          ...blog.articles
-                            .filter((a, idx) => idx !== activeIndex && Boolean(a.slug))
-                            .slice(0, 3)
-                            .map((a) => ({
-                              label: a.title ? a.title.slice(0, 26) : a.slug,
-                              href: `/blog/${a.slug}`,
-                            })),
-                        ].map((preset) => (
+                      <label className="grid gap-1">
+                        <span className="admin-label">Cari Halaman Publik atau Artikel</span>
+                        <input
+                          className="admin-input"
+                          placeholder="Ketik judul halaman, /harga, adat jawa, atau artikel..."
+                          value={linkSearch}
+                          onChange={(e) => setLinkSearch(e.target.value)}
+                        />
+                      </label>
+                      <div
+                        className="flex flex-col gap-1 max-h-44 overflow-y-auto border border-slate-200 rounded-lg p-1.5 bg-slate-50"
+                        role="listbox"
+                        aria-label="Daftar tautan internal Ulemika"
+                      >
+                        {filteredInternalLinks.map((preset) => (
                           <button
-                            key={preset.href}
+                            key={`${preset.group}-${preset.href}`}
                             type="button"
-                            className="admin-cms-jump-chip"
+                            className="flex items-center justify-between gap-2 text-left px-2.5 py-1.5 rounded-md hover:bg-blue-50 bg-white border border-slate-100 cursor-pointer text-xs"
                             onClick={() => {
-                              if (!linkLabel.trim()) setLinkLabel(preset.label);
+                              if (!linkLabel.trim()) setLinkLabel(preset.title);
                               setLinkHref(preset.href);
                             }}
                           >
-                            {preset.label} ({preset.href})
+                            <span className="font-semibold text-[#0b1b3a] truncate">
+                              {preset.title}
+                            </span>
+                            <span className="text-[11px] text-slate-500 shrink-0">
+                              {preset.group} · <code>{preset.href}</code>
+                            </span>
                           </button>
                         ))}
+                        {filteredInternalLinks.length === 0 && (
+                          <span className="text-xs text-slate-500 px-2 py-2">
+                            Tidak ada halaman yang cocok — kamu tetap bisa mengetik path manual di bawah.
+                          </span>
+                        )}
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                         <label className="grid gap-1">

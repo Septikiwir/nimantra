@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
+import { draftMode } from "next/headers";
 import { supabase } from "./supabase";
+import { getSharedSupabaseClient } from "./server-auth";
 import {
   DEFAULT_LANDING_CONTENT,
   normalizeLandingContent,
@@ -9,11 +11,42 @@ import {
 
 class LandingFetchError extends Error {}
 
-const fetchCachedLandingContent = unstable_cache(
-  async (): Promise<LandingContent> => {
+export async function isLandingDraftPreview(): Promise<boolean> {
+  try {
+    const dm = await draftMode();
+    return dm.isEnabled;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchDraftLandingWithMeta(): Promise<{
+  content: LandingContent;
+  updatedAt: string | null;
+} | null> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceKey) return null;
+
+  const admin = getSharedSupabaseClient(supabaseUrl, serviceKey);
+  const { data, error } = await admin
+    .from("landing_content_drafts")
+    .select("content, updated_at")
+    .eq("id", "main")
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return {
+    content: normalizeLandingContent(data.content),
+    updatedAt: typeof data.updated_at === "string" ? data.updated_at : null,
+  };
+}
+
+const fetchCachedLandingWithMeta = unstable_cache(
+  async (): Promise<{ content: LandingContent; updatedAt: string | null }> => {
     const query = supabase
       .from("landing_content")
-      .select("content")
+      .select("content, updated_at")
       .eq("id", "main")
       .maybeSingle();
 
@@ -27,25 +60,44 @@ const fetchCachedLandingContent = unstable_cache(
       throw new LandingFetchError("landing_content unavailable");
     }
     if (!result.data) {
-      return normalizeLandingContent(DEFAULT_LANDING_CONTENT);
+      return {
+        content: normalizeLandingContent(DEFAULT_LANDING_CONTENT),
+        updatedAt: null,
+      };
     }
-    return normalizeLandingContent(result.data.content);
+    return {
+      content: normalizeLandingContent(result.data.content),
+      updatedAt:
+        typeof result.data.updated_at === "string" ? result.data.updated_at : null,
+    };
   },
   ["landing-content-main"],
   { revalidate: 60, tags: ["landing-content"] }
 );
 
 // Satu pintu baca dokumen CMS landing untuk landing dan halaman
-// turunannya (/katalog, /vendor, /blog, /about-us, /contact-us),
-// agar isi, kontak, dan nomor WhatsApp tidak pernah berbeda antar
-// halaman. Cache berlaku 60 detik lintas request dan langsung
-// direvalidasi lewat revalidateTag("landing-content", "max") saat admin menyimpan.
-export const loadLandingContent = cache(async (): Promise<LandingContent> => {
-  try {
-    return await fetchCachedLandingContent();
-  } catch {
-    return normalizeLandingContent(DEFAULT_LANDING_CONTENT);
+// turunannya (/katalog, /harga, /contoh, /vendor, /blog, /about-us, /contact-us, adat).
+// Hanya membaca draf dari `landing_content_drafts` saat Next.js Draft Mode aktif.
+export const loadLandingContentWithMeta = cache(
+  async (): Promise<{ content: LandingContent; updatedAt: string | null }> => {
+    try {
+      if (await isLandingDraftPreview()) {
+        const draft = await fetchDraftLandingWithMeta();
+        if (draft) return draft;
+      }
+      return await fetchCachedLandingWithMeta();
+    } catch {
+      return {
+        content: normalizeLandingContent(DEFAULT_LANDING_CONTENT),
+        updatedAt: null,
+      };
+    }
   }
+);
+
+export const loadLandingContent = cache(async (): Promise<LandingContent> => {
+  const { content } = await loadLandingContentWithMeta();
+  return content;
 });
 
 export const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(

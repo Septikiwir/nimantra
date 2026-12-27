@@ -11,7 +11,6 @@ import styles from "../page.module.css";
 import {
   SITE_URL,
   extractArticleStats,
-  getArticleCoverImage,
   parseIndonesianDateToIso,
   resolveArticleCover,
   serializeJsonLd,
@@ -19,59 +18,27 @@ import {
 } from "@/lib/blog-seo";
 import { BLOG_FAQS } from "@/lib/page-faqs";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildPageMetadata,
+  buildWebSiteSchema,
+} from "@/lib/seo-schema";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Blog & Panduan Undangan Digital",
-  description:
-    "Panduan lengkap memilih template undangan pernikahan digital, checklist data mempelai, RSVP online, amplop QRIS, dan etika membagikan tautan.",
-  keywords: [
-    "blog undangan digital",
-    "panduan undangan pernikahan online",
-    "checklist pernikahan",
-    "rsvp digital",
-    "amplop qris pernikahan",
-    "ulemika",
-  ],
-  alternates: {
-    canonical: "/blog",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  openGraph: {
-    type: "website",
-    url: "/blog",
-    title: "Blog & Panduan Undangan Pernikahan Digital — Ulemika",
-    description:
-      "Kumpulan panduan praktis memilih desain, menyiapkan data, RSVP digital, dan cara membagikan undangan pernikahan online.",
-    siteName: "Ulemika",
-    locale: "id_ID",
-    images: [
-      {
-        url: getArticleCoverImage(0),
-        width: 1200,
-        height: 675,
-        alt: "Blog & Panduan Undangan Digital Ulemika",
-      },
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await loadLandingContent();
+  return buildPageMetadata(content, "blog", {
+    keywords: [
+      "blog undangan digital",
+      "panduan undangan pernikahan online",
+      "checklist pernikahan",
+      "rsvp digital",
+      "amplop qris pernikahan",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Blog & Panduan Undangan Pernikahan Digital — Ulemika",
-    description:
-      "Kumpulan panduan praktis memilih desain, menyiapkan data, RSVP digital, dan amplop QRIS.",
-    images: [getArticleCoverImage(0)],
-  },
-};
+  });
+}
 
 export default async function BlogPage() {
   const content = await loadLandingContent();
@@ -82,6 +49,8 @@ export default async function BlogPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      buildOrganizationSchema(content),
+      buildWebSiteSchema(),
       {
         "@type": "Blog",
         "@id": `${SITE_URL}/blog#blog`,
@@ -104,23 +73,10 @@ export default async function BlogPage() {
           articleSection: article.category,
         })),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Beranda",
-            item: SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Blog",
-            item: `${SITE_URL}/blog`,
-          },
-        ],
-      },
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Blog", path: "/blog" },
+      ]),
     ],
   };
 

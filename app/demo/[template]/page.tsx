@@ -2,24 +2,73 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DemoView from "./DemoView";
 import { loadLandingContent } from "@/lib/landing-server";
-import { isTemplateId, templateLabel } from "@/lib/templates";
+import { buildOrganizationSchema, buildWebSiteSchema, serializeJsonLd } from "@/lib/seo-schema";
+import {
+  formatRupiah,
+  getTemplateMeta,
+  isTemplateId,
+  resolveTemplateCategory,
+  templateLabel,
+} from "@/lib/templates";
 
-export const metadata: Metadata = {
-  title: "Demo Template — Ulemika",
-  description:
-    "Undangan contoh untuk merasakan tampilan dan animasi template Ulemika. RSVP dan ucapan pada demo tidak dikirim.",
-  robots: { index: false, follow: false },
-};
+export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ template: string }>;
+}): Promise<Metadata> {
+  const { template } = await params;
+  const version = template.toLowerCase();
+  if (!isTemplateId(version)) return {};
+
+  const content = await loadLandingContent();
+  const cmsTemplate = content.templates.find((t) => t.version === version);
+  const meta = getTemplateMeta(version);
+  const displayName = cmsTemplate?.name?.trim() || templateLabel(version);
+  const category = resolveTemplateCategory({
+    version,
+    category: cmsTemplate?.category,
+  });
+  const price = content.catalogPrices[category]?.price;
+  const priceSuffix = price ? ` (${formatRupiah(price)})` : "";
+  const descriptionSource =
+    meta?.character?.trim() ||
+    cmsTemplate?.character?.trim() ||
+    `Pratinjau langsung undangan pernikahan digital ${displayName} kategori ${category}.`;
+  const description = `${descriptionSource} Demo interaktif Ulemika kategori ${category}${priceSuffix}, lengkap RSVP & amplop digital.`.slice(
+    0,
+    240
+  );
+  const title = `Demo ${displayName} — Undangan Digital ${category} | Ulemika`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/demo/${version}` },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title,
+      description,
+      url: `/demo/${version}`,
+      type: "website",
+      locale: "id_ID",
+      siteName: "Ulemika",
+      images: [{ url: "/opengraph-image.jpg", alt: `Demo template ${displayName}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/opengraph-image.jpg"],
+    },
+  };
+}
 
 /**
- * Demo katalog: undangan contoh per template (V1/V4 data pasangan
- * asli non-sensitif). Mode pratinjau membuat kiriman tamu mati dan
- * amplop digital memakai data contoh fiktif (bank, QRIS, alamat).
- *
- * Floating WhatsApp konsultasi di demo tersembunyi selama cover tertutup,
- * lalu tampil sebagai ikon WhatsApp saja tanpa panel chat setelah undangan
- * dibuka — berbeda dari halaman undangan live pelanggan yang tidak pernah
- * menampilkan floating ini.
+ * Demo katalog terindeks: undangan contoh per template dengan canonical bersih
+ * tanpa parameter `?foto=0`. Mode demo membuat kiriman RSVP/ucapan tamu mati dan
+ * amplop digital memakai data contoh non-sensitif.
  */
 export default async function DemoPage({
   params,
@@ -33,8 +82,22 @@ export default async function DemoPage({
   const version = template.toLowerCase();
   if (!isTemplateId(version)) notFound();
   const content = await loadLandingContent();
+  const cmsTemplate = content.templates.find((t) => t.version === version);
+  const displayName = cmsTemplate?.name?.trim() || templateLabel(version);
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [buildOrganizationSchema(content), buildWebSiteSchema()],
+  };
+
   return (
-    <main aria-label={`Demo template ${templateLabel(version)}`} style={{ maxWidth: "none", width: "100%", margin: 0 }}>
+    <main
+      aria-label={`Demo template ${displayName}`}
+      style={{ maxWidth: "none", width: "100%", margin: 0 }}
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+      />
       <DemoView version={version} content={content} noPhoto={foto === "0"} />
     </main>
   );

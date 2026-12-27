@@ -126,15 +126,17 @@ export const SUPER_ADMIN_ONLY_PATHS = [
   "/admin/landing",
   "/admin/users",
   "/admin/promo",
+  "/admin/inquiry",
 ] as const;
 
 /** Leads boleh dilihat operator (baca saja); mutasinya tetap super_admin. */
 export const OPERATOR_VISIBLE_PATHS = ["/admin/leads"] as const;
 
-/** Halaman yang boleh dibuka Admin Website: Promo, Konten Website, Pengaturan akun sendiri. */
+/** Halaman yang boleh dibuka Admin Website: Promo, Konten Website, Inquiry Website, Pengaturan akun sendiri. */
 export const WEBSITE_ADMIN_VISIBLE_PATHS = [
   "/admin/promo",
   "/admin/landing",
+  "/admin/inquiry",
   "/admin/settings",
 ] as const;
 

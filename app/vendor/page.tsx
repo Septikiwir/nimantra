@@ -14,14 +14,20 @@ import {
 import { publicSignupEnabled } from "@/lib/onboarding";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildPageMetadata,
+  buildWebSiteSchema,
+  serializeJsonLd,
+} from "@/lib/seo-schema";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Vendor & Reseller — Ulemika",
-  description:
-    "Kemitraan vendor dan reseller undangan pernikahan digital Ulemika: cara kerja sama, pembagian peran, komisi, syarat, dan cara mendaftar.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await loadLandingContent();
+  return buildPageMetadata(content, "vendor");
+}
 
 const BEST_CHOICE_STARBURST = Array.from({ length: 40 }, (_, i) => {
   const angle = (i * Math.PI) / 20 - Math.PI / 2;
@@ -88,6 +94,17 @@ export default async function VendorPage() {
   const content = await loadLandingContent();
   const partner = content.partner;
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganizationSchema(content),
+      buildWebSiteSchema(),
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "Vendor & Reseller", path: "/vendor" },
+      ]),
+    ],
+  };
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
         "Halo Ulemika, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital."
@@ -98,6 +115,10 @@ export default async function VendorPage() {
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
         <section className={styles.heroBlue}>
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>

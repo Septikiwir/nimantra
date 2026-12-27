@@ -530,88 +530,111 @@ export default function AdminUsersPage() {
       <div className="admin-card" style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
           <div>
-            <strong>Buat atau Undang Pengguna Baru</strong>
+            <strong>Tambah Pengguna Baru</strong>
             <p className="admin-p" style={{ marginTop: 4 }}>
               {createMode === "direct"
-                ? "Buat akun baru langsung aktif dengan email dan kata sandi (cocok untuk Admin Website atau Operator tanpa perlu tunggu email konfirmasi)."
-                : "Email undangan dikirim Supabase Auth dan penerima mengatur kata sandi sendiri."}
+                ? "Akun langsung aktif dengan email & kata sandi — cocok untuk Admin Website atau Operator."
+                : "Mengirim tautan undangan ke email agar penerima mengatur kata sandinya sendiri."}
             </p>
           </div>
-          <div style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }} role="tablist" aria-label="Mode pembuatan pengguna">
+          <div className="admin-mode-tabs" role="tablist" aria-label="Pilih metode penambahan pengguna">
             <button
               type="button"
               role="tab"
               aria-selected={createMode === "direct"}
-              className={`admin-btn ${createMode === "direct" ? "admin-btn-primary" : "admin-btn-ghost"}`}
-              style={{ minHeight: 40 }}
+              className={`admin-mode-tab ${createMode === "direct" ? "active" : ""}`}
               onClick={() => setCreateMode("direct")}
             >
-              Buat Akun Langsung
+              <span className="admin-mode-tab-dot" aria-hidden="true" />
+              Buat Langsung (Password)
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={createMode === "invite"}
-              className={`admin-btn ${createMode === "invite" ? "admin-btn-primary" : "admin-btn-ghost"}`}
-              style={{ minHeight: 40 }}
+              className={`admin-mode-tab ${createMode === "invite" ? "active" : ""}`}
               onClick={() => setCreateMode("invite")}
             >
-              Kirim Undangan Email
+              <span className="admin-mode-tab-dot" aria-hidden="true" />
+              Undang via Email
             </button>
           </div>
         </div>
         {createRole === "website_admin" && (
-          <p className="admin-p" style={{ marginTop: 8, padding: "8px 12px", borderRadius: 10, background: "#eef4ff", color: "#0139a8" }}>
+          <p className="admin-p" style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: "#eef4ff", color: "#0139a8" }}>
             Role <strong>Admin Website</strong> hanya bisa mengakses menu <strong>Promo</strong> dan{" "}
             <strong>Konten Website</strong> (Landing, Katalog, Vendor, Blog, About, Contact). Tidak bisa
             membuka undangan klien, pengguna, order, maupun leads.
           </p>
         )}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12, alignItems: "center" }}>
-          <input className="admin-input" style={{ flex: "1 1 210px" }} type="email"
-            placeholder="Email tujuan" aria-label="Email tujuan" value={inviteEmail}
-            onChange={(e) => setInviteEmail(e.target.value)} />
-          <input className="admin-input" style={{ flex: "1 1 160px" }}
-            placeholder="Nama lengkap" aria-label="Nama lengkap" value={inviteName}
-            onChange={(e) => setInviteName(e.target.value)} />
-          <select className="admin-input" style={{ width: "auto" }} value={createRole} aria-label="Role akun baru"
-            onChange={(e) => setCreateRole(e.target.value as AccountRole)}>
-            <option value="website_admin">Admin Website (Promo &amp; Konten)</option>
-            <option value="operator">Operator (Support Undangan)</option>
-            <option value="super_admin">Admin Utama (Akses Penuh)</option>
-            <option value="member">Member (Vendor / Pribadi)</option>
-          </select>
-          {createRole === "member" && (
-            <select className="admin-input" style={{ width: "auto" }} value={inviteKind} aria-label="Jenis akun undangan"
-              onChange={(e) => setInviteKind(e.target.value as "personal" | "vendor")}>
-              <option value="vendor">Vendor</option>
-              <option value="personal">Pribadi</option>
+        <div className="admin-create-user-grid" style={{ marginTop: 14 }}>
+          <label style={{ display: "grid", gap: 5 }}>
+            <span className="admin-label">Email</span>
+            <input className="admin-input" type="email"
+              placeholder="nama@domain.com" aria-label="Email tujuan" value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)} />
+          </label>
+          <label style={{ display: "grid", gap: 5 }}>
+            <span className="admin-label">Nama Lengkap</span>
+            <input className="admin-input"
+              placeholder="Contoh: Tim Website" aria-label="Nama lengkap" value={inviteName}
+              onChange={(e) => setInviteName(e.target.value)} />
+          </label>
+          <label style={{ display: "grid", gap: 5 }}>
+            <span className="admin-label">Role Akses</span>
+            <select className="admin-input" value={createRole} aria-label="Role akun baru"
+              onChange={(e) => setCreateRole(e.target.value as AccountRole)}>
+              <option value="website_admin">Admin Website (Promo &amp; Konten)</option>
+              <option value="operator">Operator (Support Undangan)</option>
+              <option value="super_admin">Admin Utama (Akses Penuh)</option>
+              <option value="member">Member (Vendor / Pribadi)</option>
             </select>
+          </label>
+          {createRole === "member" && (
+            <label style={{ display: "grid", gap: 5 }}>
+              <span className="admin-label">Jenis Akun Member</span>
+              <select className="admin-input" value={inviteKind} aria-label="Jenis akun undangan"
+                onChange={(e) => setInviteKind(e.target.value as "personal" | "vendor")}>
+                <option value="vendor">Vendor</option>
+                <option value="personal">Pribadi</option>
+              </select>
+            </label>
           )}
           {createMode === "direct" && (
-            <div style={{ display: "flex", gap: 6, flex: "1 1 230px" }}>
-              <input
-                className="admin-input"
-                type={showCreatePassword ? "text" : "password"}
-                autoComplete="new-password"
-                placeholder="Kata sandi (min. 8, huruf+angka)"
-                aria-label="Kata sandi pengguna baru"
-                value={createPassword}
-                onChange={(e) => setCreatePassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="admin-btn admin-btn-ghost"
-                style={{ minHeight: 44, whiteSpace: "nowrap" }}
-                onClick={() => setShowCreatePassword((v) => !v)}
-              >
-                {showCreatePassword ? "Tutup" : "Lihat"}
-              </button>
+            <div style={{ display: "grid", gap: 5 }}>
+              <label htmlFor="create-user-password" className="admin-label">
+                Kata Sandi Awal
+              </label>
+              <div style={{ display: "flex", gap: 6 }}>
+                <input
+                  id="create-user-password"
+                  className="admin-input"
+                  type={showCreatePassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  placeholder="Min. 8 karakter (huruf & angka)"
+                  aria-label="Kata sandi pengguna baru"
+                  value={createPassword}
+                  onChange={(e) => setCreatePassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="admin-btn admin-btn-ghost"
+                  style={{ minHeight: 44, whiteSpace: "nowrap" }}
+                  onClick={() => setShowCreatePassword((v) => !v)}
+                >
+                  {showCreatePassword ? "Tutup" : "Lihat"}
+                </button>
+              </div>
             </div>
           )}
-          <input className="admin-input" style={{ flex: "1 1 200px" }}
-            placeholder="Alasan pembuatan akun (wajib)" aria-label="Alasan pembuatan akun (wajib)" value={inviteReason}
-            onChange={(e) => setInviteReason(e.target.value)} />
+          <label style={{ display: "grid", gap: 5 }}>
+            <span className="admin-label">Alasan / Catatan Audit (wajib)</span>
+            <input className="admin-input"
+              placeholder="Contoh: Staf pengelola promo & artikel" aria-label="Alasan pembuatan akun (wajib)" value={inviteReason}
+              onChange={(e) => setInviteReason(e.target.value)} />
+          </label>
+        </div>
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
           <button className="admin-btn admin-btn-primary" disabled={busy !== null}
             onClick={() => {
               if (createMode === "direct") {
@@ -650,7 +673,7 @@ export default function AdminUsersPage() {
                 });
               }
             }}>
-            {createMode === "direct" ? "Buat Pengguna" : "Kirim Undangan"}
+            {createMode === "direct" ? "Buat Pengguna Sekarang" : "Kirim Undangan Email"}
           </button>
         </div>
       </div>

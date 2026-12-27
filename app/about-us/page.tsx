@@ -11,14 +11,20 @@ import {
 import styles from "../page.module.css";
 import { ABOUT_FAQS } from "@/lib/page-faqs";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildPageMetadata,
+  buildWebSiteSchema,
+  serializeJsonLd,
+} from "@/lib/seo-schema";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "About Us — Ulemika",
-  description:
-    "Ulemika adalah layanan undangan pernikahan digital yang dibuatkan sampai siap dibagikan: pilih desain, kirim data lewat WhatsApp, bagikan satu tautan.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await loadLandingContent();
+  return buildPageMetadata(content, "about");
+}
 
 /*
  * About Us mengikuti pola halaman /vendor: hero berwarna dengan kartu
@@ -32,11 +38,26 @@ export default async function AboutPage() {
   const content = await loadLandingContent();
   const { about } = content;
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganizationSchema(content),
+      buildWebSiteSchema(),
+      buildBreadcrumbSchema([
+        { name: "Beranda", path: "/" },
+        { name: "About Us", path: "/about-us" },
+      ]),
+    ],
+  };
 
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
         <section className={`${styles.heroBlue} ${styles.aboutHero}`}>
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>

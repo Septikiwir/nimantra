@@ -61,7 +61,27 @@ export type LandingFaq = {
   category: string;
   question: string;
   answer: string;
+  /** Tampilkan item FAQ ini di halaman beranda dan schema JSON-LD `FAQPage`. */
+  visible?: boolean;
 };
+
+export const FAQ_IDEAL_MIN_WORDS = 40;
+export const FAQ_IDEAL_MAX_WORDS = 80;
+
+export function countFaqWords(text: string): number {
+  const cleaned = text.trim();
+  if (!cleaned) return 0;
+  return cleaned.split(/\s+/).filter(Boolean).length;
+}
+
+export function filterVisibleFaqs(faqs: LandingFaq[]): LandingFaq[] {
+  return faqs.filter(
+    (faq) =>
+      faq.visible !== false &&
+      faq.question.trim().length > 0 &&
+      faq.answer.trim().length > 0
+  );
+}
 
 export type LandingStep = {
   title: string;
@@ -84,6 +104,87 @@ export type LandingVendorPlan = {
   price: string;
   quota: string;
 };
+
+export const SEO_PAGE_KEYS = [
+  "landing",
+  "katalog",
+  "vendor",
+  "blog",
+  "about",
+  "contact",
+  "harga",
+  "contoh",
+] as const;
+export type SeoPageKey = (typeof SEO_PAGE_KEYS)[number];
+
+export type PageSeoEntry = {
+  focusKeyword: string;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  noIndex: boolean;
+};
+
+export const CORE_PAGE_CANONICAL: Record<SeoPageKey, string> = {
+  landing: "/",
+  katalog: "/katalog",
+  vendor: "/vendor",
+  blog: "/blog",
+  about: "/about-us",
+  contact: "/contact-us",
+  harga: "/harga",
+  contoh: "/contoh",
+};
+
+export type PricingPageConfig = {
+  eyebrow: string;
+  title: string;
+  directAnswer: string;
+  comparisonTitle: string;
+  faqTitle: string;
+  faqs: LandingFaq[];
+};
+
+export type ExamplesPageConfig = {
+  eyebrow: string;
+  title: string;
+  directAnswer: string;
+};
+
+export type AdatProcessionItem = {
+  term: string;
+  description: string;
+};
+
+export type AdatPageEntry = {
+  slug: string;
+  region: string;
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  focusKeyword: string;
+  directAnswer: string;
+  templateId: string;
+  invitationSampleTitle: string;
+  invitationSampleBody: string;
+  processionTitle: string;
+  processions: AdatProcessionItem[];
+  faqs: LandingFaq[];
+  published: boolean;
+};
+
+export const ADAT_PAGE_SLUGS = [
+  "undangan-digital-adat-jawa",
+  "undangan-digital-adat-sunda",
+  "undangan-digital-adat-minang",
+  "undangan-digital-adat-bali",
+  "undangan-digital-adat-batak",
+  "undangan-digital-adat-melayu",
+  "undangan-digital-adat-tionghoa",
+] as const;
 
 export type LandingBlogArticle = {
   slug: string;
@@ -117,6 +218,10 @@ export type LandingContent = {
   steps: LandingStep[];
   testimonials: LandingTestimonial[];
   faqs: LandingFaq[];
+  homepageFaq: {
+    title: string;
+    subtitle: string;
+  };
   contact: {
     whatsapp: string;
     email: string;
@@ -174,6 +279,10 @@ export type LandingContent = {
     checklist: LandingFeature[];
     note: string;
   };
+  pageSeo: Record<SeoPageKey, PageSeoEntry>;
+  pricingPage: PricingPageConfig;
+  examplesPage: ExamplesPageConfig;
+  adatPages: AdatPageEntry[];
 };
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
@@ -449,57 +558,71 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       category: "Pembuatan",
       question: "Apa beda dibuatkan tim dan buat sendiri?",
       answer:
-        "Dibuatkan tim berarti kamu mengirim data, memeriksa pratinjau, dan meminta revisi sesuai paket. Buat sendiri berarti kamu mengatur undangan dari dashboard akun pribadi dengan paket yang sama; untuk vendor, jalur ini memakai kredit Vendor Self-Serve dan harga jual ke klien ditentukan sendiri. Ketentuan revisi hanya berlaku untuk jalur dibuatkan tim.",
+        "Untuk pernikahanmu sendiri, undangan selalu dibuatkan tim Ulemika sampai siap dibagikan — cukup kirim data, periksa pratinjau, dan minta revisi sebelum hari H. Jalur buat sendiri tersedia khusus untuk program Vendor Self-Serve (wedding organizer & reseller) memakai kredit prabayar, di mana vendor menentukan harga jualnya sendiri.",
+      visible: true,
     },
     {
       category: "Pembuatan",
       question: "Berapa lama undangan saya aktif?",
       answer:
-        "Semua kategori undangan (Tanpa Foto, Favorit, dan Premium) aktif selamanya sejak undangan selesai dibuat, tanpa biaya perpanjangan.",
+        "Semua kategori undangan Ulemika — Minimalis, Adat, Mewah, maupun Sinematik Video — memakai sistem sekali bayar mulai Rp99.000 dengan masa aktif selamanya untuk acara pernikahanmu, tanpa biaya langganan bulanan atau tagihan perpanjangan tahunan. Tautan tetap dapat dibuka tamu untuk melihat kenangan ucapan maupun galeri.",
+      visible: true,
     },
     {
       category: "Pembuatan",
       question: "Berapa lama proses pembuatannya?",
       answer:
-        "Umumnya 1–2 hari kerja setelah data dan foto lengkap kami terima. Pilihan Premium mendapat prioritas pengerjaan 1 hari kerja. Pratinjau selalu dikirim untuk kamu periksa sebelum undangan dibagikan.",
+        "Undangan pernikahan digital umumnya selesai dalam 1–2 hari kerja setelah seluruh data mempelai, jadwal acara, lokasi Google Maps, dan foto pilihan kami terima lengkap lewat WhatsApp. Pratinjau tautan akan selalu kami kirim terlebih dahulu agar bisa kamu periksa sebelum disebarkan ke seluruh tamu.",
+      visible: true,
     },
     {
       category: "Fitur & Revisi",
       question: "Bisakah saya meminta revisi?",
       answer:
-        "Bisa. Semua kategori undangan bebas meminta revisi sebelum hari H (perbaikan teks, tanggal, lokasi, dan penggantian foto sebelum hari pernikahan).",
+        "Bisa. Kamu bebas meminta revisi data sebelum hari H pernikahan berlangsung, meliputi koreksi penulisan nama dan gelar mempelai, pembaruan jam atau lokasi acara, tautan peta, pergantian foto, hingga detail rekening amplop digital tanpa biaya tambahan agar semua informasi akurat saat dibagikan.",
+      visible: true,
     },
     {
       category: "Pembuatan",
       question: "Data apa saja yang perlu saya siapkan?",
       answer:
-        "Nama kedua mempelai beserta nama orang tua, tanggal dan lokasi akad/resepsi, foto pilihan, serta nomor rekening atau QRIS bila ingin memakai amplop digital. Bila belum lengkap, kamu bisa mengirimnya menyusul lewat WhatsApp.",
+        "Siapkan nama lengkap serta panggilan kedua mempelai, nama orang tua, jadwal lengkap dan lokasi akad maupun resepsi, tautan titik Google Maps, pilihan foto atau musik pengiring, serta nomor rekening atau gambar QRIS bila memakai amplop digital. Data yang masih menyusul tetap dapat dikirim bertahap.",
+      visible: true,
     },
     {
       category: "Fitur & Revisi",
       question: "Bagaimana tamu membuka undangannya?",
       answer:
-        "Tamu cukup mengetuk tautan yang kamu bagikan. Undangan terbuka langsung di browser ponsel tanpa perlu memasang aplikasi, dan nama tamu bisa tampil di sampulnya agar terasa personal.",
+        "Tamu undangan cukup mengetuk tautan yang kamu kirim lewat WhatsApp atau media sosial lainnya. Halaman langsung terbuka mulus di browser ponsel maupun komputer tanpa perlu menginstal aplikasi tambahan, lengkap dengan nama tamu yang dapat muncul otomatis di sampul pembuka agar terasa lebih personal.",
+      visible: true,
     },
     {
       category: "Pembuatan",
       question: "Bagaimana cara pembayarannya?",
       answer:
-        "Pembayaran dilakukan sekali bayar lewat transfer bank atau QRIS setelah kamu memilih paket. Pengerjaan dimulai setelah pembayaran terkonfirmasi, dan tidak ada biaya bulanan selama masa aktif paketmu.",
+        "Pembayaran dilakukan satu kali di awal setelah tema dan kategori undangan disepakati bersama admin lewat WhatsApp. Rincian metode pembayaran resmi akan dikirimkan langsung pada percakapan pemesanan agar aman terverifikasi, lalu tim langsung memulai proses penyusunan pratinjau undanganmu tanpa biaya tersembunyi.",
+      visible: false,
     },
     {
       category: "Fitur & Revisi",
       question: "Saya tidak punya foto prewedding, bisa tetap pesan?",
       answer:
-        "Bisa. Beberapa template dirancang tanpa foto wajah, misalnya Monogram Sakinah dan Ilustrasi Berdua, dan template lain tetap tampil indah dengan foto sederhana dari ponsel.",
+        "Tentu bisa. Sebanyak 20 desain di kategori Minimalis, Adat, dan Mewah mendukung mode Tanpa Foto yang langsung menampilkan monogram inisial serta ilustrasi elegan sebagai sampul utama. Kamu juga dapat melihat perbandingan tampilan mode Tanpa Foto maupun Dengan Foto langsung dari tombol pratinjau di katalog.",
+      visible: true,
     },
     {
       category: "Fitur & Revisi",
       question: "Bisakah mengganti template setelah undangan jadi?",
       answer:
-        "Bisa, selama masih dalam masa revisi paketmu. Sampaikan template pengganti yang kamu inginkan lewat WhatsApp, dan kami pindahkan isi undanganmu ke desain baru tersebut.",
+        "Bisa, selama masih dalam periode revisi sebelum hari H dan berada dalam kategori harga yang sama atau lebih terjangkau. Cukup sampaikan nama desain pengganti melalui WhatsApp admin, lalu tim kami akan memindahkan seluruh data mempelai, jadwal acara, dan galeri ke template baru tersebut.",
+      visible: true,
     },
   ],
+  homepageFaq: {
+    title: "Sering ditanyakan",
+    subtitle:
+      "Semua hal penting soal alur pemesanan, persiapan data acara, dan cara tamu membuka undanganmu.",
+  },
   contact: {
     // Kontak resmi Ulemika; CMS dapat menggantinya bila berubah.
     whatsapp: OFFICIAL_WHATSAPP_NUMBER,
@@ -755,6 +878,556 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     ],
     note: "Jam layanan dan alamat di halaman ini mengikuti data kontak di CMS. Nomor WhatsApp hanya ditampilkan bila sudah diisi pemilik di CMS, agar tombol chat tidak mengarah ke nomor yang salah.",
   },
+  pageSeo: {
+    landing: {
+      focusKeyword: "undangan pernikahan digital",
+      title: "Ulemika — Undangan Pernikahan Digital, Dibuatkan Sampai Siap",
+      description:
+        "Pesan undangan pernikahan digital dibuatkan tim sampai siap dibagikan. 22 desain adat & modern, dengan atau tanpa foto, RSVP, & amplop QRIS mulai Rp99.000.",
+      canonicalPath: "/",
+      ogTitle: "Ulemika — Undangan Pernikahan Digital Elegan & Siap Pakai",
+      ogDescription:
+        "22 desain adat Nusantara & modern dengan fitur RSVP, ucapan tamu, peta lokasi, dan amplop QRIS. Dibuatkan 1–2 hari kerja.",
+      ogImage: "/opengraph-image.jpg",
+      noIndex: false,
+    },
+    katalog: {
+      focusKeyword: "katalog undangan digital",
+      title: "Katalog Undangan Digital (22 Tema Adat & Modern) — Ulemika",
+      description:
+        "Jelajahi katalog undangan digital Minimalis, Adat Nusantara, Mewah, & Sinematik Video. Bisa dengan foto atau tanpa foto, demo live bisa dicoba.",
+      canonicalPath: "/katalog",
+      ogTitle: "Katalog Undangan Digital — 22 Tema Ulemika",
+      ogDescription:
+        "Saring tema Minimalis, Adat, Mewah, dan Sinematik Video beserta harga seragam mulai Rp99.000 dan demo interaktif.",
+      ogImage: "/categories/adat-nusantara.jpg",
+      noIndex: false,
+    },
+    vendor: {
+      focusKeyword: "vendor undangan digital",
+      title: "Program Mitra & Vendor Undangan Digital — Ulemika",
+      description:
+        "Gabung jadi mitra referral (komisi 20%) atau vendor undangan digital self-serve Ulemika dengan kredit prabayar tanpa hangus bulanan dan white-label.",
+      canonicalPath: "/vendor",
+      ogTitle: "Kemitraan Vendor Undangan Digital — Ulemika",
+      ogDescription:
+        "Dua jalur kemitraan fleksibel untuk WO, fotografer, MUA, dan reseller undangan digital. Komisi 20% atau kredit mandiri 12 bulan.",
+      ogImage: "/opengraph-image.jpg",
+      noIndex: false,
+    },
+    blog: {
+      focusKeyword: "panduan undangan digital",
+      title: "Blog & Panduan Undangan Digital Pernikahan — Ulemika",
+      description:
+        "Kumpulan panduan undangan digital pernikahan: cara memilih tema, checklist data mempelai, RSVP online, dan etika amplop digital QRIS dari tim Ulemika.",
+      canonicalPath: "/blog",
+      ogTitle: "Blog & Panduan Undangan Digital — Ulemika",
+      ogDescription:
+        "Artikel praktis seputar persiapan data, pemilihan desain, dan pengiriman tautan undangan digital ke tamu.",
+      ogImage: "/categories/modern-minimalis.jpg",
+      noIndex: false,
+    },
+    about: {
+      focusKeyword: "tentang ulemika",
+      title: "Tentang Ulemika — Layanan Undangan Digital Siap Bagikan",
+      description:
+        "Tentang Ulemika: layanan pembuatan undangan pernikahan digital oleh tim desain hingga siap disebar dalam 1–2 hari kerja tanpa repot mengatur tata letak.",
+      canonicalPath: "/about-us",
+      ogTitle: "Tentang Layanan Undangan Digital Ulemika",
+      ogDescription:
+        "Dibuatkan oleh tim desain hingga siap disebar: cek nama gelar, peta Google Maps, RSVP, dan amplop QRIS.",
+      ogImage: "/opengraph-image.jpg",
+      noIndex: false,
+    },
+    contact: {
+      focusKeyword: "hubungi ulemika",
+      title: "Hubungi Ulemika — Konsultasi & Pesan Undangan Digital",
+      description:
+        "Hubungi Ulemika lewat WhatsApp, email, atau formulir konsultasi untuk rekomendasi tema, jadwal pengerjaan, dan pemesanan undangan pernikahan digital.",
+      canonicalPath: "/contact-us",
+      ogTitle: "Hubungi Ulemika — Konsultasi & Pemesanan Undangan",
+      ogDescription:
+        "Tanyakan tema yang cocok untuk konsep acaramu lewat WhatsApp maupun formulir singkat Ulemika.",
+      ogImage: "/opengraph-image.jpg",
+      noIndex: false,
+    },
+    harga: {
+      focusKeyword: "harga undangan digital",
+      title: "Harga Undangan Digital Ulemika: Rp99rb–Rp249rb Sekali Bayar",
+      description:
+        "Daftar harga undangan digital Ulemika: Minimalis Rp99rb, Adat Rp149rb, Mewah Rp199rb, Sinematik Video Rp249rb. Aktif selamanya & bebas revisi sebelum hari H.",
+      canonicalPath: "/harga",
+      ogTitle: "Harga Resmi Undangan Digital Ulemika — Sekali Bayar",
+      ogDescription:
+        "Bandingkan 4 kategori harga tema mulai Rp99.000, sudah termasuk pembuatan oleh tim, RSVP, dan amplop QRIS.",
+      ogImage: "/opengraph-image.jpg",
+      noIndex: false,
+    },
+    contoh: {
+      focusKeyword: "contoh undangan digital",
+      title: "Contoh Undangan Digital Ulemika: 22 Live Demo Adat & Modern",
+      description:
+        "Coba langsung 22 contoh undangan digital Ulemika dari ponsel. Pilih desain Adat Nusantara, Minimalis, Mewah, & Sinematik Video dengan foto atau tanpa foto.",
+      canonicalPath: "/contoh",
+      ogTitle: "22 Contoh Live Demo Undangan Digital — Ulemika",
+      ogDescription:
+        "Uji langsung undangan contoh di ponsel: sampul, nama tamu personal, jadwal, Google Maps, RSVP, dan amplop digital.",
+      ogImage: "/categories/adat-nusantara.jpg",
+      noIndex: false,
+    },
+  },
+  pricingPage: {
+    eyebrow: "Daftar Harga Resmi",
+    title: "Harga Undangan Digital Ulemika — Sekali Bayar Mulai Rp99.000",
+    directAnswer:
+      "Harga undangan pernikahan digital di Ulemika berkisar Rp99.000 hingga Rp249.000 per undangan dengan sistem sekali bayar, tanpa biaya langganan bulanan atau perpanjangan tahunan. Seluruh kategori sudah termasuk pengerjaan oleh tim Ulemika dalam 1–2 hari kerja, bebas revisi data sebelum hari H, RSVP online, buku ucapan, peta Google Maps, dan amplop digital QRIS.",
+    comparisonTitle: "Perbandingan: Dibuatkan Tim vs Vendor Self-Serve",
+    faqTitle: "Pertanyaan seputar harga & pemesanan",
+    faqs: [
+      {
+        category: "Pembuatan",
+        question: "Apa saja yang termasuk dalam harga Rp99.000 sampai Rp249.000?",
+        answer:
+          "Seluruh harga kategori sudah mencakup satu tautan undangan aktif selamanya, pengerjaan oleh tim Ulemika dari data yang kamu kirim, hitung mundur acara, tautan Google Maps, formulir RSVP kehadiran, kolom doa tamu, amplop digital rekening maupun QRIS, serta nama tamu otomatis di sampul.",
+        visible: true,
+      },
+      {
+        category: "Pembuatan",
+        question: "Apakah ada biaya perpanjangan setelah acara pernikahan selesai?",
+        answer:
+          "Tidak ada. Semua kategori harga — Minimalis, Adat, Mewah, dan Sinematik Video — cukup dibayar satu kali di awal tanpa biaya sewa bulanan atau tagihan perpanjangan tahunan, sehingga tautan kenangan dan galeri ucapan tetap dapat diakses.",
+        visible: true,
+      },
+      {
+        category: "Fitur & Revisi",
+        question: "Apakah harga sudah termasuk revisi bila tanggal atau jam berubah?",
+        answer:
+          "Ya, seluruh pemesanan langsung mendapat fasilitas bebas revisi data sebelum hari H berlangsung. Kamu bisa meminta perbaikan penulisan nama gelar, jam akad atau resepsi, lokasi Google Maps, serta penggantian foto pilihan langsung lewat admin tanpa biaya tambahan.",
+        visible: true,
+      },
+      {
+        category: "Pembuatan",
+        question: "Apa beda harga konsumen langsung dengan kredit Vendor Self-Serve?",
+        answer:
+          "Harga Rp99.000–Rp249.000 adalah tarif konsumen per undangan lengkap dengan pengerjaan oleh tim desain kami. Sedangkan Vendor Self-Serve di halaman /vendor ditujukan bagi wedding organizer atau reseller yang membeli paket kredit prabayar mulai Rp199.000 untuk membuat undangan kliennya sendiri.",
+        visible: true,
+      },
+      {
+        category: "Fitur & Revisi",
+        question: "Bagaimana jika belum punya foto prewedding, apakah tarifnya tetap sama?",
+        answer:
+          "Ya, 20 desain kategori Minimalis, Adat, dan Mewah mendukung mode Tanpa Foto dengan harga kategori yang sama. Tampilan otomatis memakai monogram inisial dan ilustrasi khas tema terkait agar tetap rapi dan elegan tanpa foto wajah.",
+        visible: true,
+      },
+    ],
+  },
+  examplesPage: {
+    eyebrow: "22 Live Demo Interaktif",
+    title: "Contoh Undangan Pernikahan Digital Ulemika",
+    directAnswer:
+      "Halaman ini menghimpun seluruh 22 contoh undangan digital Ulemika yang dapat langsung dicoba dari ponsel maupun desktop. Kamu bisa memfilter berdasarkan kategori Minimalis, Adat Nusantara, Mewah, atau Sinematik Video, serta menguji mode Dengan Foto maupun Tanpa Foto sebelum menentukan pilihan.",
+  },
+  adatPages: [
+    {
+      slug: "undangan-digital-adat-jawa",
+      region: "Adat Jawa",
+      title: "Undangan Digital Adat Jawa — Sogan Keraton & Tata Urut Rapi",
+      metaTitle: "Undangan Digital Adat Jawa Modern (Demo Live Sogan Keraton) — Ulemika",
+      metaDescription:
+        "Pesan undangan pernikahan digital Adat Jawa bernuansa sogan keraton klasik, lengkap contoh kalimat undangan, urutan Siraman–Pahargyan, RSVP, & amplop QRIS Rp149.000.",
+      focusKeyword: "undangan digital adat jawa",
+      directAnswer:
+        "Undangan digital Adat Jawa Ulemika memadukan motif parang-kawung, palet cokelat sogan hangat, dan ornamen gunungan dalam satu tautan ringan seharga Rp149.000 sekali bayar. Tema unggulan Sogan Keraton siap dicoba langsung baik memakai foto busana beskap-kebaya maupun mode monogram tanpa foto.",
+      templateId: "sogan-keraton",
+      invitationSampleTitle: "Contoh Kalimat Pembuka Undangan Adat Jawa",
+      invitationSampleBody:
+        "Dengan memohon rahmat dan ridho Allah SWT, serta restu pinisepuh dan keluarga besar, kami bermaksud menyelenggarakan upacara panggih saha pawiwahan putra-putri kami. Kehadiran Bapak/Ibu/Saudara/i menjadi doa restu yang amat berarti bagi langkah awal rumah tangga kami.",
+      processionTitle: "Urutan Prosesi & Istilah yang Sering Tercantum di Undangan Adat Jawa",
+      processions: [
+        {
+          term: "Siraman & Midodareni",
+          description:
+            "Rangkaian doa penyucian dan malam tirakatan keluarga menjelang ijab qobul, umumnya hanya mengundang kerabat terdekat sehingga jadwalnya dapat ditampilkan sebagai sesi khusus.",
+        },
+        {
+          term: "Ijab Qobul / Panggih",
+          description:
+            "Momen sakral pengucapan akad nikah yang dilanjutkan upacara adat temu manten (balangan gantal, wiji dadi, hingga kacar-kucur) sebelum menyambut tamu resepsi.",
+        },
+        {
+          term: "Pahargyan / Walimatul Ursy",
+          description:
+            "Resepsi utama tempat hadirin memberikan ucapan selamat, berfoto bersama di pelaminan, serta menyimak alunan gendhing pengiring.",
+        },
+      ],
+      faqs: [
+        {
+          category: "Pembuatan",
+          question: "Apakah undangan Adat Jawa Ulemika bisa mencantumkan gelar adat dan nama orang tua lengkap?",
+          answer:
+            "Bisa. Tim kami menata penulisan nama lengkap beserta gelar kebangsawanan maupun gelar akademik (seperti Raden, Kanjeng, maupun Drs./S.T.) sesuai kesepakatan kedua keluarga agar tetap terbaca rapi di layar ponsel tanpa terpotong.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Bisakah jadwal Midodareni dan Panggih dibuat terpisah dari jam tamu umum?",
+          answer:
+            "Bisa. Kartu jadwal pada template Sogan Keraton dapat memuat beberapa sesi sekaligus (misalnya Akad/Panggih khusus keluarga pukul 08.00 WIB dan Pahargyan umum pukul 11.00 WIB), lengkap dengan tombol navigasi Google Maps untuk masing-masing lokasi.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Apakah desain Sogan Keraton wajib memakai foto prewedding Jawa?",
+          answer:
+            "Tidak wajib. Bila pasangan memilih belum memasang foto wajah, demo Sogan Keraton menyediakan mode Tanpa Foto yang menggantikan bingkai utama dengan ornamen gunungan emas serta monogram inisial mempelai yang tetap berwibawa.",
+          visible: true,
+        },
+      ],
+      published: true,
+    },
+    {
+      slug: "undangan-digital-adat-sunda",
+      region: "Adat Sunda",
+      title: "Undangan Digital Adat Sunda — Priangan Teduh & Nuansa Siger",
+      metaTitle: "Undangan Digital Adat Sunda Elegan (Demo Live Priangan Teduh) — Ulemika",
+      metaDescription:
+        "Template undangan pernikahan digital Adat Sunda Priangan Teduh dengan motif mega mendung, contoh teks undangan, istilah Ngeuyeuk Seureuh, dan RSVP Rp149.000.",
+      focusKeyword: "undangan digital adat sunda",
+      directAnswer:
+        "Undangan pernikahan digital Adat Sunda Ulemika hadir lewat desain Priangan Teduh yang mengangkat keanggunan batik priangan, aksen siger lembut, dan palet hijau zamrud-gading seharga Rp149.000 sekali bayar. Sudah termasuk penulisan gelar keluarga, peta Google Maps, RSVP online, dan amplop QRIS.",
+      templateId: "priangan-teduh",
+      invitationSampleTitle: "Contoh Kalimat Undangan Bernuansa Sunda",
+      invitationSampleBody:
+        "Bismillahirrahmanirrahim. Kalayan asma Allah Nu Maha Welas tur Maha Asih, sim kuring sakulawargi seja ngahaturkeun pangulem ka Bapa/Ibu/Saderek sadaya kanggo nyakseni acara Akad Nikah miwah Walimatul Ursy putra-putri sim kuring dina suasana kekeluargaan Sunda.",
+      processionTitle: "Rangkaian Adat Sunda yang Umum Ditulis dalam Undangan",
+      processions: [
+        {
+          term: "Ngeuyeuk Seureuh",
+          description:
+            "Prosesi restu orang tua dan nasihat rumah tangga melalui simbol sirih-pinang sehari sebelum akad nikah, umumnya dihadiri keluarga inti.",
+        },
+        {
+          term: "Akad Nikah & Mapag Panganten",
+          description:
+            "Pengucapan ijab kabul yang diikuti penyambutan pengantin oleh Ki Lengser dan penari payung agung menuju tempat upacara adat.",
+        },
+        {
+          term: "Saweran & Huap Lingkup",
+          description:
+            "Simbol doa keberkahan rezeki dan keharmonisan pasangan pengantin sebelum memasuki acara ramah tamah resepsi.",
+        },
+      ],
+      faqs: [
+        {
+          category: "Pembuatan",
+          question: "Apakah teks undangan di tema Priangan Teduh bisa ditulis dwibahasa Sunda dan Indonesia?",
+          answer:
+            "Tentu bisa. Banyak klien menyertakan salam pembuka singkat berbahasa Sunda halus di bagian atas lalu menyajikan rincian waktu, alamat gedung, dan tata tertib tamu dalam bahasa Indonesia agar tamu lintas daerah mudah memahaminya.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Berapa harga paket tema Priangan Teduh dan apakah aktif selamanya?",
+          answer:
+            "Tema Priangan Teduh masuk kategori Adat seharga Rp149.000 sekali bayar oleh tim desain kami, aktif selamanya tanpa biaya perpanjangan serta bebas revisi detail acara sebelum hari pernikahan.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Apakah lagu pengiring bisa memakai instrumental kecapi suling Sunda?",
+          answer:
+            "Ya, kamu dapat mengirimkan pilihan musik latar instrumental kecapi suling atau lagu akustik favoritmu saat mengirim data pemesanan lewat WhatsApp admin.",
+          visible: true,
+        },
+      ],
+      published: true,
+    },
+    {
+      slug: "undangan-digital-adat-minang",
+      region: "Adat Minang",
+      title: "Undangan Digital Adat Minang — Songket Megah Marah-Emas",
+      metaTitle: "Undangan Digital Adat Minang (Demo Live Songket Minang) — Ulemika",
+      metaDescription:
+        "Buat undangan digital Adat Minang dengan ornamen Rumah Gadang & songket merah-emas, lengkap contoh kata baralek, istilah Malam Bainai, RSVP, & amplop digital Rp149.000.",
+      focusKeyword: "undangan digital adat minang",
+      directAnswer:
+        "Undangan digital Adat Minang Ulemika diwakili desain Songket Minang bergaya marun-emas lengkap dengan siluet atap gonjong dan pola tenun tradisional seharga Rp149.000. Mendukung foto busana suntiang maupun mode monogram tanpa foto dengan pengerjaan selesai 1–2 hari kerja.",
+      templateId: "songket-minang",
+      invitationSampleTitle: "Contoh Kalimat Undangan Baralek Adat Minang",
+      invitationSampleBody:
+        "Assalamu'alaikum warahmatullahi wabarakatuh. Dengan memohon rahmat dan ridho Allah SWT, izinkan kami mengundang Bapak/Ibu/Saudara/i beserta dunsanak sekalian untuk menghadiri Baralek Pernikahan Anak Daro dan Marapulai guna memberikan doa restu bagi keluarga baru kami.",
+      processionTitle: "Urutan Acara & Istilah Penting Baralek Adat Minangkabau",
+      processions: [
+        {
+          term: "Malam Bainai",
+          description:
+            "Malam pemasangan inai pada kuku Anak Daro disertai doa keluarga perempuan sebelum hari akad maupun baralek.",
+        },
+        {
+          term: "Manjapuik Marapulai",
+          description:
+            "Prosesi keluarga pihak perempuan menjemput calon pengantin pria beserta rombongan menuju lokasi acara.",
+        },
+        {
+          term: "Baralek & Basanding",
+          description:
+            "Resepsi adat di pelaminan berhias sunting dan tenun songket tempat para tamu serta mamak-bundo kanduang menyampaikan restu.",
+        },
+      ],
+      faqs: [
+        {
+          category: "Pembuatan",
+          question: "Apakah di tema Songket Minang bisa mencantumkan gelar suku dan Sutan/Bagindo?",
+          answer:
+            "Ya, penulisan gelar adat Minangkabau (seperti Sutan, Rajo, Bandaro, maupun nama kaum/suku) dapat dicantumkan persis di bagian profil kedua mempelai sesuai format resmi keluarga.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Bisakah lokasi baralek dibuat dua kota yang berbeda dalam satu tautan?",
+          answer:
+            "Bisa. Jika acara Akad dan Baralek berlangsung di dua kota atau hari yang berbeda (misal di pihak Anak Daro dan Manjalang Mintuo), kedua jadwal beserta link Google Maps-nya dapat ditampilkan jelas.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Apakah tamu di luar daerah tetap bisa mengirim tanda kasih lewat QRIS?",
+          answer:
+            "Tentu. Fitur amplop digital dan tombol salin rekening maupun pindai QRIS sudah terpasang rapi di bagian bawah undangan untuk memudahkan perantau dan kerabat jauh.",
+          visible: true,
+        },
+      ],
+      published: true,
+    },
+    {
+      slug: "undangan-digital-adat-bali",
+      region: "Adat Bali",
+      title: "Undangan Digital Adat Bali — Kamboja Bali Klasik & Anggun",
+      metaTitle: "Undangan Digital Adat Bali (Demo Live Kamboja Bali) — Ulemika",
+      metaDescription:
+        "Template undangan pernikahan digital Adat Bali Kamboja Bali bernuansa ukiran pura dan bunga kamboja, lengkap contoh kalimat Om Swastiastu & istilah Pawiwahan Rp149.000.",
+      focusKeyword: "undangan digital adat bali",
+      directAnswer:
+        "Undangan pernikahan digital Adat Bali Ulemika menghadirkan tema Kamboja Bali bernuansa krem hangat, detail ukiran khas Bali, serta salam pembuka Om Swastiastu seharga Rp149.000 sekali bayar. Sudah mendukung penyebutan kasta/nama keluarga Bali, penanda jadwal Mepandes/Pawiwahan, dan RSVP online.",
+      templateId: "kamboja-bali",
+      invitationSampleTitle: "Contoh Kalimat Pembuka Undangan Pawiwahan Bali",
+      invitationSampleBody:
+        "Om Swastiastu. Atas Asung Kertha Wara Nugraha Ida Sang Hyang Widhi Wasa, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri upacara Manusa Yadnya Pawiwahan putra-putri kami. Kehadiran serta doa restu menjadi kebahagiaan bagi keluarga besar kami.",
+      processionTitle: "Istilah Upacara & Jadwal yang Umum Dicantumkan di Undangan Bali",
+      processions: [
+        {
+          term: "Mekala-kalaan / Natab Banten",
+          description:
+            "Upacara penyucian lahir batin pasangan pengantin sebagai saksi sekala dan niskala secara adat Hindu Bali.",
+        },
+        {
+          term: "Upacara Pawiwahan",
+          description:
+            "Puncak pengesahan pernikahan secara adat dan agama di hadapan keluarga serta krama banjar.",
+        },
+        {
+          term: "Resepsi / Metatah (bila digabung)",
+          description:
+            "Acara ramah tamah bersama sahabat, kolega, dan undangan umum di rumah atau gedung resepsi.",
+        },
+      ],
+      faqs: [
+        {
+          category: "Pembuatan",
+          question: "Apakah salam pembuka dan kutipan sloka di tema Bali bisa disesuaikan?",
+          answer:
+            "Tentu saja. Di Ulemika setiap undangan mendukung penyesuaian salam keagamaan termasuk Om Swastiastu serta kutipan doa Hindu atau ayat suci pilihan kedua keluarga tanpa biaya tambahan.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Apakah tema Kamboja Bali cocok untuk foto payas agung dan payas madya?",
+          answer:
+            "Sangat serasi. Palet warna gading-emas pada Kamboja Bali dirancang netral dan berwibawa agar menonjolkan detail keemasan busana payas agung maupun busana modern.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Berapa lama proses pembuatan undangan Adat Bali sampai tautan jadi?",
+          answer:
+            "Proses pembuatan memakan waktu 1–2 hari kerja setelah detail keluarga, foto pilihan, jadwal upacara, dan pin Google Maps diterima tim lewat WhatsApp.",
+          visible: true,
+        },
+      ],
+      published: true,
+    },
+    {
+      slug: "undangan-digital-adat-batak",
+      region: "Adat Batak",
+      title: "Undangan Digital Adat Batak — Ulos Danau Tegas & Berwibawa",
+      metaTitle: "Undangan Digital Adat Batak Toba (Demo Live Ulos Danau) — Ulemika",
+      metaDescription:
+        "Undangan pernikahan digital Adat Batak bertema Ulos Danau lengkap motif gorga-ulos, contoh kalimat Martumpol hingga Pesta Unjuk, RSVP tamu, & amplop digital Rp149.000.",
+      focusKeyword: "undangan digital adat batak",
+      directAnswer:
+        "Undangan pernikahan digital Adat Batak Ulemika menggunakan desain Ulos Danau dengan aksen tenun ulos dan pola gorga berkarakter tegas seharga Rp149.000 sekali bayar. Tepat untuk memuat informasi Martumpol, Pemberkatan Gereja, dan Pesta Unjuk Adat (Sulang-sulang Pahompu) dalam satu tautan rapi.",
+      templateId: "ulos-danau",
+      invitationSampleTitle: "Contoh Kalimat Undangan Pemberkatan & Pesta Adat Batak",
+      invitationSampleBody:
+        "Horas! Dengan penuh ucapan syukur kepada Tuhan Yang Maha Esa, kami mengundang Bapak/Ibu/Saudara/i beserta hula-hula dan tulang sekalian untuk menghadiri Pemberkatan Nikah serta Pesta Adat Pernikahan putra-putri kami. Kiranya doa restu hadirin menjadi berkat bagi rumah tangga kami.",
+      processionTitle: "Rangkaian Acara Adat Batak yang Sering Tampil di Undangan",
+      processions: [
+        {
+          term: "Martumpol",
+          description:
+            "Acara ikat janji pernikahan di hadapan jemaat gereja dan keluarga kedua belah pihak sebelum hari pemberkatan.",
+        },
+        {
+          term: "Pamasu-masuon (Pemberkatan)",
+          description:
+            "Prosesi sakral pemberkatan nikah di gereja maupun rumah ibadah sebelum rombongan bergerak ke gedung pesta adat.",
+        },
+        {
+          term: "Pesta Unjuk & Mangulosi",
+          description:
+            "Resepsi adat Batak lengkap dengan penyampaian ulos ragidup maupun ulos hela dari orang tua dan pihak hula-hula.",
+        },
+      ],
+      faqs: [
+        {
+          category: "Pembuatan",
+          question: "Apakah nama marga dan penyebutan pihak keluarga Batak bisa ditulis lengkap?",
+          answer:
+            "Bisa. Penulisan marga kedua mempelai, nama orang tua (boru dan marga lengkap), serta daftar undangan turut mengundang dapat disusun terstruktur di dalam kartu profil maupun jadwal.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Apakah tema Ulos Danau dapat memuat dua jadwal berbeda (Pemberkatan Gereja dan Gedung Adat)?",
+          answer:
+            "Ya, template Ulos Danau dirancang untuk menampilkan dua blok lokasi dan waktu sekaligus — lengkap dengan dua tombol arah Google Maps terpisah agar tamu tidak keliru tempat.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Apakah salam dan kutipan ayat bisa memakai ayat Alkitab Kristen?",
+          answer:
+            "Bisa. Saat pemesanan, tim kami menyesuaikan kutipan ayat Alkitab (misalnya Matius, Pengkhotbah, atau Korintus) serta ucapan Syalom / Horas sesuai keyakinan kedua mempelai.",
+          visible: true,
+        },
+      ],
+      published: true,
+    },
+    {
+      slug: "undangan-digital-adat-melayu",
+      region: "Adat Melayu",
+      title: "Undangan Digital Adat Melayu — Pucuk Melayu Songket & Emas",
+      metaTitle: "Undangan Digital Adat Melayu (Demo Live Pucuk Melayu) — Ulemika",
+      metaDescription:
+        "Desain undangan digital Adat Melayu Pucuk Melayu bernuansa songket kuning-zamrud, contoh kalimat pantun pembuka, istilah Berinai & Tepuk Tepung Tawar Rp149.000.",
+      focusKeyword: "undangan digital adat melayu",
+      directAnswer:
+        "Undangan pernikahan digital Adat Melayu Ulemika hadir lewat desain Pucuk Melayu bermotif pucuk rebung dan songket keemasan seharga Rp149.000 sekali bayar. Ideal untuk acara di Sumatera, Kepulauan Riau, Kalimantan Barat, maupun pernikahan bernuansa Melayu dengan foto maupun tanpa foto.",
+      templateId: "pucuk-melayu",
+      invitationSampleTitle: "Contoh Kalimat & Pantun Pembuka Undangan Adat Melayu",
+      invitationSampleBody:
+        "Bunga melati di dalam taman, harum semerbak di pagi hari; Majlis pernikahan kami rasmikan, sudilah Tuan dan Puan hadir menyerikan hari bahagia putra-putri kami dengan doa restu.",
+      processionTitle: "Tradisi Adat Melayu yang Sering Dicantumkan",
+      processions: [
+        {
+          term: "Malam Berinai",
+          description:
+            "Prosesi pemasangan inai dan doa selamat menjelang akad nikah yang dihadiri kerabat dan handai tolan dekat.",
+        },
+        {
+          term: "Akad Nikah & Berarak",
+          description:
+            "Pengucapan ijab kabul dilanjutkan arak-arakan marhaban dan kompang mengiringi pengantin menuju pelaminan.",
+        },
+        {
+          term: "Tepuk Tepung Tawar & Bersanding",
+          description:
+            "Pemberian restu oleh sesepuh keluarga melalui percikan air mawar, beras kunyit, dan daun pandan di atas pelaminan.",
+        },
+      ],
+      faqs: [
+        {
+          category: "Pembuatan",
+          question: "Bolehkah menyertakan pantun Melayu atau doa pembuka khusus di halaman awal?",
+          answer:
+            "Tentu boleh. Pantun pembuka maupun syair adat dapat dipasang di bagian pengantar atau kutipan pembuka tema Pucuk Melayu sehingga langsung terasa hangat khas budayanya.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Apakah Pucuk Melayu mendukung mode Tanpa Foto bila kami hanya memakai ilustrasi monogram?",
+          answer:
+            "Ya, Pucuk Melayu termasuk kategori Adat yang mendukung mode Tanpa Foto maupun Dengan Foto tanpa perbedaan harga (tetap Rp149.000 sekali bayar).",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Bagaimana sistem kirim tautan jika kami mengundang tamu di Singapura atau Malaysia juga?",
+          answer:
+            "Karena undangan berbentuk halaman web ringan, tamu di Malaysia, Singapura, maupun luar negeri lainnya tetap bisa membuka undangan, peta, dan ucapan langsung lewat tautan WhatsApp tanpa kendala.",
+          visible: true,
+        },
+      ],
+      published: true,
+    },
+    {
+      slug: "undangan-digital-adat-tionghoa",
+      region: "Adat Tionghoa",
+      title: "Undangan Digital Adat Tionghoa — Hong Emas Sangjit & Tea Pai",
+      metaTitle: "Undangan Digital Adat Tionghoa / Sangjit (Demo Live Hong Emas) — Ulemika",
+      metaDescription:
+        "Undangan pernikahan digital Adat Tionghoa bertema Hong Emas merah-keemasan dengan simbol Shuang Xi, contoh kalimat Sangjit & Tea Pai, RSVP online Rp149.000.",
+      focusKeyword: "undangan digital adat tionghoa",
+      directAnswer:
+        "Undangan digital Adat Tionghoa Ulemika mengusung tema Hong Emas berpalet merah tua dan emas dengan ornamen Shuang Xi (Kebahagiaan Ganda) seharga Rp149.000 sekali bayar. Cocok untuk rangkaian Sangjit, upacara Tea Pai, Pemberkatan, hingga Resepsi Malam dengan RSVP pencatatan meja tamu.",
+      templateId: "hong-emas",
+      invitationSampleTitle: "Contoh Kalimat Undangan Pernikahan & Resepsi Adat Tionghoa",
+      invitationSampleBody:
+        "Dengan penuh sukacita dan ucapan syukur bersama keluarga besar, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri upacara pemberkatan serta resepsi makan malam pernikahan putra-putri kami. Kehadiran dan doa restu Anda menyempurnakan kebahagiaan ganda keluarga kami.",
+      processionTitle: "Rangkaian Tradisi Tionghoa yang Umum Dimuat",
+      processions: [
+        {
+          term: "Lamaran Sangjit",
+          description:
+            "Penyerahan seserahan antar keluarga sebagai tanda ikatan resmi menuju hari pernikahan, biasa disertai undangan khusus keluarga.",
+        },
+        {
+          term: "Upacara Tea Pai (Chai Ji)",
+          description:
+            "Penghormatan pasangan pengantin dengan menyuguhkan teh kepada orang tua dan sesepuh keluarga sebagai bentuk bakti dan pengenalan menantu.",
+        },
+        {
+          term: "Pemberkatan & Jamuan Malam (Ciok Jiu)",
+          description:
+            "Prosesi sakral disusul jamuan resepsi malam meja bundar bersama kerabat, kolega, dan sahabat.",
+        },
+      ],
+      faqs: [
+        {
+          category: "Pembuatan",
+          question: "Apakah di tema Hong Emas bisa memasukkan karakter Mandarin nama mempelai bersama teks Indonesia/Inggris?",
+          answer:
+            "Bisa. Penulisan karakter Hanzi nama kedua mempelai maupun nama marga keluarga dapat dipadukan rapi dengan teks Indonesia atau dwibahasa Inggris bila mengundang kolega mancanegara.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Apakah jadwal Tea Pai pagi dan jamuan malam bisa dipisahkan di undangan?",
+          answer:
+            "Tentu bisa. Kamu dapat mencantumkan waktu Tea Pai khusus keluarga di blok pagi dan jamuan resepsi makan malam beserta kode meja maupun link peta gedung di kartu kedua.",
+          visible: true,
+        },
+        {
+          category: "Fitur & Revisi",
+          question: "Bolehkah memakai fitur konfirmasi RSVP sebelum jamuan makan malam?",
+          answer:
+            "Sangat disarankan. Fitur RSVP terintegrasi membantu panitia keluarga memantau konfirmasi kehadiran tamu undangan secara langsung untuk mengatur susunan meja di gedung.",
+          visible: true,
+        },
+      ],
+      published: true,
+    },
+  ],
 };
 
 const MAX_TEXT = 600;
@@ -884,12 +1557,16 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   const root = asRecord(input);
   const d = DEFAULT_LANDING_CONTENT;
   const hero = asRecord(root.hero);
+  const homepageFaq = asRecord(root.homepageFaq);
   const contact = asRecord(root.contact);
   const cta = asRecord(root.cta);
   const partner = asRecord(root.partner);
   const blog = asRecord(root.blog);
   const about = asRecord(root.about);
   const contactPage = asRecord(root.contactPage);
+  const rawPageSeo = asRecord(root.pageSeo);
+  const pricingPage = asRecord(root.pricingPage);
+  const examplesPage = asRecord(root.examplesPage);
 
   const result: LandingContent = {
     hero: {
@@ -999,14 +1676,22 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         quote: cleanText(item.quote, fallback.quote, MAX_LONG_TEXT),
       };
     }),
-    faqs: cleanList(root.faqs, d.faqs, 12, (item, index) => {
+    faqs: cleanList(root.faqs, d.faqs, 16, (item, index) => {
       const fallback = d.faqs[index] ?? d.faqs[0];
       return {
         category: cleanText(item.category, fallback.category, 80) || fallback.category,
         question: cleanText(item.question, fallback.question, 300),
         answer: cleanText(item.answer, fallback.answer, MAX_LONG_TEXT),
+        visible: typeof item.visible === "boolean" ? item.visible : true,
       };
     }),
+    homepageFaq: {
+      title:
+        cleanText(homepageFaq.title, d.homepageFaq.title, 160) || d.homepageFaq.title,
+      subtitle:
+        cleanText(homepageFaq.subtitle, d.homepageFaq.subtitle, MAX_LONG_TEXT) ||
+        d.homepageFaq.subtitle,
+    },
     contact: {
       // Dokumen CMS lama yang kontaknya masih kosong memakai kontak
       // resmi, agar floating WhatsApp, form CTA, footer, dan halaman
@@ -1159,6 +1844,119 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       }),
       note: cleanText(contactPage.note, d.contactPage.note, MAX_LONG_TEXT),
     },
+    pageSeo: (() => {
+      const out = {} as Record<SeoPageKey, PageSeoEntry>;
+      for (const key of SEO_PAGE_KEYS) {
+        const fallback = d.pageSeo[key];
+        const entry = asRecord(rawPageSeo[key]);
+        const rawOgImg = cleanText(entry.ogImage, fallback.ogImage, 500);
+        const safeOgImg =
+          !rawOgImg
+            ? fallback.ogImage
+            : rawOgImg.startsWith("/") && !rawOgImg.startsWith("//")
+              ? rawOgImg
+              : isAllowedCmsImageUrl(rawOgImg)
+                ? rawOgImg
+                : fallback.ogImage;
+        out[key] = {
+          focusKeyword: cleanText(entry.focusKeyword, fallback.focusKeyword, 100),
+          title: cleanText(entry.title, fallback.title, 120) || fallback.title,
+          description:
+            cleanText(entry.description, fallback.description, 240) || fallback.description,
+          canonicalPath: CORE_PAGE_CANONICAL[key],
+          ogTitle: cleanText(entry.ogTitle, fallback.ogTitle, 120),
+          ogDescription: cleanText(entry.ogDescription, fallback.ogDescription, 240),
+          ogImage: safeOgImg,
+          noIndex: entry.noIndex === true,
+        };
+      }
+      return out;
+    })(),
+    pricingPage: {
+      eyebrow:
+        cleanText(pricingPage.eyebrow, d.pricingPage.eyebrow, 100) || d.pricingPage.eyebrow,
+      title: cleanText(pricingPage.title, d.pricingPage.title, 200) || d.pricingPage.title,
+      directAnswer:
+        cleanText(pricingPage.directAnswer, d.pricingPage.directAnswer, MAX_LONG_TEXT) ||
+        d.pricingPage.directAnswer,
+      comparisonTitle:
+        cleanText(pricingPage.comparisonTitle, d.pricingPage.comparisonTitle, 200) ||
+        d.pricingPage.comparisonTitle,
+      faqTitle:
+        cleanText(pricingPage.faqTitle, d.pricingPage.faqTitle, 200) || d.pricingPage.faqTitle,
+      faqs: cleanList(pricingPage.faqs, d.pricingPage.faqs, 12, (item, index) => {
+        const fallback = d.pricingPage.faqs[index] ?? d.pricingPage.faqs[0];
+        return {
+          category: cleanText(item.category, fallback.category, 80) || fallback.category,
+          question: cleanText(item.question, fallback.question, 300),
+          answer: cleanText(item.answer, fallback.answer, MAX_LONG_TEXT),
+          visible: typeof item.visible === "boolean" ? item.visible : true,
+        };
+      }),
+    },
+    examplesPage: {
+      eyebrow:
+        cleanText(examplesPage.eyebrow, d.examplesPage.eyebrow, 100) || d.examplesPage.eyebrow,
+      title: cleanText(examplesPage.title, d.examplesPage.title, 200) || d.examplesPage.title,
+      directAnswer:
+        cleanText(examplesPage.directAnswer, d.examplesPage.directAnswer, MAX_LONG_TEXT) ||
+        d.examplesPage.directAnswer,
+    },
+    adatPages: cleanList(root.adatPages, d.adatPages, 12, (item, index) => {
+      const fallback = d.adatPages[index] ?? d.adatPages[0];
+      const rawSlug = cleanText(item.slug, fallback.slug, 90)
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      const rawTpl = cleanText(item.templateId, fallback.templateId, 80).toLowerCase();
+      return {
+        slug: rawSlug.length >= 6 ? rawSlug : fallback.slug,
+        region: cleanText(item.region, fallback.region, 80) || fallback.region,
+        title: cleanText(item.title, fallback.title, 200) || fallback.title,
+        metaTitle: cleanText(item.metaTitle, fallback.metaTitle, 140) || fallback.metaTitle,
+        metaDescription:
+          cleanText(item.metaDescription, fallback.metaDescription, 240) ||
+          fallback.metaDescription,
+        focusKeyword: cleanText(item.focusKeyword, fallback.focusKeyword, 100),
+        directAnswer:
+          cleanText(item.directAnswer, fallback.directAnswer, MAX_LONG_TEXT) ||
+          fallback.directAnswer,
+        templateId: isTemplateId(rawTpl) ? rawTpl : fallback.templateId,
+        invitationSampleTitle:
+          cleanText(
+            item.invitationSampleTitle,
+            fallback.invitationSampleTitle,
+            180
+          ) || fallback.invitationSampleTitle,
+        invitationSampleBody:
+          cleanText(
+            item.invitationSampleBody,
+            fallback.invitationSampleBody,
+            MAX_LONG_TEXT
+          ) || fallback.invitationSampleBody,
+        processionTitle:
+          cleanText(item.processionTitle, fallback.processionTitle, 200) ||
+          fallback.processionTitle,
+        processions: cleanList(item.processions, fallback.processions, 8, (proc, pIdx) => {
+          const procFb = fallback.processions[pIdx] ?? fallback.processions[0];
+          return {
+            term: cleanText(proc.term, procFb.term, 120) || procFb.term,
+            description:
+              cleanText(proc.description, procFb.description, MAX_TEXT) || procFb.description,
+          };
+        }),
+        faqs: cleanList(item.faqs, fallback.faqs, 8, (faqItem, fIdx) => {
+          const faqFb = fallback.faqs[fIdx] ?? fallback.faqs[0];
+          return {
+            category: cleanText(faqItem.category, faqFb.category, 80) || faqFb.category,
+            question: cleanText(faqItem.question, faqFb.question, 300),
+            answer: cleanText(faqItem.answer, faqFb.answer, MAX_LONG_TEXT),
+            visible: typeof faqItem.visible === "boolean" ? faqItem.visible : true,
+          };
+        }),
+        published: typeof item.published === "boolean" ? item.published : fallback.published,
+      };
+    }),
   };
 
   // --- Batch 3 flow & copy: migrasi dokumen CMS lama ---
@@ -1252,6 +2050,13 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     }
     for (const highlight of result.partner.highlights) {
       highlight.description = honest(highlight.description);
+    }
+    for (const faq of result.pricingPage.faqs) {
+      faq.answer = honest(faq.answer);
+    }
+    for (const page of result.adatPages) {
+      page.directAnswer = honest(page.directAnswer);
+      for (const faq of page.faqs) faq.answer = honest(faq.answer);
     }
     result.partner.subtitle = honest(result.partner.subtitle);
     result.partner.pageSubtitle = honest(result.partner.pageSubtitle);
