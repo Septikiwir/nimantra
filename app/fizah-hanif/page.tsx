@@ -75,6 +75,7 @@ const DATA = {
     heroVideo: "/fizah-hanif/hero-video.mp4",
     logo: "/fizah-hanif/logo_hanif.png",
     galleryVideo: "/fizah-hanif/gallery-video.mp4",
+    quoteBackground: "/fizah-hanif/Doa.webp",
     story: [
       {
         src: "/fizah-hanif/1.webp",
@@ -1144,15 +1145,24 @@ export default function Home() {
           </div>
         </header>
 
-        <section className="quote-section">
+        <section
+          className="quote-section"
+          style={{
+            backgroundImage: `url(${DATA.media.quoteBackground})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            position: "relative",
+          }}
+        >
+          <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1 }} />
           <img
             src={DATA.media.logo}
             alt="Logo Couple"
             className="quote-flower reveal reveal-fade"
-            style={{ objectFit: "contain", height: "auto" }}
+            style={{ objectFit: "contain", height: "auto", position: "relative", zIndex: 2 }}
           />
 
-          <blockquote className="reveal reveal-up delay-1">
+          <blockquote className="reveal reveal-up delay-1" style={{ position: "relative", zIndex: 2 }}>
             <p className="quote-text">
               Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan
               untukmu pasangan-pasangan dari jenismu sendiri, supaya kamu

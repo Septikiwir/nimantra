@@ -148,7 +148,7 @@ const DUMMIES: Record<string, DummySpec> = {
       quote: {
         text: "Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan untukmu pasangan-pasangan dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikanNya diantaramu rasa kasih dan sayang.",
         ref: "QS. Ar-Rum : 21",
-        background: "",
+        background: "/fizah-hanif/Doa.webp",
       },
       greetingText: "Assalamu'alaikum Wr. Wb.",
       introText: "Dengan memohon Rahmat dan Ridho Allah Subhanahu Wa Ta'ala, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan kami",
