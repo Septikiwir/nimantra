@@ -514,19 +514,18 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   color: var(--color-admin-primary-900);
 }
 .admin-cms-savebar {
-  position: sticky; bottom: 64px; z-index: 35;
   margin-top: 1.5rem;
-  padding: 0.875rem 1.15rem;
+  padding: 0.95rem 1.25rem;
   border-radius: 16px;
   border: 1px solid var(--color-admin-border);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 -4px 20px -10px rgba(11, 27, 58, 0.18);
+  background: var(--color-admin-surface);
   display: flex; justify-content: space-between; align-items: center;
   flex-wrap: wrap; gap: 0.75rem;
 }
-@media (min-width: 768px) {
-  .admin-cms-savebar { bottom: 1rem; }
+.admin-cms-savebar.dirty {
+  border-color: var(--color-admin-primary-light);
+  background: var(--color-admin-primary-50);
+  box-shadow: 0 10px 24px -18px rgba(1, 86, 252, 0.35);
 }
 
 /* ── Logo ── */
@@ -1595,25 +1594,55 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.15rem; align-items: start;
 }
 @media (min-width: 1120px) {
-  .admin-blog-studio-grid { grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr); }
+  .admin-blog-studio-grid { grid-template-columns: minmax(0, 1.55fr) minmax(330px, 0.95fr); }
 }
-.admin-blog-rail { display: grid; gap: 1rem; }
+.admin-blog-rail { display: grid; gap: 0.85rem; }
+@media (min-width: 1120px) {
+  .admin-blog-rail { position: sticky; top: 5.25rem; }
+}
+.admin-blog-rail-tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  padding: 4px; border-radius: 12px;
+  background: var(--color-admin-bg); border: 1px solid var(--color-admin-border);
+}
+.admin-blog-rail-tab {
+  min-height: 36px; padding: 0.3rem 0.5rem; border-radius: 9px; border: 0;
+  background: transparent; color: var(--color-admin-text-sub);
+  font-size: 0.76rem; font-weight: 600; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.admin-blog-rail-tab.active {
+  background: var(--color-admin-primary); color: #ffffff;
+  box-shadow: 0 4px 10px -6px rgba(1, 86, 252, 0.6);
+}
 .admin-blog-headline-input {
   font-family: var(--font-fraunces), var(--font-plus-jakarta-sans), Georgia, serif;
   font-size: 1.25rem; font-weight: 700; color: var(--color-admin-text);
 }
 .admin-blog-permalink-wrap {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem;
-  padding: 0.3rem 0.65rem; border-radius: 12px;
-  border: 1px solid var(--color-admin-border); background: var(--color-admin-bg);
+  display: flex; align-items: stretch;
+  border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--color-admin-border); background: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.admin-blog-permalink-wrap:focus-within {
+  border-color: var(--color-admin-primary);
+  box-shadow: 0 0 0 3px rgba(1, 86, 252, 0.12);
 }
 .admin-blog-permalink-prefix {
+  display: inline-flex; align-items: center;
+  padding: 0 0.75rem;
+  background: var(--color-admin-bg);
+  border-right: 1px solid var(--color-admin-border);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.76rem; color: var(--color-admin-text-muted);
+  font-size: 0.75rem; color: var(--color-admin-text-muted);
+  white-space: nowrap;
 }
 .admin-blog-permalink-input {
-  flex: 1; min-width: 160px; min-height: 36px;
-  border: none !important; background: #ffffff; box-shadow: none !important;
+  flex: 1; min-width: 140px; min-height: 42px;
+  border: none !important; border-radius: 0 !important; background: transparent;
+  box-shadow: none !important; padding: 0.5rem 0.75rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem;
 }
 .admin-blog-toolbar {
@@ -1635,7 +1664,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   color: var(--color-admin-primary-900);
 }
 @media (max-width: 767px) {
-  .admin-blog-tool-btn, .admin-blog-mode-btn { min-height: 44px; }
+  .admin-blog-tool-btn, .admin-blog-mode-btn, .admin-blog-rail-tab { min-height: 44px; }
 }
 .admin-blog-tool-sep {
   width: 1px; height: 20px; background: var(--color-admin-border); margin: 0 2px;
@@ -1646,8 +1675,8 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
   background: var(--color-admin-primary-50);
 }
 .admin-blog-body-input {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.875rem; line-height: 1.65;
+  font-family: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.9375rem; line-height: 1.75; padding: 0.95rem 1.1rem;
 }
 .admin-blog-meter-track {
   width: 100%; height: 8px; border-radius: 9999px;
@@ -1656,19 +1685,19 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 }
 .admin-blog-meter-fill { height: 100%; border-radius: 9999px; transition: width 0.25s ease; }
 .admin-blog-seo-list {
-  list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem;
+  list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem;
 }
 .admin-blog-seo-list li {
-  display: flex; align-items: flex-start; gap: 0.55rem;
-  padding: 0.45rem 0.55rem; border-radius: 10px;
+  display: flex; align-items: flex-start; gap: 0.5rem;
+  padding: 0.5rem 0.65rem; border-radius: 10px;
   background: #f8fafc; border: 1px solid var(--color-admin-border);
 }
 .admin-blog-seo-list li .seo-dot {
   width: 18px; height: 18px; border-radius: 9999px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 0.68rem; font-weight: 800; margin-top: 1px;
+  font-size: 0.66rem; font-weight: 800; margin-top: 1px;
 }
-.admin-blog-seo-list li.passed { background: #f0fdf4; border-color: #bbf7d0; }
+.admin-blog-seo-list li.passed { background: #f8fafc; border-color: var(--color-admin-border); }
 .admin-blog-seo-list li.passed .seo-dot { background: #15803d; color: #ffffff; }
 .admin-blog-seo-list li.pending { background: #fffbeb; border-color: #fde68a; }
 .admin-blog-seo-list li.pending .seo-dot { background: #d97706; color: #ffffff; }

@@ -2175,7 +2175,7 @@ function LandingCmsPageInner() {
         </Section>
       </div>
 
-      <div className="admin-cms-savebar">
+      <div className={`admin-cms-savebar ${dirty ? "dirty" : ""}`}>
         <span className="admin-p" style={{ margin: 0 }} role="status">
           {dirty
             ? "Ada perubahan belum disimpan. Simpan perubahan untuk memperbarui halaman publik."

@@ -107,6 +107,8 @@ test("halaman Konten Website memakai navigasi sidebar tanpa kartu tab ganda, qui
   assert.match(studio, /admin-blog-toolbar/);
   assert.match(studio, /admin-blog-serp/);
   assert.match(studio, /admin-blog-meter-track/);
+  assert.match(studio, /admin-blog-rail-tabs/);
   assert.match(studio, /EDITORIAL_TEMPLATES/);
   assert.match(studio, /evaluateArticleSeo/);
+  assert.match(css, /\.admin-blog-rail-tabs/);
 });

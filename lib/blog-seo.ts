@@ -528,11 +528,11 @@ export function evaluateArticleSeo(article: {
     },
     {
       id: "word-count",
-      label: `Kedalaman artikel (${wordCount} kata, target >= 300–500 kata)`,
-      passed: wordCount >= 500,
+      label: `Kedalaman artikel (${wordCount} kata · ${wordCount >= 500 ? "optimal >= 500" : wordCount >= 300 ? "cukup, ideal 500+ kata" : "minimal 300 kata"})`,
+      passed: wordCount >= 300,
       points: wordPoints,
       maxPoints: 15,
-      tip: "Artikel edukasi 500+ kata memberi penjelasan tuntas dan peluang peringkat lebih kuat.",
+      tip: "Artikel edukasi 300–500+ kata memberi penjelasan tuntas dan peluang peringkat lebih kuat.",
     },
     {
       id: "headings",

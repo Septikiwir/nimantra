@@ -83,6 +83,7 @@ export default function BlogEditorialStudio({
   const { showToast, toastNode } = useToast();
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [studioTab, setStudioTab] = useState<"write" | "preview">("write");
+  const [railTab, setRailTab] = useState<"seo" | "audit" | "cover">("seo");
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("Semua");
 
@@ -356,6 +357,22 @@ export default function BlogEditorialStudio({
       (other, idx) => idx !== activeIndex && other.slug === activeArticle.slug
     );
     const canViewLive = Boolean(activeArticle.slug) && savedSlugs.has(activeArticle.slug);
+    const failedChecks = seo.checks.filter((c) => !c.passed);
+    const passedChecks = seo.checks.filter((c) => c.passed);
+
+    const handleQuickFixCheck = (checkId: string) => {
+      if (checkId === "internal-links") {
+        setStudioTab("write");
+        setLinkPanelOpen(true);
+        setPhotoPanelOpen(false);
+        return;
+      }
+      if (checkId === "media-alt") {
+        setRailTab("cover");
+        return;
+      }
+      setRailTab("seo");
+    };
 
     return (
       <div className="admin-blog-studio">
@@ -655,6 +672,13 @@ export default function BlogEditorialStudio({
                           { label: "Program Vendor", href: "/vendor" },
                           { label: "Semua Blog", href: "/blog" },
                           { label: "Konsultasi WA", href: "/contact-us" },
+                          ...blog.articles
+                            .filter((a, idx) => idx !== activeIndex && Boolean(a.slug))
+                            .slice(0, 3)
+                            .map((a) => ({
+                              label: a.title ? a.title.slice(0, 26) : a.slug,
+                              href: `/blog/${a.slug}`,
+                            })),
                         ].map((preset) => (
                           <button
                             key={preset.href}
@@ -774,8 +798,9 @@ export default function BlogEditorialStudio({
                   {/* Body Textarea */}
                   <textarea
                     ref={bodyRef}
+                    spellCheck={false}
                     className="admin-input admin-blog-body-input"
-                    rows={16}
+                    rows={18}
                     placeholder="Mulai tulis artikel di sini, atau pilih kerangka artikel SEO di kanan atas..."
                     value={activeArticle.body}
                     onChange={(e) =>
@@ -916,341 +941,415 @@ export default function BlogEditorialStudio({
             )}
           </div>
 
-          {/* RIGHT RAIL: SEO Checker, SERP Preview, Cover & Metadata */}
+          {/* RIGHT RAIL: Unified Compact Tabbed Inspector */}
           <aside className="admin-blog-rail" aria-label="Asisten SEO & Pengaturan Artikel">
-            {/* 1. SEO Score & Checklist */}
-            <section className="admin-card" style={{ padding: "1.15rem" }}>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className="admin-h2" style={{ fontSize: "0.95rem" }}>
-                  Skor &amp; Audit SEO
-                </h3>
-                <span className="font-bold text-base tabular-nums" style={{ color: tone.text }}>
-                  {seo.score}/100
-                </span>
-              </div>
-              <div className="admin-blog-meter-track" aria-hidden="true">
-                <div
-                  className="admin-blog-meter-fill"
-                  style={{ width: `${seo.score}%`, background: tone.bar }}
-                />
-              </div>
-              <div className="grid grid-cols-4 gap-1.5 my-3 text-center">
-                {[
-                  { label: "Kata", value: seo.stats.wordCount },
-                  { label: "H2", value: seo.stats.h2Count },
-                  { label: "Link Int", value: seo.stats.internalLinks },
-                  { label: "Foto", value: seo.stats.bodyImages },
-                ].map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="rounded-lg py-1.5 px-1 bg-[#f7f5f2] border border-[var(--color-admin-border)]"
-                  >
-                    <div className="text-sm font-bold text-[#0b1b3a] tabular-nums">
-                      {stat.value}
-                    </div>
-                    <div className="text-[10px] font-semibold text-admin-text-muted uppercase">
-                      {stat.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <ul className="admin-blog-seo-list">
-                {seo.checks.map((check) => (
-                  <li key={check.id} className={check.passed ? "passed" : "pending"}>
-                    <span className="seo-dot" aria-hidden="true">
-                      {check.passed ? "✓" : "!"}
+            <section className="admin-card" style={{ padding: "1.15rem", display: "grid", gap: "0.9rem" }}>
+              {/* Compact SEO Score Header */}
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-admin-text-muted">
+                    Ringkasan SEO
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={tone.badge} style={{ fontSize: "0.7rem", padding: "0.15rem 0.55rem" }}>
+                      {seo.grade}
                     </span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[#0b1b3a]">
-                        {check.label}
+                    <span className="font-bold text-base tabular-nums" style={{ color: tone.text }}>
+                      {seo.score}/100
+                    </span>
+                  </div>
+                </div>
+                <div className="admin-blog-meter-track" aria-hidden="true">
+                  <div
+                    className="admin-blog-meter-fill"
+                    style={{ width: `${seo.score}%`, background: tone.bar }}
+                  />
+                </div>
+                <div className="grid grid-cols-4 gap-1.5 mt-2.5 text-center">
+                  {[
+                    { label: "Kata", value: seo.stats.wordCount },
+                    { label: "H2", value: seo.stats.h2Count },
+                    { label: "Link", value: seo.stats.internalLinks },
+                    { label: "Foto", value: seo.stats.bodyImages },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="rounded-lg py-1.5 px-1 bg-[#f7f5f2] border border-[var(--color-admin-border)]"
+                    >
+                      <div className="text-sm font-bold text-[#0b1b3a] tabular-nums leading-tight">
+                        {stat.value}
                       </div>
-                      {!check.passed && (
-                        <div className="text-[11px] text-admin-text-sub leading-snug mt-0.5">
-                          {check.tip}
-                        </div>
-                      )}
+                      <div className="text-[10px] font-semibold text-admin-text-muted uppercase">
+                        {stat.label}
+                      </div>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            {/* 2. SERP Preview + Meta SEO Fields */}
-            <section className="admin-card" style={{ padding: "1.15rem", display: "grid", gap: "0.85rem" }}>
-              <h3 className="admin-h2" style={{ fontSize: "0.95rem" }}>
-                Meta SEO &amp; Pratinjau Google
-              </h3>
-
-              {/* Live SERP Preview */}
-              <div className="admin-blog-serp">
-                <div className="serp-url">
-                  {SITE_URL.replace(/^https?:\/\//, "")} › blog › {activeArticle.slug || "slug-artikel"}
+                  ))}
                 </div>
-                <div className="serp-title">{effectiveTitle.slice(0, 68)}</div>
-                <div className="serp-desc">{effectiveDesc.slice(0, 165)}</div>
               </div>
 
-              <label style={{ display: "grid", gap: "0.35rem" }}>
-                <span className="admin-label">Focus Keyword Utama</span>
-                <input
-                  className="admin-input"
-                  placeholder="Contoh: undangan pernikahan digital"
-                  value={activeArticle.focusKeyword ?? ""}
-                  onChange={(e) =>
-                    patchArticle(activeIndex, (prev) => ({
-                      ...prev,
-                      focusKeyword: e.target.value,
-                    }))
-                  }
-                />
-              </label>
-
-              <label style={{ display: "grid", gap: "0.35rem" }}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="admin-label">SEO Title (opsional)</span>
-                  <span className="admin-helper tabular-nums">
-                    {(activeArticle.seoTitle || activeArticle.title).length}/68
-                  </span>
-                </div>
-                <input
-                  className="admin-input"
-                  placeholder={activeArticle.title || "Otomatis ikuti Judul Artikel"}
-                  value={activeArticle.seoTitle ?? ""}
-                  onChange={(e) =>
-                    patchArticle(activeIndex, (prev) => ({
-                      ...prev,
-                      seoTitle: e.target.value,
-                    }))
-                  }
-                />
-              </label>
-
-              <label style={{ display: "grid", gap: "0.35rem" }}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="admin-label">Meta Description SEO</span>
-                  <span className="admin-helper tabular-nums">
-                    {(activeArticle.seoDescription || activeArticle.excerpt).length}/165
-                  </span>
-                </div>
-                <textarea
-                  className="admin-input"
-                  rows={3}
-                  placeholder={
-                    activeArticle.excerpt ||
-                    "Otomatis ikuti Ringkasan jika dikosongkan"
-                  }
-                  value={activeArticle.seoDescription ?? ""}
-                  onChange={(e) =>
-                    patchArticle(activeIndex, (prev) => ({
-                      ...prev,
-                      seoDescription: e.target.value,
-                    }))
-                  }
-                />
-              </label>
-
-              <label style={{ display: "grid", gap: "0.35rem" }}>
-                <span className="admin-label">Tag Kata Kunci Tambahan</span>
-                <input
-                  className="admin-input"
-                  placeholder="rsvp online, amplop qris, tips wedding"
-                  value={(activeArticle.keywords ?? []).join(", ")}
-                  onChange={(e) =>
-                    patchArticle(activeIndex, (prev) => ({
-                      ...prev,
-                      keywords: e.target.value
-                        .split(",")
-                        .map((k) => k.trim())
-                        .filter(Boolean)
-                        .slice(0, 12),
-                    }))
-                  }
-                />
-                <span className="admin-helper">Pisahkan dengan koma (maks 12 kata kunci).</span>
-              </label>
-            </section>
-
-            {/* 3. Cover Image */}
-            <section className="admin-card" style={{ padding: "1.15rem", display: "grid", gap: "0.85rem" }}>
-              <h3 className="admin-h2" style={{ fontSize: "0.95rem" }}>
-                Gambar Sampul (OG &amp; Kartu Blog)
-              </h3>
-              <div className="admin-blog-cover-box">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={coverSrc}
-                  alt={activeArticle.coverAlt || activeArticle.title || "Sampul"}
-                />
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <input
-                  ref={coverFileRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  aria-label="Unggah gambar sampul artikel"
-                  style={{ display: "none" }}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleUploadCover(file);
-                  }}
-                />
+              {/* 3 Inspector Tabs */}
+              <div className="admin-blog-rail-tabs" role="tablist" aria-label="Panel pengaturan artikel">
                 <button
                   type="button"
-                  className="admin-btn admin-btn-ghost flex-1"
-                  style={{ minHeight: 40, fontSize: "0.78rem" }}
-                  disabled={uploadingCover}
-                  onClick={() => coverFileRef.current?.click()}
+                  role="tab"
+                  aria-selected={railTab === "seo"}
+                  className={`admin-blog-rail-tab ${railTab === "seo" ? "active" : ""}`}
+                  onClick={() => setRailTab("seo")}
                 >
-                  {uploadingCover ? "Mengunggah…" : "Unggah Sampul"}
+                  Meta &amp; Google
                 </button>
-                {activeArticle.coverImage && (
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn-ghost"
-                    style={{ minHeight: 40, fontSize: "0.78rem" }}
-                    onClick={() =>
-                      patchArticle(activeIndex, (prev) => ({
-                        ...prev,
-                        coverImage: "",
-                      }))
-                    }
-                  >
-                    Reset
-                  </button>
-                )}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={railTab === "audit"}
+                  className={`admin-blog-rail-tab ${railTab === "audit" ? "active" : ""}`}
+                  onClick={() => setRailTab("audit")}
+                >
+                  {failedChecks.length > 0 ? `Audit (${failedChecks.length})` : "Audit ✓"}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={railTab === "cover"}
+                  className={`admin-blog-rail-tab ${railTab === "cover" ? "active" : ""}`}
+                  onClick={() => setRailTab("cover")}
+                >
+                  Sampul &amp; Info
+                </button>
               </div>
-              <div>
-                <span className="admin-helper block mb-1.5">
-                  Atau pilih ilustrasi bawaan:
-                </span>
-                <div className="grid grid-cols-6 gap-1.5">
-                  {ARTICLE_COVER_IMAGES.map((preset) => {
-                    const chosen = activeArticle.coverImage === preset;
-                    return (
+
+              {/* TAB 1: META SEO & SERP PREVIEW */}
+              {railTab === "seo" && (
+                <div style={{ display: "grid", gap: "0.85rem" }}>
+                  <label style={{ display: "grid", gap: "0.35rem" }}>
+                    <span className="admin-label">Focus Keyword Utama</span>
+                    <input
+                      className="admin-input"
+                      placeholder="Contoh: undangan pernikahan digital"
+                      value={activeArticle.focusKeyword ?? ""}
+                      onChange={(e) =>
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          focusKeyword: e.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+
+                  <div className="admin-blog-serp">
+                    <div className="serp-url">
+                      {SITE_URL.replace(/^https?:\/\//, "")} › blog › {activeArticle.slug || "slug-artikel"}
+                    </div>
+                    <div className="serp-title">{effectiveTitle.slice(0, 68)}</div>
+                    <div className="serp-desc">{effectiveDesc.slice(0, 165)}</div>
+                  </div>
+
+                  <label style={{ display: "grid", gap: "0.35rem" }}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="admin-label">SEO Title (opsional)</span>
+                      <span className="admin-helper tabular-nums">
+                        {(activeArticle.seoTitle || activeArticle.title).length}/68
+                      </span>
+                    </div>
+                    <input
+                      className="admin-input"
+                      placeholder={activeArticle.title || "Otomatis ikuti Judul Artikel"}
+                      value={activeArticle.seoTitle ?? ""}
+                      onChange={(e) =>
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          seoTitle: e.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+
+                  <label style={{ display: "grid", gap: "0.35rem" }}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="admin-label">Meta Description SEO</span>
+                      <span className="admin-helper tabular-nums">
+                        {(activeArticle.seoDescription || activeArticle.excerpt).length}/165
+                      </span>
+                    </div>
+                    <textarea
+                      className="admin-input"
+                      rows={3}
+                      placeholder={
+                        activeArticle.excerpt ||
+                        "Otomatis ikuti Ringkasan jika dikosongkan"
+                      }
+                      value={activeArticle.seoDescription ?? ""}
+                      onChange={(e) =>
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          seoDescription: e.target.value,
+                        }))
+                      }
+                    />
+                  </label>
+
+                  <label style={{ display: "grid", gap: "0.35rem" }}>
+                    <span className="admin-label">Tag Kata Kunci Tambahan</span>
+                    <input
+                      className="admin-input"
+                      placeholder="rsvp online, amplop qris, tips wedding"
+                      value={(activeArticle.keywords ?? []).join(", ")}
+                      onChange={(e) =>
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          keywords: e.target.value
+                            .split(",")
+                            .map((k) => k.trim())
+                            .filter(Boolean)
+                            .slice(0, 12),
+                        }))
+                      }
+                    />
+                    <span className="admin-helper">Pisahkan dengan koma (maks 12 tag).</span>
+                  </label>
+                </div>
+              )}
+
+              {/* TAB 2: SEO AUDIT CHECKLIST */}
+              {railTab === "audit" && (
+                <div style={{ display: "grid", gap: "0.85rem" }}>
+                  {failedChecks.length > 0 && (
+                    <div style={{ display: "grid", gap: "0.45rem" }}>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                        Perlu Optimasi ({failedChecks.length})
+                      </div>
+                      <ul className="admin-blog-seo-list">
+                        {failedChecks.map((check) => (
+                          <li key={check.id} className="pending">
+                            <span className="seo-dot" aria-hidden="true">!</span>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-semibold text-[#0b1b3a]">
+                                {check.label}
+                              </div>
+                              <div className="text-[11px] text-admin-text-sub leading-snug mt-0.5">
+                                {check.tip}
+                              </div>
+                              {(check.id.startsWith("kw-") ||
+                                check.id === "title-len" ||
+                                check.id === "desc-len" ||
+                                check.id === "internal-links" ||
+                                check.id === "media-alt") && (
+                                <button
+                                  type="button"
+                                  className="text-[11px] font-semibold text-[#0156fc] hover:underline bg-transparent border-0 p-0 mt-1 cursor-pointer"
+                                  onClick={() => handleQuickFixCheck(check.id)}
+                                >
+                                  {check.id === "internal-links"
+                                    ? "Sisipkan tautan →"
+                                    : check.id === "media-alt"
+                                      ? "Atur sampul & alt →"
+                                      : "Lengkapi di Meta SEO →"}
+                                </button>
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {passedChecks.length > 0 && (
+                    <div style={{ display: "grid", gap: "0.45rem" }}>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        Sudah Terpenuhi ({passedChecks.length})
+                      </div>
+                      <ul className="admin-blog-seo-list">
+                        {passedChecks.map((check) => (
+                          <li key={check.id} className="passed">
+                            <span className="seo-dot" aria-hidden="true">✓</span>
+                            <div className="text-xs font-medium text-[#0b1b3a] min-w-0">
+                              {check.label}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* TAB 3: COVER IMAGE & PUBLISHING INFO */}
+              {railTab === "cover" && (
+                <div style={{ display: "grid", gap: "0.85rem" }}>
+                  <div className="admin-blog-cover-box">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coverSrc}
+                      alt={activeArticle.coverAlt || activeArticle.title || "Sampul"}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <input
+                      ref={coverFileRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif"
+                      aria-label="Unggah gambar sampul artikel"
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleUploadCover(file);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-ghost flex-1"
+                      style={{ minHeight: 40, fontSize: "0.78rem" }}
+                      disabled={uploadingCover}
+                      onClick={() => coverFileRef.current?.click()}
+                    >
+                      {uploadingCover ? "Mengunggah…" : "Unggah Sampul"}
+                    </button>
+                    {activeArticle.coverImage && (
                       <button
-                        key={preset}
                         type="button"
-                        aria-label={`Pilih sampul ${preset}`}
-                        aria-pressed={chosen}
+                        className="admin-btn admin-btn-ghost"
+                        style={{ minHeight: 40, fontSize: "0.78rem" }}
                         onClick={() =>
                           patchArticle(activeIndex, (prev) => ({
                             ...prev,
-                            coverImage: preset,
+                            coverImage: "",
                           }))
                         }
-                        style={{
-                          padding: 0,
-                          borderRadius: 8,
-                          overflow: "hidden",
-                          border: chosen
-                            ? "2px solid #0156fc"
-                            : "1px solid var(--color-admin-border)",
-                          cursor: "pointer",
-                          aspectRatio: "16/10",
-                        }}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={preset}
-                          alt=""
-                          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                        />
+                        Reset
                       </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <label style={{ display: "grid", gap: "0.35rem" }}>
-                <span className="admin-label">Alt Text Gambar Sampul</span>
-                <input
-                  className="admin-input"
-                  placeholder="Contoh: Ilustrasi tema undangan pernikahan minimalis Ulemika"
-                  value={activeArticle.coverAlt ?? ""}
-                  onChange={(e) =>
-                    patchArticle(activeIndex, (prev) => ({
-                      ...prev,
-                      coverAlt: e.target.value,
-                    }))
-                  }
-                />
-              </label>
-            </section>
-
-            {/* 4. Publication Metadata */}
-            <section className="admin-card" style={{ padding: "1.15rem", display: "grid", gap: "0.85rem" }}>
-              <h3 className="admin-h2" style={{ fontSize: "0.95rem" }}>
-                Pengaturan Penerbitan
-              </h3>
-              <label style={{ display: "grid", gap: "0.35rem" }}>
-                <span className="admin-label">Kategori</span>
-                <input
-                  list="blog-category-options"
-                  className="admin-input"
-                  value={activeArticle.category}
-                  onChange={(e) =>
-                    patchArticle(activeIndex, (prev) => ({
-                      ...prev,
-                      category: e.target.value,
-                    }))
-                  }
-                />
-                <datalist id="blog-category-options">
-                  {ARTICLE_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat} />
-                  ))}
-                </datalist>
-              </label>
-              <div style={{ display: "grid", gap: "0.35rem" }}>
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="blog-date-picker" className="admin-label">
-                    Tanggal Publikasi
+                    )}
+                  </div>
+                  <div>
+                    <span className="admin-helper block mb-1.5">
+                      Atau pilih ilustrasi bawaan:
+                    </span>
+                    <div className="grid grid-cols-6 gap-1.5">
+                      {ARTICLE_COVER_IMAGES.map((preset) => {
+                        const chosen = activeArticle.coverImage === preset;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            aria-label={`Pilih sampul ${preset}`}
+                            aria-pressed={chosen}
+                            onClick={() =>
+                              patchArticle(activeIndex, (prev) => ({
+                                ...prev,
+                                coverImage: preset,
+                              }))
+                            }
+                            style={{
+                              padding: 0,
+                              borderRadius: 8,
+                              overflow: "hidden",
+                              border: chosen
+                                ? "2px solid #0156fc"
+                                : "1px solid var(--color-admin-border)",
+                              cursor: "pointer",
+                              aspectRatio: "16/10",
+                            }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={preset}
+                              alt=""
+                              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <label style={{ display: "grid", gap: "0.35rem" }}>
+                    <span className="admin-label">Alt Text Gambar Sampul</span>
+                    <input
+                      className="admin-input"
+                      placeholder="Contoh: Ilustrasi tema undangan pernikahan minimalis"
+                      value={activeArticle.coverAlt ?? ""}
+                      onChange={(e) =>
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          coverAlt: e.target.value,
+                        }))
+                      }
+                    />
                   </label>
-                  <button
-                    type="button"
-                    className="text-xs font-semibold text-[#0156fc] hover:underline bg-transparent border-0 cursor-pointer p-0"
-                    onClick={() =>
-                      patchArticle(activeIndex, (prev) => ({
-                        ...prev,
-                        date: formatIndonesianDate(new Date()),
-                      }))
-                    }
-                  >
-                    Hari ini
-                  </button>
+
+                  <hr style={{ border: 0, borderTop: "1px solid var(--color-admin-border)", margin: "0.2rem 0" }} />
+
+                  <label style={{ display: "grid", gap: "0.35rem" }}>
+                    <span className="admin-label">Kategori</span>
+                    <input
+                      list="blog-category-options"
+                      className="admin-input"
+                      value={activeArticle.category}
+                      onChange={(e) =>
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          category: e.target.value,
+                        }))
+                      }
+                    />
+                    <datalist id="blog-category-options">
+                      {ARTICLE_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat} />
+                      ))}
+                    </datalist>
+                  </label>
+                  <div style={{ display: "grid", gap: "0.35rem" }}>
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="blog-date-picker" className="admin-label">
+                        Tanggal Publikasi
+                      </label>
+                      <button
+                        type="button"
+                        className="text-xs font-semibold text-[#0156fc] hover:underline bg-transparent border-0 cursor-pointer p-0"
+                        onClick={() =>
+                          patchArticle(activeIndex, (prev) => ({
+                            ...prev,
+                            date: formatIndonesianDate(new Date()),
+                          }))
+                        }
+                      >
+                        Hari ini
+                      </button>
+                    </div>
+                    <input
+                      id="blog-date-picker"
+                      type="date"
+                      className="admin-input"
+                      value={toDateInputValue(activeArticle.date)}
+                      onChange={(e) => {
+                        const formatted = e.target.value
+                          ? formatIndonesianDate(e.target.value)
+                          : "";
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          date: formatted,
+                        }));
+                      }}
+                    />
+                    <span className="admin-helper">
+                      Tampil di publik: <strong>{activeArticle.date || "—"}</strong>
+                    </span>
+                  </div>
+                  <label style={{ display: "grid", gap: "0.35rem" }}>
+                    <span className="admin-label">Penulis (Byline)</span>
+                    <input
+                      className="admin-input"
+                      placeholder="Tim Editorial Ulemika"
+                      value={activeArticle.authorName ?? ""}
+                      onChange={(e) =>
+                        patchArticle(activeIndex, (prev) => ({
+                          ...prev,
+                          authorName: e.target.value,
+                        }))
+                      }
+                    />
+                  </label>
                 </div>
-                <input
-                  id="blog-date-picker"
-                  type="date"
-                  className="admin-input"
-                  value={toDateInputValue(activeArticle.date)}
-                  onChange={(e) => {
-                    const formatted = e.target.value
-                      ? formatIndonesianDate(e.target.value)
-                      : "";
-                    patchArticle(activeIndex, (prev) => ({
-                      ...prev,
-                      date: formatted,
-                    }));
-                  }}
-                />
-                <span className="admin-helper">
-                  Tampil di publik: <strong>{activeArticle.date || "—"}</strong>
-                </span>
-              </div>
-              <label style={{ display: "grid", gap: "0.35rem" }}>
-                <span className="admin-label">Penulis (Byline)</span>
-                <input
-                  className="admin-input"
-                  placeholder="Tim Editorial Ulemika"
-                  value={activeArticle.authorName ?? ""}
-                  onChange={(e) =>
-                    patchArticle(activeIndex, (prev) => ({
-                      ...prev,
-                      authorName: e.target.value,
-                    }))
-                  }
-                />
-              </label>
+              )}
             </section>
           </aside>
         </div>
