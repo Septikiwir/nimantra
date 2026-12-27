@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireSuperAdmin } from "@/lib/server-auth";
 import {
   DEFAULT_LANDING_CONTENT,
@@ -88,5 +89,6 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Gagal menyimpan konten landing" }, { status: 500 });
   }
 
+  revalidateTag("landing-content", "max");
   return NextResponse.json({ data: content, saved: true, updatedAt: data.updated_at });
 }

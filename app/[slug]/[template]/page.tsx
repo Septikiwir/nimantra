@@ -1,8 +1,9 @@
 import { Metadata, ResolvingMetadata } from "next";
 import dynamic from "next/dynamic";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { guestContentForEntitlement, invitationExpired } from "@/lib/trial";
+import { getSharedSupabaseClient } from "@/lib/server-auth";
 import TrialGuestShell from "./TrialGuestShell";
 import GuestShell from "./GuestShell";
 import {
@@ -61,46 +62,73 @@ type InvitationRow = {
  * sementara RLS anon tetap menutup undangan kedaluwarsa dari query
  * langsung. Tanpa service key (preview), jatuh ke client anon lama.
  */
+class InvitationQueryError extends Error {
+  dbError: { code?: string; message: string };
+  constructor(dbError: { code?: string; message: string }) {
+    super(dbError.message);
+    this.dbError = dbError;
+  }
+}
+
+async function fetchInvitationFromDb(slug: string): Promise<InvitationRow | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const client = getSharedSupabaseClient(
+    url || "https://placeholder.supabase.co",
+    serviceKey || anonKey || "placeholder-anon-key"
+  );
+  let result: {
+    data: unknown;
+    error: { code?: string; message: string } | null;
+  } = await client
+    .from("invitations")
+    .select(
+      "content, template_version, is_active, entitlement_type, package_code, expires_at, guest_submissions_enabled, deleted_at"
+    )
+    .eq("slug", slug)
+    .maybeSingle();
+  if (
+    result.error &&
+    (result.error.code === "42703" ||
+      result.error.code === "PGRST204" ||
+      /(entitlement_type|package_code|expires_at|guest_submissions_enabled|deleted_at|is_active)/.test(
+        result.error.message || ""
+      ))
+  ) {
+    result = await client
+      .from("invitations")
+      .select("content")
+      .eq("slug", slug)
+      .maybeSingle();
+  }
+  if (result.error) {
+    throw new InvitationQueryError(result.error);
+  }
+  return (result.data as InvitationRow | null) ?? null;
+}
+
+const getCachedInvitationBySlug = (slug: string) =>
+  unstable_cache(
+    async () => fetchInvitationFromDb(slug),
+    ["public-invitation-by-slug", slug],
+    { revalidate: 60, tags: ["invitations", `invitation:${slug}`] }
+  )();
+
 const getInvitation = cache(
   async (
     slug: string
   ): Promise<{ data: InvitationRow | null; error: { code?: string; message: string } | null }> => {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const client = createClient(
-      url || "https://placeholder.supabase.co",
-      serviceKey || anonKey || "placeholder-anon-key",
-      { auth: { persistSession: false, autoRefreshToken: false } }
-    );
-    let result: {
-      data: unknown;
-      error: { code?: string; message: string } | null;
-    } = await client
-      .from("invitations")
-      .select(
-        "content, template_version, is_active, entitlement_type, package_code, expires_at, guest_submissions_enabled, deleted_at"
-      )
-      .eq("slug", slug)
-      .maybeSingle();
-    if (
-      result.error &&
-      (result.error.code === "42703" ||
-        result.error.code === "PGRST204" ||
-        /(entitlement_type|package_code|expires_at|guest_submissions_enabled|deleted_at|is_active)/.test(
-          result.error.message || ""
-        ))
-    ) {
-      result = await client
-        .from("invitations")
-        .select("content")
-        .eq("slug", slug)
-        .maybeSingle();
+    try {
+      const data = await getCachedInvitationBySlug(slug);
+      return { data, error: null };
+    } catch (err) {
+      if (err instanceof InvitationQueryError) {
+        return { data: null, error: err.dbError };
+      }
+      const message = err instanceof Error ? err.message : "Database lookup failed";
+      return { data: null, error: { message } };
     }
-    return {
-      data: (result.data as InvitationRow | null) ?? null,
-      error: result.error,
-    };
   }
 );
 

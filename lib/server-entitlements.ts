@@ -81,19 +81,61 @@ export type StorageUsage = {
   schemaMissing: boolean;
 };
 
+function isMissingPerfRpc(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return (
+    error.code === "PGRST202" ||
+    error.code === "42883" ||
+    (/does not exist|schema cache|could not find the function/i.test(error.message || "") &&
+      /account_storage_summary/i.test(error.message || ""))
+  );
+}
+
 export async function fetchStorageUsage(
   supabase: SupabaseClient,
   account: AccountRecord,
   plan: PlanKey
 ): Promise<StorageUsage> {
-  let overrideBytes: number | null = null;
-  const override = await supabase
-    .from("accounts")
-    .select("storage_quota_override_bytes")
-    .eq("user_id", account.user_id)
-    .maybeSingle();
-  if (!override.error && typeof override.data?.storage_quota_override_bytes === "number") {
-    overrideBytes = override.data.storage_quota_override_bytes;
+  const [override, rpcSummary] = await Promise.all([
+    supabase
+      .from("accounts")
+      .select("storage_quota_override_bytes")
+      .eq("user_id", account.user_id)
+      .maybeSingle(),
+    supabase
+      .rpc("account_storage_summary", { p_account_id: account.user_id })
+      .maybeSingle(),
+  ]);
+  const overrideBytes =
+    !override.error && typeof override.data?.storage_quota_override_bytes === "number"
+      ? override.data.storage_quota_override_bytes
+      : null;
+
+  if (!rpcSummary.error && rpcSummary.data) {
+    const row = rpcSummary.data as Record<string, unknown>;
+    return {
+      committedBytes: Number(row.committed_bytes) || 0,
+      reservedBytes: Number(row.reserved_bytes) || 0,
+      legacyBytes: Number(row.legacy_bytes) || 0,
+      legacyCount: Number(row.legacy_count) || 0,
+      objectCount: Number(row.object_count) || 0,
+      quotaBytes: storageQuotaBytes(plan, overrideBytes),
+      overrideBytes,
+      schemaMissing: false,
+    };
+  }
+
+  if (rpcSummary.error && !isMissingPerfRpc(rpcSummary.error)) {
+    return {
+      committedBytes: 0,
+      reservedBytes: 0,
+      legacyBytes: 0,
+      legacyCount: 0,
+      objectCount: 0,
+      quotaBytes: storageQuotaBytes(plan, overrideBytes),
+      overrideBytes,
+      schemaMissing: isMissingBatch2Schema(rpcSummary.error),
+    };
   }
 
   const { data, error } = await supabase

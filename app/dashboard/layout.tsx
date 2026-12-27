@@ -4,12 +4,16 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import type { ClientAccount } from "@/lib/account-client";
 import {
+  fetchAccountOverview,
+  invalidateAccountCache,
+  type ClientAccount,
+} from "@/lib/account-client";
+import {
+  WORKSPACE_CHANGED_EVENT,
   getImpersonationSession,
   setImpersonationSession,
   setSelectedWorkspace,
-  workspaceHeaders,
 } from "@/lib/workspace-client";
 import MemberShell, { type MemberCredit } from "./MemberShell";
 import styles from "./member.module.css";
@@ -51,25 +55,45 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   React.useEffect(() => {
     let active = true;
 
+    const claimTeamInBackground = (accessToken: string, userId: string) => {
+      const claimKey = `ulemika:team-claimed:${userId}`;
+      try {
+        if (typeof window !== "undefined" && window.sessionStorage.getItem(claimKey) === "1") {
+          return;
+        }
+      } catch {
+        // Ignore.
+      }
+      fetch("/api/account/team/claim", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+        .then((res) => res.json().catch(() => null))
+        .then((data) => {
+          try {
+            if (typeof window !== "undefined") {
+              window.sessionStorage.setItem(claimKey, "1");
+            }
+          } catch {
+            // Ignore.
+          }
+          if (data?.claimed > 0 && typeof window !== "undefined") {
+            invalidateAccountCache();
+            window.dispatchEvent(new Event(WORKSPACE_CHANGED_EVENT));
+          }
+        })
+        .catch(() => {});
+    };
+
     const loadAccount = async (accessToken: string) => {
       if (getImpersonationSession()) {
         router.replace("/admin");
         return;
       }
       try {
-        const response = await fetch("/api/account/me", {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            ...workspaceHeaders(),
-          },
-        });
-        const payload = await response.json().catch(() => null);
+        const overview = await fetchAccountOverview({ accessToken });
         if (!active) return;
-        if (!response.ok || !payload?.account?.role) {
-          router.replace("/login");
-          return;
-        }
-        const next = payload.account as ClientAccount;
+        const next = overview.account;
         if (next.role !== "member") {
           router.replace("/admin");
           return;
@@ -78,26 +102,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           router.replace("/onboarding");
           return;
         }
-        // Klaim undangan tim yang emailnya cocok dengan sesi login.
-        try {
-          await fetch("/api/account/team/claim", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${accessToken}` },
-          });
-        } catch {
-          // Diabaikan: klaim dicoba lagi pada login berikutnya.
-        }
-        if (!active) return;
         setAccount(next);
-        setCredit(
-          payload.credit
-            ? {
-                available: payload.credit.available ?? 0,
-                nextExpiryAt: payload.credit.nextExpiryAt ?? null,
-              }
-            : null
-        );
+        setCredit(overview.credit);
         setReady(true);
+        claimTeamInBackground(accessToken, next.userId);
       } catch {
         if (active) router.replace("/login");
       }
@@ -132,6 +140,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const handleLogout = async () => {
     leavingRef.current = true;
+    invalidateAccountCache();
     setImpersonationSession(null);
     setSelectedWorkspace(null);
     await supabase.auth.signOut();

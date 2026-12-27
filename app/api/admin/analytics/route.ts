@@ -7,12 +7,20 @@ import { isInternalStaff } from "@/lib/account-access";
 import { requireWorkspace } from "@/lib/server-workspace";
 
 type InvitationRow = {
-  id: string; slug: string; template_version: string; is_active: boolean;
+  id: string;
+  slug: string;
+  template_version: string;
+  is_active: boolean;
   created_at: string;
+  bride_name?: string | null;
+  groom_name?: string | null;
   content?: { couple?: { bride?: { shortName?: string }; groom?: { shortName?: string } } } | null;
 };
 type RsvpRow = { invitation_slug?: string | null; attendance?: string; created_at?: string };
 type WishRow = { invitation_slug?: string | null; created_at?: string };
+
+const ANALYTICS_INVITATION_SELECT =
+  "id, slug, template_version, is_active, created_at, owner_id, bride_name:content->couple->bride->>shortName, groom_name:content->couple->groom->>shortName";
 
 /** Real analytics from invitations/rsvp/wishes — no dummy numbers. */
 export async function GET(request: Request) {
@@ -25,16 +33,49 @@ export async function GET(request: Request) {
   }
   const { workspace } = resolved;
   const superAdmin = isInternalStaff(auth.account) && !workspace.impersonation;
-  let invQuery = auth.supabase.from("invitations")
-    .select("id, slug, template_version, is_active, created_at, content, owner_id")
+
+  const ownerFilter = superAdmin ? null : workspace.ownerId;
+  const rpcPromise = auth.supabase.rpc("analytics_guest_counts", {
+    p_owner_id: superAdmin ? null : workspace.ownerId,
+  }) as unknown as Promise<{
+    data: { slug: string; hadir: number; tidak_hadir: number; wishes: number }[] | null;
+    error: { code?: string; message: string } | null;
+  }>;
+
+  let invQuery = auth.supabase
+    .from("invitations")
+    .select(ANALYTICS_INVITATION_SELECT as "*")
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
-  if (!superAdmin) invQuery = invQuery.eq("owner_id", workspace.ownerId);
-  let inv: { data: InvitationRow[] | null; error: { code?: string; message: string } | null } = await invQuery;
+  if (ownerFilter) invQuery = invQuery.eq("owner_id", ownerFilter);
+
+  const [invInitial, rpc] = await Promise.all([
+    invQuery as unknown as Promise<{
+      data: InvitationRow[] | null;
+      error: { code?: string; message: string } | null;
+    }>,
+    rpcPromise,
+  ]);
+  let inv = invInitial;
   if (inv.error && auth.account.legacy && isMissingInvitationOwnershipColumn(inv.error)) {
-    inv = await auth.supabase.from("invitations")
+    inv = (await auth.supabase
+      .from("invitations")
       .select("id, slug, template_version, is_active, created_at, content")
+      .order("created_at", { ascending: false })) as unknown as {
+      data: InvitationRow[] | null;
+      error: { code?: string; message: string } | null;
+    };
+  } else if (inv.error && /->|PGRST/.test(inv.error.message || "")) {
+    let fallbackInv = auth.supabase
+      .from("invitations")
+      .select("id, slug, template_version, is_active, created_at, content, owner_id")
+      .is("deleted_at", null)
       .order("created_at", { ascending: false });
+    if (ownerFilter) fallbackInv = fallbackInv.eq("owner_id", ownerFilter);
+    inv = (await fallbackInv) as unknown as {
+      data: InvitationRow[] | null;
+      error: { code?: string; message: string } | null;
+    };
   }
   if (inv.error) {
     console.error("[admin/analytics] failed:", inv.error.message);
@@ -42,27 +83,28 @@ export async function GET(request: Request) {
   }
 
   const invitations = (inv.data ?? []) as InvitationRow[];
-  const bySlug = new Map(invitations.map((i) => [i.slug, {
-    slug: i.slug,
-    template: i.template_version,
-    isActive: i.is_active,
-    couple: [i.content?.couple?.bride?.shortName, i.content?.couple?.groom?.shortName]
-      .filter(Boolean).join(" & ") || i.slug,
-    hadir: 0, tidakHadir: 0, wishes: 0,
-  }]));
+  const bySlug = new Map(
+    invitations.map((i) => {
+      const bride = i.bride_name ?? i.content?.couple?.bride?.shortName;
+      const groom = i.groom_name ?? i.content?.couple?.groom?.shortName;
+      return [
+        i.slug,
+        {
+          slug: i.slug,
+          template: i.template_version,
+          isActive: i.is_active,
+          couple: [bride, groom].filter(Boolean).join(" & ") || i.slug,
+          hadir: 0,
+          tidakHadir: 0,
+          wishes: 0,
+        },
+      ];
+    })
+  );
 
   // Batch 6 (C-10): agregasi di SQL lewat RPC analytics_guest_counts
-  // (GROUP BY per slug, tanpa batas 2.000 baris, tanpa menarik
-  // nama/pesan tamu). Member dibatasi owner workspace-nya di RPC;
-  // admin utama/operator (null) melihat semua. Bila SQL Batch 6
-  // belum dijalankan, jatuh ke hitung lama di memori agar analitik
-  // tidak mati — batas lamanya tetap berlaku sampai SQL jalan.
-  type CountRow = { slug: string; hadir: number; tidak_hadir: number; wishes: number };
-  const rpc = await auth.supabase.rpc("analytics_guest_counts", {
-    p_owner_id: superAdmin ? null : workspace.ownerId,
-  }) as { data: CountRow[] | null; error: { code?: string; message: string } | null };
-
-  let totals = { rsvp: 0, hadir: 0, tidakHadir: 0, wishes: 0 };
+  // berjalan paralel dengan pembacaan daftar undangan ringan di atas.
+  const totals = { rsvp: 0, hadir: 0, tidakHadir: 0, wishes: 0 };
   if (!rpc.error && rpc.data) {
     for (const row of rpc.data) {
       const target = bySlug.get(row.slug);
@@ -77,12 +119,16 @@ export async function GET(request: Request) {
     totals.rsvp = totals.hadir + totals.tidakHadir;
   } else {
     const ownSlugs = invitations.map((i) => i.slug);
-    let rsvpQuery = auth.supabase.from("rsvp")
+    let rsvpQuery = auth.supabase
+      .from("rsvp")
       .select("invitation_slug, attendance, created_at")
-      .order("created_at", { ascending: false }).limit(2000);
-    let wishesQuery = auth.supabase.from("wishes")
+      .order("created_at", { ascending: false })
+      .limit(2000);
+    let wishesQuery = auth.supabase
+      .from("wishes")
       .select("invitation_slug, created_at")
-      .order("created_at", { ascending: false }).limit(2000);
+      .order("created_at", { ascending: false })
+      .limit(2000);
     if (!superAdmin) {
       rsvpQuery = rsvpQuery.in("invitation_slug", ownSlugs.length ? ownSlugs : ["__none__"]);
       wishesQuery = wishesQuery.in("invitation_slug", ownSlugs.length ? ownSlugs : ["__none__"]);
@@ -105,12 +151,12 @@ export async function GET(request: Request) {
       const row = w.invitation_slug ? bySlug.get(w.invitation_slug) : undefined;
       if (row) row.wishes += 1;
     }
-    totals = {
-      rsvp: totals.rsvp,
-      hadir: totals.hadir,
-      tidakHadir: totals.tidakHadir,
-      wishes: totals.wishes,
-    };
+    for (const row of bySlug.values()) {
+      totals.hadir += row.hadir;
+      totals.tidakHadir += row.tidakHadir;
+      totals.wishes += row.wishes;
+    }
+    totals.rsvp = totals.hadir + totals.tidakHadir;
   }
 
   return NextResponse.json({

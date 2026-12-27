@@ -7,11 +7,12 @@ import { supabase } from "@/lib/supabase";
 import NotificationBell from "./NotificationBell";
 import WorkspaceChrome from "./WorkspaceChrome";
 import {
+  WORKSPACE_CHANGED_EVENT,
   getImpersonationSession,
   setImpersonationSession,
   setSelectedWorkspace,
-  workspaceHeaders,
 } from "@/lib/workspace-client";
+import { fetchAccountOverview, invalidateAccountCache } from "@/lib/account-client";
 import { memberPathForAdminPath } from "@/lib/dashboard-routes";
 import "./admin.css";
 import BrandLogo from "@/components/BrandLogo";
@@ -80,35 +81,56 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // already verify the session token on the server.)
   React.useEffect(() => {
     let active = true;
+    const claimTeamInBackground = (accessToken: string, userId?: string) => {
+      const claimKey = userId ? `ulemika:team-claimed:${userId}` : "";
+      try {
+        if (claimKey && typeof window !== "undefined" && window.sessionStorage.getItem(claimKey) === "1") {
+          return;
+        }
+      } catch {
+        // Ignore sessionStorage restrictions.
+      }
+      fetch("/api/account/team/claim", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+        .then((res) => res.json().catch(() => null))
+        .then((data) => {
+          try {
+            if (claimKey && typeof window !== "undefined") {
+              window.sessionStorage.setItem(claimKey, "1");
+            }
+          } catch {
+            // Ignore.
+          }
+          if (data?.claimed > 0 && typeof window !== "undefined") {
+            invalidateAccountCache();
+            window.dispatchEvent(new Event(WORKSPACE_CHANGED_EVENT));
+          }
+        })
+        .catch(() => {});
+    };
+
     const loadAccount = async (accessToken: string, viaAdminLogin: boolean) => {
       let role: "super_admin" | "operator" | "member" = "member";
       try {
-        const response = await fetch("/api/account/me", {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            ...workspaceHeaders(),
-          },
-        });
-        const payload = await response.json().catch(() => null);
+        const overview = await fetchAccountOverview({ accessToken });
         if (!active) return;
-        if (response.ok && payload?.account?.role) {
-          role = payload.account.role;
-          setAccountRole(role);
-          setAccountStatus(payload.account.status || null);
-          if (role === "member" && !viaAdminLogin) {
-            // Dashboard pengguna/vendor di /dashboard; /admin khusus
-            // admin utama dan operator. Bookmark lama dipetakan.
-            router.replace(
-              payload.account.status === "pending_onboarding"
-                ? "/onboarding"
-                : memberPathForAdminPath(pathnameRef.current)
-            );
-            return;
-          }
-        } else {
-          // Gagal membaca role tidak boleh menampilkan menu admin utama.
-          setAccountRole("member");
+        const acc = overview.account;
+        role = acc.role;
+        setAccountRole(role);
+        setAccountStatus(acc.status || null);
+        if (role === "member" && !viaAdminLogin) {
+          // Dashboard pengguna/vendor di /dashboard; /admin khusus
+          // admin utama dan operator. Bookmark lama dipetakan.
+          router.replace(
+            acc.status === "pending_onboarding"
+              ? "/onboarding"
+              : memberPathForAdminPath(pathnameRef.current)
+          );
+          return;
         }
+        claimTeamInBackground(accessToken, acc.userId);
       } catch {
         if (active) setAccountRole("member");
       }
@@ -116,16 +138,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         // Akun pengguna masuk lewat pintu admin: tetap di form admin.
         // LoginForm melepas sesi dan mengarahkan ke /login.
         return;
-      }
-      // Klaim undangan tim yang emailnya cocok dengan sesi login.
-      // Gagal/kedaluwarsa tidak memblokir dashboard sendiri.
-      try {
-        await fetch("/api/account/team/claim", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${accessToken}` },
-        });
-      } catch {
-        // Diabaikan: klaim dicoba lagi pada login berikutnya.
       }
       if (active) {
         setPhase("dashboard");
@@ -165,6 +177,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const handleLogout = async () => {
     const wasMember = accountRole === "member";
     if (wasMember) leavingRef.current = true;
+    invalidateAccountCache();
     setImpersonationSession(null);
     setSelectedWorkspace(null);
     await supabase.auth.signOut();

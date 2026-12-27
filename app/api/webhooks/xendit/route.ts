@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import {
   parseXenditWebhook,
   readXenditConfig,
@@ -52,5 +53,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ error: applied.error }, { status: applied.status });
   }
+  revalidateTag("invitations", "max");
   return NextResponse.json({ ok: true, result: applied.result });
 }

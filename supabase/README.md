@@ -36,6 +36,8 @@ Jalankan berurutan:
     tayang (fetch V1–V4 sudah lewat server).
 18. `batch3_manual_payment_expiry.sql`
 19. `batch6_foundation.sql` (ulang) — kini RPC analitik dibuat.
+20. `perf_optimization.sql` — indeks parsial undangan/storage serta RPC
+    ringkasan storage, metrik akun, dan corong konversi admin.
 
 Bucket storage `invitations` (publik) dibuat manual di dashboard
 Supabase; policy list-nya periksa manual (daftar cek audit).

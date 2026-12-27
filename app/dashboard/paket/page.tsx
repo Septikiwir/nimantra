@@ -97,7 +97,7 @@ export default function MemberPaketPage() {
         currentPlanCode={account.currentPlanCode}
         onChanged={() => {
           void loadInvitations();
-          fetchMyAccount().then(setAccount).catch(() => {});
+          fetchMyAccount({ fresh: true }).then(setAccount).catch(() => {});
         }}
       />
     </div>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import {
   isMissingInvitationOwnershipColumn,
   requireAccount,
@@ -292,6 +293,10 @@ export async function PATCH(
       after: { invitation_id: id, slug: ownedInvitation.slug, fields: Object.keys(value) },
     });
   }
+  revalidateTag(`invitation:${ownedInvitation.slug}`, "max");
+  if (slugRenamed && value.slug) {
+    revalidateTag(`invitation:${value.slug}`, "max");
+  }
   return NextResponse.json({ data });
 }
 
@@ -347,6 +352,9 @@ export async function DELETE(
       role: owned.workspace.role,
       after: { invitation_id: id, slug: invitationRow.slug },
     });
+  }
+  if (invitationRow.slug) {
+    revalidateTag(`invitation:${invitationRow.slug}`, "max");
   }
 
   return NextResponse.json({ success: true });

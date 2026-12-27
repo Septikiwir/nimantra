@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { TEMPLATE_IDS, isTemplateId } from "./templates.ts";
 import {
@@ -76,6 +77,46 @@ export type AuthUserResult =
     }
   | { ok: false; status: number; error: string };
 
+const supabaseClientPool = new Map<string, SupabaseClient>();
+
+/**
+ * Reuse Supabase client per (url, key) agar koneksi HTTP keep-alive tidak
+ * diinisialisasi ulang pada setiap request API.
+ */
+export function getSharedSupabaseClient(url: string, key: string): SupabaseClient {
+  const poolKey = `${url}\n${key}`;
+  let client = supabaseClientPool.get(poolKey);
+  if (!client) {
+    client = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    if (supabaseClientPool.size > 16) supabaseClientPool.clear();
+    supabaseClientPool.set(poolKey, client);
+  }
+  return client;
+}
+
+const AUTH_USER_CACHE_TTL_MS = 20_000;
+const AUTH_USER_CACHE_MAX = 500;
+type CachedAuthUser = {
+  user: { id: string; email: string; provider: string; displayName: string };
+  expiresAtMs: number;
+};
+const verifiedTokenCache = new Map<string, CachedAuthUser>();
+
+function readJwtExpMs(token: string): number | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(
+      Buffer.from(parts[1], "base64url").toString("utf8")
+    ) as { exp?: unknown };
+    return typeof payload.exp === "number" ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Verifikasi access token Supabase Auth; belum memeriksa baris accounts. */
 export async function verifyAuthUser(request: Request): Promise<AuthUserResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -90,9 +131,20 @@ export async function verifyAuthUser(request: Request): Promise<AuthUserResult> 
     : "";
   if (!token) return { ok: false, status: 401, error: "Unauthorized" };
 
-  const authClient = createClient(supabaseUrl, supabaseAnonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const serviceClient = getSharedSupabaseClient(supabaseUrl, supabaseServiceKey);
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const now = Date.now();
+  const cached = verifiedTokenCache.get(tokenHash);
+  if (cached && cached.expiresAtMs > now) {
+    return {
+      ok: true,
+      supabase: serviceClient,
+      user: cached.user,
+    };
+  }
+  if (cached) verifiedTokenCache.delete(tokenHash);
+
+  const authClient = getSharedSupabaseClient(supabaseUrl, supabaseAnonKey);
   const {
     data: { user },
     error,
@@ -106,20 +158,39 @@ export async function verifyAuthUser(request: Request): Promise<AuthUserResult> 
       : typeof metadata.name === "string"
         ? metadata.name
         : "";
+  const resolvedUser = {
+    id: user.id,
+    email: user.email || "",
+    provider:
+      typeof user.app_metadata?.provider === "string"
+        ? user.app_metadata.provider
+        : "email",
+    displayName,
+  };
+  const jwtExpMs = readJwtExpMs(token);
+  const validUntil = jwtExpMs
+    ? Math.min(jwtExpMs - 2_000, now + AUTH_USER_CACHE_TTL_MS)
+    : now + AUTH_USER_CACHE_TTL_MS;
+  if (validUntil > now) {
+    if (verifiedTokenCache.size >= AUTH_USER_CACHE_MAX) {
+      for (const [k, v] of verifiedTokenCache) {
+        if (v.expiresAtMs <= now) verifiedTokenCache.delete(k);
+      }
+      if (verifiedTokenCache.size >= AUTH_USER_CACHE_MAX) {
+        const oldestKey = verifiedTokenCache.keys().next().value;
+        if (oldestKey) verifiedTokenCache.delete(oldestKey);
+      }
+    }
+    verifiedTokenCache.set(tokenHash, {
+      user: resolvedUser,
+      expiresAtMs: validUntil,
+    });
+  }
+
   return {
     ok: true,
-    supabase: createClient(supabaseUrl, supabaseServiceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    }),
-    user: {
-      id: user.id,
-      email: user.email || "",
-      provider:
-        typeof user.app_metadata?.provider === "string"
-          ? user.app_metadata.provider
-          : "email",
-      displayName,
-    },
+    supabase: serviceClient,
+    user: resolvedUser,
   };
 }
 

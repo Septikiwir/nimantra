@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { escapeIlike, validateInvitationAdminAction } from "@/lib/admin-main";
 import { requireSuperAdmin } from "@/lib/server-auth";
 import { isUuid, mapRpcError } from "@/lib/vendor-credit";
@@ -96,6 +97,8 @@ export async function POST(
   }
   const result = (data || {}) as Record<string, unknown>;
   const inv = (result.invitation || {}) as Record<string, unknown>;
+  const resolvedSlug = String(inv.slug ?? invitation.slug);
+  revalidateTag(`invitation:${resolvedSlug}`, "max");
   return NextResponse.json({
     action: value.action,
     invitation: {

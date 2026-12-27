@@ -1,5 +1,6 @@
 import { IMPERSONATION_HEADER } from "./workspace-access.ts";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { type SupabaseClient } from "@supabase/supabase-js";
+import { getSharedSupabaseClient } from "./server-auth.ts";
 import { NextResponse } from "next/server";
 import { validateRsvpInput, validateWishInput } from "./guest-validation";
 import { invitationExpired } from "./trial";
@@ -88,9 +89,7 @@ function getServiceClient(): SupabaseClient | null {
     );
     return null;
   }
-  return createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  return getSharedSupabaseClient(url, serviceKey);
 }
 
 type ParsedBody =
@@ -302,15 +301,18 @@ export async function handleGuestWishesRead(
       { status: 500 }
     );
   }
-  // Cache CDN menangani mayoritas baca; rate limit persisten ini
-  // hanya menahan origin dari banjir slug/IP yang sama.
-  if (await isRateLimited(supabase, request, "wishes-read", slug, READ_RATE_LIMIT_MAX)) {
+  // Jalankan rate-limit + verifikasi aktif undangan paralel agar cache-miss
+  // /api/wishes hemat 1 roundtrip jaringan ke Supabase.
+  const [limited, inactive] = await Promise.all([
+    isRateLimited(supabase, request, "wishes-read", slug, READ_RATE_LIMIT_MAX),
+    assertInvitationActive(supabase, slug),
+  ]);
+  if (limited) {
     return NextResponse.json(
       { error: "Terlalu banyak permintaan. Coba lagi beberapa menit lagi." },
       { status: 429, headers: { "Cache-Control": "no-store" } }
     );
   }
-  const inactive = await assertInvitationActive(supabase, slug);
   if (inactive) {
     if (inactive.status === 403) {
       return NextResponse.json(

@@ -10,17 +10,56 @@ import { isReligionKey } from "@/lib/religious-presets";
 
 const LEGACY_SLUG = "fizah-hanif";
 
+type GuestInvitationRow = {
+  id: string;
+  slug: string;
+  template_version: string | null;
+  owner_id: string | null;
+  deleted_at: string | null;
+  entitlement_type: string | null;
+  package_code: string | null;
+  expires_at: string | null;
+  guest_submissions_enabled: boolean | null;
+  bride_name?: string | null;
+  groom_name?: string | null;
+  event_date?: string | null;
+  religion?: string | null;
+};
+
+const GUEST_INVITATION_SELECT =
+  "id, slug, template_version, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled, bride_name:content->couple->bride->>shortName, groom_name:content->couple->groom->>shortName, event_date:content->event->>date, religion:content->media->>religion";
+
 async function resolveGuestInvitation(
   auth: Extract<Awaited<ReturnType<typeof requireAccount>>, { ok: true }>,
   request: Request,
   slug: string,
-  permission: WorkspacePermission
+  permission: WorkspacePermission,
+  withMeta = false
 ) {
-  const { data: row, error } = await auth.supabase
+  let { data: row, error } = (await auth.supabase
     .from("invitations")
-    .select("id, slug, template_version, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled")
+    .select(
+      (withMeta
+        ? GUEST_INVITATION_SELECT
+        : "id, slug, template_version, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled") as "*"
+    )
     .eq("slug", slug)
-    .maybeSingle();
+    .maybeSingle()) as unknown as {
+    data: GuestInvitationRow | null;
+    error: { code?: string; message: string } | null;
+  };
+  if (error && withMeta && /->|PGRST/.test(error.message || "")) {
+    ({ data: row, error } = (await auth.supabase
+      .from("invitations")
+      .select(
+        "id, slug, template_version, owner_id, deleted_at, entitlement_type, package_code, expires_at, guest_submissions_enabled"
+      )
+      .eq("slug", slug)
+      .maybeSingle()) as unknown as {
+      data: GuestInvitationRow | null;
+      error: { code?: string; message: string } | null;
+    });
+  }
   if (error || !row || row.deleted_at) return null;
   const resolved = await workspaceForInvitationOwner(
     auth,
@@ -48,7 +87,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
     }
   } else {
-    const owned = await resolveGuestInvitation(auth, request, slug, "guests:read");
+    const owned = await resolveGuestInvitation(auth, request, slug, "guests:read", true);
     if (!owned) {
       return NextResponse.json({ error: "Undangan tidak ditemukan" }, { status: 404 });
     }
@@ -62,48 +101,38 @@ export async function GET(request: Request) {
         reason: owned.workspace.impersonation.reason,
       });
     }
-    const { data: detail } = await auth.supabase
-      .from("invitations")
-      .select("template_version, content")
-      .eq("id", owned.invitation.id)
-      .maybeSingle();
-    const contentObj = detail?.content as {
-      couple?: {
-        bride?: { shortName?: string };
-        groom?: { shortName?: string };
-      };
-      event?: { date?: string; displayDate?: string };
-      media?: { religion?: unknown };
-    } | null;
-    const couple = contentObj?.couple;
     invitationMeta = {
       id: owned.invitation.id,
       slug: owned.invitation.slug,
-      templateVersion: detail?.template_version ?? null,
+      templateVersion: owned.invitation.template_version ?? null,
       entitlementType: owned.invitation.entitlement_type ?? null,
       packageCode: owned.invitation.package_code ?? null,
       expiresAt: owned.invitation.expires_at ?? null,
       guestSubmissionsEnabled:
         owned.invitation.guest_submissions_enabled ?? null,
-      eventDate: contentObj?.event?.date ?? null,
-      religion: isReligionKey(contentObj?.media?.religion)
-        ? contentObj.media.religion
+      eventDate: owned.invitation.event_date ?? null,
+      religion: isReligionKey(owned.invitation.religion)
+        ? owned.invitation.religion
         : null,
       coupleNames:
-        [couple?.bride?.shortName, couple?.groom?.shortName]
+        [owned.invitation.bride_name, owned.invitation.groom_name]
           .filter(Boolean)
           .join(" & ") || slug,
     };
   }
 
-  const filter = (q: ReturnType<typeof auth.supabase.from>) =>
+  const filter = (q: ReturnType<typeof auth.supabase.from>, columns: string) =>
     slug === LEGACY_SLUG
-      ? q.select("*").or(`invitation_slug.eq.${LEGACY_SLUG},invitation_slug.is.null`)
-      : q.select("*").eq("invitation_slug", slug);
+      ? q.select(columns).or(`invitation_slug.eq.${LEGACY_SLUG},invitation_slug.is.null`)
+      : q.select(columns).eq("invitation_slug", slug);
 
   const [rsvp, wishes] = await Promise.all([
-    filter(auth.supabase.from("rsvp")).order("created_at", { ascending: false }).limit(1000),
-    filter(auth.supabase.from("wishes")).order("created_at", { ascending: false }).limit(1000),
+    filter(auth.supabase.from("rsvp"), "id, name, attendance, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    filter(auth.supabase.from("wishes"), "id, name, message, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1000),
   ]);
   const failed = [rsvp, wishes].find((r) => r.error);
   if (failed?.error) {
@@ -122,7 +151,9 @@ export async function DELETE(request: Request) {
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   let body: unknown;
-  try { body = await request.json(); } catch {
+  try {
+    body = await request.json();
+  } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
   const { type, id } = (body ?? {}) as { type?: unknown; id?: unknown };

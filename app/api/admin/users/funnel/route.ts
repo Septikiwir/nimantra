@@ -4,15 +4,8 @@ import { requireSuperAdmin } from "@/lib/server-auth";
 
 /**
  * Corong konversi admin utama: daftar -> onboarding -> trial -> upgrade.
- * Definisi eksplisit agar angkanya bisa dipercaya:
- * - onboarding selesai: onboarding_completed_at terisi (fallback status
- *   active/pending_payment bila SQL onboarding belum jalan);
- * - trial dimulai: akun yang pernah punya undangan trial atau sudah
- *   upgrade dari trial;
- * - trial aktif: undangan trial belum kedaluwarsa;
- * - upgrade: akun dengan order lunas bernilai > 0 (pemberian manual Rp0
- *   tidak dihitung sebagai konversi berbayar) atau trial_state upgraded.
- * Query yang gagal mengembalikan 500, bukan angka 0 yang menyesatkan.
+ * Menggunakan RPC `admin_funnel_summary` (1 query agregasi SQL) dengan
+ * fallback paralel jika migrasi `supabase/perf_optimization.sql` belum dijalankan.
  */
 export async function GET(request: Request) {
   const auth = await requireSuperAdmin(request);
@@ -37,95 +30,28 @@ export async function GET(request: Request) {
   }
 
   try {
-    const [
-      registered,
-      suspended,
-      registered30d,
-      pendingOrders,
-      trialExpiredCount,
-      trialActiveCount,
-    ] = await Promise.all([
-      count(() => accounts().eq("role", "member")),
-      count(() => accounts().eq("status", "suspended")),
-      count(() => accounts().eq("role", "member").gte("created_at", since30d)),
-      count(() =>
-        supabase
-          .from("orders")
-          .select("id", { count: "exact", head: true })
-          .eq("payment_status", "pending")
-      ),
-      count(() =>
-        supabase
-          .from("invitations")
-          .select("id", { count: "exact", head: true })
-          .eq("entitlement_type", "trial")
-          .is("deleted_at", null)
-          .lte("expires_at", nowIso)
-      ),
-      count(() =>
-        supabase
-          .from("invitations")
-          .select("id", { count: "exact", head: true })
-          .eq("entitlement_type", "trial")
-          .is("deleted_at", null)
-          .gt("expires_at", nowIso)
-      ),
-    ]);
+    type FunnelRpcRow = {
+      registered: number;
+      onboarding_completed: number;
+      trial_started: number;
+      trial_active: number;
+      trial_expired_not_upgraded: number;
+      upgraded: number;
+      paid_orders: number;
+      pending_orders: number;
+      suspended: number;
+      registered_30d: number;
+      personal_registered: number;
+      personal_upgraded: number;
+      vendor_registered: number;
+      vendor_upgraded: number;
+    };
 
-    let onboardingCompleted: number;
-    try {
-      onboardingCompleted = await count(() =>
-        accounts().eq("role", "member").not("onboarding_completed_at", "is", null)
-      );
-    } catch {
-      onboardingCompleted = await count(() =>
-        accounts()
-          .eq("role", "member")
-          .in("status", ["active", "pending_payment"])
-      );
-    }
-
-    // Akun trial dimulai + upgrade dari order lunas bernilai > 0.
-    const [trialOwners, upgradedState, paidOrderRows] = await Promise.all([
-      supabase
-        .from("invitations")
-        .select("owner_id")
-        .eq("entitlement_type", "trial")
-        .not("owner_id", "is", null)
-        .limit(10000),
-      supabase
-        .from("accounts")
-        .select("user_id")
-        .eq("role", "member")
-        .eq("trial_state", "upgraded")
-        .limit(10000),
-      supabase
-        .from("orders")
-        .select("account_id")
-        .eq("payment_status", "paid")
-        .gt("amount_idr", 0)
-        .limit(10000),
-    ]);
-    for (const result of [trialOwners, upgradedState, paidOrderRows]) {
-      if (result.error) throw new Error(result.error.message);
-    }
-    const trialStartedIds = new Set<string>([
-      ...(trialOwners.data || []).map((row) => String(row.owner_id)),
-      ...(upgradedState.data || []).map((row) => String(row.user_id)),
-    ]);
-    const upgradedIds = new Set<string>([
-      ...(upgradedState.data || []).map((row) => String(row.user_id)),
-      ...(paidOrderRows.data || []).map((row) => String(row.account_id)),
-    ]);
-    const paidOrders = await count(() =>
-      supabase
-        .from("orders")
-        .select("id", { count: "exact", head: true })
-        .eq("payment_status", "paid")
-        .gt("amount_idr", 0)
-    );
-
-    const [expiredList, expiringList] = await Promise.all([
+    const [rpcSummary, expiredList, expiringList] = await Promise.all([
+      supabase.rpc("admin_funnel_summary").maybeSingle() as unknown as Promise<{
+        data: FunnelRpcRow | null;
+        error: { code?: string; message?: string } | null;
+      }>,
       supabase
         .from("invitations")
         .select("id, slug, owner_id, expires_at")
@@ -162,17 +88,183 @@ export async function GET(request: Request) {
           .filter((value): value is string => Boolean(value))
       ),
     ];
-    const owners = new Map<string, Record<string, unknown>>();
-    if (ownerIds.length > 0) {
-      const { data, error } = await supabase
-        .from("accounts")
-        .select("user_id, email, display_name, business_name, account_kind, whatsapp")
-        .in("user_id", ownerIds);
-      if (error) throw new Error(error.message);
-      for (const row of data || []) {
-        owners.set(String(row.user_id), row as Record<string, unknown>);
+
+    const ownersPromise =
+      ownerIds.length > 0
+        ? supabase
+            .from("accounts")
+            .select("user_id, email, display_name, business_name, account_kind, whatsapp")
+            .in("user_id", ownerIds)
+        : Promise.resolve({ data: [], error: null });
+
+    let counts: FunnelCounts;
+    let registered30d: number;
+    let byKind: { kind: "personal" | "vendor"; registered: number; upgraded: number }[];
+    let ownersRes: { data: Record<string, unknown>[] | null; error: { message: string } | null };
+
+    if (!rpcSummary.error && rpcSummary.data) {
+      const r = rpcSummary.data;
+      counts = {
+        registered: Number(r.registered) || 0,
+        onboardingCompleted: Number(r.onboarding_completed) || 0,
+        trialStarted: Number(r.trial_started) || 0,
+        trialActive: Number(r.trial_active) || 0,
+        trialExpiredNotUpgraded: Number(r.trial_expired_not_upgraded) || 0,
+        upgraded: Number(r.upgraded) || 0,
+        paidOrders: Number(r.paid_orders) || 0,
+        pendingOrders: Number(r.pending_orders) || 0,
+        suspended: Number(r.suspended) || 0,
+      };
+      registered30d = Number(r.registered_30d) || 0;
+      byKind = [
+        {
+          kind: "personal",
+          registered: Number(r.personal_registered) || 0,
+          upgraded: Number(r.personal_upgraded) || 0,
+        },
+        {
+          kind: "vendor",
+          registered: Number(r.vendor_registered) || 0,
+          upgraded: Number(r.vendor_upgraded) || 0,
+        },
+      ];
+      ownersRes = (await ownersPromise) as typeof ownersRes;
+    } else {
+      const [
+        registered,
+        suspended,
+        reg30d,
+        pendingOrders,
+        paidOrders,
+        trialExpiredCount,
+        trialActiveCount,
+        trialOwners,
+        upgradedState,
+        paidOrderRows,
+        personalRegistered,
+        personalUpgraded,
+        vendorRegistered,
+        vendorUpgraded,
+        onboardingRes,
+        ownersFetched,
+      ] = await Promise.all([
+        count(() => accounts().eq("role", "member")),
+        count(() => accounts().eq("status", "suspended")),
+        count(() => accounts().eq("role", "member").gte("created_at", since30d)),
+        count(() =>
+          supabase
+            .from("orders")
+            .select("id", { count: "exact", head: true })
+            .eq("payment_status", "pending")
+        ),
+        count(() =>
+          supabase
+            .from("orders")
+            .select("id", { count: "exact", head: true })
+            .eq("payment_status", "paid")
+            .gt("amount_idr", 0)
+        ),
+        count(() =>
+          supabase
+            .from("invitations")
+            .select("id", { count: "exact", head: true })
+            .eq("entitlement_type", "trial")
+            .is("deleted_at", null)
+            .lte("expires_at", nowIso)
+        ),
+        count(() =>
+          supabase
+            .from("invitations")
+            .select("id", { count: "exact", head: true })
+            .eq("entitlement_type", "trial")
+            .is("deleted_at", null)
+            .gt("expires_at", nowIso)
+        ),
+        supabase
+          .from("invitations")
+          .select("owner_id")
+          .eq("entitlement_type", "trial")
+          .not("owner_id", "is", null)
+          .limit(10000),
+        supabase
+          .from("accounts")
+          .select("user_id")
+          .eq("role", "member")
+          .eq("trial_state", "upgraded")
+          .limit(10000),
+        supabase
+          .from("orders")
+          .select("account_id")
+          .eq("payment_status", "paid")
+          .gt("amount_idr", 0)
+          .limit(10000),
+        count(() => accounts().eq("role", "member").eq("account_kind", "personal")),
+        count(() =>
+          accounts()
+            .eq("role", "member")
+            .eq("account_kind", "personal")
+            .eq("trial_state", "upgraded")
+        ),
+        count(() => accounts().eq("role", "member").eq("account_kind", "vendor")),
+        count(() =>
+          accounts()
+            .eq("role", "member")
+            .eq("account_kind", "vendor")
+            .eq("trial_state", "upgraded")
+        ),
+        accounts().eq("role", "member").not("onboarding_completed_at", "is", null),
+        ownersPromise,
+      ]);
+
+      for (const result of [trialOwners, upgradedState, paidOrderRows]) {
+        if (result.error) throw new Error(result.error.message);
       }
+
+      let onboardingCompleted: number;
+      if (!onboardingRes.error) {
+        onboardingCompleted = onboardingRes.count ?? 0;
+      } else {
+        onboardingCompleted = await count(() =>
+          accounts()
+            .eq("role", "member")
+            .in("status", ["active", "pending_payment"])
+        );
+      }
+
+      const trialStartedIds = new Set<string>([
+        ...(trialOwners.data || []).map((row) => String(row.owner_id)),
+        ...(upgradedState.data || []).map((row) => String(row.user_id)),
+      ]);
+      const upgradedIds = new Set<string>([
+        ...(upgradedState.data || []).map((row) => String(row.user_id)),
+        ...(paidOrderRows.data || []).map((row) => String(row.account_id)),
+      ]);
+
+      counts = {
+        registered,
+        onboardingCompleted,
+        trialStarted: trialStartedIds.size,
+        trialActive: trialActiveCount,
+        trialExpiredNotUpgraded: trialExpiredCount,
+        upgraded: upgradedIds.size,
+        paidOrders,
+        pendingOrders,
+        suspended,
+      };
+      registered30d = reg30d;
+      byKind = [
+        { kind: "personal", registered: personalRegistered, upgraded: personalUpgraded },
+        { kind: "vendor", registered: vendorRegistered, upgraded: vendorUpgraded },
+      ];
+      ownersRes = ownersFetched as typeof ownersRes;
     }
+
+    if (ownersRes.error) throw new Error(ownersRes.error.message);
+    const owners = new Map<string, Record<string, unknown>>();
+    for (const row of ownersRes.data || []) {
+      owners.set(String(row.user_id), row as Record<string, unknown>);
+    }
+
     const decorate = (row: TrialRow) => ({
       invitationId: row.id,
       slug: row.slug,
@@ -187,33 +279,6 @@ export async function GET(request: Request) {
       accountKind: row.owner_id ? owners.get(row.owner_id)?.account_kind ?? null : null,
       whatsapp: row.owner_id ? owners.get(row.owner_id)?.whatsapp ?? null : null,
     });
-
-    const counts: FunnelCounts = {
-      registered,
-      onboardingCompleted,
-      trialStarted: trialStartedIds.size,
-      trialActive: trialActiveCount,
-      trialExpiredNotUpgraded: trialExpiredCount,
-      upgraded: upgradedIds.size,
-      paidOrders,
-      pendingOrders,
-      suspended,
-    };
-
-    const byKind = await Promise.all(
-      (["personal", "vendor"] as const).map(async (kind) => ({
-        kind,
-        registered: await count(() =>
-          accounts().eq("role", "member").eq("account_kind", kind)
-        ),
-        upgraded: await count(() =>
-          accounts()
-            .eq("role", "member")
-            .eq("account_kind", kind)
-            .eq("trial_state", "upgraded")
-        ),
-      }))
-    );
 
     return NextResponse.json({
       counts,

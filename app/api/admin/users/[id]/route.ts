@@ -62,7 +62,7 @@ export async function GET(
     return NextResponse.json({ error: "Akun tidak ditemukan" }, { status: 404 });
   }
 
-  const [credit, orders, invitations, ledger, audit, trialQuery, entitlementQuery] = await Promise.all([
+  const [credit, orders, invitations, ledger, audit, trialQuery, entitlementQuery, claimResult, brandingResult] = await Promise.all([
     fetchCreditSummary(auth.supabase, id),
     auth.supabase
       .from("orders")
@@ -107,6 +107,8 @@ export async function GET(
       .is("consumed_at", null)
       .order("created_at", { ascending: true })
       .limit(50),
+    fetchOwnClaim(auth.supabase, id),
+    fetchBrandingProfile(auth.supabase, id),
   ]);
 
   const detailError =
@@ -120,7 +122,7 @@ export async function GET(
     );
   }
 
-  // Identitas aktor audit agar admin utama tahu siapa mengubah apa.
+  // Identitas aktor audit + storage usage dijalankan paralel.
   const actorIds = [
     ...new Set(
       (audit.data || [])
@@ -128,19 +130,21 @@ export async function GET(
         .filter((value): value is string => typeof value === "string")
     ),
   ];
+  const accountRecord = toAccountRecord(account as Record<string, unknown>);
+  const [actorsRes, plan] = await Promise.all([
+    actorIds.length > 0
+      ? auth.supabase
+          .from("accounts")
+          .select("user_id, email")
+          .in("user_id", actorIds)
+      : Promise.resolve({ data: [] as { user_id: string; email: string }[] }),
+    resolveAccountPlan(auth.supabase, accountRecord),
+  ]);
   const actorEmails = new Map<string, string>();
-  if (actorIds.length > 0) {
-    const { data: actors } = await auth.supabase
-      .from("accounts")
-      .select("user_id, email")
-      .in("user_id", actorIds);
-    for (const actor of actors || []) {
-      actorEmails.set(String(actor.user_id), String(actor.email || ""));
-    }
+  for (const actor of actorsRes.data || []) {
+    actorEmails.set(String(actor.user_id), String(actor.email || ""));
   }
   const trialInvitation = trialQuery.data || null;
-  // Status klaim nomor trial (tersamar; hash tidak pernah dipilih).
-  const claimResult = await fetchOwnClaim(auth.supabase, id);
   const whatsappClaim = claimResult.ok
     ? claimResult.claim
       ? {
@@ -158,13 +162,7 @@ export async function GET(
       };
   const entitlements = entitlementQuery.data || [];
 
-  // Storage + branding Batch 2 untuk detail admin utama.
-  const accountRecord = toAccountRecord(
-    account as Record<string, unknown>
-  );
-  const plan = await resolveAccountPlan(auth.supabase, accountRecord);
   const usage = await fetchStorageUsage(auth.supabase, accountRecord, plan);
-  const brandingResult = await fetchBrandingProfile(auth.supabase, id);
   const storage = {
     plan,
     planLabel: PLAN_LABEL[plan],

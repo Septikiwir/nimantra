@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import {
   isMissingInvitationOwnershipColumn,
   requireAccount,
@@ -130,6 +131,7 @@ export async function POST(request: Request) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
+    revalidateTag(`invitation:${validated.value.slug}`, "max");
     return NextResponse.json({ data });
   }
 
@@ -227,6 +229,7 @@ export async function POST(request: Request) {
         { status: 409 }
       );
     }
+    revalidateTag(`invitation:${validated.value.slug}`, "max");
     return NextResponse.json({
       data: [invitation],
       idempotentReplay: Boolean(invitation.idempotent_replay),
@@ -302,6 +305,7 @@ export async function POST(request: Request) {
           { status: 409 }
         );
       }
+      revalidateTag(`invitation:${validated.value.slug}`, "max");
       return NextResponse.json({
         data: [invitation],
         idempotentReplay: Boolean(invitation.idempotent_replay),

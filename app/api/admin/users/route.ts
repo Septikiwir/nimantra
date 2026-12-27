@@ -130,70 +130,101 @@ export async function GET(request: Request) {
   let storageSchemaMissing = false;
   let creditSchemaMissing = false;
   if (ids.length > 0) {
-    const lots = await auth.supabase
-      .from("vendor_credit_lots")
-      .select("id, account_id, plan_code, source, credits_total, credits_remaining, price_idr, expires_at, created_at")
-      .in("account_id", ids)
-      .gt("credits_remaining", 0)
-      .limit(2000);
-    if (lots.error) {
-      creditSchemaMissing = isMissingCreditSchema(lots.error);
-      if (!creditSchemaMissing) {
-        console.error("[admin-users] lots failed:", lots.error.message);
-      }
-    } else {
-      const byAccount = new Map<string, CreditLot[]>();
-      for (const lot of lots.data || []) {
-        const key = String((lot as { account_id: string }).account_id);
-        byAccount.set(key, [...(byAccount.get(key) || []), lot as CreditLot]);
-      }
-      for (const [accountId, accountLots] of byAccount) {
-        balances.set(accountId, summarizeCredits(accountLots).available);
-      }
-    }
+    type MetricRow = {
+      account_id: string;
+      credit_balance: number;
+      used_bytes: number;
+      legacy_bytes: number;
+      legacy_count: number;
+      invitation_count: number;
+    };
+    const metricsRpc = (await auth.supabase.rpc("summarize_accounts_metrics", {
+      p_account_ids: ids,
+    })) as {
+      data: MetricRow[] | null;
+      error: { code?: string; message?: string } | null;
+    };
 
-    const storageObjects = await auth.supabase
-      .from("storage_objects")
-      .select("account_id, bytes, status, reserved_until")
-      .in("account_id", ids)
-      .limit(10000);
-    if (storageObjects.error) {
-      storageSchemaMissing = isMissingBatch2Schema(storageObjects.error);
-      if (!storageSchemaMissing) {
-        console.error("[admin-users] storage failed:", storageObjects.error.message);
+    if (!metricsRpc.error && metricsRpc.data) {
+      for (const m of metricsRpc.data) {
+        const key = String(m.account_id);
+        balances.set(key, Number(m.credit_balance) || 0);
+        invitationCounts.set(key, Number(m.invitation_count) || 0);
+        storageByAccount.set(key, {
+          usedBytes: Number(m.used_bytes) || 0,
+          legacyBytes: Number(m.legacy_bytes) || 0,
+          legacyCount: Number(m.legacy_count) || 0,
+        });
       }
     } else {
-      const now = Date.now();
-      for (const obj of storageObjects.data || []) {
-        const key = String((obj as { account_id: string }).account_id);
-        const current =
-          storageByAccount.get(key) ||
-          { usedBytes: 0, legacyBytes: 0, legacyCount: 0 };
-        const bytes = typeof obj.bytes === "number" ? obj.bytes : 0;
-        if (obj.status === "committed") current.usedBytes += bytes;
-        else if (
-          obj.status === "reserved" &&
-          obj.reserved_until &&
-          Date.parse(obj.reserved_until) > now
-        ) current.usedBytes += bytes;
-        else if (obj.status === "legacy_unmetered") {
-          current.legacyBytes += bytes;
-          current.legacyCount += 1;
+      const [lots, storageObjects, invitations] = await Promise.all([
+        auth.supabase
+          .from("vendor_credit_lots")
+          .select("id, account_id, plan_code, source, credits_total, credits_remaining, price_idr, expires_at, created_at")
+          .in("account_id", ids)
+          .gt("credits_remaining", 0)
+          .limit(2000),
+        auth.supabase
+          .from("storage_objects")
+          .select("account_id, bytes, status, reserved_until")
+          .in("account_id", ids)
+          .limit(10000),
+        auth.supabase
+          .from("invitations")
+          .select("owner_id")
+          .in("owner_id", ids)
+          .is("deleted_at", null)
+          .limit(5000),
+      ]);
+
+      if (lots.error) {
+        creditSchemaMissing = isMissingCreditSchema(lots.error);
+        if (!creditSchemaMissing) {
+          console.error("[admin-users] lots failed:", lots.error.message);
         }
-        storageByAccount.set(key, current);
+      } else {
+        const byAccount = new Map<string, CreditLot[]>();
+        for (const lot of lots.data || []) {
+          const key = String((lot as { account_id: string }).account_id);
+          byAccount.set(key, [...(byAccount.get(key) || []), lot as CreditLot]);
+        }
+        for (const [accountId, accountLots] of byAccount) {
+          balances.set(accountId, summarizeCredits(accountLots).available);
+        }
       }
-    }
 
-    const invitations = await auth.supabase
-      .from("invitations")
-      .select("owner_id")
-      .in("owner_id", ids)
-      .is("deleted_at", null)
-      .limit(5000);
-    if (!invitations.error) {
-      for (const inv of invitations.data || []) {
-        const key = String((inv as { owner_id: string }).owner_id);
-        invitationCounts.set(key, (invitationCounts.get(key) || 0) + 1);
+      if (storageObjects.error) {
+        storageSchemaMissing = isMissingBatch2Schema(storageObjects.error);
+        if (!storageSchemaMissing) {
+          console.error("[admin-users] storage failed:", storageObjects.error.message);
+        }
+      } else {
+        const now = Date.now();
+        for (const obj of storageObjects.data || []) {
+          const key = String((obj as { account_id: string }).account_id);
+          const current =
+            storageByAccount.get(key) ||
+            { usedBytes: 0, legacyBytes: 0, legacyCount: 0 };
+          const bytes = typeof obj.bytes === "number" ? obj.bytes : 0;
+          if (obj.status === "committed") current.usedBytes += bytes;
+          else if (
+            obj.status === "reserved" &&
+            obj.reserved_until &&
+            Date.parse(obj.reserved_until) > now
+          ) current.usedBytes += bytes;
+          else if (obj.status === "legacy_unmetered") {
+            current.legacyBytes += bytes;
+            current.legacyCount += 1;
+          }
+          storageByAccount.set(key, current);
+        }
+      }
+
+      if (!invitations.error) {
+        for (const inv of invitations.data || []) {
+          const key = String((inv as { owner_id: string }).owner_id);
+          invitationCounts.set(key, (invitationCounts.get(key) || 0) + 1);
+        }
       }
     }
   }

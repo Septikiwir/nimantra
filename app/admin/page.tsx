@@ -333,7 +333,7 @@ export default function AdminPage() {
             invitations={invitations}
             onChanged={() => {
               void fetchUndangan();
-              fetchMyAccount().then(setMyAccount).catch(() => {});
+              fetchMyAccount({ fresh: true }).then(setMyAccount).catch(() => {});
             }}
           />
         </div>
@@ -377,7 +377,7 @@ export default function AdminPage() {
           }
           onChanged={() => {
             void fetchUndangan();
-            fetchMyAccount().then(setMyAccount).catch(() => {});
+            fetchMyAccount({ fresh: true }).then(setMyAccount).catch(() => {});
           }}
         />
         </div>

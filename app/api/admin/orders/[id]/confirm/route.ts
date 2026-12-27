@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireSuperAdmin } from "@/lib/server-auth";
 import { lotPayload, orderPayload } from "@/lib/server-credit";
 import { isUuid, mapRpcError, validateReason } from "@/lib/vendor-credit";
@@ -70,6 +71,9 @@ export async function POST(
       },
       { status: 409 }
     );
+  }
+  if (result.trial_upgraded || result.activated) {
+    revalidateTag("invitations", "max");
   }
   return NextResponse.json({
     order: orderPayload(result.order),
