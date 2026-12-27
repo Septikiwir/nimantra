@@ -43,6 +43,8 @@ export type SakinahPhase = "cover" | "playing" | "settled";
 export interface SakinahStageProps {
   phase: SakinahPhase;
   eyebrow: string;
+  panelKind?: string;
+  coverEyebrow?: string;
   brideName: string;
   groomName: string;
   monogram: string;
@@ -626,7 +628,7 @@ export function SakinahStage(props: SakinahStageProps) {
               <span className={styles.pM1}>{monoFirst}</span>
               {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
             </p>
-            <p className={styles.pKind}>Walimatul &apos;Urs</p>
+            <p className={styles.pKind}>{props.panelKind || "Walimatul 'Urs"}</p>
             <h2
               ref={headingRef}
               tabIndex={-1}
@@ -703,7 +705,7 @@ export function SakinahStage(props: SakinahStageProps) {
               <span className={styles.m1}>{monoFirst}</span>
               <span className={styles.m2}>{monoSecond}</span>
             </p>
-            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p className={styles.coverKind}>{props.coverEyebrow || props.eyebrow}</p>
             <p
               className={styles.coverNames}
               style={{ "--coverNameSize": coverNameSize } as CSSProperties}

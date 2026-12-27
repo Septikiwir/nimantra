@@ -36,6 +36,7 @@ import {
   type TemplateOpening,
   type TemplateSectionTitles,
 } from "@/lib/templates";
+import { resolveInvitationCopy } from "@/lib/religious-presets";
 import styles from "./pilots.module.css";
 import { SageStage } from "./SageScene";
 import { TamanKacaStage } from "./TamanKacaScene";
@@ -1823,6 +1824,31 @@ export default function InvitationEngine({
   const opening = visual?.opening;
   const ta = Boolean(opening);
   const titles: TemplateSectionTitles = visual?.sectionTitles ?? UNIFORM_SECTION_TITLES;
+  const resolvedCopy = useMemo(
+    () =>
+      resolveInvitationCopy(
+        data,
+        adat ??
+          (sakinah
+            ? {
+                coverEyebrow: "Walimatul 'Urs",
+                eventTitles: ["Akad Nikah", "Walimah / Resepsi"],
+                greeting: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
+              }
+            : {
+                coverEyebrow: "The Wedding Of",
+                eventTitles: ["Akad Nikah", "Resepsi"],
+              })
+      ),
+    [data, adat, sakinah]
+  );
+  const previewWishes = useMemo<Wish[]>(
+    () => [
+      { ...PREVIEW_WISHES[0], message: resolvedCopy.previewWish },
+      PREVIEW_WISHES[1],
+    ],
+    [resolvedCopy.previewWish]
+  );
   const materialClass =
     visual?.material === "marmer" ? styles.matMarble
     : visual?.material === "perkamen" ? styles.matParchment
@@ -1936,6 +1962,7 @@ export default function InvitationEngine({
   const [lightbox, setLightbox] = useState("");
   useDialog(lightboxRef, Boolean(lightbox), () => setLightbox(""));
   const [wishes, setWishes] = useState<Wish[]>(preview ? PREVIEW_WISHES : []);
+  const displayedWishes = preview ? previewWishes : wishes;
   const [stats, setStats] = useState(preview ? { hadir: 12, tidak: 3 } : { hadir: 0, tidak: 0 });
   const [rsvpName, setRsvpName] = useState("");
   const [attendance, setAttendance] = useState("Hadir");
@@ -2327,17 +2354,7 @@ export default function InvitationEngine({
     showToast("success", "Terima kasih, konfirmasi kehadiranmu tersimpan.");
   };
 
-  const quoteText =
-    data.media.quote?.text ||
-    adat?.quote ||
-    "Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya.";
-  const quoteRef = data.media.quote?.ref || adat?.quoteRef || "QS. Ar-Rum: 21";
-  const greeting =
-    data.media.greetingText || adat?.greeting || "Assalamu'alaikum Warahmatullahi Wabarakatuh";
-  const intro =
-    data.media.introText ||
-    adat?.intro ||
-    "Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.";
+  const { quoteText, quoteRef, greeting, intro } = resolvedCopy;
   const openingPhoto = noFacePhoto ? "" : data.media.openingPhoto || bride.photo || groom.photo;
 
   const personCard = (person: typeof bride, role: string) => (
@@ -2458,6 +2475,8 @@ export default function InvitationEngine({
           <EditorialStage
             phase={taStagePhase}
             eyebrow="The Wedding Of"
+            coverEyebrow={data.event.coverEyebrow || undefined}
+            panelKind={resolvedCopy.panelKind}
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
@@ -2475,6 +2494,8 @@ export default function InvitationEngine({
           <SakinahStage
             phase={taStagePhase}
             eyebrow="The Wedding Of"
+            coverEyebrow={data.event.coverEyebrow || undefined}
+            panelKind={resolvedCopy.panelKind}
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
@@ -2494,6 +2515,8 @@ export default function InvitationEngine({
           <SongketStage
             phase={taStagePhase}
             eyebrow="The Wedding Of"
+            coverEyebrow={data.event.coverEyebrow || undefined}
+            panelKind={resolvedCopy.panelKind}
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
@@ -2511,6 +2534,8 @@ export default function InvitationEngine({
           <KambojaStage
             phase={taStagePhase}
             eyebrow="The Wedding Of"
+            coverEyebrow={data.event.coverEyebrow || undefined}
+            panelKind={resolvedCopy.panelKind}
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
@@ -2532,6 +2557,8 @@ export default function InvitationEngine({
             <ProtoStage
               phase={taStagePhase}
               eyebrow="The Wedding Of"
+              coverEyebrow={data.event.coverEyebrow || undefined}
+              panelKind={resolvedCopy.panelKind}
               brideName={bride.shortName}
               groomName={groom.shortName}
               monogram={monogramText}
@@ -2551,6 +2578,8 @@ export default function InvitationEngine({
         <TamanKacaStage
           phase={taStagePhase}
           eyebrow={adat ? adat.coverEyebrow : "The Wedding Of"}
+          coverEyebrow={data.event.coverEyebrow || undefined}
+          panelKind={resolvedCopy.panelKind}
           brideName={bride.shortName}
           groomName={groom.shortName}
           monogram={monogramText}
@@ -2568,6 +2597,8 @@ export default function InvitationEngine({
         <SageStage
           phase={taStagePhase}
           eyebrow={adat ? adat.coverEyebrow : "The Wedding Of"}
+          coverEyebrow={data.event.coverEyebrow || undefined}
+          panelKind={resolvedCopy.panelKind}
           brideName={bride.shortName}
           groomName={groom.shortName}
           monogram={monogramText}
@@ -2585,7 +2616,7 @@ export default function InvitationEngine({
         <TembusAmbangStage
           phase={taStagePhase}
           opening={opening}
-          eyebrow={adat ? adat.coverEyebrow : "The Wedding Of"}
+          eyebrow={resolvedCopy.panelKind || (adat ? adat.coverEyebrow : "The Wedding Of")}
           brideName={bride.shortName}
           groomName={groom.shortName}
           monogram={monogramText}
@@ -2612,14 +2643,14 @@ export default function InvitationEngine({
               <path d="M20 250 V110 C20 55 60 25 100 10 C140 25 180 55 180 110 V250" stroke="currentColor" strokeWidth="1.5" />
               <path d="M38 250 V116 C38 68 70 42 100 30 C130 42 162 68 162 116 V250" stroke="currentColor" strokeWidth="1" opacity="0.55" />
             </svg>
-            <p className={styles.eyebrow}>Walimatul &apos;Urs</p>
+            <p className={styles.eyebrow}>{resolvedCopy.panelKind || "Walimatul 'Urs"}</p>
             <IconicObject variant={variant} initialsText={monogramText} size="lg" />
             <h1 className={styles.coverNames}>{bride.shortName} &amp; {groom.shortName}</h1>
             <p className={styles.muted}>{data.event.day} · {data.event.displayDate}</p>
           </div>
         ) : adat ? (
           <div className={styles.coverInner}>
-            <p className={styles.eyebrow}>{adat.coverEyebrow}</p>
+            <p className={styles.eyebrow}>{resolvedCopy.panelKind || adat.coverEyebrow}</p>
             <div className={styles.sceneWrap}>
               <TemplateScene variant={variant as SceneVariant} />
               {openingPhoto ? (
@@ -2702,7 +2733,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2718,7 +2749,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "kamboja-bali" ? (
@@ -2733,7 +2764,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2749,7 +2780,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "mihrab-zamrud" ? (
@@ -2764,7 +2795,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2780,7 +2811,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "surat-sepia" ? (
@@ -2795,7 +2826,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2811,7 +2842,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "kapel-putih" ? (
@@ -2826,7 +2857,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2842,7 +2873,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "ilustrasi-berdua" ? (
@@ -2857,7 +2888,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2873,7 +2904,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "taman-sage" ? (
@@ -2888,7 +2919,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2904,7 +2935,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "noir-sinematik" ? (
@@ -2919,7 +2950,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2935,7 +2966,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "beludru-burgundy" ? (
@@ -2950,7 +2981,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2966,7 +2997,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "pastel-seoul" ? (
@@ -2981,7 +3012,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -2997,7 +3028,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "taman-kaca" ? (
@@ -3012,7 +3043,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3028,7 +3059,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "terakota-rustic" ? (
@@ -3043,7 +3074,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3059,7 +3090,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "pucuk-melayu" ? (
@@ -3074,7 +3105,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3090,7 +3121,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "songket-minang" ? (
@@ -3105,7 +3136,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3121,7 +3152,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "monogram-sakinah" ? (
@@ -3136,7 +3167,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={["Akad Nikah", "Walimah / Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3152,7 +3183,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "hong-emas" ? (
@@ -3167,7 +3198,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3183,7 +3214,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "ulos-danau" ? (
@@ -3198,7 +3229,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3214,7 +3245,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "priangan-teduh" ? (
@@ -3229,7 +3260,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3245,7 +3276,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "angin-samudra" ? (
@@ -3260,7 +3291,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3276,7 +3307,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : variant === "sogan-keraton" ? (
@@ -3291,7 +3322,7 @@ export default function InvitationEngine({
           quoteRef={quoteRef}
           greeting={greeting}
           intro={intro}
-          eventTitles={adat ? adat.eventTitles : ["Akad Nikah", "Resepsi"]}
+          eventTitles={resolvedCopy.eventTitles}
           monogramText={monogramText}
           copyText={copyText}
           downloadQris={downloadQris}
@@ -3307,7 +3338,7 @@ export default function InvitationEngine({
           wishMessage={wishMessage}
           setWishMessage={setWishMessage}
           submitRsvpAndWish={submitRsvpAndWish}
-          wishes={wishes}
+          wishes={displayedWishes}
           submitting={submitting}
         />
       ) : (
@@ -3320,7 +3351,7 @@ export default function InvitationEngine({
             </>
           ) : sakinah ? (
             <>
-              <p className={styles.eyebrow}>Bismillahirrahmanirrahim</p>
+              <p className={styles.eyebrow}>{resolvedCopy.greeting}</p>
               <IconicObject variant={variant} initialsText={monogramText} size="lg" />
               <h2 className={styles.heroNames}>{bride.shortName} &amp; {groom.shortName}</h2>
               <p className={styles.muted}>{data.event.day} · {data.event.displayDate} · {data.event.locationCity}</p>
@@ -3328,7 +3359,7 @@ export default function InvitationEngine({
           ) : (
             <>
               {adat && <TemplateOrnament variant={variant as SceneVariant} />}
-              <p className={styles.eyebrow}>{adat ? adat.coverEyebrow : "The Wedding Of"}</p>
+              <p className={styles.eyebrow}>{resolvedCopy.panelKind || (adat ? adat.coverEyebrow : "The Wedding Of")}</p>
               <h2 className={styles.heroNames}>{bride.shortName} <span className={styles.amp}>&amp;</span> {groom.shortName}</h2>
               {openingPhoto && (
                 <div className={styles.heroPhoto}>
@@ -3358,7 +3389,7 @@ export default function InvitationEngine({
 
         <section className={styles.section} data-reveal>
           <p className={styles.quote}>“{quoteText}”</p>
-          <p className={styles.eyebrow}>{quoteRef}</p>
+          {quoteRef && <p className={styles.eyebrow}>{quoteRef}</p>}
         </section>
 
         <section className={styles.section}>
@@ -3379,8 +3410,8 @@ export default function InvitationEngine({
           <p className={styles.eyebrow}>{titles.events[0]}</p>
           <h2 className={styles.sectionTitle}>{titles.events[1]}</h2>
           <div className={styles.eventGrid}>
-            {eventCard(adat ? adat.eventTitles[0] : sakinah ? "Akad Nikah" : "Akad", data.event.akad.time)}
-            {eventCard(adat ? adat.eventTitles[1] : sakinah ? "Walimah / Resepsi" : "Resepsi", data.event.resepsi.time)}
+            {eventCard(resolvedCopy.eventTitles[0], data.event.akad.time)}
+            {eventCard(resolvedCopy.eventTitles[1], data.event.resepsi.time)}
           </div>
           {data.event.livestream.url && (
             <div className={styles.liveCard} data-reveal>
@@ -3504,7 +3535,7 @@ export default function InvitationEngine({
             </button>
           </form>
           <div className={styles.wishList}>
-            {wishes.map((wish) => (
+            {displayedWishes.map((wish) => (
               <article className={styles.wishCard} key={wish.id}>
                 <div className={styles.wishAvatar} aria-hidden="true">
                   {(wish.name.trim().charAt(0) || "T").toUpperCase()}
@@ -3515,7 +3546,7 @@ export default function InvitationEngine({
                 </div>
               </article>
             ))}
-            {wishes.length === 0 && <p className={styles.muted}>Belum ada ucapan. Jadilah yang pertama memberi doa.</p>}
+            {displayedWishes.length === 0 && <p className={styles.muted}>Belum ada ucapan. Jadilah yang pertama memberi doa.</p>}
           </div>
         </section>
 

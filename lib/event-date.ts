@@ -147,11 +147,18 @@ export function withInvitationDefaults<T>(input: T): T {
       date: str(event.date),
       displayDate: str(event.displayDate),
       day: str(event.day),
+      coverEyebrow: str(event.coverEyebrow) || undefined,
       locationName: str(event.locationName),
       locationCity: str(event.locationCity),
       mapsUrl: str(event.mapsUrl),
-      akad: { time: str(rec(event.akad).time) },
-      resepsi: { time: str(rec(event.resepsi).time) },
+      akad: {
+        title: str(rec(event.akad).title) || undefined,
+        time: str(rec(event.akad).time),
+      },
+      resepsi: {
+        title: str(rec(event.resepsi).title) || undefined,
+        time: str(rec(event.resepsi).time),
+      },
       livestream: { time: str(rec(event.livestream).time), url: str(rec(event.livestream).url) },
     },
     media: {

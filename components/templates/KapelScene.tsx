@@ -41,6 +41,8 @@ export type KapelPhase = "cover" | "playing" | "settled";
 export interface KapelStageProps {
   phase: KapelPhase;
   eyebrow: string;
+  panelKind?: string;
+  coverEyebrow?: string;
   brideName: string;
   groomName: string;
   monogram: string;
@@ -650,7 +652,7 @@ export function KapelStage(props: KapelStageProps) {
               <span className={styles.pM1}>{monoFirst}</span>
               {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
             </p>
-            <p className={styles.pKind}>Pemberkatan Pernikahan</p>
+            <p className={styles.pKind}>{props.panelKind || "Pemberkatan Pernikahan"}</p>
             <h2
               ref={headingRef}
               tabIndex={-1}
@@ -727,7 +729,7 @@ export function KapelStage(props: KapelStageProps) {
               <span className={styles.m1}>{monoFirst}</span>
               <span className={styles.m2}>{monoSecond}</span>
             </p>
-            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p className={styles.coverKind}>{props.coverEyebrow || props.eyebrow}</p>
             <p
               className={styles.coverNames}
               style={{ "--coverNameSize": coverNameSize } as CSSProperties}

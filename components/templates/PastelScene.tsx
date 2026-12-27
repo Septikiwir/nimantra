@@ -41,6 +41,8 @@ export type PastelPhase = "cover" | "playing" | "settled";
 export interface PastelStageProps {
   phase: PastelPhase;
   eyebrow: string;
+  panelKind?: string;
+  coverEyebrow?: string;
   brideName: string;
   groomName: string;
   monogram: string;
@@ -646,7 +648,7 @@ export function PastelStage(props: PastelStageProps) {
               <span className={styles.pM1}>{monoFirst}</span>
               {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
             </p>
-            <p className={styles.pKind}>Undangan Pernikahan</p>
+            <p className={styles.pKind}>{props.panelKind || "Undangan Pernikahan"}</p>
             <h2
               ref={headingRef}
               tabIndex={-1}
@@ -723,7 +725,7 @@ export function PastelStage(props: PastelStageProps) {
               <span className={styles.m1}>{monoFirst}</span>
               <span className={styles.m2}>{monoSecond}</span>
             </p>
-            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p className={styles.coverKind}>{props.coverEyebrow || props.eyebrow}</p>
             <p
               className={styles.coverNames}
               style={{ "--coverNameSize": coverNameSize } as CSSProperties}

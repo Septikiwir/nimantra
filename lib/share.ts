@@ -7,19 +7,45 @@
  * hanya bisa dibaca pemilik lewat route server.
  */
 
+import { getReligionPreset, RELIGIOUS_PRESET_MAP } from "./religious-presets.ts";
+
 export const SHARE_NAME_MAX = 80;
 export const SHARE_BULK_MAX = 500;
 export const SHARE_TEMPLATE_MAX = 2000;
 
-export const DEFAULT_SHARE_TEMPLATE =
-  "Assalamu'alaikum Warahmatullahi Wabarakatuh.\n\n" +
-  "Kepada Yth. Bapak/Ibu/Saudara/i {nama}\n\n" +
-  "Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i " +
-  "untuk menghadiri acara pernikahan kami, {mempelai}.\n\n" +
-  "Undangan digital kami dapat dibuka melalui tautan berikut:\n{link}\n\n" +
-  "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila " +
-  "Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\n" +
-  "Wassalamu'alaikum Warahmatullahi Wabarakatuh.";
+function buildShareTemplate(opts: {
+  greeting: string;
+  openingLine: string;
+  closingGreeting: string;
+}): string {
+  return (
+    `${opts.greeting}\n\n` +
+    "Kepada Yth. Bapak/Ibu/Saudara/i {nama}\n\n" +
+    `${opts.openingLine} kami mengundang Bapak/Ibu/Saudara/i ` +
+    "untuk menghadiri acara pernikahan kami, {mempelai}.\n\n" +
+    "Undangan digital kami dapat dibuka melalui tautan berikut:\n{link}\n\n" +
+    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila " +
+    "Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\n" +
+    opts.closingGreeting
+  );
+}
+
+export const DEFAULT_SHARE_TEMPLATE = buildShareTemplate({
+  greeting: `${RELIGIOUS_PRESET_MAP.islam.greeting}.`,
+  openingLine: RELIGIOUS_PRESET_MAP.islam.shareOpeningLine,
+  closingGreeting: RELIGIOUS_PRESET_MAP.islam.closingGreeting,
+});
+
+/** Template default WhatsApp menyesuaikan agama undangan bila tersedia. */
+export function defaultShareTemplateForReligion(religion?: string | null): string {
+  const preset = getReligionPreset(religion);
+  if (!preset) return DEFAULT_SHARE_TEMPLATE;
+  return buildShareTemplate({
+    greeting: `${preset.greeting}.`,
+    openingLine: preset.shareOpeningLine,
+    closingGreeting: preset.closingGreeting,
+  });
+}
 
 /** Nama tamu dibersihkan: spasi rapi, tanpa karakter kontrol, maks 80. */
 export function cleanGuestName(value: unknown): string {
@@ -79,9 +105,13 @@ export function personalizedLink(
  */
 export function renderShareMessage(
   template: string,
-  values: { nama: string; link: string; mempelai: string }
+  values: { nama: string; link: string; mempelai: string },
+  religion?: string | null
 ): string {
-  const source = (template || DEFAULT_SHARE_TEMPLATE).slice(0, SHARE_TEMPLATE_MAX);
+  const source = (template || defaultShareTemplateForReligion(religion)).slice(
+    0,
+    SHARE_TEMPLATE_MAX
+  );
   let message = source
     .replaceAll("{nama}", values.nama)
     .replaceAll("{mempelai}", values.mempelai)

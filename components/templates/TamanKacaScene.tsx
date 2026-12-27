@@ -41,6 +41,8 @@ export type TamanKacaPhase = "cover" | "playing" | "settled";
 export interface TamanKacaStageProps {
   phase: TamanKacaPhase;
   eyebrow: string;
+  panelKind?: string;
+  coverEyebrow?: string;
   brideName: string;
   groomName: string;
   monogram: string;
@@ -640,7 +642,7 @@ export function TamanKacaStage(props: TamanKacaStageProps) {
               <span className={styles.pM1}>{monoFirst}</span>
               {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
             </p>
-            <p className={styles.pKind}>Taman Kaca</p>
+            <p className={styles.pKind}>{props.panelKind || "Taman Kaca"}</p>
             <h2
               ref={headingRef}
               tabIndex={-1}
@@ -717,7 +719,7 @@ export function TamanKacaStage(props: TamanKacaStageProps) {
               <span className={styles.m1}>{monoFirst}</span>
               <span className={styles.m2}>{monoSecond}</span>
             </p>
-            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p className={styles.coverKind}>{props.coverEyebrow || props.eyebrow}</p>
             <p
               className={styles.coverNames}
               style={{ "--coverNameSize": coverNameSize } as CSSProperties}

@@ -10,6 +10,8 @@ import { prepareUploadFile } from "@/lib/client-media";
 import { FormSection, AdvancedFields, RequiredMark } from "../../FormAccordion";
 import InvitationPreview from "../../InvitationPreview";
 import { templateLabel } from "@/lib/templates";
+import { isReligionKey, type ReligionKey } from "@/lib/religious-presets";
+import { ReligiousPresetPanel } from "../../ReligiousPresetPanel";
 import TemplateTierField from "../../TemplateTierField";
 import {
   MemberLimitBar,
@@ -39,14 +41,14 @@ type PersonContent = {
 type InvitationContent = {
   couple?: { bride?: PersonContent; groom?: PersonContent };
   event?: {
-    date?: string; displayDate?: string; day?: string; locationName?: string;
+    date?: string; displayDate?: string; day?: string; coverEyebrow?: string; locationName?: string;
     locationCity?: string; mapsUrl?: string;
-    akad?: { time?: string }; resepsi?: { time?: string };
+    akad?: { title?: string; time?: string }; resepsi?: { title?: string; time?: string };
     livestream?: { time?: string; url?: string };
   };
   media?: {
     music?: string; heroVideo?: string; logo?: string; galleryVideo?: string;
-    openingPhoto?: string; qrBannerPhoto?: string;
+    openingPhoto?: string; qrBannerPhoto?: string; religion?: ReligionKey;
     quote?: { text?: string; ref?: string; background?: string };
     greetingText?: string; introText?: string; ogImage?: string;
     gallery?: (string | { src: string; isLandscape: boolean })[];
@@ -140,14 +142,14 @@ export default function EditInvitationPage() {
 
   // Event Data
   const [event, setEvent] = useState({ 
-    date: "", displayDate: "", day: "", locationName: "", locationCity: "", mapsUrl: "",
-    akadTime: "", resepsiTime: "", livestreamTime: "", livestreamUrl: ""
+    date: "", displayDate: "", day: "", coverEyebrow: "", locationName: "", locationCity: "", mapsUrl: "",
+    akadTitle: "", akadTime: "", resepsiTitle: "", resepsiTime: "", livestreamTime: "", livestreamUrl: ""
   });
 
   // Media
   const [media, setMedia] = useState({
     music: "", heroVideo: "", logo: "", galleryVideo: "", openingPhoto: "",
-    qrBannerPhoto: "", quoteText: "", quoteRef: "", quoteBackground: "",
+    qrBannerPhoto: "", religion: "" as ReligionKey | "", quoteText: "", quoteRef: "", quoteBackground: "",
     greetingText: "", introText: "", ogImage: ""
   });
 
@@ -243,10 +245,13 @@ export default function EditInvitationPage() {
         date: ev.date || "", 
         displayDate: ev.displayDate || "", 
         day: ev.day || "", 
+        coverEyebrow: ev.coverEyebrow || "",
         locationName: ev.locationName || "", 
         locationCity: ev.locationCity || "", 
         mapsUrl: ev.mapsUrl || "", 
+        akadTitle: ev.akad?.title || "",
         akadTime: ev.akad?.time || "", 
+        resepsiTitle: ev.resepsi?.title || "",
         resepsiTime: ev.resepsi?.time || "", 
         livestreamTime: ev.livestream?.time || "", 
         livestreamUrl: ev.livestream?.url || "" 
@@ -260,6 +265,7 @@ export default function EditInvitationPage() {
         galleryVideo: m.galleryVideo || "", 
         openingPhoto: m.openingPhoto || "", 
         qrBannerPhoto: m.qrBannerPhoto || "", 
+        religion: isReligionKey(m.religion) ? m.religion : "",
         quoteText: m.quote?.text || "", 
         quoteRef: m.quote?.ref || "",
         quoteBackground: m.quote?.background || "",
@@ -448,11 +454,16 @@ export default function EditInvitationPage() {
         groom: { shortName: groom.shortName, fullName: groom.fullName, label: groom.label, parents: { father: groom.parentsFather, mother: groom.parentsMother }, instagram: { username: groom.igUser, url: `https://instagram.com/${groom.igUser.replace("@","")}` }, photo: groom.photo }
       },
       event: {
-        date: event.date, displayDate: event.displayDate, day: event.day, locationName: event.locationName, locationCity: event.locationCity, mapsUrl: event.mapsUrl,
-        akad: { time: event.akadTime }, resepsi: { time: event.resepsiTime }, livestream: { time: event.livestreamTime, url: event.livestreamUrl }
+        date: event.date, displayDate: event.displayDate, day: event.day,
+        ...(event.coverEyebrow.trim() ? { coverEyebrow: event.coverEyebrow.trim() } : {}),
+        locationName: event.locationName, locationCity: event.locationCity, mapsUrl: event.mapsUrl,
+        akad: { ...(event.akadTitle.trim() ? { title: event.akadTitle.trim() } : {}), time: event.akadTime },
+        resepsi: { ...(event.resepsiTitle.trim() ? { title: event.resepsiTitle.trim() } : {}), time: event.resepsiTime },
+        livestream: { time: event.livestreamTime, url: event.livestreamUrl }
       },
       media: {
         music: media.music, heroVideo: media.heroVideo, logo: media.logo, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto,
+        ...(media.religion ? { religion: media.religion } : {}),
         quote: { 
           text: media.quoteText, 
           ref: media.quoteRef,
@@ -555,8 +566,19 @@ export default function EditInvitationPage() {
       bride: { shortName: bride.shortName, fullName: bride.fullName, label: bride.label, parents: { father: bride.parentsFather, mother: bride.parentsMother }, instagram: { username: bride.igUser, url: `https://instagram.com/${bride.igUser.replace("@","")}` }, photo: bride.photo },
       groom: { shortName: groom.shortName, fullName: groom.fullName, label: groom.label, parents: { father: groom.parentsFather, mother: groom.parentsMother }, instagram: { username: groom.igUser, url: `https://instagram.com/${groom.igUser.replace("@","")}` }, photo: groom.photo }
     },
-    event: { date: event.date, displayDate: event.displayDate, day: event.day, locationName: event.locationName, locationCity: event.locationCity, mapsUrl: event.mapsUrl, akad: { time: event.akadTime }, resepsi: { time: event.resepsiTime }, livestream: { time: event.livestreamTime, url: event.livestreamUrl } },
-    media: { music: media.music, heroVideo: media.heroVideo, logo: media.logo, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto, quote: { text: media.quoteText, ref: media.quoteRef, background: media.quoteBackground }, greetingText: media.greetingText, introText: media.introText, ogImage: media.ogImage, story: stories, gallery: gallery },
+    event: {
+      date: event.date, displayDate: event.displayDate, day: event.day,
+      ...(event.coverEyebrow.trim() ? { coverEyebrow: event.coverEyebrow.trim() } : {}),
+      locationName: event.locationName, locationCity: event.locationCity, mapsUrl: event.mapsUrl,
+      akad: { ...(event.akadTitle.trim() ? { title: event.akadTitle.trim() } : {}), time: event.akadTime },
+      resepsi: { ...(event.resepsiTitle.trim() ? { title: event.resepsiTitle.trim() } : {}), time: event.resepsiTime },
+      livestream: { time: event.livestreamTime, url: event.livestreamUrl }
+    },
+    media: {
+      music: media.music, heroVideo: media.heroVideo, logo: media.logo, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto,
+      ...(media.religion ? { religion: media.religion } : {}),
+      quote: { text: media.quoteText, ref: media.quoteRef, background: media.quoteBackground }, greetingText: media.greetingText, introText: media.introText, ogImage: media.ogImage, story: stories, gallery: gallery
+    },
     payment: paymentCards.map((p, i) => ({ ...p, id: String(i), isQris: !!p.isQris, isAddress: !!p.isAddress })),
   };
 
@@ -679,8 +701,11 @@ export default function EditInvitationPage() {
               <div><label style={labelStyle}>Tautan Google Maps<input type="text" className="admin-input" value={event.mapsUrl || ""} onChange={e => setEvent({...event, mapsUrl: e.target.value})}  style={{ fontWeight: 400 }} /></label></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              <div><label style={labelStyle}>Akad<input type="text" className="admin-input" value={event.akadTime || ""} onChange={e => setEvent({...event, akadTime: e.target.value})}  style={{ fontWeight: 400 }} /></label></div>
-              <div><label style={labelStyle}>Resepsi<input type="text" className="admin-input" value={event.resepsiTime || ""} onChange={e => setEvent({...event, resepsiTime: e.target.value})}  style={{ fontWeight: 400 }} /></label></div>
+              <div><label style={labelStyle}>Judul Acara 1<input type="text" className="admin-input" placeholder="mis. Akad Nikah / Pemberkatan / Pawiwahan" value={event.akadTitle || ""} onChange={e => setEvent({...event, akadTitle: e.target.value})} style={{ fontWeight: 400 }} /></label></div>
+              <div><label style={labelStyle}>Waktu {event.akadTitle || "Akad / Pemberkatan"}<input type="text" className="admin-input" placeholder="mis. 08.00 WIB - Selesai" value={event.akadTime || ""} onChange={e => setEvent({...event, akadTime: e.target.value})}  style={{ fontWeight: 400 }} /></label></div>
+              <div><label style={labelStyle}>Judul Acara 2<input type="text" className="admin-input" placeholder="mis. Resepsi / Walimah" value={event.resepsiTitle || ""} onChange={e => setEvent({...event, resepsiTitle: e.target.value})} style={{ fontWeight: 400 }} /></label></div>
+              <div><label style={labelStyle}>Waktu {event.resepsiTitle || "Resepsi"}<input type="text" className="admin-input" placeholder="mis. 11.00 - 14.00 WIB" value={event.resepsiTime || ""} onChange={e => setEvent({...event, resepsiTime: e.target.value})}  style={{ fontWeight: 400 }} /></label></div>
+              <AdvancedFields><div><label style={labelStyle}>Label Pembuka Sampul<input type="text" className="admin-input" placeholder="mis. Walimatul 'Urs / Pemberkatan / Pawiwahan" value={event.coverEyebrow || ""} onChange={e => setEvent({...event, coverEyebrow: e.target.value})} style={{ fontWeight: 400 }} /></label></div></AdvancedFields>
               <AdvancedFields><div><label style={labelStyle}>Waktu Siaran Langsung<input type="text" className="admin-input" value={event.livestreamTime || ""} onChange={e => setEvent({...event, livestreamTime: e.target.value})}  style={{ fontWeight: 400 }} /></label></div></AdvancedFields>
               <AdvancedFields><div><label style={labelStyle}>Tautan Siaran Langsung<input type="text" className="admin-input" value={event.livestreamUrl || ""} onChange={e => setEvent({...event, livestreamUrl: e.target.value})}  style={{ fontWeight: 400 }} /></label></div></AdvancedFields>
             </div>
@@ -724,12 +749,34 @@ export default function EditInvitationPage() {
             </FormSection>
             <FormSection {...sectionProps("kutipan")} title="Kutipan & Teks">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-x-8 md:gap-y-5 admin-quote-grid">
+                <ReligiousPresetPanel
+                  template={template}
+                  media={{
+                    religion: media.religion,
+                    greetingText: media.greetingText,
+                    introText: media.introText,
+                    quoteText: media.quoteText,
+                    quoteRef: media.quoteRef,
+                  }}
+                  eventTitles={{
+                    akadTitle: event.akadTitle,
+                    resepsiTitle: event.resepsiTitle,
+                    coverEyebrow: event.coverEyebrow,
+                  }}
+                  onPatch={(nextMedia, nextEvent) => {
+                    setMedia((prev) => ({ ...prev, ...nextMedia }));
+                    if (nextEvent && Object.keys(nextEvent).length > 0) {
+                      setEvent((prev) => ({ ...prev, ...nextEvent }));
+                    }
+                    if (isMember) setDirty(true);
+                  }}
+                />
                 <div className="md:col-span-2">
-                  <label style={labelStyle}>Teks Salam<input type="text" className="admin-input" placeholder="mis. Assalamu'alaikum Wr. Wb." value={media.greetingText} onChange={e => setMedia({...media, greetingText: e.target.value})}  style={{ fontWeight: 400 }} /></label>
+                  <label style={labelStyle}>Teks Salam<input type="text" className="admin-input" placeholder="mis. Shalom / Om Swastyastu / Namo Buddhaya / Assalamu'alaikum" value={media.greetingText} onChange={e => setMedia({...media, greetingText: e.target.value})}  style={{ fontWeight: 400 }} /></label>
                   
                 </div>
                 <div className="md:col-span-2">
-                  <label style={labelStyle}>Teks Pengantar Undangan<textarea className="admin-input" style={{ fontWeight: 400, minHeight: "140px" }} placeholder="mis. Dengan memohon rahmat dan ridha Allah SWT..." value={media.introText} onChange={e => setMedia({...media, introText: e.target.value})} /></label>
+                  <label style={labelStyle}>Teks Pengantar Undangan<textarea className="admin-input" style={{ fontWeight: 400, minHeight: "140px" }} placeholder="Sesuaikan pengantar doa atau gunakan pilihan tradisi / agama di atas..." value={media.introText} onChange={e => setMedia({...media, introText: e.target.value})} /></label>
 
                 </div>
                 <div className="md:col-span-2">

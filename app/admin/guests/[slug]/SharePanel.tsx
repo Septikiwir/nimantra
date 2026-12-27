@@ -5,6 +5,7 @@ import { useDialog } from "@/lib/use-dialog";
 import { authHeaders } from "@/lib/client-auth";
 import {
   DEFAULT_SHARE_TEMPLATE,
+  defaultShareTemplateForReligion,
   personalizedLink,
   renderShareMessage,
   whatsappShareUrl,
@@ -33,17 +34,22 @@ export default function SharePanel({
   templateVersion,
   coupleNames,
   entitlementType,
+  religion = null,
   member = false,
 }: {
   slug: string;
   templateVersion: string | null;
   coupleNames: string;
   entitlementType: string | null;
+  religion?: string | null;
   /** Revamp Tahap D: toast kanan atas + cari/filter hanya di /dashboard. */
   member?: boolean;
 }) {
   const { showToast, toastNode } = useToast();
-  const [template, setTemplate] = useState(DEFAULT_SHARE_TEMPLATE);
+  const [activeReligion, setActiveReligion] = useState<string | null>(religion);
+  const [template, setTemplate] = useState(() =>
+    defaultShareTemplateForReligion(religion) || DEFAULT_SHARE_TEMPLATE
+  );
   const [guests, setGuests] = useState<ShareGuest[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -69,7 +75,11 @@ export default function SharePanel({
       );
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal memuat share");
-      setTemplate(payload.template || DEFAULT_SHARE_TEMPLATE);
+      const nextReligion = payload.religion ?? religion ?? null;
+      setActiveReligion(nextReligion);
+      setTemplate(
+        payload.template || defaultShareTemplateForReligion(nextReligion)
+      );
       setGuests(payload.guests || []);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal memuat share";
@@ -285,14 +295,25 @@ export default function SharePanel({
             value={template}
             onChange={(event) => setTemplate(event.target.value)}
           />
-          <button
-            className="admin-btn admin-btn-primary"
-            style={{ marginTop: 10 }}
-            disabled={busy !== null}
-            onClick={saveTemplate}
-          >
-            {busy === "template" ? "Menyimpan…" : "Simpan Template"}
-          </button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+            <button
+              className="admin-btn admin-btn-primary"
+              disabled={busy !== null}
+              onClick={saveTemplate}
+            >
+              {busy === "template" ? "Menyimpan…" : "Simpan Template"}
+            </button>
+            <button
+              type="button"
+              className="admin-btn admin-btn-ghost"
+              disabled={busy !== null}
+              onClick={() =>
+                setTemplate(defaultShareTemplateForReligion(activeReligion))
+              }
+            >
+              Pakai Template Default Agama
+            </button>
+          </div>
         </div>
       )}
 
@@ -415,11 +436,15 @@ export default function SharePanel({
         <ul className="admin-guest-list" style={{ marginTop: 16 }}>
           {shownGuests.map((guest) => {
             const link = linkFor(guest.name);
-            const message = renderShareMessage(template, {
-              nama: guest.name,
-              link,
-              mempelai: coupleNames,
-            });
+            const message = renderShareMessage(
+              template,
+              {
+                nama: guest.name,
+                link,
+                mempelai: coupleNames,
+              },
+              activeReligion
+            );
             return (
               <li key={guest.id}>
                 <span className="admin-guest-avatar" aria-hidden="true">

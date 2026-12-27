@@ -6,9 +6,11 @@ import { isUuid } from "@/lib/vendor-credit";
 import {
   DEFAULT_SHARE_TEMPLATE,
   cleanGuestName,
+  defaultShareTemplateForReligion,
   parseGuestNames,
   validateShareTemplate,
 } from "@/lib/share";
+import { isReligionKey } from "@/lib/religious-presets";
 
 /**
  * Share terpersonalisasi per undangan: template teks kiriman dan daftar
@@ -39,7 +41,7 @@ async function resolveInvitation(
   if (!slug) return { ok: false as const, status: 400, error: "Slug wajib diisi" };
   const { data: row, error } = await auth.supabase
     .from("invitations")
-    .select("id, slug, owner_id, deleted_at")
+    .select("id, slug, owner_id, deleted_at, content")
     .eq("slug", slug)
     .maybeSingle();
   if (error || !row || row.deleted_at) {
@@ -52,10 +54,17 @@ async function resolveInvitation(
     permission
   );
   if (!owned.ok) return { ok: false as const, status: owned.status, error: owned.error };
+  const rawReligion = (
+    row.content as { media?: { religion?: unknown } } | null
+  )?.media?.religion;
   return {
     ok: true as const,
     auth,
-    invitation: { id: row.id as string, slug: row.slug as string },
+    invitation: {
+      id: row.id as string,
+      slug: row.slug as string,
+      religion: isReligionKey(rawReligion) ? rawReligion : null,
+    },
     workspace: owned.workspace,
   };
 }
@@ -92,7 +101,11 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Gagal memuat daftar share" }, { status: 500 });
   }
   return NextResponse.json({
-    template: settings.data?.message_template || DEFAULT_SHARE_TEMPLATE,
+    template:
+      settings.data?.message_template ||
+      defaultShareTemplateForReligion(invitation.religion) ||
+      DEFAULT_SHARE_TEMPLATE,
+    religion: invitation.religion,
     guests: (guests.data || []).map((row) => ({
       id: row.id,
       name: row.name,

@@ -8,6 +8,8 @@
  * later; the shapes are identical, including story title/year.
  */
 
+import type { ReligionKey } from "./religious-presets.ts";
+
 export interface InvitationPerson {
   shortName: string;
   fullName: string;
@@ -43,11 +45,12 @@ export interface InvitationData {
     date: string;
     displayDate: string;
     day: string;
+    coverEyebrow?: string;
     locationName: string;
     locationCity: string;
     mapsUrl: string;
-    akad: { time: string };
-    resepsi: { time: string };
+    akad: { title?: string; time: string };
+    resepsi: { title?: string; time: string };
     livestream: { time: string; url: string };
   };
   media: {
@@ -58,6 +61,7 @@ export interface InvitationData {
     galleryVideo: string;
     paymentLogoLeft?: string;
     qrBannerPhoto?: string;
+    religion?: ReligionKey;
     quote?: { text: string; ref: string; background?: string };
     greetingText?: string;
     introText?: string;

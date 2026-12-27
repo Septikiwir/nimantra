@@ -23,6 +23,7 @@ type InvitationMeta = {
   templateVersion: string | null;
   entitlementType: string | null;
   packageCode: string | null;
+  religion?: string | null;
   coupleNames: string;
 } | null;
 
@@ -236,6 +237,7 @@ export default function GuestsPage() {
           templateVersion={invitationMeta.templateVersion}
           coupleNames={invitationMeta.coupleNames}
           entitlementType={invitationMeta.entitlementType}
+          religion={invitationMeta.religion}
         />
       )}
 
@@ -301,6 +303,7 @@ export default function GuestsPage() {
             templateVersion={invitationMeta.templateVersion}
             coupleNames={invitationMeta.coupleNames}
             entitlementType={invitationMeta.entitlementType}
+            religion={invitationMeta.religion}
             member
           />
         </div>

@@ -42,6 +42,8 @@ export type SuratPhase = "cover" | "playing" | "settled";
 export interface SuratStageProps {
   phase: SuratPhase;
   eyebrow: string;
+  panelKind?: string;
+  coverEyebrow?: string;
   brideName: string;
   groomName: string;
   monogram: string;
@@ -644,7 +646,7 @@ export function SuratStage(props: SuratStageProps) {
               <span className={styles.pM1}>{monoFirst}</span>
               {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
             </p>
-            <p className={styles.pKind}>Surat Undangan</p>
+            <p className={styles.pKind}>{props.panelKind || "Surat Undangan"}</p>
             <h2
               ref={headingRef}
               tabIndex={-1}
@@ -721,7 +723,7 @@ export function SuratStage(props: SuratStageProps) {
               <span className={styles.m1}>{monoFirst}</span>
               <span className={styles.m2}>{monoSecond}</span>
             </p>
-            <p className={styles.coverKind}>{props.eyebrow}</p>
+            <p className={styles.coverKind}>{props.coverEyebrow || props.eyebrow}</p>
             <p
               className={styles.coverNames}
               style={{ "--coverNameSize": coverNameSize } as CSSProperties}

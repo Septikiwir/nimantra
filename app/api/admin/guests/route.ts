@@ -6,6 +6,7 @@ import {
   writeWorkspaceAudit,
 } from "@/lib/server-workspace";
 import type { WorkspacePermission } from "@/lib/workspace-access";
+import { isReligionKey } from "@/lib/religious-presets";
 
 const LEGACY_SLUG = "fizah-hanif";
 
@@ -66,14 +67,14 @@ export async function GET(request: Request) {
       .select("template_version, content")
       .eq("id", owned.invitation.id)
       .maybeSingle();
-    const couple = (
-      detail?.content as {
-        couple?: {
-          bride?: { shortName?: string };
-          groom?: { shortName?: string };
-        };
-      } | null
-    )?.couple;
+    const contentObj = detail?.content as {
+      couple?: {
+        bride?: { shortName?: string };
+        groom?: { shortName?: string };
+      };
+      media?: { religion?: unknown };
+    } | null;
+    const couple = contentObj?.couple;
     invitationMeta = {
       id: owned.invitation.id,
       slug: owned.invitation.slug,
@@ -83,6 +84,9 @@ export async function GET(request: Request) {
       expiresAt: owned.invitation.expires_at ?? null,
       guestSubmissionsEnabled:
         owned.invitation.guest_submissions_enabled ?? null,
+      religion: isReligionKey(contentObj?.media?.religion)
+        ? contentObj.media.religion
+        : null,
       coupleNames:
         [couple?.bride?.shortName, couple?.groom?.shortName]
           .filter(Boolean)

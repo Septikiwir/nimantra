@@ -4,6 +4,7 @@ import React from "react";
 import "@/lib/template-fonts";
 import dynamic from "next/dynamic";
 import type { InvitationData } from "@/lib/invitation-data";
+import { isReligionKey } from "@/lib/religious-presets";
 import { TEMPLATE_TIER_LABEL, templateLabel, templateTier } from "@/lib/templates";
 import { useDialog } from "@/lib/use-dialog";
 
@@ -160,11 +161,18 @@ function withDefaults(content: PreviewContent): InvitationData {
       // inventing a date; the countdown still needs a future date.
       displayDate: c.event?.displayDate || (stored || displayIso ? derived.displayDate : "Tanggal"),
       day: c.event?.day || (stored || displayIso ? derived.day : "Hari"),
+      coverEyebrow: c.event?.coverEyebrow || undefined,
       locationName: c.event?.locationName || "Lokasi",
       locationCity: c.event?.locationCity || "Kota",
       mapsUrl: c.event?.mapsUrl || "",
-      akad: { time: c.event?.akad?.time || "Waktu Akad" },
-      resepsi: { time: c.event?.resepsi?.time || "Waktu Resepsi" },
+      akad: {
+        title: c.event?.akad?.title || undefined,
+        time: c.event?.akad?.time || "Waktu Acara 1",
+      },
+      resepsi: {
+        title: c.event?.resepsi?.title || undefined,
+        time: c.event?.resepsi?.time || "Waktu Acara 2",
+      },
       livestream: { time: c.event?.livestream?.time || "", url: c.event?.livestream?.url || "" },
     },
     media: {
@@ -174,13 +182,14 @@ function withDefaults(content: PreviewContent): InvitationData {
       openingPhoto: c.media?.openingPhoto || PHOTO_PREVIEW,
       galleryVideo: c.media?.galleryVideo || "",
       qrBannerPhoto: c.media?.qrBannerPhoto || "",
+      religion: isReligionKey(c.media?.religion) ? c.media.religion : undefined,
       quote: {
-        text: c.media?.quote?.text || "Kutipan",
-        ref: c.media?.quote?.ref || "Sumber Kutipan",
+        text: c.media?.quote?.text || (c.media?.religion ? "" : "Kutipan"),
+        ref: c.media?.quote?.ref || (c.media?.religion ? "" : "Sumber Kutipan"),
         background: c.media?.quote?.background || PHOTO_QUOTE,
       },
-      greetingText: c.media?.greetingText || "Salam Pembuka",
-      introText: c.media?.introText || "Teks Pembuka",
+      greetingText: c.media?.greetingText || (c.media?.religion ? "" : "Salam Pembuka"),
+      introText: c.media?.introText || (c.media?.religion ? "" : "Teks Pembuka"),
       ogImage: c.media?.ogImage || "",
       story,
       gallery,

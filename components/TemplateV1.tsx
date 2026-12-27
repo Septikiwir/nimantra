@@ -10,69 +10,12 @@ import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
 import BrandLogo from "@/components/BrandLogo";
 
+import type { InvitationData } from "@/lib/invitation-data";
+import { resolveInvitationCopy } from "@/lib/religious-presets";
+
 // --- TYPES -------------------------------------------------------------------
 
-export interface InvitationData {
-  couple: {
-    bride: {
-      shortName: string;
-      fullName: string;
-      label?: string;
-      parents: { father: string; mother: string };
-      instagram: { username: string; url: string };
-      photo: string;
-    };
-    groom: {
-      shortName: string;
-      fullName: string;
-      label?: string;
-      parents: { father: string; mother: string };
-      instagram: { username: string; url: string };
-      photo: string;
-    };
-  };
-  event: {
-    date: string;
-    displayDate: string;
-    day: string;
-    locationName: string;
-    locationCity: string;
-    mapsUrl: string;
-    akad: { time: string };
-    resepsi: { time: string };
-    livestream: { time: string; url: string };
-  };
-  media: {
-    music: string;
-    heroVideo: string;
-    logo: string;
-    openingPhoto?: string;
-    galleryVideo: string;
-    paymentLogoLeft?: string;
-    qrBannerPhoto?: string;
-    quote?: { text: string; ref: string; background?: string };
-    greetingText?: string;
-    introText?: string;
-    ogImage?: string;
-    story: { src: string; subtitle: string }[];
-    gallery: { src: string; isLandscape: boolean }[];
-  };
-  payment: {
-    id: string;
-    bank: string;
-    holderName: string;
-    accountNumber?: string;
-    isQris?: boolean;
-    isAddress?: boolean;
-    address?: string;
-    images?: {
-      qrisImage?: string;
-      chipImage?: string;
-      logo?: string;
-      logoLeft?: string;
-    };
-  }[];
-}
+export type { InvitationData };
 
 type CountdownState = {
   days: string;
@@ -328,6 +271,20 @@ function PaymentCard({ bank, holderName, logoUrl, isQris, qrisImage, chipImage, 
 
 export default function TemplateV1({ data: rawData, slug, preview = false, demo = false, previewOpened, onPreviewOpenedChange, coverOnly = false }: { data: InvitationData; slug: string; preview?: boolean; demo?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void; coverOnly?: boolean }) {
   const data = withInvitationDefaults(rawData);
+  const resolvedCopy = useMemo(
+    () =>
+      resolveInvitationCopy(data, {
+        coverEyebrow: "The Wedding Of",
+        eventTitles: ["Akad Nikah", "Resepsi"],
+        greeting: "Assalamu'alaikum Wr. Wb.",
+        intro:
+          "Dengan memohon Rahmat dan Ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan kami",
+        quote:
+          "Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan untukmu pasangan-pasangan dari jenismu sendiri...",
+        quoteRef: "QS. Ar-Rum : 21",
+      }),
+    [data]
+  );
   const weddingDate = useMemo(() => parseWeddingDate(data.event.date, data.event.akad.time), [data.event.date, data.event.akad.time]);
   const audioSrc = useMemo(() => {
     // Encode spaces and special characters like parentheses
@@ -711,7 +668,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
             <div className="reveal reveal-fade delay-1">
               {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", marginBottom: "1.5rem", objectFit: "contain" }} />)}
             </div>
-            <p className="wedding-of reveal reveal-up delay-2">The Wedding Of</p>
+            <p className="wedding-of reveal reveal-up delay-2">{data.event.coverEyebrow || "The Wedding Of"}</p>
             <h1 className="names reveal reveal-up delay-3">{data.couple.bride.shortName} <span className="amp">&amp;</span> {data.couple.groom.shortName}</h1>
             <p className="date reveal reveal-up delay-4">{data.event.day} · {data.event.displayDate}</p>
           </div>
@@ -739,16 +696,16 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
           {data.media.quote?.background && <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1 }} />}
           {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="430px" className="quote-flower reveal reveal-fade" style={{ objectFit: "contain", height: "auto", position: "relative", zIndex: 2 }} />)}
           <blockquote className="reveal reveal-up delay-1" style={{ position: "relative", zIndex: 2 }}>
-            <p className="quote-text">{data.media.quote?.text || "Dan diantara tanda-tanda kekuasaanNya ialah Dia menciptakan untukmu pasangan-pasangan dari jenismu sendiri..."}</p>
-            <footer className="quote-ref">{data.media.quote?.ref || "QS. Ar-Rum : 21"}</footer>
+            <p className="quote-text">{resolvedCopy.quoteText}</p>
+            {resolvedCopy.quoteRef && <footer className="quote-ref">{resolvedCopy.quoteRef}</footer>}
           </blockquote>
         </section>
 
         <section className="intro-section" style={{ padding: 0 }}>
           <article className="event-card reveal reveal-up delay-2" style={{ background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.15)", margin: "40px 24px", textAlign: "center" }}>
-            <p className="reveal reveal-up" style={{ color: "var(--gold)", fontSize: 22, fontFamily: "var(--font-heading)" }}>{data.media.greetingText || "Assalamu'alaikum Wr. Wb."}</p>
+            <p className="reveal reveal-up" style={{ color: "var(--gold)", fontSize: 22, fontFamily: "var(--font-heading)" }}>{resolvedCopy.greeting}</p>
             <div className="ornament-center reveal reveal-fade" style={{ margin: "10px 0" }}><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1 L9.5 6.5 L15 8 L9.5 9.5 L8 15 L6.5 9.5 L1 8 L6.5 6.5Z" fill="#B8923A" opacity="0.8" /></svg></div>
-            <p className="intro-lead reveal reveal-up delay-1" style={{ marginBottom: 0 }}>{data.media.introText || "Dengan memohon Rahmat dan Ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri pernikahan kami"}</p>
+            <p className="intro-lead reveal reveal-up delay-1" style={{ marginBottom: 0 }}>{resolvedCopy.intro}</p>
           </article>
 
           <div className="v4-card reveal reveal-scale">
@@ -782,12 +739,12 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
         <section className="event-section">
           <div className="section-heading reveal reveal-up"><span className="section-label">Waktu & Tempat</span><h2 className="section-title">Time & Place</h2></div>
           <article className="event-card reveal reveal-up delay-1">
-            <h3 className="event-name">Akad Nikah</h3>
+            <h3 className="event-name">{resolvedCopy.eventTitles[0]}</h3>
             <div className="event-details"><p className="event-day">{data.event.day}</p><p className="event-date-number reveal">{data.event.displayDate.split(" ")[0]}</p><p className="event-month">{data.event.displayDate.split(" ").slice(1).join(" ")}</p><p className="event-time">{data.event.akad.time}</p><p className="event-location-name">{data.event.locationName}</p><p className="event-location-city">{data.event.locationCity}</p></div>
             <a href={data.event.mapsUrl} target="_blank" className="event-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ marginRight: 6 }}><path d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><circle cx="12" cy="11" r="3" /></svg>Lihat Lokasi</a>
           </article>
           <article className="event-card reveal reveal-up delay-2">
-            <h3 className="event-name">Resepsi</h3>
+            <h3 className="event-name">{resolvedCopy.eventTitles[1]}</h3>
             <div className="event-details"><p className="event-day">{data.event.day}</p><p className="event-date-number reveal">{data.event.displayDate.split(" ")[0]}</p><p className="event-month">{data.event.displayDate.split(" ").slice(1).join(" ")}</p><p className="event-time">{data.event.resepsi.time}</p><p className="event-location-name">{data.event.locationName}</p><p className="event-location-city">{data.event.locationCity}</p></div>
             <a href={data.event.mapsUrl} target="_blank" className="event-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ marginRight: 6 }}><path d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><circle cx="12" cy="11" r="3" /></svg>Lihat Lokasi</a>
           </article>

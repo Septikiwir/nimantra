@@ -472,7 +472,7 @@ export function KapelBody({
           <RoseWindowMedallion className={styles.quoteRoseWm} />
           <span className={styles.quoteMark} aria-hidden="true">“</span>
           <p className={styles.quoteText}>{quoteText}</p>
-          <span className={styles.quoteBadge}>{quoteRef}</span>
+          {quoteRef ? <span className={styles.quoteBadge}>{quoteRef}</span> : null}
         </div>
       </section>
 
