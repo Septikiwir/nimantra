@@ -48,9 +48,9 @@ test("demo V1/V4 aset persis live, identitas dummy", () => {
   for (const marker of [
     'heroVideo: "/fizah-hanif/hero-video.mp4"',
     'galleryVideo: "/fizah-hanif/gallery-video.mp4"',
-    'music: "/fizah-hanif/music.mp3"',
+    'music: "/fizah-hanif/music.m4a"',
     'logo: "/fizah-hanif/logo_hanif.png"',
-    'openingPhoto: "/fizah-hanif/opening.JPG?v=2"',
+    'openingPhoto: "/fizah-hanif/opening.webp"',
     "/fizah-hanif/Fizah.webp",
     "/fizah-hanif/Hanif.webp",
     "/fizah-hanif/gallery/14.webp",

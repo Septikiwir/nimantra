@@ -1826,7 +1826,7 @@ main {
   position: absolute;
   inset: 0;
   background-color: var(--cream-dark);
-  background-image: url("/fizah-hanif/opening.JPG?v=2");
+  background-image: url("/fizah-hanif/opening.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

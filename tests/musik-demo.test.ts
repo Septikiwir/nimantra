@@ -11,7 +11,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 // tidak pernah membunyikan musik.
 test("demo publik punya trek musik dan engine membunyikannya setelah dibuka", () => {
   const catalog = read("app/CatalogPreview.tsx");
-  assert.match(catalog, /music: "\/fizah-hanif\/music\.mp3"/);
+  assert.match(catalog, /music: "\/fizah-hanif\/music\.m4a"/);
   assert.doesNotMatch(catalog, /media: spec\.media \?\? \{\s+music: "",/);
 
   const engine = read("components/templates/InvitationEngine.tsx");

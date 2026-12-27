@@ -118,7 +118,7 @@ const DUMMIES: Record<string, DummySpec> = {
     livestream: { time: "08.45 WIB", url: "https://www.instagram.com/" },
     palette: { sky: ["#eef4e6", "#c9dcbc"], sun: "#f4e3b2", hills: ["#a8c3a0", "#7d9f74", "#4c6b4f"], silhouette: "#2c4630", accent: "#d9a7b0" },
     photos: {
-      couple: "/fizah-hanif/opening.JPG?v=2",
+      couple: "/fizah-hanif/opening.webp",
       bride: "/fizah-hanif/Fizah.webp",
       groom: "/fizah-hanif/Hanif.webp",
       gallery: [
@@ -139,10 +139,10 @@ const DUMMIES: Record<string, DummySpec> = {
       ],
     },
     media: {
-      music: "/fizah-hanif/music.mp3",
+      music: "/fizah-hanif/music.m4a",
       heroVideo: "/fizah-hanif/hero-video.mp4",
       logo: "/fizah-hanif/logo_hanif.png",
-      openingPhoto: "/fizah-hanif/opening.JPG?v=2",
+      openingPhoto: "/fizah-hanif/opening.webp",
       galleryVideo: "/fizah-hanif/gallery-video.mp4",
       qrBannerPhoto: "",
       quote: {
@@ -185,7 +185,7 @@ const DUMMIES: Record<string, DummySpec> = {
         isQris: false,
         isAddress: false,
         address: "",
-        images: { logo: "/fizah-hanif/logo_hanif.png", chipImage: "/fizah-hanif/Qris1.jpeg" },
+        images: { logo: "/fizah-hanif/logo_hanif.png", chipImage: "/fizah-hanif/Qris1.jpg" },
       },
       {
         id: "demo-v1-alamat",
@@ -612,7 +612,7 @@ function dummyData(version: string): InvitationData {
   });
   // Media demo generik diisi dari demo V1; spec.photos/media V1/V4
   // tetap menang untuk demo V1/V4 sendiri.
-  const couple = spec.photos?.couple ?? "/fizah-hanif/opening.JPG?v=2";
+  const couple = spec.photos?.couple ?? "/fizah-hanif/opening.webp";
   const bride = spec.photos?.bride ?? "/fizah-hanif/Fizah.webp";
   const groom = spec.photos?.groom ?? "/fizah-hanif/Hanif.webp";
   const gallery = spec.media?.gallery ?? DEMO_V1_GALLERY;
@@ -653,7 +653,7 @@ function dummyData(version: string): InvitationData {
       // Trek demo publik: tanpa ini 20 template versi baru tidak
       // punya musik sama sekali di /demo. Kartu katalog tidak
       // mengunduhnya (audio tidak dirender di preview non-demo).
-      music: "/fizah-hanif/music.mp3",
+      music: "/fizah-hanif/music.m4a",
       heroVideo: noPhoto ? "" : "/fizah-hanif/hero-video.mp4",
       logo: "",
       openingPhoto: noPhoto ? "" : couple,
@@ -694,7 +694,7 @@ function dummyData(version: string): InvitationData {
         isQris: true,
         isAddress: false,
         address: "",
-        images: { qrisImage: "/fizah-hanif/Qris1.jpeg" },
+        images: { qrisImage: "/fizah-hanif/Qris1.jpg" },
       },
       {
         id: "catalog-preview-alamat",
@@ -735,10 +735,10 @@ export function getDemoFeatureSnapshot(): DemoFeatureSnapshot {
     coupleLabel: `${sogan.couple.bride.shortName} & ${sogan.couple.groom.shortName}`,
     event: sogan.event,
     payment,
-    qrisImage: v1.payment[0]?.images?.chipImage || "/fizah-hanif/Qris1.jpeg",
+    qrisImage: v1.payment[0]?.images?.chipImage || "/fizah-hanif/Qris1.jpg",
     story: sogan.media.story[0] ?? DEMO_V1_STORY[0],
     gallery: sogan.media.gallery.slice(0, 3),
-    music: sogan.media.music || "/fizah-hanif/music.mp3",
+    music: sogan.media.music || "/fizah-hanif/music.m4a",
     stats: { hadir: 12, tidak: 3 },
     wishes: [
       {

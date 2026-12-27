@@ -204,7 +204,7 @@ test("amplop digital cards omit KA waxSeal and style address 40% larger than wis
     const css = readFileSync(new URL(file, templatesDir), "utf8");
     const sharedRe = /\.giftValue,\r?\n\.giftAddress\s*\{[^}]*font-size:\s*19\.6px;[^}]*line-height:\s*1\.58;[^}]*color:\s*var\(--muted\);[^}]*overflow-wrap:\s*break-word;[^}]*\}/;
     assert.match(css, sharedRe, file);
-    assert.ok(!css.includes("tabular-nums;\n  color: var(--tinta);"), `${file} old giftValue should be replaced`);
+    assert.ok(!/\.giftValue[^{]*\{[^}]*tabular-nums/.test(css), `${file} old giftValue should be replaced`);
   }
 
   const engine = readFileSync(new URL("InvitationEngine.tsx", templatesDir), "utf8");

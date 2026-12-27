@@ -42,7 +42,7 @@ test("demo memainkan animasi, katalog/admin preview tetap statik", () => {
   assert.match(engine, /if \(!ta \|\| \(preview && !demo\)\) return;/);
   assert.match(engine, /data-demo=\{demo \? "true" : "false"\}/);
   const catalog = read("app/CatalogPreview.tsx");
-  assert.match(catalog, /renderTemplate\(v, data, opened, setOpened, true\)/);
+  assert.match(catalog, /renderTemplate\(v, data, opened, handleOpenedChange, true\)/);
   const css = read("components/templates/pilots.module.css");
   assert.match(css, /\[data-preview="true"\]:not\(\[data-demo="true"\]\) \.taStage \*/);
   assert.match(css, /\[data-demo="true"\] \.taStage \{ height: 100dvh;/);
