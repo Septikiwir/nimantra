@@ -13,6 +13,7 @@ import {
   type PageSeoEntry,
   type SeoPageKey,
 } from "./landing-content.ts";
+import { isPageIndexable, resolvePageSeo } from "./page-seo.ts";
 import { SITE_URL, toAbsoluteSiteUrl } from "./site-url.ts";
 import { CATALOG_CATEGORIES, CATALOG_CATEGORY_PRICE, TEMPLATES } from "./templates.ts";
 
@@ -89,8 +90,10 @@ export function evaluatePageSeo(entry: PageSeoEntry): PageSeoAuditResult {
       label: "Halaman diizinkan terindeks Google",
       passed: !entry.noIndex,
       detail: entry.noIndex
-        ? "Toggle noindex aktif — halaman disembunyikan dari mesin pencari & sitemap."
-        : "Aktif terindeks (`index, follow`) dan terdaftar di sitemap.xml.",
+        ? "Boleh tampil di hasil pencarian dimatikan — halaman disembunyikan dari mesin pencari & sitemap."
+        : entry.canonicalManual
+          ? "Tampil di pencarian, tetapi URL kanonis manual membuat halaman ini dianggap salinan alamat tersebut."
+          : `Aktif terindeks (index, ${entry.followLinks === false ? "nofollow" : "follow"}) dan terdaftar di sitemap.xml.`,
     },
   ];
 
@@ -112,19 +115,14 @@ export function evaluatePageSeo(entry: PageSeoEntry): PageSeoAuditResult {
   return { score, grade, checks };
 }
 
-/** Bentuk metadata Next.js lengkap (canonical + robots + Open Graph + Twitter). */
+/** Bentuk metadata Next.js lengkap dari resolver halaman satu sumber. */
 export function buildPageMetadata(
   content: LandingContent,
   pageKey: SeoPageKey,
   extras?: { keywords?: string[] }
 ): Metadata {
   const entry = content.pageSeo[pageKey];
-  const title = entry.title;
-  const description = entry.description;
-  const canonicalPath = entry.canonicalPath;
-  const ogTitle = entry.ogTitle || title;
-  const ogDescription = entry.ogDescription || description;
-  const ogImage = toAbsoluteSiteUrl(entry.ogImage || "/opengraph-image.jpg");
+  const seo = resolvePageSeo(content, pageKey);
   const keywords = Array.from(
     new Set(
       [
@@ -135,48 +133,44 @@ export function buildPageMetadata(
       ].filter(Boolean)
     )
   );
-
   return {
-    title,
-    description,
+    title: seo.metaTitle,
+    description: seo.metaDescription,
     keywords,
-    alternates: {
-      canonical: canonicalPath,
+    alternates: { canonical: seo.canonicalUrl },
+    robots: {
+      index: seo.showInSearch,
+      follow: seo.followLinks,
+      googleBot: {
+        index: seo.showInSearch,
+        follow: seo.followLinks,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
-    robots: entry.noIndex
-      ? { index: false, follow: false }
-      : {
-          index: true,
-          follow: true,
-          googleBot: {
-            index: true,
-            follow: true,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-            "max-video-preview": -1,
-          },
-        },
     openGraph: {
       type: "website",
-      url: canonicalPath,
-      title: ogTitle,
-      description: ogDescription,
+      url: seo.canonicalUrl,
+      title: seo.ogTitle,
+      description: seo.ogDescription,
       siteName: "Ulemika",
       locale: "id_ID",
       images: [
         {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: ogTitle,
+          url: seo.ogImageUrl,
+          ...(seo.ogImageWidth && seo.ogImageHeight
+            ? { width: seo.ogImageWidth, height: seo.ogImageHeight }
+            : {}),
+          alt: seo.ogTitle,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: ogTitle,
-      description: ogDescription,
-      images: [ogImage],
+      title: seo.ogTitle,
+      description: seo.ogDescription,
+      images: [seo.ogImageUrl],
     },
   };
 }
@@ -252,11 +246,11 @@ export function buildBreadcrumbSchema(
  * Schema `FAQPage` selalu dihasilkan dari daftar FAQ yang sama persis dengan
  * yang tampil pada halaman HTML agar isi visual & structured data identik.
  */
-export function buildFaqSchema(faqs: LandingFaq[]) {
+export function buildFaqSchema(faqs: LandingFaq[], pageUrl?: string) {
   const visibleFaqs = filterVisibleFaqs(faqs);
   return {
-    "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(pageUrl ? { "@id": `${pageUrl}#faq` } : {}),
     mainEntity: visibleFaqs.map((faq) => ({
       "@type": "Question",
       name: faq.question.trim(),
@@ -266,6 +260,116 @@ export function buildFaqSchema(faqs: LandingFaq[]) {
       },
     })),
   };
+}
+
+
+
+/** Node Blog indeks /blog; hanya artikel yang boleh tampil di pencarian. */
+export function buildBlogNode(content: LandingContent) {
+  return {
+    "@type": "Blog",
+    "@id": `${SITE_URL}/blog#blog`,
+    url: `${SITE_URL}/blog`,
+    name: "Blog & Panduan Ulemika",
+    description: content.blog.subtitle,
+    inLanguage: "id-ID",
+    publisher: { "@id": `${SITE_URL}#organization` },
+    blogPost: content.blog.articles
+      .map((article, idx) => ({ article, idx }))
+      .filter(({ article }) => isArticleIndexable(article))
+      .map(({ article, idx }) => {
+        const seo = resolveArticleSeo(article, idx);
+        return {
+          "@type": "Article",
+          headline: article.title,
+          description: seo.metaDescription,
+          url: seo.canonicalUrl,
+          datePublished: seo.datePublishedIso,
+          dateModified: seo.dateModifiedIso,
+          image: seo.ogImageUrl,
+          articleSection: article.category,
+        };
+      }),
+  };
+}
+
+export type PageJsonLdOptions = {
+  breadcrumb?: { name: string; path: string }[];
+  faqs?: LandingFaq[];
+  includeProduct?: boolean;
+  includeItemList?: boolean;
+  extraNodes?: Record<string, unknown>[];
+};
+
+/** ItemList tema yang tampil di katalog/contoh; URL demo tiap tema. */
+export function buildTemplateItemListSchema(content: LandingContent, pageUrl: string) {
+  return {
+    "@type": "ItemList",
+    "@id": `${pageUrl}#itemlist`,
+    name: "Tema Undangan Digital Ulemika",
+    numberOfItems: content.templates.length,
+    itemListElement: content.templates.map((tpl, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: tpl.name,
+      url: `${SITE_URL}/demo/${tpl.version}`,
+    })),
+  };
+}
+
+/**
+ * Satu blok JSON-LD @graph halaman website: Organization, WebSite,
+ * WebPage, BreadcrumbList, plus Product/ItemList/FAQPage sesuai halaman.
+ * Null bila halaman tidak boleh tampil di pencarian — halaman noindex
+ * tidak diberi schema promosi.
+ */
+export function buildPageJsonLd(
+  content: LandingContent,
+  pageKey: SeoPageKey,
+  options: PageJsonLdOptions = {}
+) {
+  const seo = resolvePageSeo(content, pageKey);
+  if (!seo.showInSearch) return null;
+  const breadcrumbItems =
+    options.breadcrumb ??
+    (pageKey === "landing"
+      ? [{ name: "Beranda", path: "/" }]
+      : [
+          { name: "Beranda", path: "/" },
+          { name: seo.metaTitle, path: content.pageSeo[pageKey].canonicalPath },
+        ]);
+  const breadcrumb = {
+    ...buildBreadcrumbSchema(breadcrumbItems),
+    "@id": `${seo.canonicalUrl}#breadcrumb`,
+    itemListElement: buildBreadcrumbSchema(breadcrumbItems).itemListElement.map(
+      (item, idx) =>
+        idx === breadcrumbItems.length - 1
+          ? { ...item, item: seo.canonicalUrl }
+          : item
+    ),
+  };
+  const graph: Record<string, unknown>[] = [
+    buildOrganizationSchema(content) as Record<string, unknown>,
+    buildWebSiteSchema() as Record<string, unknown>,
+    {
+      "@type": "WebPage",
+      "@id": `${seo.canonicalUrl}#webpage`,
+      url: seo.canonicalUrl,
+      name: seo.metaTitle,
+      description: seo.metaDescription,
+      isPartOf: { "@id": `${SITE_URL}#website` },
+      inLanguage: "id-ID",
+      breadcrumb: { "@id": `${seo.canonicalUrl}#breadcrumb` },
+    },
+    breadcrumb as Record<string, unknown>,
+  ];
+  if (options.includeProduct) graph.push(buildCatalogProductSchema(content) as Record<string, unknown>);
+  if (options.includeItemList) graph.push(buildTemplateItemListSchema(content, seo.canonicalUrl));
+  if (options.extraNodes) graph.push(...options.extraNodes);
+  if (options.faqs && filterVisibleFaqs(options.faqs).length > 0) {
+    graph.push(buildFaqSchema(options.faqs, seo.canonicalUrl) as Record<string, unknown>);
+  }
+  return { "@context": "https://schema.org", "@graph": graph };
 }
 
 export type PublicSitemapItem = {
@@ -308,10 +412,9 @@ export function buildPublicSitemapEntries(
 
   const staticRoutes: PublicSitemapItem[] = [];
   for (const def of coreDefs) {
-    const seo = content.pageSeo[def.key];
-    if (seo?.noIndex) continue;
+    if (!isPageIndexable(content, def.key)) continue;
     staticRoutes.push({
-      url: toAbsoluteSiteUrl(seo?.canonicalPath || "/"),
+      url: resolvePageSeo(content, def.key).canonicalUrl,
       lastModified: cmsDate,
       changeFrequency: def.changeFrequency,
       priority: def.priority,

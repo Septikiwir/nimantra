@@ -19,10 +19,9 @@ import { isArticleIndexable, resolveArticleSeo } from "@/lib/article-seo";
 import { BLOG_FAQS } from "@/lib/page-faqs";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
-  buildBreadcrumbSchema,
-  buildOrganizationSchema,
+  buildBlogNode,
+  buildPageJsonLd,
   buildPageMetadata,
-  buildWebSiteSchema,
 } from "@/lib/seo-schema";
 
 export const revalidate = 60;
@@ -46,55 +45,25 @@ export default async function BlogPage() {
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
   const [featured, ...rest] = blog.articles;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      buildOrganizationSchema(content),
-      buildWebSiteSchema(),
-      {
-        "@type": "Blog",
-        "@id": `${SITE_URL}/blog#blog`,
-        url: `${SITE_URL}/blog`,
-        name: "Blog & Panduan Ulemika",
-        description: blog.subtitle,
-        inLanguage: "id-ID",
-        publisher: {
-          "@type": "Organization",
-          name: "Ulemika",
-          url: SITE_URL,
-        },
-        blogPost: blog.articles
-          .map((article, idx) => ({ article, idx }))
-          .filter(({ article }) => isArticleIndexable(article))
-          .map(({ article, idx }) => {
-            const seo = resolveArticleSeo(article, idx);
-            return {
-              "@type": "Article",
-              headline: article.title,
-              description: seo.metaDescription,
-              url: seo.canonicalUrl,
-              datePublished: seo.datePublishedIso,
-              dateModified: seo.dateModifiedIso,
-              image: seo.ogImageUrl,
-              articleSection: article.category,
-            };
-          }),
-      },
-      buildBreadcrumbSchema([
-        { name: "Beranda", path: "/" },
-        { name: "Blog", path: "/blog" },
-      ]),
+  const jsonLd = buildPageJsonLd(content, "blog", {
+    faqs: BLOG_FAQS,
+    extraNodes: [buildBlogNode(content)],
+    breadcrumb: [
+      { name: "Beranda", path: "/" },
+      { name: "Blog", path: "/blog" },
     ],
-  };
+  });
 
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-        />
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+          />
+        )}
 
         <section className={styles.subpageHeader}>
           <div className={styles.container}>
@@ -213,6 +182,7 @@ export default async function BlogPage() {
         </section>
 
         <LandingFaqSection
+          includeSchema={false}
           id="faq-panduan"
           surface="beige"
           eyebrow="FAQ Panduan & Persiapan"

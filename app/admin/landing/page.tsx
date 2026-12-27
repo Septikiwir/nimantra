@@ -1709,13 +1709,15 @@ function LandingCmsPageInner() {
           open={isSectionOpen("landing-seo")}
           onToggle={() => toggleSection("landing-seo")}
           title="5. Meta & Google (Beranda)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.landing).score}/100`}
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.landing).score}/100${content.pageSeo.landing.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, Open Graph, serta status indeks beranda utama."
         >
           <PageSeoPanel
             pageKey="landing"
             value={content.pageSeo.landing}
-            autoSchemaSummary="Schema otomatis aktif di Beranda: Organization, WebSite, Product + 4 Offer kategori harga katalog, dan FAQPage."
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, landing: nextSeo })
             }
@@ -1943,6 +1945,28 @@ function LandingCmsPageInner() {
           )}
         </Section>
 
+        <Section
+          id="katalog-seo"
+          show={activePage === "katalog"}
+          collapsible
+          open={isSectionOpen("katalog-seo")}
+          onToggle={() => toggleSection("katalog-seo")}
+          title="Meta & Google (Katalog)"
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.katalog).score}/100${content.pageSeo.katalog.noIndex ? " · Tidak tampil di Google" : ""}`}
+          description="Atur Meta Title, Deskripsi, tampilan saat dibagikan, serta status indeks halaman /katalog."
+        >
+          <PageSeoPanel
+            pageKey="katalog"
+            value={content.pageSeo.katalog}
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
+            onChange={(nextSeo) =>
+              patch("pageSeo", { ...content.pageSeo, katalog: nextSeo })
+            }
+          />
+        </Section>
+
         {/* ═══ PAGE: HARGA (/harga) ═══ */}
         <Section
           id="harga-copy"
@@ -2107,13 +2131,15 @@ function LandingCmsPageInner() {
           open={isSectionOpen("harga-seo")}
           onToggle={() => toggleSection("harga-seo")}
           title="3. Meta & Google (/harga)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.harga).score}/100`}
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.harga).score}/100${content.pageSeo.harga.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, Open Graph, serta status indeks halaman /harga."
         >
           <PageSeoPanel
             pageKey="harga"
             value={content.pageSeo.harga}
-            autoSchemaSummary="Schema otomatis aktif di /harga: Organization, WebSite, Product + 4 Offer kategori harga, BreadcrumbList, dan FAQPage."
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, harga: nextSeo })
             }
@@ -2163,13 +2189,15 @@ function LandingCmsPageInner() {
           open={isSectionOpen("contoh-seo")}
           onToggle={() => toggleSection("contoh-seo")}
           title="2. Meta & Google (/contoh)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.contoh).score}/100`}
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.contoh).score}/100${content.pageSeo.contoh.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, Open Graph, serta status indeks halaman /contoh."
         >
           <PageSeoPanel
             pageKey="contoh"
             value={content.pageSeo.contoh}
-            autoSchemaSummary="Schema otomatis aktif di /contoh: Organization, WebSite, Product + 4 Offer, dan BreadcrumbList. Semua URL /demo/<template> terindeks otomatis."
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, contoh: nextSeo })
             }
@@ -2878,13 +2906,15 @@ function LandingCmsPageInner() {
           open={isSectionOpen("vendor-seo")}
           onToggle={() => toggleSection("vendor-seo")}
           title="6. Meta & Google (Vendor)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.vendor).score}/100`}
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.vendor).score}/100${content.pageSeo.vendor.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, dan pratinjau share untuk halaman /vendor."
         >
           <PageSeoPanel
             pageKey="vendor"
             value={content.pageSeo.vendor}
-            autoSchemaSummary="Schema otomatis aktif di /vendor: Organization, WebSite, BreadcrumbList, dan FAQPage Mitra."
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, vendor: nextSeo })
             }
@@ -2935,13 +2965,15 @@ function LandingCmsPageInner() {
           open={isSectionOpen("blog-seo")}
           onToggle={() => toggleSection("blog-seo")}
           title="2. Meta & Google (Halaman Daftar Blog)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.blog).score}/100`}
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.blog).score}/100${content.pageSeo.blog.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Pengaturan SEO untuk indeks utama /blog (SEO tiap artikel tetap diatur di dalam masing-masing editor artikel)."
         >
           <PageSeoPanel
             pageKey="blog"
             value={content.pageSeo.blog}
-            autoSchemaSummary="Schema otomatis aktif di /blog: Organization, WebSite, Blog, BlogPosting per artikel, BreadcrumbList, dan FAQPage."
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, blog: nextSeo })
             }
@@ -3138,13 +3170,15 @@ function LandingCmsPageInner() {
           open={isSectionOpen("about-seo")}
           onToggle={() => toggleSection("about-seo")}
           title="4. Meta & Google (About Us)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.about).score}/100`}
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.about).score}/100${content.pageSeo.about.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, dan Open Graph untuk halaman /about-us."
         >
           <PageSeoPanel
             pageKey="about"
             value={content.pageSeo.about}
-            autoSchemaSummary="Schema otomatis aktif di /about-us: Organization, WebSite, BreadcrumbList, dan FAQPage."
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, about: nextSeo })
             }
@@ -3185,13 +3219,15 @@ function LandingCmsPageInner() {
           open={isSectionOpen("contact-seo")}
           onToggle={() => toggleSection("contact-seo")}
           title="Meta & Google (Contact Us)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.contact).score}/100`}
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.contact).score}/100${content.pageSeo.contact.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, dan Open Graph untuk halaman /contact-us."
         >
           <PageSeoPanel
             pageKey="contact"
             value={content.pageSeo.contact}
-            autoSchemaSummary="Schema otomatis aktif di /contact-us: Organization (ContactPoint), WebSite, BreadcrumbList, dan FAQPage."
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, contact: nextSeo })
             }
@@ -3239,6 +3275,26 @@ function LandingCmsPageInner() {
                 patch("contact", { ...content.contact, tiktok: v })
               }
               placeholder="https://www.tiktok.com/@ulemika.id"
+            />
+            <Field
+              label="Facebook"
+              optional
+              value={content.contact.facebook}
+              onChange={(v) =>
+                patch("contact", { ...content.contact, facebook: v })
+              }
+              placeholder="https://www.facebook.com/ulemika.id"
+              helper="Kosongkan bila belum ada; hanya terisi yang masuk schema Organization."
+            />
+            <Field
+              label="YouTube"
+              optional
+              value={content.contact.youtube}
+              onChange={(v) =>
+                patch("contact", { ...content.contact, youtube: v })
+              }
+              placeholder="https://www.youtube.com/@ulemika.id"
+              helper="Kosongkan bila belum ada; hanya terisi yang masuk schema Organization."
             />
             <Field
               label="Alamat"

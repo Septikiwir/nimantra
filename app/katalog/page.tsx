@@ -12,11 +12,8 @@ import { KATALOG_FAQS } from "@/lib/page-faqs";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
-  buildBreadcrumbSchema,
-  buildCatalogProductSchema,
-  buildOrganizationSchema,
+  buildPageJsonLd,
   buildPageMetadata,
-  buildWebSiteSchema,
   serializeJsonLd,
 } from "@/lib/seo-schema";
 
@@ -30,27 +27,26 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function KatalogPage() {
   const content = await loadLandingContent();
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      buildOrganizationSchema(content),
-      buildWebSiteSchema(),
-      buildCatalogProductSchema(content),
-      buildBreadcrumbSchema([
-        { name: "Beranda", path: "/" },
-        { name: "Katalog", path: "/katalog" },
-      ]),
+  const jsonLd = buildPageJsonLd(content, "katalog", {
+    includeProduct: true,
+    includeItemList: true,
+    faqs: KATALOG_FAQS,
+    breadcrumb: [
+      { name: "Beranda", path: "/" },
+      { name: "Katalog", path: "/katalog" },
     ],
-  };
+  });
 
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-        />
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+          />
+        )}
         <section className={styles.subpageHeader}>
           <div className={styles.container}>
             <p className={styles.eyebrow}>
@@ -86,6 +82,7 @@ export default async function KatalogPage() {
         </section>
 
         <LandingFaqSection
+          includeSchema={false}
           id="faq-katalog"
           surface="beige"
           eyebrow="FAQ Katalog"

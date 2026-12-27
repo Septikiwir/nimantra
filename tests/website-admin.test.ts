@@ -208,7 +208,7 @@ test("route server dan UI admin menegakkan batas akses website_admin", () => {
   assert.match(usersPage, /<option value="website_admin">/);
   assert.match(usersPage, /Jadikan Admin Website/);
 
-  const adminLayout = read("app/admin/layout.tsx");
+  const adminLayout = read("app/admin/AdminLayoutClient.tsx");
   assert.match(adminLayout, /Admin Website/);
   assert.match(adminLayout, /canSeeAdminPath/);
 });

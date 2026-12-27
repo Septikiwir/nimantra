@@ -14,6 +14,7 @@ import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
   buildBreadcrumbSchema,
   buildCatalogProductSchema,
+  buildFaqSchema,
   buildOrganizationSchema,
   buildWebSiteSchema,
   serializeJsonLd,
@@ -51,10 +52,10 @@ export async function generateMetadata({
       title: adatPage.metaTitle,
       description: adatPage.metaDescription,
       url: `/${adatPage.slug}`,
-      type: "article",
+      type: "website",
       locale: "id_ID",
       siteName: "Ulemika",
-      images: [{ url: ogImage, alt: adatPage.title }],
+      images: [{ url: ogImage, width: 840, height: 473, alt: adatPage.title }],
     },
     twitter: {
       card: "summary_large_image",
@@ -92,17 +93,48 @@ export default async function AdatLandingPage({
     (p) => p.published && p.slug !== adatPage.slug
   );
 
+  // Keputusan eksplisit Fase 2: halaman adat terbit tampil di pencarian
+  // (index, follow) dan masuk sitemap; nonaktif = tidak dirender sama sekali.
+  const adatUrl = toAbsoluteSiteUrl(`/${adatPage.slug}`);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       buildOrganizationSchema(content),
       buildWebSiteSchema(),
+      {
+        "@type": "WebPage",
+        "@id": `${adatUrl}#webpage`,
+        url: adatUrl,
+        name: adatPage.metaTitle,
+        description: adatPage.metaDescription,
+        isPartOf: { "@id": `${toAbsoluteSiteUrl("/")}#website` },
+        inLanguage: "id-ID",
+        breadcrumb: { "@id": `${adatUrl}#breadcrumb` },
+      },
+      {
+        ...buildBreadcrumbSchema([
+          { name: "Beranda", path: "/" },
+          { name: "Contoh Undangan", path: "/contoh" },
+          { name: adatPage.region, path: `/${adatPage.slug}` },
+        ]),
+        "@id": `${adatUrl}#breadcrumb`,
+      },
       buildCatalogProductSchema(content),
-      buildBreadcrumbSchema([
-        { name: "Beranda", path: "/" },
-        { name: "Contoh Undangan", path: "/contoh" },
-        { name: adatPage.region, path: `/${adatPage.slug}` },
-      ]),
+      {
+        "@type": "ItemList",
+        "@id": `${adatUrl}#itemlist`,
+        name: `Demo tema ${displayName}`,
+        numberOfItems: 1,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: displayName,
+            url: toAbsoluteSiteUrl(`/demo/${adatPage.templateId}`),
+          },
+        ],
+      },
+      ...(adatPage.faqs.length > 0 ? [buildFaqSchema(adatPage.faqs, adatUrl)] : []),
     ],
   };
 
@@ -312,7 +344,7 @@ export default async function AdatLandingPage({
           whatsappMessage={`Halo Ulemika, saya ingin memesan undangan ${adatPage.region} dengan template ${displayName}.`}
           faqs={adatPage.faqs}
           showTabs={false}
-          includeSchema={true}
+          includeSchema={false}
         />
 
         <LandingCta content={content} />

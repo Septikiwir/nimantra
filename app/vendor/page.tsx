@@ -15,10 +15,8 @@ import { publicSignupEnabled } from "@/lib/onboarding";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
-  buildBreadcrumbSchema,
-  buildOrganizationSchema,
+  buildPageJsonLd,
   buildPageMetadata,
-  buildWebSiteSchema,
   serializeJsonLd,
 } from "@/lib/seo-schema";
 
@@ -94,17 +92,13 @@ export default async function VendorPage() {
   const content = await loadLandingContent();
   const partner = content.partner;
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      buildOrganizationSchema(content),
-      buildWebSiteSchema(),
-      buildBreadcrumbSchema([
-        { name: "Beranda", path: "/" },
-        { name: "Vendor & Reseller", path: "/vendor" },
-      ]),
+  const jsonLd = buildPageJsonLd(content, "vendor", {
+    faqs: partner.faqs,
+    breadcrumb: [
+      { name: "Beranda", path: "/" },
+      { name: "Vendor & Reseller", path: "/vendor" },
     ],
-  };
+  });
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
         "Halo Ulemika, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital."
@@ -115,10 +109,12 @@ export default async function VendorPage() {
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-        />
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+          />
+        )}
         <section className={styles.heroBlue}>
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>
@@ -418,6 +414,7 @@ export default async function VendorPage() {
         </section>
 
         <LandingFaqSection
+          includeSchema={false}
           id="faq-kemitraan"
           surface="white"
           eyebrow="FAQ Kemitraan"

@@ -6,6 +6,7 @@ import {
   normalizeLandingContent,
 } from "@/lib/landing-content";
 import { indexingChangeError } from "@/lib/article-seo";
+import { pageIndexingChangeError } from "@/lib/page-seo";
 import { normalizePreviewPath } from "@/lib/landing-versions";
 
 const MAX_BODY_BYTES = 200_000;
@@ -74,11 +75,9 @@ export async function POST(request: Request) {
         : publishedRow.data?.content
           ? normalizeLandingContent(publishedRow.data.content)
           : DEFAULT_LANDING_CONTENT;
-      const indexingError = indexingChangeError(
-        auth.account.role,
-        baseline.blog.articles,
-        normalized.blog.articles
-      );
+      const indexingError =
+        indexingChangeError(auth.account.role, baseline.blog.articles, normalized.blog.articles) ??
+        pageIndexingChangeError(auth.account.role, baseline, normalized);
       if (indexingError) {
         return NextResponse.json({ error: indexingError }, { status: 403 });
       }

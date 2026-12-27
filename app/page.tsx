@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import LandingClient from "./LandingClient";
 import { loadLandingContent } from "@/lib/landing-server";
 import {
-  buildCatalogProductSchema,
-  buildOrganizationSchema,
+  buildPageJsonLd,
   buildPageMetadata,
-  buildWebSiteSchema,
   serializeJsonLd,
 } from "@/lib/seo-schema";
 
@@ -19,21 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const content = await loadLandingContent();
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      buildOrganizationSchema(content),
-      buildWebSiteSchema(),
-      buildCatalogProductSchema(content),
-    ],
-  };
+  const jsonLd = buildPageJsonLd(content, "landing", {
+    includeProduct: true,
+    faqs: content.faqs,
+  });
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
+      )}
       <LandingClient content={content} />
     </>
   );

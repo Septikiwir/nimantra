@@ -27,7 +27,7 @@ test("admin.css menggunakan palet dan tipografi Ulemika tanpa token emerald lama
 
 test("komponen admin dan login bebas dari kelas dan warna emerald lama", () => {
   const files = [
-    "app/admin/layout.tsx",
+    "app/admin/AdminLayoutClient.tsx",
     "app/admin/page.tsx",
     "app/admin/login/page.tsx",
     "app/login/LoginForm.tsx",
@@ -71,7 +71,7 @@ test("halaman pengguna dan kiriman masuk menggunakan .admin-page-head yang konsi
 });
 
 test("sidebar admin dikelompokkan rapi dan memuat pintasan langsung per halaman Konten Website", () => {
-  const layout = readRepoFile("app/admin/layout.tsx");
+  const layout = readRepoFile("app/admin/AdminLayoutClient.tsx");
   const css = readRepoFile("app/admin/admin.css");
 
   assert.deepEqual(

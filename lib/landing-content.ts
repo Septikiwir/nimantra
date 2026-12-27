@@ -14,7 +14,7 @@
  * 2026-12-26 dan menjadi default; CMS tetap dapat menggantinya.
  */
 
-import { validateCanonicalManual } from "./article-seo.ts";
+import { validateCanonicalManual, validatePageCanonicalManual } from "./article-seo.ts";
 import { isAllowedCmsImageUrl, sanitizeCmsBodyImages } from "./blog-seo.ts";
 import {
   CATALOG_CATEGORIES,
@@ -127,6 +127,10 @@ export type PageSeoEntry = {
   ogDescription: string;
   ogImage: string;
   noIndex: boolean;
+  /** Fase 2: toggle ikuti tautan terpisah; true = follow. */
+  followLinks: boolean;
+  /** Fase 2: kosong = kanonis otomatis URL sendiri. */
+  canonicalManual: string;
 };
 
 export const CORE_PAGE_CANONICAL: Record<SeoPageKey, string> = {
@@ -242,6 +246,8 @@ export type LandingContent = {
     email: string;
     instagram: string;
     tiktok: string;
+    facebook: string;
+    youtube: string;
     address: string;
     hours: string;
   };
@@ -644,6 +650,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     email: "",
     instagram: OFFICIAL_INSTAGRAM_URL,
     tiktok: OFFICIAL_TIKTOK_URL,
+    facebook: "",
+    youtube: "",
     address: "",
     hours: "Senin–Sabtu · 09.00–21.00 WIB",
   },
@@ -905,6 +913,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "22 desain adat Nusantara & modern dengan fitur RSVP, ucapan tamu, peta lokasi, dan amplop QRIS. Dibuatkan 1–2 hari kerja.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
     },
     katalog: {
       focusKeyword: "katalog undangan digital",
@@ -917,6 +927,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Saring tema Minimalis, Adat, Mewah, dan Sinematik Video beserta harga seragam mulai Rp99.000 dan demo interaktif.",
       ogImage: "/categories/adat-nusantara.jpg",
       noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
     },
     vendor: {
       focusKeyword: "vendor undangan digital",
@@ -929,6 +941,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Dua jalur kemitraan fleksibel untuk WO, fotografer, MUA, dan reseller undangan digital. Komisi 20% atau kredit mandiri 12 bulan.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
     },
     blog: {
       focusKeyword: "panduan undangan digital",
@@ -941,6 +955,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Artikel praktis seputar persiapan data, pemilihan desain, dan pengiriman tautan undangan digital ke tamu.",
       ogImage: "/categories/modern-minimalis.jpg",
       noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
     },
     about: {
       focusKeyword: "tentang ulemika",
@@ -953,6 +969,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Dibuatkan oleh tim desain hingga siap disebar: cek nama gelar, peta Google Maps, RSVP, dan amplop QRIS.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
     },
     contact: {
       focusKeyword: "hubungi ulemika",
@@ -965,6 +983,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Tanyakan tema yang cocok untuk konsep acaramu lewat WhatsApp maupun formulir singkat Ulemika.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
     },
     harga: {
       focusKeyword: "harga undangan digital",
@@ -977,6 +997,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Bandingkan 4 kategori harga tema mulai Rp99.000, sudah termasuk pembuatan oleh tim, RSVP, dan amplop QRIS.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
     },
     contoh: {
       focusKeyword: "contoh undangan digital",
@@ -989,6 +1011,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         "Uji langsung undangan contoh di ponsel: sampul, nama tamu personal, jadwal, Google Maps, RSVP, dan amplop digital.",
       ogImage: "/categories/adat-nusantara.jpg",
       noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
     },
   },
   pricingPage: {
@@ -1718,6 +1742,8 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       email: cleanText(contact.email, d.contact.email, 160),
       instagram: cleanUrl(contact.instagram, d.contact.instagram) || d.contact.instagram,
       tiktok: cleanUrl(contact.tiktok, d.contact.tiktok) || d.contact.tiktok,
+      facebook: cleanUrl(contact.facebook, ""),
+      youtube: cleanUrl(contact.youtube, ""),
       address: cleanText(contact.address, d.contact.address, 300),
       hours: cleanText(contact.hours, d.contact.hours, 160),
     },
@@ -1900,6 +1926,11 @@ export function normalizeLandingContent(input: unknown): LandingContent {
               : isAllowedCmsImageUrl(rawOgImg)
                 ? rawOgImg
                 : fallback.ogImage;
+        const noIndex = entry.noIndex === true;
+        const canonicalCheck = validatePageCanonicalManual(
+          cleanText(entry.canonicalManual, "", 500),
+          CORE_PAGE_CANONICAL[key]
+        );
         out[key] = {
           focusKeyword: cleanText(entry.focusKeyword, fallback.focusKeyword, 100),
           title: cleanText(entry.title, fallback.title, 120) || fallback.title,
@@ -1909,7 +1940,12 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           ogTitle: cleanText(entry.ogTitle, fallback.ogTitle, 120),
           ogDescription: cleanText(entry.ogDescription, fallback.ogDescription, 240),
           ogImage: safeOgImg,
-          noIndex: entry.noIndex === true,
+          noIndex,
+          followLinks: entry.followLinks !== false,
+          // Kanonis manual tidak valid dibuang; kombinasi noindex +
+          // kanonis manual membingungkan sehingga kanonisnya dibuang.
+          canonicalManual:
+            canonicalCheck.ok && !noIndex ? canonicalCheck.value : "",
         };
       }
       return out;
