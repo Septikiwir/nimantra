@@ -54,6 +54,7 @@ type LoadResult = {
   draftUpdatedAt?: string | null;
   draftUpdatedByEmail?: string | null;
   stage9SetupRequired?: boolean;
+  canEditIndexing?: boolean;
 };
 
 type RevisionEntry = {
@@ -543,6 +544,7 @@ function LandingCmsPageInner() {
   const [revisionsLoading, setRevisionsLoading] = useState(false);
   const [revisions, setRevisions] = useState<RevisionEntry[]>([]);
   const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [canEditIndexing, setCanEditIndexing] = useState(false);
   const [pendingSensitiveChanges, setPendingSensitiveChanges] = useState<
     SensitiveChangeItem[] | null
   >(null);
@@ -566,6 +568,7 @@ function LandingCmsPageInner() {
         setDraftContent(result.draftData ?? null);
         setDraftUpdatedAt(result.draftUpdatedAt ?? null);
         setStage9SetupRequired(Boolean(result.stage9SetupRequired));
+        setCanEditIndexing(Boolean(result.canEditIndexing));
       })
       .catch((error) => {
         if (!active) return;
@@ -2916,6 +2919,9 @@ function LandingCmsPageInner() {
             <BlogEditorialStudio
               blog={content.blog}
               savedSlugs={new Set(baseline.blog.articles.map((a) => a.slug))}
+              baselineArticles={baseline.blog.articles}
+              contact={content.contact}
+              canEditIndexing={canEditIndexing}
               internalLinks={buildPublicLinkDirectory(content)}
               onChange={(nextBlog) => patch("blog", nextBlog)}
             />

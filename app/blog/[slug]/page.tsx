@@ -8,13 +8,16 @@ import CmsBody from "../../CmsBody";
 import { LandingCta, LandingFooter, LandingNav } from "../../LandingChrome";
 import styles from "../../page.module.css";
 import {
-  SITE_URL,
   extractArticleStats,
   parseIndonesianDateToIso,
   resolveArticleCover,
   serializeJsonLd,
-  toAbsoluteBlogImageUrl,
 } from "@/lib/blog-seo";
+import {
+  buildArticleJsonLd,
+  buildArticleMetadata,
+  resolveArticleSeo,
+} from "@/lib/article-seo";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import BrandLogo from "@/components/BrandLogo";
 
@@ -34,74 +37,7 @@ export async function generateMetadata({
   const [{ slug }, content] = await Promise.all([params, loadLandingContent()]);
   const articleIdx = content.blog.articles.findIndex((a) => a.slug === slug);
   if (articleIdx === -1) return { title: "Artikel Tidak Ditemukan" };
-
-  const article = content.blog.articles[articleIdx];
-  const coverImage = resolveArticleCover(article, articleIdx);
-  const absCoverUrl = toAbsoluteBlogImageUrl(coverImage);
-  const seoTitle = article.seoTitle?.trim() || article.title;
-  const seoDescription = article.seoDescription?.trim() || article.excerpt;
-  const authorName = article.authorName?.trim() || "Tim Editorial Ulemika";
-  const isoDate = parseIndonesianDateToIso(article.date);
-  const canonicalPath = `/blog/${article.slug}`;
-  const keywords = Array.from(
-    new Set(
-      [
-        article.focusKeyword?.trim(),
-        ...(article.keywords ?? []),
-        article.category.toLowerCase(),
-        "undangan pernikahan digital",
-        "undangan digital",
-        "ulemika",
-      ].filter((kw): kw is string => Boolean(kw))
-    )
-  );
-
-  return {
-    title: seoTitle,
-    description: seoDescription,
-    keywords,
-    authors: [{ name: authorName, url: `${SITE_URL}/about-us` }],
-    alternates: {
-      canonical: canonicalPath,
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-    openGraph: {
-      type: "article",
-      url: canonicalPath,
-      title: seoTitle,
-      description: seoDescription,
-      siteName: "Ulemika",
-      locale: "id_ID",
-      publishedTime: isoDate,
-      modifiedTime: isoDate,
-      section: article.category,
-      authors: [authorName],
-      images: [
-        {
-          url: absCoverUrl,
-          width: 1200,
-          height: 675,
-          alt: article.coverAlt?.trim() || `${article.title} — Ulemika`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: seoTitle,
-      description: seoDescription,
-      images: [absCoverUrl],
-    },
-  };
+  return buildArticleMetadata(content.blog.articles[articleIdx], articleIdx);
 }
 
 export default async function BlogArticlePage({
@@ -115,22 +51,13 @@ export default async function BlogArticlePage({
 
   const article = content.blog.articles[articleIdx];
   const coverImage = resolveArticleCover(article, articleIdx);
-  const absCoverUrl = toAbsoluteBlogImageUrl(coverImage);
-  const authorName = article.authorName?.trim() || "Tim Editorial Ulemika";
+  const articleSeo = resolveArticleSeo(article, articleIdx);
+  const authorName = articleSeo.authorName;
   const coverAlt =
     article.coverAlt?.trim() || `${article.title} — panduan undangan digital Ulemika`;
-  const keywordsList = Array.from(
-    new Set(
-      [
-        article.focusKeyword?.trim(),
-        ...(article.keywords ?? []),
-        article.category.toLowerCase(),
-      ].filter((kw): kw is string => Boolean(kw))
-    )
-  );
   const isoDate = parseIndonesianDateToIso(article.date);
   const { headings, wordCount, readingMinutes } = extractArticleStats(article.body);
-  const canonicalUrl = `${SITE_URL}/blog/${article.slug}`;
+  const canonicalUrl = articleSeo.canonicalUrl;
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
@@ -143,75 +70,18 @@ export default async function BlogArticlePage({
     .filter(({ item }) => item.slug !== slug)
     .slice(0, 3);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BlogPosting",
-        "@id": `${canonicalUrl}#article`,
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": canonicalUrl,
-        },
-        headline: article.seoTitle?.trim() || article.title,
-        description: article.seoDescription?.trim() || article.excerpt,
-        image: [absCoverUrl],
-        datePublished: isoDate,
-        dateModified: isoDate,
-        inLanguage: "id-ID",
-        articleSection: article.category,
-        ...(keywordsList.length > 0 ? { keywords: keywordsList.join(", ") } : {}),
-        wordCount,
-        timeRequired: `PT${readingMinutes}M`,
-        author: {
-          "@type": authorName === "Tim Editorial Ulemika" ? "Organization" : "Person",
-          name: authorName,
-          url: `${SITE_URL}/about-us`,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: "Ulemika",
-          url: SITE_URL,
-          logo: {
-            "@type": "ImageObject",
-            url: `${SITE_URL}/brand/ulemika-berwarna.svg`,
-          },
-        },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Beranda",
-            item: SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Blog",
-            item: `${SITE_URL}/blog`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: article.title,
-            item: canonicalUrl,
-          },
-        ],
-      },
-    ],
-  };
+  const jsonLd = buildArticleJsonLd(article, articleIdx, content.contact);
 
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-        />
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+          />
+        )}
 
         <section className={styles.section} style={{ paddingTop: 32 }}>
           <div className={styles.container}>

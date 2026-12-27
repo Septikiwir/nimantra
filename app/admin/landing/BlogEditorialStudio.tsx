@@ -24,6 +24,12 @@ import {
   type LandingContent,
 } from "@/lib/landing-content";
 import {
+  buildArticleJsonLd,
+  resolveArticleSeo,
+  richResultsTestUrl,
+  validateCanonicalManual,
+} from "@/lib/article-seo";
+import {
   buildPublicLinkDirectory,
   filterInternalLinks,
   type InternalLinkItem,
@@ -83,11 +89,17 @@ function scoreTone(score: number): {
 export default function BlogEditorialStudio({
   blog,
   savedSlugs,
+  baselineArticles,
+  contact,
+  canEditIndexing,
   internalLinks,
   onChange,
 }: {
   blog: BlogState;
   savedSlugs: Set<string>;
+  baselineArticles?: LandingBlogArticle[];
+  contact?: LandingContent["contact"];
+  canEditIndexing?: boolean;
   internalLinks?: InternalLinkItem[];
   onChange: (next: BlogState) => void;
 }) {
@@ -97,6 +109,11 @@ export default function BlogEditorialStudio({
   const [railTab, setRailTab] = useState<"seo" | "audit" | "cover">("seo");
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("Semua");
+  const [onlyHiddenFromGoogle, setOnlyHiddenFromGoogle] = useState(false);
+  const [canonicalAdvancedOpen, setCanonicalAdvancedOpen] = useState(false);
+  const [jsonPreviewOpen, setJsonPreviewOpen] = useState(false);
+  const [uploadingOg, setUploadingOg] = useState(false);
+  const ogFileRef = useRef<HTMLInputElement>(null);
 
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const bodyFocusedRef = useRef(false);
@@ -325,6 +342,42 @@ export default function BlogEditorialStudio({
     }
   }
 
+  async function handleUploadOgImage(file: File) {
+    if (activeIndex < 0) return;
+    // Peringatan rasio/ukuran dibaca dari berkas sebelum unggah; dimensi
+    // tidak disimpan ke dokumen CMS.
+    try {
+      const bitmap = await createImageBitmap(file).catch(() => null);
+      if (bitmap) {
+        const ratio = bitmap.width / Math.max(1, bitmap.height);
+        if (bitmap.width < 600 || bitmap.height < 315 || Math.abs(ratio - 1.91) > 0.35) {
+          showToast(
+            "warning",
+            `Gambar ${bitmap.width}×${bitmap.height}px. Anjuran tampilan berbagi 1200×630px (rasio 1.91:1), minimum 600×315px.`
+          );
+        }
+        bitmap.close();
+      }
+    } catch {
+      // Abaikan bila browser tidak bisa membaca dimensi.
+    }
+    setUploadingOg(true);
+    try {
+      const publicUrl = await uploadImageToBlogFolder(file);
+      if (!publicUrl) return;
+      patchArticle(activeIndex, (prev) => ({ ...prev, ogImage: publicUrl }));
+      showToast("success", "Gambar saat dibagikan berhasil diunggah.");
+    } catch (error) {
+      showToast(
+        "error",
+        error instanceof Error ? error.message : "Gagal mengunggah gambar berbagi."
+      );
+    } finally {
+      setUploadingOg(false);
+      if (ogFileRef.current) ogFileRef.current.value = "";
+    }
+  }
+
   function removeBodyImage(src: string) {
     if (!activeArticle || activeIndex < 0) return;
     const next = activeArticle.body
@@ -384,6 +437,23 @@ export default function BlogEditorialStudio({
       (other, idx) => idx !== activeIndex && other.slug === activeArticle.slug
     );
     const canViewLive = Boolean(activeArticle.slug) && savedSlugs.has(activeArticle.slug);
+    const articleSeo = resolveArticleSeo(activeArticle, activeIndex);
+    const articleJsonLd = buildArticleJsonLd(
+      activeArticle,
+      activeIndex,
+      contact ?? DEFAULT_LANDING_CONTENT.contact
+    );
+    const canonicalCheck = validateCanonicalManual(
+      activeArticle.canonicalManual,
+      activeArticle.slug
+    );
+    const canonicalError = canonicalCheck.ok ? "" : canonicalCheck.error;
+    const baselineArticle = baselineArticles?.find((a) => a.slug === activeArticle.slug);
+    const canTestInGoogle =
+      canViewLive &&
+      Boolean(baselineArticle) &&
+      JSON.stringify({ ...baselineArticle, updatedAt: undefined }) ===
+        JSON.stringify({ ...activeArticle, updatedAt: undefined });
     const failedChecks = seo.checks.filter((c) => !c.passed);
     const passedChecks = seo.checks.filter((c) => c.passed);
 
@@ -535,6 +605,11 @@ export default function BlogEditorialStudio({
                       }
                     />
                   </div>
+                  {canViewLive && (
+                    <span className="admin-helper" style={{ color: "#b45309" }}>
+                      Slug ini sudah terbit. Mengubahnya membuat alamat lama tidak ditemukan kecuali dibuatkan pengalihan (redirect) terpisah.
+                    </span>
+                  )}
                   {duplicateSlug && (
                     <span className="admin-helper" style={{ color: "#b91c1c" }}>
                       Peringatan: slug ini sudah dipakai artikel lain. Ubah agar URL unik.
@@ -1185,6 +1260,230 @@ export default function BlogEditorialStudio({
                     />
                     <span className="admin-helper">Pisahkan dengan koma (maks 12 tag).</span>
                   </label>
+                                  {/* Mesin pencari */}
+                  <div style={{ display: "grid", gap: "0.55rem", borderTop: "1px solid var(--color-admin-border)", paddingTop: "0.85rem" }}>
+                    <span className="admin-label">Mesin pencari</span>
+                    <label style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", cursor: canEditIndexing ? "pointer" : "not-allowed" }}>
+                      <input
+                        type="checkbox"
+                        checked={activeArticle.showInSearch !== false}
+                        disabled={!canEditIndexing}
+                        onChange={(e) => {
+                          if (!e.target.checked) {
+                            if (!window.confirm("Artikel ini akan hilang dari hasil pencarian Google. Lanjutkan?")) return;
+                            patchArticle(activeIndex, (prev) => ({ ...prev, showInSearch: false, canonicalManual: undefined }));
+                          } else {
+                            patchArticle(activeIndex, (prev) => ({ ...prev, showInSearch: undefined }));
+                          }
+                        }}
+                      />
+                      <span>
+                        <span className="text-xs font-semibold text-[#0b1b3a] block">Boleh tampil di hasil pencarian</span>
+                        <span className="admin-helper">Artikel ini bisa ditemukan lewat Google.</span>
+                      </span>
+                    </label>
+                    <label style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", cursor: canEditIndexing ? "pointer" : "not-allowed" }}>
+                      <input
+                        type="checkbox"
+                        checked={activeArticle.followLinks !== false}
+                        disabled={!canEditIndexing}
+                        onChange={(e) =>
+                          patchArticle(activeIndex, (prev) => ({
+                            ...prev,
+                            followLinks: e.target.checked ? undefined : false,
+                          }))
+                        }
+                      />
+                      <span>
+                        <span className="text-xs font-semibold text-[#0b1b3a] block">Boleh mengikuti tautan di artikel</span>
+                        <span className="admin-helper">Tautan di dalamnya ikut diperhitungkan.</span>
+                      </span>
+                    </label>
+                    {!canEditIndexing && (
+                      <span className="admin-helper">Hanya admin utama yang bisa mengubah pengaturan ini.</span>
+                    )}
+                    {activeArticle.showInSearch === false && (
+                      <span className="admin-badge admin-badge-amber" style={{ justifySelf: "start" }}>
+                        Tidak tampil di Google
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Tampilan saat dibagikan */}
+                  <div style={{ display: "grid", gap: "0.55rem", borderTop: "1px solid var(--color-admin-border)", paddingTop: "0.85rem" }}>
+                    <span className="admin-label">Tampilan saat dibagikan</span>
+                    <div style={{ border: "1px solid var(--color-admin-border)", borderRadius: 12, overflow: "hidden", background: "#fff" }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={articleSeo.ogImage} alt={articleSeo.ogImageAlt} style={{ width: "100%", aspectRatio: "1.91 / 1", objectFit: "cover", display: "block" }} />
+                      <div style={{ padding: "0.65rem 0.8rem", display: "grid", gap: "0.2rem" }}>
+                        <span className="text-xs font-semibold text-[#0b1b3a]">{articleSeo.ogTitle || "Judul artikel"}</span>
+                        <span className="admin-helper" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                          {articleSeo.ogDescription || "Deskripsi artikel akan tampil di sini."}
+                        </span>
+                        <span className="admin-helper">{SITE_URL.replace(/^https?:\/\//, "")}</span>
+                      </div>
+                    </div>
+                    <span className="admin-helper">Kosongkan bila ingin mengikuti judul dan ringkasan artikel.</span>
+                    <label style={{ display: "grid", gap: "0.35rem" }}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="admin-label">Judul saat dibagikan</span>
+                        <span className="admin-helper tabular-nums">{(activeArticle.ogTitle ?? "").length}/70</span>
+                      </div>
+                      <input
+                        className="admin-input"
+                        placeholder={articleSeo.metaTitle || "Otomatis ikuti judul"}
+                        value={activeArticle.ogTitle ?? ""}
+                        onChange={(e) => patchArticle(activeIndex, (prev) => ({ ...prev, ogTitle: e.target.value }))}
+                      />
+                    </label>
+                    <label style={{ display: "grid", gap: "0.35rem" }}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="admin-label">Deskripsi saat dibagikan</span>
+                        <span className="admin-helper tabular-nums">{(activeArticle.ogDescription ?? "").length}/160</span>
+                      </div>
+                      <textarea
+                        className="admin-input"
+                        rows={2}
+                        placeholder={articleSeo.metaDescription || "Otomatis ikuti ringkasan"}
+                        value={activeArticle.ogDescription ?? ""}
+                        onChange={(e) => patchArticle(activeIndex, (prev) => ({ ...prev, ogDescription: e.target.value }))}
+                      />
+                    </label>
+                    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                      <input
+                        ref={ogFileRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/avif"
+                        aria-label="Unggah gambar saat dibagikan"
+                        style={{ display: "none" }}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void handleUploadOgImage(file);
+                        }}
+                      />
+                      <button type="button" className="admin-btn admin-btn-ghost" style={{ minHeight: 40, fontSize: "0.78rem" }} disabled={uploadingOg} onClick={() => ogFileRef.current?.click()}>
+                        {uploadingOg ? "Mengunggah…" : "Unggah Gambar Berbagi"}
+                      </button>
+                      {activeArticle.ogImage && (
+                        <button type="button" className="admin-btn admin-btn-ghost" style={{ minHeight: 40, fontSize: "0.78rem" }} onClick={() => patchArticle(activeIndex, (prev) => ({ ...prev, ogImage: "" }))}>
+                          Ikuti Sampul
+                        </button>
+                      )}
+                    </div>
+                    <span className="admin-helper">Anjuran gambar 1200×630px, minimum 600×315px.</span>
+                  </div>
+
+                  {/* URL kanonis */}
+                  <div style={{ display: "grid", gap: "0.55rem", borderTop: "1px solid var(--color-admin-border)", paddingTop: "0.85rem" }}>
+                    <span className="admin-label">URL kanonis</span>
+                    <code className="admin-helper" style={{ wordBreak: "break-all" }}>{articleSeo.canonicalUrl}</code>
+                    <span className="admin-helper">Alamat resmi artikel ini di Google. Terisi otomatis. Domain utama: {SITE_URL} (diatur lewat konfigurasi server).</span>
+                    {canEditIndexing && !canonicalAdvancedOpen && !activeArticle.canonicalManual && (
+                      <button type="button" className="text-xs font-semibold text-[#0156fc] hover:underline bg-transparent border-0 p-0 cursor-pointer" style={{ justifySelf: "start" }} onClick={() => setCanonicalAdvancedOpen(true)}>
+                        Isi alamat lengkap
+                      </button>
+                    )}
+                    {(canonicalAdvancedOpen || activeArticle.canonicalManual) && (
+                      <div style={{ display: "grid", gap: "0.45rem" }}>
+                        <input
+                          className="admin-input"
+                          placeholder="https://contoh.com/blog/artikel-asli"
+                          value={activeArticle.canonicalManual ?? ""}
+                          disabled={!canEditIndexing}
+                          aria-label="URL kanonis manual"
+                          onChange={(e) => patchArticle(activeIndex, (prev) => ({ ...prev, canonicalManual: e.target.value }))}
+                        />
+                        {canonicalError ? (
+                          <span className="admin-helper" style={{ color: "#b91c1c" }}>{canonicalError}</span>
+                        ) : activeArticle.canonicalManual ? (
+                          <span className="admin-helper" style={{ color: "#b45309" }}>
+                            Artikel ini akan dianggap salinan dari alamat tersebut dan tidak tampil sendiri di Google.
+                          </span>
+                        ) : null}
+                        {canEditIndexing && (
+                          <button
+                            type="button"
+                            className="admin-btn admin-btn-ghost"
+                            style={{ minHeight: 36, fontSize: "0.78rem", justifySelf: "start" }}
+                            onClick={() => {
+                              patchArticle(activeIndex, (prev) => ({ ...prev, canonicalManual: undefined }));
+                              setCanonicalAdvancedOpen(false);
+                            }}
+                          >
+                            Kembalikan ke otomatis
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Structured data */}
+                  <div style={{ display: "grid", gap: "0.55rem", borderTop: "1px solid var(--color-admin-border)", paddingTop: "0.85rem" }}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="admin-label">Structured data (JSON-LD)</span>
+                      <span className="admin-badge admin-badge-success">Otomatis</span>
+                    </div>
+                    <span className="admin-helper">
+                      Data ini dibaca Google supaya artikelmu bisa tampil lebih lengkap di hasil pencarian. Dibuat otomatis dari isi artikel, tidak perlu diisi sendiri.
+                    </span>
+                    <ul className="admin-blog-seo-list">
+                      {articleSeo.completeness.map((item) => (
+                        <li key={item.id} className={item.passed ? "passed" : "pending"}>
+                          <span className="seo-dot" aria-hidden="true">{item.passed ? "✓" : "!"}</span>
+                          <div className="text-xs font-medium text-[#0b1b3a] min-w-0">{item.label}</div>
+                        </li>
+                      ))}
+                    </ul>
+                    {articleJsonLd ? (
+                      <>
+                        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                          <button type="button" className="admin-btn admin-btn-ghost" style={{ minHeight: 36, fontSize: "0.78rem" }} onClick={() => setJsonPreviewOpen((v) => !v)}>
+                            {jsonPreviewOpen ? "Tutup Pratinjau JSON" : "Lihat Pratinjau JSON"}
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-btn admin-btn-ghost"
+                            style={{ minHeight: 36, fontSize: "0.78rem" }}
+                            onClick={() => {
+                              void navigator.clipboard
+                                ?.writeText(JSON.stringify(articleJsonLd, null, 2))
+                                .then(() => showToast("success", "Structured data tersalin."))
+                                .catch(() => showToast("error", "Gagal menyalin structured data."));
+                            }}
+                          >
+                            Salin
+                          </button>
+                          {canTestInGoogle ? (
+                            <a
+                              href={richResultsTestUrl(`${SITE_URL}/blog/${activeArticle.slug}`)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="admin-btn admin-btn-ghost"
+                              style={{ minHeight: 36, fontSize: "0.78rem" }}
+                            >
+                              Uji di Google
+                            </a>
+                          ) : (
+                            <button type="button" className="admin-btn admin-btn-ghost" style={{ minHeight: 36, fontSize: "0.78rem" }} disabled>
+                              Uji di Google
+                            </button>
+                          )}
+                        </div>
+                        {!canTestInGoogle && (
+                          <span className="admin-helper">Terbitkan dulu untuk menguji perubahan ini.</span>
+                        )}
+                        {jsonPreviewOpen && (
+                          <pre style={{ maxHeight: 320, overflow: "auto", fontSize: 11, lineHeight: 1.5, background: "#0b1b3a", color: "#e2e8f0", borderRadius: 12, padding: "0.8rem", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                            {JSON.stringify(articleJsonLd, null, 2)}
+                          </pre>
+                        )}
+                      </>
+                    ) : (
+                      <span className="admin-helper">
+                        Artikel tidak boleh tampil di hasil pencarian, jadi structured data promosi dimatikan.
+                      </span>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -1441,6 +1740,7 @@ export default function BlogEditorialStudio({
   const filteredArticles = blog.articles
     .map((article, idx) => ({ article, idx }))
     .filter(({ article }) => {
+      if (onlyHiddenFromGoogle && article.showInSearch !== false) return false;
       const catOk =
         categoryFilter === "Semua" ||
         article.category.trim().toLowerCase() === categoryFilter.toLowerCase();
@@ -1488,6 +1788,14 @@ export default function BlogEditorialStudio({
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.45rem", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={onlyHiddenFromGoogle}
+              onChange={(e) => setOnlyHiddenFromGoogle(e.target.checked)}
+            />
+            <span className="text-xs font-semibold text-[#0b1b3a]">Tidak tampil di Google</span>
+          </label>
           <select
             className="admin-input"
             aria-label="Filter kategori artikel"
@@ -1543,6 +1851,12 @@ export default function BlogEditorialStudio({
                       <span className="admin-badge admin-blog-card-cat-badge">
                         {article.category || "Panduan"}
                       </span>
+                      {article.showInSearch === false && (
+                        <span className="admin-badge admin-badge-amber">Tidak tampil di Google</span>
+                      )}
+                      {article.followLinks === false && (
+                        <span className="admin-badge admin-badge-amber">Tautan tidak diikuti</span>
+                      )}
                     </div>
                     <span className={tone.badge}>
                       SEO {seo.score}/100

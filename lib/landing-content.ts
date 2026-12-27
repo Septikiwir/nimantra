@@ -14,6 +14,7 @@
  * 2026-12-26 dan menjadi default; CMS tetap dapat menggantinya.
  */
 
+import { validateCanonicalManual } from "./article-seo.ts";
 import { isAllowedCmsImageUrl, sanitizeCmsBodyImages } from "./blog-seo.ts";
 import {
   CATALOG_CATEGORIES,
@@ -200,6 +201,20 @@ export type LandingBlogArticle = {
   focusKeyword?: string;
   keywords?: string[];
   authorName?: string;
+  /** Judul saat dibagikan; kosong mengikuti seoTitle lalu judul. */
+  ogTitle?: string;
+  /** Deskripsi saat dibagikan; kosong mengikuti seoDescription lalu ringkasan. */
+  ogDescription?: string;
+  /** Gambar saat dibagikan; kosong mengikuti sampul artikel. */
+  ogImage?: string;
+  /** undefined = boleh tampil di hasil pencarian. Hanya admin utama yang mengubah. */
+  showInSearch?: boolean;
+  /** undefined = tautan boleh diikuti mesin pencari. Hanya admin utama yang mengubah. */
+  followLinks?: boolean;
+  /** URL kanonis manual mode lanjutan; kosong = otomatis. Hanya admin utama. */
+  canonicalManual?: string;
+  /** ISO timestamp dicap server saat artikel diterbitkan berubah. */
+  updatedAt?: string;
 };
 
 export type LandingContent = {
@@ -1780,6 +1795,26 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         const seoDescription = cleanText(item.seoDescription, "", 240);
         const focusKeyword = cleanText(item.focusKeyword, "", 80);
         const authorName = cleanText(item.authorName, "", 80);
+        const ogTitle = cleanText(item.ogTitle, "", 120);
+        const ogDescription = cleanText(item.ogDescription, "", 240);
+        const rawOgImage = cleanText(item.ogImage, "", 500);
+        const ogImage =
+          rawOgImage && isAllowedCmsImageUrl(rawOgImage) ? rawOgImage : "";
+        const showInSearch = item.showInSearch === false ? false : undefined;
+        const followLinks = item.followLinks === false ? false : undefined;
+        const canonicalCheck = validateCanonicalManual(
+          cleanText(item.canonicalManual, "", 500),
+          slug || fallback.slug
+        );
+        // Kanonis manual tidak valid dibuang; kombinasi noindex + kanonis
+        // manual membingungkan sehingga kanonisnya yang dibuang.
+        const canonicalManual =
+          canonicalCheck.ok && showInSearch !== false ? canonicalCheck.value : "";
+        const rawUpdatedAt = cleanText(item.updatedAt, "", 40);
+        const updatedAt =
+          rawUpdatedAt && !Number.isNaN(Date.parse(rawUpdatedAt))
+            ? new Date(rawUpdatedAt).toISOString()
+            : "";
         const keywords = Array.isArray(item.keywords)
           ? item.keywords
               .map((kw) => cleanText(kw, "", 50))
@@ -1809,6 +1844,13 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           ...(focusKeyword ? { focusKeyword } : {}),
           ...(keywords.length > 0 ? { keywords } : {}),
           ...(authorName ? { authorName } : {}),
+          ...(ogTitle ? { ogTitle } : {}),
+          ...(ogDescription ? { ogDescription } : {}),
+          ...(ogImage ? { ogImage } : {}),
+          ...(showInSearch === false ? { showInSearch } : {}),
+          ...(followLinks === false ? { followLinks } : {}),
+          ...(canonicalManual ? { canonicalManual } : {}),
+          ...(updatedAt ? { updatedAt } : {}),
         };
       }),
     },

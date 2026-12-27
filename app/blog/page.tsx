@@ -14,8 +14,8 @@ import {
   parseIndonesianDateToIso,
   resolveArticleCover,
   serializeJsonLd,
-  toAbsoluteBlogImageUrl,
 } from "@/lib/blog-seo";
+import { isArticleIndexable, resolveArticleSeo } from "@/lib/article-seo";
 import { BLOG_FAQS } from "@/lib/page-faqs";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
@@ -63,15 +63,22 @@ export default async function BlogPage() {
           name: "Ulemika",
           url: SITE_URL,
         },
-        blogPost: blog.articles.map((article, idx) => ({
-          "@type": "BlogPosting",
-          headline: article.seoTitle || article.title,
-          description: article.seoDescription || article.excerpt,
-          url: `${SITE_URL}/blog/${article.slug}`,
-          datePublished: parseIndonesianDateToIso(article.date),
-          image: toAbsoluteBlogImageUrl(resolveArticleCover(article, idx)),
-          articleSection: article.category,
-        })),
+        blogPost: blog.articles
+          .map((article, idx) => ({ article, idx }))
+          .filter(({ article }) => isArticleIndexable(article))
+          .map(({ article, idx }) => {
+            const seo = resolveArticleSeo(article, idx);
+            return {
+              "@type": "Article",
+              headline: article.title,
+              description: seo.metaDescription,
+              url: seo.canonicalUrl,
+              datePublished: seo.datePublishedIso,
+              dateModified: seo.dateModifiedIso,
+              image: seo.ogImageUrl,
+              articleSection: article.category,
+            };
+          }),
       },
       buildBreadcrumbSchema([
         { name: "Beranda", path: "/" },
