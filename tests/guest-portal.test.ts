@@ -117,7 +117,8 @@ test("Portal Pengantin memakai styling homepage Ulemika, Hasil Generate, dan mod
   assert.ok(portalClient.includes("Hasil Generate"));
   assert.ok(portalClient.includes("Kirim Undangan via WhatsApp"));
   assert.ok(portalClient.includes("Bagikan ke Media Sosial Lainnya"));
-  assert.ok(portalClient.includes("Daftar Tamu Tersimpan"));
+  assert.ok(!portalClient.includes("Daftar Tamu Tersimpan"));
+  assert.ok(!portalClient.includes("Riwayat Tamu & Tambah Massal"));
   assert.ok(portalClient.includes("Reset default"));
   assert.ok(portalClient.includes("Terapkan"));
 

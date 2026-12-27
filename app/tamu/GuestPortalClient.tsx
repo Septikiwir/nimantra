@@ -17,7 +17,6 @@ import {
   sharePresetOptions,
   whatsappShareUrl,
 } from "@/lib/share";
-import { filterShareGuests, type ShareStatusFilter } from "@/lib/member-guest-analytics";
 import styles from "./tamu.module.css";
 
 const noopSubscribe = () => () => {};
@@ -31,13 +30,6 @@ interface PortalStatus {
   entitlementType: string | null;
   religion: string | null;
 }
-
-type ShareGuest = {
-  id: string;
-  name: string;
-  sentAt: string | null;
-  createdAt: string;
-};
 
 const VARIABLE_CHIPS = ["[tamu]", "[mempelai_1]", "[mempelai_2]", "[link]"] as const;
 
@@ -57,13 +49,8 @@ export default function GuestPortalClient({
   const [loading, setLoading] = useState(Boolean(initialSlug));
   const [loadError, setLoadError] = useState("");
 
-  // Share data & template modal state
+  // Share template & link generator state
   const [template, setTemplate] = useState(DEFAULT_SHARE_TEMPLATE);
-  const [guests, setGuests] = useState<ShareGuest[]>([]);
-  const [guestsLoadedSlug, setGuestsLoadedSlug] = useState<string | null>(null);
-  const guestsLoading = Boolean(
-    status?.slug && guestsLoadedSlug !== status.slug
-  );
   const [guestNameInput, setGuestNameInput] = useState("");
   const [generatedName, setGeneratedName] = useState("");
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -78,14 +65,6 @@ export default function GuestPortalClient({
   useDialog(modalRef, modalOpen, () => {
     if (!savingTemplate) setModalOpen(false);
   });
-
-  // Panel opsional riwayat tamu tersimpan & tempel massal di bawah card utama
-  const [savedOpen, setSavedOpen] = useState(false);
-  const [bulkText, setBulkText] = useState("");
-  const [busyBulk, setBusyBulk] = useState(false);
-  const [busyGuestId, setBusyGuestId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<ShareStatusFilter>("all");
 
   const publicOrigin = useSyncExternalStore(
     noopSubscribe,
@@ -135,7 +114,7 @@ export default function GuestPortalClient({
     fetch(`/api/tamu/share?slug=${encodeURIComponent(targetSlug)}`)
       .then(async (response) => {
         const payload = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(payload?.error || "Gagal memuat data");
+        if (!response.ok) throw new Error(payload?.error || "Gagal memuat template");
         return payload;
       })
       .then((payload) => {
@@ -143,22 +122,14 @@ export default function GuestPortalClient({
         setTemplate(
           payload.template || defaultShareTemplateForReligion(payload.religion)
         );
-        setGuests(payload.guests || []);
       })
-      .catch((err) => {
-        if (!active) return;
-        showToast(
-          "error",
-          err instanceof Error ? err.message : "Gagal memuat daftar tamu"
-        );
-      })
-      .finally(() => {
-        if (active) setGuestsLoadedSlug(targetSlug);
+      .catch(() => {
+        // Fallback ke template default agama undangan
       });
     return () => {
       active = false;
     };
-  }, [status?.slug, showToast]);
+  }, [status?.slug]);
 
   const presetOptions = useMemo(
     () => sharePresetOptions(status?.religion),
@@ -211,7 +182,7 @@ export default function GuestPortalClient({
     setSlug(targetSlug);
   }
 
-  async function handleGenerateLink(e: React.FormEvent) {
+  function handleGenerateLink(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = guestNameInput.trim().replace(/\s+/g, " ");
     if (!cleaned) {
@@ -224,21 +195,12 @@ export default function GuestPortalClient({
     setGeneratedName(cleaned);
     setCopiedUrl(false);
 
-    // Simpan ke daftar tamu undangan di background agar riwayat terjaga
-    try {
-      const response = await fetch("/api/tamu/share", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ slug: status?.slug || slug, name: cleaned }),
-      });
-      const payload = await response.json().catch(() => null);
-      if (response.ok && Array.isArray(payload?.added) && payload.added.length > 0) {
-        setGuests((prev) => [...prev, ...payload.added]);
-      }
-    } catch {
-      // Tetap tampilkan Hasil Generate walau koneksi simpan lambat
-    }
+    // Catat nama tamu di background ke riwayat share admin/member
+    void fetch("/api/tamu/share", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: status?.slug || slug, name: cleaned }),
+    }).catch(() => {});
   }
 
   async function copyGeneratedLink(url: string) {
@@ -345,86 +307,12 @@ export default function GuestPortalClient({
     }
   }
 
-  async function handleAddBulk() {
-    if (!bulkText.trim()) return;
-    setBusyBulk(true);
-    try {
-      const response = await fetch("/api/tamu/share", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ slug: status?.slug || slug, namesText: bulkText }),
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error || "Gagal menambahkan");
-      const added: ShareGuest[] = payload.added || [];
-      setGuests((prev) => [...prev, ...added]);
-      setBulkText("");
-      showToast(
-        "success",
-        `${added.length} tamu ditambahkan${payload.skipped ? `, ${payload.skipped} duplikat dilewati` : ""}.`
-      );
-    } catch (err) {
-      showToast("error", err instanceof Error ? err.message : "Gagal menambah");
-    } finally {
-      setBusyBulk(false);
-    }
-  }
-
-  async function handleToggleSent(guest: ShareGuest) {
-    setBusyGuestId(guest.id);
-    try {
-      const response = await fetch("/api/tamu/share", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          slug: status?.slug || slug,
-          id: guest.id,
-          sent: !guest.sentAt,
-        }),
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error || "Gagal mengubah status");
-      setGuests((prev) =>
-        prev.map((item) => (item.id === guest.id ? payload.guest : item))
-      );
-    } catch (err) {
-      showToast("error", err instanceof Error ? err.message : "Gagal mengubah status");
-    } finally {
-      setBusyGuestId(null);
-    }
-  }
-
-  async function handleRemoveGuest(guest: ShareGuest) {
-    setBusyGuestId(guest.id);
-    try {
-      const response = await fetch("/api/tamu/share", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ slug: status?.slug || slug, id: guest.id }),
-      });
-      if (!response.ok) throw new Error("Gagal menghapus tamu");
-      setGuests((prev) => prev.filter((item) => item.id !== guest.id));
-    } catch (err) {
-      showToast("error", err instanceof Error ? err.message : "Gagal menghapus tamu");
-    } finally {
-      setBusyGuestId(null);
-    }
-  }
-
   const generatedUrl = generatedName ? linkFor(generatedName) : "";
   const waShareHref = generatedName
     ? whatsappShareUrl(formattedMessage(generatedName))
     : "";
   const previewSampleName =
     generatedName || guestNameInput.trim() || "Bram";
-  const shownSavedGuests = useMemo(
-    () => filterShareGuests(guests, search, statusFilter),
-    [guests, search, statusFilter]
-  );
-  const sentCount = guests.filter((g) => g.sentAt).length;
   const invitationHref = status?.slug
     ? `${publicOrigin}/${status.slug}/${status.templateVersion || "v1"}`
     : "";
@@ -631,156 +519,6 @@ export default function GuestPortalClient({
                 </>
               )}
             </section>
-
-            {/* Daftar Tamu Tersimpan & Input Massal opsional di bawah card utama */}
-            <div className={styles.savedWrap}>
-              <button
-                type="button"
-                className={styles.savedToggle}
-                aria-expanded={savedOpen}
-                onClick={() => setSavedOpen((v) => !v)}
-              >
-                <span>
-                  {isEn
-                    ? `Saved Guest List (${guests.length})`
-                    : `Daftar Tamu Tersimpan (${guests.length}${guests.length > 0 ? ` · ${sentCount} terkirim` : ""})`}
-                </span>
-                <span aria-hidden="true">{savedOpen ? "▴" : "▾"}</span>
-              </button>
-
-              {savedOpen && (
-                <section className={styles.savedCard}>
-                  <div className={styles.savedHead}>
-                    <h2 className={styles.savedTitle}>
-                      {isEn ? "Guest History & Bulk Import" : "Riwayat Tamu & Tambah Massal"}
-                    </h2>
-                  </div>
-
-                  <div className={styles.bulkBox}>
-                    <label className={styles.fieldLabel} htmlFor="portal-bulk-input">
-                      {isEn
-                        ? "Paste multiple names (one per line)"
-                        : "Tempel banyak nama sekaligus (1 nama per baris)"}
-                    </label>
-                    <textarea
-                      id="portal-bulk-input"
-                      className={styles.textarea}
-                      style={{ minHeight: 88 }}
-                      placeholder={"Bapak Hendra Sekeluarga\nIbu Sari\nTim Kantor"}
-                      value={bulkText}
-                      onChange={(e) => setBulkText(e.target.value)}
-                    />
-                    <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>
-                      <button
-                        type="button"
-                        className={styles.btnSecondary}
-                        style={{ minHeight: 38, padding: "6px 14px" }}
-                        disabled={busyBulk || !bulkText.trim()}
-                        onClick={handleAddBulk}
-                      >
-                        {busyBulk ? "Menambahkan…" : "Tambah Daftar Tamu"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {guests.length > 0 && (
-                    <div className={styles.filterRow}>
-                      <input
-                        type="search"
-                        className={styles.input}
-                        style={{ minHeight: 38, flex: "1 1 180px", fontSize: "0.84rem" }}
-                        placeholder={isEn ? "Search guest..." : "Cari nama tamu…"}
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                      />
-                      <select
-                        className={styles.input}
-                        style={{ minHeight: 38, width: "auto", fontSize: "0.84rem" }}
-                        value={statusFilter}
-                        onChange={(e) =>
-                          setStatusFilter(e.target.value as ShareStatusFilter)
-                        }
-                      >
-                        <option value="all">Semua</option>
-                        <option value="sent">Terkirim</option>
-                        <option value="unsent">Belum</option>
-                      </select>
-                    </div>
-                  )}
-
-                  {guestsLoading ? (
-                    <p className={styles.helperText}>Memuat daftar tamu…</p>
-                  ) : shownSavedGuests.length === 0 ? (
-                    <p className={styles.helperText}>
-                      {guests.length === 0
-                        ? "Belum ada tamu tersimpan. Tamu yang Anda buat di atas otomatis muncul di sini."
-                        : "Tidak ada nama tamu yang cocok dengan pencarian."}
-                    </p>
-                  ) : (
-                    <ul className={styles.guestList}>
-                      {shownSavedGuests.map((guest) => (
-                        <li key={guest.id} className={styles.guestRow}>
-                          <div className={styles.guestRowTop}>
-                            <span className={styles.guestName}>{guest.name}</span>
-                            <span
-                              className={
-                                guest.sentAt ? styles.badgeSent : styles.badgeUnsent
-                              }
-                            >
-                              {guest.sentAt ? "Terkirim" : "Belum"}
-                            </span>
-                          </div>
-                          <div className={styles.guestRowActions}>
-                            <button
-                              type="button"
-                              className={styles.miniBtn}
-                              onClick={() => {
-                                setGuestNameInput(guest.name);
-                                setGeneratedName(guest.name);
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                              }}
-                            >
-                              Pilih
-                            </button>
-                            <button
-                              type="button"
-                              className={styles.miniBtn}
-                              onClick={() => copyGeneratedLink(linkFor(guest.name))}
-                            >
-                              Salin Link
-                            </button>
-                            <a
-                              href={whatsappShareUrl(formattedMessage(guest.name))}
-                              target="_blank"
-                              rel="noreferrer"
-                              className={styles.miniBtn}
-                            >
-                              WhatsApp
-                            </a>
-                            <button
-                              type="button"
-                              className={styles.miniBtn}
-                              disabled={busyGuestId === guest.id}
-                              onClick={() => handleToggleSent(guest)}
-                            >
-                              {guest.sentAt ? "Batalkan Terkirim" : "Tandai Terkirim"}
-                            </button>
-                            <button
-                              type="button"
-                              className={`${styles.miniBtn} ${styles.miniBtnDanger}`}
-                              disabled={busyGuestId === guest.id}
-                              onClick={() => handleRemoveGuest(guest)}
-                            >
-                              Hapus
-                            </button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              )}
-            </div>
           </>
         )}
 
