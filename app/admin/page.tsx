@@ -284,9 +284,9 @@ export default function AdminPage() {
             }
             return (
               <p className="admin-p" style={{ marginTop: 6 }}>
-                {myAccount.trialState === "available"
-                  ? "Trial gratis tersedia: 1 undangan, aktif 7 hari sejak dibuat, galeri 10 foto, tanpa video, musik, dan nama tamu, RSVP & ucapan belum bisa dikirim."
-                  : `Status trial: ${myAccount.trialState}. Upgrade untuk membuka masa aktif penuh serta RSVP & ucapan.`}
+                {myAccount.accountKind === "vendor"
+                  ? "Pilih plan kredit vendor di panel Kredit untuk mulai membuat undangan klien."
+                  : "Belum ada paket undangan aktif. Hubungi admin atau pilih paket yang tersedia."}
               </p>
             );
           })()}
@@ -306,7 +306,7 @@ export default function AdminPage() {
 
       {showTeamPanel && (<div id="tim" style={{ scrollMarginTop: 88 }}><TeamPanel /></div>)}
 
-      {myAccount?.role === "member" && !isStaffWorkspace && !impersonating && <WhatsappTrialPanel />}
+      {myAccount?.role === "member" && !isStaffWorkspace && !impersonating && myAccount.trialState === "active" && <WhatsappTrialPanel />}
 
       {myAccount && myAccount.role !== "operator" && (
         <div id="branding" style={{ scrollMarginTop: 88 }}>

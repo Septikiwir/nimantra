@@ -36,8 +36,8 @@ function friendlyAuthError(message: string): string {
 
 /**
  * Form masuk bersama dengan dua pintu yang terpisah:
- * - variant "user" (/login, dari navbar): halaman pengguna — pribadi,
- *   vendor, dan trial. Google berada di bawah form email.
+ * - variant "user" (/login, dari navbar): akun vendor & pengguna terdaftar.
+ *   Google OAuth di bawah form email khusus pendaftaran Vendor Self-Serve.
  * - variant "admin" (ditampilkan di /admin saat belum masuk): khusus
  *   admin utama dan operator, tanpa Google/pendaftaran. Akun pengguna
  *   yang mencoba masuk lewat sini diarahkan ke /login, dan admin utama
@@ -251,7 +251,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
                 {googleLoading ? "Mengalihkan ke Google…" : "Lanjut dengan Google"}
               </button>
               <p className="text-center text-sm text-slate-500" style={{ margin: "14px 0 0" }}>
-                Belum punya akun? Daftar otomatis dengan Google.
+                Belum punya akun vendor? Daftar otomatis dengan Google.
               </p>
             </>
           )}

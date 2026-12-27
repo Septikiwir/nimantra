@@ -31,16 +31,20 @@ test("batch 3: landing dan vendor menjelaskan dibuatkan tim vs buat sendiri", ()
   assert.doesNotMatch(partnerText, /tanggal 5/);
 });
 
-test("batch 3: fitur paket sesuai brief harga 2026-12-26", () => {
-  const [sederhana, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
-  assert.ok(sederhana.features.includes("8 tema dasar siap pakai"));
-  assert.ok(sederhana.features.includes("Galeri 10 foto kenangan"));
-  assert.ok(favorit.features.includes("17 tema dasar & premium"));
+test("batch 3: fitur paket sesuai penamaan Tanpa Foto, Favorit, Premium", () => {
+  const [tanpaFoto, favorit, premium] = DEFAULT_LANDING_CONTENT.packages;
+  assert.equal(tanpaFoto.name, "Tanpa Foto");
+  assert.equal(favorit.name, "Favorit");
+  assert.equal(premium.name, "Premium");
+  assert.ok(tanpaFoto.features.includes("Pilih 1 dari 2 tema khusus tanpa foto"));
+  assert.ok(tanpaFoto.features.includes("Tampil rapi tanpa foto mempelai / prewedding"));
+  assert.ok(favorit.features.includes("Pilih 1 dari 17 tema (15 berfoto + 2 tanpa foto)"));
   assert.ok(favorit.features.includes("Galeri 30 foto + cerita cinta kalian"));
-  assert.ok(premium.features.includes("Semua 22 tema, termasuk Signature"));
+  assert.ok(premium.features.includes("Pilih 1 dari semua 22 tema (termasuk 5 Signature)"));
   assert.ok(premium.features.includes("Galeri 50 foto kenangan"));
   assert.ok(premium.features.includes("Video pembuka + 1 video galeri"));
-  for (const pkg of [sederhana, favorit, premium]) {
+  for (const pkg of [tanpaFoto, favorit, premium]) {
+    assert.equal(pkg.period, "untuk 1 undangan");
     assert.ok(pkg.features.includes("Aktif selamanya"));
   }
   const text = JSON.stringify(DEFAULT_LANDING_CONTENT.packages);
@@ -161,8 +165,10 @@ test("batch 3: SQL klaim manual, sweep, dan konfirmasi tepat waktu aman", () => 
   assert.doesNotMatch(sql, /insert into public\.orders/);
 });
 
-test("batch 3: amplop trial diumumkan sebelum dibagikan", () => {
+test("batch 3: onboarding khusus vendor dan form member menjaga info amplop trial lama", () => {
+  const onboarding = read("app/onboarding/page.tsx");
+  assert.match(onboarding, /Vendor \/ Wedding Organizer/);
+  assert.doesNotMatch(onboarding, /Mulai Trial Gratis/);
   assert.match(read("app/admin/guests/[slug]/SharePanel.tsx"), /amplop digital[\s\S]*aktif/i);
-  assert.match(read("app/onboarding/page.tsx"), /amplop digital/i);
   assert.match(read("app/admin/MemberFormChrome.tsx"), /Amplop digital aktif selama trial/);
 });

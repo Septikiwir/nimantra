@@ -22,7 +22,10 @@
   margin: 0 auto;
   color: var(--jati);
   background-color: var(--lontar);
-  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  --font-display: "Dream-Avenue", var(--font-cormorant-garamond), Georgia, serif;
+  --font-editorial: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta-sans, "Plus Jakarta Sans Variable"), system-ui, sans-serif;
+  font-family: var(--font-sans);
   text-align: center;
   overflow-x: clip;
 }
@@ -250,7 +253,7 @@
   position: absolute;
   top: 10px;
   right: 18px;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 62px;
   font-weight: 600;
   line-height: 0.9;
@@ -362,9 +365,9 @@
 
 .title {
   margin: 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(31px, 8.6vw, 37px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.15;
   color: var(--jati);
   text-wrap: balance;
@@ -569,9 +572,9 @@
 }
 
 .heroMiniMono {
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 28px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.14em;
   text-indent: 0.14em;
   color: var(--soga);
@@ -641,7 +644,7 @@
 
 .countCell strong {
   position: relative;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 31px;
   font-weight: 700;
   line-height: 1;
@@ -678,7 +681,7 @@
 }
 
 .quoteMark {
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 56px;
   line-height: 0.55;
   color: rgba(196, 138, 44, 0.48);
@@ -687,7 +690,7 @@
 
 .quoteText {
   margin: 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 500;
   font-size: 21px;
@@ -712,9 +715,9 @@
 /* ── 3. Couple Portraits ──────────────────────────────────────── */
 .greeting {
   margin: 4px 0 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 25px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--soga);
 }
 
@@ -771,9 +774,9 @@
   background: radial-gradient(circle at 35% 30%, #fffcf5, #ead9b8);
   display: grid;
   place-items: center;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 40px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--soga);
   box-shadow: 0 10px 22px rgba(50, 28, 14, 0.1);
 }
@@ -793,9 +796,9 @@
 
 .personName {
   margin: 2px 0 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 29px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.15;
   color: var(--jati);
   overflow-wrap: break-word;
@@ -883,9 +886,9 @@
 
 .eventTitle {
   margin: 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 23px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--soga);
@@ -903,7 +906,7 @@
 
 .eventDayBig {
   margin: 2px 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 66px;
   font-weight: 500;
   line-height: 0.9;
@@ -913,7 +916,7 @@
 
 .eventMonthYear {
   margin: 2px 0 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -957,7 +960,7 @@
 
 .eventPlace {
   margin: 2px 0 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
@@ -967,7 +970,7 @@
 
 .eventCity {
   margin: 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 16px;
   line-height: 1.45;
   color: var(--muted);
@@ -1008,9 +1011,9 @@
 
 .eventDay {
   margin: 2px 0 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 29px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--jati);
 }
 
@@ -1105,9 +1108,9 @@
 
 .calendarMonth {
   margin: 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 31px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--jati);
 }
 
@@ -1203,7 +1206,7 @@
 
 .storyTitle {
   margin: 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 25px;
   font-weight: 600;
   color: var(--jati);
@@ -1267,41 +1270,22 @@
   gap: 10px;
 }
 
-.waxSeal {
-  position: absolute;
-  top: -15px;
-  right: 24px;
-  width: 36px;
-  height: 36px;
-  z-index: 3;
-  border-radius: 999px;
-  background: linear-gradient(145deg, #543118 0%, #321c0e 100%);
-  border: 1.5px solid var(--gold);
-  box-shadow: 0 6px 14px rgba(50, 28, 14, 0.28);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: #ebd08c;
-}
 
 .giftTitle {
   margin: 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 27px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--jati);
 }
 
-.giftValue {
+.giftValue,
+.giftAddress {
   margin: 4px 0 6px;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  color: var(--jati);
-  overflow-wrap: anywhere;
+  font-size: 19.6px;
+  line-height: 1.58;
+  color: var(--muted);
+  overflow-wrap: break-word;
 }
 
 .qrisWrap {
@@ -1483,7 +1467,7 @@
   color: #ebd08c;
   display: grid;
   place-items: center;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-editorial);
   font-size: 19px;
   font-weight: 700;
 }
@@ -1533,10 +1517,10 @@
 
 .closingNames {
   margin: 2px 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(38px, 10.5vw, 44px);
-  font-weight: 600;
-  line-height: 1.1;
+  font-weight: 400;
+  line-height: 1.15;
   color: var(--jati);
   text-shadow: 0 1px 10px rgba(250, 244, 230, 0.96);
 }
@@ -1775,10 +1759,10 @@
 
 .closingMonogram {
   margin: 0;
-  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(56px, 15vw, 68px);
   font-style: italic;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1;
   letter-spacing: 0.04em;
   color: #fbf7ec;

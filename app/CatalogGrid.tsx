@@ -3,52 +3,40 @@
 /**
  * Grid katalog bersama landing + halaman /katalog.
  *
- * Chip filter diturunkan dari tag yang benar-benar ada pada data
- * katalog (kategori template + tag "Tanpa Foto" untuk template
- * photoRequirement "none": Monogram Sakinah dan Ilustrasi Berdua),
- * bukan daftar karangan.
- * Di landing (limit=8) tampilan awal 8 template pertama; memilih
- * kategori memfilter dari seluruh katalog lalu hasilnya tetap
- * dibatasi 8, supaya kategori yang anggotanya berada di urutan
- * belakang (mis. Floral, Luxury) tetap bisa dipilih dari landing.
- * Tombol View All membawa kategori aktif ke /katalog.
- * Di halaman /katalog semua template ditampilkan dengan chip yang sama.
+ * Menampilkan 4 chip kategori sejajar satu baris selebar section +
+ * 1 switch mode foto ("Dengan Foto" / "Tanpa Foto") di tengah section.
+ * Default awal: kategori "Minimalis" dalam mode "Dengan Foto".
+ * Semua 20 template selain V1 & V4 mendukung kedua mode (pratinjau & demo
+ * Tanpa Foto memakai monogram otomatis), sedangkan V1 & V4 khusus Pakai Foto
+ * dan otomatis tersembunyi saat mode Tanpa Foto aktif.
  */
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { LandingTemplate } from "@/lib/landing-content";
 import {
-  TEMPLATE_TIER_LABEL,
-  TEMPLATE_TIER_MINIMUM_PLAN,
-  TEMPLATE_TIER_PRICE,
+  CATALOG_CATEGORIES,
   formatRupiah,
   getTemplateMeta,
-  templateTags,
-  templateTier,
+  parseCatalogCategoryQuery,
+  templateCatalogPrice,
+  templateSupportsNoPhoto,
+  templateSupportsPhoto,
 } from "@/lib/templates";
 import CatalogPreview from "./CatalogPreview";
 import { openWhatsappPanel } from "@/lib/wa-panel";
 import { motionSafeScrollBehavior } from "@/lib/use-dialog";
 import styles from "./page.module.css";
 
-const ALL = "Semua";
+const DEFAULT_CATEGORY = CATALOG_CATEGORIES[0];
 
-// Ikon garis kecil per kategori (pola chip filter berikon), fallback
-// bintang untuk kategori baru dari CMS/metadata.
+export type CatalogPhotoMode = "with-photo" | "no-photo";
+
 const CATEGORY_ICONS: Record<string, string> = {
-  Semua: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
-  Klasik: "M12 3l9 5H3zM5 21h14M7 21v-9M12 21v-9M17 21v-9M3 12h18",
+  Minimalis: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
   Adat: "M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6",
-  Modern: "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",
-  Floral:
-    "M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0zM12 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z",
-  Luxury: "M6 3h12l4 6-10 12L2 9zM2 9h20M12 21L8 9l4-6 4 6z",
-  Nature: "M11 20A7 7 0 0 1 4 13c0-5 4-9 16-9 0 12-4 16-9 16zM4 21c4-6 8-10 12-12",
-  Vintage: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
-  Pemberkatan: "M12 3v18M7 8h10M5 21h14",
-  "Islami & Syar'i": "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
-  "Tanpa Foto": "M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.4 12 21 12 21z",
+  Mewah: "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",
+  "Sinematik Video": "M23 7l-7 5 7 5V7zM14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z",
 };
 const FALLBACK_ICON = "M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z";
 
@@ -60,11 +48,17 @@ function ChipIcon({ path }: { path: string }) {
   );
 }
 
+const PHOTO_MODE_OPTIONS: { mode: CatalogPhotoMode; label: string }[] = [
+  { mode: "with-photo", label: "Dengan Foto" },
+  { mode: "no-photo", label: "Tanpa Foto" },
+];
+
 export default function CatalogGrid({
   templates,
   whatsapp,
   limit,
   initialCategory,
+  initialPhotoMode = "with-photo",
   showViewAll = false,
   hideFilters = false,
 }: {
@@ -72,82 +66,151 @@ export default function CatalogGrid({
   whatsapp: string;
   limit?: number;
   initialCategory?: string;
+  initialPhotoMode?: CatalogPhotoMode;
   showViewAll?: boolean;
   hideFilters?: boolean;
 }) {
-  const categories = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const tpl of templates) {
-      const meta = getTemplateMeta(tpl.version);
-      if (!meta) continue;
-      for (const tag of templateTags(meta)) {
-        counts.set(tag, (counts.get(tag) ?? 0) + 1);
-      }
-    }
-    return [...counts.entries()].map(([name, count]) => ({ name, count }));
-  }, [templates]);
+  const parsedInitial = useMemo(
+    () => parseCatalogCategoryQuery(initialCategory),
+    [initialCategory],
+  );
+  const startPhotoMode: CatalogPhotoMode =
+    initialPhotoMode === "no-photo" || parsedInitial.photoMode === "no-photo"
+      ? "no-photo"
+      : "with-photo";
 
-  const [active, setActive] = useState<string>(
-    initialCategory && categories.some((c) => c.name === initialCategory) ? initialCategory : ALL,
+  const [photoMode, setPhotoMode] = useState<CatalogPhotoMode>(startPhotoMode);
+  const [active, setActive] = useState<string>(() => {
+    const startCat = parsedInitial.category ?? DEFAULT_CATEGORY;
+    if (startPhotoMode === "no-photo" && startCat === "Sinematik Video") {
+      return DEFAULT_CATEGORY;
+    }
+    return startCat;
+  });
+
+  const matchesPhotoMode = (tpl: LandingTemplate, mode: CatalogPhotoMode): boolean => {
+    const meta = getTemplateMeta(tpl.version);
+    if (!meta) return false;
+    return mode === "no-photo" ? templateSupportsNoPhoto(meta) : templateSupportsPhoto(meta);
+  };
+
+  const photoFiltered = useMemo(
+    () => templates.filter((tpl) => matchesPhotoMode(tpl, photoMode)),
+    [templates, photoMode],
   );
 
-  const filtered =
-    active === ALL
-      ? templates
-      : templates.filter((tpl) => {
-          const meta = getTemplateMeta(tpl.version);
-          return meta ? templateTags(meta).includes(active) : false;
-        });
-  const shown = limit ? filtered.slice(0, limit) : filtered;
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const cat of CATALOG_CATEGORIES) counts.set(cat, 0);
+    for (const tpl of photoFiltered) {
+      const meta = getTemplateMeta(tpl.version);
+      if (!meta) continue;
+      counts.set(meta.category, (counts.get(meta.category) ?? 0) + 1);
+    }
+    return counts;
+  }, [photoFiltered]);
 
-  // Tombol chat kartu tema memunculkan panel chat WhatsApp dengan pesan
-  // konteks template sudah terisi (kirimnya tetap langsung ke WhatsApp).
-  // Tanpa nomor WhatsApp, konsultasi membawa konteks template pilihan ke
-  // form order (Batch 3), bukan /contact-us polos.
+  const filtered = photoFiltered.filter((tpl) => {
+    const meta = getTemplateMeta(tpl.version);
+    return meta?.category === active;
+  });
+  const shown = limit ? filtered.slice(0, limit) : filtered;
+  const isNoPhoto = photoMode === "no-photo";
+  const adaptiveCols =
+    shown.length === 2 ? "2" : shown.length === 3 ? "3" : undefined;
+
   const contactHref = (templateVersion: string) =>
     `/contact-us?template=${encodeURIComponent(templateVersion)}`;
 
-  const viewAllHref = active === ALL ? "/katalog" : `/katalog?kategori=${encodeURIComponent(active)}`;
+  const viewAllParams = new URLSearchParams();
+  viewAllParams.set("kategori", active);
+  if (isNoPhoto) viewAllParams.set("foto", "0");
+  const viewAllHref = `/katalog?${viewAllParams.toString()}`;
+
+  const handlePhotoModeChange = (nextMode: CatalogPhotoMode) => {
+    setPhotoMode(nextMode);
+    if (nextMode === "no-photo" && active === "Sinematik Video") {
+      setActive(DEFAULT_CATEGORY);
+    }
+  };
 
   return (
     <>
       {!hideFilters && (
-      <div className={styles.catalogFilters} role="group" aria-label="Filter kategori template">
-        {[{ name: ALL, count: templates.length }, ...categories].map(({ name, count }) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={active === name}
-            onClick={(e) => {
-              setActive(name);
-              e.currentTarget.scrollIntoView({
-                behavior: motionSafeScrollBehavior(),
-                inline: "center",
-                block: "nearest",
-              });
-            }}
-            className={`${styles.catalogChip} ${active === name ? styles.catalogChipActive : ""}`}
-          >
-            <ChipIcon path={CATEGORY_ICONS[name] ?? FALLBACK_ICON} />
-            {name}
-            <span className={styles.catalogChipCount}>{count}</span>
-          </button>
-        ))}
-      </div>
+        <div className={styles.catalogToolbar}>
+          <div className={styles.catalogFilters} role="group" aria-label="Filter 4 kategori template">
+            {CATALOG_CATEGORIES.map((cat) => {
+              const count = categoryCounts.get(cat) ?? 0;
+              const isSelected = active === cat;
+              const disabled = count === 0;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={isSelected}
+                  onClick={(e) => {
+                    setActive(cat);
+                    e.currentTarget.scrollIntoView({
+                      behavior: motionSafeScrollBehavior(),
+                      inline: "nearest",
+                      block: "nearest",
+                    });
+                  }}
+                  className={`${styles.catalogChip} ${isSelected ? styles.catalogChipActive : ""}`}
+                  title={disabled ? `${cat} khusus mode Dengan Foto` : `${cat} (${count} tema)`}
+                >
+                  <ChipIcon path={CATEGORY_ICONS[cat] ?? FALLBACK_ICON} />
+                  <span>{cat}</span>
+                  <span className={styles.catalogChipCount}>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className={styles.catalogModeSwitch} role="group" aria-label="Filter mode foto undangan">
+            {PHOTO_MODE_OPTIONS.map(({ mode, label }) => {
+              const selected = photoMode === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handlePhotoModeChange(mode)}
+                  className={`${styles.catalogModeBtn} ${selected ? styles.catalogModeBtnActive : ""}`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
 
-      <p className="sr-only" role="status" aria-live="polite">Menampilkan {shown.length} dari {filtered.length} template kategori {active}.</p>
-      <div className={styles.templateGrid}>
+      <p className="sr-only" role="status" aria-live="polite">
+        Menampilkan {shown.length} dari {filtered.length} template kategori {active} ({PHOTO_MODE_OPTIONS.find((o) => o.mode === photoMode)?.label}).
+      </p>
+      <div className={styles.templateGrid} data-cols={adaptiveCols}>
         {shown.map((tpl, i) => {
           const meta = getTemplateMeta(tpl.version);
-          const tags = meta ? templateTags(meta) : [];
-          const tier = templateTier(tpl.version);
-          const price = TEMPLATE_TIER_PRICE[tier];
+          const category = meta?.category ?? DEFAULT_CATEGORY;
+          const price = templateCatalogPrice(tpl.version);
           const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
+          const canNoPhoto = meta ? templateSupportsNoPhoto(meta) : false;
+          const previewNoPhoto = isNoPhoto && canNoPhoto;
+          const demoHref =
+            tpl.demoUrl && previewNoPhoto
+              ? `${tpl.demoUrl}${tpl.demoUrl.includes("?") ? "&" : "?"}foto=0`
+              : tpl.demoUrl;
+
           return (
             <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
               <div className={styles.templateArt}>
-                <CatalogPreview version={tpl.version} />
+                <CatalogPreview
+                  key={`${tpl.version}-${previewNoPhoto ? "nofoto" : "foto"}`}
+                  version={tpl.version}
+                  noPhoto={previewNoPhoto}
+                />
                 <span className={styles.templateDisc} aria-label={`Diskon ${price.discountPercent} persen`}>
                   DISC. {price.discountPercent}%
                 </span>
@@ -156,7 +219,7 @@ export default function CatalogGrid({
                     type="button"
                     onClick={() =>
                       openWhatsappPanel(
-                        `Halo Ulemika, saya tertarik dengan template ${tpl.name}. Boleh minta info lebih lanjut?`,
+                        `Halo Ulemika, saya tertarik dengan template ${tpl.name}${previewNoPhoto ? " (Tanpa Foto)" : ""}. Boleh minta info lebih lanjut?`,
                       )
                     }
                     aria-label={`Chat WhatsApp tentang template ${tpl.name}`}
@@ -175,9 +238,9 @@ export default function CatalogGrid({
                     <ChipIcon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </a>
                 )}
-                {tpl.demoUrl && (
+                {demoHref && (
                   <a
-                    href={tpl.demoUrl}
+                    href={demoHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Lihat demo template ${tpl.name}`}
@@ -199,23 +262,10 @@ export default function CatalogGrid({
                     </p>
                   </div>
                   <div className={styles.templatePills}>
-                    {tags.map((tag) => (
-                      <span key={tag} className={styles.templatePill}>{tag}</span>
-                    ))}
-                    <span
-                      className={styles.templatePill}
-                      title={`Template ${TEMPLATE_TIER_LABEL[tier]} — ${TEMPLATE_TIER_MINIMUM_PLAN[tier]}`}
-                    >
-                      {TEMPLATE_TIER_LABEL[tier]}
-                    </span>
+                    <span className={styles.templatePill}>{category}</span>
                     {badge && <span className={`${styles.templatePill} ${styles.templatePillNew}`}>{badge}</span>}
                   </div>
                 </div>
-                <p style={{ margin: "6px 0 0", fontSize: 12, opacity: 0.75 }}>
-                  {tier === "standard"
-                    ? "Termasuk trial & semua paket"
-                    : `Mulai ${TEMPLATE_TIER_MINIMUM_PLAN[tier]}`}
-                </p>
               </div>
             </article>
           );
@@ -223,7 +273,19 @@ export default function CatalogGrid({
       </div>
 
       {shown.length === 0 && (
-        <p className={styles.catalogEmpty}>Belum ada template pada kategori ini.</p>
+        <div className={styles.catalogEmpty}>
+          <p style={{ margin: 0 }}>Belum ada template pada kombinasi filter ini.</p>
+          <button
+            type="button"
+            className={styles.catalogChip}
+            onClick={() => {
+              setActive(DEFAULT_CATEGORY);
+              setPhotoMode("with-photo");
+            }}
+          >
+            Kembali ke {DEFAULT_CATEGORY}
+          </button>
+        </div>
       )}
 
       {showViewAll && (

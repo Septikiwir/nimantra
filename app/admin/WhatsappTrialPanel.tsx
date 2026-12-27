@@ -126,7 +126,7 @@ export default function WhatsappTrialPanel({ member = false }: { member?: boolea
     // Member: placeholder setinggi panel agar Pengaturan tidak melompat.
     return member ? (
       <div className="admin-card member-whatsapp-card" style={{ marginBottom: 20 }} aria-busy="true">
-        <strong className="member-panel-title" role="heading" aria-level={2}>Nomor WhatsApp &amp; trial</strong>
+        <strong className="member-panel-title" role="heading" aria-level={2}>Nomor WhatsApp Kontak</strong>
         <p className="admin-p" style={{ marginTop: 6 }}>Memuat status nomor WhatsApp…</p>
       </div>
     ) : null;
@@ -135,25 +135,15 @@ export default function WhatsappTrialPanel({ member = false }: { member?: boolea
   return (
     <div className={member ? "admin-card member-whatsapp-card" : "admin-card"} style={{ marginBottom: 20 }}>
       {member && toastNode}
-      <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>Nomor WhatsApp &amp; trial</strong>
+      <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>Nomor WhatsApp Kontak</strong>
       <p className="admin-p" style={{ marginTop: 6 }}>
         {status.maskedWhatsapp
           ? `Nomor tersimpan: ${status.maskedWhatsapp}. `
-          : ""}
-        {STATUS_TEXT[status.status]}
-        {status.numberChangedFromClaim
-          ? " Nomor kontak sekarang berbeda dari nomor klaim trial; klaim asal tetap berlaku dan ganti nomor tidak memberi trial baru."
-          : ""}
-        {status.hasNumber && !status.numberValid
-          ? " Nomor tersimpan bukan nomor seluler Indonesia yang valid; perbarui sebelum membuat undangan trial."
-          : ""}
+          : "Belum ada nomor WhatsApp kontak tersimpan. "}
+        {member ? "" : STATUS_TEXT[status.status]}
       </p>
       <p className="admin-p" style={{ marginTop: 6 }}>
-        Satu nomor WhatsApp hanya bisa dipakai satu kali trial, lintas
-        akun pribadi dan vendor. Kami tidak mengirim kode OTP — nomor
-        dicatat sebagai klaim unik saat undangan trial dibuat, jadi
-        pastikan nomor milikmu sendiri. Membeli paket/plan berbayar
-        tidak wajib klaim nomor.
+        Nomor WhatsApp seluler dipakai untuk kontak layanan dan notifikasi konfirmasi kredit/order akunmu.
       </p>
       <form
         onSubmit={handleSubmit}

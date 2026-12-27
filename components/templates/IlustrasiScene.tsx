@@ -569,8 +569,8 @@ export function IlustrasiStage(props: IlustrasiStageProps) {
               y="5"
               width="270"
               height="450"
-              rx="130"
-              ry="130"
+              rx="34"
+              ry="34"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-turqGrad)`}
@@ -585,8 +585,8 @@ export function IlustrasiStage(props: IlustrasiStageProps) {
               y="12"
               width="256"
               height="436"
-              rx="123"
-              ry="123"
+              rx="28"
+              ry="28"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-goldGrad)`}

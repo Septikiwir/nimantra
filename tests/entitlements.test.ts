@@ -30,10 +30,11 @@ test("22 template terklasifikasi tier lengkap", () => {
   }
   const counts = { standard: 0, premium: 0, signature: 0 };
   for (const tier of Object.values(TEMPLATE_TIERS)) counts[tier] += 1;
-  assert.deepEqual(counts, { standard: 6, premium: 11, signature: 5 });
-  // V1 standard agar trial/Sederhana tetap punya pilihan klasik;
-  // V4 Emerald Premium signature sesuai namanya.
-  assert.equal(templateTier("v1"), "standard");
+  assert.deepEqual(counts, { standard: 2, premium: 15, signature: 5 });
+  // Tier Standard (Rp 99.000 / Tanpa Foto) khusus template tanpa foto wajah;
+  // V1 kini berada di tier Favorit (premium) dan V4 Emerald di signature.
+  assert.equal(templateTier("monogram-sakinah"), "standard");
+  assert.equal(templateTier("v1"), "premium");
   assert.equal(templateTier("v4"), "signature");
   assert.equal(templateTier("taman-kaca"), "signature");
   assert.equal(templateTier("taman-sage"), "signature");
@@ -54,7 +55,7 @@ test("matriks tier per plan", () => {
     legacy: [true, true, true],
   };
   for (const [plan, expected] of Object.entries(matrix) as [PlanKey, boolean[]][]) {
-    assert.equal(templateAccess(plan, "v1").allowed, expected[0], `${plan} standard`);
+    assert.equal(templateAccess(plan, "monogram-sakinah").allowed, expected[0], `${plan} standard`);
     assert.equal(templateAccess(plan, "sogan-keraton").allowed, expected[1], `${plan} premium`);
     assert.equal(templateAccess(plan, "taman-kaca").allowed, expected[2], `${plan} signature`);
   }
@@ -65,7 +66,7 @@ test("matriks tier per plan", () => {
 test("grandfather: template sama selalu boleh, ganti ke terkunci ditolak", () => {
   assert.equal(canChangeTemplate("sederhana", "taman-kaca", "taman-kaca").allowed, true);
   assert.equal(canChangeTemplate("sederhana", "taman-kaca", "noir-sinematik").allowed, false);
-  assert.equal(canChangeTemplate("sederhana", "taman-kaca", "v1").allowed, true);
+  assert.equal(canChangeTemplate("sederhana", "taman-kaca", "monogram-sakinah").allowed, true);
   assert.equal(canChangeTemplate("trial", null, "v4").allowed, false);
 });
 

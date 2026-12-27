@@ -87,4 +87,6 @@ export interface TemplateProps {
   demo?: boolean;
   previewOpened?: boolean;
   onPreviewOpenedChange?: (opened: boolean) => void;
+  /** Render hanya sampul pembuka tanpa isi body, timer hitung mundur, maupun observer (dipakai orbit hero). */
+  coverOnly?: boolean;
 }

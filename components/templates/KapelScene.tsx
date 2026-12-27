@@ -98,8 +98,8 @@ interface StageRefs {
   dove: HTMLDivElement | null;
   doves: Array<HTMLDivElement | null>;
   oval: HTMLDivElement | null;
-  borderOuter: SVGRectElement | null;
-  borderInner: SVGRectElement | null;
+  borderOuter: SVGPathElement | null;
+  borderInner: SVGPathElement | null;
   crestTop: HTMLDivElement | null;
   crestBottom: HTMLDivElement | null;
   panelText: HTMLDivElement | null;
@@ -319,8 +319,8 @@ export function KapelStage(props: KapelStageProps) {
   const doveRef = useRef<HTMLDivElement>(null);
   const dovesRef = useRef<Array<HTMLDivElement | null>>([]);
   const ovalRef = useRef<HTMLDivElement>(null);
-  const borderOuterRef = useRef<SVGRectElement>(null);
-  const borderInnerRef = useRef<SVGRectElement>(null);
+  const borderOuterRef = useRef<SVGPathElement>(null);
+  const borderInnerRef = useRef<SVGPathElement>(null);
   const crestTopRef = useRef<HTMLDivElement>(null);
   const crestBottomRef = useRef<HTMLDivElement>(null);
   const panelTextRef = useRef<HTMLDivElement>(null);
@@ -567,35 +567,27 @@ export function KapelStage(props: KapelStageProps) {
                 <stop offset="100%" stopColor="#ff7f66" />
               </linearGradient>
             </defs>
-            <rect
+            <path
               ref={borderOuterRef}
-              x="5"
-              y="5"
-              width="270"
-              height="450"
-              rx="130"
-              ry="130"
+              d="M 5 140 A 135 135 0 0 1 275 140 L 275 433 A 22 22 0 0 1 253 455 L 27 455 A 22 22 0 0 1 5 433 Z"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-skyGrad)`}
               strokeWidth="2.8"
               strokeLinecap="round"
+              strokeLinejoin="round"
               strokeDasharray="100"
               strokeDashoffset="100"
             />
-            <rect
+            <path
               ref={borderInnerRef}
-              x="12"
-              y="12"
-              width="256"
-              height="436"
-              rx="123"
-              ry="123"
+              d="M 12 140 A 128 128 0 0 1 268 140 L 268 432 A 16 16 0 0 1 252 448 L 28 448 A 16 16 0 0 1 12 432 Z"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-goldGrad)`}
               strokeWidth="1.5"
               strokeLinecap="round"
+              strokeLinejoin="round"
               strokeDasharray="100"
               strokeDashoffset="100"
             />

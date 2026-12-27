@@ -99,8 +99,8 @@ interface StageRefs {
   dove: HTMLDivElement | null;
   doves: Array<HTMLDivElement | null>;
   oval: HTMLDivElement | null;
-  borderOuter: SVGRectElement | null;
-  borderInner: SVGRectElement | null;
+  borderOuter: SVGPathElement | null;
+  borderInner: SVGPathElement | null;
   crestTop: HTMLDivElement | null;
   crestBottom: HTMLDivElement | null;
   panelText: HTMLDivElement | null;
@@ -324,8 +324,8 @@ export function SuratStage(props: SuratStageProps) {
   const doveRef = useRef<HTMLDivElement>(null);
   const dovesRef = useRef<Array<HTMLDivElement | null>>([]);
   const ovalRef = useRef<HTMLDivElement>(null);
-  const borderOuterRef = useRef<SVGRectElement>(null);
-  const borderInnerRef = useRef<SVGRectElement>(null);
+  const borderOuterRef = useRef<SVGPathElement>(null);
+  const borderInnerRef = useRef<SVGPathElement>(null);
   const crestTopRef = useRef<HTMLDivElement>(null);
   const crestBottomRef = useRef<HTMLDivElement>(null);
   const panelTextRef = useRef<HTMLDivElement>(null);
@@ -572,35 +572,27 @@ export function SuratStage(props: SuratStageProps) {
                 <stop offset="100%" stopColor="#ff6b57" />
               </linearGradient>
             </defs>
-            <rect
+            <path
               ref={borderOuterRef}
-              x="5"
-              y="5"
-              width="270"
-              height="450"
-              rx="130"
-              ry="130"
+              d="M 31 5 L 249 5 L 275 31 L 275 429 L 249 455 L 31 455 L 5 429 L 5 31 Z"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-turqGrad)`}
               strokeWidth="2.8"
               strokeLinecap="round"
+              strokeLinejoin="round"
               strokeDasharray="100"
               strokeDashoffset="100"
             />
-            <rect
+            <path
               ref={borderInnerRef}
-              x="12"
-              y="12"
-              width="256"
-              height="436"
-              rx="123"
-              ry="123"
+              d="M 34 12 L 246 12 L 268 34 L 268 426 L 246 448 L 34 448 L 12 426 L 12 34 Z"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-goldGrad)`}
               strokeWidth="1.5"
               strokeLinecap="round"
+              strokeLinejoin="round"
               strokeDasharray="100"
               strokeDashoffset="100"
             />

@@ -19,7 +19,7 @@
  */
 
 import Image from "next/image";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
 import {
@@ -30,7 +30,12 @@ import {
 import { buildMiniCalendar, googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/lib/event-date";
 import BrandLogo from "@/components/BrandLogo";
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
-import { getTemplateMeta, type TemplateOpening, type TemplateSectionTitles } from "@/lib/templates";
+import {
+  UNIFORM_SECTION_TITLES,
+  getTemplateMeta,
+  type TemplateOpening,
+  type TemplateSectionTitles,
+} from "@/lib/templates";
 import styles from "./pilots.module.css";
 import { SageStage } from "./SageScene";
 import { TamanKacaStage } from "./TamanKacaScene";
@@ -1753,13 +1758,14 @@ function initials(bride: string, groom: string): string {
   return `${first(bride)} & ${first(groom)}`;
 }
 
-function useCountdown(data: InvitationData) {
+function useCountdown(data: InvitationData, enabled = true) {
   const target = useMemo(
     () => parseWeddingDate(data.event.date, data.event.akad.time),
     [data.event.date, data.event.akad.time]
   );
   const [parts, setParts] = useState({ days: "00", hours: "00", mins: "00", secs: "00" });
   useEffect(() => {
+    if (!enabled) return;
     const tick = () => {
       const diff = target.getTime() - Date.now();
       if (Number.isNaN(diff) || diff <= 0) {
@@ -1777,7 +1783,7 @@ function useCountdown(data: InvitationData) {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [target]);
+  }, [target, enabled]);
   return { target, parts };
 }
 
@@ -1789,6 +1795,7 @@ export default function InvitationEngine({
   demo = false,
   previewOpened,
   onPreviewOpenedChange,
+  coverOnly = false,
 }: TemplateProps & { variant: EngineVariant }) {
   const data = useMemo(() => withInvitationDefaults(rawData), [rawData]);
   const sakinah = variant === "monogram-sakinah";
@@ -1815,16 +1822,7 @@ export default function InvitationEngine({
   const visual = getTemplateMeta(variant)?.visual;
   const opening = visual?.opening;
   const ta = Boolean(opening);
-  const titles: TemplateSectionTitles = visual?.sectionTitles ?? {
-    couple: ["Mempelai", "Dua Hati yang Berbahagia"],
-    events: ["Waktu & Tempat", "Rangkaian Acara"],
-    calendar: ["Penanda Tanggal", "Hari yang Dinanti"],
-    story: ["Kisah Kami", "Perjalanan Menuju Hari Bahagia"],
-    gallery: ["Galeri", "Momen Kami"],
-    gift: ["Amplop Digital", "Tanda Kasih"],
-    rsvp: ["RSVP", "Konfirmasi Kehadiran"],
-    wishes: ["Ucapan & Doa", "Kirim Ucapan"],
-  };
+  const titles: TemplateSectionTitles = visual?.sectionTitles ?? UNIFORM_SECTION_TITLES;
   const materialClass =
     visual?.material === "marmer" ? styles.matMarble
     : visual?.material === "perkamen" ? styles.matParchment
@@ -1945,7 +1943,7 @@ export default function InvitationEngine({
   const [wishMessage, setWishMessage] = useState("");
   const [submitting, setSubmitting] = useState<"rsvp" | "wish" | "">("");
 
-  const { target, parts } = useCountdown(data);
+  const { target, parts } = useCountdown(data, !coverOnly);
   const bride = data.couple.bride;
   const groom = data.couple.groom;
   const calendarUrl = googleCalendarUrl({
@@ -1965,7 +1963,7 @@ export default function InvitationEngine({
 
   // Guest name + QR token come from the query string (guest surface only).
   useEffect(() => {
-    if (preview) return;
+    if (preview || coverOnly) return;
     const params = new URLSearchParams(window.location.search);
     const raw =
       params.get("to") || params.get("tamu") || params.get("guest") || params.get("nama") || "";
@@ -1976,7 +1974,7 @@ export default function InvitationEngine({
       setWishName(name);
     }
     setToken(params.get("token") || "");
-  }, [preview]);
+  }, [preview, coverOnly]);
 
   // Real wishes + RSVP counts, dibaca lewat route server per slug
   // (bukan query anon langsung yang filternya bisa dihilangkan).
@@ -1984,7 +1982,7 @@ export default function InvitationEngine({
   useEffect(() => {
     // Ucapan baru diambil setelah cover dibuka: tamu yang tidak
     // membuka tidak membayar fetch + query database.
-    if (preview || !opened) return;
+    if (preview || coverOnly || !opened) return;
     let cancelled = false;
     (async () => {
       const { wishes: list, stats: counts } = await fetchGuestWishes(slug);
@@ -1995,7 +1993,7 @@ export default function InvitationEngine({
     return () => {
       cancelled = true;
     };
-  }, [preview, slug, opened]);
+  }, [preview, coverOnly, slug, opened]);
 
   // Efek muncul pola V1/V4 (keputusan user 2026-12-25): tiap elemen
   // di dalam section muncul satu per satu saat masuk layar dengan
@@ -2392,9 +2390,6 @@ export default function InvitationEngine({
     const qrisImage = pay.images?.qrisImage || "";
     return (
       <article className={styles.giftCard} key={pay.id || index} data-reveal>
-        <span className={styles.giftSeal} aria-hidden="true">
-          <IconicObject variant={variant} initialsText={monogramText} size="sm" />
-        </span>
         {!sakinah && pay.images?.logo && (
           <Image src={pay.images.logo} alt={`Logo ${pay.bank}`} width={0} height={0} sizes="120px" style={{ height: 36, width: "auto", objectFit: "contain" }} />
         )}
@@ -2411,7 +2406,7 @@ export default function InvitationEngine({
           </>
         ) : pay.isAddress || pay.address ? (
           <>
-            <p className={styles.giftValue}>{pay.address}</p>
+            <p className={styles.giftAddress}>{pay.address}</p>
             {pay.address && (
               <button type="button" className={styles.outlineBtn} onClick={() => copyText(pay.address || "", "Alamat")}>
                 Salin Alamat
@@ -2443,6 +2438,17 @@ export default function InvitationEngine({
       data-ta={ta ? "true" : "false"}
       data-ta-locked={ta && (!preview || demo) && !taUnlocked ? "true" : "false"}
     >
+      {(!preview || demo) && (
+        <div
+          className={styles.desktopBackdrop}
+          aria-hidden="true"
+          style={
+            {
+              "--desktop-backdrop": `url("/templates/${variant}/scroll-backdrop.webp")`,
+            } as CSSProperties
+          }
+        />
+      )}
       {data.media.music && (!preview || demo) && (
         <audio ref={audioRef} src={data.media.music} preload="none" loop />
       )}
@@ -2684,7 +2690,7 @@ export default function InvitationEngine({
       ) : null}
 
       {/* ── Isi undangan ───────────────────────────────────────── */}
-      {variant === "editorial-gading" ? (
+      {!coverOnly && (variant === "editorial-gading" ? (
         <EditorialBody
           data={data}
           titles={titles}
@@ -3378,7 +3384,12 @@ export default function InvitationEngine({
           </div>
           {data.event.livestream.url && (
             <div className={styles.liveCard} data-reveal>
-              <p className={styles.eyebrow}>Siaran Langsung</p>
+              <p className={styles.eyebrow}>{titles.livestream[1]}</p>
+              {(data.event.day || data.event.displayDate) && (
+                <p className={styles.eventDate}>
+                  {[data.event.day, data.event.displayDate].filter(Boolean).join(", ")}
+                </p>
+              )}
               {data.event.livestream.time && <p className={styles.muted}>{data.event.livestream.time}</p>}
               <a className={styles.primaryBtn} href={data.event.livestream.url} target="_blank" rel="noreferrer">
                 Tonton di Sini
@@ -3525,7 +3536,7 @@ export default function InvitationEngine({
         </div>
         </footer>
       </main>
-      )}
+      ))}
 
       {data.media.music && (!preview || demo) && opened && (
         <button

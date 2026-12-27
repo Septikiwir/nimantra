@@ -337,9 +337,6 @@ export function BeludruBody({
     return (
       <article className={`${styles.panel} ${styles.giftCard}`} key={pay.id || index} data-reveal>
         <CardArt variant="gift" />
-        <span className={styles.waxSeal} aria-hidden="true">
-          {sealInitials}
-        </span>
         {pay.images?.logo ? (
           <Image
             src={pay.images.logo}
@@ -373,7 +370,7 @@ export function BeludruBody({
           </>
         ) : pay.isAddress || pay.address ? (
           <>
-            <p className={styles.giftValue}>{pay.address}</p>
+            <p className={styles.giftAddress}>{pay.address}</p>
             {pay.address ? (
               <button
                 type="button"
@@ -575,8 +572,8 @@ export function BeludruBody({
       {data.event.livestream.url ? (
         <section className={styles.section}>
           <SectionDivider />
-          <p className={styles.eyebrow}>Saksikan Bersama</p>
-          <h2 className={styles.title}>Siaran Langsung</h2>
+          <p className={styles.eyebrow}>{titles.livestream[0]}</p>
+          <h2 className={styles.title}>{titles.livestream[1]}</h2>
           <span className={styles.elemChandelierTopBar} aria-hidden="true" />
           <div className={styles.liveCard} data-reveal>
             <CardArt variant="chandelier" />
@@ -584,6 +581,11 @@ export function BeludruBody({
               <span className={styles.liveDot} aria-hidden="true" />
               Siaran Langsung
             </span>
+            {data.event.day || data.event.displayDate ? (
+              <p className={styles.eventDate}>
+                {[data.event.day, data.event.displayDate].filter(Boolean).join(", ")}
+              </p>
+            ) : null}
             {data.event.livestream.time ? (
               <p className={styles.copy}>{data.event.livestream.time}</p>
             ) : null}
@@ -646,7 +648,7 @@ export function BeludruBody({
       {/* 9. RSVP + ucapan terpadu + daftar ucapan */}
       <section className={styles.section}>
         <SectionDivider />
-        <p className={styles.eyebrow}>{`${titles.rsvp[0]} · ${titles.wishes[0]}`}</p>
+        <p className={styles.eyebrow}>{titles.rsvp[0]}</p>
         <h2 className={styles.title}>{titles.rsvp[1]}</h2>
         <p className={styles.copy}>
           Konfirmasi kehadiran sekaligus titipkan doa terbaik untuk kedua mempelai.

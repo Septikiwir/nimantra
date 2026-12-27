@@ -26,7 +26,6 @@ const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^
 
 export const LANDING_NAV_LINKS = [
   { href: "/katalog", label: "Katalog" },
-  { href: "/#harga", label: "Harga" },
   { href: "/vendor", label: "Vendor" },
   { href: "/blog", label: "Blog" },
   { href: "/about-us", label: "Tentang" },
@@ -584,7 +583,7 @@ export function UlemikaPartnerForm({ content }: { content: LandingContent }) {
   );
 }
 
-type MenuKey = "solusi" | "panduan" | "perusahaan" | null;
+type MenuKey = "solusi" | "perusahaan" | null;
 
 type NavMenuItem = {
   href: string;
@@ -600,31 +599,29 @@ type NavGroup = {
 
 const SOLUSI_STYLE_ITEMS: NavMenuItem[] = [
   {
+    href: "/katalog?kategori=Minimalis",
+    label: "Minimalis",
+    iconPath: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+  },
+  {
     href: "/katalog?kategori=Adat",
     label: "Adat Nusantara",
     iconPath: "M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5",
   },
   {
-    href: "/katalog?kategori=Modern",
-    label: "Modern Minimalis",
-    iconPath: "M4 5h16v14H4zM4 9h16M9 9v10",
-  },
-  {
-    href: "/katalog?kategori=Floral",
-    label: "Floral Romantis",
-    iconPath:
-      "M12 20v-7M12 13a4 4 0 1 0-4-4c0 2.2 1.8 4 4 4zM12 13a4 4 0 1 1 4-4c0 2.2-1.8 4-4 4z",
-  },
-  {
-    href: "/katalog?kategori=Luxury",
-    label: "Luxury & Sinematik",
+    href: "/katalog?kategori=Mewah",
+    label: "Mewah",
     iconPath: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
   },
   {
-    href: "/katalog?kategori=Islami+%26+Syar'i",
-    label: "Islami & Syar'i",
-    iconPath:
-      "M14.5 4.5a7.5 7.5 0 1 0 5 13 6.2 6.2 0 0 1-5-13z",
+    href: "/katalog?kategori=Sinematik+Video",
+    label: "Sinematik Video",
+    iconPath: "M23 7l-7 5 7 5V7zM14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z",
+  },
+  {
+    href: "/katalog?foto=0",
+    label: "Tema Tanpa Foto",
+    iconPath: "M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.4 12 21 12 21z",
   },
 ];
 
@@ -648,27 +645,6 @@ const SOLUSI_PARTNER_ITEMS: NavMenuItem[] = [
   },
 ];
 
-const PANDUAN_ITEMS: NavMenuItem[] = [
-  {
-    href: "/blog",
-    label: "Blog & Artikel",
-    iconPath:
-      "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
-  },
-  {
-    href: "/#cara-pesan",
-    label: "Cara Pesan",
-    iconPath:
-      "M9 11l3 3L21 5M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10",
-  },
-  {
-    href: "/#faq",
-    label: "FAQ",
-    iconPath:
-      "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.4-2.4 2.4M12 16.5h.01",
-  },
-];
-
 const PERUSAHAAN_ITEMS: NavMenuItem[] = [
   {
     href: "/about-us",
@@ -689,14 +665,12 @@ const PERUSAHAAN_ITEMS: NavMenuItem[] = [
   },
 ];
 
-const TOP_MENU_ICONS: Record<Exclude<MenuKey, null> | "harga" | "katalog" | "portofolio", string> = {
+const TOP_MENU_ICONS: Record<Exclude<MenuKey, null> | "katalog" | "blog" | "portofolio", string> = {
   katalog: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   solusi: "M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",
-  harga:
-    "M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01",
-  portofolio: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z",
-  panduan:
+  blog:
     "M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+  portofolio: "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z",
   perusahaan: "M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9h.01M9 13h.01M9 17h.01",
 };
 
@@ -771,6 +745,10 @@ function MobileNavDropdown({
 }
 
 export function LandingNav({ content }: { content: LandingContent }) {
+  const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
+  const consultWaHref = waHref(
+    "Halo Ulemika, saya ingin konsultasi gratis mengenai undangan pernikahan digital."
+  );
   const [activeMenu, setActiveMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MenuKey>(null);
@@ -900,48 +878,13 @@ export function LandingNav({ content }: { content: LandingContent }) {
             </Link>
 
             <Link
-              href="/#harga"
+              href="/blog"
               className={styles.navLink}
               onMouseEnter={() => setActiveMenu(null)}
               onClick={() => setActiveMenu(null)}
             >
-              Harga
+              Blog &amp; Artikel
             </Link>
-
-            <div
-              className={styles.navGroupRelative}
-              onMouseEnter={() => openMenu("panduan")}
-              onMouseLeave={scheduleCloseMenu}
-            >
-              <button
-                type="button"
-                className={`${styles.navDropBtn} ${activeMenu === "panduan" ? styles.navDropBtnActive : ""}`}
-                aria-expanded={activeMenu === "panduan"}
-                onClick={() => toggleMenu("panduan")}
-              >
-                Panduan
-                <svg className={styles.navChevron} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <path d="M2.5 4.5 6 8l3.5-3.5" />
-                </svg>
-              </button>
-              {activeMenu === "panduan" && (
-                <div className={styles.megaCompactDrop} onMouseEnter={cancelCloseMenu}>
-                  <div className={styles.megaItemList}>
-                    {PANDUAN_ITEMS.map((item) => (
-                      <Link
-                        key={item.label}
-                        href={item.href}
-                        className={styles.megaItem}
-                        onClick={() => setActiveMenu(null)}
-                      >
-                        <span className={styles.megaItemIcon}><Icon path={item.iconPath} /></span>
-                        {item.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
 
             <div
               className={styles.navGroupRelative}
@@ -984,20 +927,38 @@ export function LandingNav({ content }: { content: LandingContent }) {
               Masuk
             </Link>
             {publicSignupEnabled() && (
-              <Link href="/login?intent=trial" className={styles.btnSmall} onClick={closeAllMenus}>
-                Coba Gratis
+              <Link href="/login?intent=starter" className={styles.btnSmall} onClick={closeAllMenus}>
+                Daftar Vendor
               </Link>
             )}
-            <button
-              type="button"
-              className={styles.btnSmall}
-              onClick={() => {
-                closeAllMenus();
-                setModalOpen(true);
-              }}
-            >
-              Konsultasi Gratis
-            </button>
+            {whatsapp ? (
+              <a
+                href={consultWaHref}
+                target={waTarget}
+                rel={waRel}
+                className={styles.btnSmall}
+                onClick={closeAllMenus}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }} aria-hidden="true">
+                  <path d={WHATSAPP_ICON_PATH} />
+                </svg>
+                <span>Konsultasi Gratis</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                className={styles.btnSmall}
+                onClick={() => {
+                  closeAllMenus();
+                  setModalOpen(true);
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }} aria-hidden="true">
+                  <path d={WHATSAPP_ICON_PATH} />
+                </svg>
+                <span>Konsultasi Gratis</span>
+              </button>
+            )}
             <button
               type="button"
               className={styles.burger}
@@ -1096,24 +1057,14 @@ export function LandingNav({ content }: { content: LandingContent }) {
               </span>
             </Link>
 
-            <Link href="/#harga" className={styles.mobileNavLink} onClick={closeAllMenus}>
+            <Link href="/blog" className={styles.mobileNavLink} onClick={closeAllMenus}>
               <span className={styles.mobileItemLeft}>
                 <span className={styles.megaItemIcon}>
-                  <Icon path={TOP_MENU_ICONS.harga} />
+                  <Icon path={TOP_MENU_ICONS.blog} />
                 </span>
-                <span>Harga</span>
+                <span>Blog &amp; Artikel</span>
               </span>
             </Link>
-
-
-            <MobileNavDropdown
-              label="Panduan"
-              iconPath={TOP_MENU_ICONS.panduan}
-              expanded={mobileSection === "panduan"}
-              onToggle={() => toggleMobileSection("panduan")}
-              groups={[{ title: "", items: PANDUAN_ITEMS }]}
-              onNavigate={closeAllMenus}
-            />
 
             <MobileNavDropdown
               label="Perusahaan"
@@ -1128,21 +1079,40 @@ export function LandingNav({ content }: { content: LandingContent }) {
               <span className={styles.mobileItemLeft}><span>Masuk</span></span>
             </Link>
             {publicSignupEnabled() && (
-              <Link href="/login?intent=trial" className={styles.mobileNavLink} onClick={closeAllMenus}>
-                <span className={styles.mobileItemLeft}><span>Coba Gratis</span></span>
+              <Link href="/login?intent=starter" className={styles.mobileNavLink} onClick={closeAllMenus}>
+                <span className={styles.mobileItemLeft}><span>Daftar Vendor</span></span>
               </Link>
             )}
-            <button
-              type="button"
-              className={styles.btnPrimary}
-              style={{ marginTop: 10 }}
-              onClick={() => {
-                closeAllMenus();
-                setModalOpen(true);
-              }}
-            >
-              Konsultasi Gratis
-            </button>
+            {whatsapp ? (
+              <a
+                href={consultWaHref}
+                target={waTarget}
+                rel={waRel}
+                className={styles.btnPrimary}
+                style={{ marginTop: 10 }}
+                onClick={closeAllMenus}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }} aria-hidden="true">
+                  <path d={WHATSAPP_ICON_PATH} />
+                </svg>
+                <span>Konsultasi Gratis</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                className={styles.btnPrimary}
+                style={{ marginTop: 10 }}
+                onClick={() => {
+                  closeAllMenus();
+                  setModalOpen(true);
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }} aria-hidden="true">
+                  <path d={WHATSAPP_ICON_PATH} />
+                </svg>
+                <span>Konsultasi Gratis</span>
+              </button>
+            )}
           </nav>
         )}
       </header>
@@ -1268,19 +1238,9 @@ export function LandingCta({
   );
 }
 
-export function LandingFaqSection({
-  id = "faq",
-  eyebrow,
-  title,
-  subtitle,
-  contactTitle = "Masih ada pertanyaan?",
-  contactSubtitle = "Tim kami siap membantu memilih tema dan menjelaskan alur pembuatannya.",
-  contactHref = "/contact-us",
-  contactLabel = "Hubungi Kami →",
-  faqs,
-  tabLabels = ["Semua", "Pembuatan", "Fitur & Revisi"],
-}: {
+export interface LandingFaqSectionProps {
   id?: string;
+  surface?: "beige" | "white";
   eyebrow: string;
   title: string;
   subtitle: string;
@@ -1288,16 +1248,50 @@ export function LandingFaqSection({
   contactSubtitle?: string;
   contactHref?: string;
   contactLabel?: string;
+  contactExternal?: boolean;
+  contactIcon?: string;
+  whatsapp?: string;
+  whatsappMessage?: string;
   faqs: LandingFaq[];
   tabLabels?: [string, string, string];
-}) {
+  showTabs?: boolean;
+  includeSchema?: boolean;
+}
+
+export function LandingFaqContent({
+  eyebrow,
+  title,
+  subtitle,
+  contactTitle = "Masih ada pertanyaan?",
+  contactSubtitle = "Tim kami siap membantu memilih tema dan menjelaskan alur pembuatannya.",
+  contactHref,
+  contactLabel,
+  contactExternal,
+  contactIcon,
+  whatsapp,
+  whatsappMessage = "Halo Ulemika, saya ingin bertanya tentang undangan digital.",
+  faqs,
+  tabLabels = ["Semua", "Pembuatan", "Fitur & Revisi"],
+  showTabs = false,
+}: Omit<LandingFaqSectionProps, "id" | "surface" | "includeSchema">) {
   const [faqTab, setFaqTab] = useState<"all" | "first" | "second">("all");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const filteredFaqs = faqs.filter((faq) => {
-    if (faqTab === "all") return true;
-    return faq.category === (faqTab === "first" ? tabLabels[1] : tabLabels[2]);
-  });
+  const resolvedHref =
+    contactHref ??
+    (whatsapp
+      ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappMessage)}`
+      : "/contact-us");
+  const resolvedExternal = contactExternal ?? Boolean(whatsapp);
+  const resolvedIcon = contactIcon ?? (whatsapp ? "/icons/whatsapp.svg" : undefined);
+  const resolvedLabel = contactLabel ?? (whatsapp ? "Chat WhatsApp" : "Hubungi Kami →");
+
+  const filteredFaqs = showTabs
+    ? faqs.filter((faq) => {
+        if (faqTab === "all") return true;
+        return faq.category === (faqTab === "first" ? tabLabels[1] : tabLabels[2]);
+      })
+    : faqs;
 
   const tabs: Array<{ key: "all" | "first" | "second"; label: string }> = [
     { key: "all", label: tabLabels[0] },
@@ -1305,28 +1299,46 @@ export function LandingFaqSection({
     { key: "second", label: tabLabels[2] },
   ];
 
+  const contactBtnContent = (
+    <>
+      {resolvedIcon && <Image src={resolvedIcon} alt="" width={20} height={20} />}
+      <span>{resolvedLabel}</span>
+    </>
+  );
+
   return (
-    <section id={id} className={styles.section}>
-      <div className={`${styles.container} ${styles.faqLayout}`}>
-        <div className={styles.faqIntro}>
-          <p className={styles.eyebrow}>
-            <span className={styles.eyebrowDot} /> {eyebrow}
-          </p>
-          <h2 className={styles.sectionTitle}>{title}</h2>
-          <p className={styles.sectionSub} style={{ marginBottom: 0 }}>
-            {subtitle}
-          </p>
+    <div className={`${styles.container} ${styles.faqLayout}`}>
+      <div className={styles.faqIntro}>
+        <p className={styles.eyebrow}>
+          <span className={styles.eyebrowDot} /> {eyebrow}
+        </p>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        <p className={styles.sectionSub} style={{ marginBottom: 0 }}>
+          {subtitle}
+        </p>
 
-          <div className={styles.faqContactCard}>
-            <h3>{contactTitle}</h3>
-            <p>{contactSubtitle}</p>
-            <Link href={contactHref} className={styles.btnSecondary}>
-              {contactLabel}
+        <div className={styles.faqContactCard}>
+          <h3>{contactTitle}</h3>
+          <p>{contactSubtitle}</p>
+          {resolvedExternal ? (
+            <a
+              href={resolvedHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.btnSecondary}
+            >
+              {contactBtnContent}
+            </a>
+          ) : (
+            <Link href={resolvedHref} className={styles.btnSecondary}>
+              {contactBtnContent}
             </Link>
-          </div>
+          )}
         </div>
+      </div>
 
-        <div>
+      <div>
+        {showTabs && (
           <div className={styles.faqTabsTrack} role="group" aria-label={`Kategori ${eyebrow}`}>
             {tabs.map((tab) => (
               <button
@@ -1343,41 +1355,79 @@ export function LandingFaqSection({
               </button>
             ))}
           </div>
+        )}
 
-          <div className={styles.faqList}>
-            {filteredFaqs.map((faq, i) => {
-              const open = openFaq === i;
-              return (
-                <div
-                  key={faq.question}
-                  className={`${styles.faqItem} ${open ? styles.faqItemOpen : ""}`}
+        <div className={styles.faqList}>
+          {filteredFaqs.map((faq, i) => {
+            const open = openFaq === i;
+            return (
+              <div
+                key={faq.question}
+                className={`${styles.faqItem} ${open ? styles.faqItemOpen : ""}`}
+              >
+                <button
+                  type="button"
+                  className={styles.faqBtn}
+                  aria-expanded={open}
+                  onClick={() => setOpenFaq(open ? null : i)}
                 >
-                  <button
-                    type="button"
-                    className={styles.faqBtn}
-                    aria-expanded={open}
-                    onClick={() => setOpenFaq(open ? null : i)}
-                  >
-                    <span>{faq.question}</span>
-                    <span className={styles.faqPlus} aria-hidden="true">
-                      <svg
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      >
-                        <path d="M8 3.5v9M3.5 8h9" />
-                      </svg>
-                    </span>
-                  </button>
-                  {open && <p className={styles.faqAnswer}>{faq.answer}</p>}
-                </div>
-              );
-            })}
-          </div>
+                  <span>{faq.question}</span>
+                  <span className={styles.faqPlus} aria-hidden="true">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                    >
+                      <path d="M8 3.5v9M3.5 8h9" />
+                    </svg>
+                  </span>
+                </button>
+                {open && <p className={styles.faqAnswer}>{faq.answer}</p>}
+              </div>
+            );
+          })}
         </div>
       </div>
+    </div>
+  );
+}
+
+export function LandingFaqSection({
+  id = "faq",
+  surface = "beige",
+  includeSchema = true,
+  ...props
+}: LandingFaqSectionProps) {
+  const faqSchema = includeSchema
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: props.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }
+    : null;
+
+  return (
+    <section
+      id={id}
+      className={
+        surface === "white" ? `${styles.section} ${styles.sectionWhite}` : styles.section
+      }
+    >
+      <LandingFaqContent {...props} />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -1456,10 +1506,19 @@ function WaPanelGreeting() {
 export function FloatingWhatsapp({
   content,
   lifted = false,
+  iconOnly = false,
+  disablePanel = false,
+  columnAligned = false,
 }: {
   content: LandingContent;
   /** Naikkan di atas pil demo agar tidak menimpa banner contoh. */
   lifted?: boolean;
+  /** Tampilkan ikon WhatsApp saja tanpa label teks. */
+  iconOnly?: boolean;
+  /** Nonaktifkan panel chat di halaman demo agar tidak terbuka. */
+  disablePanel?: boolean;
+  /** Sejajarkan widget dengan tepi kanan kolom undangan 430px di desktop. */
+  columnAligned?: boolean;
 }) {
   const { whatsapp, waHref } = useWhatsapp(content);
   const [open, setOpen] = useState(false);
@@ -1481,6 +1540,7 @@ export function FloatingWhatsapp({
 
   useEffect(() => {
     if (!whatsapp || panelRevealed) return;
+    if (disablePanel) return;
     // Sudah pernah muncul otomatis di sesi ini (halaman mana pun):
     // jangan pasang listener aksi pertama sama sekali.
     if (hasWhatsappPanelAutoShown()) return;
@@ -1514,13 +1574,13 @@ export function FloatingWhatsapp({
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("keydown", reveal);
     };
-  }, [whatsapp, panelRevealed]);
+  }, [whatsapp, panelRevealed, disablePanel]);
 
   // Tombol chat di kartu tema juga memunculkan panel ini (selain aksi
   // awal user): panel dibuka lagi walau sebelumnya sudah ditutup, pesan
   // konteks template diisikan, dan kotak tulis difokuskan.
   useEffect(() => {
-    if (!whatsapp) return;
+    if (!whatsapp || disablePanel) return;
     const onOpenPanel = (e: Event) => {
       const detail = (e as CustomEvent<OpenWhatsappPanelDetail>).detail;
       if (detail?.message) setMessage(detail.message);
@@ -1535,7 +1595,7 @@ export function FloatingWhatsapp({
     };
     window.addEventListener(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel);
     return () => window.removeEventListener(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel);
-  }, [whatsapp]);
+  }, [whatsapp, disablePanel]);
 
   if (!whatsapp) return null;
 
@@ -1547,13 +1607,13 @@ export function FloatingWhatsapp({
 
   return (
     <div
-      className={`${styles.waFloatWrap}${lifted ? ` ${styles.waFloatLifted}` : ""}`}
+      className={`${styles.waFloatWrap}${lifted ? ` ${styles.waFloatLifted}` : ""}${iconOnly ? ` ${styles.waFloatIconOnly}` : ""}${columnAligned ? ` ${styles.waFloatColumn}` : ""}`}
       data-wa-float="true"
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
       }}
     >
-      {open && (
+      {!disablePanel && open && (
         <section id={panelId} className={styles.waPanel} aria-label="Chat WhatsApp Ulemika">
           <div className={styles.waPanelHeader}>
             <span className={styles.waPanelAvatar}>
@@ -1610,7 +1670,7 @@ export function FloatingWhatsapp({
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d={WHATSAPP_ICON_PATH} />
         </svg>
-        Gratis Konsultasi!
+        {!iconOnly && "Gratis Konsultasi!"}
       </a>
     </div>
   );
@@ -1676,7 +1736,8 @@ export function LandingFooter({ content }: { content: LandingContent }) {
               )}
               <div className={styles.footerSpecialLinks}>
                 <Link href="/katalog" className={styles.footerSpecialLink}>Katalog Tema ↗</Link>
-                <Link href="/#harga" className={styles.footerSpecialLink}>Daftar Harga ↗</Link>
+                <Link href="/blog" className={styles.footerSpecialLink}>Blog &amp; Artikel ↗</Link>
+                <Link href="/vendor" className={styles.footerSpecialLink}>Kemitraan Vendor ↗</Link>
               </div>
               <div className={styles.footerSocials}>
                 {whatsapp && (
@@ -1703,41 +1764,52 @@ export function LandingFooter({ content }: { content: LandingContent }) {
             </div>
 
             <div className={styles.footerMatrix}>
-              <nav className={styles.footerCol} aria-label="Platform">
-                <h3>Platform</h3>
-                <Link href="/#fitur">RSVP Tamu</Link>
-                <Link href="/#fitur">Amplop QRIS</Link>
-                <Link href="/#fitur">Ucapan &amp; Doa</Link>
-                <Link href="/#fitur">Galeri Foto &amp; Video</Link>
+              <nav className={styles.footerCol} aria-label="Fitur Inti">
+                <h3>Fitur Inti</h3>
+                <Link href="/#fitur">RSVP &amp; Ucapan</Link>
+                <Link href="/#fitur">Amplop &amp; QRIS</Link>
+                <Link href="/#fitur">Galeri &amp; Musik</Link>
                 <Link href="/#fitur">Peta &amp; Kalender</Link>
+                <Link href="/#fitur">Nama Tamu Personal</Link>
               </nav>
-              <nav className={styles.footerCol} aria-label="Tema Undangan">
-                <h3>Tema</h3>
+              <nav className={styles.footerCol} aria-label="Katalog Tema">
+                <h3>Katalog Tema</h3>
                 <Link href="/katalog">Semua Tema ({content.templates.length})</Link>
+                <Link href="/katalog?kategori=Minimalis">Minimalis</Link>
                 <Link href="/katalog?kategori=Adat">Adat Nusantara</Link>
-                <Link href="/katalog?kategori=Modern">Modern Minimalis</Link>
-                <Link href="/katalog?kategori=Floral">Floral Romantis</Link>
-                <Link href="/katalog?kategori=Luxury">Luxury &amp; Sinematik</Link>
+                <Link href="/katalog?kategori=Mewah">Mewah</Link>
+                <Link href="/katalog?kategori=Sinematik+Video">Sinematik Video</Link>
               </nav>
-              <nav className={styles.footerCol} aria-label="Solusi">
-                <h3>Solusi</h3>
-                <Link href="/#harga">Paket Harga</Link>
-                <Link href="/vendor">Wedding Organizer</Link>
-                <Link href="/vendor">Vendor &amp; Reseller</Link>
+              <nav className={styles.footerCol} aria-label="Solusi dan Vendor">
+                <h3>Solusi &amp; Vendor</h3>
                 <Link href="/#cara-pesan">Cara Pemesanan</Link>
+                <Link href="/katalog?harga=tanpa-foto">Tema Tanpa Foto</Link>
+                <Link href="/vendor">Kemitraan Vendor</Link>
+                <Link href="/vendor#harga">Pricelist Kredit Vendor</Link>
+                {publicSignupEnabled() ? (
+                  <Link href="/login?intent=starter">Daftar Vendor</Link>
+                ) : (
+                  <Link href="/login">Masuk Akun Vendor</Link>
+                )}
               </nav>
-              <nav className={styles.footerCol} aria-label="Perusahaan & Bantuan">
+              <nav className={styles.footerCol} aria-label="Perusahaan dan Bantuan">
                 <h3>Perusahaan</h3>
                 <Link href="/about-us">Tentang Kami</Link>
-                <Link href="/blog">Blog &amp; Panduan</Link>
+                <Link href="/blog">Blog &amp; Artikel</Link>
                 <Link href="/#faq">FAQ</Link>
                 <Link href="/contact-us">Hubungi Kami</Link>
                 {whatsapp ? (
-                  <a href={waHref("Halo Ulemika, saya ingin bertanya tentang undangan digital.")} target={waTarget} rel={waRel}>
-                    Chat WhatsApp
+                  <a
+                    href={waHref(
+                      "Halo Ulemika, saya ingin konsultasi gratis mengenai undangan pernikahan digital."
+                    )}
+                    target={waTarget}
+                    rel={waRel}
+                  >
+                    Konsultasi Gratis
                   </a>
                 ) : (
-                  <Link href="/contact-us">Form Konsultasi</Link>
+                  <Link href="/contact-us">Konsultasi Gratis</Link>
                 )}
               </nav>
             </div>
@@ -1745,14 +1817,13 @@ export function LandingFooter({ content }: { content: LandingContent }) {
 
           <div className={styles.footerUtility}>
             <div className={styles.footerAddresses}>
-              {content.contact.address}
-              {content.contact.hours ? ` • ${content.contact.hours}` : ""}
+              {[content.contact.address, content.contact.hours].filter(Boolean).join(" • ")}
             </div>
             <div className={styles.footerBadges}>
               <span className={styles.footerBadge}>SSL Secured</span>
               <span className={styles.footerBadge}>Amplop QRIS</span>
               <span className={styles.footerBadge}>Mobile First</span>
-              <span className={styles.footerBadge}>Cloud CDN</span>
+              <span className={styles.footerBadge}>Aktif Selamanya</span>
             </div>
           </div>
 

@@ -3,12 +3,14 @@ import Link from "next/link";
 import AboutInteractive from "./AboutInteractive";
 import {
   LandingCta,
+  LandingFaqSection,
   LandingFooter,
   LandingNav,
   UlemikaOrderForm,
 } from "../LandingChrome";
 import styles from "../page.module.css";
-import { loadLandingContent } from "@/lib/landing-server";
+import { ABOUT_FAQS } from "@/lib/page-faqs";
+import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
 export const revalidate = 60;
 
@@ -29,6 +31,7 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const content = await loadLandingContent();
   const { about } = content;
+  const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
 
   return (
     <div className={styles.root}>
@@ -97,6 +100,20 @@ export default async function AboutPage() {
             <AboutInteractive about={about} />
           </div>
         </section>
+
+        <LandingFaqSection
+          id="faq-tentang"
+          surface="beige"
+          eyebrow="FAQ Tentang Ulemika"
+          title="Pertanyaan seputar layanan kami"
+          subtitle="Kenali cara kerja tim Ulemika, keamanan data acaramu, hingga opsi kemitraan untuk wedding organizer."
+          contactTitle="Ingin kenal lebih dekat?"
+          contactSubtitle="Tanyakan detail pengerjaan atau konsultasikan rencana pernikahanmu lewat WhatsApp."
+          whatsapp={whatsapp}
+          whatsappMessage="Halo Ulemika, saya ingin bertanya tentang layanan pembuatan undangan digital."
+          faqs={ABOUT_FAQS}
+          showTabs={false}
+        />
 
         <LandingCta content={content} />
       </main>

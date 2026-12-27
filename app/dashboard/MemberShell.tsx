@@ -181,16 +181,6 @@ export default function MemberShell({
         warn: empty,
       };
     }
-    if (account.trialState === "available") {
-      return {
-        eyebrow: "Trial gratis",
-        title: "1 undangan, 7 hari",
-        text: "Klaim trial untuk mencoba undangan lengkap sebelum upgrade.",
-        actionLabel: "Klaim & Buat",
-        actionHref: "/dashboard/new",
-        warn: false,
-      };
-    }
     if (account.currentPlanCode) {
       return {
         eyebrow: isVendor ? "Paket Vendor" : "Paket Saya",

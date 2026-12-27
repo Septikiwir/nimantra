@@ -4,7 +4,7 @@
  * Pengaturan member (/dashboard/settings) — Tahap E.
  * Profil ditampilkan jujur dari data akun: belum ada API update profil
  * di revamp ini, jadi nama/usaha/kota tidak berpura-pura bisa diedit.
- * Yang benar-benar bisa diubah: nomor WhatsApp (panel klaim trial) dan
+ * Yang benar-benar bisa diubah: nomor WhatsApp kontak dan
  * kata sandi (Supabase Auth). Keluar menuju /login pengguna.
  */
 import React, { useCallback, useEffect, useState } from "react";

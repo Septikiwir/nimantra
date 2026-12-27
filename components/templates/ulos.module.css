@@ -23,7 +23,10 @@
   background: var(--parch);
   container-type: inline-size;
   isolation: isolate;
-  font-family: var(--font-jost, "Jost Variable"), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  --font-editorial: var(--font-eb-garamond, "EB Garamond Variable"), Georgia, serif;
+  --font-sans: var(--font-jost, "Jost Variable"), system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
@@ -544,10 +547,16 @@
   width: 78cqw;
   aspect-ratio: 280 / 460;
   max-height: 82%;
-  border-radius: 999px;
+  border-radius: 0;
   overflow: visible;
   opacity: 0;
   will-change: transform, opacity;
+  filter: drop-shadow(0 2.8cqw 6.5cqw rgba(24, 18, 12, 0.2));}
+
+.ovalSheen {
+  position: absolute;
+  inset: 1.1% 1.8%;
+  border-radius: 0;
   background: linear-gradient(
     180deg,
     rgba(255, 250, 240, 0.86) 0%,
@@ -557,18 +566,10 @@
   );
   backdrop-filter: blur(1.4px);
   -webkit-backdrop-filter: blur(1.4px);
-  box-shadow:
-    0 3.2cqw 8.5cqw rgba(13, 59, 92, 0.2),
-    inset 0 0 28px rgba(255, 233, 168, 0.18);
-}
-
-.ovalSheen {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
+  clip-path: polygon(9.63% 0%, 90.37% 0%, 100% 5.78%, 100% 94.22%, 90.37% 100%, 9.63% 100%, 0% 94.22%, 0% 5.78%);
   overflow: hidden;
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
 }
 
 .ovalSheen::after {
@@ -655,7 +656,7 @@
   width: 31cqw;
   height: 26cqw;
   margin-bottom: 3.5cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-family: var(--font-display);
   line-height: 0.86;
   flex-shrink: 0;
 }
@@ -696,9 +697,9 @@
 
 .pNames {
   margin-top: 2.8cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
-  font-weight: 600;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
   font-size: 10.6cqw;
   white-space: nowrap;
   line-height: 1.08;
@@ -707,6 +708,7 @@
 }
 
 .pNames .amp {
+  font-family: var(--font-editorial);
   background: linear-gradient(135deg, #d92b2b 0%, #ffd34d 50%, #b97a00 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -754,7 +756,7 @@
 
 .pPlace {
   margin-top: 2.4cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 600;
   font-size: 5.8cqw;
@@ -877,8 +879,8 @@
   position: relative;
   height: 20cqw;
   width: 22cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: 20cqw;
   line-height: 0.9;
   color: #0d3b5c;
@@ -892,6 +894,7 @@
 }
 
 .coverMono .m2 {
+  font-family: var(--font-editorial);
   position: absolute;
   right: 0;
   top: 2cqw;
@@ -902,7 +905,7 @@
 
 .coverKind {
   margin-top: 3.8cqw;
-  font-family: var(--font-jost, "Jost Variable"), sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 2.65cqw;
   letter-spacing: 0.28em;
@@ -913,17 +916,18 @@
 
 .coverNames {
   margin-top: 2.8cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
-  font-weight: 600;
-  font-size: min(calc(var(--coverNameSize, 9cqw) * 1.04), 9.4cqw);
-  line-height: 1.06;
-  letter-spacing: 0.055em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: min(calc(var(--coverNameSize, 9cqw) * 1.04), 9.5cqw);
+  line-height: 1.08;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: #0d3b5c;
 }
 
 .coverNames .amp {
+  font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 500;
   color: #d92b2b;
@@ -932,7 +936,7 @@
 
 .coverTo {
   margin-top: 4.4cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-family: var(--font-editorial);
   font-weight: 500;
   font-size: 4.2cqw;
   letter-spacing: 0.015em;
@@ -941,7 +945,7 @@
 
 .coverGuest {
   margin-top: 1.2cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 600;
   font-size: 5cqw;
@@ -955,10 +959,10 @@
   width: 52cqw;
   min-height: max(40px, 9.6cqw);
   border: 1px solid rgba(255, 233, 168, 0.65);
-  border-radius: 999px;
+  border-radius: 6px;
   background: linear-gradient(180deg, #d92b2b 0%, #a31621 100%);
   color: #fffaf0;
-  font-family: var(--font-jost, "Jost Variable"), sans-serif;
+  font-family: var(--font-sans);
   font-size: 2.95cqw;
   font-weight: 500;
   letter-spacing: 0.18em;

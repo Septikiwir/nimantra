@@ -343,7 +343,7 @@ function PaymentCard({ bank, holderName, logoUrl, isQris, qrisImage, chipImage, 
 
 // --- MAIN TEMPLATE COMPONENT -------------------------------------------------
 
-export default function TemplateV4({ data: rawData, slug, preview = false, demo = false, previewOpened, onPreviewOpenedChange }: { data: InvitationData; slug: string; preview?: boolean; demo?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void }) {
+export default function TemplateV4({ data: rawData, slug, preview = false, demo = false, previewOpened, onPreviewOpenedChange, coverOnly = false }: { data: InvitationData; slug: string; preview?: boolean; demo?: boolean; previewOpened?: boolean; onPreviewOpenedChange?: (opened: boolean) => void; coverOnly?: boolean }) {
   const data = withInvitationDefaults(rawData);
   const weddingDate = useMemo(() => parseWeddingDate(data.event.date, data.event.akad.time), [data.event.date, data.event.akad.time]);
   const audioStartAt = useMemo(() => 0, [slug]);
@@ -445,18 +445,22 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
   useEffect(() => {
     // Ucapan diambil setelah Buka Undangan, satu request untuk
     // ucapan + statistik (bukan dua request yang sama).
-    if (!preview && !isInvitationOpen) return;
+    if (coverOnly || (!preview && !isInvitationOpen)) return;
     void fetchWishes();
-  }, [fetchWishes, preview, isInvitationOpen]);
+  }, [fetchWishes, preview, isInvitationOpen, coverOnly]);
 
   useEffect(() => {
+    if (coverOnly) return;
     if (guestName !== "Tamu Undangan") { setRsvpName(guestName); setWishName(guestName); }
-  }, [guestName]);
+  }, [guestName, coverOnly]);
 
   useEffect(() => {
+    if (coverOnly) return;
     const timer = setTimeout(() => setIsOpeningReady(true), 100);
     return () => clearTimeout(timer);
-  }, []);
+  }, [coverOnly]);
+
+  const openingReady = isOpeningReady || coverOnly;
 
   useEffect(() => {
     const audio = audioRef.current; if (!audio || !isInvitationOpen) return;
@@ -522,6 +526,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
   // Fix #2: Pause hero video when a section video is playing to prevent
   // 3 simultaneous video decodes (causes iOS Jetsam memory kill).
   useEffect(() => {
+    if (coverOnly) return;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -554,7 +559,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
     if (galleryVideoRef.current) observer.observe(galleryVideoRef.current);
 
     return () => observer.disconnect();
-  }, [isInvitationOpen]);
+  }, [isInvitationOpen, coverOnly]);
 
   useEffect(() => {
     if (isInvitationOpen) {
@@ -624,6 +629,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
   }, []);
 
   useEffect(() => {
+    if (coverOnly) return;
     const update = () => {
       const now = new Date(); const diff = weddingDate.getTime() - now.getTime();
       if (diff <= 0) { setCountdown({ days: "00", hours: "00", mins: "00", secs: "00", done: true }); return; }
@@ -631,7 +637,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
       setCountdown({ days: String(d).padStart(2, "0"), hours: String(h).padStart(2, "0"), mins: String(m).padStart(2, "0"), secs: String(s).padStart(2, "0"), done: false });
     };
     update(); const id = window.setInterval(update, 1000); return () => window.clearInterval(id);
-  }, [weddingDate]);
+  }, [weddingDate, coverOnly]);
 
   const handleRSVPSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); if (preview) return showToast("Mode pratinjau — kiriman tidak disimpan.", "error"); if (!rsvpName || !rsvpStatus) return showToast("Mohon isi nama dan status kehadiran.", "error");
@@ -753,18 +759,18 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
           <svg className="ornament ornament-bl" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M4 60 L4 36 M4 60 L28 60" stroke="white" strokeWidth="1" /><path d="M4 60 L18 46" stroke="white" strokeWidth="0.5" /><circle cx="4" cy="60" r="2" fill="white" /></svg>
           <svg className="ornament ornament-br" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M60 60 L60 36 M60 60 L36 60" stroke="white" strokeWidth="1" /><path d="M60 60 L46 46" stroke="white" strokeWidth="0.5" /><circle cx="60" cy="60" r="2" fill="white" /></svg>
 
-          <div className={`reveal reveal-fade ${isOpeningReady ? "visible" : ""}`} style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "60px 20px", display: "flex", justifyContent: "center", zIndex: 10, transitionDelay: "0.2s" }}>
+          <div className={`reveal reveal-fade ${openingReady ? "visible" : ""}`} style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "60px 20px", display: "flex", justifyContent: "center", zIndex: 10, transitionDelay: "0.2s" }}>
             {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", objectFit: "contain" }} />)}
           </div>
 
           <div className="content">
-            <p className={`wedding-of reveal reveal-up ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "0.4s" }}>The Wedding Of</p>
-            <h1 className={`names reveal reveal-up ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "0.6s" }}>{data.couple.bride.shortName} <span className="ampersand">&amp;</span> {data.couple.groom.shortName}</h1>
-            <div className={`divider reveal reveal-fade ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "0.8s" }} />
-            <p className={`kepada reveal reveal-up ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "1s" }}>Kepada Yth.<br />Bapak / Ibu / Saudara/i</p>
-            <p className={`tamu reveal reveal-up ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "1.2s" }}>{guestName}</p>
-            <p className={`note reveal reveal-fade ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "1.4s" }}>*Mohon maaf jika ada kesalahan dalam penulisan nama / gelar.</p>
-            <div className={`reveal reveal-up ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "1.6s" }}>
+            <p className={`wedding-of reveal reveal-up ${openingReady ? "visible" : ""}`} style={{ transitionDelay: "0.4s" }}>The Wedding Of</p>
+            <h1 className={`names reveal reveal-up ${openingReady ? "visible" : ""}`} style={{ transitionDelay: "0.6s" }}>{data.couple.bride.shortName} <span className="ampersand">&amp;</span> {data.couple.groom.shortName}</h1>
+            <div className={`divider reveal reveal-fade ${openingReady ? "visible" : ""}`} style={{ transitionDelay: "0.8s" }} />
+            <p className={`kepada reveal reveal-up ${openingReady ? "visible" : ""}`} style={{ transitionDelay: "1s" }}>Kepada Yth.<br />Bapak / Ibu / Saudara/i</p>
+            <p className={`tamu reveal reveal-up ${openingReady ? "visible" : ""}`} style={{ transitionDelay: "1.2s" }}>{guestName}</p>
+            <p className={`note reveal reveal-fade ${openingReady ? "visible" : ""}`} style={{ transitionDelay: "1.4s" }}>*Mohon maaf jika ada kesalahan dalam penulisan nama / gelar.</p>
+            <div className={`reveal reveal-up ${openingReady ? "visible" : ""}`} style={{ transitionDelay: "1.6s" }}>
               <button className="btn" type="button" onClick={openInvitation}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ width: 18, height: 18, marginRight: 8 }}>
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
@@ -774,7 +780,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
               </button>
             </div>
             {hasToken && (
-              <div className={`reveal reveal-up ${isOpeningReady ? "visible" : ""}`} style={{ transitionDelay: "1.8s", marginTop: 12 }}>
+              <div className={`reveal reveal-up ${openingReady ? "visible" : ""}`} style={{ transitionDelay: "1.8s", marginTop: 12 }}>
                 <button className="btn btn-qr" onClick={() => setShowQrModal(true)}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ marginRight: 8 }}>
                     <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
@@ -788,6 +794,8 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
         </div>
       </section>
 
+      {!coverOnly && (
+      <>
       <main inert={!isInvitationOpen}>
         <div className="fixed-bg-video">
           {data.media.heroVideo ? (
@@ -1136,6 +1144,8 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
           <button type="button" aria-label="Tutup foto" onClick={() => setLightboxImage(null)} style={{ position: "absolute", top: 16, right: 16, zIndex: 2, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.5)", color: "#fff", fontSize: 18, cursor: "pointer" }}>✕</button>
           <div className="lightbox-img-wrap" onClick={e => e.stopPropagation()}><Image src={lightboxImage} alt="Full" fill className="lightbox-img" sizes="100vw" priority /></div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

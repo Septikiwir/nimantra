@@ -87,7 +87,7 @@ export default function TemplateTierField({
             ? `Template ${TEMPLATE_TIER_LABEL[templateTier(value)]} ini dipertahankan dari undangan lama (grandfather) walau di atas hak ${PLAN_LABEL[plan]}. Mengganti ke template terkunci lain tidak bisa; upgrade untuk membuka semuanya.`
             : access && !access.allowed
               ? access.message
-              : `${PLAN_LABEL[plan]}: template Standard${plan === "trial" || plan === "sederhana" ? " terbuka; Premium mulai Paket Favorit/vendor Starter, Signature mulai Paket Premium/vendor Silver." : " dan Premium terbuka" + (["premium", "silver", "gold", "internal", "legacy"].includes(plan) ? ", termasuk Signature." : "; Signature mulai Paket Premium/vendor Silver.")}`}
+              : `${PLAN_LABEL[plan]}: tema Tanpa Foto${plan === "trial" || plan === "sederhana" ? " terbuka; tema Favorit mulai paket Favorit/vendor Starter, tema Premium mulai paket Premium/vendor Silver." : " dan Favorit terbuka" + (["premium", "silver", "gold", "internal", "legacy"].includes(plan) ? ", termasuk tema Premium." : "; tema Premium mulai paket Premium/vendor Silver.")}`}
         </span>
       )}
     </div>

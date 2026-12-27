@@ -95,8 +95,8 @@ interface StageRefs {
   butterfly: HTMLDivElement | null;
   butterflies: Array<HTMLDivElement | null>;
   oval: HTMLDivElement | null;
-  borderOuter: SVGRectElement | null;
-  borderInner: SVGRectElement | null;
+  borderOuter: SVGPathElement | null;
+  borderInner: SVGPathElement | null;
   crestTop: HTMLDivElement | null;
   crestBottom: HTMLDivElement | null;
   panelText: HTMLDivElement | null;
@@ -320,8 +320,8 @@ export function SongketStage(props: SongketStageProps) {
   const butterflyRef = useRef<HTMLDivElement>(null);
   const butterfliesRef = useRef<Array<HTMLDivElement | null>>([]);
   const ovalRef = useRef<HTMLDivElement>(null);
-  const borderOuterRef = useRef<SVGRectElement>(null);
-  const borderInnerRef = useRef<SVGRectElement>(null);
+  const borderOuterRef = useRef<SVGPathElement>(null);
+  const borderInnerRef = useRef<SVGPathElement>(null);
   const crestTopRef = useRef<HTMLDivElement>(null);
   const crestBottomRef = useRef<HTMLDivElement>(null);
   const panelTextRef = useRef<HTMLDivElement>(null);
@@ -568,35 +568,27 @@ export function SongketStage(props: SongketStageProps) {
                 <stop offset="100%" stopColor="#d7263d" />
               </linearGradient>
             </defs>
-            <rect
+            <path
               ref={borderOuterRef}
-              x="5"
-              y="5"
-              width="270"
-              height="450"
-              rx="130"
-              ry="130"
+              d="M 5 54 L 30 24 L 96 24 L 140 5 L 184 24 L 250 24 L 275 54 L 275 406 L 250 436 L 184 436 L 140 455 L 96 436 L 30 436 L 5 406 Z"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-emeraldGrad)`}
               strokeWidth="2.8"
               strokeLinecap="round"
+              strokeLinejoin="round"
               strokeDasharray="100"
               strokeDashoffset="100"
             />
-            <rect
+            <path
               ref={borderInnerRef}
-              x="12"
-              y="12"
-              width="256"
-              height="436"
-              rx="123"
-              ry="123"
+              d="M 12 56 L 34 31 L 98 31 L 140 13 L 182 31 L 246 31 L 268 56 L 268 404 L 246 429 L 182 429 L 140 447 L 98 429 L 34 429 L 12 404 Z"
               pathLength={100}
               fill="none"
               stroke={`url(#${uid}-goldGrad)`}
               strokeWidth="1.5"
               strokeLinecap="round"
+              strokeLinejoin="round"
               strokeDasharray="100"
               strokeDashoffset="100"
             />

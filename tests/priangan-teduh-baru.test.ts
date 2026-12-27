@@ -147,5 +147,5 @@ test("Priangan Teduh versi baru: aset, stage, body, tempo", () => {
     templates,
     /threshold: "bamboo-gate", tempo: 0\.589, particle: "dragonfly", panel: "oval"/
   );
-  assert.match(templates, /"priangan-teduh": "standard"/);
+  assert.match(templates, /"priangan-teduh": "premium"/);
 });

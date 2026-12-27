@@ -23,23 +23,76 @@ export const metadata: Metadata = {
     "Kemitraan vendor dan reseller undangan pernikahan digital Ulemika: cara kerja sama, pembagian peran, komisi, syarat, dan cara mendaftar.",
 };
 
+const BEST_CHOICE_STARBURST = Array.from({ length: 40 }, (_, i) => {
+  const angle = (i * Math.PI) / 20 - Math.PI / 2;
+  const radius = i % 2 === 0 ? 47 : 39.5;
+  const x = (50 + radius * Math.cos(angle)).toFixed(2);
+  const y = (50 + radius * Math.sin(angle)).toFixed(2);
+  return `${i === 0 ? "M" : "L"}${x} ${y}`;
+}).join(" ") + " Z";
+
+const VENDOR_PRICE_SHARED = [
+  "Berlaku 12 bulan",
+  "Tidak hangus bulanan",
+  "100% harga jual milikmu",
+  "Aktif klien 12 bulan",
+  "Galeri 50 foto",
+  "Tanpa komisi tambahan",
+];
+
+const VENDOR_PLAN_SPECS: Record<string, { summary: string; features: string[]; highlighted?: boolean }> = {
+  starter: {
+    summary: "Mulai terima klien mandiri dengan paket hemat 5 kredit undangan.",
+    features: [
+      "Tema Tanpa Foto + Favorit",
+      "Logo vendor + kredit Ulemika",
+      "2 seat tim · storage 2 GB",
+      "Undangan klien aktif 12 bulan",
+      "Galeri 50 foto per undangan",
+    ],
+  },
+  bronze: {
+    summary: "Pas untuk studio atau WO aktif yang rutin menangani belasan klien.",
+    features: [
+      "Tema Tanpa Foto + Favorit",
+      "Logo vendor + kredit Ulemika",
+      "5 seat tim · storage 5 GB",
+      "Undangan klien aktif 12 bulan",
+      "Galeri 50 foto per undangan",
+    ],
+  },
+  silver: {
+    summary: "Pilihan favorit vendor: semua 22 tema terbuka plus white-label penuh.",
+    highlighted: true,
+    features: [
+      "Semua 22 tema termasuk Premium",
+      "White-label penuh",
+      "10 seat tim · storage 10 GB",
+      "Undangan klien aktif 12 bulan",
+      "Galeri 50 foto per undangan",
+    ],
+  },
+  gold: {
+    summary: "Skala agensi besar dengan kuota kredit maksimal dan 20 seat tim.",
+    features: [
+      "Semua 22 tema termasuk Premium",
+      "White-label penuh",
+      "20 seat tim · storage 20 GB",
+      "Undangan klien aktif 12 bulan",
+      "Galeri 50 foto per undangan",
+    ],
+  },
+};
+
 export default async function VendorPage() {
   const content = await loadLandingContent();
   const partner = content.partner;
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
-  const waMessage =
-    "Halo Ulemika, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital.";
   const waHref = whatsapp
-    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(waMessage)}`
+    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
+        "Halo Ulemika, saya vendor/reseller dan ingin mendaftar kemitraan undangan digital."
+      )}`
     : "#form-kemitraan";
-  // Rincian plan dari lib/plans.ts + lib/entitlements.ts (tier, branding,
-  // seat, storage) agar kartu kredit tidak hanya menampilkan harga.
-  const planDetail: Record<string, string> = {
-    starter: "Template Standard + Premium · logo vendor + kredit Ulemika · 2 seat tim · storage 2 GB",
-    bronze: "Template Standard + Premium · logo vendor + kredit Ulemika · 5 seat tim · storage 5 GB",
-    silver: "Semua template termasuk Signature · white-label penuh · 10 seat tim · storage 10 GB",
-    gold: "Semua template termasuk Signature · white-label penuh · 20 seat tim · storage 20 GB",
-  };
 
   return (
     <div className={styles.root}>
@@ -70,9 +123,9 @@ export default async function VendorPage() {
                 >
                   {whatsapp ? "Daftar via WhatsApp" : "Isi Form Kemitraan"} →
                 </a>
-                <Link href="/katalog" className={styles.btnOutline}>
-                  Lihat Katalog
-                </Link>
+                <a href="#harga" className={styles.btnOutline}>
+                  Lihat Pricelist Vendor
+                </a>
               </div>
             </div>
 
@@ -119,39 +172,21 @@ export default async function VendorPage() {
               <article className={`${styles.partnerPathCard} ${styles.partnerPathCardFeatured}`}>
                 <span className={`${styles.partnerPathBadge} ${styles.partnerPathBadgeFeatured}`}>{partner.selfServeFit}</span>
                 <h3 className={styles.partnerPathTitle}>{partner.selfServeTitle}</h3>
+                <p className={`${styles.partnerPathBig} ${styles.partnerPathBigFeatured}`}>
+                  100%
+                  <span>harga jual jadi milikmu</span>
+                </p>
                 <p className={styles.partnerPathDesc}>{partner.selfServeDescription}</p>
-                <ul className={styles.partnerPlanList}>
-                  {partner.vendorPlans.map((plan) => (
-                    <li key={plan.name} className={styles.partnerPlanRow}>
-                      <span className={styles.partnerPlanName}>
-                        {plan.name}
-                        <small>{plan.quota}</small>
-                        {planDetail[plan.name.trim().toLowerCase()] && (
-                          <small>{planDetail[plan.name.trim().toLowerCase()]}</small>
-                        )}
-                      </span>
-                      <span className={styles.partnerPlanPrice}>
-                        {plan.price}
-                        <small>sekali bayar</small>
-                        {publicSignupEnabled() && (
-                          <Link
-                            href={`/login?intent=${plan.name.trim().toLowerCase()}`}
-                            style={{ display: "block", fontSize: "0.85rem", fontWeight: 700 }}
-                          >
-                            Pilih Plan
-                          </Link>
-                        )}
-                      </span>
-                    </li>
-                  ))}
+                <ul className={`${styles.partnerPathList} ${styles.partnerPathListFeatured}`}>
+                  <li>4 paket kredit: Starter, Bronze, Silver, Gold</li>
+                  <li>Kredit berlaku 12 bulan &amp; tidak hangus bulanan</li>
+                  <li>Harga jual ke klien bebas kamu tentukan sendiri</li>
                 </ul>
-                {!publicSignupEnabled() && (
-                  <div className={styles.partnerPathCta}>
-                    <a href="#form-kemitraan" className={styles.btnSecondary}>
-                      Tanya Vendor Self-Serve
-                    </a>
-                  </div>
-                )}
+                <div className={styles.partnerPathCta}>
+                  <a href="#harga" className={styles.btnSecondary}>
+                    Lihat Pricelist 4 Paket →
+                  </a>
+                </div>
               </article>
             </div>
 
@@ -171,9 +206,9 @@ export default async function VendorPage() {
                     ["Penghasilan vendor", `Komisi ${partner.commissionRate}% per pesanan berhasil`, "Menyimpan 100% harga jual ke klien; tanpa komisi tambahan"],
                     ["Harga ke klien", "Mengikuti harga paket/retail yang berlaku", "Ditentukan vendor sendiri"],
                     ["Merek di undangan", "Merek Ulemika", "Starter/Bronze: logo dan nama vendor, kredit Ulemika tetap tampil. Silver/Gold: white-label penuh"],
-                    ["Masa aktif undangan klien", "Mengikuti paket yang dipilih klien", "12 bulan, galeri 50 foto"],
+                    ["Masa aktif undangan klien", "Mengikuti kategori yang dipilih klien", "12 bulan, galeri 50 foto"],
                     ["Cocok untuk", partner.referralFit, partner.selfServeFit],
-                    ["Cara mulai", "Isi form kemitraan dan sepakati skema sebelum menjual", publicSignupEnabled() ? "Pilih plan kredit, lalu buat undangan dari dashboard" : "Isi form kemitraan dan sebutkan minat Vendor Self-Serve"],
+                    ["Cara mulai", "Isi form kemitraan dan sepakati skema sebelum menjual", publicSignupEnabled() ? "Pilih plan kredit di pricelist, lalu buat undangan dari dashboard" : "Pilih plan kredit di bawah atau isi form kemitraan"],
                   ].map(([aspect, referral, selfServe]) => (
                     <tr key={aspect}>
                       <th scope="row">{aspect}</th>
@@ -187,7 +222,150 @@ export default async function VendorPage() {
           </div>
         </section>
 
-        <section className={`${styles.section} ${styles.sectionWhite}`}>
+        <section id="harga" className={`${styles.section} ${styles.sectionWhite}`} aria-labelledby="vendor-pricelist-heading">
+          <div className={styles.container}>
+            <div style={{ textAlign: "center" }}>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowDot} /> Pricelist Vendor Self-Serve
+              </p>
+              <h2 id="vendor-pricelist-heading" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
+                Sekali bayar, kredit siap dipakai 12 bulan
+              </h2>
+              <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
+                Beli kredit prabayar sesuai kebutuhan usahamu — buat undangan klien sendiri dari dashboard dan simpan 100% harga jualnya.
+              </p>
+            </div>
+
+            <div className={styles.packageAll}>
+              <ul className={styles.packageAllList}>
+                {VENDOR_PRICE_SHARED.map((item) => (
+                  <li key={item} className={styles.packageAllItem}>
+                    <span className={styles.packageAllCheck} aria-hidden="true">✓</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className={styles.vendorPriceGrid}>
+              {partner.vendorPlans.map((plan) => {
+                const code = plan.name.trim().toLowerCase();
+                const spec = VENDOR_PLAN_SPECS[code];
+                const isBest = Boolean(spec?.highlighted);
+                const planWaHref = whatsapp
+                  ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
+                      `Halo Ulemika, saya vendor tertarik paket Kredit ${plan.name} (${plan.price} · ${plan.quota}). Boleh minta info pendaftaran?`
+                    )}`
+                  : "#form-kemitraan";
+
+                return (
+                  <article
+                    key={plan.name}
+                    className={`${styles.packageCard} ${isBest ? styles.packageHot : ""}`}
+                  >
+                    {isBest && (
+                      <>
+                        <div className={styles.packageShineWrap} aria-hidden="true">
+                          <span className={styles.packageShineBeam} />
+                        </div>
+                        <div className={styles.bestChoiceSeal} aria-label="Best Choice">
+                          <svg viewBox="0 0 100 100" className={styles.bestChoiceSvg} aria-hidden="true">
+                            <defs>
+                              <linearGradient id="vendor-best-foil" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stopColor="#fff7cf" />
+                                <stop offset="35%" stopColor="#f7d165" />
+                                <stop offset="70%" stopColor="#c98e1e" />
+                                <stop offset="100%" stopColor="#ffefb0" />
+                              </linearGradient>
+                              <linearGradient id="vendor-best-gloss" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stopColor="rgba(255,255,255,0.75)" />
+                                <stop offset="55%" stopColor="rgba(255,255,255,0.12)" />
+                                <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                              </linearGradient>
+                              <linearGradient id="vendor-best-sweep" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stopColor="rgba(255,255,255,0)" />
+                                <stop offset="45%" stopColor="rgba(255,255,255,0.75)" />
+                                <stop offset="55%" stopColor="rgba(255,252,224,0.9)" />
+                                <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                              </linearGradient>
+                              <clipPath id="vendor-best-clip">
+                                <path d={BEST_CHOICE_STARBURST} />
+                              </clipPath>
+                            </defs>
+                            <path
+                              d={BEST_CHOICE_STARBURST}
+                              fill="url(#vendor-best-foil)"
+                              stroke="#fff7d6"
+                              strokeWidth="1.5"
+                              strokeLinejoin="round"
+                            />
+                            <circle cx="50" cy="50" r="35" fill="none" stroke="#6c4503" strokeWidth="1" strokeDasharray="2 2" opacity="0.55" />
+                            <circle cx="50" cy="50" r="31.5" fill="none" stroke="#fff7d6" strokeWidth="0.9" opacity="0.8" />
+                            <path d="M50 25 L51.8 29.2 L56.3 29.6 L52.8 32.6 L53.9 37 L50 34.6 L46.1 37 L47.2 32.6 L43.7 29.6 L48.2 29.2 Z" fill="#543300" />
+                            <text x="50" y="50" textAnchor="middle" fontSize="10.5" fontWeight="800" letterSpacing="0.8" fill="#4b2d00" fontFamily="Arial, sans-serif">
+                              BEST
+                            </text>
+                            <text x="50" y="63" textAnchor="middle" fontSize="9.5" fontWeight="800" letterSpacing="0.7" fill="#4b2d00" fontFamily="Arial, sans-serif">
+                              CHOICE
+                            </text>
+                            <path d="M21 38 A31 31 0 0 1 79 38 Q50 50 21 38 Z" fill="url(#vendor-best-gloss)" />
+                            <g clipPath="url(#vendor-best-clip)">
+                              <rect
+                                x="-50"
+                                y="-20"
+                                width="34"
+                                height="140"
+                                fill="url(#vendor-best-sweep)"
+                                className={styles.bestChoiceShineBeam}
+                              />
+                            </g>
+                          </svg>
+                        </div>
+                      </>
+                    )}
+                    <h3 style={{ fontSize: "1.65rem", margin: 0, position: "relative", zIndex: 2 }}>{plan.name}</h3>
+                    <p className={styles.packagePrice} style={{ position: "relative", zIndex: 2 }}>
+                      {plan.price}
+                      <span className={styles.packagePeriod}>sekali bayar</span>
+                    </p>
+                    {spec?.summary && (
+                      <p className={styles.packageDesc} style={{ position: "relative", zIndex: 2 }}>
+                        {spec.summary}
+                      </p>
+                    )}
+                    {publicSignupEnabled() ? (
+                      <Link
+                        href={`/login?intent=${encodeURIComponent(code)}`}
+                        className={isBest ? styles.btnSecondary : styles.btnPrimary}
+                        style={{ position: "relative", zIndex: 2 }}
+                      >
+                        Pilih {plan.name} →
+                      </Link>
+                    ) : (
+                      <a
+                        href={planWaHref}
+                        target={whatsapp ? "_blank" : undefined}
+                        rel={whatsapp ? "noopener noreferrer" : undefined}
+                        className={isBest ? styles.btnSecondary : styles.btnPrimary}
+                        style={{ position: "relative", zIndex: 2 }}
+                      >
+                        {whatsapp ? `Pilih ${plan.name} →` : `Tanya ${plan.name} →`}
+                      </a>
+                    )}
+                    <ul className={styles.packageList} style={{ position: "relative", zIndex: 2 }}>
+                      <li>{plan.quota}</li>
+                      {(spec?.features ?? []).map((feat) => (
+                        <li key={feat}>{feat}</li>
+                      ))}
+                    </ul>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section}>
           <div className={styles.container}>
             <h2 className={styles.sectionTitle}>{partner.highlightsTitle}</h2>
             <div className={styles.folderGrid4} style={{ marginTop: 28 }}>
@@ -220,13 +398,16 @@ export default async function VendorPage() {
 
         <LandingFaqSection
           id="faq-kemitraan"
+          surface="white"
           eyebrow="FAQ Kemitraan"
           title="Pertanyaan seputar program mitra"
           subtitle="Pelajari beda Mitra Referral dan Vendor Self-Serve: siapa yang membuatkan, komisi vs kredit, harga jual, dan merek undangan."
           contactTitle="Tertarik menjadi mitra?"
           contactSubtitle="Tim kami siap menjelaskan skema kemitraan dan membantu proses pendaftaranmu."
+          whatsapp={whatsapp}
+          whatsappMessage="Halo Ulemika, saya vendor/reseller dan ingin bertanya tentang kemitraan undangan digital."
           faqs={partner.faqs}
-          tabLabels={["Semua", "Komisi & Alur", "Ketentuan"]}
+          showTabs={false}
         />
 
         <LandingCta

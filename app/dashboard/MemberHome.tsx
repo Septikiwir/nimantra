@@ -283,13 +283,11 @@ export default function MemberHome() {
       : null;
   const statusSub = trialForeground
     ? trialExpired
-      ? "Trial kedaluwarsa — upgrade untuk menghidupkan kembali undangan yang sama."
-      : `Trial aktif, berakhir ${trialRemainingLabel(trialForeground.expires_at, now)}.`
-    : account?.trialState === "available"
-      ? "Trial gratis tersedia: 1 undangan aktif 7 hari."
-      : isVendor
-        ? "Kelola undangan klien, kredit, dan branding dari satu tempat."
-        : "Kelola undangan, tamu, dan ucapan dari satu tempat.";
+      ? "Undangan lama kedaluwarsa — upgrade untuk menghidupkan kembali undangan yang sama."
+      : `Undangan lama berakhir ${trialRemainingLabel(trialForeground.expires_at, now)}.`
+    : isVendor
+      ? "Kelola undangan klien, kredit, dan branding dari satu tempat."
+      : "Kelola undangan, tamu, dan ucapan dari satu tempat.";
 
   const checklist = [
     {
@@ -298,7 +296,7 @@ export default function MemberHome() {
       href: "/dashboard/settings",
     },
     {
-      label: account?.trialState === "available" ? "Klaim trial & buat undangan pertama" : "Buat undangan pertama",
+      label: "Buat undangan pertama",
       done: invitations.length > 0,
       href: "/dashboard/new",
     },
@@ -313,25 +311,21 @@ export default function MemberHome() {
   ];
   const checklistDone = checklist.every((item) => item.done);
 
-  const fourthCard = trialForeground
+  const fourthCard = isVendor
     ? {
-        label: "Sisa Trial",
-        value: trialExpired ? "Habis" : trialRemainingLabel(trialForeground.expires_at, now),
-        sub: trialExpired ? "Upgrade untuk menghidupkan lagi" : "Aktif 7 hari sejak dibuat",
+        label: "Paket Vendor",
+        value: planDisplayName(account?.currentPlanCode),
+        sub: "Saldo kredit ada di halaman Kredit Saya",
       }
-    : isVendor
+    : trialForeground
       ? {
-          label: "Paket Vendor",
-          value: planDisplayName(account?.currentPlanCode),
-          sub: "Saldo kredit ada di halaman Kredit Saya",
+          label: "Sisa Aktif",
+          value: trialExpired ? "Habis" : trialRemainingLabel(trialForeground.expires_at, now),
+          sub: trialExpired ? "Upgrade untuk menghidupkan lagi" : "Undangan lama aktif sementara",
         }
       : {
           label: "Paket Saya",
-          value: account?.currentPlanCode
-            ? planDisplayName(account.currentPlanCode)
-            : account?.trialState === "available"
-              ? "Trial"
-              : "—",
+          value: account?.currentPlanCode ? planDisplayName(account.currentPlanCode) : "—",
           sub: account?.planExpiresAt
             ? `Masa aktif sampai ${formatDateWib(account.planExpiresAt)}`
             : "Lihat pilihan di halaman Paket Saya",
@@ -526,7 +520,7 @@ export default function MemberHome() {
             <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value as StatusFilter); setVisible(PAGE_SIZE); }}>
               <option value="all">Semua Status</option>
               <option value="active">Aktif</option>
-              <option value="trial">Trial</option>
+              {trialInvitation && <option value="trial">Trial</option>}
               <option value="expired">Kedaluwarsa</option>
               <option value="inactive">Nonaktif</option>
             </select>
@@ -554,15 +548,15 @@ export default function MemberHome() {
             <h3>{invitations.length === 0 ? "Belum ada undangan" : "Tidak ada hasil untuk filter ini"}</h3>
             <p>
               {invitations.length === 0
-                ? account?.trialState === "available"
-                  ? "Klaim trial gratis dan buat undangan pertamamu."
+                ? isVendor
+                  ? "Beli kredit vendor lalu buat undangan klien pertamamu."
                   : "Buat undangan pertama untuk mulai mengelola tamu."
                 : "Tidak ada undangan yang cocok dengan pencarian/filter saat ini."}
             </p>
             {invitations.length === 0 ? (
               canEdit && (
                 <Link href="/dashboard/new" className={styles.primaryBtn}>
-                  {account?.trialState === "available" ? "Klaim Trial & Buat Undangan" : "Buat Undangan Pertama"}
+                  Buat Undangan Pertama
                 </Link>
               )
             ) : (

@@ -17,7 +17,7 @@
  * so the preview downloads no Supabase Storage media.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "@/lib/template-fonts";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -644,7 +644,10 @@ function dummyData(version: string): InvitationData {
       mapsUrl: spec.mapsUrl ?? "",
       akad: { time: spec.akadTime ?? "08.00 WIB - Selesai" },
       resepsi: { time: spec.resepsiTime ?? "11.00 - 13.00 WIB" },
-      livestream: spec.livestream ?? { time: "", url: "" },
+      livestream: spec.livestream ?? {
+        time: "08.00 WIB - Selesai",
+        url: "https://www.instagram.com/",
+      },
     },
     media: spec.media ?? {
       // Trek demo publik: tanpa ini 20 template versi baru tidak
@@ -683,6 +686,71 @@ function dummyData(version: string): InvitationData {
         address: "",
         images: {},
       },
+      {
+        id: "catalog-preview-qris",
+        bank: "QRIS Contoh",
+        holderName: `${spec.bride.short} & ${spec.groom.short}`,
+        accountNumber: "",
+        isQris: true,
+        isAddress: false,
+        address: "",
+        images: { qrisImage: "/fizah-hanif/Qris1.jpeg" },
+      },
+      {
+        id: "catalog-preview-alamat",
+        bank: "Alamat Pengiriman",
+        holderName: spec.bride.short,
+        accountNumber: "",
+        isQris: false,
+        isAddress: true,
+        address: `Jalan Contoh No. 1, ${spec.locationCity} (HP: +62 812-3456-7890)`,
+        images: {},
+      },
+    ],
+  };
+}
+
+export interface DemoFeatureSnapshot {
+  coupleLabel: string;
+  event: InvitationData["event"];
+  payment: InvitationPayment;
+  qrisImage: string;
+  story: { src: string; subtitle: string };
+  gallery: { src: string; isLandscape: boolean }[];
+  music: string;
+  stats: { hadir: number; tidak: number };
+  wishes: { id: string; name: string; message: string }[];
+}
+
+/**
+ * Snapshot ringan dari data demo asli (`sogan-keraton` + aset lokal V1)
+ * untuk menampilkan pratinjau asli di section Fitur Inti homepage tanpa
+ * memuat iframe atau bundle penuh 22 template sekaligus.
+ */
+export function getDemoFeatureSnapshot(): DemoFeatureSnapshot {
+  const sogan = dummyData("sogan-keraton");
+  const v1 = dummyData("v1");
+  const payment = sogan.payment[0] ?? v1.payment[0];
+  return {
+    coupleLabel: `${sogan.couple.bride.shortName} & ${sogan.couple.groom.shortName}`,
+    event: sogan.event,
+    payment,
+    qrisImage: v1.payment[0]?.images?.chipImage || "/fizah-hanif/Qris1.jpeg",
+    story: sogan.media.story[0] ?? DEMO_V1_STORY[0],
+    gallery: sogan.media.gallery.slice(0, 3),
+    music: sogan.media.music || "/fizah-hanif/music.mp3",
+    stats: { hadir: 12, tidak: 3 },
+    wishes: [
+      {
+        id: "preview-1",
+        name: "Keluarga Contoh",
+        message: "Barakallahu lakuma, semoga lancar sampai hari bahagia.",
+      },
+      {
+        id: "preview-2",
+        name: "Sahabat Contoh",
+        message: "Selamat! Tidak sabar merayakan bersama kalian.",
+      },
     ],
   };
 }
@@ -694,73 +762,104 @@ function renderTemplate(
   data: InvitationData,
   opened: boolean,
   onOpenedChange?: (opened: boolean) => void,
-  demo = false
+  demo = false,
+  coverOnly = false
 ) {
   return (
     v === "sogan-keraton" ? (
-  <TemplateSoganKeraton data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateSoganKeraton data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "priangan-teduh" ? (
-  <TemplatePrianganTeduh data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplatePrianganTeduh data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "songket-minang" ? (
-  <TemplateSongketMinang data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateSongketMinang data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "kamboja-bali" ? (
-  <TemplateKambojaBali data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateKambojaBali data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "ulos-danau" ? (
-  <TemplateUlosDanau data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateUlosDanau data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "pucuk-melayu" ? (
-  <TemplatePucukMelayu data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplatePucukMelayu data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "mihrab-zamrud" ? (
-  <TemplateMihrabZamrud data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateMihrabZamrud data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "hong-emas" ? (
-  <TemplateHongEmas data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateHongEmas data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "surat-sepia" ? (
-  <TemplateSuratSepia data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateSuratSepia data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "kapel-putih" ? (
-  <TemplateKapelPutih data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateKapelPutih data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "angin-samudra" ? (
-  <TemplateAnginSamudra data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateAnginSamudra data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "ilustrasi-berdua" ? (
-  <TemplateIlustrasiBerdua data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateIlustrasiBerdua data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "taman-sage" ? (
-  <TemplateTamanSage data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateTamanSage data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "noir-sinematik" ? (
-  <TemplateNoirSinematik data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateNoirSinematik data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "beludru-burgundy" ? (
-  <TemplateBeludruBurgundy data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateBeludruBurgundy data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "pastel-seoul" ? (
-  <TemplatePastelSeoul data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplatePastelSeoul data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "taman-kaca" ? (
-  <TemplateTamanKaca data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateTamanKaca data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "terakota-rustic" ? (
-  <TemplateTerakotaRustic data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateTerakotaRustic data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "editorial-gading" ? (
-  <TemplateEditorialGading data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateEditorialGading data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "monogram-sakinah" ? (
-  <TemplateMonogramSakinah data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateMonogramSakinah data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "v4" ? (
-  <TemplateV4 data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateV4 data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : (
-  <TemplateV1 data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} />
+  <TemplateV1 data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 )
   );
+}
+
+function stripInvitationPhotos(data: InvitationData): InvitationData {
+  return {
+    ...data,
+    couple: {
+      bride: { ...data.couple.bride, photo: "" },
+      groom: { ...data.couple.groom, photo: "" },
+    },
+    media: {
+      ...data.media,
+      heroVideo: "",
+      openingPhoto: "",
+      galleryVideo: "",
+      quote: data.media.quote ? { ...data.media.quote, background: "" } : undefined,
+      story: data.media.story.map((item) => ({ ...item, src: "" })),
+      gallery: [],
+    },
+  };
 }
 
 /**
  * Undangan demo publik: dummy katalog (V1/V4 meniru undangan live
  * Fizah & Hanif / raymond-lusi — aset persis live, hanya nama, nomor
  * HP, bank, alamat/lokasi, dan IG yang dummy), mode pratinjau
- * sehingga RSVP/ucapan tidak pernah terkirim. Template
- * Tembus Ambang (Taman Kaca/Sage) memainkan animasi pembukanya
- * sungguhan di demo; kartu katalog tetap statik-inert.
+ * sehingga RSVP/ucapan tidak pernah terkirim. Seluruh 22 template
+ * menampilkan kartu amplop digital / wedding gift dummy fiktif (bank,
+ * QRIS, dan alamat pengiriman). Template Tembus Ambang memainkan
+ * animasi pembukanya sungguhan di demo; kartu katalog tetap statik-inert.
  */
-export function DemoInvitation({ version }: { version: string }) {
+export function DemoInvitation({
+  version,
+  onOpenedChange,
+  noPhoto = false,
+}: {
+  version: string;
+  onOpenedChange?: (opened: boolean) => void;
+  noPhoto?: boolean;
+}) {
   const v = version.toLowerCase();
   const [opened, setOpened] = useState(false);
+  const handleOpenedChange = (next: boolean) => {
+    setOpened(next);
+    onOpenedChange?.(next);
+  };
   const [data] = useState<InvitationData>(() => {
     const dummy = dummyData(v);
-    // V1/V4: kartu amplop struktur live dengan isi bank/alamat dummy
-    // tetap tampil seperti undangan live; demo lain amplop kosong.
-    return v === "v1" || v === "v4" ? dummy : { ...dummy, payment: [] };
+    return noPhoto && v !== "v1" && v !== "v4" ? stripInvitationPhotos(dummy) : dummy;
   });
   return (
     <div
@@ -780,14 +879,14 @@ export function DemoInvitation({ version }: { version: string }) {
       }}
     >
     <div
+      data-demo-stage="true"
       style={{
         maxWidth: 430,
         margin: "0 auto",
         position: "relative",
-        boxShadow: "0 0 70px rgba(0,0,0,0.5)",
       }}
     >
-      {renderTemplate(v, data, opened, setOpened, true)}
+      {renderTemplate(v, data, opened, handleOpenedChange, true)}
       <div
         role="note"
         style={{
@@ -823,17 +922,37 @@ export function DemoInvitation({ version }: { version: string }) {
   );
 }
 
-export default function CatalogPreview({ version }: { version: string }) {
+export default function CatalogPreview({
+  version,
+  immediate = false,
+  frameless = false,
+  coverOnly = false,
+  fixedWidth,
+  noPhoto = false,
+}: {
+  version: string;
+  immediate?: boolean;
+  frameless?: boolean;
+  coverOnly?: boolean;
+  fixedWidth?: number;
+  noPhoto?: boolean;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [scale, setScale] = useState(0.72);
+  const [visible, setVisible] = useState(immediate);
+  const [scale, setScale] = useState(() => (fixedWidth ? fixedWidth / STAGE_W : 0.72));
   const v = version.toLowerCase();
   const [data] = useState(() => dummyData(v));
+  const previewData = useMemo(
+    () => (noPhoto && v !== "v1" && v !== "v4" ? stripInvitationPhotos(data) : data),
+    [data, noPhoto, v],
+  );
+  const computedScale = fixedWidth ? fixedWidth / STAGE_W : scale;
 
   // Mount the (heavy) template only when its card nears the viewport,
   // so the landing hero never pays for four invitation bundles.
   useEffect(() => {
+    if (immediate) return;
     const el = frameRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -847,12 +966,13 @@ export default function CatalogPreview({ version }: { version: string }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [immediate]);
 
   // Templates are designed for a ~390px phone column; render them at
   // that width and scale the stage to the card so typography keeps
   // phone proportions at every breakpoint.
   useEffect(() => {
+    if (fixedWidth) return;
     // Measure the inner screen, not the outer phone frame: the frame's
     // 9px bezel padding on each side is not part of the visible screen,
     // so scaling to the frame width pushed the stage 18px too wide,
@@ -865,30 +985,42 @@ export default function CatalogPreview({ version }: { version: string }) {
     ro.observe(el);
     setScale(el.clientWidth / STAGE_W);
     return () => ro.disconnect();
-  }, []);
+  }, [fixedWidth]);
+
+  const screenNode = (
+    <div className={styles.catalogScreen} ref={screenRef}>
+      {visible ? (
+        <div
+          className={styles.catalogStage}
+          inert
+          style={{
+            width: STAGE_W,
+            height: STAGE_H,
+            transform: `scale(${computedScale})`,
+          }}
+        >
+          {renderTemplate(v, previewData, false, undefined, false, coverOnly)}
+        </div>
+      ) : (
+        <div className={styles.catalogSkeleton}>
+          <span className={styles.catalogSkeletonNames}>{(DUMMIES[v] ?? DUMMIES.v1).bride.short} &amp; {(DUMMIES[v] ?? DUMMIES.v1).groom.short}</span>
+          <span className={styles.catalogSkeletonHint}>Memuat pratinjau…</span>
+        </div>
+      )}
+    </div>
+  );
+
+  if (frameless) {
+    return (
+      <div className={styles.catalogScreenWrap} ref={frameRef} aria-hidden="true">
+        {screenNode}
+      </div>
+    );
+  }
 
   return (
     <div className={styles.catalogPhone} ref={frameRef} aria-hidden="true">
-      <div className={styles.catalogScreen} ref={screenRef}>
-        {visible ? (
-          <div
-            className={styles.catalogStage}
-            inert
-            style={{
-              width: STAGE_W,
-              height: STAGE_H,
-              transform: `scale(${scale})`,
-            }}
-          >
-            {renderTemplate(v, data, false)}
-          </div>
-        ) : (
-          <div className={styles.catalogSkeleton}>
-            <span className={styles.catalogSkeletonNames}>{(DUMMIES[v] ?? DUMMIES.v1).bride.short} &amp; {(DUMMIES[v] ?? DUMMIES.v1).groom.short}</span>
-            <span className={styles.catalogSkeletonHint}>Memuat pratinjau…</span>
-          </div>
-        )}
-      </div>
+      {screenNode}
     </div>
   );
 }

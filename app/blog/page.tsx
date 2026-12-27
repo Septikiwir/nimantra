@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { LandingCta, LandingFooter, LandingNav } from "../LandingChrome";
+import {
+  LandingCta,
+  LandingFaqSection,
+  LandingFooter,
+  LandingNav,
+} from "../LandingChrome";
 import styles from "../page.module.css";
 import {
   SITE_URL,
@@ -10,7 +15,8 @@ import {
   parseIndonesianDateToIso,
   serializeJsonLd,
 } from "@/lib/blog-seo";
-import { loadLandingContent } from "@/lib/landing-server";
+import { BLOG_FAQS } from "@/lib/page-faqs";
+import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
 export const revalidate = 60;
 
@@ -68,6 +74,7 @@ export const metadata: Metadata = {
 export default async function BlogPage() {
   const content = await loadLandingContent();
   const { blog } = content;
+  const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
   const [featured, ...rest] = blog.articles;
 
   const jsonLd = {
@@ -213,6 +220,20 @@ export default async function BlogPage() {
             </div>
           </div>
         </section>
+
+        <LandingFaqSection
+          id="faq-panduan"
+          surface="beige"
+          eyebrow="FAQ Panduan & Persiapan"
+          title="Pertanyaan seputar panduan acara"
+          subtitle="Hal yang sering ditanyakan calon pengantin saat menerapkan checklist persiapan dan cara sebar tautan."
+          contactTitle="Butuh bantuan menyiapkan data?"
+          contactSubtitle="Kirim data yang sudah siap lewat WhatsApp — tim kami bantu rapikan sampai siap dibagikan."
+          whatsapp={whatsapp}
+          whatsappMessage="Halo Ulemika, saya membaca panduan di blog dan ingin konsultasi persiapan undangan."
+          faqs={BLOG_FAQS}
+          showTabs={false}
+        />
 
         <LandingCta content={content} />
       </main>

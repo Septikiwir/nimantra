@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { LandingCta, LandingFooter, LandingNav, UlemikaOrderForm } from "../LandingChrome";
+import {
+  LandingCta,
+  LandingFaqSection,
+  LandingFooter,
+  LandingNav,
+  UlemikaOrderForm,
+} from "../LandingChrome";
 import styles from "../page.module.css";
+import { CONTACT_FAQS } from "@/lib/page-faqs";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
 export const revalidate = 60;
@@ -189,6 +196,20 @@ export default async function ContactPage({
             </div>
           </div>
         </section>
+
+        <LandingFaqSection
+          id="faq-kontak"
+          surface="white"
+          eyebrow="FAQ Konsultasi & Pemesanan"
+          title="Sebelum menghubungi tim kami"
+          subtitle="Ketahui data awal yang perlu disiapkan, jam operasional admin, dan alur pembayaran sekali bayar."
+          contactTitle="Langsung chat admin?"
+          contactSubtitle="Kirim tanggal acaramu lewat WhatsApp agar tim kami segera memeriksa jadwal dan kebutuhan datamu."
+          whatsapp={whatsapp}
+          whatsappMessage="Halo Ulemika, saya ingin konsultasi pemesanan undangan pernikahan digital."
+          faqs={CONTACT_FAQS}
+          showTabs={false}
+        />
 
         <LandingCta content={content} />
       </main>

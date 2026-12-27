@@ -26,6 +26,31 @@
 }
 .root[data-opened="false"] { height: 100dvh; overflow: hidden; }
 
+/* Latar penuh di desktop (>= 431px) mengikuti palet & latar gulir template
+   agar undangan menyatu mulus tanpa bayangan luar atau kotak kontras di layar
+   lebar. Dimatikan di mobile, kartu katalog, dan pratinjau ponsel admin. */
+.desktopBackdrop {
+  display: none;
+}
+@media (min-width: 431px) {
+  .desktopBackdrop {
+    display: block;
+    position: fixed;
+    inset: -48px;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--paper);
+    background-image: var(--desktop-backdrop);
+    background-position: center;
+    background-size: cover;
+    filter: blur(22px) saturate(1.04);
+  }
+  .root[data-preview="true"]:not([data-demo="true"]) .desktopBackdrop,
+  :global(.admin-preview-screen) .desktopBackdrop {
+    display: none;
+  }
+}
+
 .editorial { letter-spacing: 0; }
 
 .sakinah {
@@ -394,7 +419,8 @@
   gap: 10px;
 }
 .giftTitle { font-family: var(--font-cormorant-garamond), Georgia, serif; font-size: 26px; margin: 0; }
-.giftValue { font-size: 18px; font-weight: 600; letter-spacing: 0.04em; margin: 0; overflow-wrap: anywhere; }
+.giftValue,
+.giftAddress { margin: 4px 0 6px; font-size: 19.6px; line-height: 1.58; color: var(--muted); overflow-wrap: break-word; }
 .qrisWrap { position: relative; width: 220px; height: 220px; max-width: 100%; }
 
 /* ── Forms / wishes ────────────────────────────────────────────── */
@@ -774,15 +800,6 @@
 .sogan .galleryItem:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(50, 28, 14, 0.16);
-}
-
-/* Digital Gift */
-.sogan .giftValue {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  color: #321c0e;
 }
 
 /* Forms, Choices, Buttons & Interactive States */
@@ -1174,10 +1191,8 @@
   filter: drop-shadow(0 4px 6px rgba(30, 22, 12, 0.3));
 }
 
-/* ── Tahap A: gift seal ────────────────────────────────────────── */
+/* ── Tahap A: gift card layout ────────────────────────────────── */
 .giftCard { position: relative; margin-top: 22px; }
-.giftSeal { position: absolute; top: -18px; right: 16px; line-height: 0; }
-.giftSeal .iconic { filter: drop-shadow(0 6px 10px rgba(30, 22, 12, 0.22)); }
 
 /* ── Batch Mihrab/Hong/Sepia/Kapel/Samudra/Ilustrasi ─────────────
    Six original scene variants on the same engine. Tokens + a few

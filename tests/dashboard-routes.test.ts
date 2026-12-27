@@ -40,7 +40,7 @@ test("tujuan setelah login mengikuti peran", () => {
   assert.equal(destinationForRole("operator", "active"), "/admin");
   assert.equal(destinationForRole("member", "pending_onboarding"), "/onboarding");
   assert.equal(
-    destinationForRole("member", "pending_onboarding", "trial"),
-    "/onboarding?intent=trial"
+    destinationForRole("member", "pending_onboarding", "starter"),
+    "/onboarding?intent=starter"
   );
 });

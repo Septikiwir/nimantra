@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       role: "member",
       status: "pending_onboarding",
       auth_provider: user.provider === "google" ? "google" : "email",
-      trial_state: "available",
+      trial_state: "revoked",
     },
     { onConflict: "user_id", ignoreDuplicates: true }
   );

@@ -168,5 +168,5 @@ test("Terakota Rustic versi baru: aset, stage, body, tempo", () => {
     templates,
     /threshold: "lengkung-terakota", tempo: 0\.589, particle: "butterfly", panel: "oval"/
   );
-  assert.match(templates, /"terakota-rustic": "standard"/);
+  assert.match(templates, /"terakota-rustic": "premium"/);
 });

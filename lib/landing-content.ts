@@ -360,27 +360,27 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   ],
   packages: [
     {
-      name: "Paket Sederhana",
+      name: "Tanpa Foto",
       price: "Rp 99.000",
       priceValue: 99000,
-      period: "sekali bayar",
-      description: "Untuk pasangan yang ingin undangan digital rapi dan siap bagikan tanpa ribet.",
+      period: "untuk 1 undangan",
+      description: "Khusus tema syar'i & ilustrasi tanpa foto wajah, siap jadi tanpa foto prewedding.",
       features: [
-        "8 tema dasar siap pakai",
-        "Galeri 10 foto kenangan",
+        "Pilih 1 dari 2 tema khusus tanpa foto",
+        "Tampil rapi tanpa foto mempelai / prewedding",
         "Aktif selamanya",
         "Bebas minta ubah sebelum hari H*",
       ],
       highlighted: false,
     },
     {
-      name: "Paket Favorit",
+      name: "Favorit",
       price: "Rp 149.000",
       priceValue: 149000,
-      period: "sekali bayar",
-      description: "17 tema dasar & premium, galeri 30 foto + cerita cinta kalian, aktif selamanya.",
+      period: "untuk 1 undangan",
+      description: "Pilihan tema berfoto adat & modern untuk 1 undangan lengkap dengan cerita cinta.",
       features: [
-        "17 tema dasar & premium",
+        "Pilih 1 dari 17 tema (15 berfoto + 2 tanpa foto)",
         "Galeri 30 foto + cerita cinta kalian",
         "Aktif selamanya",
         "Bebas minta ubah sebelum hari H*",
@@ -388,13 +388,13 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       highlighted: true,
     },
     {
-      name: "Paket Premium",
+      name: "Premium",
       price: "Rp 249.000",
       priceValue: 249000,
-      period: "sekali bayar",
-      description: "Pengalaman paling sinematik dengan video latar dan prioritas pengerjaan.",
+      period: "untuk 1 undangan",
+      description: "Bebas pilih dari seluruh 22 tema termasuk 5 tema Signature dengan video latar.",
       features: [
-        "Semua 22 tema, termasuk Signature",
+        "Pilih 1 dari semua 22 tema (termasuk 5 Signature)",
         "Galeri 50 foto kenangan",
         "Video pembuka + 1 video galeri",
         "Aktif selamanya",
@@ -433,19 +433,19 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       category: "Pembuatan",
       question: "Berapa lama undangan saya aktif?",
       answer:
-        "Tergantung paket yang dipilih: Paket Sederhana aktif 6 bulan, Paket Favorit 12 bulan, dan Paket Premium 24 bulan, terhitung sejak undangan selesai dibuat. Masa aktif bisa diperpanjang dengan menghubungi kami lewat WhatsApp.",
+        "Semua kategori undangan (Tanpa Foto, Favorit, dan Premium) aktif selamanya sejak undangan selesai dibuat, tanpa biaya perpanjangan.",
     },
     {
       category: "Pembuatan",
       question: "Berapa lama proses pembuatannya?",
       answer:
-        "Umumnya 1–2 hari kerja setelah data dan foto lengkap kami terima. Paket Premium mendapat prioritas pengerjaan 1 hari kerja. Pratinjau selalu dikirim untuk kamu periksa sebelum undangan dibagikan.",
+        "Umumnya 1–2 hari kerja setelah data dan foto lengkap kami terima. Pilihan Premium mendapat prioritas pengerjaan 1 hari kerja. Pratinjau selalu dikirim untuk kamu periksa sebelum undangan dibagikan.",
     },
     {
       category: "Fitur & Revisi",
       question: "Bisakah saya meminta revisi?",
       answer:
-        "Bisa. Paket Sederhana mencakup revisi hingga 2 kali, Paket Favorit hingga 5 kali, dan Paket Premium revisi sepuasnya sebelum hari H. Revisi meliputi perbaikan teks, tanggal, lokasi, dan penggantian foto.",
+        "Bisa. Semua kategori undangan bebas meminta revisi sebelum hari H (perbaikan teks, tanggal, lokasi, dan penggantian foto sebelum hari pernikahan).",
     },
     {
       category: "Pembuatan",
@@ -1199,23 +1199,33 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     result.hero.title = d.hero.title;
     result.hero.titleAccent = d.hero.titleAccent;
   }
-  // Isi fitur paket brief 2026-12-26: dokumen CMS lama yang masih
-  // memuat fitur versi sebelumnya diganti isi brief baru.
+  // Isi fitur & penamaan kategori harga: dokumen CMS lama yang masih
+  // memuat label paket lama atau fitur lama dimigrasi ke nama & copy baru.
+  const OLD_PACKAGE_NAME: Record<string, string> = {
+    "Paket Sederhana": "Tanpa Foto",
+    "Paket Favorit": "Favorit",
+    "Paket Premium": "Premium",
+  };
   const STALE_PACKAGE_FEATURES =
-    /Masa aktif (6|12|24) bulan|Storage akun|Kredit kecil|Tanpa watermark|Semua fitur Paket|Template Standard \(8 desain\)|Revisi hingga|Dibantu susun kata-kata undangan/;
+    /Masa aktif (6|12|24) bulan|Storage akun|Kredit kecil|Tanpa watermark|Semua fitur Paket|Template Standard \(8 desain\)|Revisi hingga|Dibantu susun kata-kata undangan|8 tema dasar siap pakai|Galeri 10 foto kenangan|17 tema dasar & premium|Semua 22 tema, termasuk Signature/;
+  const STALE_PACKAGE_DESCRIPTION =
+    /pilihan kebanyakan pasangan|undangan digital rapi dan siap bagikan tanpa ribet|17 tema dasar & premium, galeri 30 foto|paling sinematik dengan video latar dan prioritas pengerjaan/i;
   result.packages = result.packages.map((pkg, index) => {
-    const fallback = d.packages.find((x) => x.name === pkg.name) ?? d.packages[index];
-    if (!fallback) return pkg;
-    return STALE_PACKAGE_FEATURES.test(pkg.features.join(" "))
-      ? { ...pkg, features: fallback.features }
-      : pkg;
+    const mappedName = OLD_PACKAGE_NAME[pkg.name] ?? pkg.name;
+    const fallback = d.packages.find((x) => x.name === mappedName) ?? d.packages[index];
+    if (!fallback) return { ...pkg, name: mappedName };
+    return {
+      ...pkg,
+      name: mappedName,
+      period: !pkg.period || pkg.period === "sekali bayar" ? fallback.period : pkg.period,
+      description: STALE_PACKAGE_DESCRIPTION.test(pkg.description)
+        ? fallback.description
+        : pkg.description,
+      features: STALE_PACKAGE_FEATURES.test(pkg.features.join(" "))
+        ? fallback.features
+        : pkg.features,
+    };
   });
-  for (const pkg of result.packages) {
-    if (/pilihan kebanyakan pasangan/i.test(pkg.description)) {
-      pkg.description =
-        d.packages.find((x) => x.name === pkg.name)?.description ?? pkg.description;
-    }
-  }
   if (result.steps.length !== 3 || result.steps.some((x) => /dibagikan lewat form konsultasi/.test(x.description))) {
     result.steps = d.steps;
   }

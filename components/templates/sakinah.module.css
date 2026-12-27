@@ -24,7 +24,10 @@
   background: var(--parch);
   container-type: inline-size;
   isolation: isolate;
-  font-family: var(--font-plus-jakarta-sans, "Plus Jakarta Sans Variable"), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-italiana, "Italiana"), Georgia, serif;
+  --font-editorial: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  --font-sans: var(--font-jost, "Jost Variable"), system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
@@ -523,7 +526,7 @@
   width: 78cqw;
   aspect-ratio: 280 / 460;
   max-height: 82%;
-  border-radius: 999px;
+  border-radius: 50% 50% 8% 8% / 30% 30% 5% 5%;
   overflow: visible;
   opacity: 0;
   will-change: transform, opacity;
@@ -544,7 +547,7 @@
 .ovalSheen {
   position: absolute;
   inset: 0;
-  border-radius: 999px;
+  border-radius: 50% 50% 8% 8% / 30% 30% 5% 5%;
   overflow: hidden;
   pointer-events: none;
   z-index: 1;
@@ -634,7 +637,7 @@
   width: 31cqw;
   height: 26cqw;
   margin-bottom: 3.5cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-family: var(--font-display);
   line-height: 0.86;
   flex-shrink: 0;
 }
@@ -675,9 +678,9 @@
 
 .pNames {
   margin-top: 2.8cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
-  font-weight: 600;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
   font-size: 10.6cqw;
   white-space: nowrap;
   line-height: 1.08;
@@ -686,6 +689,7 @@
 }
 
 .pNames .amp {
+  font-family: var(--font-editorial);
   background: linear-gradient(135deg, #e0704f 0%, #e6c87e 50%, #8a6a34 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -733,7 +737,7 @@
 
 .pPlace {
   margin-top: 2.4cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 600;
   font-size: 5.8cqw;
@@ -856,8 +860,8 @@
   position: relative;
   height: 20cqw;
   width: 22cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: 20cqw;
   line-height: 0.9;
   color: #14532d;
@@ -871,6 +875,7 @@
 }
 
 .coverMono .m2 {
+  font-family: var(--font-editorial);
   position: absolute;
   right: 0;
   top: 2cqw;
@@ -881,7 +886,7 @@
 
 .coverKind {
   margin-top: 3.8cqw;
-  font-family: var(--font-plus-jakarta-sans, "Plus Jakarta Sans Variable"), sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: 2.65cqw;
   letter-spacing: 0.28em;
@@ -892,17 +897,18 @@
 
 .coverNames {
   margin-top: 2.8cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
-  font-weight: 600;
-  font-size: min(calc(var(--coverNameSize, 9cqw) * 1.04), 9.4cqw);
-  line-height: 1.06;
-  letter-spacing: 0.055em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: min(calc(var(--coverNameSize, 9cqw) * 1), 9.1cqw);
+  line-height: 1.08;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: #14532d;
 }
 
 .coverNames .amp {
+  font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 500;
   color: #e0704f;
@@ -911,7 +917,7 @@
 
 .coverTo {
   margin-top: 4.4cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-family: var(--font-editorial);
   font-weight: 500;
   font-size: 4.2cqw;
   letter-spacing: 0.015em;
@@ -920,7 +926,7 @@
 
 .coverGuest {
   margin-top: 1.2cqw;
-  font-family: var(--font-cormorant-garamond, "Cormorant Garamond Variable"), Georgia, serif;
+  font-family: var(--font-editorial);
   font-style: italic;
   font-weight: 600;
   font-size: 5cqw;
@@ -935,9 +941,11 @@
   min-height: max(40px, 9.6cqw);
   border: 1px solid rgba(255, 233, 168, 0.65);
   border-radius: 999px;
+  outline: 1px solid rgba(47, 93, 80, 0.35);
+  outline-offset: 3px;
   background: linear-gradient(180deg, #147a4d 0%, #14532d 100%);
   color: #fffaf0;
-  font-family: var(--font-plus-jakarta-sans, "Plus Jakarta Sans Variable"), sans-serif;
+  font-family: var(--font-sans);
   font-size: 2.95cqw;
   font-weight: 500;
   letter-spacing: 0.18em;

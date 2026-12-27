@@ -24,6 +24,10 @@
   --font-plus-jakarta-sans: 'Plus Jakarta Sans Variable';
   --font-cormorant-sc: 'Cormorant SC';
   --font-jost: 'Jost Variable';
+  --font-great-vibes: 'Great Vibes';
+  --font-alex-brush: 'Alex Brush';
+  --font-pinyon-script: 'Pinyon Script';
+  --font-italiana: 'Italiana';
 
   --burgundy: #4a0e1a;
   --burgundy-mid: #6b1828;
@@ -1742,6 +1746,13 @@ main {
   cursor: pointer;
   transition: transform 0.3s, background 0.3s;
   box-shadow: 0 4px 20px rgba(74, 14, 26, 0.5);
+}
+
+/* Di halaman demo, sejajarkan tombol musik V1/V4 dengan sisi kanan kolom 430px
+   agar seragam dengan 20 template baru dan tombol WhatsApp di atasnya. */
+[data-demo-stage="true"] .music-fab {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  right: max(16px, calc(50% - 215px + 16px));
 }
 
 .music-fab:hover {

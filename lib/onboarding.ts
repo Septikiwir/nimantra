@@ -1,20 +1,14 @@
 import { normalizeIndonesianWhatsapp } from "./whatsapp-claim.ts";
 import {
-  PERSONAL_PACKAGES,
   VENDOR_PLANS,
   type AccountKind,
-  type PersonalPackageCode,
   type VendorPlanCode,
 } from "./plans.ts";
 
-/** Pilihan awal yang terbawa dari CTA melewati login Google. */
-export type SignupIntent = "trial" | PersonalPackageCode | VendorPlanCode;
+/** Pilihan awal yang terbawa dari CTA melewati login Google (khusus Vendor). */
+export type SignupIntent = VendorPlanCode;
 
 export const SIGNUP_INTENTS: SignupIntent[] = [
-  "trial",
-  "sederhana",
-  "favorit",
-  "premium",
   "starter",
   "bronze",
   "silver",
@@ -28,28 +22,23 @@ export function parseSignupIntent(value: unknown): SignupIntent | null {
     : null;
 }
 
-/** Jenis akun yang disarankan intent; trial bebas dipilih saat onboarding. */
+/** Seluruh intent pendaftaran mandiri adalah akun vendor. */
 export function intentAccountKind(intent: SignupIntent | null): AccountKind | null {
-  if (!intent || intent === "trial") return null;
-  return intent in PERSONAL_PACKAGES ? "personal" : "vendor";
+  if (!intent) return null;
+  return intent in VENDOR_PLANS ? "vendor" : null;
 }
 
 export function intentMatchesKind(intent: SignupIntent, kind: AccountKind): boolean {
-  if (intent === "trial") return true;
-  return intentAccountKind(intent) === kind;
+  return kind === "vendor" && intentAccountKind(intent) === "vendor";
 }
 
 export function intentLabel(intent: SignupIntent | null): string {
-  if (!intent) return "Trial gratis";
-  if (intent === "trial") return "Trial gratis 7 hari";
-  if (intent in PERSONAL_PACKAGES) {
-    return PERSONAL_PACKAGES[intent as PersonalPackageCode].name;
-  }
-  return `Kredit ${VENDOR_PLANS[intent as VendorPlanCode].name}`;
+  if (!intent) return "Akun Vendor Self-Serve";
+  return `Kredit ${VENDOR_PLANS[intent].name}`;
 }
 
 export type OnboardingInput = {
-  accountKind: AccountKind;
+  accountKind: "vendor";
   displayName: string;
   whatsapp: string;
   businessName: string;
@@ -77,11 +66,13 @@ export function validateOnboarding(
     return { ok: false, error: "Data onboarding tidak valid" };
   }
   const input = body as Record<string, unknown>;
-  const accountKind =
-    input.accountKind === "personal" || input.accountKind === "vendor"
-      ? input.accountKind
-      : null;
-  if (!accountKind) return { ok: false, error: "Pilih jenis akun terlebih dahulu" };
+  if (input.accountKind !== "vendor") {
+    return {
+      ok: false,
+      error:
+        "Pendaftaran mandiri khusus untuk akun vendor/WO. Untuk undangan pribadi, hubungi tim kami lewat WhatsApp.",
+    };
+  }
 
   const displayName = cleanText(input.displayName, 80);
   if (displayName.length < 2) return { ok: false, error: "Nama tampilan wajib diisi" };
@@ -97,40 +88,43 @@ export function validateOnboarding(
 
   const businessName = cleanText(input.businessName, 100);
   const serviceCity = cleanText(input.serviceCity, 80);
-  if (accountKind === "vendor" && businessName.length < 2) {
+  if (businessName.length < 2) {
     return { ok: false, error: "Nama usaha wajib diisi untuk akun vendor" };
   }
-  if (accountKind === "vendor" && serviceCity.length < 2) {
+  if (serviceCity.length < 2) {
     return { ok: false, error: "Kota layanan wajib diisi untuk akun vendor" };
   }
 
-  const intent = parseSignupIntent(input.intent) ?? "trial";
-  if (!intentMatchesKind(intent, accountKind)) {
-    return {
-      ok: false,
-      error:
-        accountKind === "personal"
-          ? "Pilihan paket tidak sesuai untuk akun pribadi"
-          : "Pilihan plan tidak sesuai untuk akun vendor",
-    };
+  const rawIntent = input.intent;
+  let intent: SignupIntent = "starter";
+  if (rawIntent !== undefined && rawIntent !== null && rawIntent !== "") {
+    const parsed = parseSignupIntent(rawIntent);
+    if (!parsed) {
+      return {
+        ok: false,
+        error: "Pilih plan kredit vendor (Starter, Bronze, Silver, atau Gold).",
+      };
+    }
+    intent = parsed;
   }
 
   return {
     ok: true,
     value: {
-      accountKind,
+      accountKind: "vendor",
       displayName,
       whatsapp,
-      businessName: accountKind === "vendor" ? businessName : "",
-      serviceCity: accountKind === "vendor" ? serviceCity : "",
+      businessName,
+      serviceCity,
       intent,
     },
   };
 }
 
-/** Status akun setelah onboarding: trial langsung aktif, berbayar menunggu pembayaran. */
-export function statusAfterOnboarding(intent: SignupIntent): "active" | "pending_payment" {
-  return intent === "trial" ? "active" : "pending_payment";
+/** Seluruh akun onboarding vendor menunggu pembayaran kredit sebelum aktif penuh. */
+export function statusAfterOnboarding(intent?: SignupIntent): "pending_payment" {
+  void intent;
+  return "pending_payment";
 }
 
 export function publicSignupEnabled(): boolean {

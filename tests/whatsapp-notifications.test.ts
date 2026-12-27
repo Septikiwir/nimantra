@@ -54,10 +54,12 @@ test("onboarding memakai normalisasi ketat yang sama", () => {
   assert.equal(normalizeWhatsapp("0812-3456-7890"), "6281234567890");
   assert.equal(normalizeWhatsapp("0215551234"), "");
   const rejected = validateOnboarding({
-    accountKind: "personal",
+    accountKind: "vendor",
     displayName: "Uji",
     whatsapp: "0215551234",
-    intent: "trial",
+    businessName: "Uji WO",
+    serviceCity: "Jakarta",
+    intent: "starter",
   });
   assert.equal(rejected.ok, false);
 });

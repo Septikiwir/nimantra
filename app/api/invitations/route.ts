@@ -8,19 +8,7 @@ import { isSuperAdmin } from "@/lib/account-access";
 import { isPersonalPackageCode, isVendorPlanCode } from "@/lib/plans";
 import { isIdempotencyKey, mapRpcError } from "@/lib/vendor-credit";
 import {
-  enforceRateLimits,
-  hashWhatsappClaim,
-  isMissingStage7Schema,
-  whatsappPepper,
-} from "@/lib/server-whatsapp";
-import {
-  RATE_LIMITS,
-  WHATSAPP_CLAIM_CONFLICT_MESSAGE,
-  normalizeIndonesianWhatsapp,
-} from "@/lib/whatsapp-claim";
-import {
   validatePersonalContent,
-  validateTrialContent,
   validateVendorContent,
 } from "@/lib/trial";
 import {
@@ -46,15 +34,10 @@ import {
  *   galeri maks 50 foto. Kredit habis tidak mematikan undangan lama,
  *   hanya menolak pembuatan baru (402). Hapus undangan tidak
  *   mengembalikan kredit (ledger permanen).
- * - member pribadi berhak paket lunas: undangan paket lewat RPC yang
- *   mengonsumsi tepat 1 hak; masa aktif 6/12/24 bulan, galeri
- *   10/30/50, video hanya Premium.
- * - member tanpa plan: undangan trial satu-satunya — aktif 7 hari,
- *   galeri maks 10 foto, tanpa video/musik, RSVP & ucapan mati.
- *   Klaim trial + klaim nomor WhatsApp (satu nomor satu trial,
- *   tanpa OTP) + undangan dibuat atomik di RPC agar dua request
- *   bersamaan tidak menghasilkan dua undangan/klaim.
- * - member yang trialnya sudah terpakai: ditolak sampai upgrade.
+ * - member pribadi berhak paket lunas (legacy): undangan paket lewat RPC
+ *   yang mengonsumsi tepat 1 hak; masa aktif 6/12/24 bulan, galeri 10/30/50.
+ * - akun tanpa hak paket/kredit: ditolak (403); pembuatan undangan trial
+ *   gratis telah dinonaktifkan.
  */
 export async function POST(request: Request) {
   const auth = await requireAccount(request);
@@ -326,164 +309,15 @@ export async function POST(request: Request) {
     }
   }
 
-  // Jalur trial: hanya sekali per akun DAN satu nomor WhatsApp hanya
-  // sekali trial lintas pribadi/vendor (Tahap 7, tanpa OTP/biaya).
-  // Klaim nomor + klaim trial + pembuatan undangan atomik di RPC
-  // create_trial_invitation. Jalur berbayar di atas tidak wajib klaim.
-  if (auth.account.trial_state !== "available") {
-    // Retry persis pembuatan trial yang sudah berhasil ditangani RPC
-    // (idempotent_replay); selain itu trial memang sudah terpakai.
-    // Pemeriksaan slug yang sama dilakukan di RPC agar tidak ada
-    // celah menebak slug akun lain dari sini.
-    const pepper = whatsappPepper();
-    const normalized = normalizeIndonesianWhatsapp(auth.account.whatsapp || "");
-    if (pepper && normalized) {
-      const { data, error } = await auth.supabase.rpc(
-        "create_trial_invitation",
-        {
-          p_account_id: auth.userId,
-          p_phone_hash: hashWhatsappClaim(normalized, pepper),
-          p_slug: validated.value.slug,
-          p_template_version: validated.value.template_version,
-          p_content: content,
-          p_is_active: validated.value.is_active ?? true,
-        }
-      );
-      if (!error && data) {
-        return NextResponse.json({
-          data: [data],
-          idempotentReplay: Boolean(
-            (data as Record<string, unknown>).idempotent_replay
-          ),
-        });
-      }
-    }
-    return NextResponse.json(
-      {
-        error:
-          "Trial sudah terpakai. Upgrade ke paket atau plan untuk membuat undangan berikutnya.",
-      },
-      { status: 403 }
-    );
-  }
-  const check = validateTrialContent(content);
-  if (!check.ok) {
-    return NextResponse.json({ error: check.error }, { status: 400 });
-  }
-  if (brandingEnabled) return brandingForbidden();
-  const trialTierError = tierError("trial");
-  if (trialTierError) return trialTierError;
-
-  const normalizedWhatsapp = normalizeIndonesianWhatsapp(
-    auth.account.whatsapp || ""
+  // Pembuatan undangan trial gratis telah dinonaktifkan: akun tanpa
+  // paket/kredit berbayar wajib membeli kredit vendor atau memesan
+  // undangan pribadi lewat tim Ulemika.
+  return NextResponse.json(
+    {
+      error:
+        "Fitur akun trial sudah tidak tersedia. Gunakan akun vendor dengan saldo kredit aktif, atau pesan undangan pribadi lewat tim Ulemika.",
+    },
+    { status: 403 }
   );
-  if (!normalizedWhatsapp) {
-    return NextResponse.json(
-      {
-        error:
-          "Trial membutuhkan nomor WhatsApp seluler Indonesia yang valid (mis. 081234567890). Perbarui nomor di dashboard, lalu buat undangan trial. Paket/plan berbayar tidak wajib klaim nomor.",
-      },
-      { status: 400 }
-    );
-  }
-  const pepper = whatsappPepper();
-  if (!pepper) {
-    return NextResponse.json(
-      {
-        error:
-          "Klaim nomor trial belum diaktifkan di server (WHATSAPP_CLAIM_PEPPER belum diatur). Hubungi admin Ulemika; jalur berbayar tetap bisa dipakai.",
-      },
-      { status: 503 }
-    );
-  }
-
-  const limited = await enforceRateLimits(
-    auth.supabase,
-    request,
-    "trial_create",
-    auth.userId,
-    RATE_LIMITS.trialCreateAccount,
-    RATE_LIMITS.trialCreateIp
-  );
-  if (!limited.ok) {
-    return NextResponse.json(
-      { error: limited.error },
-      {
-        status: limited.status,
-        headers: limited.retryAfterSeconds
-          ? { "Retry-After": String(limited.retryAfterSeconds) }
-          : undefined,
-      }
-    );
-  }
-
-  const { data, error } = await auth.supabase.rpc("create_trial_invitation", {
-    p_account_id: auth.userId,
-    p_phone_hash: hashWhatsappClaim(normalizedWhatsapp, pepper),
-    p_slug: validated.value.slug,
-    p_template_version: validated.value.template_version,
-    p_content: content,
-    p_is_active: validated.value.is_active ?? true,
-  });
-  if (error) {
-    const message = error.message || "";
-    if (isMissingStage7Schema(error)) {
-      return NextResponse.json(
-        {
-          error:
-            "Klaim nomor trial belum diaktifkan. Jalankan supabase/stage7_whatsapp_notifications.sql di Supabase SQL Editor.",
-        },
-        { status: 503 }
-      );
-    }
-    if (message.startsWith("WHATSAPP_CLAIM_CONFLICT")) {
-      return NextResponse.json(
-        { error: WHATSAPP_CLAIM_CONFLICT_MESSAGE },
-        { status: 409 }
-      );
-    }
-    if (message.startsWith("SLUG_TAKEN")) {
-      return NextResponse.json(
-        { error: "Slug sudah dipakai. Pilih slug lain." },
-        { status: 409 }
-      );
-    }
-    if (message.startsWith("TRIAL_USED")) {
-      return NextResponse.json(
-        {
-          error:
-            "Trial sudah terpakai. Upgrade ke paket atau plan untuk membuat undangan berikutnya.",
-        },
-        { status: 403 }
-      );
-    }
-    if (message.startsWith("TEMPLATE_TIER_LOCKED")) {
-      return tierError("trial") ??
-        NextResponse.json({ error: "Template terkunci untuk trial." }, { status: 403 });
-    }
-    if (
-      message.startsWith("GALLERY_LIMIT") ||
-      message.startsWith("TRIAL_CONTENT")
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Isi undangan melebihi batas trial (galeri maks 10 foto, tanpa video dan musik).",
-        },
-        { status: 400 }
-      );
-    }
-    console.error("[invitations] trial create failed:", message);
-    return NextResponse.json(
-      { error: "Gagal memulai trial. Coba lagi." },
-      { status: 500 }
-    );
-  }
-  return NextResponse.json({
-    data: [data],
-    idempotentReplay: Boolean(
-      (data as Record<string, unknown>)?.idempotent_replay
-    ),
-  });
 }
 

@@ -28,10 +28,10 @@ export function VendorCommissionSimulator({
         ? packages
         : [
             {
-              name: "Paket Favorit",
+              name: "Favorit",
               price: "Rp 149.000",
               priceValue: 149000,
-              period: "12 bulan",
+              period: "untuk 1 undangan",
               description: "",
               features: [],
               highlighted: true,

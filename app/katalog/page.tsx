@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import CatalogGrid from "../CatalogGrid";
 import KatalogGridWithCategory from "./KatalogGridWithCategory";
-import { LandingCta, LandingFooter, LandingNav } from "../LandingChrome";
+import {
+  LandingCta,
+  LandingFaqSection,
+  LandingFooter,
+  LandingNav,
+} from "../LandingChrome";
+import { KATALOG_FAQS } from "@/lib/page-faqs";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 
@@ -50,6 +56,20 @@ export default async function KatalogPage() {
             </Suspense>
           </div>
         </section>
+
+        <LandingFaqSection
+          id="faq-katalog"
+          surface="beige"
+          eyebrow="FAQ Katalog"
+          title="Pertanyaan seputar pemilihan tema"
+          subtitle="Pahami pilihan 4 kategori tema beserta harga seragamnya dan cara memakai mode Dengan Foto atau Tanpa Foto di katalog."
+          contactTitle="Bingung memilih desain?"
+          contactSubtitle="Kirim konsep acaramu lewat WhatsApp agar tim kami bantu rekomendasikan tema paling pas."
+          whatsapp={whatsapp}
+          whatsappMessage="Halo Ulemika, saya sedang melihat katalog tema dan ingin konsultasi pilihan tema yang cocok."
+          faqs={KATALOG_FAQS}
+          showTabs={false}
+        />
 
         <LandingCta content={content} />
       </main>
