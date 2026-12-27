@@ -51,11 +51,11 @@ test("probe ffmpeg membaca durasi dan resolusi", () => {
 
 test("ucapan ditunda sampai cover dibuka dan di-cache CDN", () => {
   const engine = read("components/templates/InvitationEngine.tsx");
-  assert.match(engine, /if \(preview \|\| !opened\) return;/);
+  assert.match(engine, /if \(preview \|\| coverOnly \|\| !opened\) return;/);
   for (const name of ["TemplateV1", "TemplateV4"]) {
     assert.match(
       read(`components/${name}.tsx`),
-      /if \(!preview && !isInvitationOpen\) return;/,
+      /if \(coverOnly \|\| \(!preview && !isInvitationOpen\)\) return;/,
       name
     );
   }

@@ -71,7 +71,7 @@ const DATA = {
     },
   },
   media: {
-    music: "/fizah-hanif/music.mp3",
+    music: "/fizah-hanif/music.m4a",
     heroVideo: "/fizah-hanif/hero-video.mp4",
     logo: "/fizah-hanif/logo_hanif.png",
     galleryVideo: "/fizah-hanif/gallery-video.mp4",
@@ -217,7 +217,7 @@ function Chip() {
       }}
     >
       <img
-        src="/fizah-hanif/Qris1.jpeg"
+        src="/fizah-hanif/Qris1.jpg"
         alt="Chip"
         style={{ width: "100%", height: "100%", objectFit: "cover" }}
       />
@@ -375,7 +375,7 @@ function PaymentCard({ bank, holderName, hasChip, logo, isQris, image, isAddress
       >
         {!isAddress && (
           <img
-            src="/fizah-hanif/Qris3.jpeg"
+            src="/fizah-hanif/Qris3.jpg"
             alt="Logo Left"
             style={{ height: "35px", width: "auto", objectFit: "contain" }}
           />
@@ -454,7 +454,7 @@ function PaymentCard({ bank, holderName, hasChip, logo, isQris, image, isAddress
         >
           {holderName}
         </span>
-        {!isQris && !isAddress && <DownloadButton imageUrl="/fizah-hanif/Qris.jpeg" />}
+        {!isQris && !isAddress && <DownloadButton imageUrl="/fizah-hanif/Qris.webp" />}
         {isAddress && address && <CopyButton value={address} />}
       </div>
     </div>
