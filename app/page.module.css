@@ -4686,6 +4686,17 @@
   text-align: center;
 }
 
+.partnerBody a {
+  color: var(--rm-blue-600);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.partnerBody a:hover {
+  color: var(--rm-blue-700);
+}
+
 .articleAuthorBox {
   margin-top: 38px;
   padding: 24px;

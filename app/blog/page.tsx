@@ -13,7 +13,9 @@ import {
   extractArticleStats,
   getArticleCoverImage,
   parseIndonesianDateToIso,
+  resolveArticleCover,
   serializeJsonLd,
+  toAbsoluteBlogImageUrl,
 } from "@/lib/blog-seo";
 import { BLOG_FAQS } from "@/lib/page-faqs";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
@@ -94,11 +96,11 @@ export default async function BlogPage() {
         },
         blogPost: blog.articles.map((article, idx) => ({
           "@type": "BlogPosting",
-          headline: article.title,
-          description: article.excerpt,
+          headline: article.seoTitle || article.title,
+          description: article.seoDescription || article.excerpt,
           url: `${SITE_URL}/blog/${article.slug}`,
           datePublished: parseIndonesianDateToIso(article.date),
-          image: `${SITE_URL}${getArticleCoverImage(idx)}`,
+          image: toAbsoluteBlogImageUrl(resolveArticleCover(article, idx)),
           articleSection: article.category,
         })),
       },
@@ -146,6 +148,8 @@ export default async function BlogPage() {
             {featured && (() => {
               const featuredIso = parseIndonesianDateToIso(featured.date);
               const { readingMinutes } = extractArticleStats(featured.body);
+              const featuredCover = resolveArticleCover(featured, 0);
+              const featuredAlt = featured.coverAlt || featured.title;
               return (
                 <Link href={`/blog/${featured.slug}`} className={styles.blogFeatured}>
                   <div className={styles.blogFeaturedContent}>
@@ -161,14 +165,24 @@ export default async function BlogPage() {
                     <span className={styles.blogFeaturedCta}>Baca artikel lengkap →</span>
                   </div>
                   <div className={styles.blogFeaturedMedia}>
-                    <Image
-                      src={getArticleCoverImage(0)}
-                      alt={featured.title}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 45vw"
-                      className={styles.blogCoverImg}
-                    />
+                    {featuredCover.startsWith("https://") ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={featuredCover}
+                        alt={featuredAlt}
+                        className={styles.blogCoverImg}
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+                      />
+                    ) : (
+                      <Image
+                        src={featuredCover}
+                        alt={featuredAlt}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 45vw"
+                        className={styles.blogCoverImg}
+                      />
+                    )}
                   </div>
                 </Link>
               );
@@ -178,6 +192,8 @@ export default async function BlogPage() {
               {rest.map((article, idx) => {
                 const isoDate = parseIndonesianDateToIso(article.date);
                 const { readingMinutes } = extractArticleStats(article.body);
+                const cardCover = resolveArticleCover(article, idx + 1);
+                const cardAlt = article.coverAlt || article.title;
                 return (
                   <Link
                     key={article.slug}
@@ -185,13 +201,25 @@ export default async function BlogPage() {
                     className={styles.blogCard}
                   >
                     <div className={styles.blogThumb}>
-                      <Image
-                        src={getArticleCoverImage(idx + 1)}
-                        alt={article.title}
-                        fill
-                        sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className={styles.blogCoverImg}
-                      />
+                      {cardCover.startsWith("https://") ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={cardCover}
+                          alt={cardAlt}
+                          loading="lazy"
+                          decoding="async"
+                          className={styles.blogCoverImg}
+                          style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+                        />
+                      ) : (
+                        <Image
+                          src={cardCover}
+                          alt={cardAlt}
+                          fill
+                          sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className={styles.blogCoverImg}
+                        />
+                      )}
                       <span
                         className={`${styles.blogBadge} ${styles.blogThumbBadge} ${
                           idx % 2 === 1 ? styles.blogBadgeMint : ""

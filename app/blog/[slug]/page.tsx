@@ -10,9 +10,10 @@ import styles from "../../page.module.css";
 import {
   SITE_URL,
   extractArticleStats,
-  getArticleCoverImage,
   parseIndonesianDateToIso,
+  resolveArticleCover,
   serializeJsonLd,
+  toAbsoluteBlogImageUrl,
 } from "@/lib/blog-seo";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import BrandLogo from "@/components/BrandLogo";
@@ -35,21 +36,31 @@ export async function generateMetadata({
   if (articleIdx === -1) return { title: "Artikel Tidak Ditemukan" };
 
   const article = content.blog.articles[articleIdx];
-  const coverImage = getArticleCoverImage(articleIdx);
+  const coverImage = resolveArticleCover(article, articleIdx);
+  const absCoverUrl = toAbsoluteBlogImageUrl(coverImage);
+  const seoTitle = article.seoTitle?.trim() || article.title;
+  const seoDescription = article.seoDescription?.trim() || article.excerpt;
+  const authorName = article.authorName?.trim() || "Tim Editorial Ulemika";
   const isoDate = parseIndonesianDateToIso(article.date);
   const canonicalPath = `/blog/${article.slug}`;
+  const keywords = Array.from(
+    new Set(
+      [
+        article.focusKeyword?.trim(),
+        ...(article.keywords ?? []),
+        article.category.toLowerCase(),
+        "undangan pernikahan digital",
+        "undangan digital",
+        "ulemika",
+      ].filter((kw): kw is string => Boolean(kw))
+    )
+  );
 
   return {
-    title: article.title,
-    description: article.excerpt,
-    keywords: [
-      "undangan pernikahan digital",
-      "undangan digital",
-      article.category.toLowerCase(),
-      "ulemika",
-      "tips pernikahan",
-    ],
-    authors: [{ name: "Tim Editorial Ulemika", url: `${SITE_URL}/about-us` }],
+    title: seoTitle,
+    description: seoDescription,
+    keywords,
+    authors: [{ name: authorName, url: `${SITE_URL}/about-us` }],
     alternates: {
       canonical: canonicalPath,
     },
@@ -67,28 +78,28 @@ export async function generateMetadata({
     openGraph: {
       type: "article",
       url: canonicalPath,
-      title: article.title,
-      description: article.excerpt,
+      title: seoTitle,
+      description: seoDescription,
       siteName: "Ulemika",
       locale: "id_ID",
       publishedTime: isoDate,
       modifiedTime: isoDate,
       section: article.category,
-      authors: ["Tim Editorial Ulemika"],
+      authors: [authorName],
       images: [
         {
-          url: coverImage,
+          url: absCoverUrl,
           width: 1200,
           height: 675,
-          alt: `${article.title} — Ulemika`,
+          alt: article.coverAlt?.trim() || `${article.title} — Ulemika`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: article.title,
-      description: article.excerpt,
-      images: [coverImage],
+      title: seoTitle,
+      description: seoDescription,
+      images: [absCoverUrl],
     },
   };
 }
@@ -103,7 +114,20 @@ export default async function BlogArticlePage({
   if (articleIdx === -1) notFound();
 
   const article = content.blog.articles[articleIdx];
-  const coverImage = getArticleCoverImage(articleIdx);
+  const coverImage = resolveArticleCover(article, articleIdx);
+  const absCoverUrl = toAbsoluteBlogImageUrl(coverImage);
+  const authorName = article.authorName?.trim() || "Tim Editorial Ulemika";
+  const coverAlt =
+    article.coverAlt?.trim() || `${article.title} — panduan undangan digital Ulemika`;
+  const keywordsList = Array.from(
+    new Set(
+      [
+        article.focusKeyword?.trim(),
+        ...(article.keywords ?? []),
+        article.category.toLowerCase(),
+      ].filter((kw): kw is string => Boolean(kw))
+    )
+  );
   const isoDate = parseIndonesianDateToIso(article.date);
   const { headings, wordCount, readingMinutes } = extractArticleStats(article.body);
   const canonicalUrl = `${SITE_URL}/blog/${article.slug}`;
@@ -129,18 +153,19 @@ export default async function BlogArticlePage({
           "@type": "WebPage",
           "@id": canonicalUrl,
         },
-        headline: article.title,
-        description: article.excerpt,
-        image: [`${SITE_URL}${coverImage}`],
+        headline: article.seoTitle?.trim() || article.title,
+        description: article.seoDescription?.trim() || article.excerpt,
+        image: [absCoverUrl],
         datePublished: isoDate,
         dateModified: isoDate,
         inLanguage: "id-ID",
         articleSection: article.category,
+        ...(keywordsList.length > 0 ? { keywords: keywordsList.join(", ") } : {}),
         wordCount,
         timeRequired: `PT${readingMinutes}M`,
         author: {
-          "@type": "Organization",
-          name: "Tim Editorial Ulemika",
+          "@type": authorName === "Tim Editorial Ulemika" ? "Organization" : "Person",
+          name: authorName,
           url: `${SITE_URL}/about-us`,
         },
         publisher: {
@@ -232,7 +257,7 @@ export default async function BlogArticlePage({
                       <BrandLogo variant="mark" tone="putih" height={24} alt="" />
                     </span>
                     <div>
-                      <span className={styles.articleAuthorName}>Tim Editorial Ulemika</span>
+                      <span className={styles.articleAuthorName}>{authorName}</span>
                       <span className={styles.articleAuthorRole}>
                         Panduan Resmi Undangan Digital
                       </span>
@@ -242,17 +267,27 @@ export default async function BlogArticlePage({
 
                 <figure className={styles.articleHeroFigure}>
                   <div className={styles.articleHeroMedia}>
-                    <Image
-                      src={coverImage}
-                      alt={`${article.title} — panduan undangan digital Ulemika`}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 45vw"
-                      className={styles.blogCoverImg}
-                    />
+                    {coverImage.startsWith("https://") ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={coverImage}
+                        alt={coverAlt}
+                        className={styles.blogCoverImg}
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+                      />
+                    ) : (
+                      <Image
+                        src={coverImage}
+                        alt={coverAlt}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 45vw"
+                        className={styles.blogCoverImg}
+                      />
+                    )}
                   </div>
                   <figcaption className={styles.articleFigcaption}>
-                    Ilustrasi tema {article.category.toLowerCase()} Ulemika
+                    {article.coverAlt?.trim() || `Ilustrasi tema ${article.category.toLowerCase()} Ulemika`}
                   </figcaption>
                 </figure>
               </header>
@@ -278,7 +313,7 @@ export default async function BlogArticlePage({
                       </span>
                       <div>
                         <p className={styles.articleAuthorBoxTitle}>
-                          Ditulis oleh Tim Editorial Ulemika
+                          Ditulis oleh {authorName}
                         </p>
                         <p className={styles.articleAuthorBoxDesc}>
                           Tim desainer dan spesialis undangan pernikahan digital yang membantu
@@ -337,6 +372,8 @@ export default async function BlogArticlePage({
                   {related.map(({ item, idx }) => {
                     const itemIsoDate = parseIndonesianDateToIso(item.date);
                     const { readingMinutes: mins } = extractArticleStats(item.body);
+                    const relCover = resolveArticleCover(item, idx);
+                    const relAlt = item.coverAlt?.trim() || item.title;
                     return (
                       <Link
                         key={item.slug}
@@ -344,13 +381,25 @@ export default async function BlogArticlePage({
                         className={styles.blogCard}
                       >
                         <div className={styles.blogThumb}>
-                          <Image
-                            src={getArticleCoverImage(idx)}
-                            alt={item.title}
-                            fill
-                            sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            className={styles.blogCoverImg}
-                          />
+                          {relCover.startsWith("https://") ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={relCover}
+                              alt={relAlt}
+                              loading="lazy"
+                              decoding="async"
+                              className={styles.blogCoverImg}
+                              style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+                            />
+                          ) : (
+                            <Image
+                              src={relCover}
+                              alt={relAlt}
+                              fill
+                              sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                              className={styles.blogCoverImg}
+                            />
+                          )}
                           <span className={`${styles.blogBadge} ${styles.blogThumbBadge}`}>
                             {item.category}
                           </span>

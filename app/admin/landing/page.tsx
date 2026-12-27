@@ -1,12 +1,8 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useToast } from "@/app/Toast";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
-import { buildCmsImageMarkdown, parseCmsBlocks } from "@/lib/blog-seo";
-import { authHeaders } from "@/lib/client-auth";
-import { prepareUploadFile } from "@/lib/client-media";
 import {
   DEFAULT_LANDING_CONTENT,
   type LandingContent,
@@ -18,6 +14,7 @@ import {
   type CmsPageId,
 } from "@/lib/landing-cms-pages";
 import { templateLabel } from "@/lib/templates";
+import BlogEditorialStudio from "./BlogEditorialStudio";
 
 type Notice = { type: "success" | "error"; text: string } | null;
 type LoadResult = {
@@ -407,253 +404,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-/**
- * Editor isi artikel blog dengan unggah foto di dalam isi (bukan cover).
- */
-function BlogBodyEditor({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { showToast, toastNode } = useToast();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [alt, setAlt] = useState("");
-  const [caption, setCaption] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const bodyFocusedRef = useRef(false);
-  const images = parseCmsBlocks(value).filter(
-    (block): block is Extract<typeof block, { type: "image" }> =>
-      block.type === "image"
-  );
-
-  async function uploadPhoto(file: File) {
-    if (
-      !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(
-        file.type
-      )
-    ) {
-      showToast("warning", "Foto artikel harus gambar JPG, PNG, WebP, atau AVIF.");
-      return;
-    }
-    if (file.size === 0) {
-      showToast("warning", "Foto kosong, pilih berkas lain.");
-      return;
-    }
-    setUploading(true);
-    try {
-      const prepared = await prepareUploadFile(file, "blog");
-      if (!prepared.ok) throw new Error(prepared.error);
-      const formData = new FormData();
-      formData.append("file", prepared.file);
-      formData.append("path", `blog/blog/${file.name}`);
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        headers: await authHeaders(),
-        body: formData,
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload?.publicUrl) {
-        throw new Error(payload?.error || "Gagal mengunggah foto artikel.");
-      }
-      const fallbackAlt = file.name
-        .replace(/\.[^.]+$/, "")
-        .replace(/[-_]+/g, " ")
-        .trim();
-      const markdown = buildCmsImageMarkdown({
-        src: payload.publicUrl,
-        alt: alt.trim() || fallbackAlt,
-        caption: caption.trim(),
-      });
-      const textarea = textareaRef.current;
-      const cursor = bodyFocusedRef.current
-        ? (textarea?.selectionStart ?? value.length)
-        : value.length;
-      const before = value.slice(0, cursor).replace(/\n*$/, "");
-      const after = value.slice(cursor).replace(/^\n*/, "");
-      const next = [before, markdown, after].filter(Boolean).join("\n\n");
-      onChange(next);
-      setAlt("");
-      setCaption("");
-      showToast(
-        "success",
-        "Foto terunggah dan disisipkan ke isi artikel. Simpan perubahan agar tampil di publik."
-      );
-      requestAnimationFrame(() => {
-        textarea?.focus();
-        const position = before
-          ? before.length + 2 + markdown.length
-          : markdown.length;
-        textarea?.setSelectionRange(position, position);
-      });
-    } catch (error) {
-      showToast(
-        "error",
-        error instanceof Error ? error.message : "Gagal mengunggah foto artikel."
-      );
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
-  }
-
-  function removeImage(src: string) {
-    const next = value
-      .split("\n")
-      .filter((line) => !line.includes(`](${src}`))
-      .join("\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-    onChange(next);
-    showToast(
-      "success",
-      "Foto dihapus dari isi artikel. Simpan perubahan agar tampil di publik."
-    );
-  }
-
-  return (
-    <div style={{ display: "grid", gap: "0.4rem" }}>
-      {toastNode}
-      <label style={{ display: "grid", gap: "0.4rem" }}>
-        <span className="admin-label">Isi artikel</span>
-        <textarea
-          ref={textareaRef}
-          className="admin-input"
-          value={value}
-          rows={7}
-          onChange={(e) => onChange(e.target.value)}
-          onFocus={() => {
-            bodyFocusedRef.current = true;
-          }}
-        />
-        <span className="admin-helper">
-          Baris kosong memisah paragraf. Gunakan ## untuk subjudul, ### untuk
-          sub-poin, - untuk daftar poin, 1. untuk daftar bernomor, dan &gt; untuk
-          sorotan. Foto disisipkan lewat tombol di bawah, di posisi kursor.
-        </span>
-      </label>
-      <div
-        style={{
-          border: "1px dashed var(--color-admin-border, #e3e9f5)",
-          borderRadius: 12,
-          padding: "0.9rem 1rem",
-          display: "grid",
-          gap: "0.75rem",
-          background: "#fff",
-        }}
-      >
-        <span
-          style={{
-            fontSize: "0.88rem",
-            fontWeight: 650,
-            color: "var(--color-admin-text, #0b1b3a)",
-          }}
-        >
-          Foto di dalam artikel
-        </span>
-        <div style={grid}>
-          <Field
-            label="Teks alt foto"
-            optional
-            placeholder="Contoh: Dekorasi pelaminan bernuansa sage"
-            helper="Dibaca pembaca layar dan mesin pencari."
-            value={alt}
-            onChange={setAlt}
-          />
-          <Field
-            label="Caption foto"
-            optional
-            placeholder="Contoh: Contoh dekorasi untuk tema sage."
-            helper="Tampil di bawah foto pada artikel publik."
-            value={caption}
-            onChange={setCaption}
-          />
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.75rem",
-            flexWrap: "wrap",
-          }}
-        >
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            aria-label="Pilih foto artikel"
-            style={{ display: "none" }}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void uploadPhoto(file);
-            }}
-          />
-          <button
-            type="button"
-            className="admin-btn admin-btn-ghost"
-            disabled={uploading}
-            onClick={() => fileRef.current?.click()}
-          >
-            {uploading ? "Mengunggah…" : "Unggah foto ke isi artikel"}
-          </button>
-          <span className="admin-helper">
-            JPG, PNG, WebP, atau AVIF. Otomatis dikompresi menjadi WebP.
-          </span>
-        </div>
-        {images.length > 0 && (
-          <div style={{ display: "grid", gap: "0.5rem" }}>
-            <span className="admin-helper">
-              {images.length} foto di isi artikel ini:
-            </span>
-            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-              {images.map((image, index) => (
-                <figure
-                  key={`${image.src}-${index}`}
-                  style={{ margin: 0, width: 128 }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={image.src}
-                    alt={image.alt}
-                    loading="lazy"
-                    decoding="async"
-                    style={{
-                      width: 128,
-                      height: 88,
-                      objectFit: "cover",
-                      borderRadius: 10,
-                      border: "1px solid var(--color-admin-border, #e3e9f5)",
-                      display: "block",
-                    }}
-                  />
-                  <figcaption
-                    className="admin-helper"
-                    style={{ marginTop: "0.3rem", overflowWrap: "anywhere" }}
-                  >
-                    {image.caption || image.alt}
-                  </figcaption>
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn-danger"
-                    style={{ marginTop: "0.3rem" }}
-                    onClick={() => removeImage(image.src)}
-                  >
-                    Hapus foto
-                  </button>
-                </figure>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function LandingCmsPageInner() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const activePage = parseCmsPageId(searchParams.get("page"));
 
@@ -665,7 +416,6 @@ function LandingCmsPageInner() {
   const [savedOnce, setSavedOnce] = useState(false);
   const [baseline, setBaseline] = useState<LandingContent>(DEFAULT_LANDING_CONTENT);
   const [templateQuery, setTemplateQuery] = useState("");
-  const [articleQuery, setArticleQuery] = useState("");
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(
     DEFAULT_OPEN_SECTIONS
   );
@@ -756,13 +506,6 @@ function LandingCmsPageInner() {
     }
   }
 
-  const selectPage = (pageId: CmsPageId) => {
-    router.replace(`/admin/landing?page=${pageId}`, { scroll: false });
-    window.dispatchEvent(
-      new CustomEvent(CMS_PAGE_CHANGE_EVENT, { detail: pageId })
-    );
-  };
-
   const isSectionOpen = (id: string) => Boolean(openSections[id]);
   const toggleSection = (id: string) => {
     setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -784,74 +527,7 @@ function LandingCmsPageInner() {
     setContent((prev) => ({ ...prev, [key]: value }));
 
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-  const pageDirty = (page: CmsPageId): boolean => {
-    switch (page) {
-      case "landing":
-        return !(
-          same(content.hero, baseline.hero) &&
-          same(content.features, baseline.features) &&
-          same(content.packages, baseline.packages) &&
-          same(content.steps, baseline.steps) &&
-          same(content.testimonials, baseline.testimonials) &&
-          same(content.faqs, baseline.faqs) &&
-          same(content.cta, baseline.cta) &&
-          content.partner.title === baseline.partner.title &&
-          content.partner.subtitle === baseline.partner.subtitle
-        );
-      case "katalog":
-        return !same(content.templates, baseline.templates);
-      case "vendor":
-        return !same(
-          [
-            content.partner.commission,
-            content.partner.commissionRate,
-            content.partner.highlightsTitle,
-            content.partner.pathsTitle,
-            content.partner.pathsSubtitle,
-            content.partner.referralTitle,
-            content.partner.referralDescription,
-            content.partner.referralFit,
-            content.partner.selfServeTitle,
-            content.partner.selfServeDescription,
-            content.partner.selfServeFit,
-            content.partner.vendorPlans,
-            content.partner.pageTitle,
-            content.partner.pageSubtitle,
-            content.partner.highlights,
-            content.partner.sections,
-            content.partner.faqs,
-          ],
-          [
-            baseline.partner.commission,
-            baseline.partner.commissionRate,
-            baseline.partner.highlightsTitle,
-            baseline.partner.pathsTitle,
-            baseline.partner.pathsSubtitle,
-            baseline.partner.referralTitle,
-            baseline.partner.referralDescription,
-            baseline.partner.referralFit,
-            baseline.partner.selfServeTitle,
-            baseline.partner.selfServeDescription,
-            baseline.partner.selfServeFit,
-            baseline.partner.vendorPlans,
-            baseline.partner.pageTitle,
-            baseline.partner.pageSubtitle,
-            baseline.partner.highlights,
-            baseline.partner.sections,
-            baseline.partner.faqs,
-          ]
-        );
-      case "blog":
-        return !same(content.blog, baseline.blog);
-      case "about":
-        return !same(content.about, baseline.about);
-      case "contact":
-        return !same(content.contactPage, baseline.contactPage);
-      case "umum":
-        return !same(content.contact, baseline.contact);
-    }
-  };
-  const dirty = CMS_PAGES.some((page) => pageDirty(page.id));
+  const dirty = !same(content, baseline);
   const active = CMS_PAGES.find((page) => page.id === activePage) ?? CMS_PAGES[0];
 
   const sectionJumpItems: SectionJumpItem[] = (() => {
@@ -923,15 +599,15 @@ function LandingCmsPageInner() {
       <header className="admin-page-head">
         <div>
           <h1 className="admin-h1 flex items-center gap-2.5 flex-wrap">
-            Konten Website
+            {active.label}
+            <span className="admin-cms-route-pill">
+              {active.pathLabel ?? active.path}
+            </span>
             <span className={`admin-badge ${dirty ? "admin-badge-amber" : "admin-badge-success"}`}>
               {dirty ? "Belum disimpan" : "Tersimpan"}
             </span>
           </h1>
-          <p className="admin-p">
-            Pilih halaman yang ingin diedit, buka bagian seperlunya, lalu simpan
-            sekali di bawah.
-          </p>
+          <p className="admin-p">{active.description}</p>
         </div>
         <div className="admin-head-actions">
           <a
@@ -999,52 +675,6 @@ function LandingCmsPageInner() {
         </div>
       )}
 
-      <nav aria-label="Pilih halaman yang diedit" className="admin-cms-tabs-card">
-        <div className="admin-cms-tabs">
-          {CMS_PAGES.map((page) => {
-            const selected = page.id === activePage;
-            return (
-              <button
-                key={page.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => selectPage(page.id)}
-                className={`admin-cms-tab ${selected ? "active" : ""}`}
-              >
-                <span>{page.label}</span>
-                {pageDirty(page.id) && (
-                  <span
-                    className="admin-cms-tab-dot"
-                    aria-label="ada perubahan belum disimpan"
-                    title="Ada perubahan belum disimpan"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-        <div className="admin-cms-meta-bar">
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", flex: 1 }}>
-            <span className="admin-cms-route-pill">
-              {active.pathLabel ?? active.path}
-            </span>
-            <p className="admin-p" style={{ margin: 0 }}>
-              {active.description}
-            </p>
-          </div>
-          {activeSectionKeys.length > 1 && (
-            <button
-              type="button"
-              className="admin-btn admin-btn-ghost"
-              style={{ minHeight: 36, padding: "0.35rem 0.8rem", fontSize: "0.75rem" }}
-              onClick={toggleAllSections}
-            >
-              {allExpanded ? "Ringkaskan semua" : "Buka semua bagian"}
-            </button>
-          )}
-        </div>
-      </nav>
-
       {sectionJumpItems.length > 0 && (
         <nav className="admin-cms-section-jump" aria-label="Lompat ke bagian halaman">
           <span className="text-[11px] font-bold uppercase tracking-wider text-admin-text-muted mr-1">
@@ -1065,6 +695,15 @@ function LandingCmsPageInner() {
               )}
             </button>
           ))}
+          {activeSectionKeys.length > 1 && (
+            <button
+              type="button"
+              className="admin-cms-jump-chip ml-auto"
+              onClick={toggleAllSections}
+            >
+              {allExpanded ? "Ringkaskan semua" : "Buka semua bagian"}
+            </button>
+          )}
         </nav>
       )}
 
@@ -2169,8 +1808,8 @@ function LandingCmsPageInner() {
           collapsible
           open={isSectionOpen("blog-header")}
           onToggle={() => toggleSection("blog-header")}
-          title="1. Judul Halaman Blog"
-          description="Tampil di bagian teratas halaman /blog."
+          title="1. Judul & Deskripsi Halaman Blog"
+          description="Tampil di bagian paling atas halaman /blog."
         >
           <Field
             label="Judul"
@@ -2185,159 +1824,15 @@ function LandingCmsPageInner() {
           />
         </Section>
 
-        <Section
-          id="blog-articles"
-          show={activePage === "blog"}
-          collapsible
-          open={isSectionOpen("blog-articles")}
-          onToggle={() => toggleSection("blog-articles")}
-          title="2. Daftar Artikel"
-          badge={`${content.blog.articles.length} artikel`}
-          description="Klik judul artikel untuk membuka editornya. Artikel pertama tampil menonjol di halaman blog."
-          action={
-            content.blog.articles.length < 24 ? (
-              <AddButton
-                label="Tambah Artikel"
-                onClick={() =>
-                  patch("blog", {
-                    ...content.blog,
-                    articles: [
-                      ...content.blog.articles,
-                      {
-                        slug: `artikel-baru-${content.blog.articles.length + 1}`,
-                        category: "Panduan",
-                        title: "Judul artikel baru",
-                        excerpt: "",
-                        date: "",
-                        body: "",
-                      },
-                    ],
-                  })
-                }
-              />
-            ) : undefined
-          }
-        >
-          <Field
-            label="Cari artikel"
-            value={articleQuery}
-            onChange={setArticleQuery}
-            placeholder="Ketik judul, kategori, atau slug artikel…"
-          />
-          {content.blog.articles
-            .map((article, i) => ({ article, i }))
-            .filter(({ article }) =>
-              `${article.title} ${article.category} ${article.slug}`
-                .toLowerCase()
-                .includes(articleQuery.trim().toLowerCase())
-            )
-            .map(({ article, i }) => (
-              <ItemBox
-                key={i}
-                collapsible
-                defaultOpen={false}
-                title={`Artikel ${i + 1}: ${article.title}`}
-                onRemove={
-                  content.blog.articles.length > 1
-                    ? () =>
-                        patch("blog", {
-                          ...content.blog,
-                          articles: content.blog.articles.filter(
-                            (_, j) => j !== i
-                          ),
-                        })
-                    : undefined
-                }
-              >
-                <div style={grid}>
-                  <Field
-                    label="Slug"
-                    helper="Alamat artikel, contoh: memilih-template-undangan."
-                    value={article.slug}
-                    onChange={(v) =>
-                      patch("blog", {
-                        ...content.blog,
-                        articles: content.blog.articles.map((x, j) =>
-                          j === i ? { ...x, slug: v } : x
-                        ),
-                      })
-                    }
-                  />
-                  <Field
-                    label="Kategori"
-                    value={article.category}
-                    onChange={(v) =>
-                      patch("blog", {
-                        ...content.blog,
-                        articles: content.blog.articles.map((x, j) =>
-                          j === i ? { ...x, category: v } : x
-                        ),
-                      })
-                    }
-                  />
-                  <Field
-                    label="Tanggal"
-                    value={article.date}
-                    onChange={(v) =>
-                      patch("blog", {
-                        ...content.blog,
-                        articles: content.blog.articles.map((x, j) =>
-                          j === i ? { ...x, date: v } : x
-                        ),
-                      })
-                    }
-                  />
-                </div>
-                <Field
-                  label="Judul artikel"
-                  value={article.title}
-                  onChange={(v) =>
-                    patch("blog", {
-                      ...content.blog,
-                      articles: content.blog.articles.map((x, j) =>
-                        j === i ? { ...x, title: v } : x
-                      ),
-                    })
-                  }
-                />
-                <Field
-                  label="Ringkasan"
-                  helper="Tampil di kartu artikel dan awal halaman artikel."
-                  textarea
-                  value={article.excerpt}
-                  onChange={(v) =>
-                    patch("blog", {
-                      ...content.blog,
-                      articles: content.blog.articles.map((x, j) =>
-                        j === i ? { ...x, excerpt: v } : x
-                      ),
-                    })
-                  }
-                />
-                <BlogBodyEditor
-                  value={article.body}
-                  onChange={(v) =>
-                    patch("blog", {
-                      ...content.blog,
-                      articles: content.blog.articles.map((x, j) =>
-                        j === i ? { ...x, body: v } : x
-                      ),
-                    })
-                  }
-                />
-              </ItemBox>
-            ))}
-          {content.blog.articles.every(
-            (article) =>
-              !`${article.title} ${article.category} ${article.slug}`
-                .toLowerCase()
-                .includes(articleQuery.trim().toLowerCase())
-          ) && (
-            <p className="admin-p">
-              Tidak ada artikel yang cocok dengan pencarian itu.
-            </p>
-          )}
-        </Section>
+        {activePage === "blog" && (
+          <div id="blog-articles" style={{ scrollMarginTop: 84 }}>
+            <BlogEditorialStudio
+              blog={content.blog}
+              savedSlugs={new Set(baseline.blog.articles.map((a) => a.slug))}
+              onChange={(nextBlog) => patch("blog", nextBlog)}
+            />
+          </div>
+        )}
 
         {/* ═══ PAGE: ABOUT ═══ */}
         <Section
@@ -2683,7 +2178,7 @@ function LandingCmsPageInner() {
       <div className="admin-cms-savebar">
         <span className="admin-p" style={{ margin: 0 }} role="status">
           {dirty
-            ? "Ada perubahan belum disimpan (tanda • di tab halaman). Simpan sekali untuk semua halaman."
+            ? "Ada perubahan belum disimpan. Simpan perubahan untuk memperbarui halaman publik."
             : "Semua perubahan sudah tersimpan."}
         </span>
         <span style={{ display: "flex", gap: "0.75rem" }}>

@@ -14,7 +14,7 @@
  * 2026-12-26 dan menjadi default; CMS tetap dapat menggantinya.
  */
 
-import { sanitizeCmsBodyImages } from "./blog-seo.ts";
+import { isAllowedCmsImageUrl, sanitizeCmsBodyImages } from "./blog-seo.ts";
 import { isTemplateId } from "./templates.ts";
 
 /** Kontak resmi Ulemika dari pemilik (2026-12-26), satu sumber untuk
@@ -84,6 +84,13 @@ export type LandingBlogArticle = {
   excerpt: string;
   date: string;
   body: string;
+  coverImage?: string;
+  coverAlt?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  focusKeyword?: string;
+  keywords?: string[];
+  authorName?: string;
 };
 
 export type LandingContent = {
@@ -1048,6 +1055,26 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-+|-+$/g, "");
+        const rawCover = cleanText(item.coverImage, "", 500);
+        const coverImage =
+          rawCover && isAllowedCmsImageUrl(rawCover) ? rawCover : "";
+        const coverAlt = cleanText(item.coverAlt, "", 160);
+        const seoTitle = cleanText(item.seoTitle, "", 120);
+        const seoDescription = cleanText(item.seoDescription, "", 240);
+        const focusKeyword = cleanText(item.focusKeyword, "", 80);
+        const authorName = cleanText(item.authorName, "", 80);
+        const keywords = Array.isArray(item.keywords)
+          ? item.keywords
+              .map((kw) => cleanText(kw, "", 50))
+              .filter(Boolean)
+              .slice(0, 12)
+          : typeof item.keywords === "string"
+            ? item.keywords
+                .split(",")
+                .map((kw) => kw.trim().slice(0, 50))
+                .filter(Boolean)
+                .slice(0, 12)
+            : [];
         return {
           slug: slug || fallback.slug,
           category: cleanText(item.category, fallback.category, 80),
@@ -1058,6 +1085,13 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           // markdown URL storage) tidak terpotong; foto ber-host di luar
           // storage Ulemika dibuang saat normalisasi.
           body: sanitizeCmsBodyImages(cleanText(item.body, fallback.body, 20000)),
+          ...(coverImage ? { coverImage } : {}),
+          ...(coverAlt ? { coverAlt } : {}),
+          ...(seoTitle ? { seoTitle } : {}),
+          ...(seoDescription ? { seoDescription } : {}),
+          ...(focusKeyword ? { focusKeyword } : {}),
+          ...(keywords.length > 0 ? { keywords } : {}),
+          ...(authorName ? { authorName } : {}),
         };
       }),
     },

@@ -1,14 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  EDITORIAL_TEMPLATES,
   buildCmsImageMarkdown,
+  evaluateArticleSeo,
   extractArticleStats,
+  formatIndonesianDate,
   getArticleCoverImage,
   isAllowedCmsImageUrl,
   parseCmsBlocks,
   parseIndonesianDateToIso,
+  parseInlineCms,
+  resolveArticleCover,
   sanitizeCmsBodyImages,
   serializeJsonLd,
+  slugifyArticleTitle,
+  toAbsoluteBlogImageUrl,
+  toDateInputValue,
 } from "../lib/blog-seo.ts";
 import {
   DEFAULT_LANDING_CONTENT,
@@ -128,4 +136,113 @@ test("serializeJsonLd neutralizes script-closing angle brackets", () => {
   const json = serializeJsonLd({ headline: "A </script> B" });
   assert.equal(json.includes("<"), false);
   assert.match(json, /\\u003c\/script>/);
+});
+
+test("parseInlineCms mem-parse bold, italic, dan link internal/https aman serta menolak skema berbahaya", () => {
+  const tokens = parseInlineCms(
+    "Pilih **tema minimalis** atau *adat* di [katalog](/katalog), cek [sumber](https://ulemika.id/info), abaikan [xss](javascript:alert(1))."
+  );
+  assert.equal(tokens.some((t) => t.type === "bold" && t.text === "tema minimalis"), true);
+  assert.equal(tokens.some((t) => t.type === "italic" && t.text === "adat"), true);
+  assert.equal(
+    tokens.some((t) => t.type === "link" && t.href === "/katalog" && t.external === false),
+    true
+  );
+  assert.equal(
+    tokens.some((t) => t.type === "link" && t.href === "https://ulemika.id/info" && t.external === true),
+    true
+  );
+  assert.equal(tokens.some((t) => t.type === "link" && t.href.includes("javascript")), false);
+  assert.equal(tokens.some((t) => t.type === "text" && t.text === "xss"), true);
+});
+
+test("evaluateArticleSeo menghitung skor editorial SEO secara objektif", () => {
+  const tpl = EDITORIAL_TEMPLATES[0];
+  const fullBody = `${tpl.body}\n\n## Keuntungan Undangan Digital Dibanding Cetak\nUndangan digital memberi kemudahan pembaruan jadwal secara real-time, pelacakan konfirmasi tamu, serta pengiriman tautan terpersonalisasi tanpa biaya cetak tambahan. Calon pengantin juga dapat langsung membagikan peta lokasi dan detail siaran langsung kepada tamu yang berhalangan hadir sehingga informasi tetap tersampaikan dengan rapi dan jelas.`;
+  const fullArticle = {
+    slug: slugifyArticleTitle(tpl.title),
+    title: tpl.title,
+    seoTitle: tpl.title,
+    excerpt: tpl.excerpt,
+    seoDescription: tpl.excerpt,
+    focusKeyword: tpl.focusKeyword,
+    coverAlt: "Ilustrasi undangan pernikahan digital minimalis Ulemika",
+    body: fullBody,
+  };
+  const good = evaluateArticleSeo(fullArticle);
+  assert.ok(good.score >= 85, `Expected score >= 85, got ${good.score}`);
+  assert.equal(good.grade, "Sangat Baik");
+  assert.ok(good.stats.internalLinks >= 1);
+  assert.ok(good.stats.h2Count >= 2);
+
+  const weak = evaluateArticleSeo({
+    slug: "judul-pendek",
+    title: "Halo",
+    excerpt: "Singkat",
+    body: "Paragraf singkat saja.",
+  });
+  assert.ok(weak.score < 30);
+  assert.equal(weak.grade, "Perlu Optimasi");
+});
+
+test("resolveArticleCover, toAbsoluteBlogImageUrl, konversi tanggal, dan field SEO CMS dinormalisasi dengan aman", () => {
+  assert.equal(
+    toDateInputValue("27 Desember 2026"),
+    "2026-12-27"
+  );
+  assert.equal(
+    formatIndonesianDate("2026-12-27"),
+    "27 Desember 2026"
+  );
+  assert.equal(
+    resolveArticleCover({ coverImage: BLOG_PHOTO }, 0),
+    BLOG_PHOTO
+  );
+  assert.equal(
+    resolveArticleCover({ coverImage: "https://evil.example.com/cover.jpg" }, 0),
+    getArticleCoverImage(0)
+  );
+  assert.equal(toAbsoluteBlogImageUrl(BLOG_PHOTO), BLOG_PHOTO);
+  assert.equal(
+    toAbsoluteBlogImageUrl("/categories/modern-minimalis.jpg"),
+    "https://nimantra.vercel.app/categories/modern-minimalis.jpg"
+  );
+
+  const normalized = normalizeLandingContent({
+    blog: {
+      articles: [
+        {
+          slug: "panduan-editorial",
+          category: "Panduan",
+          title: "Panduan Editorial",
+          excerpt: "Ringkasan",
+          date: "27 Desember 2026",
+          body: "Isi [katalog](/katalog)",
+          coverImage: BLOG_PHOTO,
+          coverAlt: "Sampul editorial",
+          seoTitle: "Panduan Editorial Terbaik",
+          seoDescription: "Pelajari panduan editorial lengkap untuk memilih tema undangan pernikahan digital yang elegan dan ringan di ponsel tamu.",
+          focusKeyword: "panduan editorial",
+          keywords: ["undangan digital", "tips wedding"],
+          authorName: "Rina Editorial",
+        },
+        {
+          slug: "artikel-host-asing",
+          category: "Panduan",
+          title: "Artikel Cover Asing",
+          excerpt: "Ringkasan",
+          date: "27 Desember 2026",
+          body: "Isi",
+          coverImage: "https://evil.example.com/a.jpg",
+        },
+      ],
+    },
+  });
+
+  assert.equal(normalized.blog.articles[0]?.coverImage, BLOG_PHOTO);
+  assert.equal(normalized.blog.articles[0]?.seoTitle, "Panduan Editorial Terbaik");
+  assert.equal(normalized.blog.articles[0]?.focusKeyword, "panduan editorial");
+  assert.deepEqual(normalized.blog.articles[0]?.keywords, ["undangan digital", "tips wedding"]);
+  assert.equal(normalized.blog.articles[0]?.authorName, "Rina Editorial");
+  assert.equal(normalized.blog.articles[1]?.coverImage, undefined);
 });

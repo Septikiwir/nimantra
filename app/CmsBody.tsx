@@ -1,9 +1,42 @@
-import { parseCmsBlocks } from "@/lib/blog-seo";
+import React from "react";
+import Link from "next/link";
+import { parseCmsBlocks, parseInlineCms } from "@/lib/blog-seo";
 import styles from "./page.module.css";
+
+function InlineCmsText({ text }: { text: string }) {
+  return (
+    <>
+      {parseInlineCms(text).map((token, idx) => {
+        if (token.type === "bold") return <strong key={idx}>{token.text}</strong>;
+        if (token.type === "italic") return <em key={idx}>{token.text}</em>;
+        if (token.type === "link") {
+          if (token.external) {
+            return (
+              <a
+                key={idx}
+                href={token.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {token.label}
+              </a>
+            );
+          }
+          return (
+            <Link key={idx} href={token.href}>
+              {token.label}
+            </Link>
+          );
+        }
+        return <React.Fragment key={idx}>{token.text}</React.Fragment>;
+      })}
+    </>
+  );
+}
 
 // Badan teks CMS adalah teks polos: tanpa HTML mentah, sehingga copy
 // dari CMS aman dan terstruktur rapi (## subjudul, - daftar, 1. urutan,
-// > kutipan, ![alt](url "caption") foto dari storage Ulemika).
+// > kutipan, **tebal**, *miring*, [teks](tujuan), ![alt](url "caption")).
 export default function CmsBody({ body }: { body: string }) {
   const blocks = parseCmsBlocks(body);
 
@@ -13,21 +46,23 @@ export default function CmsBody({ body }: { body: string }) {
         if (block.type === "h2") {
           return (
             <h2 key={i} id={block.id}>
-              {block.text}
+              <InlineCmsText text={block.text} />
             </h2>
           );
         }
         if (block.type === "h3") {
           return (
             <h3 key={i} id={block.id}>
-              {block.text}
+              <InlineCmsText text={block.text} />
             </h3>
           );
         }
         if (block.type === "blockquote") {
           return (
             <blockquote key={i}>
-              <p>{block.text}</p>
+              <p>
+                <InlineCmsText text={block.text} />
+              </p>
             </blockquote>
           );
         }
@@ -35,7 +70,9 @@ export default function CmsBody({ body }: { body: string }) {
           return (
             <ul key={i}>
               {block.items.map((item, j) => (
-                <li key={j}>{item}</li>
+                <li key={j}>
+                  <InlineCmsText text={item} />
+                </li>
               ))}
             </ul>
           );
@@ -44,7 +81,9 @@ export default function CmsBody({ body }: { body: string }) {
           return (
             <ol key={i}>
               {block.items.map((item, j) => (
-                <li key={j}>{item}</li>
+                <li key={j}>
+                  <InlineCmsText text={item} />
+                </li>
               ))}
             </ol>
           );
@@ -60,7 +99,11 @@ export default function CmsBody({ body }: { body: string }) {
             </figure>
           );
         }
-        return <p key={i}>{block.text}</p>;
+        return (
+          <p key={i}>
+            <InlineCmsText text={block.text} />
+          </p>
+        );
       })}
     </div>
   );

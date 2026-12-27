@@ -90,16 +90,23 @@ test("sidebar admin dikelompokkan rapi dan memuat pintasan langsung per halaman 
   assert.match(css, /\.admin-nav-sublink \{ min-height: 44px; \}/);
 });
 
-test("halaman Konten Website memakai tab halaman tersinkron URL, quick-jump bagian, dan akordeon per bagian", () => {
+test("halaman Konten Website memakai navigasi sidebar tanpa kartu tab ganda, quick-jump bagian, dan akordeon per bagian", () => {
   const landingCms = readRepoFile("app/admin/landing/page.tsx");
   const css = readRepoFile("app/admin/admin.css");
 
   assert.match(landingCms, /useSearchParams/);
   assert.match(landingCms, /<Suspense/);
-  assert.match(landingCms, /admin-cms-tabs/);
+  assert.doesNotMatch(landingCms, /admin-cms-tabs-card|admin-cms-tabs/);
   assert.match(landingCms, /admin-cms-section-jump/);
   assert.match(landingCms, /admin-cms-savebar/);
   assert.match(landingCms, /CMS_PAGE_CHANGE_EVENT/);
-  assert.match(css, /\.admin-cms-tab \{[\s\S]*?min-height: 44px;/);
+  assert.match(landingCms, /BlogEditorialStudio/);
   assert.match(css, /\.admin-cms-savebar/);
+
+  const studio = readRepoFile("app/admin/landing/BlogEditorialStudio.tsx");
+  assert.match(studio, /admin-blog-toolbar/);
+  assert.match(studio, /admin-blog-serp/);
+  assert.match(studio, /admin-blog-meter-track/);
+  assert.match(studio, /EDITORIAL_TEMPLATES/);
+  assert.match(studio, /evaluateArticleSeo/);
 });

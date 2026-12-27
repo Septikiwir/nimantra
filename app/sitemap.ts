@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import {
   SITE_URL,
-  getArticleCoverImage,
   parseIndonesianDateToIso,
+  resolveArticleCover,
+  toAbsoluteBlogImageUrl,
 } from "@/lib/blog-seo";
 import { loadLandingContent } from "@/lib/landing-server";
 
@@ -62,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(parseIndonesianDateToIso(article.date)),
       changeFrequency: "monthly",
       priority: 0.8,
-      images: [`${SITE_URL}${getArticleCoverImage(idx)}`],
+      images: [toAbsoluteBlogImageUrl(resolveArticleCover(article, idx))],
     })
   );
 
