@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DemoView from "./DemoView";
 import { loadLandingContent } from "@/lib/landing-server";
-import { buildOrganizationSchema, buildWebSiteSchema, serializeJsonLd } from "@/lib/seo-schema";
+import {
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+  serializeJsonLd,
+} from "@/lib/seo-schema";
+import { SITE_URL } from "@/lib/site-url";
 import {
   formatRupiah,
   getTemplateMeta,
@@ -54,7 +60,7 @@ export async function generateMetadata({
       type: "website",
       locale: "id_ID",
       siteName: "Ulemika",
-      images: [{ url: "/opengraph-image.jpg", alt: `Demo template ${displayName}` }],
+      images: [{ url: "/opengraph-image.jpg", width: 2340, height: 2340, alt: `Demo template ${displayName}` }],
     },
     twitter: {
       card: "summary_large_image",
@@ -84,9 +90,32 @@ export default async function DemoPage({
   const content = await loadLandingContent();
   const cmsTemplate = content.templates.find((t) => t.version === version);
   const displayName = cmsTemplate?.name?.trim() || templateLabel(version);
+  // Keputusan eksplisit Fase 2: demo tetap tampil di pencarian
+  // (index, follow), canonical bersih /demo/<template>, masuk sitemap.
+  const demoUrl = `${SITE_URL}/demo/${version}`;
   const schema = {
     "@context": "https://schema.org",
-    "@graph": [buildOrganizationSchema(content), buildWebSiteSchema()],
+    "@graph": [
+      buildOrganizationSchema(content),
+      buildWebSiteSchema(),
+      {
+        "@type": "WebPage",
+        "@id": `${demoUrl}#webpage`,
+        url: demoUrl,
+        name: cmsTemplate?.name?.trim() || templateLabel(version),
+        isPartOf: { "@id": `${SITE_URL}#website` },
+        inLanguage: "id-ID",
+        breadcrumb: { "@id": `${demoUrl}#breadcrumb` },
+      },
+      {
+        ...buildBreadcrumbSchema([
+          { name: "Beranda", path: "/" },
+          { name: "Contoh Undangan Digital", path: "/contoh" },
+          { name: cmsTemplate?.name?.trim() || templateLabel(version), path: `/demo/${version}` },
+        ]),
+        "@id": `${demoUrl}#breadcrumb`,
+      },
+    ],
   };
 
   return (

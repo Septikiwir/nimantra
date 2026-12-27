@@ -96,6 +96,55 @@ export function validateCanonicalManual(
   return { ok: true, value };
 }
 
+
+const PAGE_CANONICAL_OWN_PATHS = new Set([
+  "/", "/katalog", "/vendor", "/blog", "/about-us", "/contact-us", "/harga", "/contoh",
+]);
+
+/**
+ * Validasi URL kanonis manual halaman website (Fase 2). Aturan dasar sama
+ * dengan artikel; pada domain sendiri hanya boleh menunjuk halaman publik
+ * (inti, blog, demo, atau satu segmen halaman adat), tidak pernah area
+ * privat atau path undangan klien /<slug>/<template>.
+ */
+export function validatePageCanonicalManual(
+  raw: unknown,
+  automaticPath: string
+): CanonicalValidation {
+  if (typeof raw !== "string" || !raw.trim()) return { ok: true, value: "" };
+  let parsed: URL;
+  try {
+    parsed = new URL(raw.trim());
+  } catch {
+    return { ok: false, error: "Alamat harus berupa URL lengkap, contoh https://ulemika.id/katalog." };
+  }
+  if (parsed.protocol !== "https:") return { ok: false, error: "Alamat kanonis harus memakai https://." };
+  if (parsed.username || parsed.password) return { ok: false, error: "Alamat kanonis tidak boleh memuat nama pengguna atau kata sandi." };
+  if (parsed.search || parsed.hash) return { ok: false, error: "Alamat kanonis tidak boleh memuat tanda tanya (?) atau pagar (#)." };
+  if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(parsed.hostname)) return { ok: false, error: "Nama domain pada alamat kanonis tidak valid." };
+  const path = parsed.pathname.replace(/\/+$/, "") || "/";
+  const siteHost = new URL(SITE_URL).hostname;
+  if (parsed.hostname.toLowerCase() === siteHost.toLowerCase()) {
+    const lower = path.toLowerCase();
+    if (BLOCKED_CANONICAL_PREFIXES.some((prefix) => lower === prefix || lower.startsWith(`${prefix}/`))) {
+      return { ok: false, error: "Alamat kanonis tidak boleh menunjuk area admin/akun." };
+    }
+    const segments = lower.split("/").filter(Boolean);
+    const allowed =
+      PAGE_CANONICAL_OWN_PATHS.has(lower) ||
+      lower.startsWith("/blog/") ||
+      lower.startsWith("/demo/") ||
+      segments.length === 1;
+    if (!allowed) {
+      return { ok: false, error: "Pada domain Ulemika sendiri, alamat kanonis halaman hanya boleh menunjuk halaman publik, bukan undangan klien." };
+    }
+  }
+  const value = `https://${parsed.hostname.toLowerCase()}${path === "/" ? "" : path}`;
+  const automatic = `${SITE_URL}${automaticPath === "/" ? "" : automaticPath}`;
+  if (value === automatic) return { ok: true, value: "" };
+  return { ok: true, value };
+}
+
 export function articleAutomaticUrl(article: { slug: string }): string {
   return `${SITE_URL}/blog/${article.slug}`;
 }
@@ -288,7 +337,7 @@ const BRAND_LOGO_URL = `${SITE_URL}/brand/ulemika-mark-berwarna.svg`;
 
 /** Node Organization dari kontak CMS; dipakai halaman & artikel. */
 export function buildOrganizationNode(contact: LandingContent["contact"]) {
-  const sameAs = [contact.instagram, contact.tiktok]
+  const sameAs = [contact.instagram, contact.tiktok, contact.facebook, contact.youtube]
     .map((u) => u.trim())
     .filter((u) => /^https?:\/\//i.test(u));
   const wa = contact.whatsapp.replace(/[^0-9]/g, "");

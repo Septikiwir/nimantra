@@ -9,6 +9,7 @@ import {
   indexingChangeError,
   stampArticleUpdatedAt,
 } from "@/lib/article-seo";
+import { pageIndexingChangeError } from "@/lib/page-seo";
 
 function isRevisionsTableMissing(message: string) {
   return (
@@ -90,11 +91,9 @@ export async function POST(request: Request) {
   const current = currentRow.data?.content
     ? normalizeLandingContent(currentRow.data.content)
     : DEFAULT_LANDING_CONTENT;
-  const indexingError = indexingChangeError(
-    auth.account.role,
-    current.blog.articles,
-    snapshot.blog.articles
-  );
+  const indexingError =
+    indexingChangeError(auth.account.role, current.blog.articles, snapshot.blog.articles) ??
+    pageIndexingChangeError(auth.account.role, current, snapshot);
   if (indexingError) {
     return NextResponse.json({ error: indexingError }, { status: 403 });
   }

@@ -1,6 +1,7 @@
 import { CATALOG_CATEGORIES, formatRupiah } from "./templates.ts";
 import type { LandingContent } from "./landing-content.ts";
 import { findIndexingChanges } from "./article-seo.ts";
+import { findPageIndexingChanges } from "./page-seo.ts";
 
 export type SensitiveChangeItem = {
   category: string;
@@ -122,6 +123,23 @@ export function detectSensitiveChanges(
       label: next?.title || slug,
       before: describe(prev),
       after: describe(next),
+    });
+  }
+
+  for (const key of findPageIndexingChanges(before, after)) {
+    const describe = (c: LandingContent) => {
+      const e = c.pageSeo[key];
+      return [
+        e.noIndex ? "tidak tampil di Google" : "tampil di Google",
+        e.followLinks === false ? "tautan tidak diikuti" : "tautan diikuti",
+        e.canonicalManual ? `kanonis manual ${e.canonicalManual}` : "kanonis otomatis",
+      ].join(", ");
+    };
+    changes.push({
+      category: "Indeks Halaman Website",
+      label: after.pageSeo[key].canonicalPath,
+      before: describe(before),
+      after: describe(after),
     });
   }
 

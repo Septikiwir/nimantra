@@ -33,7 +33,7 @@ test("semua modal/sheet/lightbox memakai useDialog", () => {
 });
 
 test("sidebar admin mobile inert saat tertutup + skip link", () => {
-  const layout = read("app/admin/layout.tsx");
+  const layout = read("app/admin/AdminLayoutClient.tsx");
   assert.match(layout, /inert=\{isMobile && !mobileOpen\}/);
   assert.match(layout, /admin-skip-link/);
   assert.match(read("app/LandingChrome.tsx"), /styles\.skipLink/);

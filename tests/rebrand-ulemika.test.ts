@@ -32,7 +32,7 @@ test("rebranding ulemika: page utama memakai logo, bukan kotak huruf N", () => {
   for (const rel of [
     "app/LandingChrome.tsx",
     "app/dashboard/MemberShell.tsx",
-    "app/admin/layout.tsx",
+    "app/admin/AdminLayoutClient.tsx",
     "app/login/LoginForm.tsx",
     "app/onboarding/page.tsx",
     "app/[slug]/[template]/GuestShell.tsx",

@@ -28,7 +28,7 @@ test("client dashboard melakukan deduplikasi /api/account/me & team claim non-bl
   assert.match(accountClient, /inflightOverview/);
   assert.match(accountClient, /invalidateAccountCache/);
 
-  for (const layoutPath of ["app/admin/layout.tsx", "app/dashboard/layout.tsx"]) {
+  for (const layoutPath of ["app/admin/AdminLayoutClient.tsx", "app/dashboard/DashboardLayoutClient.tsx"]) {
     const src = read(layoutPath);
     assert.match(src, /fetchAccountOverview/);
     assert.match(src, /ulemika:team-claimed:/);

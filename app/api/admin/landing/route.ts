@@ -11,6 +11,7 @@ import {
   indexingChangeError,
   stampArticleUpdatedAt,
 } from "@/lib/article-seo";
+import { pageIndexingChangeError } from "@/lib/page-seo";
 
 /**
  * CMS storage for the landing page: one JSON document in `landing_content`
@@ -120,11 +121,9 @@ export async function PUT(request: Request) {
     : DEFAULT_LANDING_CONTENT;
 
   const normalized = normalizeLandingContent(body);
-  const indexingError = indexingChangeError(
-    auth.account.role,
-    prevContent.blog.articles,
-    normalized.blog.articles
-  );
+  const indexingError =
+    indexingChangeError(auth.account.role, prevContent.blog.articles, normalized.blog.articles) ??
+    pageIndexingChangeError(auth.account.role, prevContent, normalized);
   if (indexingError) {
     return NextResponse.json({ error: indexingError }, { status: 403 });
   }

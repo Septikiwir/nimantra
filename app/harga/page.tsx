@@ -10,11 +10,8 @@ import {
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
-  buildBreadcrumbSchema,
-  buildCatalogProductSchema,
-  buildOrganizationSchema,
+  buildPageJsonLd,
   buildPageMetadata,
-  buildWebSiteSchema,
   serializeJsonLd,
 } from "@/lib/seo-schema";
 import {
@@ -86,27 +83,25 @@ export default async function HargaPage() {
     countByCategory[cat] = (countByCategory[cat] ?? 0) + 1;
   }
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      buildOrganizationSchema(content),
-      buildWebSiteSchema(),
-      buildCatalogProductSchema(content),
-      buildBreadcrumbSchema([
-        { name: "Beranda", path: "/" },
-        { name: "Harga Undangan Digital", path: "/harga" },
-      ]),
+  const jsonLd = buildPageJsonLd(content, "harga", {
+    includeProduct: true,
+    faqs: content.pricingPage.faqs,
+    breadcrumb: [
+      { name: "Beranda", path: "/" },
+      { name: "Harga Undangan Digital", path: "/harga" },
     ],
-  };
+  });
 
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-        />
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+          />
+        )}
 
         <section className={styles.subpageHeader}>
           <div className={styles.container}>
@@ -350,7 +345,7 @@ export default async function HargaPage() {
           whatsappMessage="Halo Ulemika, saya ingin menanyakan detail paket & harga undangan digital."
           faqs={content.pricingPage.faqs}
           showTabs={false}
-          includeSchema={true}
+          includeSchema={false}
         />
 
         <LandingCta content={content} />

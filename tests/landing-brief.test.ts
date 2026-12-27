@@ -78,7 +78,7 @@ test("fitur inti 4, sticker segel BEST CHOICE di Favorit, cara pesan 3 langkah",
 test("FAQ beranda memakai CMS, HTML awal terbaca mesin, + schema FAQPage seragam di semua halaman publik", () => {
   const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
   assert.match(client, /filterVisibleFaqs\(content\.faqs\)/);
-  assert.match(client, /buildFaqSchema/);
+  assert.doesNotMatch(client, /buildFaqSchema/);
   assert.match(client, /content\.homepageFaq\.title/);
   assert.match(client, /<LandingFaqContent/);
   assert.match(client, /showTabs=\{false\}/);

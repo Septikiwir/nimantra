@@ -113,10 +113,12 @@ test("buildPageMetadata dan sitemap mengecualikan noindex & undangan klien", () 
     pageSeo: { vendor: { noIndex: true } },
   });
   const metaVendor = buildPageMetadata(withHiddenVendor, "vendor");
-  assert.deepEqual(metaVendor.robots, { index: false, follow: false });
+  // Fase 2: noindex tidak lagi memaksa nofollow; toggle ikuti tautan terpisah.
+  assert.equal((metaVendor.robots as { index: boolean }).index, false);
+  assert.equal((metaVendor.robots as { follow: boolean }).follow, true);
 
   const metaHome = buildPageMetadata(withHiddenVendor, "landing");
-  assert.equal(metaHome.alternates?.canonical, "/");
+  assert.match(String(metaHome.alternates?.canonical), /^https:\/\//);
   assert.equal((metaHome.robots as { index: boolean }).index, true);
 
   const entries = buildPublicSitemapEntries(
@@ -317,6 +319,6 @@ test("Fitur 6 analitik inquiry non-PII, tracked WA UTM, & searchable internal li
   const apiInquiry = read("app/api/admin/website-inquiry/route.ts");
   assert.match(apiInquiry, /requireWebsiteOrSuperAdmin/);
   assert.doesNotMatch(apiInquiry, /\.select\([^)]*\b(name|whatsapp|account_id|order_id)\b/);
-  assert.match(read("app/admin/layout.tsx"), /\/admin\/inquiry/);
+  assert.match(read("app/admin/AdminLayoutClient.tsx"), /\/admin\/inquiry/);
   assert.match(read("supabase/stage9_cms_revisions_and_inquiry.sql"), /record_website_inquiry/);
 });

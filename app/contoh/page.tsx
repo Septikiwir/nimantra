@@ -8,11 +8,8 @@ import { LandingCta, LandingFooter, LandingNav } from "../LandingChrome";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
-  buildBreadcrumbSchema,
-  buildCatalogProductSchema,
-  buildOrganizationSchema,
+  buildPageJsonLd,
   buildPageMetadata,
-  buildWebSiteSchema,
   serializeJsonLd,
 } from "@/lib/seo-schema";
 import {
@@ -34,27 +31,25 @@ export default async function ContohPage() {
   const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
   const publishedAdat = content.adatPages.filter((p) => p.published);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      buildOrganizationSchema(content),
-      buildWebSiteSchema(),
-      buildCatalogProductSchema(content),
-      buildBreadcrumbSchema([
-        { name: "Beranda", path: "/" },
-        { name: "Contoh Undangan Digital", path: "/contoh" },
-      ]),
+  const jsonLd = buildPageJsonLd(content, "contoh", {
+    includeProduct: true,
+    includeItemList: true,
+    breadcrumb: [
+      { name: "Beranda", path: "/" },
+      { name: "Contoh Undangan Digital", path: "/contoh" },
     ],
-  };
+  });
 
   return (
     <div className={styles.root}>
       <LandingNav content={content} />
       <main>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-        />
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+          />
+        )}
 
         <section className={styles.subpageHeader}>
           <div className={styles.container}>

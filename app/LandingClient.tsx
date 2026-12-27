@@ -19,7 +19,6 @@ import {
   filterVisibleFaqs,
   type LandingContent,
 } from "@/lib/landing-content";
-import { buildFaqSchema, serializeJsonLd } from "@/lib/seo-schema";
 import CatalogGrid from "./CatalogGrid";
 import { getDemoFeatureSnapshot } from "./CatalogPreview";
 import { CoreFeatureStage, type CoreFeatureKey } from "./CoreFeatureShowcase";
@@ -115,7 +114,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
     ...content.templates.filter((t) => !SHOWCASE_TEMPLATE_IDS.includes(t.version)),
   ];
   const visibleFaqs = filterVisibleFaqs(content.faqs);
-  const faqSchema = buildFaqSchema(visibleFaqs);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -242,10 +240,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 contactLabel={whatsapp ? "Chat WhatsApp" : "Hubungi Kami →"}
                 faqs={visibleFaqs}
                 showTabs={false}
-              />
-              <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
               />
             </section>
           )}
