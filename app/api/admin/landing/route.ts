@@ -7,6 +7,10 @@ import {
   normalizeLandingContent,
 } from "@/lib/landing-content";
 import { summarizeLandingChanges } from "@/lib/landing-versions";
+import {
+  indexingChangeError,
+  stampArticleUpdatedAt,
+} from "@/lib/article-seo";
 
 /**
  * CMS storage for the landing page: one JSON document in `landing_content`
@@ -40,6 +44,7 @@ export async function GET(request: Request) {
         data: DEFAULT_LANDING_CONTENT,
         saved: false,
         setupRequired: true,
+        canEditIndexing: auth.account.role === "super_admin",
       });
     }
     console.error("[admin/landing] read failed:", error.message);
@@ -85,6 +90,7 @@ export async function GET(request: Request) {
     saved: Boolean(data),
     setupRequired: false,
     updatedAt: data?.updated_at ?? null,
+    canEditIndexing: auth.account.role === "super_admin",
     ...draftMeta,
   });
 }
@@ -113,8 +119,27 @@ export async function PUT(request: Request) {
     ? normalizeLandingContent(existingRow.data.content)
     : DEFAULT_LANDING_CONTENT;
 
-  const content = normalizeLandingContent(body);
+  const normalized = normalizeLandingContent(body);
+  const indexingError = indexingChangeError(
+    auth.account.role,
+    prevContent.blog.articles,
+    normalized.blog.articles
+  );
+  if (indexingError) {
+    return NextResponse.json({ error: indexingError }, { status: 403 });
+  }
   const now = new Date().toISOString();
+  const content = {
+    ...normalized,
+    blog: {
+      ...normalized.blog,
+      articles: stampArticleUpdatedAt(
+        prevContent.blog.articles,
+        normalized.blog.articles,
+        now
+      ),
+    },
+  };
   const { data, error } = await auth.supabase
     .from("landing_content")
     .upsert({ id: "main", content, updated_at: now })

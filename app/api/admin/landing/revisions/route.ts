@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { requireWebsiteOrSuperAdmin } from "@/lib/server-auth";
-import { normalizeLandingContent } from "@/lib/landing-content";
+import {
+  DEFAULT_LANDING_CONTENT,
+  normalizeLandingContent,
+} from "@/lib/landing-content";
+import {
+  indexingChangeError,
+  stampArticleUpdatedAt,
+} from "@/lib/article-seo";
 
 function isRevisionsTableMissing(message: string) {
   return (
@@ -74,8 +81,35 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Versi tidak ditemukan" }, { status: 404 });
   }
 
-  const restored = normalizeLandingContent(targetRow.snapshot);
+  const snapshot = normalizeLandingContent(targetRow.snapshot);
+  const currentRow = await auth.supabase
+    .from("landing_content")
+    .select("content")
+    .eq("id", "main")
+    .maybeSingle();
+  const current = currentRow.data?.content
+    ? normalizeLandingContent(currentRow.data.content)
+    : DEFAULT_LANDING_CONTENT;
+  const indexingError = indexingChangeError(
+    auth.account.role,
+    current.blog.articles,
+    snapshot.blog.articles
+  );
+  if (indexingError) {
+    return NextResponse.json({ error: indexingError }, { status: 403 });
+  }
   const now = new Date().toISOString();
+  const restored = {
+    ...snapshot,
+    blog: {
+      ...snapshot.blog,
+      articles: stampArticleUpdatedAt(
+        current.blog.articles,
+        snapshot.blog.articles,
+        now
+      ),
+    },
+  };
 
   const { error: publishError } = await auth.supabase
     .from("landing_content")

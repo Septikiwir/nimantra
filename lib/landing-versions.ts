@@ -1,5 +1,6 @@
 import { CATALOG_CATEGORIES, formatRupiah } from "./templates.ts";
 import type { LandingContent } from "./landing-content.ts";
+import { findIndexingChanges } from "./article-seo.ts";
 
 export type SensitiveChangeItem = {
   category: string;
@@ -97,6 +98,30 @@ export function detectSensitiveChanges(
       label: "Nomor WhatsApp Utama",
       before: before.contact.whatsapp || "(Kosong / Fallback Env)",
       after: after.contact.whatsapp || "(Kosong / Fallback Env)",
+    });
+  }
+
+  for (const slug of findIndexingChanges(
+    before.blog.articles,
+    after.blog.articles
+  )) {
+    const prev = before.blog.articles.find((a) => a.slug === slug);
+    const next = after.blog.articles.find((a) => a.slug === slug);
+    const describe = (a: typeof prev) =>
+      !a
+        ? "(Belum ada)"
+        : [
+            a.showInSearch === false ? "tidak tampil di Google" : "tampil di Google",
+            a.followLinks === false ? "tautan tidak diikuti" : "tautan diikuti",
+            a.canonicalManual
+              ? `kanonis manual ${a.canonicalManual}`
+              : "kanonis otomatis",
+          ].join(", ");
+    changes.push({
+      category: "Indeks Artikel Blog",
+      label: next?.title || slug,
+      before: describe(prev),
+      after: describe(next),
     });
   }
 

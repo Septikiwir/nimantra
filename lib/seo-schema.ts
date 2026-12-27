@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import {
-  parseIndonesianDateToIso,
-  resolveArticleCover,
-  serializeJsonLd,
-  toAbsoluteBlogImageUrl,
-} from "./blog-seo.ts";
+  buildOrganizationNode,
+  buildWebSiteNode,
+  isArticleIndexable,
+  resolveArticleSeo,
+} from "./article-seo.ts";
+import { serializeJsonLd } from "./blog-seo.ts";
 import {
   filterVisibleFaqs,
   type LandingContent,
@@ -29,8 +30,6 @@ export type PageSeoAuditResult = {
   grade: "Siap Peringkat" | "Cukup Baik" | "Perlu Optimasi";
   checks: PageSeoAuditCheck[];
 };
-
-const BRAND_LOGO_URL = `${SITE_URL}/brand/ulemika-mark-berwarna.svg`;
 
 /**
  * Audit SEO ringkas per halaman CMS agar Admin Website dan Admin Utama
@@ -184,55 +183,12 @@ export function buildPageMetadata(
 
 /** Schema Organization otomatis dari Kontak & Sosmed CMS. */
 export function buildOrganizationSchema(content: LandingContent) {
-  const sameAs = [content.contact.instagram, content.contact.tiktok]
-    .map((u) => u.trim())
-    .filter((u) => /^https?:\/\//i.test(u));
-
-  const wa = content.contact.whatsapp.replace(/[^0-9]/g, "");
-  const contactPoints: Record<string, unknown>[] = [];
-  if (wa) {
-    contactPoints.push({
-      "@type": "ContactPoint",
-      contactType: "customer service",
-      telephone: `+${wa}`,
-      areaServed: "ID",
-      availableLanguage: ["Indonesian"],
-    });
-  }
-  if (content.contact.email.trim()) {
-    contactPoints.push({
-      "@type": "ContactPoint",
-      contactType: "customer service",
-      email: content.contact.email.trim(),
-      areaServed: "ID",
-      availableLanguage: ["Indonesian"],
-    });
-  }
-
-  return {
-    "@type": "Organization",
-    "@id": `${SITE_URL}#organization`,
-    name: "Ulemika",
-    url: SITE_URL,
-    logo: {
-      "@type": "ImageObject",
-      url: BRAND_LOGO_URL,
-    },
-    ...(sameAs.length > 0 ? { sameAs } : {}),
-    ...(contactPoints.length > 0 ? { contactPoint: contactPoints } : {}),
-  };
+  return buildOrganizationNode(content.contact);
 }
 
 /** Schema WebSite otomatis untuk situs utama. */
 export function buildWebSiteSchema() {
-  return {
-    "@type": "WebSite",
-    "@id": `${SITE_URL}#website`,
-    url: SITE_URL,
-    name: "Ulemika",
-    inLanguage: "id-ID",
-    publisher: { "@id": `${SITE_URL}#organization` },
-  };
+  return buildWebSiteNode();
 }
 
 /**
@@ -378,15 +334,19 @@ export function buildPublicSitemapEntries(
     priority: 0.7,
   }));
 
-  const articleRoutes: PublicSitemapItem[] = content.blog.articles.map(
-    (article, idx) => ({
-      url: `${SITE_URL}/blog/${article.slug}`,
-      lastModified: new Date(parseIndonesianDateToIso(article.date)),
-      changeFrequency: "monthly",
-      priority: 0.8,
-      images: [toAbsoluteBlogImageUrl(resolveArticleCover(article, idx))],
-    })
-  );
+  const articleRoutes: PublicSitemapItem[] = content.blog.articles
+    .map((article, idx) => ({ article, idx }))
+    .filter(({ article }) => isArticleIndexable(article))
+    .map(({ article, idx }) => {
+      const seo = resolveArticleSeo(article, idx);
+      return {
+        url: seo.canonicalUrl,
+        lastModified: new Date(seo.dateModifiedIso),
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+        images: [seo.ogImageUrl],
+      };
+    });
 
   return [...staticRoutes, ...adatRoutes, ...demoRoutes, ...articleRoutes];
 }

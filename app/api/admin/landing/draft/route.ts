@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { draftMode } from "next/headers";
 import { requireWebsiteOrSuperAdmin } from "@/lib/server-auth";
-import { normalizeLandingContent } from "@/lib/landing-content";
+import {
+  DEFAULT_LANDING_CONTENT,
+  normalizeLandingContent,
+} from "@/lib/landing-content";
+import { indexingChangeError } from "@/lib/article-seo";
 
 const MAX_BODY_BYTES = 200_000;
 
@@ -61,6 +65,33 @@ export async function PUT(request: Request) {
   }
 
   const content = normalizeLandingContent(body);
+  if (auth.account.role !== "super_admin") {
+    const [draftRow, publishedRow] = await Promise.all([
+      auth.supabase
+        .from("landing_content_drafts")
+        .select("content")
+        .eq("id", "main")
+        .maybeSingle(),
+      auth.supabase
+        .from("landing_content")
+        .select("content")
+        .eq("id", "main")
+        .maybeSingle(),
+    ]);
+    const baseline = draftRow.data?.content
+      ? normalizeLandingContent(draftRow.data.content)
+      : publishedRow.data?.content
+        ? normalizeLandingContent(publishedRow.data.content)
+        : DEFAULT_LANDING_CONTENT;
+    const indexingError = indexingChangeError(
+      auth.account.role,
+      baseline.blog.articles,
+      content.blog.articles
+    );
+    if (indexingError) {
+      return NextResponse.json({ error: indexingError }, { status: 403 });
+    }
+  }
   const now = new Date().toISOString();
   const { data, error } = await auth.supabase
     .from("landing_content_drafts")
