@@ -2,11 +2,7 @@ import { NextResponse } from "next/server";
 import { cleanPortalSlug } from "@/lib/guest-portal";
 import {
   createPortalServiceClient,
-  guestPortalSecret,
   loadPortalInvitationBySlug,
-  portalCookieName,
-  readCookieFromHeader,
-  verifyPortalSessionToken,
 } from "@/lib/guest-portal-server";
 import {
   addInvitationShareGuests,
@@ -17,9 +13,9 @@ import {
 } from "@/lib/server-share";
 
 async function authorizePortalRequest(request: Request, rawSlug: string) {
+  void request;
   const supabase = createPortalServiceClient();
-  const secret = guestPortalSecret();
-  if (!supabase || !secret) {
+  if (!supabase) {
     return {
       ok: false as const,
       status: 500,
@@ -34,23 +30,7 @@ async function authorizePortalRequest(request: Request, rawSlug: string) {
   if (!loaded.ok) {
     return { ok: false as const, status: loaded.status, error: loaded.error };
   }
-  const { invitation } = loaded;
-  const cookieName = portalCookieName(invitation.slug, secret);
-  const token = readCookieFromHeader(request.headers.get("cookie"), cookieName);
-  const valid = verifyPortalSessionToken(
-    token,
-    invitation.slug,
-    invitation.expectedPin,
-    secret
-  );
-  if (!valid) {
-    return {
-      ok: false as const,
-      status: 401,
-      error: "Sesi berakhir atau PIN belum diverifikasi. Masukkan PIN terlebih dahulu.",
-    };
-  }
-  return { ok: true as const, supabase, invitation };
+  return { ok: true as const, supabase, invitation: loaded.invitation };
 }
 
 export async function GET(request: Request) {

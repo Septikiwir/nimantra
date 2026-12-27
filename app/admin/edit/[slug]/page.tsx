@@ -12,7 +12,7 @@ import InvitationPreview from "../../InvitationPreview";
 import { templateLabel } from "@/lib/templates";
 import { isReligionKey, type ReligionKey } from "@/lib/religious-presets";
 import { ReligiousPresetPanel } from "../../ReligiousPresetPanel";
-import { deriveWeddingPinFromDate, normalizeIsoDateInput } from "@/lib/guest-portal";
+import { normalizeIsoDateInput } from "@/lib/guest-portal";
 import TemplateTierField from "../../TemplateTierField";
 import {
   MemberLimitBar,
@@ -449,8 +449,8 @@ export default function EditInvitationPage() {
       notify("error", "Data undangan belum termuat sempurna. Muat ulang halaman ini lalu coba simpan lagi.");
       return; 
     }
-    if (!deriveWeddingPinFromDate(event.date)) {
-      setDateWarning("Tanggal Acara (kalender YYYY-MM-DD) wajib diisi agar hitung mundur dan PIN Portal Pengantin (DDMMYY) bekerja.");
+    if (!normalizeIsoDateInput(event.date)) {
+      setDateWarning("Tanggal Acara (kalender YYYY-MM-DD) wajib diisi agar hitung mundur bekerja dengan benar.");
       notify("warning", "Tanggal Acara wajib diisi menggunakan pemilih tanggal.");
       setOpenSections(prev => prev.includes("acara") ? prev : [...prev, "acara"]);
       requestAnimationFrame(() => document.getElementById("form-event-date")?.focus());
@@ -699,7 +699,7 @@ export default function EditInvitationPage() {
         {/* Event Section */}
         <FormSection {...sectionProps("acara")} title="Detail Acara">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6">
-              <div><label style={labelStyle} htmlFor="form-event-date">Tanggal Acara<RequiredMark /><input id="form-event-date" aria-required="true" required type="date" className="admin-input" value={event.date || ""} aria-invalid={(dateWarning || (isMember && event.date && event.date < todayWib())) ? true : undefined} aria-describedby={dateWarning ? "event-date-required-warning" : isMember && event.date && event.date < todayWib() ? "event-date-warning" : undefined} onChange={e => handleEventDate(e.target.value)}  style={{ fontWeight: 400 }} /></label>{deriveWeddingPinFromDate(event.date) && <span className="admin-helper" style={{ display: "block", marginTop: 4 }}>PIN Portal Pengantin otomatis (DDMMYY): <strong>{deriveWeddingPinFromDate(event.date)}</strong></span>}{dateWarning && <p className="admin-form-warning" id="event-date-required-warning" role="alert">{dateWarning}</p>}{isMember && event.date && event.date < todayWib() && <p className="admin-form-warning" id="event-date-warning" role="alert">Tanggal acara sudah lewat. Hitung mundur akan menunjukkan 00 sampai tanggal diperbarui.</p>}</div>
+              <div><label style={labelStyle} htmlFor="form-event-date">Tanggal Acara<RequiredMark /><input id="form-event-date" aria-required="true" required type="date" className="admin-input" value={event.date || ""} aria-invalid={(dateWarning || (isMember && event.date && event.date < todayWib())) ? true : undefined} aria-describedby={dateWarning ? "event-date-required-warning" : isMember && event.date && event.date < todayWib() ? "event-date-warning" : undefined} onChange={e => handleEventDate(e.target.value)}  style={{ fontWeight: 400 }} /></label>{dateWarning && <p className="admin-form-warning" id="event-date-required-warning" role="alert">{dateWarning}</p>}{isMember && event.date && event.date < todayWib() && <p className="admin-form-warning" id="event-date-warning" role="alert">Tanggal acara sudah lewat. Hitung mundur akan menunjukkan 00 sampai tanggal diperbarui.</p>}</div>
               <div><label style={labelStyle}>Tanggal Tampil<input type="text" className="admin-input" value={event.displayDate || ""} readOnly={!manualDateText} onChange={e => setEvent({...event, displayDate: e.target.value})}  style={{ fontWeight: 400 }} /></label></div>
               <div><label style={labelStyle}>Hari<input type="text" className="admin-input" value={event.day || ""} readOnly={!manualDateText} onChange={e => setEvent({...event, day: e.target.value})}  style={{ fontWeight: 400 }} /></label></div>
             </div>

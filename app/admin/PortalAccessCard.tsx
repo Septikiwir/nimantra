@@ -1,28 +1,19 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
-import Link from "next/link";
-import {
-  deriveWeddingPinFromDate,
-  portalUrlsForInvitation,
-} from "@/lib/guest-portal";
+import { portalUrlsForInvitation } from "@/lib/guest-portal";
 
 const noopSubscribe = () => () => {};
 
 /**
- * Kartu informasi Portal Pengantin tanpa login (`tamu.<domain>/?id=<slug>`)
- * beserta PIN 6 digit otomatis (`DDMMYY`) dari Tanggal Acara (`YYYY-MM-DD`).
+ * Kartu informasi Portal Pengantin tanpa login & tanpa PIN (`tamu.<domain>/?id=<slug>`).
  */
 export function PortalAccessCard({
   slug,
   coupleNames,
-  eventDate,
-  editHref,
 }: {
   slug: string;
   coupleNames: string;
-  eventDate?: string | null;
-  editHref: string;
 }) {
   const origin = useSyncExternalStore(
     noopSubscribe,
@@ -31,15 +22,13 @@ export function PortalAccessCard({
   );
   const [copied, setCopied] = useState(false);
 
-  const pin = deriveWeddingPinFromDate(eventDate);
   const { subdomainUrl, directUrl } = portalUrlsForInvitation(origin, slug);
 
   async function copyInfo() {
     const text =
       `Portal Pengantin — Kirim Tamu Undangan ${coupleNames}\n\n` +
       `Link: ${subdomainUrl}\n` +
-      `Alternatif: ${directUrl}\n` +
-      `PIN Masuk (6 digit tanggal nikah): ${pin || "(atur tanggal acara di admin)"}`;
+      `Alternatif: ${directUrl}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -56,114 +45,78 @@ export function PortalAccessCard({
     >
       <div className="admin-guest-section-head">
         <div>
-          <h2 className="admin-h2">Portal Pengantin (Tanpa Login Akun)</h2>
+          <h2 className="admin-h2">Portal Pengantin (Tanpa Login &amp; Tanpa PIN)</h2>
           <p className="admin-p">
-            Bagikan tautan &amp; PIN ini ke pengantin agar mereka bisa menambah
-            daftar tamu dan mengirim WhatsApp sendiri tanpa login admin/vendor.
+            Bagikan tautan ini ke pengantin agar mereka bisa langsung menambah nama
+            tamu, mengatur pesan, dan mengirim undangan WhatsApp tanpa login akun
+            atau PIN.
           </p>
         </div>
         <button
           type="button"
           className="admin-btn admin-btn-primary"
-          disabled={!pin}
           onClick={copyInfo}
         >
-          {copied ? "✓ Info Disalin" : "Salin Link & PIN"}
+          {copied ? "✓ Link Disalin" : "Salin Link Portal"}
         </button>
       </div>
 
-      {!pin ? (
-        <div className="admin-alert error" role="alert" style={{ marginTop: 12 }}>
-          <span>
-            Tanggal Acara (format kalender) belum diisi pada undangan ini sehingga
-            PIN 6 digit otomatis belum tersedia.
-          </span>
-          <Link href={`${editHref}#form-acara`} className="admin-btn admin-btn-ghost">
-            Isi Tanggal Acara
-          </Link>
-        </div>
-      ) : (
+      <div
+        className="grid grid-cols-1 md:grid-cols-2 gap-3"
+        style={{ marginTop: 14 }}
+      >
         <div
-          className="grid grid-cols-1 md:grid-cols-3 gap-3"
-          style={{ marginTop: 14 }}
+          style={{
+            background: "#fff",
+            border: "1px solid #e2e8f0",
+            borderRadius: 12,
+            padding: "10px 12px",
+          }}
         >
-          <div
-            style={{
-              background: "#fff",
-              border: "1px solid #e2e8f0",
-              borderRadius: 12,
-              padding: "10px 12px",
-            }}
-          >
-            <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>
-              LINK SUBDOMAIN PORTAL
-            </div>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: "#0f172a",
-                overflowWrap: "anywhere",
-                marginTop: 4,
-              }}
-            >
-              <a href={subdomainUrl} target="_blank" rel="noreferrer">
-                {subdomainUrl}
-              </a>
-            </div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>
+            LINK SUBDOMAIN PORTAL
           </div>
-
           <div
             style={{
-              background: "#fff",
-              border: "1px solid #e2e8f0",
-              borderRadius: 12,
-              padding: "10px 12px",
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#0f172a",
+              overflowWrap: "anywhere",
+              marginTop: 4,
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>
-              LINK ALTERNATIF DOMAIN UTAMA
-            </div>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: "#0f172a",
-                overflowWrap: "anywhere",
-                marginTop: 4,
-              }}
-            >
-              <a href={directUrl} target="_blank" rel="noreferrer">
-                {directUrl}
-              </a>
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: "#ecfdf5",
-              border: "1px solid #a7f3d0",
-              borderRadius: 12,
-              padding: "10px 12px",
-            }}
-          >
-            <div style={{ fontSize: 11, fontWeight: 700, color: "#065f46" }}>
-              PIN OTOMATIS (TANGGAL NIKAH DDMMYY)
-            </div>
-            <div
-              style={{
-                fontSize: 20,
-                fontWeight: 800,
-                letterSpacing: "0.2em",
-                color: "#047857",
-                marginTop: 4,
-              }}
-            >
-              {pin}
-            </div>
+            <a href={subdomainUrl} target="_blank" rel="noreferrer">
+              {subdomainUrl}
+            </a>
           </div>
         </div>
-      )}
+
+        <div
+          style={{
+            background: "#fff",
+            border: "1px solid #e2e8f0",
+            borderRadius: 12,
+            padding: "10px 12px",
+          }}
+        >
+          <div style={{ fontSize: 11, fontWeight: 600, color: "#64748b" }}>
+            LINK ALTERNATIF DOMAIN UTAMA
+          </div>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#0f172a",
+              overflowWrap: "anywhere",
+              marginTop: 4,
+            }}
+          >
+            <a href={directUrl} target="_blank" rel="noreferrer">
+              {directUrl}
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

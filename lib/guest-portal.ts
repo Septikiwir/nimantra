@@ -1,6 +1,6 @@
 /**
  * Helper murni (aman di browser, server, dan unit test Node) untuk Portal
- * Pengantin (`tamu.<domain>/?id=<slug>`).
+ * Pengantin (`tamu.<domain>/?id=<slug>`) tanpa login dan tanpa PIN.
  */
 
 const MONTHS_ID: Record<string, number> = {
@@ -68,19 +68,6 @@ export function normalizeIsoDateInput(
   const year = Number(textMatch[3]);
   const candidate = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   return parseIsoCalendarDate(candidate)?.iso || "";
-}
-
-/**
- * Bentuk PIN 6 digit otomatis (`DDMMYY`) dari Tanggal Acara (`YYYY-MM-DD`).
- * Contoh: `"2027-04-17"` (17 April 2027) -> `"170427"`.
- */
-export function deriveWeddingPinFromDate(dateValue?: string | null): string | null {
-  const parsed = parseIsoCalendarDate(dateValue);
-  if (!parsed) return null;
-  const dd = String(parsed.day).padStart(2, "0");
-  const mm = String(parsed.month).padStart(2, "0");
-  const yy = String(parsed.year).slice(-2);
-  return `${dd}${mm}${yy}`;
 }
 
 export function cleanPortalSlug(value?: string | null): string {

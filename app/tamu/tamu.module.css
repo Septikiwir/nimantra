@@ -190,19 +190,6 @@
   box-shadow: 0 0 0 3px rgba(1, 86, 252, 0.16);
 }
 
-.pinRow {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.pinInput {
-  text-align: center;
-  letter-spacing: 0.3em;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
 .templateTriggerRow {
   display: flex;
   justify-content: flex-end;

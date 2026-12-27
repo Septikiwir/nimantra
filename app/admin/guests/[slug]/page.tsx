@@ -237,8 +237,6 @@ export default function GuestsPage() {
           <PortalAccessCard
             slug={slug}
             coupleNames={invitationMeta.coupleNames}
-            eventDate={invitationMeta.eventDate}
-            editHref={`${base}/edit/${slug}`}
           />
           <SharePanel
             key={slug}
@@ -310,8 +308,6 @@ export default function GuestsPage() {
           <PortalAccessCard
             slug={slug}
             coupleNames={invitationMeta.coupleNames}
-            eventDate={invitationMeta.eventDate}
-            editHref={`${base}/edit/${slug}`}
           />
           <SharePanel
             key={slug}

@@ -23,8 +23,6 @@ import styles from "./tamu.module.css";
 const noopSubscribe = () => () => {};
 
 interface PortalStatus {
-  authenticated: boolean;
-  pinConfigured: boolean;
   slug: string;
   brideName?: string;
   groomName?: string;
@@ -54,20 +52,17 @@ export default function GuestPortalClient({
 
   const [slug, setSlug] = useState(initialSlug);
   const [slugInput, setSlugInput] = useState(initialSlug);
+  const [slugError, setSlugError] = useState("");
   const [status, setStatus] = useState<PortalStatus | null>(null);
   const [loading, setLoading] = useState(Boolean(initialSlug));
   const [loadError, setLoadError] = useState("");
-  const [pin, setPin] = useState("");
-  const [showPin, setShowPin] = useState(false);
-  const [pinError, setPinError] = useState("");
-  const [verifying, setVerifying] = useState(false);
 
   // Share data & template modal state
   const [template, setTemplate] = useState(DEFAULT_SHARE_TEMPLATE);
   const [guests, setGuests] = useState<ShareGuest[]>([]);
   const [guestsLoadedSlug, setGuestsLoadedSlug] = useState<string | null>(null);
   const guestsLoading = Boolean(
-    status?.authenticated && status.slug && guestsLoadedSlug !== status.slug
+    status?.slug && guestsLoadedSlug !== status.slug
   );
   const [guestNameInput, setGuestNameInput] = useState("");
   const [generatedName, setGeneratedName] = useState("");
@@ -98,13 +93,11 @@ export default function GuestPortalClient({
     () => "https://nimantra.vercel.app"
   );
 
-  // Cek sesi HttpOnly saat halaman dibuka
+  // Muat metadata undangan saat halaman dibuka tanpa verifikasi PIN
   useEffect(() => {
     if (!slug) return;
     let active = true;
-    fetch(`/api/tamu/auth?id=${encodeURIComponent(slug)}`, {
-      credentials: "same-origin",
-    })
+    fetch(`/api/tamu/auth?id=${encodeURIComponent(slug)}`)
       .then(async (response) => {
         const payload = await response.json().catch(() => null);
         if (!response.ok) {
@@ -136,22 +129,11 @@ export default function GuestPortalClient({
   }, [slug]);
 
   useEffect(() => {
-    if (!status?.authenticated || !status.slug) return;
+    if (!status?.slug) return;
     let active = true;
-    let unauthorized = false;
     const targetSlug = status.slug;
-    fetch(`/api/tamu/share?slug=${encodeURIComponent(targetSlug)}`, {
-      credentials: "same-origin",
-    })
+    fetch(`/api/tamu/share?slug=${encodeURIComponent(targetSlug)}`)
       .then(async (response) => {
-        if (response.status === 401) {
-          unauthorized = true;
-          if (active) {
-            setGuestsLoadedSlug(null);
-            setStatus((prev) => (prev ? { ...prev, authenticated: false } : null));
-          }
-          return null;
-        }
         const payload = await response.json().catch(() => null);
         if (!response.ok) throw new Error(payload?.error || "Gagal memuat data");
         return payload;
@@ -171,12 +153,12 @@ export default function GuestPortalClient({
         );
       })
       .finally(() => {
-        if (active && !unauthorized) setGuestsLoadedSlug(targetSlug);
+        if (active) setGuestsLoadedSlug(targetSlug);
       });
     return () => {
       active = false;
     };
-  }, [status?.authenticated, status?.slug, showToast]);
+  }, [status?.slug, showToast]);
 
   const presetOptions = useMemo(
     () => sharePresetOptions(status?.religion),
@@ -207,65 +189,26 @@ export default function GuestPortalClient({
     );
   }
 
-  async function handleVerifyPin(e: React.FormEvent) {
+  function handleOpenSlug(e: React.FormEvent) {
     e.preventDefault();
-    const targetSlug = slug || cleanPortalSlug(slugInput);
+    const targetSlug = cleanPortalSlug(slugInput);
     if (!targetSlug) {
-      setPinError(
-        isEn ? "Please enter the invitation ID." : "Masukkan ID/slug undangan terlebih dahulu."
-      );
-      return;
-    }
-    const cleanPin = pin.replace(/\D/g, "");
-    if (cleanPin.length !== 6) {
-      setPinError(
+      setSlugError(
         isEn
-          ? "Please enter a 6-digit PIN (DDMMYY wedding date)."
-          : "Masukkan 6 digit angka PIN (format DDMMYY tanggal nikah)."
+          ? "Please enter the invitation ID."
+          : "Masukkan ID/slug undangan terlebih dahulu."
       );
       return;
     }
-    setPinError("");
-    setVerifying(true);
-    try {
-      const response = await fetch("/api/tamu/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ slug: targetSlug, pin: cleanPin }),
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(payload?.error || "PIN tidak valid");
-      }
-      setSlug(targetSlug);
-      setPin("");
-      setStatus({
-        authenticated: true,
-        pinConfigured: true,
-        slug: payload.slug,
-        brideName: payload.brideName,
-        groomName: payload.groomName,
-        coupleNames: payload.coupleNames,
-        templateVersion: payload.templateVersion,
-        entitlementType: payload.entitlementType,
-        religion: payload.religion,
-      });
-    } catch (err) {
-      setPinError(err instanceof Error ? err.message : "Gagal memverifikasi PIN");
-    } finally {
-      setVerifying(false);
+    setSlugError("");
+    setLoadError("");
+    setLoading(true);
+    if (typeof window !== "undefined") {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("id", targetSlug);
+      window.history.replaceState(null, "", nextUrl.toString());
     }
-  }
-
-  async function handleLogout() {
-    if (!slug) return;
-    await fetch(`/api/tamu/auth?id=${encodeURIComponent(slug)}`, {
-      method: "DELETE",
-      credentials: "same-origin",
-    }).catch(() => {});
-    setStatus((prev) => (prev ? { ...prev, authenticated: false } : null));
-    setGeneratedName("");
+    setSlug(targetSlug);
   }
 
   async function handleGenerateLink(e: React.FormEvent) {
@@ -379,17 +322,11 @@ export default function GuestPortalClient({
       const response = await fetch("/api/tamu/share", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
         body: JSON.stringify({
           slug: status?.slug || slug,
           template: draftTemplate,
         }),
       });
-      if (response.status === 401) {
-        setModalOpen(false);
-        setStatus((prev) => (prev ? { ...prev, authenticated: false } : null));
-        return;
-      }
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal menyimpan template");
       setTemplate(payload.template || draftTemplate);
@@ -514,7 +451,7 @@ export default function GuestPortalClient({
               </svg>
               <span>{lang.toUpperCase()}</span>
             </button>
-            {status?.authenticated && invitationHref && (
+            {status?.slug && invitationHref && (
               <a
                 href={invitationHref}
                 target="_blank"
@@ -523,15 +460,6 @@ export default function GuestPortalClient({
               >
                 {isEn ? "View Invite" : "Lihat Undangan"}
               </a>
-            )}
-            {status?.authenticated && (
-              <button
-                type="button"
-                className={styles.utilityPill}
-                onClick={handleLogout}
-              >
-                {isEn ? "Lock" : "Kunci"}
-              </button>
             )}
           </div>
         </div>
@@ -545,107 +473,56 @@ export default function GuestPortalClient({
           {status?.coupleNames || (isEn ? "Guest Invitation Portal" : "Portal Pengantin")}
         </h1>
 
-        {loading ? (
+        {!slug ? (
+          <section className={styles.card}>
+            <form onSubmit={handleOpenSlug}>
+              <label className={styles.fieldLabelCenter} htmlFor="portal-slug-input">
+                {isEn ? "Invitation ID :" : "ID / Slug Undangan :"}
+              </label>
+              <input
+                id="portal-slug-input"
+                type="text"
+                className={styles.input}
+                placeholder="contoh: raymond-lusi"
+                autoComplete="off"
+                spellCheck={false}
+                value={slugInput}
+                onChange={(e) => {
+                  setSlugInput(e.target.value);
+                  if (slugError) setSlugError("");
+                }}
+              />
+              {slugError && (
+                <p className={styles.warningText} role="alert">
+                  {slugError}
+                </p>
+              )}
+              <div className={styles.ctaWrap}>
+                <button type="submit" className={styles.btnPrimary}>
+                  {isEn ? "Open Guest Portal →" : "Buka Portal Tamu →"}
+                </button>
+              </div>
+            </form>
+          </section>
+        ) : loading ? (
           <section className={styles.card} role="status" aria-label="Memuat portal">
             <p className={styles.fieldLabelCenter} style={{ margin: 0, color: "#737373" }}>
               {isEn ? "Loading invitation..." : "Memuat data undangan..."}
             </p>
           </section>
-        ) : loadError ? (
+        ) : loadError || !status ? (
           <section className={styles.card}>
             <p className={styles.fieldLabelCenter}>
               {isEn ? "Invitation Not Found" : "Undangan Tidak Ditemukan"}
             </p>
             <p className={styles.warningText} role="alert">
-              {loadError}
+              {loadError || (isEn ? "Invitation not found." : "Undangan tidak ditemukan.")}
             </p>
             <p className={styles.helperText} style={{ textAlign: "center" }}>
               {isEn
                 ? "Check that your URL includes ?id=your-slug."
                 : "Pastikan alamat tautan mencantumkan ?id=slug-undangan yang benar."}
             </p>
-          </section>
-        ) : !status?.authenticated ? (
-          <section className={styles.card}>
-            <p className={styles.fieldLabelCenter}>
-              {isEn ? "Enter 6-Digit PIN :" : "Masukkan 6 Digit PIN Undangan :"}
-            </p>
-            {status && !status.pinConfigured ? (
-              <p className={styles.warningText} role="alert">
-                Tanggal Acara undangan ini belum diisi di admin sehingga PIN portal
-                belum aktif. Hubungi admin atau vendor Anda.
-              </p>
-            ) : (
-              <form onSubmit={handleVerifyPin}>
-                {!slug && (
-                  <div style={{ marginBottom: 12 }}>
-                    <label className={styles.fieldLabel} htmlFor="portal-slug-input">
-                      ID / Slug Undangan
-                    </label>
-                    <input
-                      id="portal-slug-input"
-                      type="text"
-                      className={styles.input}
-                      placeholder="contoh: raymond-lusi"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={slugInput}
-                      onChange={(e) => setSlugInput(e.target.value)}
-                    />
-                  </div>
-                )}
-                <div className={styles.pinRow}>
-                  <input
-                    id="portal-pin-input"
-                    type={showPin ? "text" : "password"}
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    placeholder="170427"
-                    aria-label="PIN 6 digit tanggal pernikahan"
-                    className={`${styles.input} ${styles.pinInput}`}
-                    value={pin}
-                    onChange={(e) => {
-                      setPin(e.target.value.replace(/\D/g, "").slice(0, 6));
-                      if (pinError) setPinError("");
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className={styles.btnOutline}
-                    onClick={() => setShowPin((v) => !v)}
-                  >
-                    {showPin ? (isEn ? "Hide" : "Tutup") : isEn ? "Show" : "Lihat"}
-                  </button>
-                </div>
-                <p className={styles.helperText} style={{ textAlign: "center" }}>
-                  {isEn
-                    ? "Use your 6-digit wedding date (DDMMYY), e.g., April 17, 2027 → 170427."
-                    : "Gunakan 6 digit tanggal pernikahan (DDMMYY), contoh: 17 April 2027 → 170427."}
-                </p>
-                {pinError && (
-                  <p className={styles.warningText} role="alert">
-                    {pinError}
-                  </p>
-                )}
-                <div className={styles.ctaWrap}>
-                  <button
-                    type="submit"
-                    className={styles.btnPrimary}
-                    style={{ width: "100%" }}
-                    disabled={verifying || pin.length !== 6}
-                  >
-                    {verifying
-                      ? isEn
-                        ? "Verifying..."
-                        : "Memeriksa PIN..."
-                      : isEn
-                        ? "Open Guest Portal →"
-                        : "Buka Portal Tamu →"}
-                  </button>
-                </div>
-              </form>
-            )}
           </section>
         ) : (
           <>
