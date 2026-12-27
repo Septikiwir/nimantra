@@ -6,6 +6,7 @@ import {
   canAccessInvitation,
   isOperator,
   isSuperAdmin,
+  isWebsiteAdmin,
   type AccountRecord,
 } from "./account-access.ts";
 import {
@@ -394,6 +395,34 @@ export async function requireInternalStaff(
   if (!auth.ok) return auth;
   if (!isSuperAdmin(auth.account) && !isOperator(auth.account)) {
     return { ok: false, status: 403, error: "Khusus staf Ulemika" };
+  }
+  return auth;
+}
+
+/**
+ * Pengelola website: super_admin penuh atau website_admin (khusus
+ * Promo dan Konten Website). Operator, member, dan sesi impersonasi
+ * ditolak server.
+ */
+export async function requireWebsiteOrSuperAdmin(
+  request: Request
+): Promise<AdminAuthResult> {
+  if (hasImpersonationHeader(request)) {
+    return {
+      ok: false,
+      status: 403,
+      error:
+        "Mode impersonasi baca-saja: API website dan promo tidak tersedia. Akhiri impersonasi terlebih dahulu.",
+    };
+  }
+  const auth = await requireAccount(request);
+  if (!auth.ok) return auth;
+  if (!isSuperAdmin(auth.account) && !isWebsiteAdmin(auth.account)) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Khusus admin utama atau admin website",
+    };
   }
   return auth;
 }

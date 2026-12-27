@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
-import { requireSuperAdmin } from "@/lib/server-auth";
+import { requireWebsiteOrSuperAdmin } from "@/lib/server-auth";
 import {
   DEFAULT_LANDING_CONTENT,
   normalizeLandingContent,
@@ -23,7 +23,7 @@ function tableMissing(message: string) {
 }
 
 export async function GET(request: Request) {
-  const auth = await requireSuperAdmin(request);
+  const auth = await requireWebsiteOrSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { data, error } = await auth.supabase
@@ -53,7 +53,7 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const auth = await requireSuperAdmin(request);
+  const auth = await requireWebsiteOrSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const raw = await request.text().catch(() => "");

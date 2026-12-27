@@ -99,7 +99,9 @@ export function planKeyForAccount(account: {
   current_plan_code: string | null;
   personalEntitlementCode?: string | null;
 }): PlanKey {
-  if (account.role === "super_admin") return "internal";
+  if (account.role === "super_admin" || account.role === "website_admin") {
+    return "internal";
+  }
   if (account.account_kind === "vendor") {
     const code = account.current_plan_code;
     if (

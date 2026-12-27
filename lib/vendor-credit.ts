@@ -305,6 +305,10 @@ const RPC_ERRORS: Record<string, { status: number; error: string }> = {
   },
   COUPON_CODE_TAKEN: { status: 409, error: "Kode kupon sudah dipakai kupon lain." },
   NOT_SUPER_ADMIN: { status: 403, error: "Khusus admin utama" },
+  NOT_PROMO_ADMIN: {
+    status: 403,
+    error: "Khusus admin utama atau admin website aktif",
+  },
   INVALID_COUPON: { status: 400, error: "Definisi kupon tidak valid" },
   COUPON_NOT_FOUND: { status: 404, error: "Kupon tidak ditemukan" },
   NO_EXPIRY: {

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireSuperAdmin } from "@/lib/server-auth";
+import { isWebsiteAdmin } from "@/lib/account-access";
+import { requireWebsiteOrSuperAdmin } from "@/lib/server-auth";
+import { WEBSITE_ADMIN_SQL_HINT } from "@/lib/server-invite";
 import { validateCouponInput } from "@/lib/promo-prorata";
 import {
   PROMO_SQL_HINT,
@@ -9,7 +11,7 @@ import {
 import { isUuid, mapRpcError } from "@/lib/vendor-credit";
 
 /**
- * Ubah/nonaktifkan kupon: khusus admin utama, lewat RPC atomik yang
+ * Ubah/nonaktifkan kupon: admin utama atau admin website, lewat RPC atomik yang
  * mencatat audit promo_updated/promo_deactivated/promo_reactivated.
  * Reservasi yang sudah ada tetap dihormati sampai order selesai;
  * menonaktifkan hanya menghentikan pemakaian baru.
@@ -18,7 +20,7 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ id?: string }> }
 ) {
-  const auth = await requireSuperAdmin(request);
+  const auth = await requireWebsiteOrSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { id } = await context.params;
   if (!isUuid(id)) return NextResponse.json({ error: "Kupon tidak valid" }, { status: 400 });
@@ -33,6 +35,12 @@ export async function PATCH(
   if (error) {
     if (isMissingPromoSchema(error)) {
       return NextResponse.json({ error: PROMO_SQL_HINT }, { status: 503 });
+    }
+    if (
+      isWebsiteAdmin(auth.account) &&
+      (error.message || "").startsWith("NOT_SUPER_ADMIN")
+    ) {
+      return NextResponse.json({ error: WEBSITE_ADMIN_SQL_HINT }, { status: 503 });
     }
     const mapped = mapRpcError(error);
     if (mapped.status >= 500) console.error("[admin-promo] update failed:", error.message);

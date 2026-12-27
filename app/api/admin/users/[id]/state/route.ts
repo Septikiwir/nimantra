@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireSuperAdmin } from "@/lib/server-auth";
 import { validateSensitiveReason } from "@/lib/admin-main";
+import { WEBSITE_ADMIN_SQL_HINT } from "@/lib/server-invite";
 import { isUuid, mapRpcError } from "@/lib/vendor-credit";
 import { userPayload } from "../../route";
 
@@ -46,6 +47,13 @@ export async function POST(
     p_reason: reason,
   });
   if (error) {
+    if (
+      action === "set_role" &&
+      value === "website_admin" &&
+      (error.message || "").startsWith("INVALID_ROLE")
+    ) {
+      return NextResponse.json({ error: WEBSITE_ADMIN_SQL_HINT }, { status: 503 });
+    }
     const mapped = mapRpcError(error);
     if (mapped.status >= 500) {
       console.error("[admin-users] state change failed:", error.message);

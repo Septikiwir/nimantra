@@ -97,9 +97,9 @@ const emptyForm = {
 };
 
 /**
- * Halaman promo admin utama: CRUD kupon, redemption, dan audit.
- * Operator/staf/impersonasi tidak bisa membuka halaman ini (menu
- * superOnly + API requireSuperAdmin). Tidak ada kupon dummy.
+ * Halaman promo (Admin Utama & Admin Website): CRUD kupon, redemption,
+ * dan audit. Operator/staf/member/impersonasi tidak bisa membuka
+ * halaman ini (guard layout + API requireWebsiteOrSuperAdmin). Tidak ada kupon dummy.
  */
 export default function AdminPromoPage() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);

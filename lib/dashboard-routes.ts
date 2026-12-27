@@ -4,6 +4,7 @@
  * - dashboard pengguna    : /dashboard (pribadi + vendor)
  * - login admin           : /admin/login
  * - dashboard admin       : /admin (admin utama + operator)
+ * - admin website         : /admin/landing (khusus promo & konten website)
  *
  * Modul murni ini dipakai guard layout, tujuan setelah login, dan
  * pemetaan bookmark lama /admin/... milik member ke /dashboard/...
@@ -32,12 +33,13 @@ export function memberPathForAdminPath(pathname: string): string {
 
 /** Tujuan setelah login berdasarkan peran dan status akun di server. */
 export function destinationForRole(
-  role: "super_admin" | "operator" | "member",
+  role: "super_admin" | "operator" | "website_admin" | "member",
   status: string,
   intent?: string | null
 ): string {
   if (role === "member" && status === "pending_onboarding") {
     return intent ? `/onboarding?intent=${intent}` : "/onboarding";
   }
+  if (role === "website_admin") return `${ADMIN_HOME_PATH}/landing`;
   return role === "member" ? MEMBER_HOME_PATH : ADMIN_HOME_PATH;
 }

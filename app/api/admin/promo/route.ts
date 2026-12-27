@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireSuperAdmin } from "@/lib/server-auth";
+import { isWebsiteAdmin } from "@/lib/account-access";
+import { requireWebsiteOrSuperAdmin } from "@/lib/server-auth";
+import { WEBSITE_ADMIN_SQL_HINT } from "@/lib/server-invite";
 import { validateCouponInput } from "@/lib/promo-prorata";
 import {
   PROMO_SQL_HINT,
@@ -9,14 +11,14 @@ import {
 import { mapRpcError } from "@/lib/vendor-credit";
 
 /**
- * Kelola kupon promo: KHUSUS admin utama (operator/staf/impersonasi
- * ditolak requireSuperAdmin). GET mengembalikan kupon + ringkasan
- * redemption + audit promo terakhir; POST membuat kupon baru lewat RPC
- * atomik admin_upsert_promo_coupon (validasi ulang + audit di database).
+ * Kelola kupon promo: untuk admin utama dan admin website
+ * (operator/staf/member/impersonasi ditolak requireWebsiteOrSuperAdmin).
+ * GET mengembalikan kupon + ringkasan redemption + audit promo terakhir;
+ * POST membuat kupon baru lewat RPC atomik admin_upsert_promo_coupon.
  * Tidak ada kupon dummy: daftar kosong sampai admin membuat sendiri.
  */
 export async function GET(request: Request) {
-  const auth = await requireSuperAdmin(request);
+  const auth = await requireWebsiteOrSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { data: coupons, error } = await auth.supabase
@@ -110,7 +112,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireSuperAdmin(request);
+  const auth = await requireWebsiteOrSuperAdmin(request);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
   const body = await request.json().catch(() => null);
   const validated = validateCouponInput(body);
@@ -123,6 +125,12 @@ export async function POST(request: Request) {
   if (error) {
     if (isMissingPromoSchema(error)) {
       return NextResponse.json({ error: PROMO_SQL_HINT }, { status: 503 });
+    }
+    if (
+      isWebsiteAdmin(auth.account) &&
+      (error.message || "").startsWith("NOT_SUPER_ADMIN")
+    ) {
+      return NextResponse.json({ error: WEBSITE_ADMIN_SQL_HINT }, { status: 503 });
     }
     const mapped = mapRpcError(error);
     if (mapped.status >= 500) console.error("[admin-promo] create failed:", error.message);

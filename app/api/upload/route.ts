@@ -4,7 +4,12 @@ import {
   isMissingInvitationOwnershipColumn,
   requireAccount,
 } from "@/lib/server-auth";
-import { isOperator, isSuperAdmin } from "@/lib/account-access";
+import {
+  canManageWebsiteContent,
+  isOperator,
+  isSuperAdmin,
+  isWebsiteAdmin,
+} from "@/lib/account-access";
 import {
   requireWorkspace,
   workspaceForInvitationOwner,
@@ -109,13 +114,13 @@ export async function POST(request: Request) {
     const segments = requestedPath.split("/").filter(Boolean);
     const folder = segments[1] || "";
     const isBrandingUpload = folder === "branding";
-    // Foto isi artikel blog: hanya admin utama (CMS Konten Website memang
-    // khusus admin utama), tidak terikat slug undangan, folder akun
+    // Foto isi/sampul artikel blog: hanya admin utama atau admin website
+    // (CMS Konten Website), tidak terikat slug undangan, folder akun
     // ditentukan server dari sesi (anti-IDOR seperti branding).
     const isBlogUpload = folder === "blog";
-    if (isBlogUpload && !isSuperAdmin(auth.account)) {
+    if (isBlogUpload && !canManageWebsiteContent(auth.account)) {
       return NextResponse.json(
-        { error: "Foto blog hanya bisa diunggah admin utama." },
+        { error: "Foto blog hanya bisa diunggah admin utama atau admin website." },
         { status: 403 }
       );
     }
@@ -366,7 +371,10 @@ export async function POST(request: Request) {
         // Pra-SQL: member gagal tertutup dengan petunjuk jujur;
         // admin utama lama tetap bisa upload (tidak terukur) agar
         // operasional tidak berhenti sebelum SQL dijalankan.
-        if (!(isSuperAdmin(auth.account) && storageAccountId === auth.userId)) {
+        if (
+          !(isSuperAdmin(auth.account) && storageAccountId === auth.userId) &&
+          !(isWebsiteAdmin(auth.account) && isBlogUpload)
+        ) {
           return NextResponse.json({ error: BATCH2_SQL_HINT }, { status: 503 });
         }
       } else {
@@ -502,8 +510,13 @@ export async function DELETE(request: Request) {
       { status: 403 }
     );
   }
+  const isBlogPath = path.split("/")[1] === "blog";
   let auditWorkspace: { ownerId: string; role: string } | null = null;
-  if (!isSuperAdmin(auth.account)) {
+  if (isBlogPath) {
+    if (!canManageWebsiteContent(auth.account)) {
+      return NextResponse.json({ error: "Media tidak ditemukan" }, { status: 404 });
+    }
+  } else if (!isSuperAdmin(auth.account)) {
     if (!ownerId) {
       return NextResponse.json({ error: "Media tidak ditemukan" }, { status: 404 });
     }

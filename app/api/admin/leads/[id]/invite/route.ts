@@ -26,7 +26,16 @@ export async function POST(
   if (!validated.ok) {
     return NextResponse.json({ error: validated.error }, { status: 400 });
   }
-  const result = await inviteAccount(auth.supabase, auth.userId, validated.value, id);
+  const result = await inviteAccount(
+    auth.supabase,
+    auth.userId,
+    {
+      ...validated.value,
+      role: "member",
+      accountKind: validated.value.accountKind ?? "vendor",
+    },
+    id
+  );
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }

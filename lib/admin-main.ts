@@ -1,5 +1,6 @@
 import { isIdempotencyKey, isUuid } from "./vendor-credit.ts";
 import { csvCell } from "./csv.ts";
+import { ACCOUNT_ROLES, isAccountRole, type AccountRole } from "./plans.ts";
 
 export { csvCell };
 
@@ -17,7 +18,7 @@ export type AdminListFilters = {
   search: string;
   kind: "all" | "personal" | "vendor";
   status: "all" | "pending_onboarding" | "pending_payment" | "active" | "suspended";
-  role: "all" | "super_admin" | "operator" | "member";
+  role: "all" | AccountRole;
   trial: "all" | "available" | "active" | "expired" | "upgraded" | "revoked";
   page: number;
   pageSize: number;
@@ -38,7 +39,7 @@ export function parseAdminListFilters(
   ) {
     return { ok: false, error: "Filter status tidak valid" };
   }
-  if (!["all", "super_admin", "operator", "member"].includes(role)) {
+  if (role !== "all" && !isAccountRole(role)) {
     return { ok: false, error: "Filter role tidak valid" };
   }
   if (!["all", "available", "active", "expired", "upgraded", "revoked"].includes(trial)) {
@@ -186,7 +187,8 @@ export function validateInvitationAdminAction(
 
 export type InviteAccountInput = {
   email: string;
-  accountKind: "personal" | "vendor";
+  role: AccountRole;
+  accountKind: "personal" | "vendor" | null;
   displayName: string;
   whatsapp: string | null;
   businessName: string | null;
@@ -201,8 +203,21 @@ export function validateInviteAccount(
   const input = bodyRecord(body);
   const email = normalizeEmail(input.email);
   if (!email) return { ok: false, error: "Email undangan tidak valid" };
-  if (input.accountKind !== "personal" && input.accountKind !== "vendor") {
-    return { ok: false, error: "Jenis akun tidak valid" };
+  const role: AccountRole =
+    input.role === undefined || input.role === null || input.role === ""
+      ? "member"
+      : isAccountRole(input.role)
+        ? input.role
+        : ("invalid" as AccountRole);
+  if (!(ACCOUNT_ROLES as readonly string[]).includes(role)) {
+    return { ok: false, error: "Role akun tidak valid" };
+  }
+  let accountKind: "personal" | "vendor" | null = null;
+  if (role === "member") {
+    if (input.accountKind !== "personal" && input.accountKind !== "vendor") {
+      return { ok: false, error: "Jenis akun tidak valid" };
+    }
+    accountKind = input.accountKind;
   }
   const reason = validateSensitiveReason(body);
   if (!reason.ok) return reason;
@@ -224,11 +239,66 @@ export function validateInviteAccount(
     ok: true,
     value: {
       email,
-      accountKind: input.accountKind,
+      role,
+      accountKind,
       displayName: text("displayName", 80),
       whatsapp,
       businessName: text("businessName", 120) || null,
       serviceCity: text("serviceCity", 80) || null,
+      reason: reason.reason,
+      idempotencyKey: input.idempotencyKey,
+    },
+  };
+}
+
+export type CreateDirectUserInput = {
+  email: string;
+  role: AccountRole;
+  accountKind: "personal" | "vendor" | null;
+  displayName: string;
+  password: string;
+  reason: string;
+  idempotencyKey: string;
+};
+
+export function validateCreateDirectUser(
+  body: unknown
+): { ok: true; value: CreateDirectUserInput } | { ok: false; error: string } {
+  const input = bodyRecord(body);
+  const email = normalizeEmail(input.email);
+  if (!email) return { ok: false, error: "Email pengguna tidak valid" };
+  if (!isAccountRole(input.role)) {
+    return { ok: false, error: "Role pengguna tidak valid" };
+  }
+  let accountKind: "personal" | "vendor" | null = null;
+  if (input.role === "member") {
+    if (input.accountKind !== "personal" && input.accountKind !== "vendor") {
+      return { ok: false, error: "Jenis akun member wajib dipilih (vendor/pribadi)" };
+    }
+    accountKind = input.accountKind;
+  }
+  const password = typeof input.password === "string" ? input.password : "";
+  if (password.length < 8 || password.length > 128) {
+    return { ok: false, error: "Kata sandi minimal 8 karakter" };
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return { ok: false, error: "Kata sandi wajib mengandung huruf dan angka" };
+  }
+  const reason = validateSensitiveReason(body);
+  if (!reason.ok) return reason;
+  if (!isIdempotencyKey(input.idempotencyKey)) {
+    return { ok: false, error: "Kunci idempotensi tidak valid" };
+  }
+  const displayName =
+    typeof input.displayName === "string" ? input.displayName.trim().slice(0, 80) : "";
+  return {
+    ok: true,
+    value: {
+      email,
+      role: input.role,
+      accountKind,
+      displayName,
+      password,
       reason: reason.reason,
       idempotencyKey: input.idempotencyKey,
     },

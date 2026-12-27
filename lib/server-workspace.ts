@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   isOperator,
   isSuperAdmin,
+  isWebsiteAdmin,
   type AccountRecord,
 } from "./account-access.ts";
 import {
@@ -72,7 +73,7 @@ export type WorkspaceContext = {
   owner: AccountRecord;
   ownerId: string;
   /** Peran aktor di workspace ini. */
-  role: TeamRole | "super_admin" | "operator" | "impersonation";
+  role: TeamRole | "super_admin" | "operator" | "website_admin" | "impersonation";
   /** True bila workspace adalah akun aktor sendiri. */
   isOwnWorkspace: boolean;
   impersonation: {
@@ -96,6 +97,11 @@ export function workspaceCan(
   permission: WorkspacePermission
 ): boolean {
   if (workspace.role === "super_admin") return true;
+  if (workspace.role === "website_admin") {
+    // Admin Website hanya mengelola Promo dan Konten Website (tidak
+    // pernah mengakses undangan, tamu, analitik, leads, tim, atau order).
+    return false;
+  }
   if (workspace.role === "operator") {
     // Operator support: baca + bantu edit undangan yang sudah ada.
     return (
@@ -297,7 +303,9 @@ export async function requireWorkspace(
       ? "super_admin"
       : isOperator(auth.account)
         ? "operator"
-        : "owner";
+        : isWebsiteAdmin(auth.account)
+          ? "website_admin"
+          : "owner";
     const workspace: WorkspaceContext = {
       actor: auth.account,
       actorId: auth.userId,
@@ -315,9 +323,8 @@ export async function requireWorkspace(
   }
 
   if (!isUuid(requested)) return fail(400, "Workspace tidak valid");
-  if (isSuperAdmin(auth.account) || isOperator(auth.account)) {
-    // Staf internal melihat lintas akun lewat scope internal, bukan
-    // dengan menyamar sebagai workspace vendor tertentu.
+  if (isSuperAdmin(auth.account) || isOperator(auth.account) || isWebsiteAdmin(auth.account)) {
+    // Staf/admin internal tidak pernah memakai workspace vendor.
     return fail(403, "Staf internal tidak memakai workspace vendor.");
   }
   const { data, error } = await auth.supabase
@@ -411,6 +418,9 @@ export async function workspaceForInvitationOwner(
     if (!allowed.ok) return allowed;
     return { ok: true, workspace };
   }
+  if (isWebsiteAdmin(auth.account)) {
+    return fail(403, "Admin website hanya dapat mengakses menu Promo dan Konten Website.");
+  }
   if (ownerId && ownerId === auth.userId) {
     return {
       ok: true,
@@ -492,7 +502,7 @@ export async function claimTeamInvites(
   | { ok: true; claimed: number; schemaMissing: boolean }
   | { ok: false; status: number; error: string }
 > {
-  if (isSuperAdmin(auth.account) || isOperator(auth.account)) {
+  if (isSuperAdmin(auth.account) || isOperator(auth.account) || isWebsiteAdmin(auth.account)) {
     return { ok: true, claimed: 0, schemaMissing: false };
   }
   const { data, error } = await auth.supabase.rpc("claim_team_invites", {
@@ -528,11 +538,13 @@ export async function listWorkspaces(auth: AuthOk) {
       ? "super_admin"
       : isOperator(auth.account)
         ? "operator"
-        : "owner") as string,
+        : isWebsiteAdmin(auth.account)
+          ? "website_admin"
+          : "owner") as string,
     isOwn: true,
     seatLimit: teamSeatLimit(auth.account.account_kind, auth.account.current_plan_code),
   };
-  if (isSuperAdmin(auth.account) || isOperator(auth.account)) {
+  if (isSuperAdmin(auth.account) || isOperator(auth.account) || isWebsiteAdmin(auth.account)) {
     return { workspaces: [own], schemaMissing: false };
   }
   const { data, error } = await auth.supabase

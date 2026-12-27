@@ -8,6 +8,7 @@ import {
   intentFromLocation,
   provisionAccount,
 } from "@/lib/account-client";
+import { destinationForRole } from "@/lib/dashboard-routes";
 import { intentLabel, publicSignupEnabled } from "@/lib/onboarding";
 import { supabase } from "@/lib/supabase";
 import { clearWorkspaceContext } from "@/lib/workspace-client";
@@ -93,7 +94,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
     try {
       const account = await provisionAccount();
       if (isAdmin && account.role === "member") {
-        // Pintu admin hanya untuk admin utama/operator. Akun pengguna
+        // Pintu admin hanya untuk admin utama/admin website/operator. Akun pengguna
         // tidak dikunci: sesi dilepas dan diarahkan ke halaman pengguna.
         clearWorkspaceContext();
         await supabase.auth.signOut();
@@ -103,7 +104,11 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
         setLoading(false);
         return;
       }
-      router.replace(isAdmin ? "/admin" : destinationForAccount(account, intent));
+      router.replace(
+        isAdmin
+          ? destinationForRole(account.role, account.status, intent)
+          : destinationForAccount(account, intent)
+      );
       router.refresh();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal memeriksa akun";
@@ -148,7 +153,7 @@ export default function LoginForm({ variant }: { variant: "user" | "admin" }) {
           <h1 className="admin-h1">{isAdmin ? "Masuk Admin" : "Masuk sebagai Pengguna"}</h1>
           <p className="admin-p">
             {isAdmin
-              ? "Khusus admin utama dan operator Ulemika"
+              ? "Khusus admin utama, admin website, dan operator Ulemika"
               : intent
                 ? `Lanjut dengan ${intentLabel(intent)}`
                 : "Masuk untuk mengelola undanganmu"}

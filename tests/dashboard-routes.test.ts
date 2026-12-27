@@ -38,6 +38,7 @@ test("tujuan setelah login mengikuti peran", () => {
   assert.equal(destinationForRole("member", "pending_payment"), "/dashboard");
   assert.equal(destinationForRole("super_admin", "active"), "/admin");
   assert.equal(destinationForRole("operator", "active"), "/admin");
+  assert.equal(destinationForRole("website_admin", "active"), "/admin/landing");
   assert.equal(destinationForRole("member", "pending_onboarding"), "/onboarding");
   assert.equal(
     destinationForRole("member", "pending_onboarding", "starter"),

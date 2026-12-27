@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { fetchAccountOverview, invalidateAccountCache } from "@/lib/account-client";
+import type { AccountRole } from "@/lib/plans";
 import { supabase } from "@/lib/supabase";
 import { clearWorkspaceContext } from "@/lib/workspace-client";
 
@@ -38,6 +40,7 @@ function passwordErrorMessage(message: string) {
 export default function SettingsPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<AccountRole | null>(null);
   const [lastSignIn, setLastSignIn] = useState("");
   const [createdAt, setCreatedAt] = useState("");
   const [loadingAccount, setLoadingAccount] = useState(true);
@@ -65,6 +68,9 @@ export default function SettingsPage() {
       setEmail(data.user.email || "");
       setLastSignIn(data.user.last_sign_in_at || "");
       setCreatedAt(data.user.created_at || "");
+      fetchAccountOverview()
+        .then((overview) => setRole(overview.account.role))
+        .catch(() => {});
     }
     setLoadingAccount(false);
   }, []);
@@ -113,6 +119,8 @@ export default function SettingsPage() {
   async function logout() {
     setLoggingOut(true);
     setNotice(null);
+    const wasMember = role === "member";
+    invalidateAccountCache();
     clearWorkspaceContext();
     const { error } = await supabase.auth.signOut();
     if (error) {
@@ -120,9 +128,18 @@ export default function SettingsPage() {
       setNotice({ type: "error", text: `Gagal keluar: ${error.message}` });
       return;
     }
-    router.replace("/login");
+    router.replace(wasMember ? "/login" : "/admin/login");
     router.refresh();
   }
+
+  const roleLabel =
+    role === "super_admin"
+      ? "Admin Utama Ulemika"
+      : role === "website_admin"
+        ? "Admin Website Ulemika"
+        : role === "operator"
+          ? "Operator Ulemika"
+          : "Administrator Ulemika";
 
   const initial = (email.trim()[0] || "A").toUpperCase();
 
@@ -172,7 +189,7 @@ export default function SettingsPage() {
                 <span className="admin-settings-avatar" aria-hidden="true">{initial}</span>
                 <div className="admin-settings-account-text">
                   <strong>{email || "Administrator"}</strong>
-                  <span>Administrator Ulemika</span>
+                  <span>{roleLabel}</span>
                 </div>
               </div>
               <dl className="admin-dl">
@@ -190,7 +207,7 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <dt>Peran</dt>
-                  <dd>Administrator Ulemika</dd>
+                  <dd>{roleLabel}</dd>
                 </div>
               </dl>
             </>

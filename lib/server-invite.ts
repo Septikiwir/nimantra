@@ -1,18 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { escapeIlike, type InviteAccountInput } from "./admin-main.ts";
+import {
+  escapeIlike,
+  type CreateDirectUserInput,
+  type InviteAccountInput,
+} from "./admin-main.ts";
 
 /**
- * Undang akun manual / dari leads (Tahap 6). Email undangan dikirim
- * Supabase Auth (service role); baris accounts dibuat member
- * pending_onboarding dengan profil dari lead. Kata sandi tidak pernah
- * dibuat/diketahui admin utama; penerima mengatur kata sandi sendiri
- * lewat tautan undangan.
- *
- * Keamanan urutan: skema diperiksa SEBELUM email dikirim, lead diklaim
- * atomik untuk satu email, retry dengan kunci idempotensi yang sama
- * mengembalikan hasil lama, auth user yatim dari kegagalan sebelumnya
- * dipulihkan menjadi baris akun, dan akun pending hasil undangan bisa
- * dikirim ulang undangannya.
+ * Undang akun manual / dari leads (Tahap 6) maupun pembuatan akun
+ * langsung oleh admin utama (Tahap 8, termasuk role Admin Website).
+ * Email undangan dikirim Supabase Auth (service role); pembuatan langsung
+ * memakai auth.admin.createUser sehingga akun langsung aktif tanpa
+ * menunggu email konfirmasi. Kata sandi tidak pernah disimpan atau
+ * dicatat di audit log.
  */
 
 export type InviteResult =
@@ -26,6 +25,9 @@ export type InviteResult =
     }
   | { ok: false; status: number; error: string };
 
+export const WEBSITE_ADMIN_SQL_HINT =
+  "Role Admin Website belum aktif di database. Jalankan supabase/stage8_website_admin_role.sql di Supabase SQL Editor terlebih dahulu.";
+
 const SITE_URL = "https://nimantra.vercel.app";
 
 async function auditInvite(
@@ -33,7 +35,7 @@ async function auditInvite(
   actorId: string,
   accountId: string,
   action: string,
-  input: InviteAccountInput,
+  input: Pick<InviteAccountInput, "email" | "role" | "accountKind" | "reason" | "idempotencyKey">,
   leadId: string | null
 ): Promise<boolean> {
   const { error } = await supabase.from("account_audit_log").insert([
@@ -41,7 +43,12 @@ async function auditInvite(
       actor_id: actorId,
       account_id: accountId,
       action,
-      after: { email: input.email, account_kind: input.accountKind, lead_id: leadId },
+      after: {
+        email: input.email,
+        role: input.role,
+        account_kind: input.accountKind,
+        lead_id: leadId,
+      },
       reason: input.reason,
       idempotency_key: input.idempotencyKey,
     },
@@ -275,26 +282,30 @@ export async function inviteAccount(
     }
   }
 
+  const isStaffRole = input.role !== "member";
   const now = new Date().toISOString();
   const { error: insertError } = await supabase.from("accounts").insert([
     {
       user_id: accountId,
       email: input.email,
       display_name: displayName.slice(0, 80),
-      account_kind: input.accountKind,
-      role: "member",
-      status: "pending_onboarding",
+      account_kind: isStaffRole ? null : input.accountKind,
+      role: input.role,
+      status: isStaffRole ? "active" : "pending_onboarding",
       whatsapp,
       business_name: businessName,
       service_city: serviceCity,
       auth_provider: "email",
-      trial_state: "available",
+      trial_state: isStaffRole ? "revoked" : "available",
       source_lead_id: leadId,
       invited_by: actorId,
       invited_at: now,
       updated_at: now,
     },
   ]);
+  if (insertError && insertError.code === "23514" && input.role === "website_admin") {
+    return { ok: false, status: 503, error: WEBSITE_ADMIN_SQL_HINT };
+  }
   if (insertError && insertError.code !== "23505") {
     console.error("[admin-invite] account insert failed:", insertError.message);
     return {
@@ -310,7 +321,10 @@ export async function inviteAccount(
     await supabase
       .from("accounts")
       .update({
-        account_kind: input.accountKind,
+        account_kind: isStaffRole ? null : input.accountKind,
+        role: input.role,
+        status: isStaffRole ? "active" : "pending_onboarding",
+        trial_state: isStaffRole ? "revoked" : "available",
         whatsapp,
         business_name: businessName,
         service_city: serviceCity,
@@ -338,6 +352,150 @@ export async function inviteAccount(
     email: input.email,
     invited: true,
     existing: false,
+    idempotentReplay: false,
+  };
+}
+
+export type CreateDirectResult =
+  | {
+      ok: true;
+      accountId: string;
+      email: string;
+      role: CreateDirectUserInput["role"];
+      idempotentReplay: boolean;
+    }
+  | { ok: false; status: number; error: string };
+
+/**
+ * Buat akun langsung dengan email + kata sandi dari /admin/users
+ * (untuk staf seperti Admin Website/Operator maupun member). Akun non-member
+ * langsung active tanpa onboarding member; kata sandi tidak disimpan atau
+ * dicatat di audit log.
+ */
+export async function createDirectAccount(
+  supabase: SupabaseClient,
+  actorId: string,
+  input: CreateDirectUserInput
+): Promise<CreateDirectResult> {
+  const { data: replay } = await supabase
+    .from("account_audit_log")
+    .select("account_id")
+    .eq("idempotency_key", input.idempotencyKey)
+    .maybeSingle();
+  if (replay?.account_id) {
+    return {
+      ok: true,
+      accountId: String(replay.account_id),
+      email: input.email,
+      role: input.role,
+      idempotentReplay: true,
+    };
+  }
+
+  const preflight = await supabase
+    .from("accounts")
+    .select("user_id, source_lead_id, invited_by, invited_at")
+    .limit(1);
+  if (preflight.error) {
+    return {
+      ok: false,
+      status: 503,
+      error:
+        "Fitur kelola akun belum lengkap. Jalankan supabase/admin_main_stage6.sql di Supabase SQL Editor terlebih dahulu.",
+    };
+  }
+
+  const { data: existing, error: existingError } = await supabase
+    .from("accounts")
+    .select("user_id, email")
+    .ilike("email", escapeIlike(input.email))
+    .maybeSingle();
+  if (existingError) {
+    console.error("[admin-create-user] account lookup failed:", existingError.message);
+    return { ok: false, status: 500, error: "Gagal memeriksa akun" };
+  }
+  if (existing) {
+    return {
+      ok: false,
+      status: 409,
+      error:
+        "Email ini sudah terdaftar sebagai akun. Ubah role lewat tombol Detail di daftar pengguna.",
+    };
+  }
+
+  const { data: created, error: createError } =
+    await supabase.auth.admin.createUser({
+      email: input.email,
+      password: input.password,
+      email_confirm: true,
+      user_metadata: {
+        full_name: input.displayName,
+        created_by_admin: true,
+      },
+    });
+  const accountId = created?.user?.id ?? null;
+  if (createError || !accountId) {
+    const message = createError?.message || "";
+    if (/already|registered|exists/i.test(message)) {
+      return {
+        ok: false,
+        status: 409,
+        error:
+          "Email sudah ada di Supabase Auth (belum punya profil akun). Gunakan fitur Kirim Undangan Email agar akun dipulihkan.",
+      };
+    }
+    console.error("[admin-create-user] auth create failed:", message);
+    return { ok: false, status: 500, error: "Gagal membuat akun pengguna baru" };
+  }
+
+  const isStaffRole = input.role !== "member";
+  const now = new Date().toISOString();
+  const { error: insertError } = await supabase.from("accounts").insert([
+    {
+      user_id: accountId,
+      email: input.email,
+      display_name: input.displayName.slice(0, 80),
+      account_kind: isStaffRole ? null : input.accountKind,
+      role: input.role,
+      status: isStaffRole ? "active" : "pending_onboarding",
+      auth_provider: "email",
+      trial_state: isStaffRole ? "revoked" : "available",
+      invited_by: actorId,
+      invited_at: now,
+      updated_at: now,
+    },
+  ]);
+
+  if (insertError) {
+    // Roll back Auth user baru bila insert DB ditolak (mis. constraint role lama).
+    await supabase.auth.admin.deleteUser(accountId).catch(() => {});
+    if (insertError.code === "23514" && input.role === "website_admin") {
+      return { ok: false, status: 503, error: WEBSITE_ADMIN_SQL_HINT };
+    }
+    console.error("[admin-create-user] account insert failed:", insertError.message);
+    return { ok: false, status: 500, error: "Gagal menyimpan profil akun baru" };
+  }
+
+  await auditInvite(
+    supabase,
+    actorId,
+    accountId,
+    "account_created_direct",
+    {
+      email: input.email,
+      role: input.role,
+      accountKind: isStaffRole ? null : input.accountKind,
+      reason: input.reason,
+      idempotencyKey: input.idempotencyKey,
+    },
+    null
+  );
+
+  return {
+    ok: true,
+    accountId,
+    email: input.email,
+    role: input.role,
     idempotentReplay: false,
   };
 }

@@ -8,7 +8,7 @@ export type ClientAccount = {
   email: string;
   displayName: string;
   accountKind: "personal" | "vendor" | null;
-  role: "super_admin" | "operator" | "member";
+  role: "super_admin" | "operator" | "website_admin" | "member";
   status: "pending_onboarding" | "pending_payment" | "active" | "suspended";
   trialState: string;
   currentPlanCode: string | null;

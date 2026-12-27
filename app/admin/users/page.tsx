@@ -5,6 +5,7 @@ import { authHeaders } from "@/lib/client-auth";
 import {
   PERSONAL_PACKAGES,
   VENDOR_PLANS,
+  type AccountRole,
   type PersonalPackageCode,
   type VendorPlanCode,
 } from "@/lib/plans";
@@ -159,6 +160,13 @@ type TrialAlert = {
   whatsapp: string | null;
 };
 
+function roleDisplayLabel(role: string): string {
+  if (role === "super_admin") return "Admin Utama";
+  if (role === "website_admin") return "Admin Website";
+  if (role === "operator") return "Operator";
+  return "Member";
+}
+
 function formatRupiah(value: number): string {
   return `Rp ${value.toLocaleString("id-ID")}`;
 }
@@ -220,6 +228,10 @@ export default function AdminUsersPage() {
   const [grantPackageReason, setGrantPackageReason] = useState("");
   const [trialDays, setTrialDays] = useState("7");
   const [notes, setNotes] = useState("");
+  const [createMode, setCreateMode] = useState<"direct" | "invite">("direct");
+  const [createRole, setCreateRole] = useState<AccountRole>("website_admin");
+  const [createPassword, setCreatePassword] = useState("");
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteKind, setInviteKind] = useState<"personal" | "vendor">("vendor");
   const [inviteName, setInviteName] = useState("");
@@ -516,41 +528,129 @@ export default function AdminUsersPage() {
       )}
 
       <div className="admin-card" style={{ marginBottom: 20 }}>
-        <strong>Undang akun manual</strong>
-        <p className="admin-p" style={{ marginTop: 4 }}>
-          Email undangan dikirim Supabase Auth; akun dibuat member dan
-          menyelesaikan onboarding sendiri. Kata sandi tidak diketahui admin.
-        </p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
-          <input className="admin-input" style={{ flex: "1 1 220px" }} type="email"
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <div>
+            <strong>Buat atau Undang Pengguna Baru</strong>
+            <p className="admin-p" style={{ marginTop: 4 }}>
+              {createMode === "direct"
+                ? "Buat akun baru langsung aktif dengan email dan kata sandi (cocok untuk Admin Website atau Operator tanpa perlu tunggu email konfirmasi)."
+                : "Email undangan dikirim Supabase Auth dan penerima mengatur kata sandi sendiri."}
+            </p>
+          </div>
+          <div style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }} role="tablist" aria-label="Mode pembuatan pengguna">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={createMode === "direct"}
+              className={`admin-btn ${createMode === "direct" ? "admin-btn-primary" : "admin-btn-ghost"}`}
+              style={{ minHeight: 40 }}
+              onClick={() => setCreateMode("direct")}
+            >
+              Buat Akun Langsung
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={createMode === "invite"}
+              className={`admin-btn ${createMode === "invite" ? "admin-btn-primary" : "admin-btn-ghost"}`}
+              style={{ minHeight: 40 }}
+              onClick={() => setCreateMode("invite")}
+            >
+              Kirim Undangan Email
+            </button>
+          </div>
+        </div>
+        {createRole === "website_admin" && (
+          <p className="admin-p" style={{ marginTop: 8, padding: "8px 12px", borderRadius: 10, background: "#eef4ff", color: "#0139a8" }}>
+            Role <strong>Admin Website</strong> hanya bisa mengakses menu <strong>Promo</strong> dan{" "}
+            <strong>Konten Website</strong> (Landing, Katalog, Vendor, Blog, About, Contact). Tidak bisa
+            membuka undangan klien, pengguna, order, maupun leads.
+          </p>
+        )}
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12, alignItems: "center" }}>
+          <input className="admin-input" style={{ flex: "1 1 210px" }} type="email"
             placeholder="Email tujuan" aria-label="Email tujuan" value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)} />
-          <input className="admin-input" style={{ flex: "1 1 180px" }}
-            placeholder="Nama (boleh kosong)" aria-label="Nama (boleh kosong)" value={inviteName}
+          <input className="admin-input" style={{ flex: "1 1 160px" }}
+            placeholder="Nama lengkap" aria-label="Nama lengkap" value={inviteName}
             onChange={(e) => setInviteName(e.target.value)} />
-          <select className="admin-input" style={{ width: "auto" }} value={inviteKind} aria-label="Jenis akun undangan"
-            onChange={(e) => setInviteKind(e.target.value as "personal" | "vendor")}>
-            <option value="vendor">Vendor</option>
-            <option value="personal">Pribadi</option>
+          <select className="admin-input" style={{ width: "auto" }} value={createRole} aria-label="Role akun baru"
+            onChange={(e) => setCreateRole(e.target.value as AccountRole)}>
+            <option value="website_admin">Admin Website (Promo &amp; Konten)</option>
+            <option value="operator">Operator (Support Undangan)</option>
+            <option value="super_admin">Admin Utama (Akses Penuh)</option>
+            <option value="member">Member (Vendor / Pribadi)</option>
           </select>
-          <input className="admin-input" style={{ flex: "1 1 220px" }}
-            placeholder="Alasan undangan (wajib)" aria-label="Alasan undangan (wajib)" value={inviteReason}
+          {createRole === "member" && (
+            <select className="admin-input" style={{ width: "auto" }} value={inviteKind} aria-label="Jenis akun undangan"
+              onChange={(e) => setInviteKind(e.target.value as "personal" | "vendor")}>
+              <option value="vendor">Vendor</option>
+              <option value="personal">Pribadi</option>
+            </select>
+          )}
+          {createMode === "direct" && (
+            <div style={{ display: "flex", gap: 6, flex: "1 1 230px" }}>
+              <input
+                className="admin-input"
+                type={showCreatePassword ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder="Kata sandi (min. 8, huruf+angka)"
+                aria-label="Kata sandi pengguna baru"
+                value={createPassword}
+                onChange={(e) => setCreatePassword(e.target.value)}
+              />
+              <button
+                type="button"
+                className="admin-btn admin-btn-ghost"
+                style={{ minHeight: 44, whiteSpace: "nowrap" }}
+                onClick={() => setShowCreatePassword((v) => !v)}
+              >
+                {showCreatePassword ? "Tutup" : "Lihat"}
+              </button>
+            </div>
+          )}
+          <input className="admin-input" style={{ flex: "1 1 200px" }}
+            placeholder="Alasan pembuatan akun (wajib)" aria-label="Alasan pembuatan akun (wajib)" value={inviteReason}
             onChange={(e) => setInviteReason(e.target.value)} />
           <button className="admin-btn admin-btn-primary" disabled={busy !== null}
-            onClick={() => act("invite", async () => {
-              const intent = `invite:${inviteEmail}:${inviteKind}`;
-              const payload = await postJson("/api/admin/users/invite", {
-                email: inviteEmail, accountKind: inviteKind,
-                displayName: inviteName, reason: inviteReason,
-                idempotencyKey: keyFor(intent),
-              });
-              delete actionKeys.current[intent];
-              setInviteEmail(""); setInviteName(""); setInviteReason("");
-              return payload.existing
-                ? "Email sudah punya akun, tidak diundang ulang."
-                : "Undangan akun terkirim ke email tujuan.";
-            })}>
-            Kirim Undangan
+            onClick={() => {
+              if (createMode === "direct") {
+                void act("create-user", async () => {
+                  const intent = `create:${inviteEmail}:${createRole}:${createRole === "member" ? inviteKind : "staff"}`;
+                  await postJson("/api/admin/users/create", {
+                    email: inviteEmail,
+                    role: createRole,
+                    accountKind: createRole === "member" ? inviteKind : null,
+                    displayName: inviteName,
+                    password: createPassword,
+                    reason: inviteReason,
+                    idempotencyKey: keyFor(intent),
+                  });
+                  delete actionKeys.current[intent];
+                  setInviteEmail(""); setInviteName(""); setCreatePassword(""); setInviteReason("");
+                  setShowCreatePassword(false);
+                  return `Akun ${roleDisplayLabel(createRole)} berhasil dibuat dan langsung aktif.`;
+                });
+              } else {
+                void act("invite", async () => {
+                  const intent = `invite:${inviteEmail}:${createRole}:${createRole === "member" ? inviteKind : "staff"}`;
+                  const payload = await postJson("/api/admin/users/invite", {
+                    email: inviteEmail,
+                    role: createRole,
+                    accountKind: createRole === "member" ? inviteKind : null,
+                    displayName: inviteName,
+                    reason: inviteReason,
+                    idempotencyKey: keyFor(intent),
+                  });
+                  delete actionKeys.current[intent];
+                  setInviteEmail(""); setInviteName(""); setInviteReason("");
+                  return payload.existing
+                    ? "Email sudah punya akun, tidak diundang ulang."
+                    : `Undangan akun (${roleDisplayLabel(createRole)}) terkirim ke email tujuan.`;
+                });
+              }
+            }}>
+            {createMode === "direct" ? "Buat Pengguna" : "Kirim Undangan"}
           </button>
         </div>
       </div>
@@ -575,8 +675,9 @@ export default function AdminUsersPage() {
           <select className="admin-input" style={{ width: "auto" }} value={role} aria-label="Filter role akun" onChange={(e) => { setRole(e.target.value); setPage(1); }}>
             <option value="all">Semua role</option>
             <option value="member">Member</option>
-            <option value="super_admin">Admin utama</option>
+            <option value="website_admin">Admin Website</option>
             <option value="operator">Operator</option>
+            <option value="super_admin">Admin Utama</option>
           </select>
           <select className="admin-input" style={{ width: "auto" }} value={trial} aria-label="Filter trial akun" onChange={(e) => { setTrial(e.target.value); setPage(1); }}>
             <option value="all">Semua trial</option>
@@ -634,7 +735,7 @@ export default function AdminUsersPage() {
                     <div className="admin-p">{user.email}</div>
                     <div className="admin-p">daftar {formatDate(user.createdAt)}</div>
                   </td>
-                  <td>{user.accountKind || "—"} / {user.role}</td>
+                  <td>{user.accountKind ? `${user.accountKind} / ${roleDisplayLabel(user.role)}` : roleDisplayLabel(user.role)}</td>
                   <td>{user.status}</td>
                   <td>{user.currentPlanCode || `trial: ${user.trialState}`}</td>
                   <td>{user.accountKind === "vendor" ? user.creditBalance : "—"}</td>
@@ -670,8 +771,8 @@ export default function AdminUsersPage() {
         <div className="admin-card">
           <strong>{detail.user.businessName || detail.user.displayName || detail.user.email}</strong>
           <p className="admin-p" style={{ marginTop: 6 }}>
-            {detail.user.email} · {detail.user.accountKind || "jenis belum dipilih"} ·{" "}
-            {detail.user.role} · {detail.user.status} · trial {detail.user.trialState}
+            {detail.user.email} · {detail.user.accountKind || "akun internal"} ·{" "}
+            {roleDisplayLabel(detail.user.role)} · {detail.user.status} · trial {detail.user.trialState}
             {detail.trialInvitation
               ? ` · undangan trial /${detail.trialInvitation.slug} s.d. ${formatDateTime(detail.trialInvitation.expiresAt)}`
               : ""}
@@ -872,10 +973,28 @@ export default function AdminUsersPage() {
                 if (!reason) return;
                 void act("role-operator", async () => {
                   await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "set_role", value: next, reason });
-                  return `Role diubah menjadi ${next}.`;
+                  return `Role diubah menjadi ${roleDisplayLabel(next)}.`;
                 });
               }}>
               {detail.user.role === "operator" ? "Turunkan Operator ke Member" : "Jadikan Operator"}
+            </button>
+            <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
+              onClick={() => {
+                const next = detail.user.role === "website_admin" ? "member" : "website_admin";
+                const reason = confirmReason(
+                  next === "website_admin"
+                    ? "Jadikan Admin Website? Ia hanya bisa mengakses dan mengatur Promo serta Konten Website (Landing, Katalog, Vendor, Blog, About, Contact)."
+                    : "Turunkan Admin Website ini menjadi member?"
+                );
+                if (!reason) return;
+                void act("role-website-admin", async () => {
+                  await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "set_role", value: next, reason });
+                  return `Role diubah menjadi ${roleDisplayLabel(next)}.`;
+                });
+              }}>
+              {detail.user.role === "website_admin"
+                ? "Turunkan Admin Website ke Member"
+                : "Jadikan Admin Website"}
             </button>
             {detail.user.role === "member" && (
               <button className="admin-btn admin-btn-ghost" disabled={busy !== null}

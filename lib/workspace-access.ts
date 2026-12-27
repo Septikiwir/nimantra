@@ -234,6 +234,64 @@ export function operatorCanSeePath(path: string): boolean {
   return false;
 }
 
+/**
+ * Admin Website Ulemika: hanya mengelola Promo dan Konten Website (CMS
+ * beserta upload gambar blog). Semua modul operasional klien/pengguna
+ * dan keuangan ditolak penuh oleh server.
+ */
+export const WEBSITE_ADMIN_PERMISSIONS = [
+  "cms:read",
+  "cms:write",
+  "promo:read",
+  "promo:write",
+  "blog:upload",
+] as const;
+export type WebsiteAdminPermission = (typeof WEBSITE_ADMIN_PERMISSIONS)[number];
+
+export const WEBSITE_ADMIN_DENIED = [
+  "dashboard:read",
+  "invitation:read",
+  "invitation:create",
+  "invitation:edit",
+  "invitation:delete",
+  "upload:invitation",
+  "upload:branding",
+  "guests:read",
+  "guests:moderate",
+  "share:read",
+  "share:write",
+  "analytics:read",
+  "leads:read",
+  "leads:write",
+  "users:read",
+  "account_export",
+  "role_change",
+  "plan_change",
+  "credit_change",
+  "package_change",
+  "orders:read",
+  "order_confirm",
+  "order_refund",
+  "checkout",
+  "suspend",
+  "whatsapp_claim_release",
+  "impersonation",
+  "storage_reconcile",
+] as const;
+
+export function websiteAdminCan(permission: string): boolean {
+  return (WEBSITE_ADMIN_PERMISSIONS as readonly string[]).includes(permission);
+}
+
+/** Path admin yang boleh dibuka Admin Website. */
+export function websiteAdminCanSeePath(path: string): boolean {
+  const pathname = path.split(/[?#]/, 1)[0] || path;
+  if (pathname === "/admin/promo" || pathname.startsWith("/admin/promo/")) return true;
+  if (pathname === "/admin/landing" || pathname.startsWith("/admin/landing/")) return true;
+  if (pathname === "/admin/settings" || pathname.startsWith("/admin/settings/")) return true;
+  return false;
+}
+
 /** Impersonasi: maks 15 menit, baca-saja mutlak. */
 export const IMPERSONATION_MAX_MINUTES = 15;
 export const IMPERSONATION_HEADER = "x-nimantra-impersonation";

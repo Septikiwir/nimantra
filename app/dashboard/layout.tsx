@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { destinationForRole } from "@/lib/dashboard-routes";
 import {
   fetchAccountOverview,
   invalidateAccountCache,
@@ -95,7 +96,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         if (!active) return;
         const next = overview.account;
         if (next.role !== "member") {
-          router.replace("/admin");
+          router.replace(destinationForRole(next.role, next.status));
           return;
         }
         if (next.status === "pending_onboarding") {

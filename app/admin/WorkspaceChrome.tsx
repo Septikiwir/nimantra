@@ -25,6 +25,7 @@ type WorkspaceOption = {
 
 function roleLabel(role: string): string {
   if (role === "super_admin") return "Admin utama";
+  if (role === "website_admin") return "Admin website";
   if (role === "operator") return "Operator";
   return TEAM_ROLE_LABEL[role as TeamRole] || role;
 }
