@@ -168,6 +168,8 @@ export interface PortalInvitationRecord {
   templateVersion: string | null;
   entitlementType: string | null;
   religion: ReligionKey | null;
+  brideName: string;
+  groomName: string;
   coupleNames: string;
   expectedPin: string | null;
 }
@@ -196,10 +198,10 @@ export async function loadPortalInvitationBySlug(
     event?: { date?: string; displayDate?: string };
     media?: { religion?: unknown };
   };
+  const brideName = content.couple?.bride?.shortName?.trim() || "";
+  const groomName = content.couple?.groom?.shortName?.trim() || "";
   const coupleNames =
-    [content.couple?.bride?.shortName, content.couple?.groom?.shortName]
-      .filter(Boolean)
-      .join(" & ") || row.slug;
+    [brideName, groomName].filter(Boolean).join(" & ") || row.slug;
   const expectedPin = deriveWeddingPinFromDate(content.event?.date);
   return {
     ok: true,
@@ -209,6 +211,8 @@ export async function loadPortalInvitationBySlug(
       templateVersion: (row.template_version as string | null) ?? null,
       entitlementType: (row.entitlement_type as string | null) ?? null,
       religion: isReligionKey(content.media?.religion) ? content.media.religion : null,
+      brideName,
+      groomName,
       coupleNames,
       expectedPin,
     },

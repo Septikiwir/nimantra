@@ -14,6 +14,7 @@ import {
   DEFAULT_SHARE_TEMPLATE,
   defaultShareTemplateForReligion,
   renderShareMessage,
+  sharePresetOptions,
 } from "../lib/share.ts";
 
 const SIX_OFFICIAL_RELIGIONS: ReligionKey[] = [
@@ -142,13 +143,19 @@ test("withInvitationDefaults meneruskan religion, coverEyebrow, dan judul akad/r
   assert.equal(defaulted.event.resepsi.title, "Resepsi Keluarga");
 });
 
-test("defaultShareTemplateForReligion & renderShareMessage menyesuaikan 6 agama", () => {
+test("defaultShareTemplateForReligion, sharePresetOptions & renderShareMessage menyesuaikan 6 agama", () => {
   assert.equal(defaultShareTemplateForReligion(null), DEFAULT_SHARE_TEMPLATE);
   for (const rel of ["kristen", "katolik", "hindu", "buddha", "khonghucu", "universal"]) {
     const tpl = defaultShareTemplateForReligion(rel);
     const preset = getReligionPreset(rel)!;
     assert.ok(tpl.includes(preset.greeting), `${rel} template share harus memuat salam`);
-    assert.ok(tpl.includes("{nama}") && tpl.includes("{mempelai}") && tpl.includes("{link}"));
+    assert.ok(
+      tpl.includes("[tamu]") &&
+        tpl.includes("[mempelai_1]") &&
+        tpl.includes("[mempelai_2]") &&
+        tpl.includes("[link]"),
+      `${rel} template share wajib memakai variabel [tamu], [mempelai_1], [mempelai_2], [link]`
+    );
     assert.ok(!/Assalam|Allah SWT/i.test(tpl), `${rel} share default tidak boleh berisi frasa Islam`);
     const rendered = renderShareMessage("", {
       nama: "Budi",
@@ -157,6 +164,39 @@ test("defaultShareTemplateForReligion & renderShareMessage menyesuaikan 6 agama"
     }, rel);
     assert.ok(rendered.includes(preset.greeting));
     assert.ok(rendered.includes("Budi"));
+    assert.ok(rendered.includes("Maria") && rendered.includes("Yohanes"));
+    assert.ok(rendered.includes("https://ulemika.id/maria-yohanes/kapel-putih?to=Budi"));
+  }
+
+  // Kompatibilitas template lama {nama}/{mempelai}/{link} + override [mempelai_1]/[mempelai_2]
+  const legacyRendered = renderShareMessage(
+    "Halo {nama}, dari {mempelai} -> {link}",
+    {
+      nama: "Bram",
+      mempelai: "Hanif & Fizah",
+      mempelai1: "Hanif",
+      mempelai2: "Fizah",
+      link: "https://ulemika.id/hanif-fizah?to=Bram",
+    }
+  );
+  assert.equal(
+    legacyRendered,
+    "Halo Bram, dari Hanif & Fizah -> https://ulemika.id/hanif-fizah?to=Bram"
+  );
+
+  // Daftar preset UI berisi Default, 6 agama, Formal, dan English dengan variabel lengkap
+  const presets = sharePresetOptions("islam");
+  assert.equal(presets.length, 9);
+  for (const requiredKey of ["default", "islam", "kristen", "katolik", "hindu", "buddha", "khonghucu", "formal", "english"]) {
+    const item = presets.find((p) => p.key === requiredKey);
+    assert.ok(item, `Preset ${requiredKey} harus tersedia`);
+    assert.ok(
+      item.template.includes("[tamu]") &&
+        item.template.includes("[mempelai_1]") &&
+        item.template.includes("[mempelai_2]") &&
+        item.template.includes("[link]"),
+      `Preset ${requiredKey} wajib memuat seluruh chip variabel`
+    );
   }
 });
 

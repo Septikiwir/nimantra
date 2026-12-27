@@ -154,7 +154,32 @@ test("slug 'tamu' dicadangkan, proxy tamu.* terkonfigurasi, dan form admin memas
   const authApi = readFileSync("app/api/tamu/auth/route.ts", "utf8");
   assert.ok(authApi.includes("httpOnly: true"));
   assert.ok(authApi.includes("enforcePortalPinRateLimit"));
+  assert.ok(authApi.includes("brideName") && authApi.includes("groomName"));
 
   const sharePanel = readFileSync("app/admin/guests/[slug]/SharePanel.tsx", "utf8");
   assert.ok(sharePanel.includes("mainOriginFromOrigin"));
+});
+
+test("Portal Pengantin memakai styling homepage Ulemika, Hasil Generate, dan modal Template pesan", () => {
+  const portalClient = readFileSync("app/tamu/GuestPortalClient.tsx", "utf8");
+  const portalCss = readFileSync("app/tamu/tamu.module.css", "utf8");
+
+  assert.ok(portalClient.includes("./tamu.module.css"));
+  assert.ok(portalClient.includes("@/lib/display-fonts"));
+  assert.ok(portalClient.includes("sharePresetOptions"));
+  for (const token of ["[tamu]", "[mempelai_1]", "[mempelai_2]", "[link]"]) {
+    assert.ok(portalClient.includes(token), `Portal client wajib memiliki chip variabel ${token}`);
+  }
+  assert.ok(portalClient.includes("Hasil Generate"));
+  assert.ok(portalClient.includes("Kirim Undangan via WhatsApp"));
+  assert.ok(portalClient.includes("Bagikan ke Media Sosial Lainnya"));
+  assert.ok(portalClient.includes("Daftar Tamu Tersimpan"));
+  assert.ok(portalClient.includes("Reset default"));
+  assert.ok(portalClient.includes("Terapkan"));
+
+  // Token warna dan font homepage Ulemika hadir di CSS modul portal
+  assert.ok(portalCss.includes("#f7f5f2"));
+  assert.ok(portalCss.includes("#0156fc"));
+  assert.ok(portalCss.includes("--font-fraunces"));
+  assert.ok(portalCss.includes("--font-plus-jakarta-sans"));
 });

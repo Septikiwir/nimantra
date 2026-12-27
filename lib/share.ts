@@ -20,10 +20,10 @@ function buildShareTemplate(opts: {
 }): string {
   return (
     `${opts.greeting}\n\n` +
-    "Kepada Yth. Bapak/Ibu/Saudara/i {nama}\n\n" +
+    "Kepada Yth. Bapak/Ibu/Saudara/i [tamu]\n\n" +
     `${opts.openingLine} kami mengundang Bapak/Ibu/Saudara/i ` +
-    "untuk menghadiri acara pernikahan kami, {mempelai}.\n\n" +
-    "Undangan digital kami dapat dibuka melalui tautan berikut:\n{link}\n\n" +
+    "untuk menghadiri acara pernikahan kami, [mempelai_1] & [mempelai_2].\n\n" +
+    "Undangan digital kami dapat dibuka melalui tautan berikut:\n[link]\n\n" +
     "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila " +
     "Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.\n\n" +
     opts.closingGreeting
@@ -45,6 +45,89 @@ export function defaultShareTemplateForReligion(religion?: string | null): strin
     openingLine: preset.shareOpeningLine,
     closingGreeting: preset.closingGreeting,
   });
+}
+
+export interface ShareMessagePresetOption {
+  key: string;
+  labelId: string;
+  labelEn: string;
+  template: string;
+}
+
+export const FORMAL_SHARE_TEMPLATE = buildShareTemplate({
+  greeting: "Salam Sejahtera.",
+  openingLine: "Dengan penuh rasa hormat dan syukur,",
+  closingGreeting: "Atas perhatian dan kehadirannya, kami ucapkan terima kasih.",
+});
+
+export const ENGLISH_SHARE_TEMPLATE =
+  "Dear [tamu],\n\n" +
+  "With joyful hearts, we warmly invite you to celebrate the wedding of [mempelai_1] & [mempelai_2].\n\n" +
+  "Please open your personalized digital invitation via the link below:\n[link]\n\n" +
+  "Your presence and warm wishes would truly mean the world to us.\n\n" +
+  "With love,\n[mempelai_1] & [mempelai_2]";
+
+export function sharePresetOptions(
+  invitationReligion?: string | null
+): ShareMessagePresetOption[] {
+  const defaultTemplate = defaultShareTemplateForReligion(invitationReligion);
+  const relLabel = getReligionPreset(invitationReligion)?.label;
+  return [
+    {
+      key: "default",
+      labelId: relLabel ? `Default (${relLabel})` : "Default",
+      labelEn: relLabel ? `Default (${relLabel})` : "Default",
+      template: defaultTemplate,
+    },
+    {
+      key: "islam",
+      labelId: "Islam (Muslim)",
+      labelEn: "Islam (Muslim)",
+      template: defaultShareTemplateForReligion("islam"),
+    },
+    {
+      key: "kristen",
+      labelId: "Kristen Protestan",
+      labelEn: "Protestant Christian",
+      template: defaultShareTemplateForReligion("kristen"),
+    },
+    {
+      key: "katolik",
+      labelId: "Katolik",
+      labelEn: "Catholic",
+      template: defaultShareTemplateForReligion("katolik"),
+    },
+    {
+      key: "hindu",
+      labelId: "Hindu",
+      labelEn: "Hindu",
+      template: defaultShareTemplateForReligion("hindu"),
+    },
+    {
+      key: "buddha",
+      labelId: "Buddha",
+      labelEn: "Buddhist",
+      template: defaultShareTemplateForReligion("buddha"),
+    },
+    {
+      key: "khonghucu",
+      labelId: "Konghucu",
+      labelEn: "Confucian",
+      template: defaultShareTemplateForReligion("khonghucu"),
+    },
+    {
+      key: "formal",
+      labelId: "Formal (Netral Indonesia)",
+      labelEn: "Formal (Indonesian)",
+      template: FORMAL_SHARE_TEMPLATE,
+    },
+    {
+      key: "english",
+      labelId: "English",
+      labelEn: "English",
+      template: ENGLISH_SHARE_TEMPLATE,
+    },
+  ];
 }
 
 /** Nama tamu dibersihkan: spasi rapi, tanpa karakter kontrol, maks 80. */
@@ -103,20 +186,50 @@ export function personalizedLink(
  * {mempelai} diganti; bila template tidak memuat {link}, link tetap
  * ditambahkan di akhir agar kiriman tidak pernah kehilangan tautan.
  */
+function splitCoupleNames(coupleNames: string): [string, string] {
+  const parts = coupleNames
+    .split(/\s*(?:&|dan)\s*/i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return [parts[0] || coupleNames, parts[1] || parts[0] || coupleNames];
+}
+
+/**
+ * Teks kiriman dari template member/pengantin. Mendukung placeholder
+ * `[tamu]` / `{nama}`, `[mempelai_1]`, `[mempelai_2]`, `[mempelai]` /
+ * `{mempelai}`, serta `[link]` / `{link}`. Bila belum memuat tautan,
+ * link tetap ditambahkan di akhir.
+ */
 export function renderShareMessage(
   template: string,
-  values: { nama: string; link: string; mempelai: string },
+  values: {
+    nama: string;
+    link: string;
+    mempelai: string;
+    mempelai1?: string;
+    mempelai2?: string;
+  },
   religion?: string | null
 ): string {
   const source = (template || defaultShareTemplateForReligion(religion)).slice(
     0,
     SHARE_TEMPLATE_MAX
   );
+  const [fallback1, fallback2] = splitCoupleNames(values.mempelai);
+  const m1 = (values.mempelai1 || "").trim() || fallback1;
+  const m2 = (values.mempelai2 || "").trim() || fallback2;
   let message = source
     .replaceAll("{nama}", values.nama)
+    .replaceAll("[tamu]", values.nama)
+    .replaceAll("{mempelai_1}", m1)
+    .replaceAll("[mempelai_1]", m1)
+    .replaceAll("{mempelai_2}", m2)
+    .replaceAll("[mempelai_2]", m2)
     .replaceAll("{mempelai}", values.mempelai)
-    .replaceAll("{link}", values.link);
-  if (!source.includes("{link}")) {
+    .replaceAll("[mempelai]", values.mempelai)
+    .replaceAll("{link}", values.link)
+    .replaceAll("[link]", values.link);
+  if (!source.includes("{link}") && !source.includes("[link]")) {
     message = `${message.trim()}\n\n${values.link}`;
   }
   return message;
