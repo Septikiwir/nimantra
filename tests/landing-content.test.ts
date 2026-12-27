@@ -30,8 +30,8 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
   assert.equal(d.contact.address, "");
   assert.ok(d.contact.hours.length > 0);
   const text = JSON.stringify(DEFAULT_LANDING_CONTENT).toLowerCase();
-  assert.equal(text.includes("4.000"), false);
-  assert.equal(text.includes("4000"), false);
+  assert.equal(/\b4\.000\b/.test(text), false);
+  assert.equal(/\b4000\b/.test(text), false);
   assert.equal(text.includes("nimara"), false);
   assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 22);
   assert.deepEqual(
@@ -222,4 +222,41 @@ test("kontak resmi konsisten: CMS kosong/lama jatuh ke resmi, nilai CMS lain dip
   assert.equal(custom.contact.whatsapp, "6281200000000");
   assert.equal(custom.contact.instagram, "https://www.instagram.com/contoh.lain");
   assert.equal(custom.contact.tiktok, "https://www.tiktok.com/@contoh.lain");
+});
+
+test("harga katalog per kategori memiliki default yang benar dan dapat diedit lewat CMS", () => {
+  assert.deepEqual(DEFAULT_LANDING_CONTENT.catalogPrices.Minimalis, {
+    price: 99000,
+    compareAt: 124000,
+    discountPercent: 20,
+  });
+  assert.deepEqual(DEFAULT_LANDING_CONTENT.catalogPrices["Sinematik Video"], {
+    price: 249000,
+    compareAt: 415000,
+    discountPercent: 40,
+  });
+
+  const oldDoc = normalizeLandingContent({});
+  assert.deepEqual(oldDoc.catalogPrices, DEFAULT_LANDING_CONTENT.catalogPrices);
+
+  const edited = normalizeLandingContent({
+    catalogPrices: {
+      Minimalis: { price: 89000, compareAt: 119000, discountPercent: 25 },
+      Adat: { price: 159000, compareAt: 0, discountPercent: 150 },
+    },
+  });
+  assert.deepEqual(edited.catalogPrices.Minimalis, {
+    price: 89000,
+    compareAt: 119000,
+    discountPercent: 25,
+  });
+  assert.deepEqual(edited.catalogPrices.Adat, {
+    price: 159000,
+    compareAt: 0,
+    discountPercent: 99,
+  });
+  assert.deepEqual(
+    edited.catalogPrices.Mewah,
+    DEFAULT_LANDING_CONTENT.catalogPrices.Mewah
+  );
 });

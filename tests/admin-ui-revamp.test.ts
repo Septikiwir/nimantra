@@ -112,3 +112,19 @@ test("halaman Konten Website memakai navigasi sidebar tanpa kartu tab ganda, qui
   assert.match(studio, /evaluateArticleSeo/);
   assert.match(css, /\.admin-blog-rail-tabs/);
 });
+
+test("CMS admin hanya menampilkan field aktif dan menyediakan editor harga katalog", () => {
+  const landingCms = readRepoFile("app/admin/landing/page.tsx");
+  const catalogGrid = readRepoFile("app/CatalogGrid.tsx");
+  const landingClient = readRepoFile("app/LandingClient.tsx");
+  const katalogPage = readRepoFile("app/katalog/page.tsx");
+
+  assert.match(landingCms, /landing-catalog-prices/);
+  assert.doesNotMatch(
+    landingCms,
+    /Deskripsi karakter desain|Checklist sebelum chat|Section Vendor di Landing|Fitur Unggulan|Cara Pesan|Testimoni/
+  );
+  assert.match(catalogGrid, /catalogPrices/);
+  assert.match(landingClient, /catalogPrices=\{content\.catalogPrices\}/);
+  assert.match(katalogPage, /catalogPrices=\{content\.catalogPrices\}/);
+});

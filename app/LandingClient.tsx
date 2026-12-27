@@ -207,7 +207,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 </p>
               </div>
 
-              <CatalogGrid templates={catalogTemplates} whatsapp={whatsapp} limit={8} showViewAll />
+              <CatalogGrid templates={catalogTemplates} whatsapp={whatsapp} catalogPrices={content.catalogPrices} limit={8} showViewAll />
             </div>
           </section>
 

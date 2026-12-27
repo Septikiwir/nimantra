@@ -18,10 +18,12 @@ import {
   CATALOG_CATEGORIES,
   formatRupiah,
   getTemplateMeta,
+  isCatalogCategory,
   parseCatalogCategoryQuery,
   templateCatalogPrice,
   templateSupportsNoPhoto,
   templateSupportsPhoto,
+  type CatalogCategoryPrices,
 } from "@/lib/templates";
 import CatalogPreview from "./CatalogPreview";
 import { openWhatsappPanel } from "@/lib/wa-panel";
@@ -56,6 +58,7 @@ const PHOTO_MODE_OPTIONS: { mode: CatalogPhotoMode; label: string }[] = [
 export default function CatalogGrid({
   templates,
   whatsapp,
+  catalogPrices,
   limit,
   initialCategory,
   initialPhotoMode = "with-photo",
@@ -64,6 +67,7 @@ export default function CatalogGrid({
 }: {
   templates: LandingTemplate[];
   whatsapp: string;
+  catalogPrices?: CatalogCategoryPrices;
   limit?: number;
   initialCategory?: string;
   initialPhotoMode?: CatalogPhotoMode;
@@ -194,7 +198,11 @@ export default function CatalogGrid({
         {shown.map((tpl, i) => {
           const meta = getTemplateMeta(tpl.version);
           const category = meta?.category ?? DEFAULT_CATEGORY;
-          const price = templateCatalogPrice(tpl.version);
+          const price =
+            catalogPrices && isCatalogCategory(category)
+              ? catalogPrices[category]
+              : templateCatalogPrice(tpl.version);
+          const hasDiscount = price.discountPercent > 0 && price.compareAt > price.price;
           const badge = tpl.badge && tpl.badge.trim().toLowerCase() !== "contoh" ? tpl.badge : "";
           const canNoPhoto = meta ? templateSupportsNoPhoto(meta) : false;
           const previewNoPhoto = isNoPhoto && canNoPhoto;
@@ -211,9 +219,11 @@ export default function CatalogGrid({
                   version={tpl.version}
                   noPhoto={previewNoPhoto}
                 />
-                <span className={styles.templateDisc} aria-label={`Diskon ${price.discountPercent} persen`}>
-                  DISC. {price.discountPercent}%
-                </span>
+                {hasDiscount && (
+                  <span className={styles.templateDisc} aria-label={`Diskon ${price.discountPercent} persen`}>
+                    DISC. {price.discountPercent}%
+                  </span>
+                )}
                 {whatsapp ? (
                   <button
                     type="button"
@@ -257,7 +267,7 @@ export default function CatalogGrid({
                   <div>
                     <h3>{tpl.name}</h3>
                     <p className={styles.templatePrice}>
-                      <s>{formatRupiah(price.compareAt)}</s>
+                      {hasDiscount && <s>{formatRupiah(price.compareAt)}</s>}
                       <strong>{formatRupiah(price.price)}</strong>
                     </p>
                   </div>

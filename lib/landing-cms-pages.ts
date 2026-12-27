@@ -21,11 +21,11 @@ export const CMS_PAGE_CHANGE_EVENT = "ulemika:cms-page-change";
 export const CMS_PAGES: CmsPageMeta[] = [
   {
     id: "landing",
-    label: "Landing",
-    navLabel: "Beranda (/)",
+    label: "Harga & Beranda",
+    navLabel: "Harga & Beranda (/)",
     path: "/",
     description:
-      "Halaman utama: hero, fitur, harga, cara pesan, testimoni, FAQ, section vendor, dan CTA penutup.",
+      "Atur harga katalog tema per kategori, paket di form konsultasi & simulator, serta CTA penutup subhalaman.",
   },
   {
     id: "katalog",
@@ -33,7 +33,7 @@ export const CMS_PAGES: CmsPageMeta[] = [
     navLabel: "Katalog (/katalog)",
     path: "/katalog",
     description:
-      "Nama jual, label, karakter desain, dan tautan demo tiap template. Template yang sama juga tampil di landing.",
+      "Atur nama jual dan label badge tiap template. Tarif tiap kategori diatur di menu Harga & Beranda.",
   },
   {
     id: "vendor",
@@ -63,7 +63,7 @@ export const CMS_PAGES: CmsPageMeta[] = [
     navLabel: "Contact Us (/contact-us)",
     path: "/contact-us",
     description:
-      "Judul, checklist sebelum chat, dan catatan penutup halaman /contact-us.",
+      "Judul dan subjudul hero halaman /contact-us. Saluran WhatsApp, email, dan medsos diatur di Kontak & Sosmed.",
   },
   {
     id: "umum",

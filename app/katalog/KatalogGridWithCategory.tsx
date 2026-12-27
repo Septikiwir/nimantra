@@ -7,14 +7,20 @@
 import { useSearchParams } from "next/navigation";
 import CatalogGrid, { type CatalogPhotoMode } from "../CatalogGrid";
 import type { LandingTemplate } from "@/lib/landing-content";
-import { parseCatalogCategoryQuery, parseTemplateTierSlug } from "@/lib/templates";
+import {
+  parseCatalogCategoryQuery,
+  parseTemplateTierSlug,
+  type CatalogCategoryPrices,
+} from "@/lib/templates";
 
 export default function KatalogGridWithCategory({
   templates,
   whatsapp,
+  catalogPrices,
 }: {
   templates: LandingTemplate[];
   whatsapp: string;
+  catalogPrices?: CatalogCategoryPrices;
 }) {
   const params = useSearchParams();
   const rawCategory = params.get("kategori") || undefined;
@@ -40,6 +46,7 @@ export default function KatalogGridWithCategory({
       key={`${initialCategory ?? "default"}:${initialPhotoMode}`}
       templates={templates}
       whatsapp={whatsapp}
+      catalogPrices={catalogPrices}
       initialCategory={initialCategory}
       initialPhotoMode={initialPhotoMode}
     />

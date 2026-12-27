@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
 import {
@@ -13,7 +14,15 @@ import {
   parseCmsPageId,
   type CmsPageId,
 } from "@/lib/landing-cms-pages";
-import { templateLabel } from "@/lib/templates";
+import {
+  CATALOG_CATEGORIES,
+  TEMPLATES,
+  formatRupiah,
+  getTemplateMeta,
+  isCatalogCategory,
+  templateLabel,
+  type CatalogCategory,
+} from "@/lib/templates";
 import BlogEditorialStudio from "./BlogEditorialStudio";
 
 type Notice = { type: "success" | "error"; text: string } | null;
@@ -27,7 +36,7 @@ type LoadResult = {
 type SectionJumpItem = { id: string; label: string; count?: number };
 
 const DEFAULT_OPEN_SECTIONS: Record<string, boolean> = {
-  "landing-hero": true,
+  "landing-catalog-prices": true,
   "vendor-intro": true,
   "blog-articles": true,
   "about-story": true,
@@ -35,13 +44,8 @@ const DEFAULT_OPEN_SECTIONS: Record<string, boolean> = {
 
 const PAGE_SECTION_KEYS: Partial<Record<CmsPageId, string[]>> = {
   landing: [
-    "landing-hero",
-    "landing-features",
+    "landing-catalog-prices",
     "landing-packages",
-    "landing-steps",
-    "landing-testimonials",
-    "landing-faqs",
-    "landing-partner",
     "landing-cta",
   ],
   vendor: [
@@ -533,14 +537,9 @@ function LandingCmsPageInner() {
   const sectionJumpItems: SectionJumpItem[] = (() => {
     if (activePage === "landing") {
       return [
-        { id: "landing-hero", label: "Hero" },
-        { id: "landing-features", label: "Fitur", count: content.features.length },
-        { id: "landing-packages", label: "Paket & Harga", count: content.packages.length },
-        { id: "landing-steps", label: "Cara Pesan", count: content.steps.length },
-        { id: "landing-testimonials", label: "Testimoni", count: content.testimonials.length },
-        { id: "landing-faqs", label: "FAQ", count: content.faqs.length },
-        { id: "landing-partner", label: "Blok Vendor" },
-        { id: "landing-cta", label: "CTA Penutup" },
+        { id: "landing-catalog-prices", label: "Harga Katalog", count: CATALOG_CATEGORIES.length },
+        { id: "landing-packages", label: "Paket Form & Simulator", count: content.packages.length },
+        { id: "landing-cta", label: "CTA Subhalaman" },
       ];
     }
     if (activePage === "vendor") {
@@ -708,124 +707,112 @@ function LandingCmsPageInner() {
       )}
 
       <div style={stack}>
-        {/* ═══ PAGE: LANDING ═══ */}
+        {/* ═══ PAGE: HARGA & BERANDA ═══ */}
         <Section
-          id="landing-hero"
+          id="landing-catalog-prices"
           show={activePage === "landing"}
           collapsible
-          open={isSectionOpen("landing-hero")}
-          onToggle={() => toggleSection("landing-hero")}
-          title="1. Hero"
-          description="Bagian teratas landing: judul besar dan mockup ponsel di sampingnya."
+          open={isSectionOpen("landing-catalog-prices")}
+          onToggle={() => toggleSection("landing-catalog-prices")}
+          title="1. Harga Katalog Tema per Kategori"
+          badge={`${CATALOG_CATEGORIES.length} kategori`}
+          description="Menentukan harga jual, harga coret, dan persentase diskon pada kartu katalog di Homepage (/) dan halaman /katalog."
         >
-          <div style={grid}>
-            <Field
-              label="Label kecil"
-              helper="Tampil di atas judul, contoh: 22 template pilihan."
-              value={content.hero.badge}
-              onChange={(v) => patch("hero", { ...content.hero, badge: v })}
-            />
-            <Field
-              label="Judul"
-              value={content.hero.title}
-              onChange={(v) => patch("hero", { ...content.hero, title: v })}
-            />
-            <Field
-              label="Judul aksen"
-              helper="Frasa penutup judul yang berganti gaya font setiap 1,5 detik."
-              value={content.hero.titleAccent}
-              onChange={(v) => patch("hero", { ...content.hero, titleAccent: v })}
-            />
-            <Field
-              label="Nama mempelai di mockup"
-              value={content.hero.coupleNames}
-              onChange={(v) => patch("hero", { ...content.hero, coupleNames: v })}
-              placeholder="Contoh: Alya & Bima"
-            />
-            <Field
-              label="Tanggal & kota di mockup"
-              value={content.hero.eventLine}
-              onChange={(v) => patch("hero", { ...content.hero, eventLine: v })}
-              placeholder="Contoh: Sabtu, 12 Desember 2026"
-            />
-          </div>
-          <Field
-            label="Subjudul"
-            textarea
-            value={content.hero.subtitle}
-            onChange={(v) => patch("hero", { ...content.hero, subtitle: v })}
-          />
-        </Section>
+          {CATALOG_CATEGORIES.map((category: CatalogCategory) => {
+            const entry = content.catalogPrices[category];
+            const themeCount = TEMPLATES.filter((t) => t.category === category).length;
+            const hasDiscount = entry.discountPercent > 0 && entry.compareAt > entry.price;
+            const autoDiscount =
+              entry.compareAt > entry.price && entry.compareAt > 0
+                ? Math.min(99, Math.max(1, Math.round(((entry.compareAt - entry.price) / entry.compareAt) * 100)))
+                : 0;
 
-        <Section
-          id="landing-features"
-          show={activePage === "landing"}
-          collapsible
-          open={isSectionOpen("landing-features")}
-          onToggle={() => toggleSection("landing-features")}
-          title="2. Fitur Unggulan"
-          badge={`${content.features.length} fitur`}
-          description="Kartu-kartu fitur di landing. Kartu pertama tampil lebih lebar dari yang lain."
-          action={
-            content.features.length < 9 ? (
-              <button
-                type="button"
-                className="admin-btn admin-btn-ghost"
-                onClick={() =>
-                  patch("features", [
-                    ...content.features,
-                    { title: "Fitur baru", description: "" },
-                  ])
-                }
+            const updatePriceField = (patchEntry: Partial<typeof entry>) =>
+              patch("catalogPrices", {
+                ...content.catalogPrices,
+                [category]: { ...entry, ...patchEntry },
+              });
+
+            return (
+              <ItemBox
+                key={category}
+                title={`${category} (${themeCount} tema)`}
               >
-                + Tambah Fitur
-              </button>
-            ) : undefined
-          }
-        >
-          {content.features.map((feature, i) => (
-            <ItemBox
-              key={i}
-              title={`Fitur ${i + 1}: ${feature.title || "Kosong"}`}
-              collapsible
-              defaultOpen={i === 0}
-              onRemove={
-                content.features.length > 1
-                  ? () =>
-                      patch(
-                        "features",
-                        content.features.filter((_, j) => j !== i)
-                      )
-                  : undefined
-              }
-            >
-              <Field
-                label="Judul fitur"
-                value={feature.title}
-                onChange={(v) =>
-                  patch(
-                    "features",
-                    content.features.map((f, j) =>
-                      j === i ? { ...f, title: v } : f
-                    )
-                  )
-                }
-              />
-              <Field
-                label="Penjelasan"
-                textarea
-                value={feature.description}
-                onChange={(v) =>
-                  patch(
-                    "features",
-                    content.features.map((f, j) =>
-                      j === i ? { ...f, description: v } : f
-                    )
-                  )
-                }
-              />
-            </ItemBox>
-          ))}
+                <div className="flex items-center justify-between gap-2 flex-wrap px-3 py-2 rounded-xl bg-white border border-[var(--color-admin-border)]">
+                  <span className="text-xs font-medium text-admin-text-sub">
+                    Pratinjau tampilan di kartu katalog:
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {hasDiscount && (
+                      <span className="admin-badge admin-badge-amber">
+                        DISC. {entry.discountPercent}%
+                      </span>
+                    )}
+                    {hasDiscount && (
+                      <s className="text-xs text-admin-text-muted tabular-nums">
+                        {formatRupiah(entry.compareAt)}
+                      </s>
+                    )}
+                    <strong className="text-sm text-[#0b1b3a] tabular-nums">
+                      {formatRupiah(entry.price)}
+                    </strong>
+                  </div>
+                </div>
+                <div style={grid}>
+                  <Field
+                    label="Harga jual (Rp)"
+                    value={String(entry.price)}
+                    placeholder="99000"
+                    helper={`Tampil: ${formatRupiah(entry.price)}`}
+                    onChange={(v) =>
+                      updatePriceField({
+                        price: Math.min(50_000_000, Number(v.replace(/[^0-9]/g, "")) || 0),
+                      })
+                    }
+                  />
+                  <Field
+                    label="Harga coret / asli (Rp)"
+                    value={String(entry.compareAt)}
+                    placeholder="124000"
+                    helper="Isi 0 jika tidak ingin menampilkan harga coret."
+                    onChange={(v) =>
+                      updatePriceField({
+                        compareAt: Math.min(50_000_000, Number(v.replace(/[^0-9]/g, "")) || 0),
+                      })
+                    }
+                  />
+                  <div style={{ display: "grid", gap: "0.4rem" }}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="admin-label">Diskon tampil (%)</span>
+                      {autoDiscount > 0 && autoDiscount !== entry.discountPercent && (
+                        <button
+                          type="button"
+                          className="text-xs font-semibold text-[#0156fc] hover:underline bg-transparent border-0 cursor-pointer p-0"
+                          onClick={() => updatePriceField({ discountPercent: autoDiscount })}
+                        >
+                          Hitung otomatis ({autoDiscount}%)
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      className="admin-input"
+                      value={String(entry.discountPercent)}
+                      placeholder="20"
+                      onChange={(e) =>
+                        updatePriceField({
+                          discountPercent: Math.min(
+                            99,
+                            Number(e.target.value.replace(/[^0-9]/g, "")) || 0
+                          ),
+                        })
+                      }
+                    />
+                    <span className="admin-helper">Isi 0 untuk menyembunyikan badge DISC.</span>
+                  </div>
+                </div>
+              </ItemBox>
+            );
+          })}
         </Section>
 
         <Section
@@ -834,9 +821,9 @@ function LandingCmsPageInner() {
           collapsible
           open={isSectionOpen("landing-packages")}
           onToggle={() => toggleSection("landing-packages")}
-          title="3. Paket & Harga"
+          title="2. Pilihan Paket Form & Simulator"
           badge={`${content.packages.length} paket`}
-          description="Pilihan paket beserta harga, masa aktif, dan isi paketnya."
+          description="Ditampilkan pada dropdown Pilihan Paket di formulir konsultasi (/contact-us, /about-us, CTA beranda) serta simulator komisi di /vendor."
           action={
             content.packages.length < 4 ? (
               <button
@@ -849,7 +836,7 @@ function LandingCmsPageInner() {
                       name: "Paket baru",
                       price: "Rp 000.000",
                       priceValue: 0,
-                      period: "",
+                      period: "untuk 1 undangan",
                       description: "",
                       features: [""],
                       highlighted: false,
@@ -865,7 +852,7 @@ function LandingCmsPageInner() {
           {content.packages.map((pkg, i) => (
             <ItemBox
               key={i}
-              title={pkg.name || `Paket ${i + 1}`}
+              title={`${pkg.name || `Paket ${i + 1}`} — ${pkg.price || "Rp 0"}`}
               collapsible
               defaultOpen={i === 0}
               onRemove={
@@ -892,7 +879,7 @@ function LandingCmsPageInner() {
                   }
                 />
                 <Field
-                  label="Harga tampil"
+                  label="Harga tampil di dropdown"
                   value={pkg.price}
                   onChange={(v) =>
                     patch(
@@ -905,7 +892,7 @@ function LandingCmsPageInner() {
                   placeholder="Rp 149.000"
                 />
                 <Field
-                  label="Harga untuk simulator (Rp)"
+                  label="Nominal angka simulator (Rp)"
                   value={String(pkg.priceValue)}
                   onChange={(v) =>
                     patch(
@@ -918,49 +905,9 @@ function LandingCmsPageInner() {
                     )
                   }
                   placeholder="149000"
-                  helper="Angka murni tanpa titik, dipakai simulator komisi di halaman vendor."
-                />
-                <Field
-                  label="Keterangan di bawah harga"
-                  value={pkg.period}
-                  onChange={(v) =>
-                    patch(
-                      "packages",
-                      content.packages.map((p, j) =>
-                        j === i ? { ...p, period: v } : p
-                      )
-                    )
-                  }
-                  placeholder="sekali bayar"
+                  helper="Angka murni untuk kalkulator estimasi komisi di halaman vendor."
                 />
               </div>
-              <Field
-                label="Deskripsi paket"
-                textarea
-                value={pkg.description}
-                onChange={(v) =>
-                  patch(
-                    "packages",
-                    content.packages.map((p, j) =>
-                      j === i ? { ...p, description: v } : p
-                    )
-                  )
-                }
-              />
-              <Field
-                label="Isi paket (satu baris per poin)"
-                textarea
-                value={pkg.features.join("\n")}
-                onChange={(v) =>
-                  patch(
-                    "packages",
-                    content.packages.map((p, j) =>
-                      j === i ? { ...p, features: v.split("\n") } : p
-                    )
-                  )
-                }
-                helper="Contoh baris: Masa aktif 1 tahun"
-              />
               <label
                 style={{
                   display: "flex",
@@ -992,243 +939,10 @@ function LandingCmsPageInner() {
                     )
                   }
                 />
-                <span>Tonjolkan sebagai “Paling dipilih”</span>
+                <span>Jadikan pilihan default di formulir</span>
               </label>
             </ItemBox>
           ))}
-        </Section>
-
-        <Section
-          id="landing-steps"
-          show={activePage === "landing"}
-          collapsible
-          open={isSectionOpen("landing-steps")}
-          onToggle={() => toggleSection("landing-steps")}
-          title="4. Cara Pesan"
-          badge={`${content.steps.length} langkah`}
-          description="Langkah-langkah pemesanan yang tampil berurutan di landing."
-        >
-          {content.steps.map((step, i) => (
-            <ItemBox key={i} title={`Langkah ${i + 1}: ${step.title}`}>
-              <Field
-                label="Judul langkah"
-                value={step.title}
-                onChange={(v) =>
-                  patch(
-                    "steps",
-                    content.steps.map((s, j) => (j === i ? { ...s, title: v } : s))
-                  )
-                }
-              />
-              <Field
-                label="Penjelasan langkah"
-                textarea
-                value={step.description}
-                onChange={(v) =>
-                  patch(
-                    "steps",
-                    content.steps.map((s, j) =>
-                      j === i ? { ...s, description: v } : s
-                    )
-                  )
-                }
-              />
-            </ItemBox>
-          ))}
-        </Section>
-
-        <Section
-          id="landing-testimonials"
-          show={activePage === "landing"}
-          collapsible
-          open={isSectionOpen("landing-testimonials")}
-          onToggle={() => toggleSection("landing-testimonials")}
-          title="5. Testimoni"
-          badge={`${content.testimonials.length} testimoni`}
-          description="Kutipan dari pasangan yang sudah memakai Ulemika. Tampilkan hanya yang asli dan sudah mendapat izin."
-          action={
-            content.testimonials.length < 9 ? (
-              <button
-                type="button"
-                className="admin-btn admin-btn-ghost"
-                onClick={() =>
-                  patch("testimonials", [
-                    ...content.testimonials,
-                    { name: "", detail: "", quote: "" },
-                  ])
-                }
-              >
-                + Tambah Testimoni
-              </button>
-            ) : undefined
-          }
-        >
-          {content.testimonials.map((t, i) => (
-            <ItemBox
-              key={i}
-              title={`Testimoni ${i + 1}${t.name ? `: ${t.name}` : ""}`}
-              onRemove={
-                content.testimonials.length > 1
-                  ? () =>
-                      patch(
-                        "testimonials",
-                        content.testimonials.filter((_, j) => j !== i)
-                      )
-                  : undefined
-              }
-            >
-              <div style={grid}>
-                <Field
-                  label="Nama pasangan"
-                  value={t.name}
-                  onChange={(v) =>
-                    patch(
-                      "testimonials",
-                      content.testimonials.map((x, j) =>
-                        j === i ? { ...x, name: v } : x
-                      )
-                    )
-                  }
-                />
-                <Field
-                  label="Kota & template"
-                  value={t.detail}
-                  onChange={(v) =>
-                    patch(
-                      "testimonials",
-                      content.testimonials.map((x, j) =>
-                        j === i ? { ...x, detail: v } : x
-                      )
-                    )
-                  }
-                  placeholder="Kota / template yang dipakai"
-                />
-              </div>
-              <Field
-                label="Kutipan testimoni"
-                textarea
-                value={t.quote}
-                onChange={(v) =>
-                  patch(
-                    "testimonials",
-                    content.testimonials.map((x, j) =>
-                      j === i ? { ...x, quote: v } : x
-                    )
-                  )
-                }
-              />
-            </ItemBox>
-          ))}
-        </Section>
-
-        <Section
-          id="landing-faqs"
-          show={activePage === "landing"}
-          collapsible
-          open={isSectionOpen("landing-faqs")}
-          onToggle={() => toggleSection("landing-faqs")}
-          title="6. FAQ Landing"
-          badge={`${content.faqs.length} FAQ`}
-          description="Pertanyaan calon pelanggan, dikelompokkan per kategori tab."
-          action={
-            content.faqs.length < 12 ? (
-              <button
-                type="button"
-                className="admin-btn admin-btn-ghost"
-                onClick={() =>
-                  patch("faqs", [
-                    ...content.faqs,
-                    { category: "Pembuatan", question: "", answer: "" },
-                  ])
-                }
-              >
-                + Tambah FAQ
-              </button>
-            ) : undefined
-          }
-        >
-          {content.faqs.map((faq, i) => (
-            <ItemBox
-              key={i}
-              collapsible
-              defaultOpen={false}
-              title={faq.question ? `FAQ ${i + 1}: ${faq.question}` : `FAQ ${i + 1}`}
-              onRemove={
-                content.faqs.length > 1
-                  ? () =>
-                      patch(
-                        "faqs",
-                        content.faqs.filter((_, j) => j !== i)
-                      )
-                  : undefined
-              }
-            >
-              <Field
-                label="Kategori"
-                helper="Menentukan tab FAQ, contoh: Pembuatan atau Fitur & Revisi."
-                value={faq.category}
-                onChange={(v) =>
-                  patch(
-                    "faqs",
-                    content.faqs.map((x, j) =>
-                      j === i ? { ...x, category: v } : x
-                    )
-                  )
-                }
-              />
-              <Field
-                label="Pertanyaan"
-                value={faq.question}
-                onChange={(v) =>
-                  patch(
-                    "faqs",
-                    content.faqs.map((x, j) =>
-                      j === i ? { ...x, question: v } : x
-                    )
-                  )
-                }
-              />
-              <Field
-                label="Jawaban"
-                textarea
-                value={faq.answer}
-                onChange={(v) =>
-                  patch(
-                    "faqs",
-                    content.faqs.map((x, j) =>
-                      j === i ? { ...x, answer: v } : x
-                    )
-                  )
-                }
-              />
-            </ItemBox>
-          ))}
-        </Section>
-
-        <Section
-          id="landing-partner"
-          show={activePage === "landing"}
-          collapsible
-          open={isSectionOpen("landing-partner")}
-          onToggle={() => toggleSection("landing-partner")}
-          title="7. Section Vendor di Landing"
-          description="Blok kemitraan di halaman utama yang mengantar pengunjung ke /vendor. Isi lengkap halaman vendor ada di tab Vendor."
-        >
-          <Field
-            label="Judul section"
-            value={content.partner.title}
-            onChange={(v) =>
-              patch("partner", { ...content.partner, title: v })
-            }
-          />
-          <Field
-            label="Subjudul section"
-            textarea
-            value={content.partner.subtitle}
-            onChange={(v) =>
-              patch("partner", { ...content.partner, subtitle: v })
-            }
-          />
         </Section>
 
         <Section
@@ -1237,8 +951,8 @@ function LandingCmsPageInner() {
           collapsible
           open={isSectionOpen("landing-cta")}
           onToggle={() => toggleSection("landing-cta")}
-          title="8. CTA Penutup"
-          description="Panel ajakan besar di bagian bawah landing dan halaman lain."
+          title="3. Banner CTA Subhalaman"
+          description="Panel ajakan biru besar di bagian bawah halaman Katalog, Blog, About Us, dan Contact Us."
         >
           <Field
             label="Judul"
@@ -1259,14 +973,22 @@ function LandingCmsPageInner() {
           show={activePage === "katalog"}
           title="Katalog Template"
           badge={`${content.templates.length} template`}
-          description="Nama jual, label, dan tautan demo tiap template. Template yang sama tampil di katalog landing dan halaman /katalog."
+          description="Atur nama jual dan label tiap template yang tampil di Homepage dan /katalog."
+          action={
+            <Link
+              href="/admin/landing?page=landing#landing-catalog-prices"
+              className="admin-btn admin-btn-ghost"
+            >
+              Atur Harga per Kategori →
+            </Link>
+          }
         >
           <Field
             label="Cari template"
             value={templateQuery}
             onChange={setTemplateQuery}
             placeholder="Ketik nama template, contoh: Taman"
-            helper="Klik nama template untuk membuka field-nya; yang lain tetap tertutup agar ringkas."
+            helper="Klik nama template untuk mengubah nama jual atau labelnya."
           />
           {content.templates
             .map((tpl, i) => ({ tpl, i }))
@@ -1275,70 +997,77 @@ function LandingCmsPageInner() {
                 .toLowerCase()
                 .includes(templateQuery.trim().toLowerCase())
             )
-            .map(({ tpl, i }) => (
-              <ItemBox
-                key={tpl.version}
-                title={tpl.name || templateLabel(tpl.version)}
-                collapsible
-                defaultOpen={false}
-              >
-                <div style={grid}>
-                  <Field
-                    label="Nama jual template"
-                    value={tpl.name}
-                    onChange={(v) =>
-                      patch(
-                        "templates",
-                        content.templates.map((t, j) =>
-                          j === i ? { ...t, name: v } : t
+            .map(({ tpl, i }) => {
+              const meta = getTemplateMeta(tpl.version);
+              const category = meta?.category;
+              const priceEntry =
+                category && isCatalogCategory(category)
+                  ? content.catalogPrices[category]
+                  : null;
+              const priceLabel = priceEntry ? formatRupiah(priceEntry.price) : "";
+              const demoPath = `/demo/${tpl.version}`;
+              const cardTitle = [
+                tpl.name || templateLabel(tpl.version),
+                category,
+                priceLabel,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+
+              return (
+                <ItemBox
+                  key={tpl.version}
+                  title={cardTitle}
+                  collapsible
+                  defaultOpen={false}
+                >
+                  <div style={grid}>
+                    <Field
+                      label="Nama jual template"
+                      value={tpl.name}
+                      onChange={(v) =>
+                        patch(
+                          "templates",
+                          content.templates.map((t, j) =>
+                            j === i ? { ...t, name: v } : t
+                          )
                         )
-                      )
-                    }
-                  />
-                  <Field
-                    label="Label"
-                    optional
-                    value={tpl.badge}
-                    onChange={(v) =>
-                      patch(
-                        "templates",
-                        content.templates.map((t, j) =>
-                          j === i ? { ...t, badge: v } : t
+                      }
+                    />
+                    <Field
+                      label="Label promo"
+                      optional
+                      value={tpl.badge}
+                      onChange={(v) =>
+                        patch(
+                          "templates",
+                          content.templates.map((t, j) =>
+                            j === i ? { ...t, badge: v } : t
+                          )
                         )
-                      )
-                    }
-                    placeholder="Contoh: Baru"
-                  />
-                  <Field
-                    label="Tautan demo"
-                    value={tpl.demoUrl}
-                    onChange={(v) =>
-                      patch(
-                        "templates",
-                        content.templates.map((t, j) =>
-                          j === i ? { ...t, demoUrl: v } : t
-                        )
-                      )
-                    }
-                    placeholder="/slug-contoh/v1"
-                    helper="Undangan contoh yang aman dibuka publik."
-                  />
-                </div>
-                <Field
-                  label="Deskripsi karakter desain"
-                  textarea
-                  value={tpl.character}
-                  onChange={(v) =>
-                    patch(
-                      "templates",
-                      content.templates.map((t, j) =>
-                        j === i ? { ...t, character: v } : t
-                      )
-                    )
-                  }
-                />
-              </ItemBox>
-            ))}
+                      }
+                      placeholder="Contoh: Populer atau Baru"
+                      helper="Catatan: badge 'Baru' otomatis hanya berlaku untuk rilisan batch terbaru."
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 flex-wrap pt-1 text-xs text-admin-text-sub">
+                    <span>
+                      Kategori: <strong>{category || "Minimalis"}</strong>
+                      {priceLabel ? ` · Harga aktif ${priceLabel}` : ""}
+                    </span>
+                    <a
+                      href={demoPath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="admin-btn admin-btn-ghost"
+                      style={{ minHeight: 36, padding: "0.3rem 0.85rem", fontSize: "0.78rem" }}
+                    >
+                      Lihat Demo ({demoPath}) ↗
+                    </a>
+                  </div>
+                </ItemBox>
+              );
+            })}
           {content.templates.every(
             (tpl) =>
               !`${tpl.name} ${templateLabel(tpl.version)}`
@@ -2021,12 +1750,8 @@ function LandingCmsPageInner() {
           id="contact-main"
           show={activePage === "contact"}
           title="Halaman Contact Us"
-          description="Judul, checklist sebelum chat, dan catatan penutup. Kanal kontaknya diatur di tab Kontak & Sosmed."
+          description="Judul dan subjudul di bagian hero /contact-us. Saluran WhatsApp, email, dan media sosial diatur di tab Kontak & Sosmed."
         >
-          <Subhead
-            title="Judul halaman"
-            description="Tampil di bagian teratas halaman contact us."
-          />
           <Field
             label="Judul"
             value={content.contactPage.title}
@@ -2040,77 +1765,6 @@ function LandingCmsPageInner() {
             value={content.contactPage.subtitle}
             onChange={(v) =>
               patch("contactPage", { ...content.contactPage, subtitle: v })
-            }
-          />
-          <Subhead
-            title="Checklist sebelum chat"
-            description="Hal yang diminta disiapkan pengunjung sebelum menghubungi lewat WhatsApp."
-            action={
-              content.contactPage.checklist.length < 8 ? (
-                <AddButton
-                  label="Tambah Checklist"
-                  onClick={() =>
-                    patch("contactPage", {
-                      ...content.contactPage,
-                      checklist: [
-                        ...content.contactPage.checklist,
-                        { title: "Poin baru", description: "" },
-                      ],
-                    })
-                  }
-                />
-              ) : undefined
-            }
-          />
-          {content.contactPage.checklist.map((item, i) => (
-            <ItemBox
-              key={i}
-              title={`Checklist ${i + 1}`}
-              onRemove={
-                content.contactPage.checklist.length > 1
-                  ? () =>
-                      patch("contactPage", {
-                        ...content.contactPage,
-                        checklist: content.contactPage.checklist.filter(
-                          (_, j) => j !== i
-                        ),
-                      })
-                  : undefined
-              }
-            >
-              <Field
-                label="Judul"
-                value={item.title}
-                onChange={(v) =>
-                  patch("contactPage", {
-                    ...content.contactPage,
-                    checklist: content.contactPage.checklist.map((x, j) =>
-                      j === i ? { ...x, title: v } : x
-                    ),
-                  })
-                }
-              />
-              <Field
-                label="Penjelasan"
-                textarea
-                value={item.description}
-                onChange={(v) =>
-                  patch("contactPage", {
-                    ...content.contactPage,
-                    checklist: content.contactPage.checklist.map((x, j) =>
-                      j === i ? { ...x, description: v } : x
-                    ),
-                  })
-                }
-              />
-            </ItemBox>
-          ))}
-          <Field
-            label="Catatan penutup"
-            textarea
-            value={content.contactPage.note}
-            onChange={(v) =>
-              patch("contactPage", { ...content.contactPage, note: v })
             }
           />
         </Section>

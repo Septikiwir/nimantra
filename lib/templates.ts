@@ -608,6 +608,14 @@ export const CATALOG_CATEGORIES = [
 
 export type CatalogCategory = (typeof CATALOG_CATEGORIES)[number];
 
+export type CatalogCategoryPriceEntry = {
+  price: number;
+  compareAt: number;
+  discountPercent: number;
+};
+
+export type CatalogCategoryPrices = Record<CatalogCategory, CatalogCategoryPriceEntry>;
+
 /**
  * Harga seragam per chip kategori katalog:
  * - Minimalis: Rp99.000 (diskon 20%, coret Rp124.000)
@@ -615,10 +623,7 @@ export type CatalogCategory = (typeof CATALOG_CATEGORIES)[number];
  * - Mewah: Rp199.000 (diskon 30%, coret Rp285.000)
  * - Sinematik Video (V1 & V4): Rp249.000 (diskon 40%, coret Rp415.000)
  */
-export const CATALOG_CATEGORY_PRICE: Record<
-  CatalogCategory,
-  { price: number; compareAt: number; discountPercent: number }
-> = {
+export const CATALOG_CATEGORY_PRICE: CatalogCategoryPrices = {
   Minimalis: { price: 99000, compareAt: 124000, discountPercent: 20 },
   Adat: { price: 149000, compareAt: 199000, discountPercent: 25 },
   Mewah: { price: 199000, compareAt: 285000, discountPercent: 30 },

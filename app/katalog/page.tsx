@@ -46,12 +46,17 @@ export default async function KatalogPage() {
           <div className={styles.container}>
             <Suspense
               fallback={
-                <CatalogGrid templates={content.templates} whatsapp={whatsapp} />
+                <CatalogGrid
+                  templates={content.templates}
+                  whatsapp={whatsapp}
+                  catalogPrices={content.catalogPrices}
+                />
               }
             >
               <KatalogGridWithCategory
                 templates={content.templates}
                 whatsapp={whatsapp}
+                catalogPrices={content.catalogPrices}
               />
             </Suspense>
           </div>

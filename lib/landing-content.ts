@@ -15,7 +15,12 @@
  */
 
 import { isAllowedCmsImageUrl, sanitizeCmsBodyImages } from "./blog-seo.ts";
-import { isTemplateId } from "./templates.ts";
+import {
+  CATALOG_CATEGORIES,
+  CATALOG_CATEGORY_PRICE,
+  isTemplateId,
+  type CatalogCategoryPrices,
+} from "./templates.ts";
 
 /** Kontak resmi Ulemika dari pemilik (2026-12-26), satu sumber untuk
  *  floating WhatsApp, form CTA, footer, dan halaman kontak. */
@@ -102,6 +107,7 @@ export type LandingContent = {
     coupleNames: string;
     eventLine: string;
   };
+  catalogPrices: CatalogCategoryPrices;
   templates: LandingTemplate[];
   features: LandingFeature[];
   packages: LandingPackage[];
@@ -176,6 +182,12 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       "Pilih desain favoritmu, lalu tentukan caranya: dibuatkan tim Ulemika sampai siap dibagikan, atau buat sendiri dari dashboard. Keduanya lengkap dengan RSVP, ucapan, galeri, peta lokasi, dan amplop digital dalam satu tautan yang indah di ponsel tamu.",
     coupleNames: "Alya & Bima",
     eventLine: "Sabtu, 14 Februari 2026 · Jakarta",
+  },
+  catalogPrices: {
+    Minimalis: { ...CATALOG_CATEGORY_PRICE.Minimalis },
+    Adat: { ...CATALOG_CATEGORY_PRICE.Adat },
+    Mewah: { ...CATALOG_CATEGORY_PRICE.Mewah },
+    "Sinematik Video": { ...CATALOG_CATEGORY_PRICE["Sinematik Video"] },
   },
   templates: [
     {
@@ -885,6 +897,20 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       coupleNames: cleanText(hero.coupleNames, d.hero.coupleNames, 120),
       eventLine: cleanText(hero.eventLine, d.hero.eventLine, 200),
     },
+    catalogPrices: (() => {
+      const raw = asRecord(root.catalogPrices);
+      const out = {} as CatalogCategoryPrices;
+      for (const cat of CATALOG_CATEGORIES) {
+        const fallback = d.catalogPrices[cat];
+        const entry = asRecord(raw[cat]);
+        out[cat] = {
+          price: cleanNumber(entry.price, fallback.price, 0, 50_000_000),
+          compareAt: cleanNumber(entry.compareAt, fallback.compareAt, 0, 50_000_000),
+          discountPercent: cleanNumber(entry.discountPercent, fallback.discountPercent, 0, 99),
+        };
+      }
+      return out;
+    })(),
     templates: (() => {
       // Template IDs come from the registry (legacy v1–v4 + semantic IDs);
       // CMS edits names/badges/demo links, never invents IDs. Registry
