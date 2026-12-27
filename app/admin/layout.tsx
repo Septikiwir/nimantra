@@ -14,6 +14,7 @@ import {
 } from "@/lib/workspace-client";
 import { fetchAccountOverview, invalidateAccountCache } from "@/lib/account-client";
 import { memberPathForAdminPath } from "@/lib/dashboard-routes";
+import { CMS_PAGES, CMS_PAGE_CHANGE_EVENT, parseCmsPageId } from "@/lib/landing-cms-pages";
 import "./admin.css";
 import "@/lib/display-fonts";
 import BrandLogo from "@/components/BrandLogo";
@@ -62,6 +63,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [accountOpen, setAccountOpen] = React.useState(false);
   const [accountRole, setAccountRole] = React.useState<"super_admin" | "operator" | "member" | null>(null);
   const [accountStatus, setAccountStatus] = React.useState<string | null>(null);
+  const [cmsExpandedOverride, setCmsExpandedOverride] = React.useState<boolean | null>(null);
+  const activeCmsPage = React.useSyncExternalStore(
+    (onStoreChange) => {
+      if (typeof window === "undefined") return () => {};
+      window.addEventListener("popstate", onStoreChange);
+      window.addEventListener(CMS_PAGE_CHANGE_EVENT, onStoreChange);
+      return () => {
+        window.removeEventListener("popstate", onStoreChange);
+        window.removeEventListener(CMS_PAGE_CHANGE_EVENT, onStoreChange);
+      };
+    },
+    () =>
+      typeof window === "undefined"
+        ? "landing"
+        : parseCmsPageId(new URLSearchParams(window.location.search).get("page")),
+    () => "landing"
+  );
 
   React.useEffect(() => {
     document.body.style.display = "block";
@@ -188,14 +206,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.refresh();
   };
 
-  const navItems = [
-    { name: "Undangan", href: "/admin", icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> },
-    { name: "Analitik", href: "/admin/analytics", icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20V14"/></svg> },
-    { name: "Pengguna", href: "/admin/users", superOnly: true, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> },
-    { name: "Promo", href: "/admin/promo", superOnly: true, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8z"/></svg> },
-    { name: "Kiriman", href: "/admin/leads", staffOnly: true, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> },
-    { name: "Konten Website", href: "/admin/landing", superOnly: true, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> },
-    { name: "Pengaturan", href: "/admin/settings", icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg> },
+  type NavItem = {
+    name: string;
+    href: string;
+    group: "Manajemen" | "Bisnis" | "Website & Akun";
+    superOnly?: boolean;
+    staffOnly?: boolean;
+    hasCmsChildren?: boolean;
+    icon: React.ReactNode;
+  };
+
+  const navItems: NavItem[] = [
+    { name: "Undangan", href: "/admin", group: "Manajemen", icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> },
+    { name: "Kiriman", href: "/admin/leads", group: "Manajemen", staffOnly: true, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> },
+    { name: "Analitik", href: "/admin/analytics", group: "Manajemen", icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20V14"/></svg> },
+    { name: "Pengguna", href: "/admin/users", group: "Bisnis", superOnly: true, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> },
+    { name: "Promo", href: "/admin/promo", group: "Bisnis", superOnly: true, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8z"/></svg> },
+    { name: "Konten Website", href: "/admin/landing", group: "Website & Akun", superOnly: true, hasCmsChildren: true, icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg> },
+    { name: "Pengaturan", href: "/admin/settings", group: "Website & Akun", icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg> },
   ];
 
   const impersonating = Boolean(getImpersonationSession());
@@ -203,12 +231,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (impersonating) {
       return !["/admin/users", "/admin/leads", "/admin/landing", "/admin/promo"].includes(item.href);
     }
-    if ("superOnly" in item && item.superOnly) return accountRole === "super_admin";
-    if ("staffOnly" in item && item.staffOnly) {
+    if (item.superOnly) return accountRole === "super_admin";
+    if (item.staffOnly) {
       return accountRole === "super_admin" || accountRole === "operator";
     }
     return true;
   });
+
+  const navGroups = (["Manajemen", "Bisnis", "Website & Akun"] as const)
+    .map((label) => ({
+      label,
+      items: visibleNavItems.filter((item) => item.group === label),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const onLandingRoute = pathname.startsWith("/admin/landing");
+  const cmsExpanded = cmsExpandedOverride ?? onLandingRoute;
 
   React.useEffect(() => {
     if (
@@ -258,10 +296,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     else if (segments.includes("users")) crumbs.push({ label: "Pengguna & Kredit", href: "/admin/users" });
     else if (segments.includes("promo")) crumbs.push({ label: "Promo & Kupon", href: "/admin/promo" });
     else if (segments.includes("leads")) crumbs.push({ label: "Kiriman Masuk", href: "/admin/leads" });
-    else if (segments.includes("landing")) crumbs.push({ label: "Konten Website", href: "/admin/landing" });
+    else if (segments.includes("landing")) {
+      crumbs.push({ label: "Konten Website", href: "/admin/landing" });
+      const activeMeta = CMS_PAGES.find((page) => page.id === activeCmsPage);
+      if (activeMeta) {
+        crumbs.push({
+          label: activeMeta.label,
+          href: `/admin/landing?page=${activeMeta.id}`,
+        });
+      }
+    }
     else if (segments.includes("settings")) crumbs.push({ label: "Pengaturan", href: "/admin/settings" });
     return crumbs;
-  }, [pathname]);
+  }, [activeCmsPage, pathname]);
 
   const mobileBottomItems = visibleNavItems.slice(0, 3);
 
@@ -376,30 +423,94 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {!isCollapsed && <span>Buat Undangan</span>}
             </Link>
           )}
-          <div className={`px-3 mb-2 ${isCollapsed ? "hidden" : ""}`}>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-admin-text-muted">Navigasi</span>
-          </div>
-          {visibleNavItems.map((item) => {
-            const isActive = isNavActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`admin-nav-link ${isActive ? "active" : ""}`}
-                style={{
-                  justifyContent: isCollapsed ? "center" : "flex-start",
-                  padding: isCollapsed ? "0.625rem 0" : undefined,
-                }}
-                title={item.name}
-                aria-label={item.name}
-                aria-current={isActive ? "page" : undefined}
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.icon}
-                {!isCollapsed && <span>{item.name}</span>}
-              </Link>
-            );
-          })}
+          {navGroups.map((group) => (
+            <div key={group.label} className="admin-nav-group">
+              {!isCollapsed && (
+                <div className="admin-nav-group-label">{group.label}</div>
+              )}
+              {group.items.map((item) => {
+                const isActive = isNavActive(item.href);
+                if (item.hasCmsChildren && !isCollapsed) {
+                  return (
+                    <div key={item.href}>
+                      <div className="admin-nav-parent">
+                        <Link
+                          href={item.href}
+                          className={`admin-nav-link ${isActive ? "active" : ""}`}
+                          title={item.name}
+                          aria-label={item.name}
+                          aria-current={isActive ? "page" : undefined}
+                          onClick={() => {
+                            setCmsExpandedOverride(true);
+                            setMobileOpen(false);
+                          }}
+                        >
+                          {item.icon}
+                          <span>{item.name}</span>
+                        </Link>
+                        <button
+                          type="button"
+                          className="admin-nav-caret"
+                          aria-expanded={cmsExpanded}
+                          aria-label={cmsExpanded ? "Ciutkan daftar halaman website" : "Tampilkan daftar halaman website"}
+                          onClick={() => setCmsExpandedOverride((prev) => !(prev ?? onLandingRoute))}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"/>
+                          </svg>
+                        </button>
+                      </div>
+                      {cmsExpanded && (
+                        <div className="admin-nav-sublist" role="region" aria-label="Halaman konten website">
+                          {CMS_PAGES.map((page) => {
+                            const subActive = onLandingRoute && activeCmsPage === page.id;
+                            return (
+                              <Link
+                                key={page.id}
+                                href={`/admin/landing?page=${page.id}`}
+                                className={`admin-nav-sublink ${subActive ? "active" : ""}`}
+                                aria-current={subActive ? "page" : undefined}
+                                onClick={() => {
+                                  setMobileOpen(false);
+                                  requestAnimationFrame(() => {
+                                    window.dispatchEvent(new CustomEvent(CMS_PAGE_CHANGE_EVENT));
+                                  });
+                                }}
+                              >
+                                <span className="admin-nav-subdot" aria-hidden="true" />
+                                <span className="truncate">{page.navLabel}</span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`admin-nav-link ${isActive ? "active" : ""}`}
+                    style={{
+                      justifyContent: isCollapsed ? "center" : "flex-start",
+                      padding: isCollapsed ? "0.625rem 0" : undefined,
+                    }}
+                    title={item.name}
+                    aria-label={item.name}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => {
+                      setCmsExpandedOverride(null);
+                      setMobileOpen(false);
+                    }}
+                  >
+                    {item.icon}
+                    {!isCollapsed && <span>{item.name}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Bottom section */}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { CMS_PAGES, parseCmsPageId } from "../lib/landing-cms-pages.ts";
 
 function readRepoFile(relPath: string): string {
   return readFileSync(join(process.cwd(), relPath), "utf8");
@@ -67,4 +68,38 @@ test("halaman pengguna dan kiriman masuk menggunakan .admin-page-head yang konsi
 
   assert.match(usersPage, /className="admin-page-head"/);
   assert.match(leadsPage, /className="admin-page-head"/);
+});
+
+test("sidebar admin dikelompokkan rapi dan memuat pintasan langsung per halaman Konten Website", () => {
+  const layout = readRepoFile("app/admin/layout.tsx");
+  const css = readRepoFile("app/admin/admin.css");
+
+  assert.deepEqual(
+    CMS_PAGES.map((p) => p.id),
+    ["landing", "katalog", "vendor", "blog", "about", "contact", "umum"]
+  );
+  assert.equal(parseCmsPageId("vendor"), "vendor");
+  assert.equal(parseCmsPageId("tidak-ada"), "landing");
+  assert.equal(parseCmsPageId(null), "landing");
+
+  assert.match(layout, /"Manajemen", "Bisnis", "Website & Akun"/);
+  assert.match(layout, /admin-nav-sublist/);
+  assert.match(layout, /href=\{`\/admin\/landing\?page=\$\{page\.id\}`\}/);
+  assert.match(layout, /aria-expanded=\{cmsExpanded\}/);
+  assert.match(css, /\.admin-nav-group-label/);
+  assert.match(css, /\.admin-nav-sublink \{ min-height: 44px; \}/);
+});
+
+test("halaman Konten Website memakai tab halaman tersinkron URL, quick-jump bagian, dan akordeon per bagian", () => {
+  const landingCms = readRepoFile("app/admin/landing/page.tsx");
+  const css = readRepoFile("app/admin/admin.css");
+
+  assert.match(landingCms, /useSearchParams/);
+  assert.match(landingCms, /<Suspense/);
+  assert.match(landingCms, /admin-cms-tabs/);
+  assert.match(landingCms, /admin-cms-section-jump/);
+  assert.match(landingCms, /admin-cms-savebar/);
+  assert.match(landingCms, /CMS_PAGE_CHANGE_EVENT/);
+  assert.match(css, /\.admin-cms-tab \{[\s\S]*?min-height: 44px;/);
+  assert.match(css, /\.admin-cms-savebar/);
 });
