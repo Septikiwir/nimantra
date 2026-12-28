@@ -14,15 +14,14 @@ test("hero brief: H1 janji pembeda, eyebrow adat, fakta terverifikasi", () => {
   assert.match(client, /Tamu tanpa install aplikasi/);
   assert.equal(DEFAULT_LANDING_CONTENT.hero.badge, "Undangan Digital Adat Nusantara");
   // Orbit template di hero: statis server-render sejak HTML awal,
-  // thumbnail plate cover seukuran tampil, putaran CSS murni.
+  // thumbnail plate cover seukuran tampil, posisi awal server.
   const orbit = readFileSync(new URL("../app/HeroOrbitStatic.tsx", import.meta.url), "utf8");
   const heroCss = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
   assert.match(client, /<HeroOrbitStatic templates=\{catalogTemplates\} \/>/);
-  assert.doesNotMatch(orbit, /"use client"|from ".\/CatalogPreview"|requestAnimationFrame\(/);
+  assert.doesNotMatch(orbit, /from ".\/CatalogPreview"/);
   assert.match(orbit, /sizes="\(max-width: 767px\) 90px, 140px"/);
   assert.match(orbit, /quality=\{55\}/);
-  assert.match(heroCss, /@keyframes heroOrbitSpin/);
-  assert.match(heroCss, /prefers-reduced-motion: reduce/);
+  assert.match(orbit, /prefers-reduced-motion: reduce/);
   assert.match(heroCss, /\.hero \{[^}]*min-height:\s*clamp\(640px,\s*calc\(100svh - 89px\),\s*920px\);/);
   assert.match(heroCss, /\.heroOrbitCard \{/);
 });

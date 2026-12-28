@@ -10,7 +10,6 @@ const fizah = readFileSync("app/fizah-hanif/page.tsx", "utf8");
 
 test("orbit statis: tidak ada pemanasan cover cadangan / template penuh", () => {
   assert.ok(!orbit.includes('from "./CatalogPreview"'));
-  assert.ok(!orbit.includes("requestAnimationFrame("));
   assert.ok(orbit.includes("landscape-v2.webp"));
 });
 
