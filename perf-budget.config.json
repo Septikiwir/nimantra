@@ -1,0 +1,65 @@
+{
+  "$comment": "Anggaran JS/CSS awal (gzip, KB) per route — Lighthouse Tahap 6. Angka 'terukur' dari build main 3988b46 (PR #161) dengan env dummy CI; anggaran = terukur + ruang wajar ±7-9%. Menaikkan anggaran wajib disertai alasan di PR dan perubahan tests/lighthouse-tahap6.test.ts; menurunkan anggaran (ratchet) dianjurkan setiap tahap optimasi berikutnya. Route live /raymond-lusi/v4 tidak dianggarkan di sini: dengan env dummy CI halaman itu hanya shell generik (data undangan asli tidak ada), jadi angkanya menyesatkan — route itu dijaga ambang Lighthouse produksi di .lighthouserc.json. /fizah-hanif adalah proksi undangan V1 yang ter-prerender.",
+  "routes": [
+    {
+      "anggaran": {
+        "cssGzipKb": 40,
+        "jsGzipKb": 238
+      },
+      "html": ".next/server/app/index.html",
+      "route": "/",
+      "terukur": {
+        "cssGzipKb": 35.7,
+        "jsGzipKb": 221.7
+      }
+    },
+    {
+      "anggaran": {
+        "cssGzipKb": 40,
+        "jsGzipKb": 238
+      },
+      "html": ".next/server/app/katalog.html",
+      "route": "/katalog",
+      "terukur": {
+        "cssGzipKb": 35.7,
+        "jsGzipKb": 221.5
+      }
+    },
+    {
+      "anggaran": {
+        "cssGzipKb": 46,
+        "jsGzipKb": 223
+      },
+      "route": "/demo/sogan-keraton",
+      "terukur": {
+        "cssGzipKb": 42.3,
+        "jsGzipKb": 207.8
+      },
+      "url": "/demo/sogan-keraton"
+    },
+    {
+      "anggaran": {
+        "cssGzipKb": 46,
+        "jsGzipKb": 223
+      },
+      "route": "/demo/v4",
+      "terukur": {
+        "cssGzipKb": 42.3,
+        "jsGzipKb": 207.8
+      },
+      "url": "/demo/v4"
+    },
+    {
+      "anggaran": {
+        "cssGzipKb": 27,
+        "jsGzipKb": 265
+      },
+      "html": ".next/server/app/fizah-hanif.html",
+      "route": "/fizah-hanif",
+      "terukur": {
+        "cssGzipKb": 23.7,
+        "jsGzipKb": 247.7
+      }
+    }
+  ]
+}

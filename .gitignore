@@ -48,3 +48,6 @@ next-env.d.ts
 .agent/
 .agents/
 skills-lock.json
+
+# lighthouse ci reports
+/.lighthouseci/

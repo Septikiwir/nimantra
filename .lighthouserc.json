@@ -1,0 +1,227 @@
+{
+  "ci": {
+    "assert": {
+      "assertMatrix": [
+        {
+          "assertions": {
+            "categories:accessibility": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "categories:best-practices": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "categories:performance": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.9
+              }
+            ],
+            "categories:seo": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 0.1
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 2500
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 200
+              }
+            ]
+          },
+          "matchingUrlPattern": "^https://ulemika\\.id/$"
+        },
+        {
+          "assertions": {
+            "categories:accessibility": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "categories:best-practices": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "categories:performance": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.85
+              }
+            ],
+            "categories:seo": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 0.1
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 2500
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 300
+              }
+            ]
+          },
+          "matchingUrlPattern": "^https://ulemika\\.id/katalog$"
+        },
+        {
+          "assertions": {
+            "categories:accessibility": [
+              "warn",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "categories:best-practices": [
+              "warn",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "categories:performance": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.85
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 0.1
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 2500
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 300
+              }
+            ]
+          },
+          "matchingUrlPattern": "^https://ulemika\\.id/demo/sogan-keraton$"
+        },
+        {
+          "assertions": {
+            "categories:accessibility": [
+              "warn",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "categories:best-practices": [
+              "warn",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.95
+              }
+            ],
+            "categories:performance": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "minScore": 0.75
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 0.1
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 3500
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "aggregationMethod": "median",
+                "maxNumericValue": 400
+              }
+            ]
+          },
+          "matchingUrlPattern": "^https://ulemika\\.id/(demo/v4|raymond-lusi/v4)$"
+        }
+      ]
+    },
+    "collect": {
+      "numberOfRuns": 3,
+      "settings": {
+        "chromeFlags": "--no-sandbox --disable-dev-shm-usage"
+      },
+      "url": [
+        "https://ulemika.id/",
+        "https://ulemika.id/katalog",
+        "https://ulemika.id/demo/sogan-keraton",
+        "https://ulemika.id/demo/v4",
+        "https://ulemika.id/raymond-lusi/v4"
+      ]
+    },
+    "upload": {
+      "outputDir": ".lighthouseci",
+      "target": "filesystem"
+    }
+  }
+}
