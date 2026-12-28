@@ -37,11 +37,40 @@ sama dilewati, jadi skrip aman diulang. Setiap salinan diverifikasi
 ukuran + checksum sha256, dan sampel diunduh ulang dari
 `assets.ulemika.id` untuk dibandingkan hash-nya.
 
+### Jalur endpoint admin sekali pakai (dipilih 2026-12-28)
+
+Tanpa kredensial di shell lokal: login sebagai admin utama, buka
+**Pengaturan → Salin Media Lama ke R2 (Sekali Pakai)**, klik
+**Dry-run** untuk melihat jumlah/ukuran per folder, lalu **Salin ke
+R2 sampai selesai**. Di belakangnya `POST /api/admin/storage/copy-to-r2`
+hanya menerima super_admin terautentikasi server dan memakai env
+Vercel yang sudah ada.
+
+- Satu batch maks 25 file / 32 MiB dengan anggaran waktu 45 detik
+  (fungsi `maxDuration = 60`); panel memanggil berulang dengan
+  cursor `nextCursor` sampai `done`, menampilkan progres per batch.
+- Idempoten dan bisa resume: objek R2 berukuran sama dilewati;
+  menghentikan panel di tengah aman, jalankan lagi untuk melanjutkan.
+  File yang gagal membuat cursor mundur ke sebelum kegagalan pertama
+  dan panel berhenti menampilkan daftar gagal untuk dicoba ulang.
+- Setiap salinan baru diverifikasi ukuran + metadata checksum
+  sha256 lewat HEAD R2. Sumber Supabase tidak pernah dihapus.
+- Log server satu baris per panggilan: aktor, dicoba/disalin/
+  dilewati/gagal/sisa, tanpa kredensial.
+
+**Rencana penghapusan:** setelah flip `MEDIA_BACKEND=r2` stabil
+7 hari, hapus endpoint `app/api/admin/storage/copy-to-r2/`, panel
+`app/admin/MediaCopyR2Panel.tsx` beserta pemasangannya di Pengaturan,
+`lib/media-copy-r2.ts`, `lib/server-media-copy-r2.ts`, dan
+`tests/media-copy-r2.test.ts` dalam satu PR pembersihan. Skrip lokal
+tetap disimpan sebagai alat audit ulang bila diperlukan.
+
 ## Gerbang flip MEDIA_BACKEND=r2
 
 1. PR dual-write merge dengan CI hijau, flag masih `supabase`.
 2. Upload uji baru muncul di kedua backend (cek objek di R2).
-3. Skrip copy `--apply` selesai 0 gagal, sampel assets cocok.
+3. Penyalinan media lama selesai 0 gagal (panel Pengaturan sampai
+   "selesai, 0 gagal", atau skrip copy `--apply`), sampel assets cocok.
 4. Buka beberapa `https://assets.ulemika.id/<path>` lama langsung:
    foto, video, musik, QRIS tampil.
 5. Set di Vercel Production sekaligus: `MEDIA_BACKEND=r2` dan

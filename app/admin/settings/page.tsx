@@ -7,6 +7,7 @@ import type { AccountRole } from "@/lib/plans";
 import { supabase } from "@/lib/supabase";
 import { clearWorkspaceContext } from "@/lib/workspace-client";
 import { useToast } from "../../Toast";
+import MediaCopyR2Panel from "../MediaCopyR2Panel";
 
 type Notice = { type: "success" | "error"; text: string } | null;
 
@@ -305,6 +306,8 @@ export default function SettingsPage() {
           </form>
         </section>
       </div>
+
+      {role === "super_admin" && <MediaCopyR2Panel />}
     </div>
   );
 }

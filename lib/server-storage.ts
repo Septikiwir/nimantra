@@ -62,15 +62,20 @@ function hmac(key: Buffer | string, data: string): Buffer {
   return createHmac("sha256", key).update(data).digest();
 }
 
-/** Satu request S3 SigV4 ke R2 (PUT/DELETE objek). */
+/**
+ * Satu request S3 SigV4 ke R2 (PUT/DELETE/HEAD objek). HEAD yang
+ * menjawab 404 dikembalikan apa adanya (objek belum ada adalah
+ * jawaban sah untuk pemeriksaan salinan); kegagalan lain melempar.
+ */
 export async function r2Request(
   config: R2Config,
-  method: "PUT" | "DELETE",
+  method: "PUT" | "DELETE" | "HEAD",
   path: string,
   body?: Buffer,
   contentType?: string,
-  fetchImpl: typeof fetch = fetch
-): Promise<void> {
+  fetchImpl: typeof fetch = fetch,
+  options: { metaSha256?: string } = {}
+): Promise<Response> {
   const host = `${config.accountId}.r2.cloudflarestorage.com`;
   const encodedPath = path.split("/").map(encodeURIComponent).join("/");
   const canonicalUri = `/${config.bucket}/${encodedPath}`;
@@ -89,6 +94,7 @@ export async function r2Request(
     // cacheControl jalur Supabase lama.
     headers["cache-control"] = "public, max-age=31536000, immutable";
     if (contentType) headers["content-type"] = contentType;
+    if (options.metaSha256) headers["x-amz-meta-sha256"] = options.metaSha256;
   }
   const signedHeaderNames = Object.keys(headers).sort();
   const canonicalHeaders =
@@ -127,9 +133,10 @@ export async function r2Request(
     },
     body: body ? new Uint8Array(body) : undefined,
   });
-  if (!response.ok) {
+  if (!response.ok && !(method === "HEAD" && response.status === 404)) {
     throw new Error(`R2 ${method} gagal: HTTP ${response.status}`);
   }
+  return response;
 }
 
 export type UploadMediaResult = {
