@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
+import { useToast } from "../../Toast";
 
 type InquirySummary = {
   demoClicks: number;
@@ -52,6 +53,8 @@ export default function AdminInquiryPage() {
   const [data, setData] = useState<InquiryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { showToast } = useToast();
+  useEffect(() => { if (error) showToast("error", error); }, [error, showToast]);
 
   const load = useCallback(async () => {
     setLoading(true);

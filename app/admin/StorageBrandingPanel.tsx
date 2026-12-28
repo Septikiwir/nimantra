@@ -67,7 +67,7 @@ export default function StorageBrandingPanel({
 }) {
   const { showToast, toastNode } = useToast();
   const toast = (type: "success" | "error" | "warning", text: string) => {
-    if (member) showToast(type, text);
+    showToast(type, text);
   };
   const storageWarnedRef = React.useRef(false);
   const [storage, setStorage] = useState<StorageInfo | null>(null);
@@ -189,7 +189,7 @@ export default function StorageBrandingPanel({
 
   return (
     <>
-      {member && toastNode}
+      {toastNode}
       <div className={member ? "admin-card member-storage-card" : "admin-card"} style={{ marginBottom: 20 }}>
         <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>
           {member && accountKind !== "vendor" ? "Storage Saya" : "Storage akun"}

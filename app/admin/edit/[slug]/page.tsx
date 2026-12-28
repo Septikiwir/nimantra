@@ -62,10 +62,10 @@ type InvitationContent = {
 export default function EditInvitationPage() {
   const base = useDashboardBase();
   const router = useRouter();
-  // Permukaan member (/dashboard): toast kanan atas + chip batas +
-  // warning field. Permukaan admin tetap alert() dan tampilan lama.
+  // Toast kanan atas bermerek + chip batas + warning field untuk
+  // member maupun admin; tidak ada alert() bawaan browser.
   const isMember = base === "/dashboard";
-  const { notify, toastNode } = useMemberFormNotify(isMember);
+  const { notify, toastNode, confirmDialog } = useMemberFormNotify(isMember);
   const [slugWarning, setSlugWarning] = useState("");
   const [dateWarning, setDateWarning] = useState("");
   const [savedAt, setSavedAt] = useState("");
@@ -76,10 +76,16 @@ export default function EditInvitationPage() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [isMember, dirty]);
-  const confirmLeave = (e: React.MouseEvent) => {
-    if (isMember && dirty && !window.confirm("Perubahan belum tersimpan. Tetap tinggalkan halaman ini?")) {
-      e.preventDefault();
-    }
+  const confirmLeave = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!dirty) return;
+    e.preventDefault();
+    const href = e.currentTarget.href;
+    void confirmDialog("Perubahan belum tersimpan. Tetap tinggalkan halaman ini?", {
+      confirmLabel: "Tinggalkan",
+      danger: true,
+    }).then((ok) => {
+      if (ok) router.push(href);
+    });
   };
   const [activeSection, setActiveSection] = useState("konfigurasi");
   const [openSections, setOpenSections] = useState<string[]>(["konfigurasi"]);
@@ -359,7 +365,7 @@ export default function EditInvitationPage() {
       
       const publicUrl = result.publicUrl;
       applyUploadedUrl(field, publicUrl);
-      if (isMember) notify("success", result.processed ? "Berkas terunggah dan dikompresi agar storage hemat; QRIS tetap PNG tajam." : "Berkas terunggah apa adanya (sudah kecil dan pas, tanpa kompresi ulang).");
+      notify("success", result.processed ? "Berkas terunggah dan dikompresi agar storage hemat; QRIS tetap PNG tajam." : "Berkas terunggah apa adanya (sudah kecil dan pas, tanpa kompresi ulang).");
       URL.revokeObjectURL(localPreviewUrl);
     } catch (err) { notify("error", "Gagal mengunggah: " + (err instanceof Error ? err.message : String(err))); }
     finally { setUploading(prev => ({ ...prev, [field]: false })); }
@@ -413,9 +419,9 @@ export default function EditInvitationPage() {
     setGallery(prev => { const kept = prev.filter(g => !localUrls.includes(g.src)); return [...kept, ...newUrls.map(src => ({ src, isLandscape: false }))]; });
     localUrls.forEach(u => URL.revokeObjectURL(u));
     setUploading(prev => ({ ...prev, gallery: false }));
-    if (isMember && galleryFailures > 0) {
+    if (galleryFailures > 0) {
       notify("error", `${galleryFailures} foto galeri gagal diunggah. Foto lain yang berhasil tetap ditambahkan.`);
-    } else if (isMember && newUrls.length > 0) {
+    } else if (newUrls.length > 0) {
       notify("success", `${newUrls.length} foto galeri terunggah dan otomatis dikompresi ke WebP.`);
     }
   };
@@ -424,7 +430,7 @@ export default function EditInvitationPage() {
     const target = gallery[idx];
     if (!target) return;
     if (target.src.includes("/storage/v1/object/public/invitations/") || target.src.startsWith("https://assets.ulemika.id/")) {
-      if (!window.confirm("Hapus foto ini permanen dari storage Ulemika? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan, termasuk bila perubahan form dibatalkan.")) return;
+      if (!(await confirmDialog("Hapus foto ini permanen dari storage Ulemika? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan, termasuk bila perubahan form dibatalkan.", { confirmLabel: "Hapus permanen", danger: true }))) return;
       try {
         const response = await fetch("/api/upload", {
           method: "DELETE",
@@ -439,7 +445,7 @@ export default function EditInvitationPage() {
       }
     }
     setGallery(prev => prev.filter((_, i) => i !== idx));
-    if (isMember) notify("success", "Foto galeri dihapus.");
+    notify("success", "Foto galeri dihapus.");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
