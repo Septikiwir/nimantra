@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence } from "framer-motion";
-import { QRCodeSVG } from "qrcode.react";
+import LazyQrCode from "@/components/LazyQrCode";
 import BrandLogo from "@/components/BrandLogo";
 import CoupleLogo from "@/components/CoupleLogo";
 
@@ -698,7 +698,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
                   <div className="info-guest">{guestName}</div>
                   <div style={{ fontSize: 10, color: "#bbb", marginTop: 4 }}>—</div>
                 </div>
-                <div className="qr-side"><div style={{ fontSize: 8, color: "#bbb", alignSelf: "flex-end" }}>by ulemika.id</div><div className="qr-box">{tokenValue ? <QRCodeSVG value={tokenValue} size={100} /> : <div style={{ fontSize: 8 }}>QR Gagal</div>}</div><button className="download-btn" onClick={downloadQrImage} style={{ padding: "6px 10px", fontSize: 11, background: "#fff", border: "1px solid #eee", cursor: "pointer", borderRadius: 8 }}>Download</button></div>
+                <div className="qr-side"><div style={{ fontSize: 8, color: "#bbb", alignSelf: "flex-end" }}>by ulemika.id</div><div className="qr-box">{tokenValue ? <LazyQrCode value={tokenValue} size={100} /> : <div style={{ fontSize: 8 }}>QR Gagal</div>}</div><button className="download-btn" onClick={downloadQrImage} style={{ padding: "6px 10px", fontSize: 11, background: "#fff", border: "1px solid #eee", cursor: "pointer", borderRadius: 8 }}>Download</button></div>
               </div>
             </div>
           </div>

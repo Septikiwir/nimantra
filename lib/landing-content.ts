@@ -58,32 +58,17 @@ export type LandingTestimonial = {
   quote: string;
 };
 
-export type LandingFaq = {
-  /** Kategori tab FAQ, diedit di CMS (bukan dari urutan). */
-  category: string;
-  question: string;
-  answer: string;
-  /** Tampilkan item FAQ ini di halaman beranda dan schema JSON-LD `FAQPage`. */
-  visible?: boolean;
-};
-
-export const FAQ_IDEAL_MIN_WORDS = 40;
-export const FAQ_IDEAL_MAX_WORDS = 80;
-
-export function countFaqWords(text: string): number {
-  const cleaned = text.trim();
-  if (!cleaned) return 0;
-  return cleaned.split(/\s+/).filter(Boolean).length;
-}
-
-export function filterVisibleFaqs(faqs: LandingFaq[]): LandingFaq[] {
-  return faqs.filter(
-    (faq) =>
-      faq.visible !== false &&
-      faq.question.trim().length > 0 &&
-      faq.answer.trim().length > 0
-  );
-}
+// Tipe + helper FAQ tinggal di modul kecil `landing-faq.ts` agar
+// komponen client tidak menyeret DEFAULT_LANDING_CONTENT ke bundle
+// awal (Lighthouse Tahap 5); re-export di bawah menjaga import lama.
+export type { LandingFaq } from "./landing-faq.ts";
+export {
+  FAQ_IDEAL_MAX_WORDS,
+  FAQ_IDEAL_MIN_WORDS,
+  countFaqWords,
+  filterVisibleFaqs,
+} from "./landing-faq.ts";
+import type { LandingFaq } from "./landing-faq.ts";
 
 export type LandingStep = {
   title: string;

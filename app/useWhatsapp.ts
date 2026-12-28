@@ -6,20 +6,18 @@ import {
   captureUtmSource,
   trackWebsiteInquiry,
 } from "@/lib/website-inquiry";
+import { buildWaHref, resolveWhatsappNumber } from "@/lib/whatsapp-href";
 
 /**
  * Hook WhatsApp bersama chrome publik + floating widget. Dipisah dari
  * LandingChrome (Lighthouse Tahap 1) agar pil statis dan panel chat
  * lazy tidak menyeret seluruh chrome; perilaku tidak berubah.
+ * Resolusi nomor/href murni ada di `lib/whatsapp-href` (Tahap 5)
+ * agar shell landing server memakai logika yang sama.
  */
-const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
-
 export function useWhatsapp(content: LandingContent) {
-  const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
-  const waHref = (message?: string) =>
-    whatsapp
-      ? `https://wa.me/${whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`
-      : "/contact-us";
+  const whatsapp = resolveWhatsappNumber(content);
+  const waHref = (message?: string) => buildWaHref(whatsapp, message);
   const waTarget = whatsapp ? "_blank" : undefined;
   const waRel = whatsapp ? "noopener noreferrer" : undefined;
   const trackWa = (

@@ -10,7 +10,7 @@ import "@/lib/template-fonts";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence } from "framer-motion";
-import { QRCodeSVG } from "qrcode.react";
+import LazyQrCode from "@/components/LazyQrCode";
 import BrandLogo from "@/components/BrandLogo";
 
 type CountdownState = {
@@ -935,7 +935,7 @@ export default function Home() {
                   <div className="qr-brand-label">by ulemika.id</div>
                   <div className="qr-box" ref={qrBoxRef}>
                     {tokenValue ? (
-                      <QRCodeSVG value={tokenValue} size={100} level="M" />
+                      <LazyQrCode value={tokenValue} size={100} level="M" />
                     ) : (
                       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                         <rect width="100" height="100" fill="white" />

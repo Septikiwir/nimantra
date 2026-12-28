@@ -20,7 +20,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import LazyQrCode from "@/components/LazyQrCode";
 import {
   fetchGuestWishes,
   submitGuestRsvp,
@@ -1958,6 +1958,13 @@ export default function InvitationEngine({
   const [wishes, setWishes] = useState<Wish[]>(preview ? PREVIEW_WISHES : []);
   const displayedWishes = preview ? previewWishes : wishes;
   const [stats, setStats] = useState(preview ? { hadir: 12, tidak: 3 } : { hadir: 0, tidak: 0 });
+  // Data sekunder per section (Lighthouse Tahap 5): ucapan + hitungan
+  // RSVP baru diambil saat section RSVP mendekati viewport, bukan
+  // begitu cover dibuka. Placeholder yang tampil sebelumnya sama
+  // persis (daftar kosong + angka 0), jadi tidak ada perubahan
+  // tampilan; fetch dimulai 800px sebelum section terlihat.
+  const rsvpSectionRef = useRef<HTMLElement | null>(null);
+  const [wishesNear, setWishesNear] = useState(false);
   const [rsvpName, setRsvpName] = useState("");
   const [attendance, setAttendance] = useState("Hadir");
   const [wishName, setWishName] = useState("");
@@ -1997,13 +2004,36 @@ export default function InvitationEngine({
     setToken(params.get("token") || "");
   }, [preview, coverOnly]);
 
+  // Amati section RSVP: data ucapan sekunder menyusul saat tamu
+  // mendekatinya (Tahap 5), bukan membebani pembukaan undangan.
+  useEffect(() => {
+    if (wishesNear || preview || coverOnly) return;
+    const el = rsvpSectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setWishesNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setWishesNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [wishesNear, preview, coverOnly]);
+
   // Real wishes + RSVP counts, dibaca lewat route server per slug
   // (bukan query anon langsung yang filternya bisa dihilangkan).
   // Preview/catalog never fetch: dummy slug, dummy data above.
   useEffect(() => {
-    // Ucapan baru diambil setelah cover dibuka: tamu yang tidak
-    // membuka tidak membayar fetch + query database.
-    if (preview || coverOnly || !opened) return;
+    // Ucapan baru diambil setelah cover dibuka DAN section RSVP
+    // mendekati viewport: tamu yang tidak membuka atau tidak
+    // menggulir sampai sana tidak membayar fetch + query database.
+    if (preview || coverOnly || !opened || !wishesNear) return;
     let cancelled = false;
     (async () => {
       const { wishes: list, stats: counts } = await fetchGuestWishes(slug);
@@ -2014,7 +2044,7 @@ export default function InvitationEngine({
     return () => {
       cancelled = true;
     };
-  }, [preview, coverOnly, slug, opened]);
+  }, [preview, coverOnly, slug, opened, wishesNear]);
 
   // Efek muncul pola V1/V4 (keputusan user 2026-12-25): tiap elemen
   // di dalam section muncul satu per satu saat masuk layar dengan
@@ -3496,7 +3526,7 @@ export default function InvitationEngine({
           </section>
         )}
 
-        <section className={styles.section}>
+        <section className={styles.section} ref={rsvpSectionRef}>
           <p className={styles.eyebrow}>{titles.rsvp[0]}</p>
           <h2 className={styles.sectionTitle}>{titles.rsvp[1]}</h2>
           <p className={styles.muted}>{stats.hadir} tamu hadir · {stats.tidak} berhalangan</p>
@@ -3608,7 +3638,7 @@ export default function InvitationEngine({
               <p className={styles.closingNames}>{bride.shortName} &amp; {groom.shortName}</p>
               <p className={styles.muted}>{data.event.displayDate} · {data.event.locationName}</p>
               <div className={styles.qrCode}>
-                <QRCodeSVG value={token} size={180} />
+                <LazyQrCode value={token} size={180} />
               </div>
               <p className={styles.guestName}>{guestName}</p>
             </div>

@@ -3,12 +3,16 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+// Lighthouse Tahap 5: helper FAQ/schema dari modul kecil, bukan
+// landing-content/seo-schema utuh (data dummy CMS + registri SEO
+// tidak boleh ikut bundle client halaman marketing).
+import type { LandingContent } from "@/lib/landing-content";
 import {
+  buildFaqSchema,
   filterVisibleFaqs,
-  type LandingContent,
   type LandingFaq,
-} from "@/lib/landing-content";
-import { buildFaqSchema, serializeJsonLd } from "@/lib/seo-schema";
+} from "@/lib/landing-faq";
+import { serializeJsonLd } from "@/lib/json-ld";
 import {
   isPastEventDate,
   PAST_EVENT_DATE_MESSAGE,
