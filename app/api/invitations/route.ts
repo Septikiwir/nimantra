@@ -20,6 +20,7 @@ import {
   buildBrandingSnapshot,
   verifyContentStorageOwnership,
 } from "@/lib/server-entitlements";
+import { stripDeletedStorageReferences } from "@/lib/server-media-references";
 import {
   BATCH3_SQL_HINT,
   isMissingBatch3Schema,
@@ -73,8 +74,14 @@ export async function POST(request: Request) {
   >;
   // Snapshot branding tidak pernah dipercaya dari browser: dibuang di
   // sini, lalu server membekukan snapshot sah bila vendor memilihnya.
-  const { brandingSnapshot: _ignoredBranding, ...content } = rawContent;
+  const { brandingSnapshot: _ignoredBranding, ...submittedContent } = rawContent;
   void _ignoredBranding;
+  // Referensi file yang sudah terhapus permanen tidak boleh ikut
+  // tersimpan, termasuk dari form basi.
+  const content = await stripDeletedStorageReferences(
+    auth.supabase,
+    submittedContent
+  );
   const brandingEnabled =
     Boolean(body) &&
     typeof body === "object" &&

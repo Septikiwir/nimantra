@@ -23,6 +23,7 @@ import {
   buildBrandingSnapshot,
   verifyContentStorageOwnership,
 } from "@/lib/server-entitlements";
+import { stripDeletedStorageReferences } from "@/lib/server-media-references";
 
 async function loadInvitation(
   auth: Extract<Awaited<ReturnType<typeof requireAccount>>, { ok: true }>,
@@ -145,8 +146,14 @@ export async function PATCH(
       string,
       unknown
     >;
-    const { brandingSnapshot: _ignored, ...content } = submitted;
+    const { brandingSnapshot: _ignored, ...submittedContent } = submitted;
     void _ignored;
+    // Simpan dari form basi tidak boleh menghidupkan referensi foto
+    // yang sudah dihapus permanen dari storage.
+    const content = await stripDeletedStorageReferences(
+      auth.supabase,
+      submittedContent
+    );
 
     // Batas entitlement ditegakkan juga saat edit. Pemilik tetap boleh
     // preview/edit setelah trial kedaluwarsa; yang berhenti hanya akses
