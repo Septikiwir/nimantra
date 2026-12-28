@@ -38,7 +38,7 @@ export type PageSeoResolved = {
 };
 
 const KNOWN_OG_DIMENSIONS: Record<string, { width: number; height: number }> = {
-  "/opengraph-image.jpg": { width: 2340, height: 2340 },
+  "/opengraph-image.jpg": { width: 1200, height: 630 },
   "/categories/adat-nusantara.jpg": { width: 840, height: 473 },
   "/categories/floral-romantis.jpg": { width: 840, height: 473 },
   "/categories/islami-syari.jpg": { width: 840, height: 473 },

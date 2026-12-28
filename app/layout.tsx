@@ -45,8 +45,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/opengraph-image.jpg",
-        width: 2340,
-        height: 2340,
+        width: 1200,
+        height: 630,
       },
     ],
     locale: "id_ID",

@@ -60,7 +60,7 @@ export async function generateMetadata({
       type: "website",
       locale: "id_ID",
       siteName: "Ulemika",
-      images: [{ url: "/opengraph-image.jpg", width: 2340, height: 2340, alt: `Demo template ${displayName}` }],
+      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `Demo template ${displayName}` }],
     },
     twitter: {
       card: "summary_large_image",
