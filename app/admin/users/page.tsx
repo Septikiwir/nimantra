@@ -427,7 +427,7 @@ export default function AdminUsersPage() {
       )}
 
       {funnel && (
-        <div className="admin-card" style={{ marginBottom: 20 }}>
+        <div className="admin-card" style={{ marginBottom: 16 }}>
           <strong>Corong konversi: daftar → onboarding → trial → upgrade</strong>
           <p className="admin-p" style={{ marginTop: 4 }}>
             Konversi keseluruhan {funnel.rates.overallRate}% ·{" "}
@@ -451,7 +451,7 @@ export default function AdminUsersPage() {
             ))}
           </div>
           {(funnel.trialExpiringSoon.length > 0 || funnel.trialExpiredNotUpgraded.length > 0) && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16, marginTop: 16 }}>
               <div>
                 <strong>Trial hampir habis (≤48 jam)</strong>
                 {funnel.trialExpiringSoon.map((row) => (
@@ -487,7 +487,7 @@ export default function AdminUsersPage() {
       )}
 
       {pendingOrders.length > 0 && (
-        <div className="admin-card" style={{ marginBottom: 20 }}>
+        <div className="admin-card" style={{ marginBottom: 16 }}>
           <strong>Order menunggu pembayaran ({pendingOrders.length})</strong>
           {pendingOrders.map((order) => (
             <div key={order.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid var(--color-admin-border, #e2e8f0)" }}>
@@ -533,7 +533,7 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      <div className="admin-card" style={{ marginBottom: 20 }}>
+      <div className="admin-card" style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
           <div>
             <strong>Tambah Pengguna Baru</strong>
@@ -633,7 +633,7 @@ export default function AdminUsersPage() {
               </div>
             </div>
           )}
-          <label style={{ display: "grid", gap: 5 }}>
+          <label style={{ display: "grid", gap: 5, gridColumn: "1 / -1" }}>
             <span className="admin-label">Alasan / Catatan Audit (wajib)</span>
             <input className="admin-input"
               placeholder="Contoh: Staf pengelola promo & artikel" aria-label="Alasan pembuatan akun (wajib)" value={inviteReason}
@@ -786,7 +786,7 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
       </div>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
         <button className="admin-btn admin-btn-ghost" disabled={busy !== null || page <= 1}
           onClick={() => setPage((value) => Math.max(1, value - 1))}>Sebelumnya</button>
         <span className="admin-p">
@@ -1065,7 +1065,7 @@ export default function AdminUsersPage() {
               }}>Ubah Jenis Akun</button>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
             <div>
               <strong>Trial</strong>
               <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
@@ -1289,7 +1289,7 @@ export default function AdminUsersPage() {
             {detail.invitations.length === 0 && <p className="admin-p">Belum ada undangan.</p>}
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16, marginTop: 16 }}>
             <div>
               <strong>Lot kredit</strong>
               {(detail.credit?.lots || []).map((lot) => (
