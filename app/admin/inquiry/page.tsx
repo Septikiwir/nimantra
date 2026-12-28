@@ -141,9 +141,9 @@ export default function AdminInquiryPage() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))",
-          gap: "0.9rem",
-          marginBottom: "1.1rem",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(160px, 100%), 1fr))",
+          gap: "1rem",
+          marginBottom: "1rem",
         }}
       >
         {[
@@ -173,7 +173,7 @@ export default function AdminInquiryPage() {
             hint: "Kupon reserved / dipakai",
           },
         ].map((kpi) => (
-          <div key={kpi.label} className="admin-card" style={{ padding: "1.1rem 1.2rem" }}>
+          <div key={kpi.label} className="admin-card" style={{ padding: "1rem 1.25rem" }}>
             <div className="text-xs font-semibold uppercase tracking-wider text-admin-text-muted">
               {kpi.label}
             </div>
@@ -189,7 +189,7 @@ export default function AdminInquiryPage() {
       </div>
 
       {/* Tren Harian 30 Hari */}
-      <section className="admin-card" style={{ padding: "1.25rem 1.35rem", marginBottom: "1.1rem" }}>
+      <section className="admin-card" style={{ padding: "1.25rem", marginBottom: "1rem" }}>
         <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
           <div>
             <h2 className="admin-h2" style={{ margin: 0, fontSize: "1rem" }}>
@@ -217,7 +217,7 @@ export default function AdminInquiryPage() {
             gridTemplateColumns: `repeat(${Math.max(series.length, 1)}, minmax(6px, 1fr))`,
             gap: 4,
             alignItems: "end",
-            height: 150,
+            height: maxDayTotal > 1 ? 150 : 72,
             paddingTop: 12,
             borderBottom: "1px solid var(--color-admin-border, #e3e9f5)",
           }}
