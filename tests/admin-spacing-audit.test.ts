@@ -46,3 +46,10 @@ test("tahap 4: Inquiry KPI mobile 2 kolom, tren kosong padat, token", () => {
   assert.ok(!inquiry.includes("1.1rem"));
   assert.ok(!inquiry.includes("1.35rem"));
 });
+
+test("tahap 5: gap member-page dan kartu error member", () => {
+  const css = read("app/dashboard/member.module.css");
+  assert.ok(css.includes("gap: 16px;\n  min-width: 0;"));
+  assert.ok(!css.includes("gap: 4px;\n  min-width: 0;"));
+  assert.ok(css.includes("justify-items: start;"));
+});

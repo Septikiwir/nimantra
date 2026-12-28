@@ -1812,11 +1812,11 @@
    fill both / transform tertahan pada ancestor elemen fixed. */
 .shell :global(.member-page) {
   display: grid;
-  gap: 4px;
+  gap: 16px;
   min-width: 0;
 }
 .shell :global(.member-page-head) {
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 /* Judul halaman sudah tampil di topbar shell; H1 tetap ada untuk
    pembaca layar tanpa mengulang judul yang sama secara visual. */
@@ -1832,6 +1832,9 @@
   white-space: nowrap;
 }
 .shell :global(.member-page-card) {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
   padding: 24px;
 }
 .shell :global(.member-panel-title) {
