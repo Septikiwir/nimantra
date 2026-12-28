@@ -12,6 +12,7 @@ import {
   VendorPartnerExplorer,
 } from "./VendorInteractiveHub";
 import { publicSignupEnabled } from "@/lib/onboarding";
+import { TrackedExternalAnchor } from "../TrackedAction";
 import styles from "../page.module.css";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
@@ -132,14 +133,22 @@ export default async function VendorPage() {
                 ))}
               </ul>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                <a
-                  href={waHref}
-                  target={whatsapp ? "_blank" : undefined}
-                  rel={whatsapp ? "noopener noreferrer" : undefined}
-                  className={styles.btnSecondary}
-                >
-                  {whatsapp ? "Daftar via WhatsApp" : "Isi Form Kemitraan"} →
-                </a>
+                {whatsapp ? (
+                  <TrackedExternalAnchor
+                    href={waHref}
+                    eventType="whatsapp_click"
+                    targetKey="vendor-hero"
+                    sourcePath="/vendor"
+                    appendUtmToWaText
+                    className={styles.btnSecondary}
+                  >
+                    Daftar via WhatsApp →
+                  </TrackedExternalAnchor>
+                ) : (
+                  <a href={waHref} className={styles.btnSecondary}>
+                    Isi Form Kemitraan →
+                  </a>
+                )}
                 <a href="#harga" className={styles.btnOutline}>
                   Lihat Pricelist Vendor
                 </a>
@@ -175,14 +184,22 @@ export default async function VendorPage() {
                   <li>Tim Ulemika yang membuatkan undangan</li>
                 </ul>
                 <div className={styles.partnerPathCta}>
-                  <a
-                    href={waHref}
-                    target={whatsapp ? "_blank" : undefined}
-                    rel={whatsapp ? "noopener noreferrer" : undefined}
-                    className={styles.btnPrimary}
-                  >
-                    {whatsapp ? "Daftar Mitra Referral via WhatsApp" : "Isi Form Kemitraan"}
-                  </a>
+                  {whatsapp ? (
+                    <TrackedExternalAnchor
+                      href={waHref}
+                      eventType="whatsapp_click"
+                      targetKey="vendor-referral"
+                      sourcePath="/vendor"
+                      appendUtmToWaText
+                      className={styles.btnPrimary}
+                    >
+                      Daftar Mitra Referral via WhatsApp
+                    </TrackedExternalAnchor>
+                  ) : (
+                    <a href={waHref} className={styles.btnPrimary}>
+                      Isi Form Kemitraan
+                    </a>
+                  )}
                 </div>
               </article>
 
@@ -358,16 +375,26 @@ export default async function VendorPage() {
                       >
                         Pilih {plan.name} →
                       </Link>
-                    ) : (
-                      <a
-                        href={planWaHref}
-                        target={whatsapp ? "_blank" : undefined}
-                        rel={whatsapp ? "noopener noreferrer" : undefined}
-                        className={isBest ? styles.btnSecondary : styles.btnPrimary}
-                        style={{ position: "relative", zIndex: 2 }}
-                      >
-                        {whatsapp ? `Pilih ${plan.name} →` : `Tanya ${plan.name} →`}
-                      </a>
+                    ) : whatsapp ? (
+                        <TrackedExternalAnchor
+                          href={planWaHref}
+                          eventType="whatsapp_click"
+                          targetKey={`vendor-plan:${plan.name}`}
+                          sourcePath="/vendor"
+                          appendUtmToWaText
+                          className={isBest ? styles.btnSecondary : styles.btnPrimary}
+                          style={{ position: "relative", zIndex: 2 }}
+                        >
+                          {`Pilih ${plan.name} →`}
+                        </TrackedExternalAnchor>
+                      ) : (
+                        <a
+                          href={planWaHref}
+                          className={isBest ? styles.btnSecondary : styles.btnPrimary}
+                          style={{ position: "relative", zIndex: 2 }}
+                        >
+                          {`Tanya ${plan.name} →`}
+                        </a>
                     )}
                     <ul className={styles.packageList} style={{ position: "relative", zIndex: 2 }}>
                       <li>{plan.quota}</li>

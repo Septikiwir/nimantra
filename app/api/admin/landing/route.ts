@@ -12,6 +12,7 @@ import {
   stampArticleUpdatedAt,
 } from "@/lib/article-seo";
 import { pageIndexingChangeError } from "@/lib/page-seo";
+import { googleAnalyticsIdError } from "@/lib/google-analytics";
 
 /**
  * CMS storage for the landing page: one JSON document in `landing_content`
@@ -120,6 +121,10 @@ export async function PUT(request: Request) {
     ? normalizeLandingContent(existingRow.data.content)
     : DEFAULT_LANDING_CONTENT;
 
+  const gaError = googleAnalyticsIdError(body);
+  if (gaError) {
+    return NextResponse.json({ error: gaError }, { status: 400 });
+  }
   const normalized = normalizeLandingContent(body);
   const indexingError =
     indexingChangeError(auth.account.role, prevContent.blog.articles, normalized.blog.articles) ??

@@ -13,6 +13,7 @@ import "./globals.css";
 import { SITE_URL } from "@/lib/blog-seo";
 import { isLandingDraftPreview } from "@/lib/landing-server";
 import { ToastProvider } from "./Toast";
+import GoogleAnalytics from "./GoogleAnalytics";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -109,6 +110,7 @@ export default async function RootLayout({
             </span>
           </div>
         )}
+        {!isDraftPreview && <GoogleAnalytics />}
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

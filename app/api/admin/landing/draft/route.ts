@@ -7,6 +7,7 @@ import {
 } from "@/lib/landing-content";
 import { indexingChangeError } from "@/lib/article-seo";
 import { pageIndexingChangeError } from "@/lib/page-seo";
+import { googleAnalyticsIdError } from "@/lib/google-analytics";
 
 const MAX_BODY_BYTES = 200_000;
 
@@ -65,6 +66,10 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Format JSON tidak valid" }, { status: 400 });
   }
 
+  const gaError = googleAnalyticsIdError(body);
+  if (gaError) {
+    return NextResponse.json({ error: gaError }, { status: 400 });
+  }
   const content = normalizeLandingContent(body);
   if (auth.account.role !== "super_admin") {
     const [draftRow, publishedRow] = await Promise.all([

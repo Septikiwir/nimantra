@@ -93,6 +93,15 @@ export function detectSensitiveChanges(
     });
   }
 
+  if (before.contact.googleAnalyticsId !== after.contact.googleAnalyticsId) {
+    changes.push({
+      category: "Analitik",
+      label: "Google Analytics ID",
+      before: before.contact.googleAnalyticsId || "(Kosong / GA nonaktif)",
+      after: after.contact.googleAnalyticsId || "(Kosong / GA nonaktif)",
+    });
+  }
+
   if (before.contact.whatsapp !== after.contact.whatsapp) {
     changes.push({
       category: "Kontak Resmi",

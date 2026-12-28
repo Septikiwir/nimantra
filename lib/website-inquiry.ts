@@ -77,6 +77,41 @@ export function captureUtmSource(): string {
   }
 }
 
+type GtagWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+};
+
+/**
+ * Event GA4 klik WhatsApp dengan label sumber tombol (targetKey yang
+ * sama dengan analitik inquiry internal), halaman asal, dan UTM.
+ * Hanya berjalan bila tag GA sudah terantre/termuat di halaman
+ * marketing; di permukaan lain tidak ada dataLayer sehingga diam.
+ */
+function trackGaWhatsappClick(payload: {
+  sourcePath: string;
+  targetKey: string;
+  utmSource: string;
+}) {
+  try {
+    const w = window as GtagWindow;
+    if (!Array.isArray(w.dataLayer)) return;
+    if (typeof w.gtag !== "function") {
+      w.gtag = function gtagStub() {
+        // eslint-disable-next-line prefer-rest-params
+        w.dataLayer?.push(arguments);
+      } as GtagWindow["gtag"];
+    }
+    w.gtag?.("event", "whatsapp_click", {
+      source_path: payload.sourcePath,
+      button_label: payload.targetKey || "whatsapp",
+      utm_source: payload.utmSource || undefined,
+    });
+  } catch {
+    // Analitik tidak boleh menghambat klik WhatsApp.
+  }
+}
+
 export function trackWebsiteInquiry(payload: {
   eventType: InquiryEventType;
   sourcePath?: string;
@@ -93,6 +128,9 @@ export function trackWebsiteInquiry(payload: {
     targetKey,
     utmSource,
   });
+  if (payload.eventType === "whatsapp_click") {
+    trackGaWhatsappClick({ sourcePath, targetKey, utmSource });
+  }
 
   try {
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {

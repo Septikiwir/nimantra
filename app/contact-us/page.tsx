@@ -10,6 +10,7 @@ import {
 } from "../LandingChrome";
 import styles from "../page.module.css";
 import { CONTACT_FAQS } from "@/lib/page-faqs";
+import { TrackedExternalAnchor } from "../TrackedAction";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
   buildPageJsonLd,
@@ -64,6 +65,7 @@ export default async function ContactPage({
       hint: "Cara tercepat bertanya dan memesan. Balasan pada jam layanan.",
       href: waHref,
       external: true,
+      trackKey: "contact-channel",
       icon: "/icons/whatsapp.svg",
     },
     contact.email && {
@@ -96,6 +98,7 @@ export default async function ContactPage({
     hint: string;
     href: string;
     external: boolean;
+    trackKey?: string;
     icon: string;
   }>;
 
@@ -161,15 +164,9 @@ export default async function ContactPage({
         <section className={styles.section}>
           <div className={styles.container}>
             <div className={styles.folderGrid4}>
-              {channels.map((channel) => (
-                <a
-                  key={channel.label}
-                  href={channel.href}
-                  target={channel.external ? "_blank" : undefined}
-                  rel={channel.external ? "noopener noreferrer" : undefined}
-                  className={styles.folderCard}
-                  style={{ textDecoration: "none", color: "inherit" }}
-                >
+              {channels.map((channel) => {
+                const cardContent = (
+                  <>
                   <span
                     style={{
                       width: 50,
@@ -187,8 +184,34 @@ export default async function ContactPage({
                   <h2 style={{ fontSize: "1.35rem", margin: 0 }}>{channel.label}</h2>
                   <strong style={{ fontSize: "0.95rem", color: "#0156fc" }}>{channel.value}</strong>
                   <p style={{ fontSize: "0.9rem", color: "#555c69", margin: 0 }}>{channel.hint}</p>
-                </a>
-              ))}
+                  </>
+                );
+                return channel.trackKey ? (
+                  <TrackedExternalAnchor
+                    key={channel.label}
+                    href={channel.href}
+                    eventType="whatsapp_click"
+                    targetKey={channel.trackKey}
+                    sourcePath="/contact-us"
+                    appendUtmToWaText
+                    className={styles.folderCard}
+                    style={{ textDecoration: "none", color: "inherit" }}
+                  >
+                    {cardContent}
+                  </TrackedExternalAnchor>
+                ) : (
+                  <a
+                    key={channel.label}
+                    href={channel.href}
+                    target={channel.external ? "_blank" : undefined}
+                    rel={channel.external ? "noopener noreferrer" : undefined}
+                    className={styles.folderCard}
+                    style={{ textDecoration: "none", color: "inherit" }}
+                  >
+                    {cardContent}
+                  </a>
+                );
+              })}
               {(contact.address || contact.hours) && (
                 <article className={styles.folderCard}>
                   <span

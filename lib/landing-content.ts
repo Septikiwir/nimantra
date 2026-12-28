@@ -15,6 +15,7 @@
  */
 
 import { validateCanonicalManual, validatePageCanonicalManual } from "./article-seo.ts";
+import { normalizeGoogleAnalyticsId } from "./google-analytics.ts";
 import { isAllowedCmsImageUrl, sanitizeCmsBodyImages } from "./blog-seo.ts";
 import {
   CATALOG_CATEGORIES,
@@ -250,6 +251,8 @@ export type LandingContent = {
     youtube: string;
     address: string;
     hours: string;
+    /** Measurement ID GA4 (G-XXXXXXXXXX); kosong = tag tidak dimuat. */
+    googleAnalyticsId: string;
   };
   cta: {
     title: string;
@@ -654,6 +657,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     youtube: "",
     address: "",
     hours: "Senin–Sabtu · 09.00–21.00 WIB",
+    googleAnalyticsId: "",
   },
   cta: {
     title: "Hari bahagiamu pantas diumumkan dengan indah.",
@@ -1750,6 +1754,9 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       youtube: cleanUrl(contact.youtube, ""),
       address: cleanText(contact.address, d.contact.address, 300),
       hours: cleanText(contact.hours, d.contact.hours, 160),
+      // ID tidak valid dibuang saat baca agar tag rusak tidak pernah
+      // dimuat; penolakan eksplisit saat simpan ada di API CMS.
+      googleAnalyticsId: normalizeGoogleAnalyticsId(contact.googleAnalyticsId),
     },
     cta: {
       title: cleanText(cta.title, d.cta.title, 240),
