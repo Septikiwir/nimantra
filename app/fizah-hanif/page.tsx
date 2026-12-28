@@ -11,7 +11,6 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
-import { toJpeg } from "html-to-image";
 import BrandLogo from "@/components/BrandLogo";
 
 type CountdownState = {
@@ -514,7 +513,7 @@ export default function Home() {
       const baseHeight = card.offsetHeight || Math.round(baseWidth * 0.72);
       const pixelRatio = 2;
 
-      const dataUrl = await toJpeg(card, {
+      const dataUrl = await (await import("html-to-image")).toJpeg(card, {
         quality: 0.95,
         backgroundColor: "#ffffff",
         cacheBust: true,
