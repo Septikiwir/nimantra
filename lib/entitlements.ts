@@ -498,8 +498,16 @@ export function extractInvitationStoragePath(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const marker = "/storage/v1/object/public/invitations/";
   const index = value.indexOf(marker);
-  if (index === -1) return null;
-  const raw = value.slice(index + marker.length).split(/[?#]/)[0];
+  // Tahap 3 R2: URL assets.ulemika.id/<path> adalah file yang sama
+  // dengan path yang sama; hapus/kuota harus mengenalinya juga.
+  const assetsPrefix = "https://assets.ulemika.id/";
+  const raw =
+    index !== -1
+      ? value.slice(index + marker.length).split(/[?#]/)[0]
+      : value.startsWith(assetsPrefix)
+        ? value.slice(assetsPrefix.length).split(/[?#]/)[0]
+        : null;
+  if (raw === null) return null;
   let path: string;
   try {
     path = decodeURIComponent(raw);
@@ -522,7 +530,12 @@ export function collectContentStrings(value: unknown, limit = 400): string[] {
   const walk = (node: unknown, depth: number) => {
     if (found.length >= limit || depth > 8) return;
     if (typeof node === "string") {
-      if (node.includes("/storage/v1/object/public/invitations/")) found.push(node);
+      if (
+        node.includes("/storage/v1/object/public/invitations/") ||
+        node.startsWith("https://assets.ulemika.id/")
+      ) {
+        found.push(node);
+      }
       return;
     }
     if (Array.isArray(node)) {

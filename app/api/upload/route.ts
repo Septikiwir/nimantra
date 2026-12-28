@@ -35,6 +35,7 @@ import {
   mediaTooLargeMessage,
 } from "@/lib/media-limits";
 import { processImage, transcodeMedia } from "@/lib/server-media";
+import { removeMedia, uploadMedia } from "@/lib/server-storage";
 
 // Only the media types the admin form actually uploads. The stored extension
 // is derived from the MIME type, never from the client-supplied filename.
@@ -393,19 +394,25 @@ export async function POST(request: Request) {
       });
     };
 
-    const { error } = await auth.supabase.storage
-      .from("invitations")
-      .upload(path, buffer, {
+    // Dual-write Tahap 3: byte yang sama ke Supabase (lama) + salinan
+    // R2 path sama; MEDIA_BACKEND menentukan URL yang dikembalikan.
+    let uploaded: Awaited<ReturnType<typeof uploadMedia>>;
+    try {
+      uploaded = await uploadMedia({
+        supabase: auth.supabase,
+        path,
+        buffer,
         contentType: storedContentType,
-        // Filenames are unique per upload, so a one-year cache is safe and
-        // keeps repeat guest views off uncached egress.
-        cacheControl: "31536000",
-        upsert: false,
       });
-
-    if (error) {
+    } catch (uploadError) {
       await releaseReservation();
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json(
+        {
+          error:
+            uploadError instanceof Error ? uploadError.message : "Upload failed",
+        },
+        { status: 400 }
+      );
     }
 
     if (metered) {
@@ -416,9 +423,11 @@ export async function POST(request: Request) {
         p_quota_bytes: quotaBytes,
       });
       if (commit.error) {
-        // File tidak boleh hidup tanpa metadata: hapus dari bucket,
-        // lepas reservasi, laporkan gagal.
-        await auth.supabase.storage.from("invitations").remove([path]);
+        // File tidak boleh hidup tanpa metadata: hapus dari kedua
+        // backend, lepas reservasi, laporkan gagal.
+        await removeMedia({ supabase: auth.supabase, path }).catch(
+          () => undefined
+        );
         await releaseReservation();
         console.error("[upload] commit failed:", commit.error.message);
         return NextResponse.json(
@@ -428,9 +437,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const {
-      data: { publicUrl },
-    } = auth.supabase.storage.from("invitations").getPublicUrl(path);
+    const publicUrl = uploaded.publicUrl;
 
     return NextResponse.json({
       publicUrl,
@@ -539,9 +546,12 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ success: true, freedBytes: 0, alreadyDeleted: true });
   }
 
-  const { error: removeError } = await auth.supabase.storage
-    .from("invitations")
-    .remove([path]);
+  let removeError: unknown = null;
+  try {
+    await removeMedia({ supabase: auth.supabase, path });
+  } catch (err) {
+    removeError = err;
+  }
   if (removeError) {
     return NextResponse.json(
       { error: "File belum terhapus dari storage; kuota belum dibebaskan. Coba lagi." },
