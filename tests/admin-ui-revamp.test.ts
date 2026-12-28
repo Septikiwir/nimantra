@@ -46,7 +46,7 @@ test("komponen admin dan login bebas dari kelas dan warna emerald lama", () => {
 test("halaman daftar undangan admin memiliki hierarki header, kontrol urut/reset, dan target sentuh 44px", () => {
   const page = readRepoFile("app/admin/page.tsx");
 
-  const pageHeadIndex = page.indexOf('className="admin-page-head"');
+  const pageHeadIndex = page.indexOf('className="admin-page-head admin-invitations-head"');
   const kpiCommentIndex = page.indexOf("{/* KPI Stats */}");
   assert.ok(pageHeadIndex > -1, "admin/page.tsx harus memakai .admin-page-head");
   assert.ok(kpiCommentIndex > -1, "admin/page.tsx harus memuat KPI Stats");
