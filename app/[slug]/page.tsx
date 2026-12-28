@@ -207,7 +207,7 @@ export default async function AdatLandingPage({
                 <p className={styles.eyebrow}>
                   <span className={styles.eyebrowDot} /> Demo Langsung {displayName}
                 </p>
-                <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`} style={{ textAlign: "left" }}>
+                <h2 className={styles.sectionTitle}>
                   Tema {displayName} · Kategori {category} ({formatRupiah(priceItem.price)})
                 </h2>
                 <p
@@ -260,18 +260,10 @@ export default async function AdatLandingPage({
         <section className={styles.section} aria-labelledby="contoh-kalimat-adat">
           <div className={styles.container}>
             <div className={styles.adatQuoteCard}>
-              <p className={styles.eyebrow} style={{ marginBottom: 6 }}>
+              <p className={styles.eyebrow}>
                 <span className={styles.eyebrowDot} /> Referensi Teks Pembuka
               </p>
-              <h2
-                id="contoh-kalimat-adat"
-                style={{
-                  margin: 0,
-                  fontFamily: "var(--font-display)",
-                  fontSize: "1.6rem",
-                  color: "var(--rm-neutral-100)",
-                }}
-              >
+              <h2 id="contoh-kalimat-adat" className={styles.adatQuoteTitle}>
                 {adatPage.invitationSampleTitle}
               </h2>
               <blockquote>&ldquo;{adatPage.invitationSampleBody}&rdquo;</blockquote>
