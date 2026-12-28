@@ -141,8 +141,8 @@ test("Fase 2: graph halaman satu blok berisi WebPage/FAQ/ItemList/Product sesuai
 test("Fase 2: dimensi OG jujur dan fallback berbagi", () => {
   const d = DEFAULT_LANDING_CONTENT;
   const landing = resolvePageSeo(d, "landing");
-  assert.equal(landing.ogImageWidth, 2340);
-  assert.equal(landing.ogImageHeight, 2340);
+  assert.equal(landing.ogImageWidth, 1200);
+  assert.equal(landing.ogImageHeight, 630);
   const katalog = resolvePageSeo(d, "katalog");
   assert.equal(katalog.ogImageWidth, 840);
   assert.equal(katalog.ogImageHeight, 473);
