@@ -41,7 +41,7 @@ const STATUS_TEXT: Record<WhatsappStatus["status"], string> = {
 export default function WhatsappTrialPanel({ member = false }: { member?: boolean } = {}) {
   const { showToast, toastNode } = useToast();
   const toast = (type: "success" | "error" | "warning", text: string) => {
-    if (member) showToast(type, text);
+    showToast(type, text);
   };
   const [numberError, setNumberError] = useState("");
   const [status, setStatus] = useState<WhatsappStatus | null>(null);
@@ -134,7 +134,7 @@ export default function WhatsappTrialPanel({ member = false }: { member?: boolea
 
   return (
     <div className={member ? "admin-card member-whatsapp-card" : "admin-card"} style={{ marginBottom: 20 }}>
-      {member && toastNode}
+      {toastNode}
       <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>Nomor WhatsApp Kontak</strong>
       <p className="admin-p" style={{ marginTop: 6 }}>
         {status.maskedWhatsapp

@@ -7,19 +7,15 @@ import { adminFetch } from "@/lib/admin-client";
 import { formatBytes } from "@/lib/entitlements";
 
 /**
- * Chrome form buat/edit khusus permukaan member (/dashboard):
- * toast kanan atas menggantikan alert(), chip batas paket/tier,
- * dan meter storage akun. Di permukaan admin (/admin) komponen ini
- * tidak dirender dan notify() jatuh ke alert() lama, sehingga
- * tampilan dan perilaku dashboard admin tidak berubah sama sekali.
+ * Chrome form buat/edit: toast kanan atas bermerek untuk member
+ * maupun admin, chip batas paket/tier, dan meter storage akun.
+ * isMember dipertahankan untuk pemanggil lama; notifikasi tidak
+ * lagi jatuh ke alert() bawaan browser di permukaan mana pun.
  */
-export function useMemberFormNotify(isMember: boolean) {
-  const { showToast, toastNode } = useToast();
-  const notify = (type: ToastType, message: string) => {
-    if (isMember) showToast(type, message);
-    else alert(message);
-  };
-  return { notify, toastNode: isMember ? toastNode : null };
+export function useMemberFormNotify(_isMember: boolean) {
+  const { showToast, toastNode, confirmDialog, promptDialog } = useToast();
+  const notify = (type: ToastType, message: string) => showToast(type, message);
+  return { notify, toastNode, confirmDialog, promptDialog };
 }
 
 export type FormFeatureLock = {

@@ -35,9 +35,9 @@ type TeamPayload = {
  * penegakan di server/RPC; panel ini hanya menampilkan hasilnya.
  */
 export default function TeamPanel({ member = false }: { member?: boolean } = {}) {
-  const { showToast, toastNode } = useToast();
+  const { showToast, toastNode, confirmDialog } = useToast();
   const toast = (type: "success" | "error" | "warning", text: string) => {
-    if (member) showToast(type, text);
+    showToast(type, text);
   };
   const [revokeTarget, setRevokeTarget] = React.useState<Member | null>(null);
   const [emailError, setEmailError] = React.useState("");
@@ -142,13 +142,13 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
     }
   }
 
-  function askRevoke(member: Member, trigger: HTMLButtonElement) {
+  async function askRevoke(member: Member, trigger: HTMLButtonElement) {
     if (memberSurface) {
       revokeTriggerRef.current = trigger;
       setRevokeTarget(member);
       return;
     }
-    if (!window.confirm(`Cabut akses ${member.email} sekarang?`)) return;
+    if (!(await confirmDialog(`Cabut akses ${member.email} sekarang?`, { confirmLabel: "Cabut akses", danger: true }))) return;
     void revoke(member);
   }
 
@@ -179,7 +179,7 @@ export default function TeamPanel({ member = false }: { member?: boolean } = {})
 
   return (
     <section className={member ? "admin-card member-team-card" : "admin-card"} style={{ marginBottom: 20 }} aria-label="Tim workspace">
-      {member && toastNode}
+      {toastNode}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
         <strong style={{ fontSize: 16 }} role="heading" aria-level={2}>Tim Workspace</strong>
         {team && !member && (

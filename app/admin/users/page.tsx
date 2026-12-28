@@ -12,6 +12,7 @@ import {
 import { orderBreakdownText } from "../CheckoutQuote";
 import { formatBytes } from "@/lib/entitlements";
 import { setImpersonationSession } from "@/lib/workspace-client";
+import { useToast } from "../../Toast";
 
 type UserRow = {
   userId: string;
@@ -200,6 +201,7 @@ function formatDateTime(value: string | null | undefined): string {
  * alih kepemilikan) dengan konfirmasi + alasan wajib + audit log.
  */
 export default function AdminUsersPage() {
+  const { showToast, confirmDialog, promptDialog } = useToast();
   const [users, setUsers] = useState<UserRow[]>([]);
   const [pagination, setPagination] = useState({
     total: 0, page: 1, pageSize: 25, totalPages: 1, from: 0, to: 0,
@@ -313,10 +315,13 @@ export default function AdminUsersPage() {
     try {
       const text = await run();
       setMessage(text);
+      showToast("success", text);
       await load();
       if (detail) await openDetail(detail.user.userId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Aksi gagal");
+      const m = err instanceof Error ? err.message : "Aksi gagal";
+      setError(m);
+      showToast("error", m);
     } finally {
       setBusy(null);
     }
@@ -339,11 +344,12 @@ export default function AdminUsersPage() {
   }
 
   /** Konfirmasi tindakan sensitif + alasan wajib (tercatat di audit). */
-  function confirmReason(label: string): string | null {
-    if (!window.confirm(`${label}\n\nTindakan ini tercatat di audit log.`)) return null;
-    const reason = window.prompt("Alasan tindakan (wajib, tercatat di audit):");
+  async function confirmReason(label: string): Promise<string | null> {
+    if (!(await confirmDialog(`${label}\n\nTindakan ini tercatat di audit log.`, { confirmLabel: "Lanjutkan" }))) return null;
+    const reason = await promptDialog("Alasan tindakan (wajib, tercatat di audit):");
     if (!reason || reason.trim().length < 3) {
       setError("Alasan wajib diisi minimal 3 karakter.");
+      showToast("warning", "Alasan wajib diisi minimal 3 karakter.");
       return null;
     }
     return reason.trim();
@@ -496,8 +502,8 @@ export default function AdminUsersPage() {
               </span>
               <span style={{ display: "flex", gap: 8 }}>
                 <button className="admin-btn admin-btn-primary" disabled={busy !== null}
-                  onClick={() => {
-                    const reason = confirmReason("Konfirmasi pembayaran ini sebagai lunas?");
+                  onClick={async () => {
+                    const reason = await confirmReason("Konfirmasi pembayaran ini sebagai lunas?");
                     if (!reason) return;
                     void act(`confirm:${order.id}`, async () => {
                       const payload = await postJson(`/api/admin/orders/${order.id}/confirm`, { reason });
@@ -511,8 +517,8 @@ export default function AdminUsersPage() {
                   Konfirmasi Lunas
                 </button>
                 <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-                  onClick={() => {
-                    const reason = confirmReason("Tolak order ini?");
+                  onClick={async () => {
+                    const reason = await confirmReason("Tolak order ini?");
                     if (!reason) return;
                     void act(`reject:${order.id}`, async () => {
                       await postJson(`/api/admin/orders/${order.id}/reject`, { reason });
@@ -723,8 +729,8 @@ export default function AdminUsersPage() {
             className="admin-btn admin-btn-ghost"
             disabled={busy !== null}
             title="Catat media lama tanpa metadata sebagai legacy_unmetered (tidak dihitung kuota)"
-            onClick={() => {
-              if (!window.confirm("Rekonsiliasi media lama di bucket storage? File tanpa metadata dicatat legacy_unmetered dan tidak dihitung kuota akun.")) return;
+            onClick={async () => {
+              if (!(await confirmDialog("Rekonsiliasi media lama di bucket storage? File tanpa metadata dicatat legacy_unmetered dan tidak dihitung kuota akun.", { confirmLabel: "Rekonsiliasi" }))) return;
               void act("storage-reconcile", async () => {
                 const payload = await postJson("/api/admin/storage/reconcile", {});
                 return `Rekonsiliasi selesai: ${payload.scanned} objek dipindai, ${payload.registered} legacy baru tercatat, ${payload.alreadyRegistered} sudah bermetadata, ${payload.skippedUnknownOwner} dilewati (pemilik tidak dikenal)${payload.truncated ? "; pemindaian terpotong 2.000 objek, jalankan lagi" : ""}.`;
@@ -820,8 +826,8 @@ export default function AdminUsersPage() {
                 <button
                   className="admin-btn admin-btn-ghost"
                   disabled={busy !== null}
-                  onClick={() => {
-                    const reason = window.prompt(
+                  onClick={async () => {
+                    const reason = await promptDialog(
                       "Alasan melepas klaim nomor (wajib, tercatat di audit). Melepas klaim tidak mengembalikan jatah trial akun ini:"
                     );
                     if (!reason || reason.trim().length < 3) return;
@@ -950,8 +956,8 @@ export default function AdminUsersPage() {
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0" }}>
             {detail.user.status === "suspended" ? (
               <button className="admin-btn admin-btn-primary" disabled={busy !== null}
-                onClick={() => {
-                  const reason = confirmReason("Aktifkan kembali akun ini?");
+                onClick={async () => {
+                  const reason = await confirmReason("Aktifkan kembali akun ini?");
                   if (!reason) return;
                   void act("activate", async () => {
                     await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "activate", reason });
@@ -960,8 +966,8 @@ export default function AdminUsersPage() {
                 }}>Aktifkan Akun</button>
             ) : (
               <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-                onClick={() => {
-                  const reason = confirmReason("Nonaktifkan akun ini? Pemilik tidak bisa masuk admin.");
+                onClick={async () => {
+                  const reason = await confirmReason("Nonaktifkan akun ini? Pemilik tidak bisa masuk admin.");
                   if (!reason) return;
                   void act("suspend", async () => {
                     await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "suspend", reason });
@@ -970,9 +976,9 @@ export default function AdminUsersPage() {
                 }}>Nonaktifkan Akun</button>
             )}
             <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-              onClick={() => {
+              onClick={async () => {
                 const next = detail.user.role === "super_admin" ? "member" : "super_admin";
-                const reason = confirmReason(
+                const reason = await confirmReason(
                   next === "super_admin"
                     ? "Jadikan akun ini admin utama? Ia mendapat akses penuh."
                     : "Turunkan admin utama ini menjadi member?"
@@ -986,9 +992,9 @@ export default function AdminUsersPage() {
               {detail.user.role === "super_admin" ? "Turunkan ke Member" : "Jadikan Admin Utama"}
             </button>
             <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-              onClick={() => {
+              onClick={async () => {
                 const next = detail.user.role === "operator" ? "member" : "operator";
-                const reason = confirmReason(
+                const reason = await confirmReason(
                   next === "operator"
                     ? "Jadikan operator? Ia bisa melihat undangan/tamu/analitik/leads dan membantu edit undangan, tanpa CMS, pengguna, kredit, order, atau ekspor."
                     : "Turunkan operator ini menjadi member?"
@@ -1002,9 +1008,9 @@ export default function AdminUsersPage() {
               {detail.user.role === "operator" ? "Turunkan Operator ke Member" : "Jadikan Operator"}
             </button>
             <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-              onClick={() => {
+              onClick={async () => {
                 const next = detail.user.role === "website_admin" ? "member" : "website_admin";
-                const reason = confirmReason(
+                const reason = await confirmReason(
                   next === "website_admin"
                     ? "Jadikan Admin Website? Ia hanya bisa mengakses dan mengatur Promo serta Konten Website (Landing, Katalog, Vendor, Blog, About, Contact)."
                     : "Turunkan Admin Website ini menjadi member?"
@@ -1021,8 +1027,8 @@ export default function AdminUsersPage() {
             </button>
             {detail.user.role === "member" && (
               <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-                onClick={() => {
-                  const reason = confirmReason(
+                onClick={async () => {
+                  const reason = await confirmReason(
                     "Mulai impersonasi baca-saja maks 15 menit? Semua perubahan ditolak server dan akses tercatat audit."
                   );
                   if (!reason) return;
@@ -1046,9 +1052,9 @@ export default function AdminUsersPage() {
               </button>
             )}
             <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-              onClick={() => {
+              onClick={async () => {
                 const next = detail.user.accountKind === "vendor" ? "personal" : "vendor";
-                const reason = confirmReason(`Ubah jenis akun menjadi ${next}?`);
+                const reason = await confirmReason(`Ubah jenis akun menjadi ${next}?`);
                 if (!reason) return;
                 void act("kind", async () => {
                   await postJson(`/api/admin/users/${detail.user.userId}/state`, { action: "set_kind", value: next, reason });
@@ -1065,8 +1071,8 @@ export default function AdminUsersPage() {
                   aria-label="Hari perpanjangan trial" value={trialDays}
                   onChange={(e) => setTrialDays(e.target.value)} />
                 <button className="admin-btn admin-btn-primary" disabled={busy !== null}
-                  onClick={() => {
-                    const reason = confirmReason(`Perpanjang trial ${trialDays} hari? RSVP/ucapan tetap mati.`);
+                  onClick={async () => {
+                    const reason = await confirmReason(`Perpanjang trial ${trialDays} hari? RSVP/ucapan tetap mati.`);
                     if (!reason) return;
                     void act("trial-extend", async () => {
                       const intent = `trial-extend:${detail.user.userId}:${trialDays}:${reason}`;
@@ -1080,8 +1086,8 @@ export default function AdminUsersPage() {
                   }}>Perpanjang Trial</button>
               </div>
               <button className="admin-btn admin-btn-ghost" style={{ marginTop: 8 }} disabled={busy !== null}
-                onClick={() => {
-                  const reason = confirmReason(
+                onClick={async () => {
+                  const reason = await confirmReason(
                     "Beri trial ulang? Undangan trial lama diarsipkan dan akun boleh membuat satu trial baru."
                   );
                   if (!reason) return;
@@ -1105,8 +1111,8 @@ export default function AdminUsersPage() {
                 placeholder="Alasan (wajib)" aria-label="Alasan (wajib)" value={creditReason}
                 onChange={(e) => setCreditReason(e.target.value)} />
               <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
-                onClick={() => {
-                  if (!window.confirm("Terapkan penyesuaian kredit ini?")) return;
+                onClick={async () => {
+                  if (!(await confirmDialog("Terapkan penyesuaian kredit ini?", { confirmLabel: "Terapkan" }))) return;
                   void act("credit", async () => {
                     const intent = `credit:${detail.user.userId}:${creditDelta}:${creditReason}`;
                     const payload = await postJson(`/api/admin/users/${detail.user.userId}/credit`, {
@@ -1134,8 +1140,8 @@ export default function AdminUsersPage() {
                 placeholder="Alasan (wajib)" aria-label="Alasan (wajib)" value={grantReason}
                 onChange={(e) => setGrantReason(e.target.value)} />
               <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
-                onClick={() => {
-                  if (!window.confirm(`Beri plan ${grantPlan} tanpa pembayaran?`)) return;
+                onClick={async () => {
+                  if (!(await confirmDialog(`Beri plan ${grantPlan} tanpa pembayaran?`, { confirmLabel: "Beri plan" }))) return;
                   void act("grant", async () => {
                     const intent = `grant:${detail.user.userId}:${grantPlan}:${grantReason}`;
                     const payload = await postJson(`/api/admin/users/${detail.user.userId}/plan`, {
@@ -1174,8 +1180,8 @@ export default function AdminUsersPage() {
                 placeholder="Alasan (wajib)" aria-label="Alasan (wajib)" value={grantPackageReason}
                 onChange={(e) => setGrantPackageReason(e.target.value)} />
               <button className="admin-btn admin-btn-primary" style={{ marginTop: 8 }} disabled={busy !== null}
-                onClick={() => {
-                  if (!window.confirm(`Beri ${PERSONAL_PACKAGES[grantPackage].name} tanpa pembayaran?`)) return;
+                onClick={async () => {
+                  if (!(await confirmDialog(`Beri ${PERSONAL_PACKAGES[grantPackage].name} tanpa pembayaran?`, { confirmLabel: "Beri paket" }))) return;
                   void act("grant-package", async () => {
                     const intent = `grant-package:${detail.user.userId}:${grantPackage}:${grantPackageTarget}:${grantPackageReason}`;
                     const payload = await postJson(`/api/admin/users/${detail.user.userId}/package`, {
@@ -1225,9 +1231,9 @@ export default function AdminUsersPage() {
                 {!inv.deletedAt && (
                   <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-                      onClick={() => {
+                      onClick={async () => {
                         const action = inv.isActive === false ? "activate" : "deactivate";
-                        const reason = confirmReason(`${action === "activate" ? "Aktifkan" : "Nonaktifkan"} undangan /${inv.slug}?`);
+                        const reason = await confirmReason(`${action === "activate" ? "Aktifkan" : "Nonaktifkan"} undangan /${inv.slug}?`);
                         if (!reason) return;
                         void act(`inv-${action}:${inv.id}`, async () => {
                           const intent = `inv:${inv.id}:${action}:${reason}`;
@@ -1241,10 +1247,10 @@ export default function AdminUsersPage() {
                       {inv.isActive === false ? "Aktifkan" : "Nonaktifkan"}
                     </button>
                     <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-                      onClick={() => {
-                        const daysText = window.prompt("Perpanjang masa aktif berapa hari? (1-366)", "30");
+                      onClick={async () => {
+                        const daysText = await promptDialog("Perpanjang masa aktif berapa hari? (1-366)", "30");
                         if (!daysText) return;
-                        const reason = confirmReason(`Perpanjang /${inv.slug} ${daysText} hari?`);
+                        const reason = await confirmReason(`Perpanjang /${inv.slug} ${daysText} hari?`);
                         if (!reason) return;
                         void act(`inv-extend:${inv.id}`, async () => {
                           const intent = `inv-extend:${inv.id}:${daysText}:${reason}`;
@@ -1257,12 +1263,12 @@ export default function AdminUsersPage() {
                         });
                       }}>Perpanjang</button>
                     <button className="admin-btn admin-btn-ghost" disabled={busy !== null}
-                      onClick={() => {
-                        const targetEmail = window.prompt(
+                      onClick={async () => {
+                        const targetEmail = await promptDialog(
                           "Alihkan kepemilikan ke email akun terdaftar:\n(RSVP, ucapan, dan daftar share ikut berpindah)"
                         );
                         if (!targetEmail) return;
-                        const reason = confirmReason(`Alihkan /${inv.slug} ke ${targetEmail}?`);
+                        const reason = await confirmReason(`Alihkan /${inv.slug} ke ${targetEmail}?`);
                         if (!reason) return;
                         void act(`inv-transfer:${inv.id}`, async () => {
                           const intent = `inv-transfer:${inv.id}:${targetEmail}:${reason}`;

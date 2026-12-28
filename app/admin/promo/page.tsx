@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { authHeaders } from "@/lib/client-auth";
 import { PERSONAL_PACKAGES, VENDOR_PLANS } from "@/lib/plans";
 import { formatRupiah } from "../CheckoutQuote";
+import { useToast } from "../../Toast";
 
 type Coupon = {
   id: string;
@@ -110,6 +111,9 @@ export default function AdminPromoPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const { showToast } = useToast();
+  useEffect(() => { if (message) showToast("success", message); }, [message, showToast]);
+  useEffect(() => { if (error) showToast("error", error); }, [error, showToast]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
 

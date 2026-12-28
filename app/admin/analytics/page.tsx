@@ -36,7 +36,7 @@ export default function AnalyticsPage() {
     catch (err) {
       const message = err instanceof Error ? err.message : "Gagal memuat analitik";
       setError(message);
-      if (isMember) showToast("error", message);
+      showToast("error", message);
     }
     finally { setLoading(false); }
   }, [isMember]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,7 +72,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className={`animate-fade-in${isMember ? " member-analytics" : ""}`}>
-      {isMember && toastNode}
+      {toastNode}
       <header className="admin-page-head">
         <div>
           <h1 className="admin-h1">Analitik</h1>

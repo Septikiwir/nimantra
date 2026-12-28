@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
 import { LEAD_STATUSES } from "@/lib/lead-validation";
+import { useToast } from "../../Toast";
 
 type Lead = {
   id: string;
@@ -59,6 +60,7 @@ export default function AdminLeadsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [invitingId, setInvitingId] = useState<string | null>(null);
   const [readOnly, setReadOnly] = useState(false);
+  const { showToast, confirmDialog, promptDialog } = useToast();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -68,7 +70,7 @@ export default function AdminLeadsPage() {
       setLeads(data.leads);
       setReadOnly(Boolean(data.readOnly));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat kiriman masuk");
+      { const m = e instanceof Error ? e.message : "Gagal memuat kiriman masuk"; setError(m); showToast("error", m); }
     } finally {
       setLoading(false);
     }
@@ -104,16 +106,16 @@ export default function AdminLeadsPage() {
   }
 
   async function invite(lead: Lead) {
-    const email = window.prompt(
+    const email = await promptDialog(
       `Undang ${lead.name} menjadi akun. Email tujuan undangan:`
     );
     if (!email) return;
-    const reason = window.prompt("Alasan undangan (wajib, tercatat di audit):");
+    const reason = await promptDialog("Alasan undangan (wajib, tercatat di audit):");
     if (!reason || reason.trim().length < 3) {
-      setError("Alasan undangan wajib diisi minimal 3 karakter.");
+      setError("Alasan undangan wajib diisi minimal 3 karakter."); showToast("warning", "Alasan undangan wajib diisi minimal 3 karakter.");
       return;
     }
-    if (!window.confirm(`Kirim undangan akun ke ${email}?`)) return;
+    if (!(await confirmDialog(`Kirim undangan akun ke ${email}?`, { confirmLabel: "Kirim undangan" }))) return;
     setInvitingId(lead.id);
     try {
       const result = await adminFetch<{ invited: boolean; existing: boolean }>(
@@ -132,7 +134,8 @@ export default function AdminLeadsPage() {
         }
       );
       setError(null);
-      window.alert(
+      showToast(
+        "success",
         result.existing
           ? "Email sudah punya akun; lead ditandai terkonversi ke akun itu."
           : "Undangan akun terkirim ke email tujuan."
@@ -146,7 +149,7 @@ export default function AdminLeadsPage() {
   }
 
   async function remove(lead: Lead) {
-    if (!window.confirm(`Hapus kiriman dari ${lead.name}?`)) return;
+    if (!(await confirmDialog(`Hapus kiriman dari ${lead.name}?`, { confirmLabel: "Hapus", danger: true }))) return;
     setLeads((prev) => prev.filter((l) => l.id !== lead.id));
     try {
       await adminFetch("/api/admin/leads", {

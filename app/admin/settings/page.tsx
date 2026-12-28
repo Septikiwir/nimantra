@@ -6,6 +6,7 @@ import { fetchAccountOverview, invalidateAccountCache } from "@/lib/account-clie
 import type { AccountRole } from "@/lib/plans";
 import { supabase } from "@/lib/supabase";
 import { clearWorkspaceContext } from "@/lib/workspace-client";
+import { useToast } from "../../Toast";
 
 type Notice = { type: "success" | "error"; text: string } | null;
 
@@ -52,6 +53,10 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
+  const { showToast } = useToast();
+  useEffect(() => {
+    if (notice) showToast(notice.type, notice.text);
+  }, [notice, showToast]);
 
   const loadAccount = useCallback(async () => {
     setLoadingAccount(true);
