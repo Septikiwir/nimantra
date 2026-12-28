@@ -12,7 +12,9 @@ test("rebranding ulemika: aset logo nomor 1 tersedia semua variasi", () => {
     assert.ok(existsSync(join(root, `public/brand/ulemika-${tone}.svg`)), tone);
     assert.ok(existsSync(join(root, `public/brand/ulemika-mark-${tone}.svg`)), `mark ${tone}`);
   }
-  assert.match(read("app/layout.tsx"), /ulemika-mark-berwarna\.svg/);
+  // Favicon metadata memakai ikon raster persegi (Google Search tidak
+  // menerima SVG); mark SVG tetap aset brand di public/brand.
+  assert.match(read("app/layout.tsx"), /\/icon-512\.png/);
 });
 
 test("rebranding ulemika: semua template memakai logo di penutup", () => {
