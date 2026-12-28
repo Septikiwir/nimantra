@@ -21,7 +21,6 @@
 import Image from "next/image";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { toJpeg } from "html-to-image";
 import {
   fetchGuestWishes,
   submitGuestRsvp,
@@ -2253,7 +2252,7 @@ export default function InvitationEngine({
     if (!qrCardRef.current || exporting) return;
     setExporting(true);
     try {
-      const url = await toJpeg(qrCardRef.current, { quality: 0.92, pixelRatio: 2 });
+      const url = await (await import("html-to-image")).toJpeg(qrCardRef.current, { quality: 0.92, pixelRatio: 2 });
       const a = document.createElement("a");
       a.href = url;
       a.download = `qr-${slug}.jpg`;

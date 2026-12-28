@@ -16,7 +16,7 @@ const cssFile: Record<string,string> = {
 const firstFamily = (value: string) => value.split(",")[0].trim().replace(/^var\(--font-/, "").replace(/\)$/, "").replace(/^['"]|['"]$/g, "").toLowerCase();
 test("font monogram sama persis font display tema dan benar-benar dimuat", () => {
   const loader = readFileSync("lib/template-fonts.ts", "utf8");
-  const globals = readFileSync("app/globals.css", "utf8");
+  const globals = readFileSync("app/template.css", "utf8");
   for (const id of themes) {
     const css = readFileSync(`components/templates/${cssFile[id]}.module.css`, "utf8");
     const display = css.match(/--font-display:\s*([^;]+);/)?.[1] || "";

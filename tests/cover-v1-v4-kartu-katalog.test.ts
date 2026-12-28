@@ -47,12 +47,12 @@ test("pembungkus demo tidak menutupi video background V1/V4", () => {
     /minHeight: "100dvh",[\s\S]*?position: "relative",\s*zIndex: 0,[\s\S]*?linear-gradient\(180deg, #173524/,
     "pembungkus demo harus stacking context di atas latar hijaunya"
   );
-  const css = read("app/globals.css");
+  const css = read("app/template.css");
   assert.match(css, /\.fixed-bg-video \{[^}]*position: fixed;[^}]*z-index: -1;/);
 });
 
 test("cover undangan asli V1/V4 tetap fixed sepenuh layar tamu", () => {
-  const css = read("app/globals.css");
+  const css = read("app/template.css");
   assert.match(css, /\.opening-screen \{[^}]*position: fixed;[^}]*inset: 0;/);
   assert.match(css, /\.opening-screen \.screen \{[^}]*min-height: 100vh;/);
 });

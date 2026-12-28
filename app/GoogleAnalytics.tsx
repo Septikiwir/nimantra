@@ -34,10 +34,29 @@ function pushGtag(...args: unknown[]) {
  *
  * Pageview dikirim manual per perubahan route (send_page_view: false)
  * agar navigasi SPA terhitung tepat satu kali per halaman.
+ *
+ * Lighthouse: gtag.js (kode berat pihak ketiga) baru dimuat setelah
+ * aksi pertama pengguna (scroll/klik/sentuh/keyboard). Config,
+ * pageview, dan whatsapp_click sebelum itu antre di dataLayer lewat
+ * stub, lalu terkirim begitu gtag tiba. Tukar-menukarnya: pengunjung
+ * yang pergi tanpa aksi sama sekali tidak terhitung di GA.
  */
 export default function GoogleAnalytics() {
   const pathname = usePathname() || "/";
   const [measurementId, setMeasurementId] = useState("");
+  const [interacted, setInteracted] = useState(false);
+
+  useEffect(() => {
+    if (interacted) return;
+    const onFirstAction = () => setInteracted(true);
+    const events = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"] as const;
+    for (const event of events) {
+      window.addEventListener(event, onFirstAction, { once: true, passive: true });
+    }
+    return () => {
+      for (const event of events) window.removeEventListener(event, onFirstAction);
+    };
+  }, [interacted]);
   const fetchedRef = useRef(false);
   const lastPageRef = useRef("");
 
@@ -82,7 +101,7 @@ export default function GoogleAnalytics() {
     });
   }, [measurementId, pathname]);
 
-  if (!measurementId || !isGaPublicPath(pathname)) return null;
+  if (!measurementId || !interacted || !isGaPublicPath(pathname)) return null;
 
   return (
     <>

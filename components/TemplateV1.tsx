@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useDialog, prefersReducedMotion } from "@/lib/use-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
-import { toJpeg } from "html-to-image";
 import BrandLogo from "@/components/BrandLogo";
 import CoupleLogo from "@/components/CoupleLogo";
 
@@ -535,7 +534,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
     try {
       const card = qrCardRef.current; if (!card) { showToast("Kartu belum siap", "error"); return; }
       const baseWidth = card.offsetWidth || 420; const baseHeight = card.offsetHeight || Math.round(baseWidth * 0.72);
-      const dataUrl = await toJpeg(card, { quality: 0.95, backgroundColor: "#ffffff", cacheBust: true, width: baseWidth, height: baseHeight, pixelRatio: 2, style: { transform: "none", transformOrigin: "top left", width: `${baseWidth}px`, height: `${baseHeight}px` } });
+      const dataUrl = await (await import("html-to-image")).toJpeg(card, { quality: 0.95, backgroundColor: "#ffffff", cacheBust: true, width: baseWidth, height: baseHeight, pixelRatio: 2, style: { transform: "none", transformOrigin: "top left", width: `${baseWidth}px`, height: `${baseHeight}px` } });
       const a = document.createElement("a"); a.download = `QR-Card-${(guestName || "guest").replace(/\s+/g, "_")}.jpg`; a.href = dataUrl; document.body.appendChild(a); a.click(); a.remove();
       showToast("Kartu berhasil diunduh", "success");
     } catch { showToast("Gagal mengunduh kartu", "error"); } finally { setIsExporting(false); }

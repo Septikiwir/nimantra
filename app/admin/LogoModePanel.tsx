@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import "@/lib/template-fonts";
 import CoupleLogo from "@/components/CoupleLogo";
 import { monogramTheme, type LogoMode } from "@/lib/monogram";
 

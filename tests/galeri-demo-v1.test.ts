@@ -55,7 +55,7 @@ test("grid galeri semua template sama persis grid V1", () => {
   // Grid V1 (app/globals.css .gallery-grid): 3 kolom, gap
   // var(--space-sm) = 16px, thumbnail tinggi tetap 160px,
   // landscape melebar span 2 dengan tinggi yang sama.
-  const globals = read("app/globals.css");
+  const globals = read("app/template.css") + read("app/globals.css");
   assert.match(globals, /\.gallery-grid \{\n  display: grid;\n  grid-template-columns: repeat\(3, 1fr\);\n  gap: var\(--space-sm\);/);
   assert.match(globals, /--space-sm: 16px;/);
   const cssFiles = [
