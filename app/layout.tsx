@@ -22,11 +22,21 @@ export const metadata: Metadata = {
     template: "%s | Ulemika"
   },
   description: "Abadikan momen terindah dengan undangan digital elegan. Desain premium dengan RSVP, ucapan, dan amplop digital.",
+  // Google Search tidak menerima favicon SVG dan mewajibkan ikon persegi:
+  // PNG 192/512 + ICO persegi dari monogram Ulemika (app/icon.png,
+  // app/favicon.ico, app/apple-icon.png), bukan mark SVG 402x300.
   icons: {
-    icon: "/brand/ulemika-mark-berwarna.svg",
-    shortcut: "/brand/ulemika-mark-berwarna.svg",
-    apple: "/brand/ulemika-mark-berwarna.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
+  manifest: "/manifest.webmanifest",
   openGraph: {
     title: "Ulemika – Undangan Pernikahan Digital",
     description: "Buat undangan pernikahan digital premium dengan mudah dan cepat.",
