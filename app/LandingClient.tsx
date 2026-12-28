@@ -20,9 +20,9 @@ import {
   type LandingContent,
 } from "@/lib/landing-content";
 import CatalogGrid from "./CatalogGrid";
-import { getDemoFeatureSnapshot } from "./CatalogPreview";
-import { CoreFeatureStage, type CoreFeatureKey } from "./CoreFeatureShowcase";
-import HeroOrbitShowcase from "./HeroOrbitShowcase";
+import { getDemoFeatureSnapshot } from "@/lib/demo-feature-snapshot";
+import type { CoreFeatureKey } from "./CoreFeatureShowcase";
+import { LazyCoreFeatureStage, LazyHeroOrbitShowcase } from "./LazyLandingShowcase";
 import {
   CtaWhatsappForm,
   LandingFaqContent,
@@ -123,7 +123,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         <main id="konten-utama" tabIndex={-1}>
           {/* ─── Hero: orbit 3D template mengelilingi konten utama ─── */}
           <section className={styles.hero}>
-            <HeroOrbitShowcase templates={catalogTemplates} />
+            <LazyHeroOrbitShowcase templates={catalogTemplates} />
             <div className={`${styles.container} ${styles.heroCore}`}>
               <p className={styles.eyebrow}>
                 <span className={styles.eyebrowDot} /> Undangan Digital Adat Nusantara
@@ -190,7 +190,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
               <div className={styles.coreFeatureGrid}>
                 {CORE_FEATURES.map((feature) => (
                   <article key={feature.title} className={styles.coreFeatureCard}>
-                    <CoreFeatureStage kind={feature.key} snapshot={demoSnapshot} />
+                    <LazyCoreFeatureStage kind={feature.key} snapshot={demoSnapshot} />
                     <div className={styles.coreFeatureBody}>
                       <h3>{feature.title}</h3>
                       <p>{feature.description}</p>

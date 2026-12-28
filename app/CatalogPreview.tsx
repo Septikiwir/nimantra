@@ -726,52 +726,6 @@ function dummyData(version: string): InvitationData {
   };
 }
 
-export interface DemoFeatureSnapshot {
-  coupleLabel: string;
-  event: InvitationData["event"];
-  payment: InvitationPayment;
-  qrisImage: string;
-  story: { src: string; subtitle: string };
-  gallery: { src: string; isLandscape: boolean }[];
-  music: string;
-  stats: { hadir: number; tidak: number };
-  wishes: { id: string; name: string; message: string }[];
-}
-
-/**
- * Snapshot ringan dari data demo asli (`sogan-keraton` + aset lokal V1)
- * untuk menampilkan pratinjau asli di section Fitur Inti homepage tanpa
- * memuat iframe atau bundle penuh 22 template sekaligus.
- */
-export function getDemoFeatureSnapshot(): DemoFeatureSnapshot {
-  const sogan = dummyData("sogan-keraton");
-  const v1 = dummyData("v1");
-  const payment = sogan.payment[0] ?? v1.payment[0];
-  return {
-    coupleLabel: `${sogan.couple.bride.shortName} & ${sogan.couple.groom.shortName}`,
-    event: sogan.event,
-    payment,
-    qrisImage: v1.payment[0]?.images?.chipImage || "/fizah-hanif/Qris1.jpg",
-    story: sogan.media.story[0] ?? DEMO_V1_STORY[0],
-    gallery: sogan.media.gallery.slice(0, 3),
-    music: sogan.media.music || "/fizah-hanif/music.m4a",
-    stats: { hadir: 12, tidak: 3 },
-    wishes: [
-      {
-        id: "preview-1",
-        name: "Keluarga Contoh",
-        message: "Barakallahu lakuma, semoga lancar sampai hari bahagia.",
-      },
-      {
-        id: "preview-2",
-        name: "Sahabat Contoh",
-        message: "Selamat! Tidak sabar merayakan bersama kalian.",
-      },
-    ],
-  };
-}
-
-
 /** Render satu template dalam mode pratinjau (kiriman tamu mati). */
 function renderTemplate(
   v: string,

@@ -16,7 +16,7 @@ test("hero brief: H1 janji pembeda, eyebrow adat, fakta terverifikasi", () => {
   // Orbit template di hero: merender cover asli tema lewat CatalogPreview, kecil di atas -> besar di bawah, + tinggi hero >= 660px (+30%).
   const orbit = readFileSync(new URL("../app/HeroOrbitShowcase.tsx", import.meta.url), "utf8");
   const heroCss = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
-  assert.match(client, /<HeroOrbitShowcase templates=\{catalogTemplates\} \/>/);
+  assert.match(client, /<LazyHeroOrbitShowcase templates=\{catalogTemplates\} \/>/);
   assert.match(orbit, /<CatalogPreview[\s\S]*version=\{tpl\.version\}[\s\S]*immediate[\s\S]*frameless[\s\S]*coverOnly[\s\S]*\/>/);
   assert.match(orbit, /isCardReady/);
   assert.match(orbit, /const depth = \(sinT \+ 1\) \* 0\.5;/);
@@ -48,12 +48,12 @@ test("fitur inti 4, sticker segel BEST CHOICE di Favorit, cara pesan 3 langkah",
   assert.equal((client.match(/title: "(RSVP|Amplop|Galeri|Peta)/g) ?? []).length, 4);
   // 4 kartu fitur inti menampilkan cuplikan data demo asli (Sogan Keraton + V1).
   const featureShowcase = readFileSync(new URL("../app/CoreFeatureShowcase.tsx", import.meta.url), "utf8");
-  const catalogPreview = readFileSync(new URL("../app/CatalogPreview.tsx", import.meta.url), "utf8");
+  const catalogPreview = readFileSync(new URL("../lib/demo-feature-snapshot.ts", import.meta.url), "utf8");
   const featureCss = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
   assert.match(client, /getDemoFeatureSnapshot/);
-  assert.match(client, /<CoreFeatureStage kind=\{feature\.key\} snapshot=\{demoSnapshot\} \/>/);
+  assert.match(client, /<LazyCoreFeatureStage kind=\{feature\.key\} snapshot=\{demoSnapshot\} \/>/);
   assert.match(catalogPreview, /export function getDemoFeatureSnapshot/);
-  assert.match(catalogPreview, /dummyData\("sogan-keraton"\)/);
+  assert.match(catalogPreview, /Raras & Galih/);
   assert.match(featureShowcase, /buildMiniCalendar/);
   assert.match(featureShowcase, /Salin Rekening/);
   assert.match(featureCss, /\.coreFeatureCard\s*\{[^}]*background:\s*var\(--rm-white\);/);
@@ -394,11 +394,12 @@ test("navbar & footer: Panduan, Harga, Coba Gratis/trial, Platform dihapus; Blog
 });
 
 test("floating WhatsApp kanan bawah: pil langsung muncul + ke wa.me, panel chat setelah aksi", () => {
-  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const chrome = readFileSync(new URL("../app/FloatingWhatsapp.tsx", import.meta.url), "utf8");
+  const landingChrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
   // Widget ada dan dipasang di chrome publik (footer bersama semua halaman).
   assert.match(chrome, /export function FloatingWhatsapp/);
-  assert.match(chrome, /<FloatingWhatsapp content=\{content\} \/>/);
+  assert.match(landingChrome, /<LazyFloatingWhatsapp content=\{content\} \/>/);
   assert.match(chrome, /Gratis Konsultasi!/);
   assert.match(chrome, /Tulis pesanmu\.\.\./);
   assert.match(chrome, /Kirim pesan/);
@@ -407,7 +408,6 @@ test("floating WhatsApp kanan bawah: pil langsung muncul + ke wa.me, panel chat 
   // Pil Gratis Konsultasi BUKAN membuka panel: tautan langsung ke wa.me.
   const widgetPil = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
-    chrome.indexOf("export function LandingFooter"),
   );
   assert.match(
     widgetPil,
@@ -421,7 +421,6 @@ test("floating WhatsApp kanan bawah: pil langsung muncul + ke wa.me, panel chat 
   assert.doesNotMatch(chrome, /!panelRevealed\) return null/);
   const widget = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
-    chrome.indexOf("export function LandingFooter"),
   );
   assert.doesNotMatch(widget, /wa\.me\/\d|62\d{8,}/);
   // Posisi pojok kanan bawah, bukan kiri; panel rata kanan di atas pil.
@@ -436,16 +435,15 @@ test("floating WhatsApp kanan bawah: pil langsung muncul + ke wa.me, panel chat 
 });
 
 test("floating WhatsApp: pil langsung muncul, panel setelah aksi user, ada di demo, tidak di undangan live", () => {
-  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const chrome = readFileSync(new URL("../app/FloatingWhatsapp.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
   const widget = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
-    chrome.indexOf("export function LandingFooter"),
   );
   // Pil langsung muncul tanpa menunggu aksi; yang menunggu aksi
   // pertama (scroll bermakna, wheel, sentuh, klik, atau keyboard)
   // adalah panel chat dalam keadaan terbuka.
-  assert.match(widget, /const \[panelRevealed, setPanelRevealed\] = useState\(\s*\(\) => typeof window !== "undefined" && hasWhatsappPanelAutoShown\(\),\s*\);/);
+  assert.match(widget, /const \[panelRevealed, setPanelRevealed\] = useState\(\s*\(\) =>\s*initialPanelOpen \|\|\s*\(typeof window !== "undefined" && hasWhatsappPanelAutoShown\(\)\),\s*\);/);
   assert.match(widget, /if \(!whatsapp\) return null;/);
   assert.doesNotMatch(widget, /!panelRevealed\) return null/);
   assert.match(widget, /window\.scrollY > 80/);
@@ -485,7 +483,7 @@ test("floating WhatsApp: pil langsung muncul, panel setelah aksi user, ada di de
   assert.match(previewSrc, /livestream:\s*spec\.livestream\s*\?\?\s*\{[\s\S]*time:\s*"08\.00 WIB - Selesai",[\s\S]*url:\s*"https:\/\/www\.instagram\.com\/"/);
   assert.match(
     demoView,
-    /opened && \(\s*<FloatingWhatsapp\s+content=\{content\}\s+lifted\s+iconOnly\s+disablePanel\s+columnAligned\s*\/>/,
+    /opened && \(\s*<LazyFloatingWhatsapp\s+content=\{content\}\s+lifted\s+iconOnly\s+disablePanel\s+columnAligned\s*\/>/,
   );
   assert.match(widget, /if \(disablePanel\) return;/);
   assert.match(widget, /if \(!whatsapp \|\| disablePanel\) return;/);
@@ -541,7 +539,7 @@ test("tile sosial footer memakai logo platform original", () => {
 
 test("tombol chat kartu tema memunculkan panel chat WhatsApp", () => {
   const grid = readFileSync(new URL("../app/CatalogGrid.tsx", import.meta.url), "utf8");
-  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const chrome = readFileSync(new URL("../app/FloatingWhatsapp.tsx", import.meta.url), "utf8");
   const bridge = readFileSync(new URL("../lib/wa-panel.ts", import.meta.url), "utf8");
   // Jembatan event bersama antara kartu tema dan panel melayang.
   assert.match(bridge, /OPEN_WHATSAPP_PANEL_EVENT = "ulemika:open-whatsapp-panel"/);
@@ -557,7 +555,6 @@ test("tombol chat kartu tema memunculkan panel chat WhatsApp", () => {
   // pesan konteks diisikan ke kotak tulis.
   const widget = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
-    chrome.indexOf("export function LandingFooter"),
   );
   assert.match(widget, /addEventListener\(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel\)/);
   assert.match(widget, /if \(detail\?\.message\) setMessage\(detail\.message\);/);
@@ -565,11 +562,10 @@ test("tombol chat kartu tema memunculkan panel chat WhatsApp", () => {
 });
 
 test("panel chat WhatsApp hanya muncul otomatis sekali per sesi", () => {
-  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const chrome = readFileSync(new URL("../app/FloatingWhatsapp.tsx", import.meta.url), "utf8");
   const bridge = readFileSync(new URL("../lib/wa-panel.ts", import.meta.url), "utf8");
   const widget = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
-    chrome.indexOf("export function LandingFooter"),
   );
   // Penanda bersama antarhalaman hidup di sessionStorage, bukan
   // hanya state React per halaman — inilah yang mencegah panel
@@ -596,7 +592,7 @@ test("panel chat WhatsApp hanya muncul otomatis sekali per sesi", () => {
   assert.match(effect, /if \(hasWhatsappPanelAutoShown\(\)\) return;/);
   // State awal juga dibaca dari penanda sesi, jadi halaman baru
   // dalam sesi yang sama langsung tahu panel sudah pernah muncul.
-  assert.match(widget, /useState\(\s*\(\) => typeof window !== "undefined" && hasWhatsappPanelAutoShown\(\),\s*\)/);
+  assert.match(widget, /hasWhatsappPanelAutoShown\(\)/);
   // Kemunculan otomatis menandai sesi sebelum panel dibuka, dan
   // pembukaan manual dari tombol kartu tema juga menandainya.
   assert.match(widget, /markWhatsappPanelAutoShown\(\);\s*setPanelRevealed\(true\);\s*setOpen\(true\);/g);
@@ -610,12 +606,9 @@ test("panel chat WhatsApp hanya muncul otomatis sekali per sesi", () => {
 });
 
 test("teks sambutan panel chat WhatsApp diketik huruf demi huruf", () => {
-  const chrome = readFileSync(new URL("../app/LandingChrome.tsx", import.meta.url), "utf8");
+  const chrome = readFileSync(new URL("../app/FloatingWhatsapp.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
-  const widget = chrome.slice(
-    chrome.indexOf("const WA_GREETING"),
-    chrome.indexOf("export function LandingFooter"),
-  );
+  const widget = chrome.slice(chrome.indexOf("const WA_GREETING"));
   // Teks sambutan persis, satu sumber untuk animasi dan aria-label.
   assert.match(
     widget,

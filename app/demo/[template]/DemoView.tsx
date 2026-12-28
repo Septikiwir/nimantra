@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { LandingContent } from "@/lib/landing-content";
 import { DemoInvitation } from "../../CatalogPreview";
-import { FloatingWhatsapp } from "../../LandingChrome";
+import LazyFloatingWhatsapp from "../../LazyFloatingWhatsapp";
 
 /**
  * Wrapper demo interaktif: menyembunyikan tombol WhatsApp melayang selama
@@ -30,7 +30,7 @@ export default function DemoView({
         noPhoto={noPhoto}
       />
       {opened && (
-        <FloatingWhatsapp
+        <LazyFloatingWhatsapp
           content={content}
           lifted
           iconOnly

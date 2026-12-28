@@ -16,12 +16,6 @@ import {
 } from "@/lib/lead-validation";
 import { publicSignupEnabled } from "@/lib/onboarding";
 import {
-  hasWhatsappPanelAutoShown,
-  markWhatsappPanelAutoShown,
-  OPEN_WHATSAPP_PANEL_EVENT,
-  type OpenWhatsappPanelDetail,
-} from "@/lib/wa-panel";
-import {
   buildTrackedWhatsappHref,
   captureUtmSource,
   trackWebsiteInquiry,
@@ -31,8 +25,10 @@ import { useDialog } from "@/lib/use-dialog";
 import styles from "./page.module.css";
 import "@/lib/display-fonts";
 import BrandLogo from "@/components/BrandLogo";
+import { useWhatsapp, WHATSAPP_ICON_PATH } from "./useWhatsapp";
+import LazyFloatingWhatsapp from "./LazyFloatingWhatsapp";
 
-const ENV_WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/[^0-9]/g, "");
+export { useWhatsapp } from "./useWhatsapp";
 
 export const LANDING_NAV_LINKS = [
   { href: "/katalog", label: "Katalog" },
@@ -42,35 +38,6 @@ export const LANDING_NAV_LINKS = [
   { href: "/#faq", label: "FAQ" },
   { href: "/contact-us", label: "Kontak" },
 ];
-
-export function useWhatsapp(content: LandingContent) {
-  const whatsapp = ENV_WHATSAPP || content.contact.whatsapp;
-  const waHref = (message?: string) =>
-    whatsapp
-      ? `https://wa.me/${whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`
-      : "/contact-us";
-  const waTarget = whatsapp ? "_blank" : undefined;
-  const waRel = whatsapp ? "noopener noreferrer" : undefined;
-  const trackWa = (
-    targetKey: string,
-    event?: React.MouseEvent<HTMLAnchorElement>,
-    rawMessage?: string
-  ) => {
-    const utm = captureUtmSource();
-    trackWebsiteInquiry({ eventType: "whatsapp_click", targetKey, utmSource: utm });
-    if (event && whatsapp) {
-      const sourceLabel =
-        typeof window !== "undefined" ? window.location.pathname : "/";
-      event.currentTarget.href = buildTrackedWhatsappHref({
-        phone: whatsapp,
-        text: rawMessage || "Halo Ulemika, saya ingin konsultasi undangan digital.",
-        sourceLabel,
-        utmSource: utm,
-      });
-    }
-  };
-  return { whatsapp, waHref, waTarget, waRel, trackWa };
-}
 
 function Icon({ path }: { path: string }) {
   return (
@@ -1476,276 +1443,6 @@ export function LandingFaqSection({
   );
 }
 
-const WHATSAPP_ICON_PATH =
-  "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413";
-
-/**
- * Floating WhatsApp di pojok kanan bawah semua halaman publik dan halaman
- * demo — TIDAK di halaman undangan live pelanggan. Pil "Gratis
- * Konsultasi!" langsung muncul sejak halaman dibuka, tanpa menunggu aksi
- * user, dan ditekan langsung mengarahkan ke WhatsApp (BUKAN membuka
- * panel). Panel chat WhatsApp di atasnya baru muncul terbuka setelah user
- * beraksi (scroll/klik/sentuh/keyboard). Tombol kirim di panel juga
- * langsung mengarahkan ke WhatsApp dengan pesan yang sudah terisi. Nomor
- * diambil dari konten CMS (default nomor resmi Ulemika) atau env lewat
- * useWhatsapp. Tombol chat di kartu tema juga memunculkan panel ini.
- */
-const WA_GREETING =
-  "Halo! Selamat datang di Ulemika. Chat kami untuk konsultasi tema dan paket undanganmu.";
-
-/**
- * Bubble teks sambutan panel chat: diketik huruf demi huruf setiap panel
- * muncul (komponen ini baru terpasang saat panel terbuka, jadi animasi
- * terputar ulang tiap dibuka), diawali indikator mengetik sebentar dan
- * jeda alami setelah tanda baca, supaya panel terasa benar-benar
- * interaktif dan aktif seperti chat sungguhan. User yang memilih
- * reduced-motion langsung melihat teks utuh tanpa animasi.
- */
-function WaPanelGreeting() {
-  const [typedCount, setTypedCount] = useState(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? WA_GREETING.length
-      : 0,
-  );
-
-  useEffect(() => {
-    if (typedCount >= WA_GREETING.length) return;
-    let count = 0;
-    let timer = 0;
-    const tick = () => {
-      count += 1;
-      setTypedCount(count);
-      if (count >= WA_GREETING.length) return;
-      const ch = WA_GREETING[count - 1];
-      const delay = ch === "." || ch === "!" ? 280 : ch === "," ? 160 : 24;
-      timer = window.setTimeout(tick, delay);
-    };
-    timer = window.setTimeout(tick, 650);
-    return () => window.clearTimeout(timer);
-    // Hanya sekali saat bubble terpasang (panel dibuka).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return (
-    <p className={styles.waPanelBubble} aria-label={WA_GREETING}>
-      {typedCount === 0 ? (
-        <span className={styles.waTypingDots} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-      ) : (
-        <span aria-hidden="true">
-          {WA_GREETING.slice(0, typedCount)}
-          {typedCount < WA_GREETING.length && (
-            <span className={styles.waTypingCaret} />
-          )}
-        </span>
-      )}
-    </p>
-  );
-}
-
-export function FloatingWhatsapp({
-  content,
-  lifted = false,
-  iconOnly = false,
-  disablePanel = false,
-  columnAligned = false,
-}: {
-  content: LandingContent;
-  /** Naikkan di atas pil demo agar tidak menimpa banner contoh. */
-  lifted?: boolean;
-  /** Tampilkan ikon WhatsApp saja tanpa label teks. */
-  iconOnly?: boolean;
-  /** Nonaktifkan panel chat di halaman demo agar tidak terbuka. */
-  disablePanel?: boolean;
-  /** Sejajarkan widget dengan tepi kanan kolom undangan 430px di desktop. */
-  columnAligned?: boolean;
-}) {
-  const { whatsapp, waHref, trackWa } = useWhatsapp(content);
-  const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState("");
-  // Pil "Gratis Konsultasi!" langsung tampil sejak halaman dibuka.
-  // Panel chat muncul terbuka hanya setelah user beraksi
-  // (scroll/klik/sentuh/keyboard), supaya tidak mengganggu flow awal
-  // halaman maupun cover demo. Kemunculan otomatis itu hanya sekali
-  // per sesi: penandanya disimpan di sessionStorage (lib/wa-panel),
-  // jadi pindah halaman lewat navbar/footer atau membuka halaman
-  // template/demo tidak memunculkannya lagi, walau komponen ini
-  // terpasang ulang di halaman baru. Sekali ditutup user, panel hanya
-  // dibuka lagi oleh tombol chat kartu tema.
-  const [panelRevealed, setPanelRevealed] = useState(
-    () => typeof window !== "undefined" && hasWhatsappPanelAutoShown(),
-  );
-  const panelId = useId();
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    captureUtmSource();
-  }, []);
-
-  useEffect(() => {
-    if (!whatsapp || panelRevealed) return;
-    if (disablePanel) return;
-    // Sudah pernah muncul otomatis di sesi ini (halaman mana pun):
-    // jangan pasang listener aksi pertama sama sekali.
-    if (hasWhatsappPanelAutoShown()) return;
-    const reveal = () => {
-      // Tandai sebelum membuka, agar navigasi berikutnya dalam sesi
-      // yang sama tidak memunculkan panel ini lagi secara otomatis.
-      markWhatsappPanelAutoShown();
-      setPanelRevealed(true);
-      setOpen(true);
-    };
-    // Klik pada pil itu sendiri langsung ke WhatsApp; jangan ikut
-    // memunculkan panel di belakang tab WhatsApp yang baru terbuka.
-    const onPointerDown = (e: PointerEvent) => {
-      if ((e.target as Element | null)?.closest?.("[data-wa-pill]")) return;
-      reveal();
-    };
-    const onScroll = () => {
-      if (window.scrollY > 80) reveal();
-    };
-    const opts: AddEventListenerOptions = { passive: true, once: true };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("wheel", reveal, opts);
-    window.addEventListener("touchmove", reveal, opts);
-    window.addEventListener("pointerdown", onPointerDown, { passive: true });
-    window.addEventListener("keydown", reveal, { once: true });
-    onScroll();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("wheel", reveal);
-      window.removeEventListener("touchmove", reveal);
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", reveal);
-    };
-  }, [whatsapp, panelRevealed, disablePanel]);
-
-  // Tombol chat di kartu tema juga memunculkan panel ini (selain aksi
-  // awal user): panel dibuka lagi walau sebelumnya sudah ditutup, pesan
-  // konteks template diisikan, dan kotak tulis difokuskan.
-  useEffect(() => {
-    if (!whatsapp || disablePanel) return;
-    const onOpenPanel = (e: Event) => {
-      const detail = (e as CustomEvent<OpenWhatsappPanelDetail>).detail;
-      if (detail?.message) setMessage(detail.message);
-      // User sudah melihat panel lewat tombol kartu tema, jadi
-      // kemunculan otomatis tidak perlu terjadi lagi di sesi ini.
-      markWhatsappPanelAutoShown();
-      setPanelRevealed(true);
-      setOpen(true);
-      window.setTimeout(() => {
-        inputRef.current?.focus({ preventScroll: true });
-      }, 60);
-    };
-    window.addEventListener(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel);
-    return () => window.removeEventListener(OPEN_WHATSAPP_PANEL_EVENT, onOpenPanel);
-  }, [whatsapp, disablePanel]);
-
-  if (!whatsapp) return null;
-
-  const send = () => {
-    const rawText =
-      message.trim() || "Halo Ulemika, saya mau konsultasi undangan digital.";
-    const utm = captureUtmSource();
-    trackWebsiteInquiry({
-      eventType: "whatsapp_click",
-      targetKey: "floating-panel",
-      utmSource: utm,
-    });
-    const sourceLabel =
-      typeof window !== "undefined" ? window.location.pathname : "";
-    const meta = [
-      sourceLabel ? `halaman ${sourceLabel}` : "",
-      utm ? `utm:${utm}` : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    const text = meta ? `${rawText} [${meta}]` : rawText;
-    window.open(waHref(text), "_blank", "noopener,noreferrer");
-  };
-
-  return (
-    <div
-      className={`${styles.waFloatWrap}${lifted ? ` ${styles.waFloatLifted}` : ""}${iconOnly ? ` ${styles.waFloatIconOnly}` : ""}${columnAligned ? ` ${styles.waFloatColumn}` : ""}`}
-      data-wa-float="true"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
-      }}
-    >
-      {!disablePanel && open && (
-        <section id={panelId} className={styles.waPanel} aria-label="Chat WhatsApp Ulemika">
-          <div className={styles.waPanelHeader}>
-            <span className={styles.waPanelAvatar}>
-              <BrandLogo variant="mark" height={26} alt="" />
-              <i className={styles.waPanelOnline} aria-hidden="true" />
-            </span>
-            <span className={styles.waPanelTitle}>
-              <strong>Ulemika</strong>
-              <small>Online · konsultasi undangan digital</small>
-            </span>
-            <button
-              type="button"
-              className={styles.waPanelClose}
-              aria-label="Tutup chat WhatsApp"
-              onClick={() => setOpen(false)}
-            >
-              ×
-            </button>
-          </div>
-          <div className={styles.waPanelBody}>
-            <span className={styles.waPanelDay}>HARI INI</span>
-            <WaPanelGreeting />
-          </div>
-          <form
-            className={styles.waPanelForm}
-            onSubmit={(e) => {
-              e.preventDefault();
-              send();
-            }}
-          >
-            <textarea
-              ref={inputRef}
-              className={styles.waPanelInput}
-              rows={3}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Tulis pesanmu..."
-              aria-label="Tulis pesanmu"
-            />
-            <button type="submit" className={styles.waPanelSend}>
-              Kirim pesan
-            </button>
-          </form>
-        </section>
-      )}
-      <a
-        data-wa-pill="true"
-        className={styles.waFloat}
-        href={waHref("Halo Ulemika, saya mau konsultasi undangan digital.")}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) =>
-          trackWa(
-            "floating-pill",
-            e,
-            "Halo Ulemika, saya mau konsultasi undangan digital."
-          )
-        }
-        aria-label="Gratis konsultasi, langsung chat WhatsApp Ulemika"
-      >
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d={WHATSAPP_ICON_PATH} />
-        </svg>
-        {!iconOnly && "Gratis Konsultasi!"}
-      </a>
-    </div>
-  );
-}
-
 export function LandingFooter({ content }: { content: LandingContent }) {
   const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
   const [subInput, setSubInput] = useState("");
@@ -1941,7 +1638,7 @@ export function LandingFooter({ content }: { content: LandingContent }) {
         </div>
       </footer>
 
-      <FloatingWhatsapp content={content} />
+      <LazyFloatingWhatsapp content={content} />
     </>
   );
 }
