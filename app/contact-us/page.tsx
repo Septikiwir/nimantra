@@ -115,7 +115,7 @@ export default async function ContactPage({
         <section className={styles.heroBlue}>
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>
-              <p className={`${styles.eyebrow} ${styles.eyebrowWhite}`}>
+              <p className={`${styles.eyebrow}`}>
                 <span className={styles.eyebrowDot} /> Hubungi Ulemika
               </p>
               <h1 className={styles.heroBlueTitle}>{contactPage.title}</h1>

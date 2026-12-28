@@ -207,7 +207,7 @@ export default async function AdatLandingPage({
                 <p className={styles.eyebrow}>
                   <span className={styles.eyebrowDot} /> Demo Langsung {displayName}
                 </p>
-                <h2 className={styles.sectionTitle} style={{ textAlign: "left" }}>
+                <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`} style={{ textAlign: "left" }}>
                   Tema {displayName} · Kategori {category} ({formatRupiah(priceItem.price)})
                 </h2>
                 <p
@@ -284,10 +284,10 @@ export default async function AdatLandingPage({
           aria-labelledby="istilah-prosesi-adat"
         >
           <div className={styles.container}>
-            <h2 id="istilah-prosesi-adat" className={styles.sectionTitle}>
+            <h2 id="istilah-prosesi-adat" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
               {adatPage.processionTitle}
             </h2>
-            <p className={styles.sectionSub}>
+            <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
               Istilah yang sering dicantumkan agar tamu lintas keluarga maupun sahabat mudah memahami urutan rangkaian hari bahagia kalian.
             </p>
             <div className={styles.adatProcessionGrid}>
@@ -303,10 +303,10 @@ export default async function AdatLandingPage({
 
         <section className={styles.section} aria-labelledby="tautan-adat-lainnya">
           <div className={styles.container}>
-            <h2 id="tautan-adat-lainnya" className={styles.sectionTitle}>
+            <h2 id="tautan-adat-lainnya" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
               Jelajahi harga & undangan adat Nusantara lainnya
             </h2>
-            <p className={styles.sectionSub}>
+            <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
               Bandingkan nuansa budaya lain atau periksa daftar tarif serta 22 contoh tema sebelum memilih.
             </p>
             <div className={styles.internalLinkGrid}>

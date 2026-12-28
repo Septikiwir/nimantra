@@ -150,10 +150,10 @@ export default async function HargaPage() {
           aria-labelledby="daftar-harga-kategori"
         >
           <div className={styles.container}>
-            <h2 id="daftar-harga-kategori" className={styles.sectionTitle}>
+            <h2 id="daftar-harga-kategori" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
               4 kategori desain dengan harga transparan
             </h2>
-            <p className={styles.sectionSub}>
+            <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
               Semua harga bersifat sekali bayar tanpa biaya tersembunyi. Pilih kategori sesuai karakter acaramu.
             </p>
 
@@ -244,10 +244,10 @@ export default async function HargaPage() {
           aria-labelledby="bandingkan-layanan-ulemika"
         >
           <div className={styles.container}>
-            <h2 id="bandingkan-layanan-ulemika" className={styles.sectionTitle}>
+            <h2 id="bandingkan-layanan-ulemika" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
               {content.pricingPage.comparisonTitle}
             </h2>
-            <p className={styles.sectionSub}>
+            <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
               Calon pengantin langsung dibuatkan sampai siap sebar, sedangkan mitra & wedding organizer dapat memilih skema kredit mandiri.
             </p>
             <div className={styles.partnerCompareWrap}>
@@ -313,8 +313,8 @@ export default async function HargaPage() {
         {publishedAdat.length > 0 && (
           <section className={`${styles.section} ${styles.sectionWhite}`}>
             <div className={styles.container}>
-              <h2 className={styles.sectionTitle}>Eksplorasi contoh tema Adat Nusantara</h2>
-              <p className={styles.sectionSub}>
+              <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>Eksplorasi contoh tema Adat Nusantara</h2>
+              <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
                 Lihat panduan istilah prosesi, contoh kalimat undangan, dan live demo tiap daerah (kategori Adat {formatRupiah(content.catalogPrices.Adat.price)}).
               </p>
               <div className={styles.internalLinkGrid}>
