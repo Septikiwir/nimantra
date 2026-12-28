@@ -179,18 +179,18 @@ export default function AdminLeadsPage() {
         </button>
       </div>
 
-      <div className="admin-card" style={{ padding: "0.875rem 1rem", display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "end" }}>
-        <label style={{ display: "grid", gap: "0.35rem" }}>
+      <div className="admin-card admin-filter-bar" style={{ marginBottom: 0, alignItems: "end" }}>
+        <label style={{ display: "grid", gap: "0.35rem", flex: "1 1 220px", minWidth: "min(220px, 100%)" }}>
           <span className="admin-label">Jenis</span>
-          <select className="admin-input" value={kindFilter} onChange={(e) => setKindFilter(e.target.value as typeof kindFilter)}>
+          <select className="admin-input admin-filter-select" style={{ width: "100%" }} value={kindFilter} onChange={(e) => setKindFilter(e.target.value as typeof kindFilter)}>
             <option value="all">Semua</option>
             <option value="order">Pesanan undangan</option>
             <option value="partner">Kemitraan vendor</option>
           </select>
         </label>
-        <label style={{ display: "grid", gap: "0.35rem" }}>
+        <label style={{ display: "grid", gap: "0.35rem", flex: "1 1 220px", minWidth: "min(220px, 100%)" }}>
           <span className="admin-label">Status</span>
-          <select className="admin-input" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select className="admin-input admin-filter-select" style={{ width: "100%" }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">Semua</option>
             {LEAD_STATUSES.map((status) => (
               <option key={status} value={status}>{STATUS_LABELS[status]}</option>
@@ -230,7 +230,7 @@ export default function AdminLeadsPage() {
                   </div>
                 )}
               </div>
-              <label style={{ display: "grid", gap: "0.35rem" }}>
+              <label style={{ display: "grid", gap: "0.35rem", flex: "1 1 220px", minWidth: "min(220px, 100%)" }}>
                 <span className="admin-label">Status</span>
                 <select className="admin-input" value={lead.status} disabled={readOnly} onChange={(e) => void setStatus(lead, e.target.value)}>
                   {LEAD_STATUSES.map((status) => (

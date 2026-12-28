@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import test from "node:test";
+
+const read = (relPath: string) => readFileSync(join(process.cwd(), relPath), "utf8");
+
+test("tahap 1: Kiriman memakai admin-filter-bar, label filter melebar", () => {
+  const leads = read("app/admin/leads/page.tsx");
+  assert.ok(leads.includes('className="admin-card admin-filter-bar"'));
+  assert.ok(leads.includes('flex: "1 1 220px"'));
+  assert.ok(!leads.includes('padding: "0.875rem 1rem", display: "flex"'));
+});
+
+test("tahap 1: Pengguna filter-bar, ikon search SVG, select flex", () => {
+  const users = read("app/admin/users/page.tsx");
+  assert.ok(users.includes('className="admin-card admin-filter-bar"'));
+  assert.ok(users.includes('className="admin-search-wrap"'));
+  assert.ok(users.includes('className="admin-search-icon"'));
+  assert.ok(users.includes('className="admin-input admin-search-input"'));
+  assert.ok(!users.includes('style={{ width: "auto" }}'));
+  assert.ok(!users.includes("marginBottom: 20, padding:"));
+});
