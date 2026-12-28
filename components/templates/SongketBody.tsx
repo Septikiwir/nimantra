@@ -10,6 +10,7 @@
  */
 
 import Image from "next/image";
+import CoupleLogo from "@/components/CoupleLogo";
 import type { FormEvent } from "react";
 import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
 import type { TemplateSectionTitles } from "@/lib/templates";
@@ -180,7 +181,6 @@ export function SongketBody({
   greeting,
   intro,
   eventTitles,
-  monogramText,
   copyText,
   downloadQris,
   setLightbox,
@@ -196,10 +196,6 @@ export function SongketBody({
   submitting,
 }: SongketBodyProps) {
   const { bride, groom } = data.couple;
-  const [monoFirst = "", monoSecond = ""] = monogramText
-    .split("&")
-    .map((s) => s.trim());
-  const sealInitials = `${monoFirst.charAt(0) || "R"}${monoSecond.charAt(0) || "G"}`;
   // Kalender mini mengikuti Tanggal Acara dari form admin (data.event.date).
   const miniCalendar = buildMiniCalendar(data.event.date);
 
@@ -380,13 +376,7 @@ export function SongketBody({
       <header className={styles.hero}>
         <div className={styles.heroBg} aria-hidden="true" />
         <p className={styles.heroMiniMono} aria-hidden="true">
-          {monoFirst}
-          {monoSecond ? (
-            <>
-              <span>&amp;</span>
-              {monoSecond}
-            </>
-          ) : null}
+          <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme="songket-minang" height={56} />
         </p>
         <p className={styles.eyebrow}>Hitung Mundur</p>
         <div className={styles.countdown} role="timer" aria-label="Hitung mundur acara">
@@ -711,7 +701,7 @@ export function SongketBody({
         <div className={styles.closingBg} aria-hidden="true" />
         <div className={styles.closingTop}>
           <p className={styles.closingMonogram} aria-hidden="true">
-            {sealInitials}
+            <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme="songket-minang" height={72} color="#fff" />
           </p>
           <SectionDivider />
           <p className={`${styles.copy} ${styles.closingCopy}`}>

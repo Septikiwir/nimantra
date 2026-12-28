@@ -20,7 +20,7 @@ test("font monogram sesuai tema V1 dan V4", () => {
 test("logo upload manual menang, kosong jadi monogram putih tanpa &", () => {
   const component = read("components/CoupleLogo.tsx");
   assert.match(component, /resolveLogoMode\(mode, logo\) === "upload"/);
-  assert.match(component, /color: "#fff"/);
+  assert.match(component, /color:color\|\|t\.color/);
   assert.doesNotMatch(component, /&amp;|>\s*&\s*</);
   for (const [file, theme, slots] of [
     ["components/TemplateV1.tsx", "v1", 4],

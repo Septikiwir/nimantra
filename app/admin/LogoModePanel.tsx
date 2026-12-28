@@ -2,7 +2,7 @@
 
 import React from "react";
 import CoupleLogo from "@/components/CoupleLogo";
-import { MONOGRAM_THEME, type LogoMode } from "@/lib/monogram";
+import { monogramTheme, type LogoMode } from "@/lib/monogram";
 
 export type { LogoMode };
 
@@ -30,7 +30,7 @@ export function LogoModePanel({
   uploadControl: React.ReactNode;
   onPreviewLogo?: () => void;
 }) {
-  const theme = template === "v4" ? "v4" : template === "v1" ? "v1" : null;
+  const theme = monogramTheme(template);
   const optionStyle = (active: boolean): React.CSSProperties => ({
     flex: "1 1 140px",
     textAlign: "left",
@@ -71,7 +71,7 @@ export function LogoModePanel({
           Logo Otomatis
           <span className="admin-helper" style={{ display: "block", fontWeight: 400 }}>
             Monogram inisial nama mempelai
-            {theme ? `, font ${MONOGRAM_THEME[theme].label}` : ""}
+            , font ${theme.label}
           </span>
         </button>
         <button
@@ -95,28 +95,21 @@ export function LogoModePanel({
             borderRadius: 12,
             padding: "14px 10px",
             textAlign: "center",
-            background:
-              theme === "v4"
-                ? "linear-gradient(135deg,#4a0e1a,#2a0810)"
-                : theme === "v1"
-                  ? "linear-gradient(135deg,#7d8c74,#55624e)"
-                  : "#334155",
+            background: theme.previewBg,
           }}
         >
           <CoupleLogo
             mode="auto"
             groomName={groomName || "Pria"}
             brideName={brideName || "Wanita"}
-            theme={theme ?? "v1"}
+            theme={template}
             height={64}
           />
           <span
             className="admin-helper"
             style={{ display: "block", marginTop: 8, color: "#e2e8f0" }}
           >
-            {theme
-              ? `Pratinjau monogram ${MONOGRAM_THEME[theme].label}`
-              : "Template ini memakai monogram bawaannya sendiri; pilihan tersimpan bila berganti ke V1/V4."}
+            `Pratinjau monogram ${theme.label}`
             {logo ? " Logo upload lama tetap tersimpan." : ""}
           </span>
         </div>

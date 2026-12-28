@@ -33,6 +33,8 @@ import {
   type RefObject,
 } from "react";
 import Image from "next/image";
+import CoupleLogo from "@/components/CoupleLogo";
+import type { LogoMode } from "@/lib/monogram";
 import styles from "./hong.module.css";
 
 export type HongPhase = "cover" | "playing" | "settled";
@@ -45,6 +47,8 @@ export interface HongStageProps {
   brideName: string;
   groomName: string;
   monogram: string;
+  logo?: string;
+  logoMode?: LogoMode;
   day: string;
   displayDate: string;
   city: string;
@@ -361,9 +365,6 @@ export function HongStage(props: HongStageProps) {
   const instantSettled = phase === "playing" && reducedMotion;
   const isSettled = phase === "settled" || instantSettled;
 
-  const [monoFirst = "", monoSecond = ""] = props.monogram
-    .split("&")
-    .map((s) => s.trim());
   const coverNameLen = props.brideName.length + props.groomName.length + 3;
   const coverNameSize = `${Math.min(9.0, 122 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
   const panelNameSize = `${Math.min(10.8, 134 / Math.max(coverNameLen, 1)).toFixed(2)}cqw`;
@@ -642,8 +643,7 @@ export function HongStage(props: HongStageProps) {
 
           <div className={styles.panelText} ref={panelTextRef}>
             <p className={styles.pMono} aria-hidden="true">
-              <span className={styles.pM1}>{monoFirst}</span>
-              {monoSecond ? <span className={styles.pM2}>{monoSecond}</span> : null}
+              <CoupleLogo logo={props.logo} mode={props.logoMode} groomName={props.groomName} brideName={props.brideName} theme="hong-emas" height="24cqw" />
             </p>
             <p className={styles.pKind}>{props.panelKind || "Undangan Pernikahan"}</p>
             <h2
@@ -719,8 +719,7 @@ export function HongStage(props: HongStageProps) {
         <div className={styles.coverText}>
           <div className={styles.coverTopBlock}>
             <p className={styles.coverMono} aria-hidden="true">
-              <span className={styles.m1}>{monoFirst}</span>
-              <span className={styles.m2}>{monoSecond}</span>
+              <CoupleLogo logo={props.logo} mode={props.logoMode} groomName={props.groomName} brideName={props.brideName} theme="hong-emas" height="20cqw" color="currentColor" />
             </p>
             <p className={styles.coverKind}>{props.coverEyebrow || props.eyebrow}</p>
             <p
