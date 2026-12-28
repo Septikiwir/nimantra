@@ -51,7 +51,9 @@ test("probe ffmpeg membaca durasi dan resolusi", () => {
 
 test("ucapan ditunda sampai cover dibuka dan di-cache CDN", () => {
   const engine = read("components/templates/InvitationEngine.tsx");
-  assert.match(engine, /if \(preview \|\| coverOnly \|\| !opened\) return;/);
+  // Lighthouse Tahap 5 memperketat gerbangnya: cover dibuka DAN
+  // section RSVP mendekati viewport (wishesNear).
+  assert.match(engine, /if \(preview \|\| coverOnly \|\| !opened \|\| !wishesNear\) return;/);
   for (const name of ["TemplateV1", "TemplateV4"]) {
     assert.match(
       read(`components/${name}.tsx`),

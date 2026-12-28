@@ -673,6 +673,6 @@ export const EDITORIAL_TEMPLATES = [
   },
 ] as const;
 
-export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
-}
+// Implementasi di modul kecil `json-ld.ts` (Lighthouse Tahap 5);
+// re-export menjaga import lama.
+export { serializeJsonLd } from "./json-ld.ts";

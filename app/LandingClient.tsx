@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Landing Ulemika — brief 2026-12-25.
  *
@@ -10,15 +8,23 @@
  * schema FAQPage, lalu CTA penutup dan strip vendor satu baris.
  * Pita nama template berulang dan panel angka contoh dibuang.
  * Dua topik FAQ yang menunggu keputusan resmi sengaja tidak ditulis.
+ *
+ * Lighthouse Tahap 5: berkas ini kini SERVER component (nama berkas
+ * dipertahankan agar invarian test lama tetap menunjuk tempat yang
+ * sama). Section statis — hero, fitur inti, cara pesan, CTA, strip
+ * vendor — dirender server sebagai HTML utuh; yang terhidrasi hanya
+ * pulau interaktifnya: LandingNav, CatalogGrid, LandingFaqContent,
+ * CtaWhatsappForm, LandingFooter, dan showcase lazy. MotionConfig
+ * framer-motion yang dulu membungkus seluruh halaman ternyata tidak
+ * membungkus komponen motion mana pun di homepage (showcase tidak
+ * memakai framer-motion), jadi dibuang tanpa mengubah animasi —
+ * framer-motion keluar dari JS awal homepage.
  */
 
-import { useState } from "react";
 import Link from "next/link";
-import { MotionConfig } from "framer-motion";
-import {
-  filterVisibleFaqs,
-  type LandingContent,
-} from "@/lib/landing-content";
+import type { LandingContent } from "@/lib/landing-content";
+import { filterVisibleFaqs } from "@/lib/landing-faq";
+import { buildWaHref, resolveWhatsappNumber } from "@/lib/whatsapp-href";
 import CatalogGrid from "./CatalogGrid";
 import { getDemoFeatureSnapshot } from "@/lib/demo-feature-snapshot";
 import type { CoreFeatureKey } from "./CoreFeatureShowcase";
@@ -28,7 +34,6 @@ import {
   LandingFaqContent,
   LandingFooter,
   LandingNav,
-  useWhatsapp,
 } from "./LandingChrome";
 import styles from "./page.module.css";
 
@@ -99,8 +104,11 @@ const ORDER_STEPS = [
 ];
 
 export default function LandingClient({ content }: { content: LandingContent }) {
-  const { whatsapp, waHref, waTarget, waRel } = useWhatsapp(content);
-  const [demoSnapshot] = useState(() => getDemoFeatureSnapshot());
+  const whatsapp = resolveWhatsappNumber(content);
+  const waHref = (message?: string) => buildWaHref(whatsapp, message);
+  const waTarget = whatsapp ? "_blank" : undefined;
+  const waRel = whatsapp ? "noopener noreferrer" : undefined;
+  const demoSnapshot = getDemoFeatureSnapshot();
   // 8 tema pilihan tampil pertama; seluruh katalog tetap diteruskan
   // agar chip tag menampilkan hitungan semua template (Semua 22, dst.)
   // dan filter tag bekerja dari seluruh katalog. Grid membatasi
@@ -116,7 +124,6 @@ export default function LandingClient({ content }: { content: LandingContent }) 
   const visibleFaqs = filterVisibleFaqs(content.faqs);
 
   return (
-    <MotionConfig reducedMotion="user">
       <div className={styles.root}>
         <LandingNav content={content} />
 
@@ -282,6 +289,5 @@ export default function LandingClient({ content }: { content: LandingContent }) 
 
         <LandingFooter content={content} />
       </div>
-    </MotionConfig>
   );
 }

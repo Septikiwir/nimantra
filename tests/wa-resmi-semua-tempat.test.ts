@@ -44,7 +44,10 @@ test("nomor WhatsApp resmi satu sumber untuk footer, form, floating, katalog, ve
   assert.match(chrome, /export function LandingFooter/);
   assert.match(chrome, /export function CtaWhatsappForm/);
   assert.match(read("app/FloatingWhatsapp.tsx"), /export function FloatingWhatsapp/);
-  assert.match(read("app/useWhatsapp.ts"), /const whatsapp = ENV_WHATSAPP \|\| content\.contact\.whatsapp;/);
+  // Resolusi nomor pindah ke helper murni lib/whatsapp-href
+  // (Lighthouse Tahap 5, shell landing server); hook memakainya.
+  assert.match(read("lib/whatsapp-href.ts"), /return ENV_WHATSAPP \|\| content\.contact\.whatsapp;/);
+  assert.match(read("app/useWhatsapp.ts"), /resolveWhatsappNumber\(content\)/);
 });
 
 test("footer kredit template dan fizah-hanif memakai nomor resmi, nomor lama hilang", () => {

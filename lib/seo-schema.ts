@@ -5,13 +5,16 @@ import {
   isArticleIndexable,
   resolveArticleSeo,
 } from "./article-seo.ts";
-import { serializeJsonLd } from "./blog-seo.ts";
+import { serializeJsonLd } from "./json-ld.ts";
 import {
+  buildFaqSchema,
   filterVisibleFaqs,
-  type LandingContent,
   type LandingFaq,
-  type PageSeoEntry,
-  type SeoPageKey,
+} from "./landing-faq.ts";
+import type {
+  LandingContent,
+  PageSeoEntry,
+  SeoPageKey,
 } from "./landing-content.ts";
 import { isPageIndexable, resolvePageSeo } from "./page-seo.ts";
 import { SITE_URL, toAbsoluteSiteUrl } from "./site-url.ts";
@@ -245,22 +248,11 @@ export function buildBreadcrumbSchema(
 /**
  * Schema `FAQPage` selalu dihasilkan dari daftar FAQ yang sama persis dengan
  * yang tampil pada halaman HTML agar isi visual & structured data identik.
+ * Implementasi di modul kecil `landing-faq.ts` (Lighthouse Tahap 5) agar
+ * komponen client tidak menyeret modul SEO utuh; re-export menjaga
+ * import lama.
  */
-export function buildFaqSchema(faqs: LandingFaq[], pageUrl?: string) {
-  const visibleFaqs = filterVisibleFaqs(faqs);
-  return {
-    "@type": "FAQPage",
-    ...(pageUrl ? { "@id": `${pageUrl}#faq` } : {}),
-    mainEntity: visibleFaqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question.trim(),
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer.trim(),
-      },
-    })),
-  };
-}
+export { buildFaqSchema } from "./landing-faq.ts";
 
 
 
