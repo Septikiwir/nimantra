@@ -29,3 +29,11 @@ test("tahap 2: Alasan Tambah Pengguna melebar penuh, ritme section token", () =>
   assert.ok(!users.includes("minmax(280px"));
   assert.ok(!users.includes("minmax(260px"));
 });
+
+test("tahap 3: Promo page-head, grid label sejajar, margin token", () => {
+  const promo = read("app/admin/promo/page.tsx");
+  assert.ok(promo.includes('className="admin-page-head"'));
+  assert.ok(promo.includes('className="admin-h1"'));
+  assert.ok(promo.includes('alignItems: "end"'));
+  assert.ok(!promo.includes("marginBottom: 20"));
+});
