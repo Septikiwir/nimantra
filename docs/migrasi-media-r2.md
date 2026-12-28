@@ -58,12 +58,30 @@ Vercel yang sudah ada.
 - Log server satu baris per panggilan: aktor, dicoba/disalin/
   dilewati/gagal/sisa, tanpa kredensial.
 
+**Replace fizah-hanif dulu (perintah user 2026-12-28):** dry-run
+bucket menunjukkan fizah-hanif 61 file/265 MiB (folder lama Supabase
+yang sengaja tidak disentuh saat set bersih repo 31 file/17,14 MiB
+dipakai live/demo V1) dan raymond-lusi 36 file/23,5 MiB. Sebelum
+salin R2, panel Pengaturan **Replace Folder Fizah-Hanif** di atas
+panel salin menjalankan `POST /api/admin/storage/replace-fizah-hanif`
+(super_admin, apply wajib confirm): dry-run membandingkan folder
+lama vs manifest set bersih; apply mengunggah set bersih dari situs
+sendiri ke Supabase+R2 per batch dengan verifikasi ukuran+sha256
+terhadap manifest dan di kedua backend; file lama di luar manifest
+hanya dihapus (R2 DELETE + Storage API `remove()`) setelah ke-31
+file terverifikasi penuh. Idempoten/resume via cursor indeks.
+Hasil akhir bucket: 67 file, sekitar 40,6 MiB, lalu dry-run salin
+R2 diulang sebelum apply salin. Risiko: file lama di luar set bersih
+hilang permanen dari kedua backend setelah verifikasi — itulah
+tujuan replace; set bersih yang sama tetap ada di repo dan live.
+
 **Rencana penghapusan:** setelah flip `MEDIA_BACKEND=r2` stabil
-7 hari, hapus endpoint `app/api/admin/storage/copy-to-r2/`, panel
-`app/admin/MediaCopyR2Panel.tsx` beserta pemasangannya di Pengaturan,
-`lib/media-copy-r2.ts`, `lib/server-media-copy-r2.ts`, dan
-`tests/media-copy-r2.test.ts` dalam satu PR pembersihan. Skrip lokal
-tetap disimpan sebagai alat audit ulang bila diperlukan.
+7 hari, hapus endpoint `app/api/admin/storage/copy-to-r2/` dan
+`app/api/admin/storage/replace-fizah-hanif/`, panel
+`app/admin/MediaCopyR2Panel.tsx` dan `app/admin/FizahReplacePanel.tsx`
+beserta pemasangannya di Pengaturan, `lib/media-copy-r2.ts`,
+`lib/server-media-copy-r2.ts`, `lib/fizah-replace.ts`,
+`lib/server-fizah-replace.ts`, dan test-nya dalam satu PR pembersihan. Skrip lokal tetap disimpan sebagai alat audit ulang.
 
 ## Gerbang flip MEDIA_BACKEND=r2
 
