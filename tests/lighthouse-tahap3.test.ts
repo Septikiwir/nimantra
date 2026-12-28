@@ -10,12 +10,11 @@ const fizah = readFileSync("app/fizah-hanif/page.tsx", "utf8");
 
 test("orbit statis: tidak ada pemanasan cover cadangan / template penuh", () => {
   assert.ok(!orbit.includes('from "./CatalogPreview"'));
-  assert.ok(!orbit.includes("requestAnimationFrame("));
-  assert.ok(orbit.includes("landscape-v2.webp"));
+  assert.ok(orbit.includes("/orbit-covers/${tpl.version}.webp"));
 });
 
-test("preview katalog dimuat saat kartu terlihat, bukan jauh sebelumnya", () => {
-  assert.ok(lazy.includes('rootMargin: "0px 0px"'));
+test("preview katalog dimuat 240px sebelum kartu terlihat, cover placeholder tampil sejak awal", () => {
+  assert.ok(lazy.includes('rootMargin: "240px 0px"'));
 });
 
 test("video hero V1/V4 preload none dengan poster foto pembuka", () => {
@@ -32,4 +31,11 @@ test("fizah-hanif tidak preload auto/metadata dan galeri lazy", () => {
   assert.ok(!fizah.includes('preload="metadata"'));
   assert.ok(fizah.includes("data-lazy-video"));
   assert.ok(fizah.includes('poster="/fizah-hanif/opening.webp"'));
+});
+
+test("placeholder katalog menampilkan plate cover tema, bukan rangka kosong", () => {
+  assert.ok(lazy.includes("landscape-v2.webp"));
+  assert.ok(lazy.includes("frame-v2.webp"));
+  assert.ok(lazy.includes("catalogCoverPlate"));
+  assert.ok(!lazy.includes("catalogSkeleton"));
 });

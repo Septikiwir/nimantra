@@ -46,10 +46,10 @@ test("showcase lazy: IntersectionObserver + placeholder sama ukuran", () => {
   assert.match(lazy, /className=\{styles\.featureStage\}/);
   const preview = read("app/LazyCatalogPreview.tsx");
   assert.match(preview, /IntersectionObserver/);
-  assert.match(preview, /rootMargin: "0px 0px"/);
+  assert.match(preview, /rootMargin: "240px 0px"/);
   assert.match(preview, /styles\.catalogPhone/);
   assert.match(preview, /styles\.catalogScreen/);
-  assert.match(preview, /styles\.catalogSkeleton/);
+  assert.match(preview, /styles.catalogCoverPlate/);
 });
 
 test("floating WhatsApp: pil statis duluan, panel lazy setelah idle/aksi", () => {

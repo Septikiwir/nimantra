@@ -795,104 +795,10 @@
   }
 }
 
-/* Orbit statis server-render: putaran CSS murni, nol JS/forced reflow.
-   --slot-a = sudut awal kartu dari server; --orbit-a dianimasikan.
-   alpha 0 di puncak, searah jarum jam seperti orbit JS sebelumnya. */
-@property --orbit-a {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes heroOrbitSpin {
-  to {
-    --orbit-a: 360deg;
-  }
-}
-
-.heroOrbit .heroOrbitStaticCard {
-  --a: calc(var(--slot-a) + var(--orbit-a));
-  opacity: calc(0.81 - cos(var(--a)) * 0.19);
-  pointer-events: auto;
-  z-index: calc(10 - round(cos(var(--a)) * 6));
-  transform:
-    translate3d(
-      calc(sin(var(--a)) * var(--orbit-rx)),
-      calc(cos(var(--a)) * var(--orbit-ry) * -1),
-      0
-    )
-    translate(-50%, -50%)
-    rotate(calc(sin(var(--a)) * 4deg))
-    scale(calc(0.85 - cos(var(--a)) * 0.31));
-  animation: heroOrbitSpin 42s linear infinite;
-}
-
-.heroOrbit:hover .heroOrbitStaticCard,
-.heroOrbit:focus-within .heroOrbitStaticCard {
-  animation-play-state: paused;
-}
-
-@media (max-width: 767px) {
-  .heroOrbitStaticCard:nth-child(n + 7) {
-    display: none;
-  }
-
-  /* 6 kartu mobile diratakan 60deg, bukan 36deg warisan 10 slot. */
-  .heroOrbit .heroOrbitStaticCard:nth-child(1) { --slot-a: 21deg; }
-  .heroOrbit .heroOrbitStaticCard:nth-child(2) { --slot-a: 81deg; }
-  .heroOrbit .heroOrbitStaticCard:nth-child(3) { --slot-a: 141deg; }
-  .heroOrbit .heroOrbitStaticCard:nth-child(4) { --slot-a: 201deg; }
-  .heroOrbit .heroOrbitStaticCard:nth-child(5) { --slot-a: 261deg; }
-  .heroOrbit .heroOrbitStaticCard:nth-child(6) { --slot-a: 321deg; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroOrbitStaticCard {
-    animation: none;
-  }
-}
-
 .heroOrbitCover {
+  display: block;
   object-fit: cover;
-}
-
-.heroOrbitFrame {
-  object-fit: cover;
-  mix-blend-mode: multiply;
-  opacity: 0.9;
-}
-
-.heroOrbitCaption {
-  position: absolute;
-  inset-inline: 6px;
-  bottom: 10px;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 6px 4px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(4px);
-  text-align: center;
-}
-
-.heroOrbitCaptionEyebrow {
-  font-family: var(--font-ui);
-  font-size: 0.5rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--rm-slate-500, #64748b);
-}
-
-.heroOrbitCaptionName {
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--rm-navy-900, #021d55);
+  object-position: center;
 }
 
 .heroOrbitCard {
@@ -906,8 +812,7 @@
   border: 2.5px solid rgba(255, 255, 255, 0.94);
   background: var(--rm-white);
   box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
-  opacity: 0;
-  pointer-events: none;
+  pointer-events: auto;
   text-decoration: none;
   display: block;
   contain: layout paint;
@@ -2363,6 +2268,14 @@
   overflow: hidden;
   position: relative;
   transform: translateZ(0);
+}
+
+.catalogCoverPlate {
+  object-fit: cover;
+}
+
+.catalogCoverFrame {
+  mix-blend-mode: multiply;
 }
 
 .catalogSkeleton {
