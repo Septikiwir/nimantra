@@ -146,11 +146,30 @@ export default function HeroOrbitShowcase({
     };
   }, []);
 
-  // Panaskan sisa cover secara bertahap di background (idle, tanpa React
-  // mount saat animasi orbit sedang melakukan pergantian di puncak atas).
+  // Lighthouse tahap 3: cover cadangan TIDAK dipanaskan agresif di
+  // background. Awalnya hanya slot yang terlihat; sisa 22 tema baru
+  // dimuat bertahap setelah aksi pertama pengguna (scroll/klik/sentuh/
+  // keyboard), agar byte awal homepage tidak membengkak.
+  const [userActed, setUserActed] = useState(false);
+  useEffect(() => {
+    if (userActed) return;
+    const act = () => setUserActed(true);
+    const opts = { passive: true, once: true } as const;
+    window.addEventListener("scroll", act, opts);
+    window.addEventListener("pointerdown", act, opts);
+    window.addEventListener("touchstart", act, opts);
+    window.addEventListener("keydown", act, { once: true });
+    return () => {
+      window.removeEventListener("scroll", act);
+      window.removeEventListener("pointerdown", act);
+      window.removeEventListener("touchstart", act);
+      window.removeEventListener("keydown", act);
+    };
+  }, [userActed]);
+
   useEffect(() => {
     const total = orderedTemplates.length;
-    if (visibleWarmCount >= total) return;
+    if (!userActed || visibleWarmCount >= total) return;
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -191,7 +210,7 @@ export default function HeroOrbitShowcase({
       }
       if (timerId) window.clearTimeout(timerId);
     };
-  }, [visibleWarmCount, orderedTemplates.length]);
+  }, [userActed, visibleWarmCount, orderedTemplates.length]);
 
   useEffect(() => {
     const stage = stageRef.current;

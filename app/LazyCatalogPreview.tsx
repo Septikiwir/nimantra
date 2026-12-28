@@ -61,7 +61,7 @@ export default function LazyCatalogPreview(props: {
           load();
         }
       },
-      { rootMargin: "240px 0px" },
+      { rootMargin: "0px 0px" },
     );
     io.observe(el);
     return () => {
