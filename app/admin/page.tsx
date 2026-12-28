@@ -514,7 +514,7 @@ export default function AdminPage() {
       <div className="show-mobile-block admin-invitations-mobile-search" style={{ position: "sticky", top: 56, zIndex: 30, background: "var(--color-admin-bg)", paddingTop: 4, paddingBottom: 4 }}>
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg className="admin-invitations-search-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" placeholder="Cari nama pasangan atau slug…" aria-label="Cari nama pasangan atau slug" className="admin-input admin-search-input" style={{ fontSize: "0.875rem", height: 44 }} value={search} onChange={(e) => handleSearchChange(e.target.value)} />
           </div>
           <button type="button" aria-label="Buka filter undangan" aria-expanded={filterOpen} className="admin-btn-icon relative" style={{ width: 44, height: 44, flexShrink: 0 }} onClick={() => setFilterOpen(true)}>
@@ -530,7 +530,7 @@ export default function AdminPage() {
       <div className="admin-card admin-invitations-filter hide-mobile-block">
         <div className="admin-invitations-filter-row">
           <div className="relative admin-invitations-search">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg className="admin-invitations-search-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" placeholder="Cari nama pasangan atau slug…" aria-label="Cari nama pasangan atau slug" className="admin-input admin-search-input" style={{ fontSize: "0.875rem" }} value={search} onChange={(e) => handleSearchChange(e.target.value)} />
           </div>
           <select className="admin-input admin-invitations-select" style={{ minWidth: "150px" }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => handleStatusFilterChange(e.target.value as "all" | "active" | "inactive")}>
@@ -774,7 +774,7 @@ export default function AdminPage() {
             <div className="space-y-4">
               <div className="admin-form-group">
                 <label className="admin-label">Status</label>
-                <select className="admin-input" style={{ height: 44 }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => handleStatusFilterChange(e.target.value as "all" | "active" | "inactive")}>
+                <select className="admin-input admin-invitations-select" style={{ height: 44 }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => handleStatusFilterChange(e.target.value as "all" | "active" | "inactive")}>
                   <option value="all">Semua Status</option>
                   <option value="active">Aktif</option>
                   <option value="inactive">Nonaktif</option>
@@ -782,7 +782,7 @@ export default function AdminPage() {
               </div>
               <div className="admin-form-group">
                 <label className="admin-label">Urutkan</label>
-                <select className="admin-input" style={{ height: 44 }} value={sortOrder} aria-label="Urutkan undangan" onChange={(e) => handleSortChange(e.target.value as SortOrder)}>
+                <select className="admin-input admin-invitations-select" style={{ height: 44 }} value={sortOrder} aria-label="Urutkan undangan" onChange={(e) => handleSortChange(e.target.value as SortOrder)}>
                   <option value="newest">Terbaru</option>
                   <option value="oldest">Terlama</option>
                   <option value="az">Nama A–Z</option>

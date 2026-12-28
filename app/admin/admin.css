@@ -2187,7 +2187,26 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 .admin-invitations-filter-row { display: flex; align-items: center; gap: 0.75rem; }
 .admin-invitations-search { flex: 1 1 auto; min-width: 0; }
 .admin-invitations-filter .admin-input { height: 40px; }
-.admin-invitations-select { flex: 0 0 auto; width: auto; }
+/* Ikon search eksplisit (bukan utility) agar selalu tampil kiri-tengah input */
+.admin-invitations-search-icon {
+  position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; color: #47597a; pointer-events: none; z-index: 1;
+}
+.admin-invitations-mobile-search .relative:focus-within .admin-invitations-search-icon,
+.admin-invitations-search:focus-within .admin-invitations-search-icon { color: #0156fc; }
+.admin-invitations-mobile-search .admin-search-input,
+.admin-invitations-search .admin-search-input { padding-left: 2.75rem !important; box-sizing: border-box; }
+/* Chevron dropdown brand: satu-satunya panah (native dimatikan), jelas dan sejajar */
+select.admin-invitations-select {
+  flex: 0 0 auto; width: auto; box-sizing: border-box;
+  appearance: none; -webkit-appearance: none; -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'%3e%3cpath stroke='%23021d55' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.4' d='m6 9 6 6 6-6'/%3e%3c/svg%3e");
+  background-position: right 0.875rem center; background-repeat: no-repeat;
+  background-size: 18px 18px; padding-right: 2.75rem;
+}
+select.admin-invitations-select:hover { border-color: #9db9e8; }
+select.admin-invitations-select:focus { border-color: #0156fc; box-shadow: 0 0 0 3px rgba(1, 86, 252, 0.14); }
+.admin-bottom-sheet select.admin-invitations-select { width: 100%; }
 .admin-invitations-mobile-search { margin-bottom: 0.75rem; }
 .admin-invitations-card-list { gap: 0.75rem; }
 .admin-invitations-table .admin-table { table-layout: fixed; }
@@ -2207,7 +2226,7 @@ select.admin-input { cursor: pointer; appearance: none; background-image: url("d
 @media (min-width: 768px) and (max-width: 1099px) {
   .admin-invitations-filter-row { flex-wrap: wrap; }
   .admin-invitations-search { flex: 1 1 100%; }
-  .admin-invitations-select { flex: 1 1 calc(50% - 0.375rem); width: 100%; }
+  select.admin-invitations-select { flex: 1 1 calc(50% - 0.375rem); width: 100%; }
   .admin-invitations-table th:nth-child(1), .admin-invitations-table td:nth-child(1) { width: 20%; }
   .admin-invitations-table th:nth-child(2), .admin-invitations-table td:nth-child(2) { width: 13%; }
   .admin-invitations-table th:nth-child(3), .admin-invitations-table td:nth-child(3) { width: 20%; }
