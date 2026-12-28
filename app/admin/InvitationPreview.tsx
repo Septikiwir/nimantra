@@ -83,6 +83,7 @@ function formatIndonesianDate(iso: string): { displayDate: string; day: string }
  *  defaults are never written back to the form or the database. */
 function withDefaults(content: PreviewContent): InvitationData {
   const c = content as InvitationData;
+  const noPhoto = c.media?.photoMode === "no-photo";
   const person = (
     p: InvitationData["couple"]["bride"] | undefined,
     shortName: string,
@@ -98,7 +99,7 @@ function withDefaults(content: PreviewContent): InvitationData {
       mother: p?.parents?.mother || "Nama Ibu",
     },
     instagram: { username: p?.instagram?.username || "", url: p?.instagram?.url || "" },
-    photo: p?.photo || photo,
+    photo: noPhoto ? "" : p?.photo || photo,
   });
 
   const fallbackDate = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
@@ -112,8 +113,9 @@ function withDefaults(content: PreviewContent): InvitationData {
   const date = stored && new Date(`${stored}T00:00:00`).getTime() > Date.now() ? stored : displayIso || stored || fallbackDate;
   const derived = formatIndonesianDate(date);
 
-  const gallery =
-    c.media?.gallery && c.media.gallery.length > 0
+  const gallery = noPhoto
+    ? []
+    : c.media?.gallery && c.media.gallery.length > 0
       ? c.media.gallery.map((g, i) => ({ ...g, src: g.src || galleryPhoto(i) }))
       : [
           { src: galleryPhoto(0), isLandscape: false },
@@ -121,8 +123,9 @@ function withDefaults(content: PreviewContent): InvitationData {
           { src: galleryPhoto(2), isLandscape: false },
           { src: galleryPhoto(3), isLandscape: false },
         ];
-  const story =
-    c.media?.story && c.media.story.length > 0
+  const story = noPhoto
+    ? (c.media?.story || []).map((s, i) => ({ ...s, src: "", subtitle: s.subtitle || `Kisah ${i + 1}` }))
+    : c.media?.story && c.media.story.length > 0
       ? c.media.story.map((s, i) => ({ ...s, src: s.src || storyPhoto(i), subtitle: s.subtitle || `Kisah ${i + 1}` }))
       : [
           { src: storyPhoto(0), subtitle: "Kisah 1" },
@@ -177,16 +180,18 @@ function withDefaults(content: PreviewContent): InvitationData {
     },
     media: {
       music: "",
-      heroVideo: c.media?.heroVideo || "",
+      heroVideo: noPhoto ? "" : c.media?.heroVideo || "",
       logo: c.media?.logo || "",
-      openingPhoto: c.media?.openingPhoto || PHOTO_PREVIEW,
-      galleryVideo: c.media?.galleryVideo || "",
+      logoMode: c.media?.logoMode,
+      photoMode: noPhoto ? "no-photo" : "with-photo",
+      openingPhoto: noPhoto ? "" : c.media?.openingPhoto || PHOTO_PREVIEW,
+      galleryVideo: noPhoto ? "" : c.media?.galleryVideo || "",
       qrBannerPhoto: c.media?.qrBannerPhoto || "",
       religion: isReligionKey(c.media?.religion) ? c.media.religion : undefined,
       quote: {
         text: c.media?.quote?.text || (c.media?.religion ? "" : "Kutipan"),
         ref: c.media?.quote?.ref || (c.media?.religion ? "" : "Sumber Kutipan"),
-        background: c.media?.quote?.background || PHOTO_QUOTE,
+        background: noPhoto ? "" : c.media?.quote?.background || PHOTO_QUOTE,
       },
       greetingText: c.media?.greetingText || (c.media?.religion ? "" : "Salam Pembuka"),
       introText: c.media?.introText || (c.media?.religion ? "" : "Teks Pembuka"),

@@ -56,7 +56,7 @@ test("demo V1/V4 aset persis live, identitas dummy", () => {
     "/fizah-hanif/gallery/14.webp",
     'fixedDate: "2026-05-17"',
     // Aset live V4 raymond-lusi tidak diubah.
-    "invitations/raymond-lusy/media/logo_k0tdlxahwz.png",
+    'logoMode: "auto", // monogram inisial otomatis V4',
     "invitations/raymond-lusy/media/music_xdl4l38g69d.mp3",
     "invitations/raymond-lusi/media/heroVideo_20cyxblngpp.mp4",
     "invitations/raymond-lusi/media/galleryVideo_pmaabob7snj.mp4",

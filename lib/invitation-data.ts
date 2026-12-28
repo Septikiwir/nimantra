@@ -9,6 +9,8 @@
  */
 
 import type { ReligionKey } from "./religious-presets.ts";
+import type { LogoMode } from "./monogram.ts";
+import type { PhotoMode } from "./photo-mode.ts";
 
 export interface InvitationPerson {
   shortName: string;
@@ -57,6 +59,8 @@ export interface InvitationData {
     music: string;
     heroVideo: string;
     logo: string;
+    logoMode?: LogoMode;
+    photoMode?: PhotoMode;
     openingPhoto?: string;
     galleryVideo: string;
     paymentLogoLeft?: string;

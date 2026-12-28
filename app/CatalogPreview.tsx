@@ -147,6 +147,7 @@ const DUMMIES: Record<string, DummySpec> = {
       music: "/fizah-hanif/music.m4a",
       heroVideo: "/fizah-hanif/hero-video.mp4",
       logo: "/fizah-hanif/logo_hanif.png",
+      logoMode: "upload",
       openingPhoto: "/fizah-hanif/opening.webp",
       galleryVideo: "/fizah-hanif/gallery-video.mp4",
       qrBannerPhoto: "",
@@ -246,7 +247,8 @@ const DUMMIES: Record<string, DummySpec> = {
     media: {
       music: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/media/music_xdl4l38g69d.mp3",
       heroVideo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/heroVideo_20cyxblngpp.mp4",
-      logo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/media/logo_k0tdlxahwz.png",
+      logo: "",
+      logoMode: "auto", // monogram inisial otomatis V4 (file logo lama sudah hilang)
       openingPhoto: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg",
       galleryVideo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/galleryVideo_pmaabob7snj.mp4",
       qrBannerPhoto: "",
@@ -837,6 +839,7 @@ function stripInvitationPhotos(data: InvitationData): InvitationData {
     },
     media: {
       ...data.media,
+      photoMode: "no-photo",
       heroVideo: "",
       openingPhoto: "",
       galleryVideo: "",
@@ -873,7 +876,7 @@ export function DemoInvitation({
   };
   const [data] = useState<InvitationData>(() => {
     const dummy = dummyData(v);
-    return noPhoto && v !== "v1" && v !== "v4" ? stripInvitationPhotos(dummy) : dummy;
+    return noPhoto ? stripInvitationPhotos(dummy) : dummy;
   });
   return (
     <div
@@ -958,7 +961,7 @@ export default function CatalogPreview({
   const v = version.toLowerCase();
   const [data] = useState(() => dummyData(v));
   const previewData = useMemo(
-    () => (noPhoto && v !== "v1" && v !== "v4" ? stripInvitationPhotos(data) : data),
+    () => (noPhoto ? stripInvitationPhotos(data) : data),
     [data, noPhoto, v],
   );
   const computedScale = fixedWidth ? fixedWidth / STAGE_W : scale;

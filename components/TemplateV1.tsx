@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toJpeg } from "html-to-image";
 import BrandLogo from "@/components/BrandLogo";
+import CoupleLogo from "@/components/CoupleLogo";
 
 import type { InvitationData } from "@/lib/invitation-data";
 import { resolveInvitationCopy } from "@/lib/religious-presets";
@@ -617,7 +618,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
           <svg className="ornament ornament-br" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M60 60 L60 36 M60 60 L36 60" stroke="white" strokeWidth="1" /><path d="M60 60 L46 46" stroke="white" strokeWidth="0.5" /><circle cx="60" cy="60" r="2" fill="white" /></svg>
 
           <div className={`reveal reveal-fade ${openingReady ? "visible" : ""}`} style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "60px 20px", display: "flex", justifyContent: "center", zIndex: 10, transitionDelay: "0.2s" }}>
-            {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", objectFit: "contain" }} />)}
+            <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} />
           </div>
 
           <div className="content">
@@ -666,7 +667,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
         <header className="hero">
           <div className="content">
             <div className="reveal reveal-fade delay-1">
-              {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" style={{ height: "64px", width: "auto", marginBottom: "1.5rem", objectFit: "contain" }} />)}
+              <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} style={{ marginBottom: "1.5rem" }} />
             </div>
             <p className="wedding-of reveal reveal-up delay-2">{data.event.coverEyebrow || "The Wedding Of"}</p>
             <h1 className="names reveal reveal-up delay-3">{data.couple.bride.shortName} <span className="amp">&amp;</span> {data.couple.groom.shortName}</h1>
@@ -694,7 +695,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
 
         <section className="quote-section" style={data.media.quote?.background ? { backgroundImage: `url(${data.media.quote.background})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" } : {}}>
           {data.media.quote?.background && <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1 }} />}
-          {data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="430px" className="quote-flower reveal reveal-fade" style={{ objectFit: "contain", height: "auto", position: "relative", zIndex: 2 }} />)}
+          <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} className="quote-flower reveal reveal-fade" style={{ position: "relative", zIndex: 2, display: "block", margin: "0 auto 1.5rem" }} />
           <blockquote className="reveal reveal-up delay-1" style={{ position: "relative", zIndex: 2 }}>
             <p className="quote-text">{resolvedCopy.quoteText}</p>
             {resolvedCopy.quoteRef && <footer className="quote-ref">{resolvedCopy.quoteRef}</footer>}
@@ -709,7 +710,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
           </article>
 
           <div className="v4-card reveal reveal-scale">
-            <div className="v4-photo" style={{ backgroundImage: `url(${data.couple.bride.photo})`, backgroundSize: "cover", backgroundPosition: "center", height: "100%" }}><div className="v4-photo-fade" style={{ height: "100%", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,1) 100%)" }} /></div>
+            <div className="v4-photo" style={{ backgroundImage: data.couple.bride.photo ? `url(${data.couple.bride.photo})` : undefined, backgroundSize: "cover", backgroundPosition: "center", height: "100%" }}><div className="v4-photo-fade" style={{ height: "100%", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,1) 100%)" }} /></div>
             <div className="v4-content">
               <p className="v4-role">The Bride</p>
               <h2 className="v4-name">{data.couple.bride.fullName}</h2>
@@ -719,7 +720,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
           </div>
 
           <div className="v4-card reveal reveal-scale delay-1">
-            <div className="v4-photo" style={{ backgroundImage: `url(${data.couple.groom.photo})`, backgroundSize: "cover", backgroundPosition: "center", height: "100%" }}><div className="v4-photo-fade" style={{ height: "100%", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,1) 100%)" }} /></div>
+            <div className="v4-photo" style={{ backgroundImage: data.couple.groom.photo ? `url(${data.couple.groom.photo})` : undefined, backgroundSize: "cover", backgroundPosition: "center", height: "100%" }}><div className="v4-photo-fade" style={{ height: "100%", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,1) 100%)" }} /></div>
             <div className="v4-content">
               <p className="v4-role">The Groom</p>
               <h2 className="v4-name">{data.couple.groom.fullName}</h2>
@@ -760,7 +761,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
           </article>
         </section>
 
-        <section className="gallery-section">
+        {(data.media.gallery.length > 0 || data.media.galleryVideo) && (<section className="gallery-section">
           <div className="section-heading reveal reveal-up"><span className="section-label">Kenangan</span><h2 className="section-title">Photo Gallery</h2></div>
           <div className="gallery-wrap">
             {data.media.galleryVideo ? (
@@ -781,6 +782,8 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
             </div>
           </div>
         </section>
+
+        )}
 
         <section className="gift-section">
           <div className="section-heading reveal"><span className="section-label">Hadiah Pernikahan</span><h2 className="section-title">Wedding Gift</h2></div>
@@ -842,7 +845,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
         </section>
 
         <footer className="footer-section">
-          <div>{data.media.logo && (<Image src={data.media.logo} alt="Logo" width={0} height={0} sizes="160px" className="reveal reveal-fade" style={{ height: "80px", width: "auto", margin: "0 auto", display: "block", objectFit: "contain" }} />)}<span className="gold-line" style={{ margin: "2rem auto" }} /><p className="footer-note reveal reveal-up delay-1">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p></div>
+          <div><CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={80} className="reveal reveal-fade" style={{ margin: "0 auto", display: "block" }} /><span className="gold-line" style={{ margin: "2rem auto" }} /><p className="footer-note reveal reveal-up delay-1">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p></div>
           <div><p className="footer-byline reveal reveal-up delay-2">Kami yang berbahagia,</p><h2 className="footer-names reveal reveal-up delay-3" style={{ marginBottom: 0 }}>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</h2></div>
           <div className="ulemika-credit">
             <p className="credit-title">Invitation by</p>
