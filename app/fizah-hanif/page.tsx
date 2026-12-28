@@ -74,6 +74,7 @@ const DATA = {
     music: "/fizah-hanif/music.m4a",
     heroVideo: "/fizah-hanif/hero-video.mp4",
     logo: "/fizah-hanif/logo_hanif.png",
+    logoMode: "upload",
     galleryVideo: "/fizah-hanif/gallery-video.mp4",
     quoteBackground: "/fizah-hanif/Doa.webp",
     story: [

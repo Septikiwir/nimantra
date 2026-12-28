@@ -147,6 +147,7 @@ const DUMMIES: Record<string, DummySpec> = {
       music: "/fizah-hanif/music.m4a",
       heroVideo: "/fizah-hanif/hero-video.mp4",
       logo: "/fizah-hanif/logo_hanif.png",
+      logoMode: "upload",
       openingPhoto: "/fizah-hanif/opening.webp",
       galleryVideo: "/fizah-hanif/gallery-video.mp4",
       qrBannerPhoto: "",
@@ -246,7 +247,8 @@ const DUMMIES: Record<string, DummySpec> = {
     media: {
       music: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/media/music_xdl4l38g69d.mp3",
       heroVideo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/heroVideo_20cyxblngpp.mp4",
-      logo: "", // kosong: monogram inisial otomatis V4 (file logo lama sudah hilang)
+      logo: "",
+      logoMode: "auto", // monogram inisial otomatis V4 (file logo lama sudah hilang)
       openingPhoto: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg",
       galleryVideo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/galleryVideo_pmaabob7snj.mp4",
       qrBannerPhoto: "",

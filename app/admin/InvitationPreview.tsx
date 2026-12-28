@@ -179,6 +179,7 @@ function withDefaults(content: PreviewContent): InvitationData {
       music: "",
       heroVideo: c.media?.heroVideo || "",
       logo: c.media?.logo || "",
+      logoMode: c.media?.logoMode,
       openingPhoto: c.media?.openingPhoto || PHOTO_PREVIEW,
       galleryVideo: c.media?.galleryVideo || "",
       qrBannerPhoto: c.media?.qrBannerPhoto || "",

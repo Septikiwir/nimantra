@@ -19,7 +19,7 @@ test("font monogram sesuai tema V1 dan V4", () => {
 
 test("logo upload manual menang, kosong jadi monogram putih tanpa &", () => {
   const component = read("components/CoupleLogo.tsx");
-  assert.match(component, /if \(logo\)/);
+  assert.match(component, /resolveLogoMode\(mode, logo\) === "upload"/);
   assert.match(component, /color: "#fff"/);
   assert.doesNotMatch(component, /&amp;|>\s*&\s*</);
   for (const [file, theme, slots] of [
@@ -34,6 +34,25 @@ test("logo upload manual menang, kosong jadi monogram putih tanpa &", () => {
 
 test("demo V4 logo kosong agar monogram otomatis tampil", () => {
   const catalog = read("app/CatalogPreview.tsx");
-  assert.match(catalog, /logo: "", \/\/ kosong: monogram inisial otomatis V4/);
+  assert.match(catalog, /logoMode: "auto", \/\/ monogram inisial otomatis V4/);
   assert.doesNotMatch(catalog, /logo_k0tdlxahwz/);
+});
+
+test("mode logo tersimpan dan pilihan Upload/Otomatis ada di form buat/edit", async () => {
+  const { resolveLogoMode } = await import("../lib/monogram.ts");
+  assert.equal(resolveLogoMode("auto", "https://x/logo.png"), "auto");
+  assert.equal(resolveLogoMode("upload", ""), "upload");
+  assert.equal(resolveLogoMode(undefined, "https://x/logo.png"), "upload");
+  assert.equal(resolveLogoMode(undefined, ""), "auto");
+  const panel = read("app/admin/LogoModePanel.tsx");
+  assert.match(panel, /Logo Otomatis/);
+  assert.match(panel, /Upload Logo/);
+  assert.match(panel, /Logo upload lama tetap tersimpan/);
+  for (const form of ["app/admin/new/page.tsx", "app/admin/edit/[slug]/page.tsx"]) {
+    const source = read(form);
+    assert.match(source, /<LogoModePanel/, form);
+    assert.equal(source.split("logoMode: media.logoMode").length - 1, 2, form);
+  }
+  const component = read("components/CoupleLogo.tsx");
+  assert.match(component, /resolveLogoMode\(mode, logo\) === "upload"/);
 });

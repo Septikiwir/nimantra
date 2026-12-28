@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { coupleInitials, MONOGRAM_THEME } from "@/lib/monogram";
+import { coupleInitials, MONOGRAM_THEME, resolveLogoMode, type LogoMode } from "@/lib/monogram";
 
 /**
  * Logo pasangan V1/V4. Logo upload manual selalu menang; bila kosong,
@@ -11,6 +11,7 @@ import { coupleInitials, MONOGRAM_THEME } from "@/lib/monogram";
  */
 export default function CoupleLogo({
   logo,
+  mode,
   groomName,
   brideName,
   theme,
@@ -19,6 +20,7 @@ export default function CoupleLogo({
   style,
 }: {
   logo?: string;
+  mode?: LogoMode;
   groomName?: string;
   brideName?: string;
   theme: "v1" | "v4";
@@ -26,7 +28,7 @@ export default function CoupleLogo({
   className?: string;
   style?: CSSProperties;
 }) {
-  if (logo) {
+  if (logo && resolveLogoMode(mode, logo) === "upload") {
     return (
       <Image
         src={logo}

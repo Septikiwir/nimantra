@@ -166,6 +166,7 @@ export function withInvitationDefaults<T>(input: T): T {
       music: str(media.music),
       heroVideo: str(media.heroVideo),
       logo: str(media.logo),
+      logoMode: media.logoMode === "auto" || media.logoMode === "upload" ? media.logoMode : undefined,
       openingPhoto: str(media.openingPhoto),
       galleryVideo: str(media.galleryVideo),
       story: arr(media.story).map((raw) => {

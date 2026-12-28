@@ -618,7 +618,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
           <svg className="ornament ornament-br" width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M60 60 L60 36 M60 60 L36 60" stroke="white" strokeWidth="1" /><path d="M60 60 L46 46" stroke="white" strokeWidth="0.5" /><circle cx="60" cy="60" r="2" fill="white" /></svg>
 
           <div className={`reveal reveal-fade ${openingReady ? "visible" : ""}`} style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "60px 20px", display: "flex", justifyContent: "center", zIndex: 10, transitionDelay: "0.2s" }}>
-            <CoupleLogo logo={data.media.logo} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} />
+            <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} />
           </div>
 
           <div className="content">
@@ -667,7 +667,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
         <header className="hero">
           <div className="content">
             <div className="reveal reveal-fade delay-1">
-              <CoupleLogo logo={data.media.logo} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} style={{ marginBottom: "1.5rem" }} />
+              <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} style={{ marginBottom: "1.5rem" }} />
             </div>
             <p className="wedding-of reveal reveal-up delay-2">{data.event.coverEyebrow || "The Wedding Of"}</p>
             <h1 className="names reveal reveal-up delay-3">{data.couple.bride.shortName} <span className="amp">&amp;</span> {data.couple.groom.shortName}</h1>
@@ -695,7 +695,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
 
         <section className="quote-section" style={data.media.quote?.background ? { backgroundImage: `url(${data.media.quote.background})`, backgroundSize: "cover", backgroundPosition: "center", position: "relative" } : {}}>
           {data.media.quote?.background && <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1 }} />}
-          <CoupleLogo logo={data.media.logo} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} className="quote-flower reveal reveal-fade" style={{ position: "relative", zIndex: 2, display: "block", margin: "0 auto 1.5rem" }} />
+          <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={64} className="quote-flower reveal reveal-fade" style={{ position: "relative", zIndex: 2, display: "block", margin: "0 auto 1.5rem" }} />
           <blockquote className="reveal reveal-up delay-1" style={{ position: "relative", zIndex: 2 }}>
             <p className="quote-text">{resolvedCopy.quoteText}</p>
             {resolvedCopy.quoteRef && <footer className="quote-ref">{resolvedCopy.quoteRef}</footer>}
@@ -843,7 +843,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
         </section>
 
         <footer className="footer-section">
-          <div><CoupleLogo logo={data.media.logo} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={80} className="reveal reveal-fade" style={{ margin: "0 auto", display: "block" }} /><span className="gold-line" style={{ margin: "2rem auto" }} /><p className="footer-note reveal reveal-up delay-1">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p></div>
+          <div><CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={data.couple.groom.shortName} brideName={data.couple.bride.shortName} theme="v1" height={80} className="reveal reveal-fade" style={{ margin: "0 auto", display: "block" }} /><span className="gold-line" style={{ margin: "2rem auto" }} /><p className="footer-note reveal reveal-up delay-1">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p></div>
           <div><p className="footer-byline reveal reveal-up delay-2">Kami yang berbahagia,</p><h2 className="footer-names reveal reveal-up delay-3" style={{ marginBottom: 0 }}>{data.couple.bride.shortName} &amp; {data.couple.groom.shortName}</h2></div>
           <div className="ulemika-credit">
             <p className="credit-title">Invitation by</p>
