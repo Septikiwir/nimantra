@@ -4,6 +4,7 @@ import {
   mediaBackendFromEnv,
   type MediaBackend,
 } from "@/lib/media-url";
+import { encodeR2ObjectPath } from "@/lib/r2-path";
 
 // Tahap 3 migrasi media (2026-12-28): lapisan storage dual-write.
 // - Upload selalu menulis ke Supabase Storage (jalur lama, tidak
@@ -77,7 +78,8 @@ export async function r2Request(
   options: { metaSha256?: string } = {}
 ): Promise<Response> {
   const host = `${config.accountId}.r2.cloudflarestorage.com`;
-  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  // Encoding SigV4 ketat (kurung/spasi ter-encode); lihat lib/r2-path.
+  const encodedPath = encodeR2ObjectPath(path);
   const canonicalUri = `/${config.bucket}/${encodedPath}`;
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");

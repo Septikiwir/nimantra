@@ -9,6 +9,7 @@ import {
   rewriteMediaUrlsDeep,
 } from "../lib/media-url.ts";
 import { extractInvitationStoragePath } from "../lib/entitlements.ts";
+import { encodeR2ObjectPath } from "../lib/r2-path.ts";
 
 // Tahap 3 migrasi media (2026-12-28): dual-write Supabase + R2,
 // MEDIA_BACKEND default supabase, rewrite URL lama ke assets saat r2,
@@ -107,4 +108,30 @@ test("skrip copy dry-run default dan tidak pernah menghapus sumber", () => {
   assert.match(script, /x-amz-meta-sha256/);
   assert.doesNotMatch(script, /method:\s*"DELETE"/);
   assert.doesNotMatch(script, /DELETE[\s\S]*storage\/v1\/object\/invitations/);
+});
+
+test("canonical URI R2 meng-encode spasi dan tanda kurung (SigV4 ketat)", () => {
+  // Path persis yang gagal DELETE 403 saat replace fizah-hanif:
+  // encodeURIComponent membiarkan kurung apa adanya sehingga tanda
+  // tangan canonical URI tidak cocok dengan hitungan server.
+  assert.equal(
+    encodeR2ObjectPath(
+      "fizah-hanif/Nadhif Basalamah - Kota Ini Tak Sama Tanpamu (Official Music Video Lyric).mp3"
+    ),
+    "fizah-hanif/Nadhif%20Basalamah%20-%20Kota%20Ini%20Tak%20Sama%20Tanpamu%20%28Official%20Music%20Video%20Lyric%29.mp3"
+  );
+  assert.equal(
+    encodeR2ObjectPath("fizah-hanif/preview (1).jpg"),
+    "fizah-hanif/preview%20%281%29.jpg"
+  );
+  // Karakter unreserved dan pemisah folder tidak berubah; karakter
+  // khusus lain yang dibiarkan encodeURIComponent ikut ter-encode.
+  assert.equal(
+    encodeR2ObjectPath("raymond-lusi/gallery/a-b_c.d~e.webp"),
+    "raymond-lusi/gallery/a-b_c.d~e.webp"
+  );
+  assert.equal(encodeR2ObjectPath("a/it's !*x.jpg"), "a/it%27s%20%21%2Ax.jpg");
+  // Lapisan storage dan skrip copy memakai encoding ketat yang sama.
+  assert.match(read("lib/server-storage.ts"), /encodeR2ObjectPath\(path\)/);
+  assert.match(read("scripts/copy-media-to-r2.mjs"), /\[!'\(\)\*\]/);
 });
