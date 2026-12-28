@@ -3,6 +3,8 @@
  * Pengantin (`tamu.<domain>/?id=<slug>`) tanpa login dan tanpa PIN.
  */
 
+import { SITE_URL } from "./site-url.ts";
+
 const MONTHS_ID: Record<string, number> = {
   januari: 1,
   februari: 2,
@@ -111,7 +113,7 @@ export function portalUrlsForInvitation(
     return { subdomainUrl: subUrl.toString(), directUrl };
   } catch {
     return {
-      subdomainUrl: `https://tamu.nimantra.vercel.app/${cleanSlug ? `?id=${cleanSlug}` : ""}`,
+      subdomainUrl: `https://tamu.${new URL(SITE_URL).hostname}/${cleanSlug ? `?id=${cleanSlug}` : ""}`,
       directUrl: `${mainOrigin}/tamu${cleanSlug ? `?id=${cleanSlug}` : ""}`,
     };
   }

@@ -205,7 +205,7 @@ test("resolveArticleCover, toAbsoluteBlogImageUrl, konversi tanggal, dan field S
   assert.equal(toAbsoluteBlogImageUrl(BLOG_PHOTO), BLOG_PHOTO);
   assert.equal(
     toAbsoluteBlogImageUrl("/categories/modern-minimalis.jpg"),
-    "https://nimantra.vercel.app/categories/modern-minimalis.jpg"
+    "https://ulemika.id/categories/modern-minimalis.jpg"
   );
 
   const normalized = normalizeLandingContent({

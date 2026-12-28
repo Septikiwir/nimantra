@@ -23,6 +23,7 @@ import {
 } from "../MemberFormChrome";
 import { brandingRight, type PlanKey } from "@/lib/entitlements";
 import { PERSONAL_PACKAGES, TRIAL, isPersonalPackageCode } from "@/lib/plans";
+import { SITE_HOST } from "@/lib/site-url";
 
 type PaymentCard = {
   bank: string;
@@ -572,7 +573,7 @@ export default function NewInvitationPage() {
               <div className="admin-form-group">
                 <label className="admin-label" htmlFor="form-slug-input">Slug URL<RequiredMark /></label>
                 <input id="form-slug-input" type="text" className="admin-input" aria-required="true" spellCheck={false} autoComplete="off" value={slug || ""} aria-invalid={isMember && slugWarning ? true : undefined} aria-describedby={isMember && slugWarning ? "slug-warning" : undefined} onChange={e => { setSlug(e.target.value); if (slugWarning) setSlugWarning(""); }} />
-                <span className="admin-helper">nimantra.vercel.app/<strong>{slug || '...'}</strong> — huruf kecil, angka, dan tanda hubung.</span>
+                <span className="admin-helper">{SITE_HOST}/<strong>{slug || '...'}</strong> — huruf kecil, angka, dan tanda hubung.</span>
                 {isMember && slugWarning && <p className="admin-form-warning" id="slug-warning" role="alert">{slugWarning}</p>}
               </div>
               <TemplateTierField plan={planKey} value={template} onChange={setTemplate} />

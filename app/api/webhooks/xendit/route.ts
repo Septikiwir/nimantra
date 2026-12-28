@@ -9,7 +9,7 @@ import { applyXenditEvent, createServiceClient } from "@/lib/server-xendit";
 import { reportServerError } from "@/lib/observability";
 
 /**
- * Webhook invoice Xendit: https://nimantra.vercel.app/api/webhooks/xendit
+ * Webhook invoice Xendit: https://ulemika.id/api/webhooks/xendit
  *
  * Keamanan: Xendit tidak menandatangani payload; header x-callback-token
  * dibandingkan constant-time dengan XENDIT_CALLBACK_TOKEN env server.
