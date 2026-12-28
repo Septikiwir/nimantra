@@ -29,6 +29,7 @@ import {
 } from "@/lib/guest-client";
 import { buildMiniCalendar, googleCalendarUrl, parseWeddingDate, withInvitationDefaults } from "@/lib/event-date";
 import BrandLogo from "@/components/BrandLogo";
+import CoupleLogo from "@/components/CoupleLogo";
 import type { InvitationData, InvitationPayment, TemplateProps } from "@/lib/invitation-data";
 import {
   UNIFORM_SECTION_TITLES,
@@ -524,11 +525,7 @@ function IconicObject({
   size?: "sm" | "md" | "lg";
 }) {
   const cls = `${styles.iconic} ${size === "sm" ? styles.iconicSm : size === "lg" ? styles.iconicLg : ""}`;
-  const center = initialsText ? (
-    <text x="50" y="56" textAnchor="middle" className={styles.iconicText}>
-      {initialsText}
-    </text>
-  ) : null;
+  const center = initialsText ? (<><text x="42" y="50" textAnchor="middle" className={styles.iconicText}>{initialsText?.[0]}</text><text x="58" y="64" textAnchor="middle" className={styles.iconicText}>{initialsText?.[1]}</text></>) : null;
   switch (variant) {
     case "editorial-gading":
       // Paper seal: scalloped disc with a ribbon tail.
@@ -539,9 +536,7 @@ function IconicObject({
           <circle cx="50" cy="46" r="34" stroke="var(--gold)" strokeWidth="2" strokeDasharray="3 5" />
           <circle cx="50" cy="46" r="26" stroke="var(--paper)" strokeWidth="1" opacity="0.7" />
           {center ? (
-            <text x="50" y="52" textAnchor="middle" className={`${styles.iconicText} ${styles.iconicTextLight}`}>
-              {initialsText}
-            </text>
+            <><text x="42" y="48" textAnchor="middle" className={`${styles.iconicText} ${styles.iconicTextLight}`}>{initialsText?.[0]}</text><text x="58" y="62" textAnchor="middle" className={`${styles.iconicText} ${styles.iconicTextLight}`}>{initialsText?.[1]}</text></>
           ) : (
             <path d="M50 30 l4 12 12 0 -10 8 4 12 -10 -7 -10 7 4 -12 -10 -8 12 0 Z" fill="var(--paper)" />
           )}
@@ -678,9 +673,7 @@ function IconicObject({
           <circle cx="50" cy="50" r="30" fill="var(--accent)" />
           <circle cx="50" cy="50" r="23" stroke="var(--paper)" strokeWidth="1.2" opacity="0.75" />
           {center ? (
-            <text x="50" y="56" textAnchor="middle" className={`${styles.iconicText} ${styles.iconicTextLight}`}>
-              {initialsText}
-            </text>
+            <><text x="42" y="52" textAnchor="middle" className={`${styles.iconicText} ${styles.iconicTextLight}`}>{initialsText?.[0]}</text><text x="58" y="66" textAnchor="middle" className={`${styles.iconicText} ${styles.iconicTextLight}`}>{initialsText?.[1]}</text></>
           ) : (
             <path d="M50 66 C34 52 38 34 50 42 C62 34 66 52 50 66 Z" fill="var(--paper)" />
           )}
@@ -1494,6 +1487,8 @@ interface TaStageProps {
   brideName: string;
   groomName: string;
   monogram: string;
+  logo?: string;
+  logoMode?: import("@/lib/monogram").LogoMode;
   day: string;
   displayDate: string;
   city: string;
@@ -1601,7 +1596,7 @@ function TembusAmbangStage(props: TaStageProps) {
         <div className={styles.taPanelContent}>
           <div className={styles.taMono} aria-hidden="true">
             <TaMedallion uid={uid} />
-            <b>{props.monogram}</b>
+            <CoupleLogo logo={props.logo} mode={props.logoMode} groomName={props.groomName} brideName={props.brideName} theme={sage ? "taman-sage" : "taman-kaca"} height="11cqw" />
           </div>
           <p className={styles.taSave}><span>Save The Date</span></p>
           <div className={styles.taOrn} aria-hidden="true">
@@ -1645,7 +1640,7 @@ function TembusAmbangStage(props: TaStageProps) {
         <span className={styles.taCoverGlow} aria-hidden="true" />
         <div className={styles.taCoverSeal} aria-hidden="true">
           <TaMedallion uid={uid} />
-          <b>{props.monogram}</b>
+          <CoupleLogo logo={props.logo} mode={props.logoMode} groomName={props.groomName} brideName={props.brideName} theme={sage ? "taman-sage" : "taman-kaca"} height="11cqw" />
         </div>
         <p className={styles.taCoverEyebrow}>{props.eyebrow}</p>
         <h1 className={styles.taCoverNames}>
@@ -1756,7 +1751,7 @@ const PREVIEW_WISHES: Wish[] = [
 
 function initials(bride: string, groom: string): string {
   const first = (s: string) => (s.trim().charAt(0) || "N").toUpperCase();
-  return `${first(bride)} & ${first(groom)}`;
+  return `${first(groom)}${first(bride)}`;
 }
 
 function useCountdown(data: InvitationData, enabled = true) {
@@ -2480,6 +2475,8 @@ export default function InvitationEngine({
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
+            logo={data.media.logo}
+            logoMode={data.media.logoMode}
             day={data.event.day}
             displayDate={data.event.displayDate}
             city={data.event.locationCity}
@@ -2499,6 +2496,8 @@ export default function InvitationEngine({
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
+            logo={data.media.logo}
+            logoMode={data.media.logoMode}
             day={data.event.day}
             displayDate={data.event.displayDate}
             city={data.event.locationCity}
@@ -2520,6 +2519,8 @@ export default function InvitationEngine({
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
+            logo={data.media.logo}
+            logoMode={data.media.logoMode}
             day={data.event.day}
             displayDate={data.event.displayDate}
             city={data.event.locationCity}
@@ -2539,6 +2540,8 @@ export default function InvitationEngine({
             brideName={bride.shortName}
             groomName={groom.shortName}
             monogram={monogramText}
+            logo={data.media.logo}
+            logoMode={data.media.logoMode}
             day={data.event.day}
             displayDate={data.event.displayDate}
             city={data.event.locationCity}
@@ -2562,6 +2565,8 @@ export default function InvitationEngine({
               brideName={bride.shortName}
               groomName={groom.shortName}
               monogram={monogramText}
+            logo={data.media.logo}
+            logoMode={data.media.logoMode}
               day={data.event.day}
               displayDate={data.event.displayDate}
               city={data.event.locationCity}
@@ -2583,6 +2588,8 @@ export default function InvitationEngine({
           brideName={bride.shortName}
           groomName={groom.shortName}
           monogram={monogramText}
+            logo={data.media.logo}
+            logoMode={data.media.logoMode}
           day={data.event.day}
           displayDate={data.event.displayDate}
           city={data.event.locationCity}
@@ -2602,6 +2609,8 @@ export default function InvitationEngine({
           brideName={bride.shortName}
           groomName={groom.shortName}
           monogram={monogramText}
+            logo={data.media.logo}
+            logoMode={data.media.logoMode}
           day={data.event.day}
           displayDate={data.event.displayDate}
           city={data.event.locationCity}
@@ -2620,6 +2629,8 @@ export default function InvitationEngine({
           brideName={bride.shortName}
           groomName={groom.shortName}
           monogram={monogramText}
+            logo={data.media.logo}
+            logoMode={data.media.logoMode}
           day={data.event.day}
           displayDate={data.event.displayDate}
           city={data.event.locationCity}
@@ -2644,7 +2655,7 @@ export default function InvitationEngine({
               <path d="M38 250 V116 C38 68 70 42 100 30 C130 42 162 68 162 116 V250" stroke="currentColor" strokeWidth="1" opacity="0.55" />
             </svg>
             <p className={styles.eyebrow}>{resolvedCopy.panelKind || "Walimatul 'Urs"}</p>
-            <IconicObject variant={variant} initialsText={monogramText} size="lg" />
+            <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme={variant} height={88} />
             <h1 className={styles.coverNames}>{bride.shortName} &amp; {groom.shortName}</h1>
             <p className={styles.muted}>{data.event.day} · {data.event.displayDate}</p>
           </div>
@@ -2659,7 +2670,7 @@ export default function InvitationEngine({
                 </div>
               ) : (
                 <div className={styles.sceneSeal}>
-                  <IconicObject variant={variant} initialsText={monogramText} size="lg" />
+                  <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme={variant} height={88} />
                 </div>
               )}
             </div>
@@ -2687,7 +2698,7 @@ export default function InvitationEngine({
                 </div>
               ) : (
                 <div className={styles.editorialSeal}>
-                  <IconicObject variant={variant} initialsText={monogramText} size="lg" />
+                  <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme={variant} height={88} />
                 </div>
               )}
               <div className={styles.editorialSide} aria-hidden="true">
@@ -3352,7 +3363,7 @@ export default function InvitationEngine({
           ) : sakinah ? (
             <>
               <p className={styles.eyebrow}>{resolvedCopy.greeting}</p>
-              <IconicObject variant={variant} initialsText={monogramText} size="lg" />
+              <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme={variant} height={88} />
               <h2 className={styles.heroNames}>{bride.shortName} &amp; {groom.shortName}</h2>
               <p className={styles.muted}>{data.event.day} · {data.event.displayDate} · {data.event.locationCity}</p>
             </>
@@ -3475,7 +3486,7 @@ export default function InvitationEngine({
 
         {data.payment.length > 0 && (
           <section className={styles.section}>
-            <IconicObject variant={variant} initialsText={monogramText} size="lg" />
+            <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme={variant} height={88} />
             <p className={styles.eyebrow}>{titles.gift[0]}</p>
             <h2 className={styles.sectionTitle}>{titles.gift[1]}</h2>
             <p className={styles.muted}>
