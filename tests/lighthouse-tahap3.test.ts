@@ -2,18 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const orbit = readFileSync("app/HeroOrbitShowcase.tsx", "utf8");
+const orbit = readFileSync("app/HeroOrbitStatic.tsx", "utf8");
 const lazy = readFileSync("app/LazyCatalogPreview.tsx", "utf8");
 const v1 = readFileSync("components/TemplateV1.tsx", "utf8");
 const v4 = readFileSync("components/TemplateV4.tsx", "utf8");
 const fizah = readFileSync("app/fizah-hanif/page.tsx", "utf8");
 
-test("cover orbit cadangan hanya dipanaskan setelah aksi pengguna", () => {
-  assert.ok(orbit.includes("userActed"));
-  assert.ok(orbit.includes("if (!userActed || visibleWarmCount >= total) return;"));
-  for (const ev of ["scroll", "pointerdown", "touchstart", "keydown"]) {
-    assert.ok(orbit.includes(`addEventListener("${ev}"`), ev);
-  }
+test("orbit statis: tidak ada pemanasan cover cadangan / template penuh", () => {
+  assert.ok(!orbit.includes('from "./CatalogPreview"'));
+  assert.ok(!orbit.includes("requestAnimationFrame("));
+  assert.ok(orbit.includes("landscape-v2.webp"));
 });
 
 test("preview katalog dimuat saat kartu terlihat, bukan jauh sebelumnya", () => {

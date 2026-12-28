@@ -29,9 +29,9 @@ test("snapshot fitur inti modul data kecil, tanpa impor template/font", () => {
 test("homepage tidak mengimpor CatalogPreview/showcase secara statis", () => {
   const client = read("app/LandingClient.tsx");
   assert.doesNotMatch(client, /from "\.\/CatalogPreview"/);
-  assert.doesNotMatch(client, /from "\.\/HeroOrbitShowcase"/);
+  assert.doesNotMatch(client, /HeroOrbitShowcase/);
   assert.doesNotMatch(client, /import \{ CoreFeatureStage/);
-  assert.match(client, /LazyHeroOrbitShowcase/);
+  assert.match(client, /HeroOrbitStatic/);
   assert.match(client, /LazyCoreFeatureStage/);
   assert.match(client, /from "@\/lib\/demo-feature-snapshot"/);
   const grid = read("app/CatalogGrid.tsx");
@@ -43,7 +43,6 @@ test("showcase lazy: IntersectionObserver + placeholder sama ukuran", () => {
   const lazy = read("app/LazyLandingShowcase.tsx");
   assert.match(lazy, /IntersectionObserver/);
   assert.match(lazy, /ssr: false/);
-  assert.match(lazy, /className=\{styles\.heroOrbit\}/);
   assert.match(lazy, /className=\{styles\.featureStage\}/);
   const preview = read("app/LazyCatalogPreview.tsx");
   assert.match(preview, /IntersectionObserver/);
