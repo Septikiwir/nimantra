@@ -458,7 +458,7 @@ export default function AdminPage() {
       )}
 
       {/* Page Header — Introduces page context & primary CTA before KPI overview */}
-      <div id="undangan" style={{ scrollMarginTop: 88 }} className="admin-page-head">
+      <div id="undangan" style={{ scrollMarginTop: 88 }} className="admin-page-head admin-invitations-head">
         <div>
           <h1 className="admin-h1 flex items-center gap-2.5">
             Undangan
@@ -468,7 +468,7 @@ export default function AdminPage() {
           </h1>
           <p className="admin-p">Kelola undangan, salin link tamu, dan pantau status aktif.</p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="admin-invitations-actions">
           <button
             type="button"
             className="admin-btn admin-btn-ghost"
@@ -489,14 +489,14 @@ export default function AdminPage() {
       </div>
 
       {/* KPI Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+      <div className="admin-invitations-stats">
         {[
           { label: "Total Undangan", value: metrics.total, sub: "Semua undangan tersimpan", color: "text-[#0156fc]", bg: "bg-[#eef4ff]", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg> },
           { label: "Aktif", value: metrics.active, sub: "Bisa dibuka tamu", color: "text-[#15803d]", bg: "bg-[#dcfce7]", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> },
           { label: "Nonaktif", value: metrics.inactive, sub: "Tidak bisa dibuka tamu", color: "text-slate-600", bg: "bg-slate-100", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg> },
           { label: "Template Terpakai", value: metrics.templatesUsed, sub: metrics.templateBreakdown, color: "text-[#0b1b3a]", bg: "bg-[#f2ece1]", icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> },
         ].map((stat) => (
-          <div key={stat.label} className="admin-card admin-stat-compact p-4 border border-[var(--color-admin-border)]">
+          <div key={stat.label} className="admin-card admin-invitations-stat border border-[var(--color-admin-border)]">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${stat.bg} ${stat.color}`}>{stat.icon}</div>
               <div className="min-w-0">
@@ -504,17 +504,17 @@ export default function AdminPage() {
                 <div className="text-[11px] font-semibold text-admin-text-muted uppercase tracking-wider mt-1">{stat.label}</div>
               </div>
             </div>
-            <div className="text-[11px] text-admin-text-muted mt-2.5 truncate" title={stat.sub}>{loading ? "Memuat…" : stat.sub}</div>
+            <div className="admin-invitations-stat-sub" title={stat.sub}>{loading ? "Memuat…" : stat.sub}</div>
           </div>
         ))}
       </div>
 
       {/* ═══ Search & Filter Bar ═══ */}
       {/* Mobile: sticky search + filter button */}
-      <div className="show-mobile-block mb-3" style={{ position: "sticky", top: 56, zIndex: 30, background: "var(--color-admin-bg)", paddingTop: 4, paddingBottom: 4 }}>
+      <div className="show-mobile-block admin-invitations-mobile-search" style={{ position: "sticky", top: 56, zIndex: 30, background: "var(--color-admin-bg)", paddingTop: 4, paddingBottom: 4 }}>
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg className="admin-invitations-search-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" placeholder="Cari nama pasangan atau slug…" aria-label="Cari nama pasangan atau slug" className="admin-input admin-search-input" style={{ fontSize: "0.875rem", height: 44 }} value={search} onChange={(e) => handleSearchChange(e.target.value)} />
           </div>
           <button type="button" aria-label="Buka filter undangan" aria-expanded={filterOpen} className="admin-btn-icon relative" style={{ width: 44, height: 44, flexShrink: 0 }} onClick={() => setFilterOpen(true)}>
@@ -527,18 +527,18 @@ export default function AdminPage() {
       </div>
 
       {/* Desktop: inline filter bar */}
-      <div className="admin-card mb-5 hide-mobile" style={{ padding: "0.75rem 1rem" }}>
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1">
-            <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <div className="admin-card admin-invitations-filter hide-mobile-block">
+        <div className="admin-invitations-filter-row">
+          <div className="relative admin-invitations-search">
+            <svg className="admin-invitations-search-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input type="text" placeholder="Cari nama pasangan atau slug…" aria-label="Cari nama pasangan atau slug" className="admin-input admin-search-input" style={{ fontSize: "0.875rem" }} value={search} onChange={(e) => handleSearchChange(e.target.value)} />
           </div>
-          <select className="admin-input" style={{ width: "auto", minWidth: "150px" }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => handleStatusFilterChange(e.target.value as "all" | "active" | "inactive")}>
+          <select className="admin-input admin-invitations-select" style={{ minWidth: "150px" }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => handleStatusFilterChange(e.target.value as "all" | "active" | "inactive")}>
             <option value="all">Semua Status</option>
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
           </select>
-          <select className="admin-input" style={{ width: "auto", minWidth: "160px" }} value={sortOrder} aria-label="Urutkan undangan" onChange={(e) => handleSortChange(e.target.value as SortOrder)}>
+          <select className="admin-input admin-invitations-select" style={{ minWidth: "160px" }} value={sortOrder} aria-label="Urutkan undangan" onChange={(e) => handleSortChange(e.target.value as SortOrder)}>
             <option value="newest">Terbaru</option>
             <option value="oldest">Terlama</option>
             <option value="az">Nama A–Z</option>
@@ -553,7 +553,7 @@ export default function AdminPage() {
 
       {/* ═══ Mobile Card List ═══ */}
       <div className="show-mobile-block">
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col admin-invitations-card-list">
           {loading ? (
             Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="admin-card-item">
@@ -598,7 +598,7 @@ export default function AdminPage() {
                       {inv.is_active ? "Aktif" : "Nonaktif"}
                     </span>
                   </div>
-                  <div className="admin-card-item-meta mt-2 flex-wrap gap-1.5">
+                  <div className="admin-card-item-meta flex-wrap gap-1.5">
                     <span className="admin-badge admin-badge-blue" style={{ fontSize: "0.625rem", padding: "0.125rem 0.5rem" }}>{templateLabel(inv.template_version)}</span>
                     {tier && (
                       <span className={tier.className} style={{ fontSize: "0.625rem", padding: "0.125rem 0.5rem" }}>{tier.label}</span>
@@ -643,7 +643,7 @@ export default function AdminPage() {
       </div>
 
       {/* ═══ Desktop Table ═══ */}
-      <div className="admin-table-container admin-table-dashboard">
+      <div className="admin-table-container admin-table-dashboard admin-invitations-table">
         <table className="admin-table">
           <thead>
             <tr>
@@ -774,7 +774,7 @@ export default function AdminPage() {
             <div className="space-y-4">
               <div className="admin-form-group">
                 <label className="admin-label">Status</label>
-                <select className="admin-input" style={{ height: 44 }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => handleStatusFilterChange(e.target.value as "all" | "active" | "inactive")}>
+                <select className="admin-input admin-invitations-select" style={{ height: 44 }} value={statusFilter} aria-label="Filter status undangan" onChange={(e) => handleStatusFilterChange(e.target.value as "all" | "active" | "inactive")}>
                   <option value="all">Semua Status</option>
                   <option value="active">Aktif</option>
                   <option value="inactive">Nonaktif</option>
@@ -782,7 +782,7 @@ export default function AdminPage() {
               </div>
               <div className="admin-form-group">
                 <label className="admin-label">Urutkan</label>
-                <select className="admin-input" style={{ height: 44 }} value={sortOrder} aria-label="Urutkan undangan" onChange={(e) => handleSortChange(e.target.value as SortOrder)}>
+                <select className="admin-input admin-invitations-select" style={{ height: 44 }} value={sortOrder} aria-label="Urutkan undangan" onChange={(e) => handleSortChange(e.target.value as SortOrder)}>
                   <option value="newest">Terbaru</option>
                   <option value="oldest">Terlama</option>
                   <option value="az">Nama A–Z</option>
