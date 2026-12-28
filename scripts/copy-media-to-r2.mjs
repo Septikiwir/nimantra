@@ -61,6 +61,14 @@ if (missing.length > 0) {
   process.exit(2);
 }
 
+// Encoding SigV4 ketat: encodeURIComponent membiarkan ! ' ( ) * apa
+// adanya dan tanda tangan ditolak 403 untuk path bertanda kurung;
+// samakan dengan lib/r2-path.ts.
+const encodeSegment = (segment) =>
+  encodeURIComponent(segment).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+  );
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 const hmac = (key, data) => createHmac("sha256", key).update(data).digest();
 
@@ -68,7 +76,7 @@ async function r2Request(method, path, body, contentType, sha) {
   const host = `${r2.accountId}.r2.cloudflarestorage.com`;
   const canonicalUri = `/${r2.bucket}/${path
     .split("/")
-    .map(encodeURIComponent)
+    .map(encodeSegment)
     .join("/")}`;
   const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
   const dateStamp = amzDate.slice(0, 8);
@@ -190,7 +198,7 @@ async function copyOne(file) {
   const download = await fetch(
     `${supabaseUrl}/storage/v1/object/invitations/${file.path
       .split("/")
-      .map(encodeURIComponent)
+      .map(encodeSegment)
       .join("/")}`,
     { headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}` } }
   );
@@ -237,7 +245,7 @@ const sample = [...copiedFiles]
 for (const file of sample) {
   try {
     const response = await fetch(
-      `${assetsUrl}/${file.path.split("/").map(encodeURIComponent).join("/")}`
+      `${assetsUrl}/${file.path.split("/").map(encodeSegment).join("/")}`
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const buffer = Buffer.from(await response.arrayBuffer());
