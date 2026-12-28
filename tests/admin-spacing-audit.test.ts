@@ -21,3 +21,11 @@ test("tahap 1: Pengguna filter-bar, ikon search SVG, select flex", () => {
   assert.ok(!users.includes('style={{ width: "auto" }}'));
   assert.ok(!users.includes("marginBottom: 20, padding:"));
 });
+
+test("tahap 2: Alasan Tambah Pengguna melebar penuh, ritme section token", () => {
+  const users = read("app/admin/users/page.tsx");
+  assert.ok(users.includes('gridColumn: "1 / -1"'));
+  assert.ok(!users.includes("marginBottom: 20"));
+  assert.ok(!users.includes("minmax(280px"));
+  assert.ok(!users.includes("minmax(260px"));
+});
