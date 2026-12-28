@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import {
   isMissingInvitationOwnershipColumn,
   requireAccount,
@@ -36,6 +37,7 @@ import {
 } from "@/lib/media-limits";
 import { processImage, transcodeMedia } from "@/lib/server-media";
 import { removeMedia, uploadMedia } from "@/lib/server-storage";
+import { stripStoredMediaReference } from "@/lib/server-media-references";
 
 // Only the media types the admin form actually uploads. The stored extension
 // is derived from the MIME type, never from the client-supplied filename.
@@ -542,7 +544,36 @@ export async function DELETE(request: Request) {
       role: resolved.workspace.role,
     };
   }
+  // Referensi tersimpan dibersihkan di server juga, bukan hanya
+  // mengandalkan simpan form berikutnya: file yang sudah terhapus
+  // tidak boleh tetap tercantum di galeri undangan (Foto #15
+  // raymond-lusi, 2026-12-28). Idempoten: menghapus file yang sudah
+  // tidak ada tetap sukses dan tetap membersihkan referensinya,
+  // sehingga data lama yang tertinggal bisa dibersihkan dengan
+  // mengulang hapus dari form.
+  const cleanStoredReference = async (): Promise<boolean> => {
+    try {
+      const changed = await stripStoredMediaReference(auth.supabase, path);
+      if (changed) revalidateTag(`invitation:${path.split("/")[0]}`, "max");
+      return true;
+    } catch (err) {
+      console.error(
+        "[upload-delete] strip reference failed:",
+        err instanceof Error ? err.message : err
+      );
+      return false;
+    }
+  };
   if (object?.status === "deleted") {
+    if (!(await cleanStoredReference())) {
+      return NextResponse.json(
+        {
+          error:
+            "File sudah terhapus tetapi referensinya di undangan gagal dibersihkan. Coba hapus sekali lagi.",
+        },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({ success: true, freedBytes: 0, alreadyDeleted: true });
   }
 
@@ -576,6 +607,15 @@ export async function DELETE(request: Request) {
       );
     }
     freedBytes = object.status === "committed" ? object.bytes : 0;
+  }
+  if (!(await cleanStoredReference())) {
+    return NextResponse.json(
+      {
+        error:
+          "File sudah terhapus tetapi referensinya di undangan gagal dibersihkan. Coba hapus sekali lagi.",
+      },
+      { status: 500 }
+    );
   }
   if (auditWorkspace && auditWorkspace.ownerId !== auth.userId) {
     await writeWorkspaceAudit(auth.supabase, {

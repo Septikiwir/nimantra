@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useDashboardBase } from "@/lib/use-dashboard-base";
 import { authHeaders } from "@/lib/client-auth";
 import { prepareUploadFile } from "@/lib/client-media";
+import { removeGalleryBySrc } from "@/lib/media-references";
 import { FormSection, AdvancedFields, RequiredMark } from "../../FormAccordion";
 import InvitationPreview from "../../InvitationPreview";
 import { templateLabel } from "@/lib/templates";
@@ -167,6 +168,7 @@ export default function EditInvitationPage() {
   const [paymentCards, setPaymentCards] = useState<PaymentCard[]>([]);
   const [manualDateText, setManualDateText] = useState(false);
   const [uploading, setUploading] = useState<{ [key: string]: boolean }>({});
+  const [deletingGallerySrc, setDeletingGallerySrc] = useState<string | null>(null);
   const [featureLock, setFeatureLock] = useState<{
     label: string; video: boolean; music: boolean; galleryMax: number;
   } | null>(null);
@@ -428,9 +430,10 @@ export default function EditInvitationPage() {
 
   const removeGalleryPhoto = async (idx: number) => {
     const target = gallery[idx];
-    if (!target) return;
+    if (!target || deletingGallerySrc) return;
     if (target.src.includes("/storage/v1/object/public/invitations/") || target.src.startsWith("https://assets.ulemika.id/")) {
       if (!(await confirmDialog("Hapus foto ini permanen dari storage Ulemika? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan, termasuk bila perubahan form dibatalkan.", { confirmLabel: "Hapus permanen", danger: true }))) return;
+      setDeletingGallerySrc(target.src);
       try {
         const response = await fetch("/api/upload", {
           method: "DELETE",
@@ -442,10 +445,13 @@ export default function EditInvitationPage() {
       } catch (err) {
         notify("error", "Gagal menghapus foto: " + (err instanceof Error ? err.message : String(err)));
         return;
+      } finally {
+        setDeletingGallerySrc(null);
       }
     }
-    setGallery(prev => prev.filter((_, i) => i !== idx));
-    notify("success", "Foto galeri dihapus.");
+    setGallery(prev => removeGalleryBySrc(prev, target.src));
+    setDirty(true);
+    notify("success", "Foto galeri dihapus permanen dan referensinya dibersihkan dari undangan.");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -611,7 +617,7 @@ export default function EditInvitationPage() {
           </div>
           <div className="hidden md:flex gap-3">
             <a href={`/${slug}/${template}`} target="_blank" rel="noreferrer" className="admin-btn admin-btn-ghost">Lihat Undangan</a><Link href={`${base}/guests/${slug}`} className="admin-btn admin-btn-ghost" onClick={confirmLeave}>Tamu &amp; Portal</Link><Link href={base} className="admin-btn admin-btn-ghost" onClick={confirmLeave}>Batal</Link>
-            <button onClick={handleSubmit} disabled={saving || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary">
+            <button onClick={handleSubmit} disabled={saving || deletingGallerySrc !== null || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary">
               {saving ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Simpan Perubahan</>)}
             </button>
           </div>
@@ -831,16 +837,15 @@ export default function EditInvitationPage() {
                     <div style={{ fontSize: "10px", fontWeight: "bold", marginBottom: "6px", color: "var(--admin-primary)" }}>Foto #{idx + 1}</div>
                     <div style={{ position: "relative", aspectRatio: "1/1", borderRadius: "8px", overflow: "hidden", marginBottom: "8px" }}>
                       <button type="button" aria-label={`Perbesar foto galeri ${idx + 1}`} style={{ display: "block", width: "100%", height: "100%", padding: 0, border: "none", background: "none", cursor: "zoom-in" }} onClick={() => setLightbox({ src: item.src, type: "image" })}><img src={item.src} alt={`Preview foto galeri ${idx + 1}`} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} /></button>
-                      <button type="button" aria-label={`Hapus foto galeri ${idx + 1}`} title="Hapus foto" onClick={() => void removeGalleryPhoto(idx)} style={removeBtnStyle}>×</button>
+                      <button type="button" aria-label={`Hapus foto galeri ${idx + 1}`} title="Hapus foto" disabled={deletingGallerySrc !== null} onClick={() => void removeGalleryPhoto(idx)} style={{ ...removeBtnStyle, opacity: deletingGallerySrc === item.src ? 0.55 : 1 }}>{deletingGallerySrc === item.src ? "…" : "×"}</button>
                     </div>
                     <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", cursor: "pointer", color: "#64748b" }}>
                       <input 
                         type="checkbox" 
                         checked={item.isLandscape} 
                         onChange={e => {
-                          const ng = [...gallery];
-                          ng[idx] = { ...ng[idx], isLandscape: e.target.checked };
-                          setGallery(ng);
+                          setGallery(prev => prev.map((g, i) => i === idx ? { ...g, isLandscape: e.target.checked } : g));
+                          setDirty(true);
                         }} 
                       />
                       Format lanskap
@@ -933,7 +938,7 @@ export default function EditInvitationPage() {
          <Link href={base} className="admin-btn admin-btn-ghost" style={{ minHeight: 44 }} onClick={confirmLeave}>
            Batal
          </Link>
-         <button type="button" onClick={handleSubmit} disabled={saving || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary" style={{ minHeight: 44, width: "100%", maxWidth: "300px" }}>
+         <button type="button" onClick={handleSubmit} disabled={saving || deletingGallerySrc !== null || Object.values(uploading).some(Boolean)} className="admin-btn admin-btn-primary" style={{ minHeight: 44, width: "100%", maxWidth: "300px" }}>
             {saving ? (<><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:"spin .6s linear infinite"}}/> Menyimpan...</>) : (<><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Simpan Perubahan</>)}
          </button>
       </div>
