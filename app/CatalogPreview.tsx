@@ -246,7 +246,7 @@ const DUMMIES: Record<string, DummySpec> = {
     media: {
       music: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/media/music_xdl4l38g69d.mp3",
       heroVideo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/heroVideo_20cyxblngpp.mp4",
-      logo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusy/media/logo_k0tdlxahwz.png",
+      logo: "", // kosong: monogram inisial otomatis V4 (file logo lama sudah hilang)
       openingPhoto: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg",
       galleryVideo: "https://moiverzptaelrnqfmsjo.supabase.co/storage/v1/object/public/invitations/raymond-lusi/media/galleryVideo_pmaabob7snj.mp4",
       qrBannerPhoto: "",
