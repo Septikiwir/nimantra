@@ -572,7 +572,7 @@ export default function NewInvitationPage() {
       {/* Main Form Content - Single Page Scroll */}
       <div className="admin-form-layout">
       <div className="admin-form-main">
-      <div className="admin-form-body flex flex-col gap-6 md:gap-8">
+      <div className="admin-form-body flex flex-col gap-6 pb-44 md:gap-8 md:pb-8">
         {/* Konfigurasi Section */}
         <FormSection {...sectionProps("konfigurasi")} title="Konfigurasi">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">

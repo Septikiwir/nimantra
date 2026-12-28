@@ -53,3 +53,9 @@ test("tahap 5: gap member-page dan kartu error member", () => {
   assert.ok(!css.includes("gap: 4px;\n  min-width: 0;"));
   assert.ok(css.includes("justify-items: start;"));
 });
+
+test("tahap 6: form mobile padding bawah vs bar simpan/Pratinjau", () => {
+  for (const path of ["app/admin/new/page.tsx", "app/admin/edit/[slug]/page.tsx"]) {
+    assert.ok(read(path).includes("admin-form-body flex flex-col gap-6 pb-44 md:gap-8 md:pb-8"), path);
+  }
+});
