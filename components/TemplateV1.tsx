@@ -656,7 +656,7 @@ export default function TemplateV1({ data: rawData, slug, preview = false, demo 
       <main inert={!isInvitationOpen}>
         <div className="fixed-bg-video">
           {data.media.heroVideo ? (
-            <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload={preview && !demo ? "none" : "metadata"} poster={/\.(jpe?g|png|webp|avif)(\?|$)/i.test(data.media.openingPhoto || "") || (data.media.openingPhoto || "").startsWith("data:image/") ? data.media.openingPhoto : undefined} />
+            <video className="hero-video" src={data.media.heroVideo} ref={heroVideoRef} muted loop playsInline preload="none" poster={/\.(jpe?g|png|webp|avif)(\?|$)/i.test(data.media.openingPhoto || "") || (data.media.openingPhoto || "").startsWith("data:image/") ? data.media.openingPhoto : undefined} />
           ) : data.media.openingPhoto ? (
             <div className="hero-video" role="img" aria-label="" style={{ backgroundImage: `url("${data.media.openingPhoto}")`, backgroundSize: "cover", backgroundPosition: "center" }} />
           ) : null}

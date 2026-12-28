@@ -685,6 +685,22 @@ export default function Home() {
     }
   }, [isInvitationOpen]);
 
+  // Video galeri baru diunduh/diputar saat terlihat (Lighthouse tahap 3).
+  useEffect(() => {
+    if (!isInvitationOpen) return;
+    const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("video[data-lazy-video]"));
+    if (!videos.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting && !prefersReducedMotion()) video.play().catch(() => {});
+        else video.pause();
+      });
+    }, { threshold: 0.25 });
+    videos.forEach((v) => observer.observe(v));
+    return () => observer.disconnect();
+  }, [isInvitationOpen]);
+
   useEffect(() => {
     const stopAudio = () => {
       const audio = audioRef.current;
@@ -1066,7 +1082,8 @@ export default function Home() {
             muted
             loop
             playsInline
-            preload="auto"
+            preload="none"
+            poster="/fizah-hanif/opening.webp"
             aria-hidden="true"
           />
           <div className="fixed-overlay" />
@@ -1427,11 +1444,12 @@ export default function Home() {
               <video
                 src={DATA.media.galleryVideo}
                 className="gallery-video"
-                autoPlay
+                data-lazy-video
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
+                poster={galleryImages[0]?.src}
               />
             </div>
 
@@ -1713,7 +1731,7 @@ export default function Home() {
         </footer>
       </main>
 
-      <audio ref={audioRef} src={audioSrc} autoPlay playsInline preload="auto" />
+      <audio ref={audioRef} src={audioSrc} playsInline preload="none" />
 
       {isInvitationOpen && (
         <button
