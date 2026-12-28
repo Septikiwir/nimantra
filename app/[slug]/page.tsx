@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CatalogPreview from "../CatalogPreview";
+import LazyCatalogPreview from "../LazyCatalogPreview";
 import { TrackedExternalAnchor, TrackedLink } from "../TrackedAction";
 import {
   LandingCta,
@@ -251,7 +251,7 @@ export default async function AdatLandingPage({
               </div>
 
               <div style={{ display: "flex", justifyContent: "center" }}>
-                <CatalogPreview version={adatPage.templateId} immediate />
+                <LazyCatalogPreview version={adatPage.templateId} immediate />
               </div>
             </div>
           </div>

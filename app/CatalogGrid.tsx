@@ -27,7 +27,7 @@ import {
   templateSupportsPhoto,
   type CatalogCategoryPrices,
 } from "@/lib/templates";
-import CatalogPreview from "./CatalogPreview";
+import LazyCatalogPreview from "./LazyCatalogPreview";
 import { openWhatsappPanel } from "@/lib/wa-panel";
 import { trackWebsiteInquiry } from "@/lib/website-inquiry";
 import { motionSafeScrollBehavior } from "@/lib/use-dialog";
@@ -227,7 +227,7 @@ export default function CatalogGrid({
           return (
             <article key={`${tpl.version}-${i}`} className={styles.templateCard}>
               <div className={styles.templateArt}>
-                <CatalogPreview
+                <LazyCatalogPreview
                   key={`${tpl.version}-${previewNoPhoto ? "nofoto" : "foto"}`}
                   version={tpl.version}
                   noPhoto={previewNoPhoto}

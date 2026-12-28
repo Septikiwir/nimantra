@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { buildMiniCalendar } from "@/lib/event-date";
-import type { DemoFeatureSnapshot } from "./CatalogPreview";
+import type { DemoFeatureSnapshot } from "@/lib/demo-feature-snapshot";
 import styles from "./page.module.css";
 
 export type CoreFeatureKey = "rsvp" | "gift" | "media" | "event";
