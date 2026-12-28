@@ -3,9 +3,12 @@
 /**
  * Orbit hero seperti rancangan awal — kartu cover tersebar mengelilingi
  * hero, berputar 42 detik, membesar di bawah dan mengecil di atas —
- * tetapi ringan: yang dirender hanya thumbnail plate cover tema
- * (next/image seukuran kartu 90/140px, quality 55) + teks cover,
- * BUKAN template penuh CatalogPreview. Semua 22 tema ikut berputar;
+ * tetapi ringan: cover tiap kartu adalah thumbnail hasil render
+ * cover katalog itu sendiri (public/orbit-covers/<tema>.webp,
+ * 320px WebP) sehingga plate, frame, monogram, teks, tombol, crop,
+ * dan warna sama persis dengan cover di katalog — bukan aproksimasi
+ * plate + teks generik, dan BUKAN template penuh CatalogPreview.
+ * Semua 22 tema ikut berputar;
  * katalog di bawah menampilkan ke-22-nya sekaligus.
  *
  * Posisi awal dihitung server (inline style) sehingga kartu langsung
@@ -31,53 +34,6 @@ const ORBIT_PRIORITY = [
   "angin-samudra",
   "kapel-putih",
 ];
-
-/** Nama mempelai demo per tema, sama dengan cover katalog/demo. */
-const COUPLE: Record<string, [string, string]> = {
-  "v1": ["Alya", "Bima"],
-  "v4": ["Nadia", "Rizky"],
-  "editorial-gading": ["Kirana", "Arka"],
-  "monogram-sakinah": ["Fatimah", "Yusuf"],
-  "sogan-keraton": ["Raras", "Galih"],
-  "priangan-teduh": ["Sinta", "Asep"],
-  "songket-minang": ["Intan", "Rizal"],
-  "kamboja-bali": ["Ayu", "Made"],
-  "ulos-danau": ["Sari", "Daniel"],
-  "pucuk-melayu": ["Nurul", "Ahmad"],
-  "mihrab-zamrud": ["Aisyah", "Bilal"],
-  "hong-emas": ["Mei", "Kevin"],
-  "surat-sepia": ["Rani", "Bimo"],
-  "kapel-putih": ["Maria", "Yohanes"],
-  "angin-samudra": ["Nayla", "Raka"],
-  "ilustrasi-berdua": ["Tania", "Dito"],
-  "taman-sage": ["Nadia", "Fikri"],
-  "noir-sinematik": ["Vania", "Reno"],
-  "beludru-burgundy": ["Aurelia", "Dimas"],
-  "pastel-seoul": ["Sasa", "Galih"],
-  "taman-kaca": ["Luna", "Arga"],
-  "terakota-rustic": ["Rara", "Bara"],
-};
-
-const DARK_COVER = new Set([
-  "noir-sinematik",
-  "beludru-burgundy",
-  "mihrab-zamrud",
-  "hong-emas",
-  "ulos-danau",
-  "v4",
-]);
-
-function coverPlate(version: string): string {
-  if (version === "v1") return "/fizah-hanif/opening.webp";
-  if (version === "v4")
-    return "https://assets.ulemika.id/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg";
-  return `/templates/${version}/landscape-v2.webp`;
-}
-
-function framePlate(version: string): string | null {
-  if (version === "v1" || version === "v4") return null;
-  return `/templates/${version}/frame-v2.webp`;
-}
 
 function slotStyle(idx: number, total: number) {
   const slots = Math.min(10, total);
@@ -183,11 +139,7 @@ export default function HeroOrbitStatic({
 
   return (
     <div ref={stageRef} className={styles.heroOrbit} aria-label="Contoh tema undangan">
-      {ordered.map((tpl, idx) => {
-        const frame = framePlate(tpl.version);
-        const [bride, groom] = COUPLE[tpl.version] ?? ["", ""];
-        const dark = DARK_COVER.has(tpl.version);
-        return (
+      {ordered.map((tpl, idx) => (
           <a
             key={tpl.version}
             data-orbit-card
@@ -200,7 +152,7 @@ export default function HeroOrbitStatic({
             title={`${tpl.name} — buka demo`}
           >
             <Image
-              src={coverPlate(tpl.version)}
+              src={`/orbit-covers/${tpl.version}.webp`}
               alt=""
               fill
               sizes="(max-width: 767px) 90px, 140px"
@@ -209,35 +161,11 @@ export default function HeroOrbitStatic({
               fetchPriority={idx < 4 ? "high" : "low"}
               className={styles.heroOrbitCover}
             />
-            {frame ? (
-              <Image
-                src={frame}
-                alt=""
-                fill
-                sizes="(max-width: 767px) 90px, 140px"
-                quality={55}
-                loading={idx < 10 ? "eager" : "lazy"}
-                fetchPriority="low"
-                className={styles.heroOrbitFrame}
-              />
-            ) : null}
-            <span className={`${styles.heroOrbitCoverText} ${dark ? styles.heroOrbitCoverTextDark : ""}`}>
-              <span className={styles.heroOrbitMonogram}>
-                {groom.charAt(0)}
-                {bride.charAt(0)}
-              </span>
-              <span className={styles.heroOrbitEyebrow}>The Wedding Of</span>
-              <span className={styles.heroOrbitNames}>
-                {bride} &amp; {groom}
-              </span>
-              <span className={styles.heroOrbitButton}>Buka Undangan</span>
-            </span>
             <span className={styles.heroOrbitTooltip} aria-hidden="true">
               {tpl.name} ↗
             </span>
           </a>
-        );
-      })}
+      ))}
     </div>
   );
 }

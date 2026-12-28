@@ -10,7 +10,7 @@ const fizah = readFileSync("app/fizah-hanif/page.tsx", "utf8");
 
 test("orbit statis: tidak ada pemanasan cover cadangan / template penuh", () => {
   assert.ok(!orbit.includes('from "./CatalogPreview"'));
-  assert.ok(orbit.includes("landscape-v2.webp"));
+  assert.ok(orbit.includes("/orbit-covers/${tpl.version}.webp"));
 });
 
 test("preview katalog dimuat 240px sebelum kartu terlihat, cover placeholder tampil sejak awal", () => {
