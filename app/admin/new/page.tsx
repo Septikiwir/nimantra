@@ -362,7 +362,7 @@ export default function NewInvitationPage() {
   const removeGalleryPhoto = async (idx: number) => {
     const target = gallery[idx];
     if (!target) return;
-    if (target.src.includes("/storage/v1/object/public/invitations/")) {
+    if (target.src.includes("/storage/v1/object/public/invitations/") || target.src.startsWith("https://assets.ulemika.id/")) {
       if (!window.confirm("Hapus foto ini permanen dari storage Ulemika? Kuota storage akan dibebaskan dan foto tidak bisa dikembalikan.")) return;
       try {
         const response = await fetch("/api/upload", {

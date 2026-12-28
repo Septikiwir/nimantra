@@ -22,6 +22,11 @@ import "@/lib/template-fonts";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
+import {
+  assetsBaseUrl,
+  rewriteMediaUrlsDeep,
+  type MediaBackend,
+} from "@/lib/media-url";
 import styles from "./page.module.css";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
@@ -597,7 +602,16 @@ const DEMO_V1_STORY: InvitationData["media"]["story"] = [
 ];
 
 function dummyData(version: string): InvitationData {
-  const spec = DUMMIES[version] ?? DUMMIES.v1;
+  // Demo V4 menunjuk media Supabase live; saat flip R2, cermin publik
+  // NEXT_PUBLIC_MEDIA_BACKEND=r2 menulis ulangnya ke assets bersamaan
+  // dengan flag server MEDIA_BACKEND (satu redeploy).
+  const publicBackend: MediaBackend =
+    process.env.NEXT_PUBLIC_MEDIA_BACKEND === "r2" ? "r2" : "supabase";
+  const spec = rewriteMediaUrlsDeep(
+    DUMMIES[version] ?? DUMMIES.v1,
+    publicBackend,
+    assetsBaseUrl()
+  );
   const noPhoto = version === "monogram-sakinah" || version === "ilustrasi-berdua";
   const date = spec.fixedDate
     ? new Date(`${spec.fixedDate}T12:00:00Z`)

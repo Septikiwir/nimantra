@@ -8,6 +8,11 @@ import {
   normalizeLandingContent,
   type LandingContent,
 } from "./landing-content";
+import {
+  assetsBaseUrl,
+  mediaBackendFromEnv,
+  rewriteMediaUrlsDeep,
+} from "./media-url";
 
 class LandingFetchError extends Error {}
 
@@ -80,17 +85,31 @@ const fetchCachedLandingWithMeta = unstable_cache(
 // Hanya membaca draf dari `landing_content_drafts` saat Next.js Draft Mode aktif.
 export const loadLandingContentWithMeta = cache(
   async (): Promise<{ content: LandingContent; updatedAt: string | null }> => {
+    // Rewrite URL media CMS lama (foto blog dll.) ke assets R2 hanya
+    // saat flag r2, di luar cache agar membalik flag langsung berlaku
+    // pada request berikutnya tanpa mengubah data tersimpan.
+    const rewrite = (result: {
+      content: LandingContent;
+      updatedAt: string | null;
+    }) => ({
+      ...result,
+      content: rewriteMediaUrlsDeep(
+        result.content,
+        mediaBackendFromEnv(),
+        assetsBaseUrl()
+      ),
+    });
     try {
       if (await isLandingDraftPreview()) {
         const draft = await fetchDraftLandingWithMeta();
-        if (draft) return draft;
+        if (draft) return rewrite(draft);
       }
-      return await fetchCachedLandingWithMeta();
+      return rewrite(await fetchCachedLandingWithMeta());
     } catch {
-      return {
+      return rewrite({
         content: normalizeLandingContent(DEFAULT_LANDING_CONTENT),
         updatedAt: null,
-      };
+      });
     }
   }
 );

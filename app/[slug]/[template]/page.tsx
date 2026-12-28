@@ -12,6 +12,12 @@ import {
   planKeyForInvitation,
 } from "@/lib/entitlements";
 import type { InvitationData } from "@/lib/invitation-data";
+import {
+  assetsBaseUrl,
+  mediaBackendFromEnv,
+  rewriteMediaUrl,
+  rewriteMediaUrlsDeep,
+} from "@/lib/media-url";
 import { isTemplateId } from "@/lib/templates";
 import { notFound, redirect } from "next/navigation";
 import "@/lib/template-fonts";
@@ -170,7 +176,11 @@ export async function generateMetadata(
   const description = content.event?.displayDate || "Undangan Pernikahan Digital";
   
   // Use dedicated ogImage, otherwise fallback to opening photo or bride photo
-  const ogImage = content.media?.ogImage || content.media?.openingPhoto || content.couple?.bride?.photo || "/preview (1).jpg";
+  const ogImage = rewriteMediaUrl(
+    content.media?.ogImage || content.media?.openingPhoto || content.couple?.bride?.photo || "/preview (1).jpg",
+    mediaBackendFromEnv(),
+    assetsBaseUrl()
+  );
 
   return {
     title,
@@ -284,11 +294,17 @@ export default async function InvitationPage({
   }
 
   const isTrial = invitation.entitlement_type === "trial";
-  const guestContent = guestContentForEntitlement(
-    (invitation.content || {}) as unknown as Record<string, unknown>,
-    invitation.entitlement_type,
-    invitation.package_code
-  ) as unknown as InvitationData;
+  // Rewrite URL media lama ke assets.ulemika.id hanya saat flag r2;
+  // data tersimpan tidak diubah, rollback cukup membalik flag.
+  const guestContent = rewriteMediaUrlsDeep(
+    guestContentForEntitlement(
+      (invitation.content || {}) as unknown as Record<string, unknown>,
+      invitation.entitlement_type,
+      invitation.package_code
+    ) as unknown as InvitationData,
+    mediaBackendFromEnv(),
+    assetsBaseUrl()
+  );
 
 
   // 3. Render template berdasarkan parameter [template] di URL.
