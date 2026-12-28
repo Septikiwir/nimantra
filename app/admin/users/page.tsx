@@ -427,7 +427,7 @@ export default function AdminUsersPage() {
       )}
 
       {funnel && (
-        <div className="admin-card" style={{ marginBottom: 20 }}>
+        <div className="admin-card" style={{ marginBottom: 16 }}>
           <strong>Corong konversi: daftar → onboarding → trial → upgrade</strong>
           <p className="admin-p" style={{ marginTop: 4 }}>
             Konversi keseluruhan {funnel.rates.overallRate}% ·{" "}
@@ -451,7 +451,7 @@ export default function AdminUsersPage() {
             ))}
           </div>
           {(funnel.trialExpiringSoon.length > 0 || funnel.trialExpiredNotUpgraded.length > 0) && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16, marginTop: 16 }}>
               <div>
                 <strong>Trial hampir habis (≤48 jam)</strong>
                 {funnel.trialExpiringSoon.map((row) => (
@@ -487,7 +487,7 @@ export default function AdminUsersPage() {
       )}
 
       {pendingOrders.length > 0 && (
-        <div className="admin-card" style={{ marginBottom: 20 }}>
+        <div className="admin-card" style={{ marginBottom: 16 }}>
           <strong>Order menunggu pembayaran ({pendingOrders.length})</strong>
           {pendingOrders.map((order) => (
             <div key={order.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid var(--color-admin-border, #e2e8f0)" }}>
@@ -533,7 +533,7 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      <div className="admin-card" style={{ marginBottom: 20 }}>
+      <div className="admin-card" style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
           <div>
             <strong>Tambah Pengguna Baru</strong>
@@ -633,7 +633,7 @@ export default function AdminUsersPage() {
               </div>
             </div>
           )}
-          <label style={{ display: "grid", gap: 5 }}>
+          <label style={{ display: "grid", gap: 5, gridColumn: "1 / -1" }}>
             <span className="admin-label">Alasan / Catatan Audit (wajib)</span>
             <input className="admin-input"
               placeholder="Contoh: Staf pengelola promo & artikel" aria-label="Alasan pembuatan akun (wajib)" value={inviteReason}
@@ -684,31 +684,33 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      <div className="admin-card" style={{ marginBottom: 20, padding: "0.75rem 1rem" }}>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <input className="admin-input" style={{ flex: "1 1 220px" }}
+      <div className="admin-card admin-filter-bar">
+        <div className="admin-search-wrap" style={{ flex: "2 1 260px" }}>
+          <span className="admin-search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg></span>
+          <input className="admin-input admin-search-input" type="search"
             placeholder="Cari email, nama, usaha, WhatsApp…" aria-label="Cari email, nama, usaha, WhatsApp" value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <select className="admin-input" style={{ width: "auto" }} value={kind} aria-label="Filter jenis akun" onChange={(e) => { setKind(e.target.value); setPage(1); }}>
+        </div>
+          <select className="admin-input admin-filter-select" style={{ flex: "1 1 160px" }} value={kind} aria-label="Filter jenis akun" onChange={(e) => { setKind(e.target.value); setPage(1); }}>
             <option value="all">Semua jenis</option>
             <option value="vendor">Vendor</option>
             <option value="personal">Pribadi</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={status} aria-label="Filter status akun" onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <select className="admin-input admin-filter-select" style={{ flex: "1 1 160px" }} value={status} aria-label="Filter status akun" onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
             <option value="all">Semua status</option>
             <option value="active">Aktif</option>
             <option value="pending_payment">Menunggu pembayaran</option>
             <option value="pending_onboarding">Onboarding</option>
             <option value="suspended">Dinonaktifkan</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={role} aria-label="Filter role akun" onChange={(e) => { setRole(e.target.value); setPage(1); }}>
+          <select className="admin-input admin-filter-select" style={{ flex: "1 1 160px" }} value={role} aria-label="Filter role akun" onChange={(e) => { setRole(e.target.value); setPage(1); }}>
             <option value="all">Semua role</option>
             <option value="member">Member</option>
             <option value="website_admin">Admin Website</option>
             <option value="operator">Operator</option>
             <option value="super_admin">Admin Utama</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={trial} aria-label="Filter trial akun" onChange={(e) => { setTrial(e.target.value); setPage(1); }}>
+          <select className="admin-input admin-filter-select" style={{ flex: "1 1 160px" }} value={trial} aria-label="Filter trial akun" onChange={(e) => { setTrial(e.target.value); setPage(1); }}>
             <option value="all">Semua trial</option>
             <option value="available">Trial tersedia</option>
             <option value="active">Trial aktif</option>
@@ -716,17 +718,18 @@ export default function AdminUsersPage() {
             <option value="upgraded">Sudah upgrade</option>
             <option value="revoked">Trial dicabut</option>
           </select>
-          <select className="admin-input" style={{ width: "auto" }} value={pageSize} aria-label="Jumlah per halaman"
+          <select className="admin-input admin-filter-select" style={{ flex: "1 1 160px" }} value={pageSize} aria-label="Jumlah per halaman"
             onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>
             {[10, 25, 50, 100].map((size) => (
               <option key={size} value={size}>{size}/halaman</option>
             ))}
           </select>
-          <button className="admin-btn admin-btn-ghost" disabled={busy !== null} onClick={() => void exportCsv()}>
+          <button className="admin-btn admin-btn-ghost" style={{ flex: "1 1 160px" }} disabled={busy !== null} onClick={() => void exportCsv()}>
             Ekspor CSV
           </button>
           <button
             className="admin-btn admin-btn-ghost"
+            style={{ flex: "1 1 220px" }}
             disabled={busy !== null}
             title="Catat media lama tanpa metadata sebagai legacy_unmetered (tidak dihitung kuota)"
             onClick={async () => {
@@ -739,7 +742,6 @@ export default function AdminUsersPage() {
           >
             Rekonsiliasi Storage Legacy
           </button>
-        </div>
       </div>
 
       <div className="admin-table-container" style={{ marginBottom: 12 }}>
@@ -784,7 +786,7 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
       </div>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 20 }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
         <button className="admin-btn admin-btn-ghost" disabled={busy !== null || page <= 1}
           onClick={() => setPage((value) => Math.max(1, value - 1))}>Sebelumnya</button>
         <span className="admin-p">
@@ -1063,7 +1065,7 @@ export default function AdminUsersPage() {
               }}>Ubah Jenis Akun</button>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
             <div>
               <strong>Trial</strong>
               <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
@@ -1287,7 +1289,7 @@ export default function AdminUsersPage() {
             {detail.invitations.length === 0 && <p className="admin-p">Belum ada undangan.</p>}
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginTop: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16, marginTop: 16 }}>
             <div>
               <strong>Lot kredit</strong>
               {(detail.credit?.lots || []).map((lot) => (

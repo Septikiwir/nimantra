@@ -251,7 +251,13 @@ export default function AdminPromoPage() {
 
   return (
     <div>
-      <div className="admin-card" style={{ marginBottom: 20 }}>
+      <div className="admin-page-head">
+        <div>
+          <h1 className="admin-h1">Promo &amp; Kupon</h1>
+          <p className="admin-p">Buat dan kelola kupon diskon paket pribadi dan kredit vendor.</p>
+        </div>
+      </div>
+      <div className="admin-card" style={{ marginBottom: 16 }}>
         <strong>{editingId ? "Ubah kupon promo" : "Buat kupon promo"}</strong>
         <p className="admin-p" style={{ marginTop: 6 }}>
           Khusus admin utama. Kode tidak peka huruf besar/kecil dan unik.
@@ -267,7 +273,7 @@ export default function AdminPromoPage() {
           </p>
         ) : (
           <form onSubmit={submit} style={{ marginTop: 14 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, alignItems: "end" }}>
               <div className="admin-form-group">
                 <label className="admin-label" htmlFor="promo-code">Kode kupon</label>
                 <input id="promo-code" className="admin-input" required value={form.code}
@@ -385,7 +391,7 @@ export default function AdminPromoPage() {
         {error && <p className="admin-p" role="alert" style={{ marginTop: 10, color: "#dc2626" }}>{error}</p>}
       </div>
 
-      <div className="admin-card" style={{ marginBottom: 20 }}>
+      <div className="admin-card" style={{ marginBottom: 16 }}>
         <strong>Kupon ({coupons.length})</strong>
         {coupons.length === 0 && (
           <p className="admin-p" style={{ marginTop: 6 }}>
@@ -423,7 +429,7 @@ export default function AdminPromoPage() {
         ))}
       </div>
 
-      <div className="admin-card" style={{ marginBottom: 20 }}>
+      <div className="admin-card" style={{ marginBottom: 16 }}>
         <strong>Redemption terakhir ({redemptions.length})</strong>
         {redemptions.length === 0 && <p className="admin-p" style={{ marginTop: 6 }}>Belum ada pemakaian kupon.</p>}
         {redemptions.map((row) => (
