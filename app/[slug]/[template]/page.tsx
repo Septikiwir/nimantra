@@ -318,8 +318,19 @@ export default async function InvitationPage({
     (guestContent as unknown as Record<string, unknown>).brandingSnapshot,
     plan
   );
+  // Preload selektif (Lighthouse tahap 2): hanya font display lokal
+  // tema yang dibuka, bukan semua keluarga template.
+  const localFontPreload =
+    decision.render === "v1"
+      ? "/Collina-Regular.otf"
+      : decision.render === "v4"
+        ? "/FontsFree-Net-Dream-Avenue.ttf"
+        : null;
   const shelled = (
     <GuestShell plan={plan} branding={branding}>
+      {localFontPreload ? (
+        <link rel="preload" href={localFontPreload} as="font" crossOrigin="anonymous" />
+      ) : null}
       {element}
     </GuestShell>
   );

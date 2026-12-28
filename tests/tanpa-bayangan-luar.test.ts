@@ -33,7 +33,7 @@ test("DemoInvitation dan V1/V4 bebas bayangan luar serta transparan di atas vide
   );
   assert.match(demoSection, /position:\s*"relative",\s*zIndex:\s*0/);
 
-  const globals = read("app/globals.css");
+  const globals = read("app/globals.css") + read("app/template.css");
   const mainBlock = globals.match(/main\s*\{([^}]*)\}/);
   assert.ok(mainBlock, "aturan main globals.css harus ada");
   assert.match(mainBlock[1], /background:\s*transparent/);

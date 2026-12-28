@@ -473,7 +473,7 @@ test("floating WhatsApp: pil langsung muncul, panel setelah aksi user, ada di de
   // tampil tombol ikon WA saja tanpa panel chat, diangkat di atas banner contoh.
   const demo = readFileSync(new URL("../app/demo/[template]/page.tsx", import.meta.url), "utf8");
   const demoView = readFileSync(new URL("../app/demo/[template]/DemoView.tsx", import.meta.url), "utf8");
-  const globalsCss = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  const globalsCss = readFileSync(new URL("../app/template.css", import.meta.url), "utf8");
   assert.match(demo, /<DemoView version=\{version\} content=\{content\} noPhoto=\{foto === "0"\} \/>/);
   const previewSrc = readFileSync(new URL("../app/CatalogPreview.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(previewSrc, /payment:\s*\[\]\s*\}/);
