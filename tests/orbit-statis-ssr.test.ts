@@ -24,7 +24,7 @@ test("cover orbit sama persis katalog: thumbnail render cover katalog, tanpa apr
   assert.ok(!css.includes(".heroOrbitCoverText"));
   assert.ok(!orbit.includes("heroOrbitCaption"));
   assert.ok(!css.includes(".heroOrbitCaption"));
-  // 22 thumbnail cover tema, total ringan < 700 KiB.
+  // 22 thumbnail cover tema, total ringan < 550 KiB.
   const files = readdirSync("public/orbit-covers").filter((f) =>
     f.endsWith(".webp"),
   );
@@ -33,7 +33,7 @@ test("cover orbit sama persis katalog: thumbnail render cover katalog, tanpa apr
     (sum, f) => sum + statSync(`public/orbit-covers/${f}`).size,
     0,
   );
-  assert.ok(total < 700 * 1024, `orbit-covers ${total} byte`);
+  assert.ok(total < 550 * 1024, `orbit-covers ${total} byte`);
 });
 
 test("orbit tetap ringan: thumbnail seukuran tampil, nol baca layout per frame", () => {
