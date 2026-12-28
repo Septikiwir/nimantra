@@ -15,6 +15,8 @@ import { templateLabel } from "@/lib/templates";
 import type { ReligionKey } from "@/lib/religious-presets";
 import { ReligiousPresetPanel } from "../ReligiousPresetPanel";
 import { LogoModePanel, type LogoMode } from "../LogoModePanel";
+import { PhotoModePanel, type PhotoMode } from "../PhotoModePanel";
+import { resolvePhotoMode } from "@/lib/photo-mode";
 import { normalizeIsoDateInput } from "@/lib/guest-portal";
 import TemplateTierField from "../TemplateTierField";
 import {
@@ -133,7 +135,7 @@ export default function NewInvitationPage() {
 
   // Media
   const [media, setMedia] = useState({
-    music: "", heroVideo: "", logo: "", logoMode: "auto" as LogoMode, galleryVideo: "", openingPhoto: "",
+    music: "", heroVideo: "", logo: "", logoMode: "auto" as LogoMode, photoMode: "with-photo" as PhotoMode, galleryVideo: "", openingPhoto: "",
     qrBannerPhoto: "", religion: "" as ReligionKey | "", quoteText: "", quoteRef: "", quoteBackground: "",
     greetingText: "", introText: "", ogImage: ""
   });
@@ -425,7 +427,7 @@ export default function NewInvitationPage() {
         livestream: { time: event.livestreamTime, url: event.livestreamUrl }
       },
       media: {
-        music: media.music, heroVideo: media.heroVideo, logo: media.logo, logoMode: media.logoMode, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto,
+        music: media.music, heroVideo: media.heroVideo, logo: media.logo, logoMode: media.logoMode, photoMode: media.photoMode, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto,
         ...(media.religion ? { religion: media.religion } : {}),
         quote: { 
           text: media.quoteText, 
@@ -529,7 +531,7 @@ export default function NewInvitationPage() {
       livestream: { time: event.livestreamTime, url: event.livestreamUrl }
     },
     media: {
-      music: media.music, heroVideo: media.heroVideo, logo: media.logo, logoMode: media.logoMode, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto,
+      music: media.music, heroVideo: media.heroVideo, logo: media.logo, logoMode: media.logoMode, photoMode: media.photoMode, openingPhoto: media.openingPhoto, galleryVideo: media.galleryVideo, qrBannerPhoto: media.qrBannerPhoto,
       ...(media.religion ? { religion: media.religion } : {}),
       quote: { text: media.quoteText, ref: media.quoteRef, background: media.quoteBackground }, greetingText: media.greetingText, introText: media.introText, ogImage: media.ogImage, story: stories, gallery: gallery
     },
@@ -590,6 +592,41 @@ export default function NewInvitationPage() {
                 {isMember && slugWarning && <p className="admin-form-warning" id="slug-warning" role="alert">{slugWarning}</p>}
               </div>
               <TemplateTierField plan={planKey} value={template} onChange={setTemplate} />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6" style={{ marginTop: "1.5rem" }}>
+                <ReligiousPresetPanel
+                  template={template}
+                  media={{
+                    religion: media.religion,
+                    greetingText: media.greetingText,
+                    introText: media.introText,
+                    quoteText: media.quoteText,
+                    quoteRef: media.quoteRef,
+                  }}
+                  eventTitles={{
+                    akadTitle: event.akadTitle,
+                    resepsiTitle: event.resepsiTitle,
+                    coverEyebrow: event.coverEyebrow,
+                  }}
+                  onPatch={(nextMedia, nextEvent) => {
+                    setMedia((prev) => ({ ...prev, ...nextMedia }));
+                    if (nextEvent && Object.keys(nextEvent).length > 0) {
+                      setEvent((prev) => ({ ...prev, ...nextEvent }));
+                    }
+                    if (isMember) setDirty(true);
+                  }}
+                />
+              <PhotoModePanel mode={media.photoMode} onModeChange={(photoMode) => { setMedia((prev) => ({ ...prev, photoMode })); if (isMember) setDirty(true); }} />
+                <LogoModePanel
+                  template={template}
+                  mode={media.logoMode}
+                  logo={media.logo}
+                  groomName={groom.shortName || groom.fullName}
+                  brideName={bride.shortName || bride.fullName}
+                  onModeChange={(logoMode) => { setMedia((prev) => ({ ...prev, logoMode })); if (isMember) setDirty(true); }}
+                  onPreviewLogo={() => setLightbox({ src: media.logo, type: "image" })}
+                  uploadControl={<label style={labelStyle}>Berkas Logo<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "logo", "media")} style={{ fontWeight: 400 }} /></label>}
+                />
             </div>
             <div className="mt-6 pt-5" style={{borderTop:"1px solid #f1f5f9"}}>
               <label className="admin-toggle">
@@ -679,16 +716,6 @@ export default function NewInvitationPage() {
                   <label style={labelStyle}>Media Utama (Hero){featureLock?.video ? " — gambar saja, video hanya Paket Premium" : ""}<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" accept={featureLock?.video ? "image/*" : undefined} onChange={e => handleFileUpload(e, "heroVideo", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.heroVideo && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: media.heroVideo, type: isVideo(media.heroVideo) ? "video" : "image" })}>{isVideo(media.heroVideo) ? <video src={media.heroVideo} style={previewImgStyle} muted loop /> : <img src={media.heroVideo} alt="Preview media hero" style={previewImgStyle} />}</button>}
                 </div>
-                <LogoModePanel
-                  template={template}
-                  mode={media.logoMode}
-                  logo={media.logo}
-                  groomName={groom.shortName || groom.fullName}
-                  brideName={bride.shortName || bride.fullName}
-                  onModeChange={(logoMode) => { setMedia((prev) => ({ ...prev, logoMode })); if (isMember) setDirty(true); }}
-                  onPreviewLogo={() => setLightbox({ src: media.logo, type: "image" })}
-                  uploadControl={<label style={labelStyle}>Berkas Logo<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "logo", "media")} style={{ fontWeight: 400 }} /></label>}
-                />
                 <div>
                   <label style={labelStyle}>Foto Pembuka<input type="file" className="admin-file-input" title="Pilih berkas (dikompresi otomatis)" onChange={e => handleFileUpload(e, "openingPhoto", "media")}  style={{ fontWeight: 400 }} /></label>
                   {media.openingPhoto && <button type="button" aria-label="Perbesar pratinjau" style={{ ...previewWrapperStyle, padding: 0 }} onClick={() => setLightbox({ src: media.openingPhoto, type: "image" })}><img src={media.openingPhoto} alt="Preview foto pembuka" loading="lazy" decoding="async" style={previewImgStyle} /></button>}
@@ -710,28 +737,6 @@ export default function NewInvitationPage() {
             </FormSection>
             <FormSection {...sectionProps("kutipan")} title="Kutipan & Teks">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-x-8 md:gap-y-5 admin-quote-grid">
-                <ReligiousPresetPanel
-                  template={template}
-                  media={{
-                    religion: media.religion,
-                    greetingText: media.greetingText,
-                    introText: media.introText,
-                    quoteText: media.quoteText,
-                    quoteRef: media.quoteRef,
-                  }}
-                  eventTitles={{
-                    akadTitle: event.akadTitle,
-                    resepsiTitle: event.resepsiTitle,
-                    coverEyebrow: event.coverEyebrow,
-                  }}
-                  onPatch={(nextMedia, nextEvent) => {
-                    setMedia((prev) => ({ ...prev, ...nextMedia }));
-                    if (nextEvent && Object.keys(nextEvent).length > 0) {
-                      setEvent((prev) => ({ ...prev, ...nextEvent }));
-                    }
-                    if (isMember) setDirty(true);
-                  }}
-                />
                 <div className="md:col-span-2">
                   <label style={labelStyle}>Teks Salam<input type="text" className="admin-input" placeholder="mis. Shalom / Om Swastyastu / Namo Buddhaya / Assalamu'alaikum" value={media.greetingText} onChange={e => setMedia({...media, greetingText: e.target.value})}  style={{ fontWeight: 400 }} /></label>
                   

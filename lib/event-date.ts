@@ -127,6 +127,7 @@ export function withInvitationDefaults<T>(input: T): T {
   const couple = rec(data.couple);
   const event = rec(data.event);
   const media = rec(data.media);
+  const noPhoto = media.photoMode === "no-photo";
   const person = (raw: unknown) => {
     const p = rec(raw);
     const parents = rec(p.parents);
@@ -137,7 +138,7 @@ export function withInvitationDefaults<T>(input: T): T {
       label: str(p.label),
       parents: { father: str(parents.father), mother: str(parents.mother) },
       instagram: { username: str(instagram.username), url: str(instagram.url) },
-      photo: str(p.photo),
+      photo: noPhoto ? "" : str(p.photo),
     };
   };
   return {
@@ -164,21 +165,23 @@ export function withInvitationDefaults<T>(input: T): T {
     media: {
       ...media,
       music: str(media.music),
-      heroVideo: str(media.heroVideo),
+      heroVideo: noPhoto ? "" : str(media.heroVideo),
       logo: str(media.logo),
       logoMode: media.logoMode === "auto" || media.logoMode === "upload" ? media.logoMode : undefined,
-      openingPhoto: str(media.openingPhoto),
-      galleryVideo: str(media.galleryVideo),
+      openingPhoto: noPhoto ? "" : str(media.openingPhoto),
+      galleryVideo: noPhoto ? "" : str(media.galleryVideo),
+      photoMode: noPhoto ? "no-photo" : "with-photo",
+      quote: media.quote && typeof media.quote === "object" ? { ...(media.quote as Rec), background: noPhoto ? "" : str((media.quote as Rec).background) } : media.quote,
       story: arr(media.story).map((raw) => {
         const s = rec(raw);
         return {
-          src: str(s.src),
+          src: noPhoto ? "" : str(s.src),
           subtitle: str(s.subtitle),
           title: str(s.title) || undefined,
           year: str(s.year) || undefined,
         };
       }),
-      gallery: arr(media.gallery)
+      gallery: noPhoto ? [] : arr(media.gallery)
         .map((raw) => {
           const g = rec(raw);
           return { src: str(g.src), isLandscape: Boolean(g.isLandscape) };

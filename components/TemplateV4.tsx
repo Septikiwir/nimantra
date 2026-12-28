@@ -810,7 +810,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
           </article>
 
           <div className="v4-card reveal reveal-scale">
-            <div className="v4-photo" style={{ backgroundImage: `url(${data.couple.bride.photo})`, backgroundSize: "cover", backgroundPosition: "center", height: "100%" }}><div className="v4-photo-fade" style={{ height: "100%", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,1) 100%)" }} /></div>
+            <div className="v4-photo" style={{ backgroundImage: data.couple.bride.photo ? `url(${data.couple.bride.photo})` : undefined, backgroundSize: "cover", backgroundPosition: "center", height: "100%" }}><div className="v4-photo-fade" style={{ height: "100%", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,1) 100%)" }} /></div>
             <div className="v4-content">
               <p className="v4-role">The Bride</p>
               <h2 className="v4-name">{data.couple.bride.fullName}</h2>
@@ -820,7 +820,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
           </div>
 
           <div className="v4-card reveal reveal-scale delay-1">
-            <div className="v4-photo" style={{ backgroundImage: `url(${data.couple.groom.photo})`, backgroundSize: "cover", backgroundPosition: "center", height: "100%" }}><div className="v4-photo-fade" style={{ height: "100%", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,1) 100%)" }} /></div>
+            <div className="v4-photo" style={{ backgroundImage: data.couple.groom.photo ? `url(${data.couple.groom.photo})` : undefined, backgroundSize: "cover", backgroundPosition: "center", height: "100%" }}><div className="v4-photo-fade" style={{ height: "100%", background: "linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 70%, rgba(0,0,0,1) 100%)" }} /></div>
             <div className="v4-content">
               <p className="v4-role">The Groom</p>
               <h2 className="v4-name">{data.couple.groom.fullName}</h2>
@@ -877,7 +877,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
           </article>
         </section>
 
-        <section className="gallery-section">
+        {(data.media.gallery.length > 0 || data.media.galleryVideo) && (<section className="gallery-section">
           <div className="section-heading reveal reveal-up"><span className="section-label">Kenangan</span><h2 className="section-title">Photo Gallery</h2></div>
           <div className="gallery-wrap">
             {data.media.galleryVideo ? (
@@ -898,6 +898,8 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
             </div>
           </div>
         </section>
+
+        )}
 
         <section className="gift-section" style={{ position: "relative" }}>
           <div className="section-heading reveal"><span className="section-label">Hadiah Pernikahan</span><h2 className="section-title">Wedding Gift</h2></div>

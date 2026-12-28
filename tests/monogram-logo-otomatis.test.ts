@@ -56,3 +56,30 @@ test("mode logo tersimpan dan pilihan Upload/Otomatis ada di form buat/edit", as
   const component = read("components/CoupleLogo.tsx");
   assert.match(component, /resolveLogoMode\(mode, logo\) === "upload"/);
 });
+
+test("Konfigurasi berisi agama resmi, Dengan/Tanpa Foto, dan logo; Tanpa Foto tidak menghapus data", async () => {
+  const { withInvitationDefaults } = await import("../lib/event-date.ts");
+  const stored = {
+    couple: { bride: { photo: "bride.jpg" }, groom: { photo: "groom.jpg" } },
+    media: {
+      photoMode: "no-photo", heroVideo: "hero.mp4", openingPhoto: "open.jpg",
+      galleryVideo: "gal.mp4", quote: { text: "x", ref: "y", background: "q.jpg" },
+      story: [{ src: "s.jpg", subtitle: "kisah" }],
+      gallery: [{ src: "g.jpg", isLandscape: false }],
+    },
+  };
+  const shown = withInvitationDefaults(stored) as typeof stored;
+  assert.equal(shown.couple.bride.photo, "");
+  assert.equal(shown.media.heroVideo, "");
+  assert.deepEqual(shown.media.gallery, []);
+  assert.equal(stored.couple.bride.photo, "bride.jpg", "data tersimpan tidak diubah");
+  assert.equal(stored.media.gallery.length, 1);
+  for (const form of ["app/admin/new/page.tsx", "app/admin/edit/[slug]/page.tsx"]) {
+    const source = read(form);
+    const config = source.slice(source.indexOf('title="Konfigurasi"'), source.indexOf('title="Mempelai"'));
+    assert.match(config, /<ReligiousPresetPanel/, form);
+    assert.match(config, /<PhotoModePanel/, form);
+    assert.match(config, /<LogoModePanel/, form);
+    assert.equal(source.split("photoMode: media.photoMode").length - 1, 2, form);
+  }
+});

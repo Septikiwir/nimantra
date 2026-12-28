@@ -839,6 +839,7 @@ function stripInvitationPhotos(data: InvitationData): InvitationData {
     },
     media: {
       ...data.media,
+      photoMode: "no-photo",
       heroVideo: "",
       openingPhoto: "",
       galleryVideo: "",
@@ -875,7 +876,7 @@ export function DemoInvitation({
   };
   const [data] = useState<InvitationData>(() => {
     const dummy = dummyData(v);
-    return noPhoto && v !== "v1" && v !== "v4" ? stripInvitationPhotos(dummy) : dummy;
+    return noPhoto ? stripInvitationPhotos(dummy) : dummy;
   });
   return (
     <div
@@ -960,7 +961,7 @@ export default function CatalogPreview({
   const v = version.toLowerCase();
   const [data] = useState(() => dummyData(v));
   const previewData = useMemo(
-    () => (noPhoto && v !== "v1" && v !== "v4" ? stripInvitationPhotos(data) : data),
+    () => (noPhoto ? stripInvitationPhotos(data) : data),
     [data, noPhoto, v],
   );
   const computedScale = fixedWidth ? fixedWidth / STAGE_W : scale;
