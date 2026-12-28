@@ -108,7 +108,7 @@ export default function SharePanel({
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal memuat share";
       setError(message);
-      if (member) showToast("error", message);
+      showToast("error", message);
     } finally {
       setLoading(false);
     }
@@ -159,10 +159,10 @@ export default function SharePanel({
         (payload.skipped ? `, ${payload.skipped} duplikat dilewati` : "") +
         (payload.truncated ? ", daftar dipotong 500 nama" : "") +
         ".";
-      if (member) showToast("success", pesan); else setNotice(pesan);
+      showToast("success", pesan);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal menambah tamu";
-      if (member) showToast("error", message); else setError(message);
+      showToast("error", message); setError(message);
     } finally {
       setBusy(null);
     }
@@ -174,11 +174,10 @@ export default function SharePanel({
     setNotice("");
     try {
       await post({ template });
-      if (member) showToast("success", "Template teks tersimpan untuk undangan ini.");
-      else setNotice("Template teks tersimpan untuk undangan ini.");
+      showToast("success", "Template teks tersimpan untuk undangan ini.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal menyimpan template";
-      if (member) showToast("error", message); else setError(message);
+      showToast("error", message); setError(message);
     } finally {
       setBusy(null);
     }
@@ -202,12 +201,10 @@ export default function SharePanel({
       setGuests((prev) =>
         prev.map((item) => (item.id === guest.id ? payload.guest : item))
       );
-      if (member) {
-        showToast("success", guest.sentAt ? `${guest.name} ditandai belum terkirim.` : `${guest.name} ditandai terkirim.`);
-      }
+      showToast("success", guest.sentAt ? `${guest.name} ditandai belum terkirim.` : `${guest.name} ditandai terkirim.`);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal mengubah status";
-      if (member) showToast("error", message); else setError(message);
+      showToast("error", message); setError(message);
     } finally {
       setBusy(null);
     }
@@ -230,10 +227,10 @@ export default function SharePanel({
       if (!response.ok) throw new Error(payload?.error || "Gagal menghapus tamu");
       setGuests((prev) => prev.filter((item) => item.id !== guest.id));
       setPendingRemove(null);
-      if (member) showToast("success", `${guest.name} dihapus dari daftar share.`);
+      showToast("success", `${guest.name} dihapus dari daftar share.`);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal menghapus tamu";
-      if (member) showToast("error", message); else setError(message);
+      showToast("error", message); setError(message);
     } finally {
       setBusy(null);
     }
@@ -252,11 +249,9 @@ export default function SharePanel({
     setError("");
     try {
       await navigator.clipboard.writeText(linkFor(name));
-      if (member) showToast("success", `Link untuk ${name} disalin.`);
-      else setNotice(`Link untuk ${name} disalin.`);
+      showToast("success", `Link untuk ${name} disalin.`);
     } catch {
-      if (member) showToast("warning", `Clipboard ditolak browser. Salin manual: ${linkFor(name)}`);
-      else setError(`Gagal menyalin link: ${linkFor(name)}`);
+      showToast("warning", `Clipboard ditolak browser. Salin manual: ${linkFor(name)}`);
     }
   }
 
@@ -270,7 +265,7 @@ export default function SharePanel({
 
   return (
     <section className={`admin-card admin-section-card${member ? " member-share-panel" : ""}`} style={{ marginBottom: 20 }}>
-      {member && toastNode}
+      {toastNode}
       <div className="admin-guest-section-head">
         <h2 className="admin-h2">
           {member

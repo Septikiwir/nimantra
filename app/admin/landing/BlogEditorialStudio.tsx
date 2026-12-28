@@ -103,7 +103,7 @@ export default function BlogEditorialStudio({
   internalLinks?: InternalLinkItem[];
   onChange: (next: BlogState) => void;
 }) {
-  const { showToast, toastNode } = useToast();
+  const { showToast, toastNode, confirmDialog } = useToast();
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [studioTab, setStudioTab] = useState<"write" | "preview">("write");
   const [railTab, setRailTab] = useState<"seo" | "audit" | "cover">("seo");
@@ -390,14 +390,15 @@ export default function BlogEditorialStudio({
     showToast("success", "Foto dihapus dari isi artikel.");
   }
 
-  function applyEditorialTemplate(templateId: string) {
+  async function applyEditorialTemplate(templateId: string) {
     const tpl = EDITORIAL_TEMPLATES.find((t) => t.id === templateId);
     if (!tpl || activeIndex < 0 || !activeArticle) return;
     if (
       activeArticle.body.trim().length > 40 &&
-      !window.confirm(
-        "Ganti isi artikel saat ini dengan kerangka editorial tersebut?"
-      )
+      !(await confirmDialog(
+        "Ganti isi artikel saat ini dengan kerangka editorial tersebut?",
+        { confirmLabel: "Ganti isi", danger: true }
+      ))
     ) {
       return;
     }
@@ -1268,9 +1269,9 @@ export default function BlogEditorialStudio({
                         type="checkbox"
                         checked={activeArticle.showInSearch !== false}
                         disabled={!canEditIndexing}
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           if (!e.target.checked) {
-                            if (!window.confirm("Artikel ini akan hilang dari hasil pencarian Google. Lanjutkan?")) return;
+                            if (!(await confirmDialog("Artikel ini akan hilang dari hasil pencarian Google. Lanjutkan?", { confirmLabel: "Sembunyikan", danger: true }))) return;
                             patchArticle(activeIndex, (prev) => ({ ...prev, showInSearch: false, canonicalManual: undefined }));
                           } else {
                             patchArticle(activeIndex, (prev) => ({ ...prev, showInSearch: undefined }));

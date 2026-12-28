@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
+import { useToast } from "../Toast";
 
 type NotificationItem = {
   id: string;
@@ -42,6 +43,8 @@ export default function NotificationBell() {
   const [schemaMissing, setSchemaMissing] = useState(false);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const { showToast } = useToast();
+  useEffect(() => { if (error) showToast("error", error); }, [error, showToast]);
   const wrapRef = useRef<HTMLDivElement>(null);
   const bellBtnRef = useRef<HTMLButtonElement>(null);
 

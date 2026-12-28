@@ -91,7 +91,7 @@ export default function GuestsPage() {
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal memuat data tamu";
       setError(message);
-      if (isMember) showToast("error", message);
+      showToast("error", message);
     } finally { setLoading(false); }
   }, [slug, isMember]); // eslint-disable-line react-hooks/exhaustive-deps
   // Ganti undangan lewat picker: kosongkan data lama agar statistik/
@@ -136,11 +136,11 @@ export default function GuestsPage() {
       if (pendingDelete.type === "rsvp") setRsvp((p) => p.filter((r) => r.id !== pendingDelete.id));
       else setWishes((p) => p.filter((w) => w.id !== pendingDelete.id));
       const pesan = pendingDelete.type === "rsvp" ? "RSVP dihapus." : "Ucapan dihapus.";
-      if (isMember) showToast("success", pesan); else tampilNotice(pesan);
+      showToast("success", pesan);
       setPendingDelete(null);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Gagal menghapus data tamu";
-      if (isMember) showToast("error", message); else setError(message);
+      showToast("error", message); setError(message);
       setPendingDelete(null);
     } finally { setDeleting(false); }
   }
@@ -159,14 +159,14 @@ export default function GuestsPage() {
   function bersihkanFilter() { setSearch(""); setFilter("all"); }
 
   function eksporRsvp() {
-    if (isMember) showToast("success", `CSV RSVP (${shownRsvp.length} baris sesuai filter) diunduh.`);
+    showToast("success", `CSV RSVP (${shownRsvp.length} baris sesuai filter) diunduh.`);
     unduhCsv(`rsvp-${slug}.csv`, [
       ["Nama", "Kehadiran", "Waktu"],
       ...shownRsvp.map((r) => [r.name, r.attendance, formatTanggal(r.created_at)]),
     ]);
   }
   function eksporUcapan() {
-    if (isMember) showToast("success", `CSV ucapan (${shownWishes.length} baris sesuai filter) diunduh.`);
+    showToast("success", `CSV ucapan (${shownWishes.length} baris sesuai filter) diunduh.`);
     unduhCsv(`ucapan-${slug}.csv`, [
       ["Nama", "Ucapan", "Waktu"],
       ...shownWishes.map((w) => [w.name, w.message, formatTanggal(w.created_at)]),
@@ -188,7 +188,7 @@ export default function GuestsPage() {
 
   return (
     <div className={`animate-fade-in${isMember ? " member-guests" : ""}`}>
-      {isMember && toastNode}
+      {toastNode}
       <header className="admin-page-head">
         <div>
           <h1 className="admin-h1">Tamu &amp; Ucapan</h1>

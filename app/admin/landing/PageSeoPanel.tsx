@@ -116,7 +116,7 @@ export default function PageSeoPanel({
   canEditIndexing: boolean;
   onChange: (next: PageSeoEntry) => void;
 }) {
-  const { showToast, toastNode } = useToast();
+  const { showToast, toastNode, confirmDialog } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [canonicalAdvancedOpen, setCanonicalAdvancedOpen] = useState(false);
@@ -340,12 +340,13 @@ export default function PageSeoPanel({
             type="checkbox"
             checked={!value.noIndex}
             disabled={!canEditIndexing}
-            onChange={(e) => {
+            onChange={async (e) => {
               if (!e.target.checked) {
                 if (
-                  !window.confirm(
-                    "Halaman ini akan hilang dari hasil pencarian Google. Lanjutkan?"
-                  )
+                  !(await confirmDialog(
+                    "Halaman ini akan hilang dari hasil pencarian Google. Lanjutkan?",
+                    { confirmLabel: "Sembunyikan", danger: true }
+                  ))
                 )
                   return;
                 onChange({ ...value, noIndex: true, canonicalManual: "" });

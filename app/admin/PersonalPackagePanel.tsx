@@ -100,7 +100,7 @@ export default function PersonalPackagePanel({
 }) {
   const { showToast, toastNode } = useToast();
   const toast = (type: "success" | "error" | "warning", text: string) => {
-    if (member) showToast(type, text);
+    showToast(type, text);
   };
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [entitlements, setEntitlements] = useState<Entitlement[]>([]);
@@ -334,7 +334,7 @@ export default function PersonalPackagePanel({
 
   return (
     <div className={member ? "admin-card member-price-panel" : "admin-card"} style={{ marginBottom: 20 }}>
-      {member && toastNode}
+      {toastNode}
       <strong className={member ? "member-panel-title" : undefined} role={member ? "heading" : undefined} aria-level={member ? 2 : undefined}>
         {member ? "Pilih Paket Pribadi" : "Paket pribadi"}
       </strong>

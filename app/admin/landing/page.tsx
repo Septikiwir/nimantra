@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { adminFetch } from "@/lib/admin-client";
+import { useToast } from "../../Toast";
 import {
   countFaqWords,
   DEFAULT_LANDING_CONTENT,
@@ -525,6 +526,10 @@ function LandingCmsPageInner() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
+  const { showToast } = useToast();
+  useEffect(() => {
+    if (notice) showToast(notice.type, notice.text);
+  }, [notice, showToast]);
   const [setupRequired, setSetupRequired] = useState(false);
   const [savedOnce, setSavedOnce] = useState(false);
   const [baseline, setBaseline] = useState<LandingContent>(DEFAULT_LANDING_CONTENT);

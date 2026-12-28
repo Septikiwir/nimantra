@@ -12,6 +12,7 @@ import "@fontsource-variable/plus-jakarta-sans/wght-italic.css";
 import "./globals.css";
 import { SITE_URL } from "@/lib/blog-seo";
 import { isLandingDraftPreview } from "@/lib/landing-server";
+import { ToastProvider } from "./Toast";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -108,7 +109,7 @@ export default async function RootLayout({
             </span>
           </div>
         )}
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );
