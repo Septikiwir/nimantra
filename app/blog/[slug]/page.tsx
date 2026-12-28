@@ -20,6 +20,7 @@ import {
 } from "@/lib/article-seo";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import BrandLogo from "@/components/BrandLogo";
+import { TrackedExternalAnchor } from "../../TrackedAction";
 
 export const revalidate = 60;
 // Artikel CMS diprarender + ISR; slug baru tetap dilayani dinamis
@@ -195,14 +196,22 @@ export default async function BlogArticlePage({
                       <Link href="/katalog" className={styles.btnPrimary}>
                         Lihat Katalog Tema
                       </Link>
-                      <a
-                        href={waHref}
-                        target={whatsapp ? "_blank" : undefined}
-                        rel={whatsapp ? "noopener noreferrer" : undefined}
-                        className={styles.btnOutline}
-                      >
-                        Konsultasi WhatsApp
-                      </a>
+                      {whatsapp ? (
+                        <TrackedExternalAnchor
+                          href={waHref}
+                          eventType="whatsapp_click"
+                          targetKey={`blog:${slug}`}
+                          sourcePath={`/blog/${slug}`}
+                          appendUtmToWaText
+                          className={styles.btnOutline}
+                        >
+                          Konsultasi WhatsApp
+                        </TrackedExternalAnchor>
+                      ) : (
+                        <a href={waHref} className={styles.btnOutline}>
+                          Konsultasi WhatsApp
+                        </a>
+                      )}
                     </div>
                   </footer>
                 </div>

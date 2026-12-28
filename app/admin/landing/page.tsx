@@ -3310,6 +3310,16 @@ function LandingCmsPageInner() {
               }
             />
             <Field
+              label="Google Analytics ID"
+              optional
+              value={content.contact.googleAnalyticsId}
+              onChange={(v) =>
+                patch("contact", { ...content.contact, googleAnalyticsId: v })
+              }
+              placeholder="G-XXXXXXXXXX"
+              helper="Measurement ID GA4 dari Google Analytics (Admin → Data Streams → Ulemika). Kosong = tag tidak dimuat. Tag hanya berjalan di halaman marketing publik, tidak di undangan live klien, portal tamu, admin, atau dashboard. Klik WhatsApp terukur sebagai event whatsapp_click dengan label sumber tombol. Belum ada banner persetujuan cookie: bila ID diisi, pastikan pemberitahuan privasi situs sudah sesuai."
+            />
+            <Field
               label="Jam operasional"
               optional
               value={content.contact.hours}
