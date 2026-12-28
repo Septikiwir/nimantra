@@ -119,10 +119,10 @@ export default async function ContohPage() {
 
         <section className={styles.section} aria-labelledby="direktori-demo-langsung">
           <div className={styles.container}>
-            <h2 id="direktori-demo-langsung" className={styles.sectionTitle}>
+            <h2 id="direktori-demo-langsung" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
               Tautan langsung semua {content.templates.length} demo terindeks
             </h2>
-            <p className={styles.sectionSub}>
+            <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
               Buka URL demo penuh untuk menguji animasi sampul, jadwal acara, peta Google Maps, RSVP, dan tampilan tanpa foto.
             </p>
             <div className={styles.internalLinkGrid}>

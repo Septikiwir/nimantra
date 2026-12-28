@@ -3905,9 +3905,13 @@
 
 /* ─── Subpage Shared Patterns (.heroBlue, Blog Double-Notch, Folder 4-Col, Timeline) ─── */
 .heroBlue {
-  background: var(--rm-blue-600);
-  color: var(--rm-white);
-  padding: 64px 0;
+  background: var(--rm-beige-100);
+  color: var(--rm-neutral-100);
+  padding: 56px 0 48px;
+}
+
+.heroBlue .btnSecondary {
+  border-color: var(--rm-powder-100);
 }
 
 .heroBlueGrid {
@@ -3921,12 +3925,12 @@
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 3.8vw, 3.5rem);
   line-height: 1.1;
-  color: var(--rm-white);
+  color: var(--rm-neutral-100);
   margin: 0 0 16px;
 }
 
 .heroBlueSub {
-  color: var(--rm-blue-100);
+  color: var(--rm-slate-300);
   font-size: 1.1rem;
   margin: 0 0 24px;
 }
@@ -3945,15 +3949,15 @@
   align-items: center;
   gap: 12px;
   font-size: 1rem;
-  color: var(--rm-white);
+  color: var(--rm-neutral-90);
 }
 
 .heroBlueIcon {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: var(--rm-white);
-  color: var(--rm-blue-600);
+  background: var(--rm-blue-600);
+  color: var(--rm-white);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3962,9 +3966,11 @@
 }
 
 .heroCreamCard {
-  background: var(--rm-beige-100);
+  background: var(--rm-white);
   color: var(--rm-neutral-90);
+  border: 1px solid rgba(17, 17, 17, 0.08);
   border-radius: var(--rm-radius-lg);
+  box-shadow: 0 16px 38px rgba(2, 29, 85, 0.08);
   padding: 32px;
 }
 
@@ -3995,7 +4001,8 @@
 }
 
 .folderCard {
-  background: var(--rm-beige-400);
+  background: var(--rm-white);
+  border: 1px solid rgba(17, 17, 17, 0.08);
   border-radius: var(--rm-radius-lg);
   padding: 24px;
   display: flex;
@@ -5740,28 +5747,6 @@
    dan landing lain tidak berubah. Semua keadaan aktif mengunci
    warna latar dan teks sekaligus agar tidak ada teks putih di
    latar putih, dan teks kecil dijaga kontras >= 4.5:1. */
-.aboutHero {
-  background: linear-gradient(135deg, var(--rm-blue-700) 0%, var(--rm-blue-800) 100%);
-  color: var(--rm-white);
-}
-
-.aboutHero .heroBlueTitle {
-  color: var(--rm-white);
-}
-
-.aboutHero .heroBlueSub {
-  color: var(--rm-white);
-}
-
-.aboutHero .heroBlueList li {
-  color: var(--rm-white);
-}
-
-.aboutHero .heroBlueIcon {
-  background: var(--rm-white);
-  color: var(--rm-blue-800);
-}
-
 .aboutHero .eyebrowWhite {
   background: var(--rm-white);
   color: var(--rm-blue-800);
@@ -6882,7 +6867,7 @@
 
 /* ─── Halaman Harga, Contoh, dan Panduan Adat (Fitur 3) ─── */
 .seoBreadcrumb {
-  display: inline-flex;
+  display: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
@@ -6905,15 +6890,10 @@
 .seoDirectBox {
   max-width: 760px;
   margin: 20px auto 0;
-  padding: 20px 24px;
-  border-radius: var(--rm-radius-lg);
-  background: var(--rm-white);
-  border: 1px solid rgba(1, 86, 252, 0.14);
-  color: var(--rm-neutral-90);
-  font-size: 1rem;
-  line-height: 1.72;
-  text-align: left;
-  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.04);
+  color: var(--rm-slate-300);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  text-align: center;
 }
 
 .seoPriceCard {
@@ -6921,7 +6901,7 @@
   background: var(--rm-white);
   border: 1px solid rgba(17, 17, 17, 0.08);
   border-radius: var(--rm-radius-lg);
-  padding: 26px 24px;
+  padding: 30px;
   display: flex;
   flex-direction: column;
   gap: 14px;

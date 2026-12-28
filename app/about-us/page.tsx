@@ -57,7 +57,7 @@ export default async function AboutPage() {
         <section className={`${styles.heroBlue} ${styles.aboutHero}`}>
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>
-              <p className={`${styles.eyebrow} ${styles.eyebrowWhite}`}>
+              <p className={`${styles.eyebrow}`}>
                 <span className={styles.eyebrowDot} /> Tentang Ulemika
               </p>
               <h1 className={styles.heroBlueTitle}>{about.title}</h1>
@@ -97,7 +97,7 @@ export default async function AboutPage() {
 
         <section className={styles.section}>
           <div className={styles.container}>
-            <h2 className={styles.sectionTitle}>{about.valuesTitle}</h2>
+            <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>{about.valuesTitle}</h2>
             <div className={`${styles.folderGrid4} ${styles.aboutValuesGrid}`} style={{ marginTop: 28 }}>
               {about.values.map((value, i) => (
                 <article key={i} className={styles.folderCard}>

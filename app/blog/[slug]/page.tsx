@@ -240,7 +240,7 @@ export default async function BlogArticlePage({
                 className={styles.articleRelatedSection}
               >
                 <div className={styles.articleRelatedHead}>
-                  <h2 id="related-articles-heading" className={styles.sectionTitle}>
+                  <h2 id="related-articles-heading" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
                     Artikel lainnya
                   </h2>
                   <Link href="/blog" className={styles.btnOutline}>

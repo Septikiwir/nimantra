@@ -119,7 +119,7 @@ export default async function VendorPage() {
         <section className={styles.heroBlue}>
           <div className={`${styles.container} ${styles.heroBlueGrid}`}>
             <div>
-              <p className={`${styles.eyebrow} ${styles.eyebrowWhite}`}>
+              <p className={`${styles.eyebrow}`}>
                 <span className={styles.eyebrowDot} /> Kemitraan Vendor &amp; WO
               </p>
               <h1 className={styles.heroBlueTitle}>{partner.pageTitle}</h1>
@@ -167,8 +167,8 @@ export default async function VendorPage() {
 
         <section className={styles.section} aria-labelledby="vendor-dua-jalur">
           <div className={styles.container}>
-            <h2 id="vendor-dua-jalur" className={styles.sectionTitle}>{partner.pathsTitle}</h2>
-            <p className={styles.sectionSub}>{partner.pathsSubtitle}</p>
+            <h2 id="vendor-dua-jalur" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>{partner.pathsTitle}</h2>
+            <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>{partner.pathsSubtitle}</p>
             <div className={styles.partnerPathsGrid}>
               <article className={styles.partnerPathCard}>
                 <span className={styles.partnerPathBadge}>{partner.referralFit}</span>
@@ -411,7 +411,7 @@ export default async function VendorPage() {
 
         <section className={styles.section}>
           <div className={styles.container}>
-            <h2 className={styles.sectionTitle}>{partner.highlightsTitle}</h2>
+            <h2 className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>{partner.highlightsTitle}</h2>
             <div className={styles.folderGrid4} style={{ marginTop: 28 }}>
               {partner.highlights.map((item, i) => (
                 <article key={i} className={styles.folderCard}>
