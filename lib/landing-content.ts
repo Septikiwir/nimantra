@@ -1556,14 +1556,18 @@ function scrubContactValue(value: string): string {
   return DUMMY_CONTACT_VALUES.has(value.trim().toLowerCase()) ? "" : value;
 }
 
-/** Rebranding 2026-12-25: dokumen CMS lama yang masih menyebut nama
- *  lama disamakan ke ulemika saat dibaca, tanpa simpan ulang. Host dan
- *  handle lama (nimantra.vercel.app / nimantra.id) dipertahankan sampai
- *  domain dan akun resmi diganti pemiliknya. */
+/** Rebranding 2026-12-25 + migrasi domain 2026-12-28: dokumen CMS lama
+ *  yang masih menyebut nama/host lama disamakan ke Ulemika/ulemika.id
+ *  saat dibaca, tanpa simpan ulang dan tanpa mengubah slug pelanggan.
+ *  Handle lama nimantra.id tetap dipertahankan di pola nama agar tidak
+ *  berubah menjadi handle yang salah; kontak resmi dinormalisasi
+ *  terpisah. */
 function rebrandText(value: string): string {
   return value
-    .replace(/Nimantra(?!\.id|\.vercel\.app)/g, "Ulemika")
-    .replace(/nimantra(?!\.id|\.vercel\.app)/g, "ulemika");
+    .replace(/tamu\.nimantra\.vercel\.app/g, "tamu.ulemika.id")
+    .replace(/nimantra\.vercel\.app/g, "ulemika.id")
+    .replace(/Nimantra(?!\.id)/g, "Ulemika")
+    .replace(/nimantra(?!\.id)/g, "ulemika");
 }
 
 function rebrandDeep<T>(value: T): T {

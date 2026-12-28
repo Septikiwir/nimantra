@@ -17,6 +17,7 @@ import {
   filterShareGuests,
   type ShareStatusFilter,
 } from "@/lib/member-guest-analytics";
+import { SITE_URL } from "@/lib/site-url";
 
 type ShareGuest = {
   id: string;
@@ -243,7 +244,7 @@ export default function SharePanel({
       linkOrigin ||
       (typeof window !== "undefined"
         ? mainOriginFromOrigin(window.location.origin)
-        : "https://nimantra.vercel.app");
+        : SITE_URL);
     return personalizedLink(baseOrigin, slug, templateVersion || "v1", name);
   }
 

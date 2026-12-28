@@ -18,6 +18,7 @@ import {
   whatsappShareUrl,
 } from "@/lib/share";
 import styles from "./tamu.module.css";
+import { SITE_URL } from "@/lib/site-url";
 
 const noopSubscribe = () => () => {};
 
@@ -72,7 +73,7 @@ export default function GuestPortalClient({
   const publicOrigin = useSyncExternalStore(
     noopSubscribe,
     () => mainOriginFromOrigin(window.location.origin),
-    () => "https://nimantra.vercel.app"
+    () => SITE_URL
   );
 
   // Muat metadata undangan saat halaman dibuka tanpa verifikasi PIN

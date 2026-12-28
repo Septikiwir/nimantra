@@ -20,6 +20,7 @@ import {
   seatsUsed,
   teamSeatLimit,
 } from "@/lib/workspace-access";
+import { getSiteUrl } from "@/lib/site-url";
 
 /**
  * Multi-staf vendor. Workspace dari header divalidasi server setiap
@@ -31,7 +32,7 @@ import {
  * dan tidak pernah menjadi bearer credential.
  */
 
-const SITE_URL = "https://nimantra.vercel.app";
+const SITE_URL = getSiteUrl();
 
 function memberPayload(row: TeamMemberRow, canSeeEmail: boolean) {
   return {

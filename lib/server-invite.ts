@@ -4,6 +4,7 @@ import {
   type CreateDirectUserInput,
   type InviteAccountInput,
 } from "./admin-main.ts";
+import { getSiteUrl } from "./site-url";
 
 /**
  * Undang akun manual / dari leads (Tahap 6) maupun pembuatan akun
@@ -28,7 +29,7 @@ export type InviteResult =
 export const WEBSITE_ADMIN_SQL_HINT =
   "Role Admin Website belum aktif di database. Jalankan supabase/stage8_website_admin_role.sql di Supabase SQL Editor terlebih dahulu.";
 
-const SITE_URL = "https://nimantra.vercel.app";
+const SITE_URL = getSiteUrl();
 
 async function auditInvite(
   supabase: SupabaseClient,

@@ -2,6 +2,7 @@
 
 import React, { useState, useSyncExternalStore } from "react";
 import { portalUrlsForInvitation } from "@/lib/guest-portal";
+import { SITE_URL } from "@/lib/site-url";
 
 const noopSubscribe = () => () => {};
 
@@ -18,7 +19,7 @@ export function PortalAccessCard({
   const origin = useSyncExternalStore(
     noopSubscribe,
     () => window.location.origin,
-    () => "https://nimantra.vercel.app"
+    () => SITE_URL
   );
   const [copied, setCopied] = useState(false);
 

@@ -21,13 +21,13 @@ checkout Xendit menjawab 503 dan pembayaran manual tetap berjalan.
    Money-in / invoice. Kuncinya berawalan `xnd_development_`.
 4. Settings → Developers → Webhooks: salin **webhook verification
    token**, lalu set URL webhook invoice (invoice paid) ke:
-   `https://nimantra.vercel.app/api/webhooks/xendit`
+   `https://ulemika.id/api/webhooks/xendit`
 5. Di Vercel project ulemika → Settings → Environment Variables
    (Production), isi:
    - `XENDIT_SECRET_KEY` = secret key sandbox
    - `XENDIT_CALLBACK_TOKEN` = token webhook sandbox
    - `XENDIT_MODE` = `test`
-   - `NEXT_PUBLIC_SITE_URL` = `https://nimantra.vercel.app`
+   - `NEXT_PUBLIC_SITE_URL` = `https://ulemika.id`
 6. Redeploy Production, lalu uji dengan akun member uji: beli paket
    pribadi atau kredit vendor → diarahkan ke halaman pembayaran Xendit
    sandbox → bayar dengan metode simulasi → kembali ke dashboard dan

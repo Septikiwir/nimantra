@@ -8,6 +8,7 @@ import {
   type XenditWebhookEvent,
 } from "./xendit.ts";
 import { isMissingCreditSchema } from "./vendor-credit.ts";
+import { getSiteUrl } from "./site-url";
 
 /**
  * Klien server Xendit + penerapan webhook. Hanya diimpor route server.
@@ -28,12 +29,10 @@ export function createServiceClient(): SupabaseClient | null {
   });
 }
 
-export function siteUrl(request: Request): string {
-  const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim();
-  if (/^https?:\/\/[^\s/]+/.test(configured)) {
-    return configured.replace(/\/+$/, "");
-  }
-  return new URL(request.url).origin;
+export function siteUrl(): string {
+  // Redirect pembayaran selalu ke domain kanonik, bukan origin request
+  // (request bisa datang lewat alamat lama selama transisi).
+  return getSiteUrl();
 }
 
 type XenditInvoice = {
@@ -179,7 +178,7 @@ export async function ensureXenditInvoice(input: {
           amountIdr,
           description: `Ulemika — ${productLabel}`,
           payerEmail: input.payerEmail,
-          siteUrl: siteUrl(input.request),
+          siteUrl: siteUrl(),
         })
       ),
     });

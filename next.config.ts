@@ -23,6 +23,12 @@ const nextConfig: NextConfig = {
         hostname: "moiverzptaelrnqfmsjo.supabase.co",
         pathname: "/**",
       },
+      {
+        // Persiapan Tahap 3 migrasi: media Cloudflare R2.
+        protocol: "https",
+        hostname: "assets.ulemika.id",
+        pathname: "/**",
+      },
     ],
   },
   async headers() {
@@ -72,7 +78,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: https:",
               "media-src 'self' blob: https:",
               "font-src 'self' data:",
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://assets.ulemika.id",
               "frame-src 'self' https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com",
               "object-src 'none'",
               "base-uri 'self'",

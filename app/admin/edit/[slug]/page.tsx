@@ -23,6 +23,7 @@ import {
 import { brandingRight, planKeyForInvitation, type PlanKey } from "@/lib/entitlements";
 import { adminFetch } from "@/lib/admin-client";
 import { PERSONAL_PACKAGES, TRIAL, isPersonalPackageCode } from "@/lib/plans";
+import { SITE_HOST } from "@/lib/site-url";
 
 type PaymentCard = {
   bank: string;
@@ -627,7 +628,7 @@ export default function EditInvitationPage() {
               <div className="admin-form-group">
                 <label className="admin-label" htmlFor="form-slug-input">Slug URL<RequiredMark /></label>
                 <input id="form-slug-input" type="text" className="admin-input" aria-required="true" spellCheck={false} autoComplete="off" value={slug || ""} aria-invalid={isMember && slugWarning ? true : undefined} aria-describedby={isMember && slugWarning ? "slug-warning" : undefined} onChange={e => { setSlug(e.target.value); if (slugWarning) setSlugWarning(""); }} />
-                <span className="admin-helper">nimantra.vercel.app/<strong>{slug || '...'}</strong></span>
+                <span className="admin-helper">{SITE_HOST}/<strong>{slug || '...'}</strong></span>
                 {isMember && slugWarning && <p className="admin-form-warning" id="slug-warning" role="alert">{slugWarning}</p>}{slug !== decodeURIComponent(targetSlug) && <span className="admin-form-warning" role="alert">Mengubah slug akan memutus tautan undangan lama yang sudah dibagikan.</span>}
               </div>
               <TemplateTierField plan={planKey} value={template} onChange={setTemplate} currentTemplate={originalTemplate} />
