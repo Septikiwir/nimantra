@@ -1,30 +1,17 @@
 "use client";
 
 /**
- * Showcase interaktif homepage lazy (Lighthouse Tahap 1).
- *
- * Orbit hero dan panggung fitur inti adalah ornamen interaktif, bukan
- * konten SEO (teks hero/kartu tetap HTML server di LandingClient),
- * jadi chunk-nya dimuat terpisah saat mendekati viewport dengan
- * placeholder berukuran sama persis:
- * - orbit: div.heroOrbit (absolute inset-0 di dalam hero) — kartu
- *   cover di dalamnya memang ssr:false sejak sebelumnya;
- * - fitur inti: div.featureStage (min-height sama dengan panggung
- *   aslinya) di dalam kartu yang teksnya tetap tampil.
- * Placeholder tetap tampil sampai chunk tiba, lalu swap tanpa
- * perubahan layout (anti-CLS) dan tampilan settled identik.
+ * Panggung fitur inti homepage lazy (Lighthouse Tahap 1).
+ * Orbit hero kini statis server-render (HeroOrbitStatic), jadi yang
+ * tersisa lazy hanya panggung fitur: chunk dimuat saat mendekati
+ * viewport dengan placeholder berukuran sama persis (anti-CLS).
  */
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { LandingTemplate } from "@/lib/landing-content";
 import type { DemoFeatureSnapshot } from "@/lib/demo-feature-snapshot";
 import type { CoreFeatureKey } from "./CoreFeatureShowcase";
 import styles from "./page.module.css";
-
-const HeroOrbitShowcase = dynamic(() => import("./HeroOrbitShowcase"), {
-  ssr: false,
-});
 
 const CoreFeatureStage = dynamic(
   () => import("./CoreFeatureShowcase").then((m) => m.CoreFeatureStage),
@@ -73,17 +60,6 @@ function useChunkReady(load: () => Promise<unknown>, enabled: boolean) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, ready]);
   return ready;
-}
-
-export function LazyHeroOrbitShowcase({
-  templates,
-}: {
-  templates: LandingTemplate[];
-}) {
-  const { ref, near } = useNearViewport<HTMLDivElement>("0px");
-  const ready = useChunkReady(() => import("./HeroOrbitShowcase"), near);
-  if (ready) return <HeroOrbitShowcase templates={templates} />;
-  return <div ref={ref} className={styles.heroOrbit} aria-hidden="true" />;
 }
 
 export function LazyCoreFeatureStage({

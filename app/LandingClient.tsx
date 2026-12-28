@@ -28,7 +28,8 @@ import { buildWaHref, resolveWhatsappNumber } from "@/lib/whatsapp-href";
 import CatalogGrid from "./CatalogGrid";
 import { getDemoFeatureSnapshot } from "@/lib/demo-feature-snapshot";
 import type { CoreFeatureKey } from "./CoreFeatureShowcase";
-import { LazyCoreFeatureStage, LazyHeroOrbitShowcase } from "./LazyLandingShowcase";
+import { LazyCoreFeatureStage } from "./LazyLandingShowcase";
+import HeroOrbitStatic from "./HeroOrbitStatic";
 import {
   CtaWhatsappForm,
   LandingFaqContent,
@@ -130,7 +131,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
         <main id="konten-utama" tabIndex={-1}>
           {/* ─── Hero: orbit 3D template mengelilingi konten utama ─── */}
           <section className={styles.hero}>
-            <LazyHeroOrbitShowcase templates={catalogTemplates} />
+            <HeroOrbitStatic templates={catalogTemplates} />
             <div className={`${styles.container} ${styles.heroCore}`}>
               <p className={styles.eyebrow}>
                 <span className={styles.eyebrowDot} /> Undangan Digital Adat Nusantara

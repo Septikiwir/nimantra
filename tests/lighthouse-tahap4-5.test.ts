@@ -64,7 +64,7 @@ test("tahap 5: shell landing server component, tanpa framer-motion", () => {
     "LandingFaqContent",
     "CtaWhatsappForm",
     "LandingFooter",
-    "LazyHeroOrbitShowcase",
+    "HeroOrbitStatic",
     "LazyCoreFeatureStage",
   ]) {
     assert.match(landing, new RegExp(island), island);

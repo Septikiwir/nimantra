@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     // the default short TTL made the optimizer re-download originals from
     // Supabase Storage (counted as egress) again and again.
     formats: ["image/avif", "image/webp"],
+    // 55 untuk thumbnail orbit/kartu seukuran tampil, 75 bawaan.
+    qualities: [55, 75],
     minimumCacheTTL: 31536000,
     remotePatterns: [
       {

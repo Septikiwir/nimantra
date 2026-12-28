@@ -13,15 +13,16 @@ test("hero brief: H1 janji pembeda, eyebrow adat, fakta terverifikasi", () => {
   assert.match(client, /Jadi 1–2 hari kerja/);
   assert.match(client, /Tamu tanpa install aplikasi/);
   assert.equal(DEFAULT_LANDING_CONTENT.hero.badge, "Undangan Digital Adat Nusantara");
-  // Orbit template di hero: merender cover asli tema lewat CatalogPreview, kecil di atas -> besar di bawah, + tinggi hero >= 660px (+30%).
-  const orbit = readFileSync(new URL("../app/HeroOrbitShowcase.tsx", import.meta.url), "utf8");
+  // Orbit template di hero: statis server-render sejak HTML awal,
+  // thumbnail plate cover seukuran tampil, putaran CSS murni.
+  const orbit = readFileSync(new URL("../app/HeroOrbitStatic.tsx", import.meta.url), "utf8");
   const heroCss = readFileSync(new URL("../app/page.module.css", import.meta.url), "utf8");
-  assert.match(client, /<LazyHeroOrbitShowcase templates=\{catalogTemplates\} \/>/);
-  assert.match(orbit, /<CatalogPreview[\s\S]*version=\{tpl\.version\}[\s\S]*immediate[\s\S]*frameless[\s\S]*coverOnly[\s\S]*\/>/);
-  assert.match(orbit, /isCardReady/);
-  assert.match(orbit, /const depth = \(sinT \+ 1\) \* 0\.5;/);
-  assert.match(orbit, /0\.54 \+ depth \* 0\.62/);
-  assert.match(orbit, /prefers-reduced-motion: reduce/);
+  assert.match(client, /<HeroOrbitStatic templates=\{catalogTemplates\} \/>/);
+  assert.doesNotMatch(orbit, /"use client"|from ".\/CatalogPreview"|requestAnimationFrame\(/);
+  assert.match(orbit, /sizes="\(max-width: 767px\) 90px, 140px"/);
+  assert.match(orbit, /quality=\{55\}/);
+  assert.match(heroCss, /@keyframes heroOrbitSpin/);
+  assert.match(heroCss, /prefers-reduced-motion: reduce/);
   assert.match(heroCss, /\.hero \{[^}]*min-height:\s*clamp\(640px,\s*calc\(100svh - 89px\),\s*920px\);/);
   assert.match(heroCss, /\.heroOrbitCard \{/);
 });
