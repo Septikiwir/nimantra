@@ -2365,6 +2365,14 @@
   transform: translateZ(0);
 }
 
+.catalogCoverPlate {
+  object-fit: cover;
+}
+
+.catalogCoverFrame {
+  mix-blend-mode: multiply;
+}
+
 .catalogSkeleton {
   width: 100%;
   height: 100%;
