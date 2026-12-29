@@ -42,10 +42,11 @@ import {
  * diblokir skor rendah. Cek keselamatan indeks (noindex, kanonis manual)
  * sengaja bukan bagian skor.
  *
- * Bobot tahap satu 92 dari rencana 100; sisa 8 (tabrakan kata kunci)
- * tahap dua. Skor ditampilkan diskalakan ke 0–100 agar sebanding
- * antarartikel dan antarhalaman. Artikel tanpa FAQ: cek FAQ netral,
- * lulus separuh (5 dari 10), bukan gagal dan bukan dialihkan bobotnya.
+ * Bobot lengkap 100 (tahap dua, 29 Des 2026): fondasi 45 + jawaban
+ * langsung 12 + FAQ 10 + gambar khusus 10 + tautan internal 9 +
+ * tabrakan kata kunci 8 + CTA 6. Skor adalah poin itu sendiri,
+ * tanpa penskalaan. Artikel tanpa FAQ: cek FAQ netral, lulus separuh
+ * (5 dari 10), bukan gagal dan bukan dialihkan bobotnya.
  */
 
 export type SeoScoreCheck = {
@@ -67,6 +68,8 @@ export type SeoScoreResult = {
   maxPoints: number;
   grade: "Sangat Baik" | "Baik" | "Perlu Optimasi";
   checks: SeoScoreCheck[];
+  /** URL konten terbit yang kata kunci/slugnya berpotensi tabrakan. */
+  collisions: SeoKeywordCollision[];
   stats: {
     wordCount: number;
     h2Count: number;
@@ -104,9 +107,175 @@ export type SeoScoreInput = {
   ogHeight?: number;
   /** Unggahan sampul/OG tidak menempel setelah publish (kembali default). */
   imageReverted?: boolean;
+  /** URL publik halaman ini, untuk mengecualikan diri dari indeks. */
+  url: string;
+  /** Identitas unik di indeks tabrakan; kosong = kecualikan URL sama. */
+  selfId?: string;
+  /**
+   * Indeks kata kunci + slug semua konten terbit. Undefined berarti
+   * belum diperiksa (cek netral separuh); array kosong berarti sudah
+   * diperiksa dan tidak ada konten lain.
+   */
+  keywordIndex?: SeoKeywordIndexEntry[];
 };
 
-export const SEO_SCORE_MAX_POINTS = 92;
+export type SeoKeywordIndexEntry = {
+  id: string;
+  kind: "artikel" | "adat" | "halaman";
+  key: string;
+  url: string;
+  /** Kata kunci utama ternormalisasi (huruf kecil, tanda hubung = spasi). */
+  keyword: string;
+  /** Slug ternormalisasi menjadi frasa kata. */
+  slugPhrase: string;
+};
+
+/** Normalisasi kata kunci/slug: huruf kecil, tanda hubung jadi spasi. */
+export function normalizeSeoKeyword(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[-_/]+/g, " ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function keywordIndexEntry(
+  id: string,
+  kind: SeoKeywordIndexEntry["kind"],
+  key: string,
+  url: string,
+  focusKeyword: string,
+  slug: string
+): SeoKeywordIndexEntry {
+  return {
+    id,
+    kind,
+    key,
+    url,
+    keyword: normalizeSeoKeyword(focusKeyword),
+    slugPhrase: normalizeSeoKeyword(slug),
+  };
+}
+
+/** Indeks tabrakan dari artikel saja (cadangan editor tanpa konten penuh). */
+export function buildArticleKeywordIndex(
+  articles: LandingBlogArticle[]
+): SeoKeywordIndexEntry[] {
+  return articles
+    .filter((a) => a.showInSearch !== false && a.slug.trim())
+    .map((a, i) =>
+      keywordIndexEntry(
+        `artikel:${i}:${a.slug}`,
+        "artikel",
+        a.slug,
+        `/blog/${a.slug}`,
+        a.focusKeyword ?? "",
+        a.slug
+      )
+    );
+}
+
+/**
+ * Indeks kata kunci + slug semua konten terbit yang boleh tampil di
+ * pencarian: artikel, halaman adat terbit, dan halaman tetap.
+ */
+export function buildSeoKeywordIndex(
+  content: LandingContent
+): SeoKeywordIndexEntry[] {
+  const entries = buildArticleKeywordIndex(content.blog.articles);
+  for (const adat of content.adatPages) {
+    if (!adat.published || adat.showInSearch === false) continue;
+    entries.push(
+      keywordIndexEntry(
+        `adat:${adat.slug}`,
+        "adat",
+        adat.slug,
+        `/${adat.slug}`,
+        adat.focusKeyword,
+        adat.slug
+      )
+    );
+  }
+  for (const key of SEO_PAGE_KEYS) {
+    const entry = content.pageSeo[key];
+    if (entry.noIndex) continue;
+    const url = CORE_PAGE_CANONICAL[key];
+    entries.push(
+      keywordIndexEntry(
+        `halaman:${key}`,
+        "halaman",
+        key,
+        url,
+        entry.focusKeyword,
+        url.replace(/^\//, "") || "beranda"
+      )
+    );
+  }
+  return entries;
+}
+
+export type SeoKeywordCollision = {
+  url: string;
+  kind: SeoKeywordIndexEntry["kind"];
+  /** "persis" = kata kunci/slug sama; "mirip" = frasa sangat berdekatan. */
+  level: "persis" | "mirip";
+};
+
+function tokenSet(phrase: string): Set<string> {
+  return new Set(phrase.split(" ").filter((t) => t.length > 2));
+}
+
+function phrasesSimilar(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const ta = tokenSet(a);
+  const tb = tokenSet(b);
+  if (ta.size < 2 || tb.size < 2) return false;
+  const shared = [...ta].filter((t) => tb.has(t)).length;
+  const union = new Set([...ta, ...tb]).size;
+  // Jaccard >= 0,75 atau satu frasa memuat seluruh kata frasa lain.
+  return shared / union >= 0.75 || shared === Math.min(ta.size, tb.size);
+}
+
+/** Cari tabrakan kata kunci/slug halaman ini terhadap indeks terbit. */
+export function findSeoKeywordCollisions(
+  input: Pick<SeoScoreInput, "focusKeyword" | "slug" | "url" | "selfId">,
+  index: SeoKeywordIndexEntry[]
+): SeoKeywordCollision[] {
+  const keyword = normalizeSeoKeyword(input.focusKeyword);
+  const slugPhrase = normalizeSeoKeyword(input.slug);
+  const collisions: SeoKeywordCollision[] = [];
+  let selfExcluded = false;
+  for (const entry of index) {
+    const isSelf = input.selfId
+      ? entry.id === input.selfId
+      : entry.url === input.url;
+    if (isSelf && !selfExcluded) {
+      selfExcluded = true;
+      continue;
+    }
+    const exact =
+      (keyword && (keyword === entry.keyword || keyword === entry.slugPhrase)) ||
+      (slugPhrase &&
+        (slugPhrase === entry.slugPhrase || slugPhrase === entry.keyword));
+    const similar =
+      !exact &&
+      (phrasesSimilar(keyword, entry.keyword) ||
+        phrasesSimilar(keyword, entry.slugPhrase) ||
+        phrasesSimilar(slugPhrase, entry.keyword));
+    if (exact || similar) {
+      collisions.push({
+        url: entry.url,
+        kind: entry.kind,
+        level: exact ? "persis" : "mirip",
+      });
+    }
+  }
+  return collisions;
+}
+
+export const SEO_SCORE_MAX_POINTS = 100;
 
 const MONEY_PATHS = ["/harga", "/katalog", "/contoh", "/vendor"];
 const BENEFIT_WORDS =
@@ -257,6 +426,22 @@ export function evaluateSeoScore(input: SeoScoreInput): SeoScoreResult {
   );
   const ctaPoints = input.renderedCta || ctaInLinks ? 6 : 0;
 
+  // ── Tabrakan kata kunci (8, tahap dua) ──────────────────────────
+  const collisions =
+    input.keywordIndex === undefined
+      ? null
+      : findSeoKeywordCollisions(input, input.keywordIndex);
+  const hasExactCollision = collisions?.some((c) => c.level === "persis");
+  const collisionPoints =
+    collisions === null || !keyword
+      ? 4
+      : hasExactCollision
+        ? 0
+        : collisions.length > 0
+          ? 4
+          : 8;
+  const collisionUrls = (collisions ?? []).map((c) => c.url);
+
   const checks: SeoScoreCheck[] = [
     check(
       "kata-kunci-judul",
@@ -348,6 +533,23 @@ export function evaluateSeoScore(input: SeoScoreInput): SeoScoreResult {
       "Isi"
     ),
     check(
+      "tabrakan-kata-kunci",
+      collisions === null
+        ? "Tabrakan kata kunci belum diperiksa (netral, lulus separuh)"
+        : !keyword
+          ? "Kata kunci utama kosong, tabrakan belum bisa dinilai penuh"
+          : collisionUrls.length > 0
+            ? `Kata kunci berpotensi tabrakan dengan ${collisionUrls.join(", ")}`
+            : "Kata kunci tidak tabrakan dengan halaman lain",
+      collisionPoints,
+      8,
+      collisionUrls.length > 0
+        ? `Bedakan maksud halaman ini dari ${collisionUrls.join(", ")} dengan kata kunci dan alamat yang lebih spesifik.`
+        : "Pilih kata kunci utama yang membedakan maksud halaman ini dari artikel dan halaman lain.",
+      "Kata kunci utama",
+      collisions === null || !keyword ? "netral" : undefined
+    ),
+    check(
       "cta-jelas",
       "Ada ajakan chat admin atau lihat harga/katalog di akhir",
       ctaPoints,
@@ -358,7 +560,7 @@ export function evaluateSeoScore(input: SeoScoreInput): SeoScoreResult {
   ];
 
   const points = checks.reduce((sum, c) => sum + c.points, 0);
-  const score = Math.round((points / SEO_SCORE_MAX_POINTS) * 100);
+  const score = points;
   return {
     score,
     points,
@@ -366,6 +568,7 @@ export function evaluateSeoScore(input: SeoScoreInput): SeoScoreResult {
     grade:
       score >= 85 ? "Sangat Baik" : score >= 60 ? "Baik" : "Perlu Optimasi",
     checks,
+    collisions: collisions ?? [],
     stats: {
       wordCount: input.wordCount,
       h2Count,
@@ -383,6 +586,8 @@ export type ArticleSeoScoreOptions = {
   ogWidth?: number;
   ogHeight?: number;
   imageReverted?: boolean;
+  keywordIndex?: SeoKeywordIndexEntry[];
+  selfId?: string;
   /** Hanya untuk test: schema FAQ yang menyimpang dari teks tampil. */
   schemaFaqsOverride?: Array<{ question: string; answer: string }>;
 };
@@ -456,6 +661,9 @@ export function evaluateArticleSeoScore(
     ogWidth: options.ogWidth ?? seo.ogImageWidth,
     ogHeight: options.ogHeight ?? seo.ogImageHeight,
     imageReverted: options.imageReverted,
+    url: `/blog/${article.slug}`,
+    selfId: options.selfId,
+    keywordIndex: options.keywordIndex,
   });
 }
 
@@ -466,7 +674,12 @@ export const evaluateArticleSeo = evaluateArticleSeoScore;
 
 export function evaluateAdatSeoScore(
   adat: AdatPageEntry,
-  options: { ogWidth?: number; ogHeight?: number; imageReverted?: boolean } = {}
+  options: {
+    ogWidth?: number;
+    ogHeight?: number;
+    imageReverted?: boolean;
+    keywordIndex?: SeoKeywordIndexEntry[];
+  } = {}
 ): SeoScoreResult {
   const seo = resolveAdatSeo(adat);
   const paragraphs = [
@@ -505,6 +718,9 @@ export function evaluateAdatSeoScore(
     ogWidth: options.ogWidth ?? seo.ogImageWidth,
     ogHeight: options.ogHeight ?? seo.ogImageHeight,
     imageReverted: options.imageReverted,
+    url: `/${adat.slug}`,
+    selfId: `adat:${adat.slug}`,
+    keywordIndex: options.keywordIndex,
   });
 }
 
@@ -576,7 +792,12 @@ function pageFirstParagraph(content: LandingContent, key: SeoPageKey): string {
 export function evaluateFixedPageSeoScore(
   content: LandingContent,
   pageKey: SeoPageKey,
-  options: { ogWidth?: number; ogHeight?: number; imageReverted?: boolean } = {}
+  options: {
+    ogWidth?: number;
+    ogHeight?: number;
+    imageReverted?: boolean;
+    keywordIndex?: SeoKeywordIndexEntry[];
+  } = {}
 ): SeoScoreResult {
   const entry = content.pageSeo[pageKey];
   const seo = resolvePageSeo(content, pageKey);
@@ -616,6 +837,9 @@ export function evaluateFixedPageSeoScore(
     ogWidth: options.ogWidth ?? seo.ogImageWidth,
     ogHeight: options.ogHeight ?? seo.ogImageHeight,
     imageReverted: options.imageReverted,
+    url: CORE_PAGE_CANONICAL[pageKey],
+    selfId: `halaman:${pageKey}`,
+    keywordIndex: options.keywordIndex ?? buildSeoKeywordIndex(content),
   });
 }
 
@@ -627,10 +851,12 @@ export type SeoScoreAuditEntry = {
   score: number;
   grade: SeoScoreResult["grade"];
   failed: Array<{ id: string; label: string; tip: string; field: string }>;
+  /** URL berpotensi tabrakan kata kunci, kosong bila bersih. */
+  collisions: string[];
 };
 
 export type SeoScoreAudit = {
-  stage: 1;
+  stage: 2;
   evaluatedAt: string;
   entries: SeoScoreAuditEntry[];
 };
@@ -648,6 +874,7 @@ function auditEntry(
     failed: result.checks
       .filter((c) => c.status === "gagal")
       .map(({ id, label, tip, field }) => ({ id, label, tip, field })),
+    collisions: result.collisions.map((c) => c.url),
   };
 }
 
@@ -685,6 +912,7 @@ export function buildSeoScoreAudit(
     }
   }
 
+  const keywordIndex = buildSeoKeywordIndex(content);
   const entries: SeoScoreAuditEntry[] = [];
   content.blog.articles.forEach((article, index) => {
     const submitted = submittedArticles.get(article.slug);
@@ -703,6 +931,8 @@ export function buildSeoScoreAudit(
           ogWidth: dims[ogUrl]?.width,
           ogHeight: dims[ogUrl]?.height,
           imageReverted,
+          keywordIndex,
+          selfId: `artikel:${index}:${article.slug}`,
         })
       )
     );
@@ -716,6 +946,7 @@ export function buildSeoScoreAudit(
         evaluateAdatSeoScore(adat, {
           ogWidth: dims[ogUrl]?.width,
           ogHeight: dims[ogUrl]?.height,
+          keywordIndex,
         })
       )
     );
@@ -729,12 +960,13 @@ export function buildSeoScoreAudit(
         evaluateFixedPageSeoScore(content, key, {
           ogWidth: dims[ogUrl]?.width,
           ogHeight: dims[ogUrl]?.height,
+          keywordIndex,
         })
       )
     );
   }
   return {
-    stage: 1,
+    stage: 2,
     evaluatedAt: options.evaluatedAt ?? new Date().toISOString(),
     entries,
   };

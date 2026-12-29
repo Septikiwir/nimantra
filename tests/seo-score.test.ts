@@ -11,10 +11,14 @@ import { buildArticleJsonLd } from "../lib/article-seo.ts";
 import { PUBLIC_SEO_ROUTES } from "../lib/page-seo.ts";
 import {
   SEO_SCORE_MAX_POINTS,
+  buildArticleKeywordIndex,
+  buildSeoKeywordIndex,
   buildSeoScoreAudit,
   evaluateAdatSeoScore,
   evaluateArticleSeoScore,
   evaluateFixedPageSeoScore,
+  findSeoKeywordCollisions,
+  normalizeSeoKeyword,
 } from "../lib/seo-score.ts";
 import { parseImageDimensions } from "../lib/seo-score-server.ts";
 
@@ -67,13 +71,16 @@ test("artikel contoh lengkap mendapat skor minimal 85 dari penilai bersama", () 
   const result = evaluateArticleSeoScore(completeArticle(), 0, {
     ogWidth: 1200,
     ogHeight: 630,
+    keywordIndex: [],
   });
   assert.ok(result.score >= 85, `skor ${result.score}`);
   assert.equal(result.maxPoints, SEO_SCORE_MAX_POINTS);
+  assert.equal(SEO_SCORE_MAX_POINTS, 100);
+  assert.equal(result.score, result.points, "skor lengkap tanpa penskalaan");
   assert.equal(
     result.checks.reduce((sum, c) => sum + c.maxPoints, 0),
-    92,
-    "tahap satu 92 poin, tabrakan kata kunci 8 poin tahap dua"
+    100,
+    "bobot lengkap 100 termasuk tabrakan kata kunci 8 poin"
   );
   for (const failed of result.checks.filter((c) => c.status === "gagal")) {
     assert.ok(failed.tip.length > 10 && failed.field.length > 0);
@@ -176,7 +183,7 @@ test("audit menilai artikel, adat, dan halaman tetap; rute publik terdaftar terc
   const audit = buildSeoScoreAudit(DEFAULT_LANDING_CONTENT, {
     evaluatedAt: "2026-12-29T00:00:00.000Z",
   });
-  assert.equal(audit.stage, 1);
+  assert.equal(audit.stage, 2);
   assert.equal(
     audit.entries.filter((e) => e.kind === "artikel").length,
     DEFAULT_LANDING_CONTENT.blog.articles.length
@@ -239,4 +246,118 @@ test("penilaian server tersimpan per versi dan publish tidak diblokir skor", () 
   assert.match(read("app/admin/landing/BlogEditorialStudio.tsx"), /evaluateArticleSeoScore/);
   assert.match(read("app/admin/landing/PageSeoPanel.tsx"), /evaluateFixedPageSeoScore/);
   assert.match(read("app/admin/landing/AdatSeoPanel.tsx"), /evaluateAdatSeoScore/);
+});
+
+test("tabrakan kata kunci persis kehilangan 8 poin dan menyebut URL lawan", () => {
+  const content = normalizeLandingContent({
+    ...DEFAULT_LANDING_CONTENT,
+    blog: {
+      ...DEFAULT_LANDING_CONTENT.blog,
+      articles: [
+        completeArticle(),
+        {
+          ...completeArticle(),
+          slug: "biaya-undangan-digital",
+          title: "Biaya Undangan Digital",
+          // Huruf besar + tanda hubung harus ternormalisasi sama persis.
+          focusKeyword: "Harga-Undangan Digital",
+        },
+      ],
+    },
+  });
+  const audit = buildSeoScoreAudit(content);
+  const entry = audit.entries.find(
+    (e) => e.kind === "artikel" && e.key === "harga-undangan-digital"
+  );
+  assert.ok(entry?.collisions.includes("/blog/biaya-undangan-digital"));
+  assert.ok(entry?.collisions.includes("/harga"), "kata kunci sama dengan halaman harga");
+  const failed = entry?.failed.find((f) => f.id === "tabrakan-kata-kunci");
+  assert.ok(failed, "cek tabrakan gagal");
+  assert.match(failed!.label, /\/blog\/biaya-undangan-digital/);
+  assert.match(failed!.tip, /Bedakan maksud/);
+
+  const index = buildSeoKeywordIndex(content);
+  const result = evaluateArticleSeoScore(content.blog.articles[0], 0, {
+    ogWidth: 1200,
+    ogHeight: 630,
+    keywordIndex: index,
+    selfId: "artikel:0:harga-undangan-digital",
+  });
+  const check = result.checks.find((c) => c.id === "tabrakan-kata-kunci");
+  assert.equal(check?.status, "gagal");
+  assert.equal(check?.points, 0);
+  assert.equal(check?.maxPoints, 8);
+});
+
+test("kata kunci mirip lulus separuh, bersih penuh, tanpa indeks netral", () => {
+  const index = buildArticleKeywordIndex([
+    {
+      ...completeArticle(),
+      slug: "harga-undangan-digital-adat",
+      focusKeyword: "harga undangan digital adat",
+    },
+  ]);
+  const similar = evaluateArticleSeoScore(completeArticle(), 0, {
+    ogWidth: 1200,
+    ogHeight: 630,
+    keywordIndex: index,
+  });
+  const similarCheck = similar.checks.find(
+    (c) => c.id === "tabrakan-kata-kunci"
+  );
+  assert.equal(similarCheck?.points, 4);
+  assert.equal(similar.collisions[0]?.level, "mirip");
+
+  const clean = evaluateArticleSeoScore(completeArticle(), 0, {
+    ogWidth: 1200,
+    ogHeight: 630,
+    keywordIndex: [],
+  });
+  assert.equal(
+    clean.checks.find((c) => c.id === "tabrakan-kata-kunci")?.points,
+    8
+  );
+
+  const unchecked = evaluateArticleSeoScore(completeArticle(), 0, {
+    ogWidth: 1200,
+    ogHeight: 630,
+  });
+  const netral = unchecked.checks.find((c) => c.id === "tabrakan-kata-kunci");
+  assert.equal(netral?.status, "netral");
+  assert.equal(netral?.points, 4);
+});
+
+test("indeks tabrakan mencakup artikel, adat terbit, halaman tetap; normalisasi jalan", () => {
+  assert.equal(normalizeSeoKeyword("Harga-Undangan_Digital!"), "harga undangan digital");
+  const index = buildSeoKeywordIndex(DEFAULT_LANDING_CONTENT);
+  assert.equal(
+    index.filter((e) => e.kind === "artikel").length,
+    DEFAULT_LANDING_CONTENT.blog.articles.length
+  );
+  assert.equal(index.filter((e) => e.kind === "adat").length, 7);
+  assert.equal(
+    index.filter((e) => e.kind === "halaman").length,
+    SEO_PAGE_KEYS.length
+  );
+  for (const entry of index) {
+    assert.equal(entry.keyword, normalizeSeoKeyword(entry.keyword));
+    assert.ok(entry.url.startsWith("/"));
+  }
+  // Halaman tidak menabrak dirinya sendiri.
+  const harga = evaluateFixedPageSeoScore(DEFAULT_LANDING_CONTENT, "harga");
+  assert.ok(!harga.collisions.some((c) => c.url === "/harga"));
+  // Slug sama dengan kata kunci halaman lain terdeteksi persis.
+  const collisions = findSeoKeywordCollisions(
+    {
+      focusKeyword: "topik lain sama sekali",
+      slug: "harga",
+      url: "/blog/harga",
+    },
+    index
+  );
+  assert.ok(collisions.some((c) => c.url === "/harga" && c.level === "persis"));
+  // Editor artikel dan adat menerima indeks dari halaman induk.
+  assert.match(read("app/admin/landing/page.tsx"), /keywordIndex=\{buildSeoKeywordIndex\(content\)\}/);
+  assert.match(read("app/admin/landing/BlogEditorialStudio.tsx"), /resolvedKeywordIndex/);
+  assert.match(read("app/admin/landing/AdatSeoPanel.tsx"), /keywordIndex/);
 });

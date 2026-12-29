@@ -35,7 +35,10 @@ import AdatSeoPanel from "./AdatSeoPanel";
 import BlogEditorialStudio from "./BlogEditorialStudio";
 import PageSeoPanel from "./PageSeoPanel";
 import { buildPublicSitemapEntries } from "@/lib/seo-schema";
-import { evaluateFixedPageSeoScore } from "@/lib/seo-score";
+import {
+  buildSeoKeywordIndex,
+  evaluateFixedPageSeoScore,
+} from "@/lib/seo-score";
 import {
   detectSensitiveChanges,
   type SensitiveChangeItem,
@@ -2348,6 +2351,7 @@ function LandingCmsPageInner() {
                 value={adat}
                 baselineValue={baseline.adatPages.find((x) => x.slug === adat.slug)}
                 canEditIndexing={canEditIndexing}
+                keywordIndex={buildSeoKeywordIndex(content)}
                 onChange={(nextAdat) =>
                   patch(
                     "adatPages",
@@ -2973,6 +2977,7 @@ function LandingCmsPageInner() {
               contact={content.contact}
               canEditIndexing={canEditIndexing}
               internalLinks={buildPublicLinkDirectory(content)}
+              keywordIndex={buildSeoKeywordIndex(content)}
               onChange={(nextBlog) => patch("blog", nextBlog)}
             />
           </div>

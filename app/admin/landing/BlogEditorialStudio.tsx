@@ -15,7 +15,11 @@ import {
   slugifyArticleTitle,
   toDateInputValue,
 } from "@/lib/blog-seo";
-import { evaluateArticleSeoScore } from "@/lib/seo-score";
+import {
+  buildArticleKeywordIndex,
+  evaluateArticleSeoScore,
+  type SeoKeywordIndexEntry,
+} from "@/lib/seo-score";
 import { authHeaders } from "@/lib/client-auth";
 import { prepareUploadFile } from "@/lib/client-media";
 import {
@@ -93,6 +97,7 @@ export default function BlogEditorialStudio({
   contact,
   canEditIndexing,
   internalLinks,
+  keywordIndex,
   onChange,
 }: {
   blog: BlogState;
@@ -101,6 +106,8 @@ export default function BlogEditorialStudio({
   contact?: LandingContent["contact"];
   canEditIndexing?: boolean;
   internalLinks?: InternalLinkItem[];
+  /** Indeks tabrakan kata kunci semua konten terbit dari halaman induk. */
+  keywordIndex?: SeoKeywordIndexEntry[];
   onChange: (next: BlogState) => void;
 }) {
   const { showToast, toastNode, confirmDialog } = useToast();
@@ -130,6 +137,11 @@ export default function BlogEditorialStudio({
   const [linkSearch, setLinkSearch] = useState("");
   const [linkLabel, setLinkLabel] = useState("");
   const [linkHref, setLinkHref] = useState("/katalog");
+
+  const resolvedKeywordIndex = useMemo(
+    () => keywordIndex ?? buildArticleKeywordIndex(blog.articles),
+    [keywordIndex, blog.articles]
+  );
 
   const resolvedInternalLinks = useMemo(
     () =>
@@ -421,7 +433,10 @@ export default function BlogEditorialStudio({
   // VIEW 2: FOCUSED EDITORIAL STUDIO (LEFT WRITING + RIGHT SEO RAIL)
   // ════════════════════════════════════════════════════════════════
   if (activeArticle && activeIndex >= 0) {
-    const seo = evaluateArticleSeoScore(activeArticle, activeIndex);
+    const seo = evaluateArticleSeoScore(activeArticle, activeIndex, {
+      keywordIndex: resolvedKeywordIndex,
+      selfId: `artikel:${activeIndex}:${activeArticle.slug}`,
+    });
     const tone = scoreTone(seo.score);
     const coverSrc = resolveArticleCover(activeArticle, activeIndex);
     const parsedBlocks = parseCmsBlocks(activeArticle.body);
@@ -1833,7 +1848,10 @@ export default function BlogEditorialStudio({
       ) : (
         <div className="admin-blog-list-grid">
           {filteredArticles.map(({ article, idx }) => {
-            const seo = evaluateArticleSeoScore(article, idx);
+            const seo = evaluateArticleSeoScore(article, idx, {
+              keywordIndex: resolvedKeywordIndex,
+              selfId: `artikel:${idx}:${article.slug}`,
+            });
             const tone = scoreTone(seo.score);
             const cover = resolveArticleCover(article, idx);
             const liveReady = Boolean(article.slug) && savedSlugs.has(article.slug);
