@@ -922,27 +922,33 @@ export function DemoInvitation({
         role="note"
         data-demo-pill="true"
         style={{
-          // Audit live 2026-12-29: pill di tengah bawah menutupi tombol
-          // Buka Undangan dan tombol musik. Pindah ke kanan atas panggung
-          // demo (430px), jauh dari tombol dan nama mempelai.
+          // Pill demo bersama seluruh 27 template: tengah bawah seperti
+          // template lain. Audit 2026-12-29 sempat memindahkannya ke
+          // kanan atas, tetapi teks membungkus tiga baris, terlihat besar,
+          // dan menimpa monogram cover tema baru. Lebar dibatasi 262px
+          // satu baris ringkas agar tidak menimpa tombol Buka Undangan,
+          // monogram, maupun nama mempelai.
           position: "fixed",
-          right: "max(12px, calc(50vw - 203px))",
-          top: 12,
+          left: "50%",
+          transform: "translateX(-50%)",
+          bottom: 10,
           zIndex: 9999,
           display: "flex",
-          flexWrap: "wrap",
+          flexWrap: "nowrap",
+          justifyContent: "center",
           columnGap: 8,
-          rowGap: 2,
           alignItems: "center",
-          maxWidth: "min(205px, calc(100vw - 24px))",
-          padding: "7px 12px",
+          width: "max-content",
+          maxWidth: "calc(100vw - 16px)",
+          whiteSpace: "nowrap",
+          padding: "6px 12px",
           borderRadius: 999,
           background: "rgba(1, 57, 168, 0.94)",
           color: "#ffffff",
-          fontSize: 11.5,
+          fontSize: 10.5,
           fontWeight: 600,
           boxShadow: "0 10px 30px rgba(1, 40, 120, 0.35)",
-          textAlign: "left",
+          textAlign: "center",
           lineHeight: 1.35,
         }}
       >
