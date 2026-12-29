@@ -31,6 +31,7 @@ import {
   templateLabel,
   type CatalogCategory,
 } from "@/lib/templates";
+import AdatSeoPanel from "./AdatSeoPanel";
 import BlogEditorialStudio from "./BlogEditorialStudio";
 import PageSeoPanel from "./PageSeoPanel";
 import {
@@ -2337,6 +2338,17 @@ function LandingCmsPageInner() {
                     content.adatPages.map((x, j) =>
                       j === i ? { ...x, metaDescription: v } : x
                     )
+                  )
+                }
+              />
+
+              <AdatSeoPanel
+                value={adat}
+                baselineValue={baseline.adatPages.find((x) => x.slug === adat.slug)}
+                onChange={(nextAdat) =>
+                  patch(
+                    "adatPages",
+                    content.adatPages.map((x, j) => (j === i ? nextAdat : x))
                   )
                 }
               />

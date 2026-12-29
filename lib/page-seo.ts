@@ -4,6 +4,7 @@ import {
 import {
   CORE_PAGE_CANONICAL,
   SEO_PAGE_KEYS,
+  type AdatPageEntry,
   type LandingContent,
   type PageSeoEntry,
   type SeoPageKey,
@@ -99,6 +100,68 @@ export function resolvePageSeo(
       { id: "tampil", label: "Boleh tampil di hasil pencarian", passed: showInSearch },
       { id: "kanonis", label: "URL kanonis otomatis / manual valid", passed: canonical.ok },
     ],
+  };
+}
+
+/**
+ * Resolver SEO halaman adat satu sumber (Fase 4 PR1).
+ * Metadata, OG/Twitter, dan pratinjau CMS membaca hasil yang sama.
+ * Field OG kosong mengikuti meta/gambar adat bawaan sehingga perilaku
+ * live tidak berubah; dimensi hanya bila diketahui pasti.
+ */
+export const ADAT_DEFAULT_OG_IMAGE = "/categories/adat-nusantara.jpg";
+
+export type AdatSeoResolved = {
+  metaTitle: string;
+  metaDescription: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  ogImageUrl: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  keywords: string[];
+  automaticUrl: string;
+};
+
+export function resolveAdatSeo(adat: AdatPageEntry): AdatSeoResolved {
+  const metaTitle = adat.metaTitle.trim();
+  const metaDescription = adat.metaDescription.trim();
+  const ogImage = adat.ogImage?.trim() || ADAT_DEFAULT_OG_IMAGE;
+  const dims = KNOWN_OG_DIMENSIONS[ogImage];
+  const focusKeyword = adat.focusKeyword.trim();
+  return {
+    metaTitle,
+    metaDescription,
+    ogTitle: adat.ogTitle?.trim() || metaTitle,
+    ogDescription: adat.ogDescription?.trim() || metaDescription,
+    ogImage,
+    ogImageUrl: toAbsoluteSiteUrl(ogImage),
+    ...(dims ? { ogImageWidth: dims.width, ogImageHeight: dims.height } : {}),
+    keywords: focusKeyword ? [focusKeyword] : [],
+    automaticUrl: toAbsoluteSiteUrl(`/${adat.slug}`),
+  };
+}
+
+/**
+ * Cover asli per tema untuk OG demo (Fase 4 PR1): thumbnail katalog
+ * `public/orbit-covers/<tema>.webp` 320×569, satu berkas per tema.
+ */
+export const DEMO_OG_COVER_WIDTH = 320;
+export const DEMO_OG_COVER_HEIGHT = 569;
+
+export function resolveDemoOgCover(templateId: string): {
+  ogImage: string;
+  ogImageUrl: string;
+  ogImageWidth: number;
+  ogImageHeight: number;
+} {
+  const ogImage = `/orbit-covers/${templateId}.webp`;
+  return {
+    ogImage,
+    ogImageUrl: toAbsoluteSiteUrl(ogImage),
+    ogImageWidth: DEMO_OG_COVER_WIDTH,
+    ogImageHeight: DEMO_OG_COVER_HEIGHT,
   };
 }
 

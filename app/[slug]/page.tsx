@@ -19,6 +19,7 @@ import {
   buildWebSiteSchema,
   serializeJsonLd,
 } from "@/lib/seo-schema";
+import { resolveAdatSeo } from "@/lib/page-seo";
 import { toAbsoluteSiteUrl } from "@/lib/site-url";
 import {
   formatRupiah,
@@ -42,26 +43,38 @@ export async function generateMetadata({
   );
   if (!adatPage) return {};
 
-  const ogImage = toAbsoluteSiteUrl("/categories/adat-nusantara.jpg");
+  // Fase 4 PR1: OG per halaman adat dari CMS; kosong = perilaku lama
+  // (meta title/description + gambar adat 840×473). Keywords dari
+  // focus keyword yang sama dengan editor CMS.
+  const seo = resolveAdatSeo(adatPage);
   return {
-    title: adatPage.metaTitle,
-    description: adatPage.metaDescription,
+    title: seo.metaTitle,
+    description: seo.metaDescription,
+    ...(seo.keywords.length > 0 ? { keywords: seo.keywords } : {}),
     alternates: { canonical: `/${adatPage.slug}` },
     robots: { index: true, follow: true },
     openGraph: {
-      title: adatPage.metaTitle,
-      description: adatPage.metaDescription,
+      title: seo.ogTitle,
+      description: seo.ogDescription,
       url: `/${adatPage.slug}`,
       type: "website",
       locale: "id_ID",
       siteName: "Ulemika",
-      images: [{ url: ogImage, width: 840, height: 473, alt: adatPage.title }],
+      images: [
+        {
+          url: seo.ogImageUrl,
+          ...(seo.ogImageWidth && seo.ogImageHeight
+            ? { width: seo.ogImageWidth, height: seo.ogImageHeight }
+            : {}),
+          alt: adatPage.title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
-      title: adatPage.metaTitle,
-      description: adatPage.metaDescription,
-      images: [ogImage],
+      title: seo.ogTitle,
+      description: seo.ogDescription,
+      images: [seo.ogImageUrl],
     },
   };
 }

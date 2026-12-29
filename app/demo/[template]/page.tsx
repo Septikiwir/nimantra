@@ -8,6 +8,7 @@ import {
   buildWebSiteSchema,
   serializeJsonLd,
 } from "@/lib/seo-schema";
+import { resolveDemoOgCover } from "@/lib/page-seo";
 import { SITE_URL } from "@/lib/site-url";
 import {
   formatRupiah,
@@ -47,6 +48,9 @@ export async function generateMetadata({
     240
   );
   const title = `Demo ${displayName} — Undangan Digital ${category} | Ulemika`;
+  // Fase 4 PR1: gambar berbagi memakai cover asli tema ini
+  // (thumbnail katalog 320×569), bukan gambar OG umum.
+  const ogCover = resolveDemoOgCover(version);
 
   return {
     title,
@@ -60,13 +64,20 @@ export async function generateMetadata({
       type: "website",
       locale: "id_ID",
       siteName: "Ulemika",
-      images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: `Demo template ${displayName}` }],
+      images: [
+        {
+          url: ogCover.ogImageUrl,
+          width: ogCover.ogImageWidth,
+          height: ogCover.ogImageHeight,
+          alt: `Demo template ${displayName}`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/opengraph-image.jpg"],
+      images: [ogCover.ogImageUrl],
     },
   };
 }
@@ -93,6 +104,7 @@ export default async function DemoPage({
   // Keputusan eksplisit Fase 2: demo tetap tampil di pencarian
   // (index, follow), canonical bersih /demo/<template>, masuk sitemap.
   const demoUrl = `${SITE_URL}/demo/${version}`;
+  const ogCover = resolveDemoOgCover(version);
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -105,6 +117,12 @@ export default async function DemoPage({
         name: cmsTemplate?.name?.trim() || templateLabel(version),
         isPartOf: { "@id": `${SITE_URL}#website` },
         inLanguage: "id-ID",
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: ogCover.ogImageUrl,
+          width: ogCover.ogImageWidth,
+          height: ogCover.ogImageHeight,
+        },
         breadcrumb: { "@id": `${demoUrl}#breadcrumb` },
       },
       {
