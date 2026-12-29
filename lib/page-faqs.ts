@@ -5,7 +5,7 @@ export const KATALOG_FAQS: LandingFaq[] = [
     category: "Katalog",
     question: "Apa beda harga di 4 kategori katalog (Rp99.000 s/d Rp249.000)?",
     answer:
-      "Setiap chip kategori memiliki satu tarif seragam untuk 1 undangan jadi: Minimalis (Rp99.000), Adat Nusantara (Rp149.000), Mewah (Rp199.000), dan Sinematik Video V1 & V4 (Rp249.000). Ke-20 tema di tiga kategori pertama mendukung mode Dengan Foto maupun Tanpa Foto.",
+      "Setiap chip kategori memiliki satu tarif seragam untuk 1 undangan jadi: Minimalis (Rp99.000), Adat Nusantara (Rp149.000), Mewah (Rp199.000), dan Sinematik Video (Rp249.000). Ke-20 tema di tiga kategori pertama mendukung mode Dengan Foto maupun Tanpa Foto.",
   },
   {
     category: "Katalog",
@@ -17,7 +17,7 @@ export const KATALOG_FAQS: LandingFaq[] = [
     category: "Katalog",
     question: "Tema mana yang cocok jika saya belum punya foto prewedding?",
     answer:
-      "Gunakan tombol Tanpa Foto di filter katalog: seluruh 20 tema di kategori Minimalis, Adat, serta Mewah dapat dipakai tanpa foto wajah (otomatis memakai monogram atau ilustrasi elegan). Hanya 2 tema Sinematik Video (V1 & V4) yang khusus dengan foto dan video.",
+      "Gunakan tombol Tanpa Foto di filter katalog: seluruh 20 tema di kategori Minimalis, Adat, serta Mewah dapat dipakai tanpa foto wajah (otomatis memakai monogram atau ilustrasi elegan). Hanya 7 tema Sinematik Video yang khusus dengan foto dan video.",
   },
   {
     category: "Katalog",
@@ -104,7 +104,7 @@ export const BLOG_FAQS: LandingFaq[] = [
     category: "Panduan",
     question: "Apakah checklist dan panduan di blog ini berlaku untuk semua template Ulemika?",
     answer:
-      "Ya. Alur persiapan data mempelai, tautan Google Maps, pengelolaan RSVP online, hingga penyampaian amplop QRIS berlaku seragam di seluruh 22 desain undangan digital Ulemika.",
+      "Ya. Alur persiapan data mempelai, tautan Google Maps, pengelolaan RSVP online, hingga penyampaian amplop QRIS berlaku seragam di seluruh 27 desain undangan digital Ulemika.",
   },
   {
     category: "Panduan",

@@ -116,7 +116,7 @@ test("Fase 4 PR1: dokumen CMS lama tanpa field OG adat tetap valid; field baru t
 });
 
 test("Fase 4 PR1: OG demo memakai cover asli tiap tema 320x569 + node WebPage tunggal", () => {
-  assert.equal(TEMPLATE_IDS.length, 22);
+  assert.equal(TEMPLATE_IDS.length, 27);
   for (const id of TEMPLATE_IDS) {
     const cover = resolveDemoOgCover(id);
     assert.equal(cover.ogImage, `/orbit-covers/${id}.webp`);

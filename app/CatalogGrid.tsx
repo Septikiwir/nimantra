@@ -6,8 +6,8 @@
  * Menampilkan 4 chip kategori sejajar satu baris selebar section +
  * 1 switch mode foto ("Dengan Foto" / "Tanpa Foto") di tengah section.
  * Default awal: kategori "Minimalis" dalam mode "Dengan Foto".
- * Semua 20 template selain V1 & V4 mendukung kedua mode (pratinjau & demo
- * Tanpa Foto memakai monogram otomatis), sedangkan V1 & V4 khusus Pakai Foto
+ * Semua 20 template kategori Minimalis/Adat/Mewah mendukung kedua mode (pratinjau & demo
+ * Tanpa Foto memakai monogram otomatis), sedangkan 7 tema Sinematik Video khusus Pakai Foto
  * dan otomatis tersembunyi saat mode Tanpa Foto aktif.
  */
 

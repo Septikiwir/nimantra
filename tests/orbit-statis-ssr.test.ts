@@ -24,11 +24,11 @@ test("cover orbit sama persis katalog: thumbnail render cover katalog, tanpa apr
   assert.ok(!css.includes(".heroOrbitCoverText"));
   assert.ok(!orbit.includes("heroOrbitCaption"));
   assert.ok(!css.includes(".heroOrbitCaption"));
-  // 22 thumbnail cover tema, total ringan < 550 KiB.
+  // 27 thumbnail cover tema, total ringan < 550 KiB.
   const files = readdirSync("public/orbit-covers").filter((f) =>
     f.endsWith(".webp"),
   );
-  assert.equal(files.length, 22);
+  assert.equal(files.length, 27);
   const total = files.reduce(
     (sum, f) => sum + statSync(`public/orbit-covers/${f}`).size,
     0,

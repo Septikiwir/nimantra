@@ -529,6 +529,56 @@ export const TEMPLATES: TemplateMeta[] = [
       sectionTitles: UNIFORM_SECTION_TITLES,
     },
   },
+  {
+    id: "lengkung-krem",
+    displayName: "Lengkung Krem",
+    category: "Sinematik Video",
+    family: "cinematic",
+    photoRequirement: "required",
+    character: "Galeri ivory sunyi: foto lengkung arch bingkai beige, tipografi kapital renggang, video hero dan galeri seperti V1/V4.",
+    capabilities: FULL,
+    visual: { material: "kertas-krem", iconicObject: "Lengkung arch beige", scene: "Cover ivory, foto arch terungkap clip-path dari bawah, nama kapital renggang berkumpul di tengah, tombol persegi beige.", sectionTitles: UNIFORM_SECTION_TITLES },
+  },
+  {
+    id: "kelabu-bokeh",
+    displayName: "Kelabu Bokeh",
+    category: "Sinematik Video",
+    family: "cinematic",
+    photoRequirement: "required",
+    character: "Foto hitam-putih memenuhi layar, script putih besar, bokeh melayang, countdown di cover, video hero dan galeri.",
+    capabilities: FULL,
+    visual: { material: "film", iconicObject: "Titik bokeh melayang", scene: "Cover foto monokrom full-bleed menajam perlahan, bokeh naik, nama script putih kiri-bawah, tombol outline pill.", sectionTitles: UNIFORM_SECTION_TITLES },
+  },
+  {
+    id: "atelier-zaitun",
+    displayName: "Atelier Zaitun",
+    category: "Sinematik Video",
+    family: "cinematic",
+    photoRequirement: "required",
+    character: "Editorial sage-olive: heading serif raksasa menimpa foto, nomor section bergaris, teks rata kiri, video hero dan galeri.",
+    capabilities: FULL,
+    visual: { material: "kertas-krem", iconicObject: "Daun zaitun garis tipis", scene: "Cover krem, foto kanan, nama serif bertumpuk menimpa foto, label bernomor dan tombol olive.", sectionTitles: UNIFORM_SECTION_TITLES },
+  },
+  {
+    id: "galeri-monokrom",
+    displayName: "Galeri Monokrom",
+    category: "Sinematik Video",
+    family: "cinematic",
+    photoRequirement: "required",
+    character: "Galeri foto putih bersih: bingkai cetakan, carousel hero indikator garis, tanggal italic besar, video hero dan galeri.",
+    capabilities: FULL,
+    visual: { material: "marmer", iconicObject: "Bingkai foto galeri", scene: "Cover putih, foto bingkai galeri, nama dan tanggal italic besar, tombol hitam pill, carousel hero auto-geser.", sectionTitles: UNIFORM_SECTION_TITLES },
+  },
+  {
+    id: "panggung-noir",
+    displayName: "Panggung Noir",
+    category: "Sinematik Video",
+    family: "cinematic",
+    photoRequirement: "required",
+    character: "Panggung sinema hitam: ampersand raksasa pudar, script putih blur-to-sharp, divider diagonal, form garis bawah perak, video hero dan galeri.",
+    capabilities: FULL,
+    visual: { material: "velvet", iconicObject: "Ampersand raksasa pudar", scene: "Cover hitam, ampersand memudar masuk, nama script blur-to-sharp, foto terungkap diagonal, tombol pill putih.", sectionTitles: UNIFORM_SECTION_TITLES },
+  },
 ];
 
 export const TEMPLATE_IDS: string[] = TEMPLATES.map((t) => t.id);
@@ -564,8 +614,13 @@ export const TEMPLATE_TIERS: Record<string, TemplateTier> = {
   "surat-sepia": "premium",
   "kapel-putih": "premium",
   "angin-samudra": "premium",
-  // Premium (Rp 249.000): 5 template sinematik Signature.
+  // Premium (Rp 249.000): 10 template sinematik Signature.
   v4: "signature",
+  "lengkung-krem": "signature",
+  "kelabu-bokeh": "signature",
+  "atelier-zaitun": "signature",
+  "galeri-monokrom": "signature",
+  "panggung-noir": "signature",
   "taman-sage": "signature",
   "noir-sinematik": "signature",
   "beludru-burgundy": "signature",
@@ -621,7 +676,7 @@ export type CatalogCategoryPrices = Record<CatalogCategory, CatalogCategoryPrice
  * - Minimalis: Rp99.000 (diskon 20%, coret Rp124.000)
  * - Adat: Rp149.000 (diskon 25%, coret Rp199.000)
  * - Mewah: Rp199.000 (diskon 30%, coret Rp285.000)
- * - Sinematik Video (V1 & V4): Rp249.000 (diskon 40%, coret Rp415.000)
+ * - Sinematik Video (V1, V4 & 5 tema sinematik baru): Rp249.000 (diskon 40%, coret Rp415.000)
  */
 export const CATALOG_CATEGORY_PRICE: CatalogCategoryPrices = {
   Minimalis: { price: 99000, compareAt: 124000, discountPercent: 20 },

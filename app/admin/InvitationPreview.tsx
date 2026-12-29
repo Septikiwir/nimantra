@@ -30,6 +30,11 @@ const TemplateBeludruBurgundy = dynamic(() => import("@/components/templates/Fin
 const TemplatePastelSeoul = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplatePastelSeoul), { ssr: false });
 const TemplateTamanKaca = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTamanKaca), { ssr: false });
 const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTerakotaRustic), { ssr: false });
+const TemplateLengkungKrem = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateLengkungKrem), { ssr: false });
+const TemplateKelabuBokeh = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateKelabuBokeh), { ssr: false });
+const TemplateAtelierZaitun = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateAtelierZaitun), { ssr: false });
+const TemplateGaleriMonokrom = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateGaleriMonokrom), { ssr: false });
+const TemplatePanggungNoir = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplatePanggungNoir), { ssr: false });
 
 type PreviewContent = Partial<InvitationData> & Record<string, unknown>;
 
@@ -345,6 +350,16 @@ export default function InvitationPreview({
             <TemplateTamanKaca data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "terakota-rustic" ? (
             <TemplateTerakotaRustic data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "lengkung-krem" ? (
+            <TemplateLengkungKrem data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "kelabu-bokeh" ? (
+            <TemplateKelabuBokeh data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "atelier-zaitun" ? (
+            <TemplateAtelierZaitun data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "galeri-monokrom" ? (
+            <TemplateGaleriMonokrom data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
+          ) : shownTemplate === "panggung-noir" ? (
+            <TemplatePanggungNoir data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "editorial-gading" ? (
             <TemplateEditorialGading data={data} slug={previewSlug} preview previewOpened={opened} onPreviewOpenedChange={handleOpenedChange} />
           ) : shownTemplate === "monogram-sakinah" ? (

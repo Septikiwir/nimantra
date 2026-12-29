@@ -12,7 +12,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 // musik, logo, galeri, kisah) persis live, hanya nama, nomor HP,
 // bank, alamat/lokasi, dan IG pengantin yang dummy.
 test("V2 dan V3 terhapus total dari registry, katalog, dan komponen", () => {
-  assert.equal(TEMPLATES.length, 22);
+  assert.equal(TEMPLATES.length, 27);
   assert.equal(isTemplateId("v2"), false);
   assert.equal(isTemplateId("v3"), false);
   assert.deepEqual(TEMPLATE_IDS.slice(0, 2), ["v1", "v4"]);

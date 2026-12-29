@@ -8,8 +8,8 @@
  * 320px WebP) sehingga plate, frame, monogram, teks, tombol, crop,
  * dan warna sama persis dengan cover di katalog — bukan aproksimasi
  * plate + teks generik, dan BUKAN template penuh CatalogPreview.
- * Semua 22 tema ikut berputar;
- * katalog di bawah menampilkan ke-22-nya sekaligus.
+ * Semua 27 tema ikut berputar;
+ * katalog di bawah menampilkan ke-27-nya sekaligus.
  *
  * Posisi awal dihitung server (inline style) sehingga kartu langsung
  * tersebar sejak HTML pertama tanpa menunggu JS; rAF hanya menggeser

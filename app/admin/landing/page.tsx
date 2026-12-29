@@ -2165,7 +2165,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("contoh-copy")}
           onToggle={() => toggleSection("contoh-copy")}
           title="1. Konten Utama Halaman /contoh"
-          description="Direktori 22 contoh undangan digital dan tautan langsung ke demo terindeks /demo/<template>."
+          description="Direktori 27 contoh undangan digital dan tautan langsung ke demo terindeks /demo/<template>."
         >
           <div className="admin-price-grid">
             <Field

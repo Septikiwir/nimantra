@@ -49,9 +49,14 @@ test("DemoInvitation dan V1/V4 bebas bayangan luar serta transparan di atas vide
   }
 });
 
-test("semua 20 template baru punya latar desktop mulus tanpa bayangan luar", () => {
-  const newIds = TEMPLATE_IDS.filter((id) => id !== "v1" && id !== "v4");
+test("semua 25 template baru punya latar desktop mulus tanpa bayangan luar", () => {
+  const sinematikIds = ["lengkung-krem", "kelabu-bokeh", "atelier-zaitun", "galeri-monokrom", "panggung-noir"];
+  const newIds = TEMPLATE_IDS.filter((id) => id !== "v1" && id !== "v4" && !sinematikIds.includes(id));
   assert.equal(newIds.length, 20);
+  // 5 Sinematik Video: latar desktop dari token tema sendiri, tanpa aset backdrop.
+  const sinematikCss = read("components/templates/sinematik.module.css");
+  assert.match(sinematikCss, /@media \(min-width: 431px\)[\s\S]*?\.root::before \{[^}]*position: fixed;[^}]*background: var\(--bg\);/);
+  assert.doesNotMatch(sinematikCss, /\.root \{[^}]*box-shadow/);
   for (const id of newIds) {
     assert.ok(
       exists(`public/templates/${id}/scroll-backdrop.webp`),

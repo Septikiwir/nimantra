@@ -50,9 +50,9 @@ test("CSS template versi baru tanpa kelas video hero", () => {
   }
 });
 
-test("capability video false di versi baru, V1/V4 tetap penuh", () => {
+test("capability video false di versi baru non-sinematik, V1/V4 dan 5 Sinematik Video penuh", () => {
   for (const t of TEMPLATES) {
-    if (t.legacy) {
+    if (t.legacy || t.category === "Sinematik Video") {
       assert.equal(t.capabilities.heroVideo, true, t.id);
       assert.equal(t.capabilities.galleryVideo, true, t.id);
     } else {

@@ -48,6 +48,11 @@ const TemplateBeludruBurgundy = dynamic(() => import("@/components/templates/Fin
 const TemplatePastelSeoul = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplatePastelSeoul));
 const TemplateTamanKaca = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTamanKaca));
 const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTerakotaRustic));
+const TemplateLengkungKrem = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateLengkungKrem));
+const TemplateKelabuBokeh = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateKelabuBokeh));
+const TemplateAtelierZaitun = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateAtelierZaitun));
+const TemplateGaleriMonokrom = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateGaleriMonokrom));
+const TemplatePanggungNoir = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplatePanggungNoir));
 
 // generateMetadata and the page share one query per request instead of
 // fetching the same invitation twice. Only the content column is needed.
@@ -383,6 +388,16 @@ function renderTemplate(template: string, data: InvitationData, slug: string) {
       return <TemplateTamanKaca data={data} slug={slug} />;
     case "terakota-rustic":
       return <TemplateTerakotaRustic data={data} slug={slug} />;
+    case "lengkung-krem":
+      return <TemplateLengkungKrem data={data} slug={slug} />;
+    case "kelabu-bokeh":
+      return <TemplateKelabuBokeh data={data} slug={slug} />;
+    case "atelier-zaitun":
+      return <TemplateAtelierZaitun data={data} slug={slug} />;
+    case "galeri-monokrom":
+      return <TemplateGaleriMonokrom data={data} slug={slug} />;
+    case "panggung-noir":
+      return <TemplatePanggungNoir data={data} slug={slug} />;
     default:
       return null;
   }

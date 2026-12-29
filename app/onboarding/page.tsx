@@ -24,8 +24,8 @@ function formatRupiah(value: number): string {
 const VENDOR_CHOICE_DETAIL: Record<VendorPlanCode, string> = {
   starter: "5 kredit · tema Tanpa Foto + Favorit · 2 seat tim · storage 2 GB",
   bronze: "15 kredit · tema Tanpa Foto + Favorit · 5 seat tim · storage 5 GB",
-  silver: "30 kredit · semua 22 tema (termasuk Premium) · white-label · 10 seat · 10 GB",
-  gold: "50 kredit · semua 22 tema (termasuk Premium) · white-label · 20 seat · 20 GB",
+  silver: "30 kredit · semua 27 tema (termasuk Premium) · white-label · 10 seat · 10 GB",
+  gold: "50 kredit · semua 27 tema (termasuk Premium) · white-label · 20 seat · 20 GB",
 };
 
 export default function OnboardingPage() {

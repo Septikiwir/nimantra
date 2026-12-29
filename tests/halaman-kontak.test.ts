@@ -57,13 +57,13 @@ test("halaman /kontak memakai identitas visual homepage", () => {
   assert.match(read("app/kontak/CoverRotator.tsx"), /\/orbit-covers\//);
 });
 
-test("cover hero /kontak berotasi semua 22 tema, ringan dan sopan", () => {
+test("cover hero /kontak berotasi semua 27 tema, ringan dan sopan", () => {
   const page = read("app/kontak/page.tsx");
   const rotator = read("app/kontak/CoverRotator.tsx");
   // Semua tema dari konten yang sama dengan katalog ikut rotasi.
   assert.match(page, /CoverRotator/);
   assert.match(page, /content\.templates/);
-  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 22);
+  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 27);
   // Cover katalog asli, crossfade, interval beberapa detik.
   assert.match(rotator, /\/orbit-covers\/\$\{current\.version\}\.webp/);
   assert.match(rotator, /INTERVAL_MS = 3000/);

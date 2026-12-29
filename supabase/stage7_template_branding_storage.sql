@@ -171,7 +171,8 @@ as $$
     ) then 'premium'
     when p_template in (
       'v4', 'taman-sage', 'noir-sinematik', 'beludru-burgundy',
-      'taman-kaca'
+      'taman-kaca', 'lengkung-krem', 'kelabu-bokeh',
+      'atelier-zaitun', 'galeri-monokrom', 'panggung-noir'
     ) then 'signature'
     else null
   end;

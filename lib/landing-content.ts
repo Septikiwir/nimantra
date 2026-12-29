@@ -445,43 +445,78 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       version: "taman-sage",
       name: "Taman Sage",
       character: "Taman pagi terang: gerbang sulur sage dan bunga kecil. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/demo/taman-sage",
     },
     {
       version: "noir-sinematik",
       name: "Noir Sinematik",
       character: "Film malam premium: hitam pekat, champagne, dan sorot lampu. Perlu foto/video.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/demo/noir-sinematik",
     },
     {
       version: "beludru-burgundy",
       name: "Beludru Burgundy",
       character: "Klasik mewah: tirai beludru burgundy dan chandelier emas. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/demo/beludru-burgundy",
     },
     {
       version: "pastel-seoul",
       name: "Pastel Seoul",
       character: "Korean pastel ramah: putih susu, pink-biru lembut, kartu foto sakura. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/demo/pastel-seoul",
     },
     {
       version: "taman-kaca",
       name: "Taman Kaca",
       character: "Fairytale floral: rumah kaca terang, tanaman gantung, kupu-kupu. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/demo/taman-kaca",
     },
     {
       version: "terakota-rustic",
       name: "Terakota Rustic",
       character: "Rustic hangat: lengkung tanah liat, pampas, dan vas gerabah. Perlu foto.",
-      badge: "Baru",
+      badge: "",
       demoUrl: "/demo/terakota-rustic",
+    },
+    {
+      version: "lengkung-krem",
+      name: "Lengkung Krem",
+      character: "Sinematik Video: galeri ivory, foto lengkung arch beige, tipografi kapital renggang. Perlu foto/video.",
+      badge: "Baru",
+      demoUrl: "/demo/lengkung-krem",
+    },
+    {
+      version: "kelabu-bokeh",
+      name: "Kelabu Bokeh",
+      character: "Sinematik Video: foto hitam-putih full layar, script putih, bokeh melayang. Perlu foto/video.",
+      badge: "Baru",
+      demoUrl: "/demo/kelabu-bokeh",
+    },
+    {
+      version: "atelier-zaitun",
+      name: "Atelier Zaitun",
+      character: "Sinematik Video: editorial sage-olive, heading raksasa menimpa foto. Perlu foto/video.",
+      badge: "Baru",
+      demoUrl: "/demo/atelier-zaitun",
+    },
+    {
+      version: "galeri-monokrom",
+      name: "Galeri Monokrom",
+      character: "Sinematik Video: galeri putih, carousel foto, tanggal italic besar. Perlu foto/video.",
+      badge: "Baru",
+      demoUrl: "/demo/galeri-monokrom",
+    },
+    {
+      version: "panggung-noir",
+      name: "Panggung Noir",
+      character: "Sinematik Video: panggung hitam, script putih, ampersand raksasa, form garis bawah. Perlu foto/video.",
+      badge: "Baru",
+      demoUrl: "/demo/panggung-noir",
     },
   ],
   features: [
@@ -550,9 +585,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       price: "Rp 249.000",
       priceValue: 249000,
       period: "untuk 1 undangan",
-      description: "Bebas pilih dari seluruh 22 tema termasuk 5 tema Signature dengan video latar.",
+      description: "Bebas pilih dari seluruh 27 tema termasuk 10 tema Signature dengan video latar.",
       features: [
-        "Pilih 1 dari semua 22 tema (termasuk 5 Signature)",
+        "Pilih 1 dari semua 27 tema (termasuk 10 Signature)",
         "Galeri 50 foto kenangan",
         "Video pembuka + 1 video galeri",
         "Aktif selamanya",
@@ -676,7 +711,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       {
         title: "Katalog siap ditunjukkan",
         description:
-          "22 template dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
+          "27 template dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
       },
       {
         title: "Dua cara melayani klien",
@@ -860,7 +895,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       {
         title: "Desain yang punya dunia",
         description:
-          "22 template dari adat sampai modern, masing-masing dengan adegan, ornamen, dan animasi pembuka khasnya sendiri.",
+          "27 template dari adat sampai modern, masing-masing dengan adegan, ornamen, dan animasi pembuka khasnya sendiri.",
       },
       {
         title: "Jujur soal harga",
@@ -913,11 +948,11 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       focusKeyword: "undangan pernikahan digital",
       title: "Ulemika — Undangan Pernikahan Digital, Dibuatkan Sampai Siap",
       description:
-        "Pesan undangan pernikahan digital dibuatkan tim sampai siap dibagikan. 22 desain adat & modern, dengan atau tanpa foto, RSVP, & amplop QRIS mulai Rp99.000.",
+        "Pesan undangan pernikahan digital dibuatkan tim sampai siap dibagikan. 27 desain adat & modern, dengan atau tanpa foto, RSVP, & amplop QRIS mulai Rp99.000.",
       canonicalPath: "/",
       ogTitle: "Ulemika — Undangan Pernikahan Digital Elegan & Siap Pakai",
       ogDescription:
-        "22 desain adat Nusantara & modern dengan fitur RSVP, ucapan tamu, peta lokasi, dan amplop QRIS. Dibuatkan 1–2 hari kerja.",
+        "27 desain adat Nusantara & modern dengan fitur RSVP, ucapan tamu, peta lokasi, dan amplop QRIS. Dibuatkan 1–2 hari kerja.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
       followLinks: true,
@@ -925,11 +960,11 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     },
     katalog: {
       focusKeyword: "katalog undangan digital",
-      title: "Katalog Undangan Digital (22 Tema Adat & Modern) — Ulemika",
+      title: "Katalog Undangan Digital (27 Tema Adat & Modern) — Ulemika",
       description:
         "Jelajahi katalog undangan digital Minimalis, Adat Nusantara, Mewah, & Sinematik Video. Bisa dengan foto atau tanpa foto, demo live bisa dicoba.",
       canonicalPath: "/katalog",
-      ogTitle: "Katalog Undangan Digital — 22 Tema Ulemika",
+      ogTitle: "Katalog Undangan Digital — 27 Tema Ulemika",
       ogDescription:
         "Saring tema Minimalis, Adat, Mewah, dan Sinematik Video beserta harga seragam mulai Rp99.000 dan demo interaktif.",
       ogImage: "/categories/adat-nusantara.jpg",
@@ -997,11 +1032,11 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       focusKeyword: "kontak admin ulemika",
       title: "Kontak Admin Ulemika — Chat WhatsApp & Katalog Tema",
       description:
-        "Kontak admin Ulemika lewat WhatsApp untuk konsultasi tema dan pemesanan undangan digital, atau lihat katalog 22 tema adat dan modern beserta demonya.",
+        "Kontak admin Ulemika lewat WhatsApp untuk konsultasi tema dan pemesanan undangan digital, atau lihat katalog 27 tema adat dan modern beserta demonya.",
       canonicalPath: "/kontak",
       ogTitle: "Kontak Admin Ulemika — Undangan Digital Siap Dibagikan",
       ogDescription:
-        "Chat admin untuk konsultasi tema dan pemesanan, atau jelajahi katalog 22 tema undangan digital Ulemika.",
+        "Chat admin untuk konsultasi tema dan pemesanan, atau jelajahi katalog 27 tema undangan digital Ulemika.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
       followLinks: true,
@@ -1023,9 +1058,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     },
     contoh: {
       focusKeyword: "contoh undangan digital",
-      title: "Contoh Undangan Digital Ulemika: 22 Live Demo Adat & Modern",
+      title: "Contoh Undangan Digital Ulemika: 27 Live Demo Adat & Modern",
       description:
-        "Coba langsung 22 contoh undangan digital Ulemika dari ponsel. Pilih desain Adat Nusantara, Minimalis, Mewah, & Sinematik Video dengan foto atau tanpa foto.",
+        "Coba langsung 27 contoh undangan digital Ulemika dari ponsel. Pilih desain Adat Nusantara, Minimalis, Mewah, & Sinematik Video dengan foto atau tanpa foto.",
       canonicalPath: "/contoh",
       ogTitle: "22 Contoh Live Demo Undangan Digital — Ulemika",
       ogDescription:
@@ -1082,10 +1117,10 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     ],
   },
   examplesPage: {
-    eyebrow: "22 Live Demo Interaktif",
+    eyebrow: "27 Live Demo Interaktif",
     title: "Contoh Undangan Pernikahan Digital Ulemika",
     directAnswer:
-      "Halaman ini menghimpun seluruh 22 contoh undangan digital Ulemika yang dapat langsung dicoba dari ponsel maupun desktop. Kamu bisa memfilter berdasarkan kategori Minimalis, Adat Nusantara, Mewah, atau Sinematik Video, serta menguji mode Dengan Foto maupun Tanpa Foto sebelum menentukan pilihan.",
+      "Halaman ini menghimpun seluruh 27 contoh undangan digital Ulemika yang dapat langsung dicoba dari ponsel maupun desktop. Kamu bisa memfilter berdasarkan kategori Minimalis, Adat Nusantara, Mewah, atau Sinematik Video, serta menguji mode Dengan Foto maupun Tanpa Foto sebelum menentukan pilihan.",
   },
   adatPages: [
     {
@@ -1586,11 +1621,12 @@ const DUMMY_CONTACT_VALUES = new Set([
   "https://www.tiktok.com/@nimantra.id",
 ]);
 
-/** Jumlah template berubah 24 -> 22 saat V2/V3 dihapus (2026-12-24);
+/** Jumlah template berubah 24 -> 22 saat V2/V3 dihapus (2026-12-24),
+ *  lalu 22 -> 27 saat 5 tema Sinematik Video baru rilis (2026-12-29);
  *  copy CMS lama yang menyebut angka lama disamakan saat dibaca. */
 function fixTemplateCount(value: string): string {
   return value
-    .replace(/\b24 (template|desain|Tema)\b/g, "22 $1")
+    .replace(/\b(24|22) (template|desain|Tema|tema|contoh)\b/g, "27 $2")
     .replace(/\b19 desain\b/g, "17 desain");
 }
 
@@ -1625,12 +1661,11 @@ function rebrandDeep<T>(value: T): T {
 
 /** Latest released batch — the only templates allowed a "Baru" badge. */
 const LATEST_TEMPLATE_IDS = new Set([
-  "taman-sage",
-  "noir-sinematik",
-  "beludru-burgundy",
-  "pastel-seoul",
-  "taman-kaca",
-  "terakota-rustic",
+  "lengkung-krem",
+  "kelabu-bokeh",
+  "atelier-zaitun",
+  "galeri-monokrom",
+  "panggung-noir",
 ]);
 
 /**
@@ -1682,7 +1717,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       // templates missing from a saved CMS document (e.g. pilots added
       // after the last save) are appended from defaults so new templates
       // reach the catalog without wiping the admin's edits.
-      const cleaned = cleanList(root.templates, d.templates, 22, (item, index) => {
+      const cleaned = cleanList(root.templates, d.templates, 27, (item, index) => {
         const fallback = d.templates[index] ?? d.templates[0];
         const version = cleanText(item.version, fallback.version, 40).toLowerCase();
         const byVersion = d.templates.find((t) => t.version === version);
@@ -1718,7 +1753,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
       for (const fallback of d.templates) {
         if (!seen.has(fallback.version)) deduped.push(fallback);
       }
-      return deduped.slice(0, 22);
+      return deduped.slice(0, 27);
     })(),
     features: cleanList(root.features, d.features, 9, (item, index) => {
       const fallback = d.features[index] ?? d.features[0];
@@ -2217,7 +2252,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     result.partner.selfServeDescription = honest(result.partner.selfServeDescription);
   }
   // --- Brief landing 2026-12-25: migrasi dokumen CMS lama ---
-  if (/22 template pilihan/.test(result.hero.badge)) result.hero.badge = d.hero.badge;
+  if (/27 template pilihan/.test(result.hero.badge)) result.hero.badge = d.hero.badge;
   if (/terasa seperti/.test(result.hero.title)) {
     result.hero.title = d.hero.title;
     result.hero.titleAccent = d.hero.titleAccent;
@@ -2230,7 +2265,7 @@ export function normalizeLandingContent(input: unknown): LandingContent {
     "Paket Premium": "Premium",
   };
   const STALE_PACKAGE_FEATURES =
-    /Masa aktif (6|12|24) bulan|Storage akun|Kredit kecil|Tanpa watermark|Semua fitur Paket|Template Standard \(8 desain\)|Revisi hingga|Dibantu susun kata-kata undangan|8 tema dasar siap pakai|Galeri 10 foto kenangan|17 tema dasar & premium|Semua 22 tema, termasuk Signature/;
+    /Masa aktif (6|12|24) bulan|Storage akun|Kredit kecil|Tanpa watermark|Semua fitur Paket|Template Standard \(8 desain\)|Revisi hingga|Dibantu susun kata-kata undangan|8 tema dasar siap pakai|Galeri 10 foto kenangan|17 tema dasar & premium|Semua (22|27) tema, termasuk Signature/;
   const STALE_PACKAGE_DESCRIPTION =
     /pilihan kebanyakan pasangan|undangan digital rapi dan siap bagikan tanpa ribet|17 tema dasar & premium, galeri 30 foto|paling sinematik dengan video latar dan prioritas pengerjaan/i;
   result.packages = result.packages.map((pkg, index) => {

@@ -3,7 +3,7 @@
 /**
  * Pratinjau katalog lazy (Lighthouse Tahap 1).
  *
- * Chunk CatalogPreview (registri 22 template + font template + data
+ * Chunk CatalogPreview (registri 27 template + font template + data
  * dummy) tidak lagi ikut bundle awal homepage/katalog/halaman adat:
  * baru dimuat 240px sebelum kartu masuk viewport. Placeholder bukan
  * rangka kosong: plate cover tema (+ frame) tampil sejak awal sebagai

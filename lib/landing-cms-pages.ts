@@ -53,7 +53,7 @@ export const CMS_PAGES: CmsPageMeta[] = [
     navLabel: "Contoh (/contoh)",
     path: "/contoh",
     description:
-      "Direktori 22 contoh undangan siap coba dengan tautan live demo per template & SEO /contoh.",
+      "Direktori 27 contoh undangan siap coba dengan tautan live demo per template & SEO /contoh.",
   },
   {
     id: "adat",

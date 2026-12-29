@@ -48,7 +48,7 @@ test("registry ids are unique, stable-shaped, and include legacy + pilots", () =
     assert.ok(getTemplateMeta(id)?.visual, id);
     assert.equal(getTemplateMeta(id)?.photoRequirement, "optional", id);
   }
-  assert.equal(TEMPLATES.length, 22);
+  assert.equal(TEMPLATES.length, 27);
   assert.equal(isTemplateId("v5"), false);
   assert.equal(isTemplateId(""), false);
   assert.equal(isTemplateId(undefined), false);
@@ -117,19 +117,21 @@ test("normalize keeps CMS edits and appends registry templates added later", () 
 
 test("Baru badge belongs to the latest batch only", () => {
   const baru = DEFAULT_LANDING_CONTENT.templates.filter((t) => t.badge === "Baru").map((t) => t.version);
-  assert.deepEqual(baru, ["taman-sage", "noir-sinematik", "beludru-burgundy", "pastel-seoul", "taman-kaca", "terakota-rustic"]);
+  assert.deepEqual(baru, ["lengkung-krem", "kelabu-bokeh", "atelier-zaitun", "galeri-monokrom", "panggung-noir"]);
   // A CMS document saved when older templates carried "Baru" is retired.
   const stale = normalizeLandingContent({
     templates: [
       { version: "editorial-gading", name: "Editorial Gading", character: "x", badge: "Baru", demoUrl: "/raymond-lusi/editorial-gading" },
       { version: "ilustrasi-berdua", name: "Ilustrasi Berdua", character: "x", badge: "baru", demoUrl: "/raymond-lusi/ilustrasi-berdua" },
       { version: "taman-sage", name: "Taman Sage", character: "x", badge: "Baru", demoUrl: "/raymond-lusi/taman-sage" },
+      { version: "lengkung-krem", name: "Lengkung Krem", character: "x", badge: "Baru", demoUrl: "/demo/lengkung-krem" },
     ],
   });
   assert.equal(stale.templates.find((t) => t.version === "editorial-gading")?.badge, "");
   assert.equal(stale.templates.find((t) => t.version === "ilustrasi-berdua")?.badge, "");
-  assert.equal(stale.templates.find((t) => t.version === "taman-sage")?.badge, "Baru");
-  assert.equal(stale.templates.length, 22);
+  assert.equal(stale.templates.find((t) => t.version === "taman-sage")?.badge, "");
+  assert.equal(stale.templates.find((t) => t.version === "lengkung-krem")?.badge, "Baru");
+  assert.equal(stale.templates.length, 27);
 });
 
 test("4 kategori seragam harga + diskon bertingkat dan mode Tanpa Foto 20 tema", () => {
@@ -160,14 +162,14 @@ test("4 kategori seragam harga + diskon bertingkat dan mode Tanpa Foto 20 tema",
     discountPercent: 40,
   });
 
-  // Semua 20 tema selain V1 & V4 mendukung mode Tanpa Foto.
+  // Semua 20 tema Minimalis/Adat/Mewah mendukung mode Tanpa Foto; 7 Sinematik Video khusus foto.
   const noPhotoList = TEMPLATES.filter((t) => templateSupportsNoPhoto(t)).map((t) => t.id);
   assert.equal(noPhotoList.length, 20);
   assert.ok(!noPhotoList.includes("v1"));
   assert.ok(!noPhotoList.includes("v4"));
-  // V1 & V4 khusus mode Pakai Foto (total 20 dengan foto = V1, V4 + 18 tema fleksibel).
+  // 7 Sinematik Video khusus Pakai Foto (total 25 dengan foto = 7 sinematik + 18 tema fleksibel).
   const withPhotoList = TEMPLATES.filter((t) => templateSupportsPhoto(t)).map((t) => t.id);
-  assert.equal(withPhotoList.length, 20);
+  assert.equal(withPhotoList.length, 25);
   assert.ok(!withPhotoList.includes("monogram-sakinah"));
   assert.ok(!withPhotoList.includes("ilustrasi-berdua"));
 
@@ -218,7 +220,7 @@ test("amplop digital cards omit KA waxSeal and style address 40% larger than wis
   assert.ok(!pilotsCss.includes(".sogan .giftValue"), "pilots.module.css should not override .giftValue back to tabular bold");
 });
 
-test("semua 20 template baru memakai eyebrow & title section seragam seperti V1/V4", () => {
+test("semua 25 template baru memakai eyebrow & title section seragam seperti V1/V4", () => {
   assert.deepEqual(UNIFORM_SECTION_TITLES, {
     couple: ["Mempelai", "Bride & Groom"],
     events: ["Waktu & Tempat", "Time & Place"],
@@ -232,7 +234,7 @@ test("semua 20 template baru memakai eyebrow & title section seragam seperti V1/
   });
 
   const withVisual = TEMPLATES.filter((t) => t.visual);
-  assert.equal(withVisual.length, 20);
+  assert.equal(withVisual.length, 25);
   for (const t of withVisual) {
     assert.deepEqual(t.visual?.sectionTitles, UNIFORM_SECTION_TITLES, t.id);
   }

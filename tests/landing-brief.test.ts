@@ -280,7 +280,7 @@ test("pricelist pindah ke /vendor dengan data 4 plan vendor, homepage tanpa #har
     "Bebas minta ubah sebelum hari H*",
   ]);
   assert.deepEqual(premium.features, [
-    "Pilih 1 dari semua 22 tema (termasuk 5 Signature)",
+    "Pilih 1 dari semua 27 tema (termasuk 10 Signature)",
     "Galeri 50 foto kenangan",
     "Video pembuka + 1 video galeri",
     "Aktif selamanya",
@@ -294,7 +294,7 @@ test("pricelist pindah ke /vendor dengan data 4 plan vendor, homepage tanpa #har
   );
   // Data 4 paket vendor sesuai gambar + penamaan tier kategori terbaru di /vendor#harga.
   assert.match(vendorPage, /Tema Tanpa Foto \+ Favorit/);
-  assert.match(vendorPage, /Semua 22 tema termasuk Premium/);
+  assert.match(vendorPage, /Semua 27 tema termasuk Premium/);
   assert.match(vendorPage, /White-label penuh/);
   assert.match(vendorPage, /Lihat Pricelist 4 Paket/);
   assert.doesNotMatch(vendorPage, /partnerPlanList/);
