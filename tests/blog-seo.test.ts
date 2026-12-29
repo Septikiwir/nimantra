@@ -25,6 +25,9 @@ import {
 
 const BLOG_PHOTO =
   "https://example.supabase.co/storage/v1/object/public/invitations/account-123e4567-e89b-12d3-a456-426614174000/blog/123-foto.webp";
+// Unggahan sesudah migrasi R2 disajikan dari assets.ulemika.id.
+const BLOG_PHOTO_R2 =
+  "https://assets.ulemika.id/account-123e4567-e89b-12d3-a456-426614174000/blog/123-foto.webp";
 
 test("parseIndonesianDateToIso converts Indonesian month names accurately", () => {
   assert.equal(parseIndonesianDateToIso("12 Desember 2026"), "2026-12-12T08:00:00+07:00");
@@ -90,6 +93,12 @@ test("parseCmsBlocks renders blog photos with alt and caption only from allowed 
   // Host eksternal dan media undangan pasangan lain dibuang, bukan dirender.
   assert.equal(blocks.filter((block) => block.type === "image").length, 2);
   assert.equal(isAllowedCmsImageUrl(BLOG_PHOTO), true);
+  assert.equal(isAllowedCmsImageUrl(BLOG_PHOTO_R2), true);
+  // Host R2 pun hanya folder blog akun, bukan media undangan pelanggan.
+  assert.equal(
+    isAllowedCmsImageUrl("https://assets.ulemika.id/raymond-lusi/payment/qris.png"),
+    false
+  );
   assert.equal(isAllowedCmsImageUrl("https://tracker.example.com/pixel.webp"), false);
   assert.equal(
     isAllowedCmsImageUrl(
@@ -218,7 +227,8 @@ test("resolveArticleCover, toAbsoluteBlogImageUrl, konversi tanggal, dan field S
           excerpt: "Ringkasan",
           date: "27 Desember 2026",
           body: "Isi [katalog](/katalog)",
-          coverImage: BLOG_PHOTO,
+          coverImage: BLOG_PHOTO_R2,
+          ogImage: BLOG_PHOTO_R2,
           coverAlt: "Sampul editorial",
           seoTitle: "Panduan Editorial Terbaik",
           seoDescription: "Pelajari panduan editorial lengkap untuk memilih tema undangan pernikahan digital yang elegan dan ringan di ponsel tamu.",
@@ -239,7 +249,14 @@ test("resolveArticleCover, toAbsoluteBlogImageUrl, konversi tanggal, dan field S
     },
   });
 
-  assert.equal(normalized.blog.articles[0]?.coverImage, BLOG_PHOTO);
+  // Regresi: sampul unggahan R2 tidak boleh dibuang normalisasi publish
+  // (artikel kembali ke gambar kategori lama).
+  assert.equal(normalized.blog.articles[0]?.coverImage, BLOG_PHOTO_R2);
+  assert.equal(normalized.blog.articles[0]?.ogImage, BLOG_PHOTO_R2);
+  assert.equal(
+    resolveArticleCover({ coverImage: BLOG_PHOTO_R2 }, 0),
+    BLOG_PHOTO_R2
+  );
   assert.equal(normalized.blog.articles[0]?.seoTitle, "Panduan Editorial Terbaik");
   assert.equal(normalized.blog.articles[0]?.focusKeyword, "panduan editorial");
   assert.deepEqual(normalized.blog.articles[0]?.keywords, ["undangan digital", "tips wedding"]);

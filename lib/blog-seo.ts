@@ -240,6 +240,15 @@ export function isAllowedCmsImageUrl(value: string): boolean {
     return false;
   }
   if (parsed.protocol !== "https:") return false;
+  // Unggahan baru disajikan dari R2 (assets.ulemika.id/<path>), unggahan
+  // lama dari Supabase Storage; keduanya file yang sama di folder blog
+  // akun. Tanpa cabang R2, normalisasi saat publish membuang sampul/OG/
+  // foto isi yang baru diunggah dan artikel kembali ke gambar kategori.
+  if (parsed.hostname === "assets.ulemika.id") {
+    return /^\/account-[0-9a-f-]{36}\/blog\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|avif)$/i.test(
+      parsed.pathname
+    );
+  }
   if (!/^[a-z0-9]+\.supabase\.co$/i.test(parsed.hostname)) return false;
   return /^\/storage\/v1\/object\/public\/invitations\/account-[0-9a-f-]{36}\/blog\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|avif)$/i.test(
     parsed.pathname
