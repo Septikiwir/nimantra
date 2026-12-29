@@ -15,6 +15,8 @@
  * Perilaku tamu (musik, countdown, RSVP/ucapan server, salin rekening,
  * unduh QRIS, lightbox) hidup sekali di komponen ini untuk kelimanya.
  * Preview katalog/admin: inert, tanpa fetch/submit/musik/scroll-lock.
+ * Demo publik berperilaku seperti tamu untuk musik: trek demo sama
+ * seperti template lain, mulai setelah Buka Undangan, tombol jeda.
  */
 
 import Image from "next/image";
@@ -216,6 +218,11 @@ export function SinematikTemplate({
   const heroIsVideo = isVideoUrl(data.media.heroVideo);
   const galleryIsVideo = isVideoUrl(data.media.galleryVideo);
   const showFixedBg = !preview || demo;
+  // Demo memakai preview=true + demo=true. Gerbang musik harus sama
+  // seperti InvitationEngine (!preview || demo); gerbang lama
+  // (!preview saja) membuat audio tidak pernah dirender di demo,
+  // sehingga 5 tema ini senyap walau data demo punya trek musik.
+  const canPlayMusic = Boolean(data.media.music) && (!preview || demo) && !coverOnly;
   const carouselPhotos = data.media.gallery.slice(0, 5);
 
   useEffect(() => {
@@ -292,6 +299,26 @@ export function SinematikTemplate({
     return () => window.clearInterval(id);
   }, [variant, opened, carouselPhotos.length]);
 
+  // Musik mulai hanya setelah cover dibuka, pola template lain.
+  // handleOpen juga memutar langsung dalam gestur klik yang sama;
+  // effect ini menutup jalur opened yang dikendalikan dari luar.
+  useEffect(() => {
+    if (!canPlayMusic || !opened) return;
+    audioRef.current?.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  }, [canPlayMusic, opened, data.media.music]);
+
+  useEffect(() => {
+    if (!canPlayMusic) return;
+    const onVisibility = () => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (document.hidden && !audio.paused) audio.pause();
+      else if (!document.hidden && opened && playing) audio.play().catch(() => undefined);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [canPlayMusic, opened, playing]);
+
   const showToast = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(""), 4200);
@@ -299,8 +326,8 @@ export function SinematikTemplate({
 
   const handleOpen = () => {
     setOpened(true);
-    if (!preview && data.media.music) {
-      audioRef.current?.play().then(() => setPlaying(true)).catch(() => {});
+    if (canPlayMusic) {
+      audioRef.current?.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     }
     if (heroIsVideo) heroVideoRef.current?.play().catch(() => {});
   };
@@ -759,12 +786,22 @@ export function SinematikTemplate({
         </footer>
       </main>
 
-      {data.media.music && !preview ? (
+      {canPlayMusic ? (
         <>
           <audio ref={audioRef} src={data.media.music} loop preload="none" />
           {opened ? (
-            <button type="button" className={styles.musicBtn} onClick={toggleMusic} aria-label={playing ? "Jeda musik" : "Putar musik"}>
-              {playing ? "❚❚" : "♪"}
+            <button
+              type="button"
+              className={`${styles.musicBtn} ${playing ? styles.musicBtnPlaying : ""}`}
+              onClick={toggleMusic}
+              aria-label={playing ? "Jeda musik" : "Putar musik"}
+              aria-pressed={playing}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 18V6l10-2v11" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                <circle cx="6.5" cy="18" r="2.8" fill="currentColor" />
+                <circle cx="16.5" cy="15" r="2.8" fill="currentColor" />
+              </svg>
             </button>
           ) : null}
         </>
