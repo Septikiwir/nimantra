@@ -104,3 +104,25 @@ test("audit live: treatment foto semua section, bentuk foto beda, kontras tombol
   assert.match(preview, /data-demo-pill="true"[\s\S]{0,1000}whiteSpace: "nowrap"/);
   assert.doesNotMatch(preview, /data-demo-pill="true"[\s\S]{0,1000}top: 12/);
 });
+
+test("musik demo/tamu sama seperti template lain, preview katalog senyap", () => {
+  const src = read("components/templates/SinematikTemplates.tsx");
+  // Demo memakai preview=true + demo=true; gerbang harus
+  // (!preview || demo) seperti InvitationEngine, bukan !preview saja.
+  assert.match(src, /const canPlayMusic = Boolean\(data\.media\.music\) && \(!preview \|\| demo\) && !coverOnly/);
+  assert.doesNotMatch(src, /data\.media\.music && !preview/);
+  assert.match(src, /\{canPlayMusic \? \([\s\S]*?<audio ref=\{audioRef\} src=\{data\.media\.music\} loop preload="none" \/>/);
+  // Autoplay setelah Buka Undangan (gestur klik + effect opened),
+  // tombol jeda/putar, jeda saat tab tersembunyi.
+  assert.match(src, /if \(canPlayMusic\) \{\s*audioRef\.current\?\.play\(\)/);
+  assert.match(src, /if \(!canPlayMusic \|\| !opened\) return;/);
+  assert.match(src, /aria-label=\{playing \? "Jeda musik" : "Putar musik"\}/);
+  assert.match(src, /aria-pressed=\{playing\}/);
+  assert.match(src, /visibilitychange/);
+  // Trek demo sama seperti template lain.
+  const preview = read("app/CatalogPreview.tsx");
+  assert.match(preview, /music: "\/fizah-hanif\/music\.m4a"/);
+  // Tombol sejajar kolom demo 430px seperti template versi baru.
+  const css = read("components/templates/sinematik.module.css");
+  assert.match(css, /\.musicBtn \{[^}]*right: max\(16px, calc\(50% - 215px \+ 16px\)\)/);
+});
