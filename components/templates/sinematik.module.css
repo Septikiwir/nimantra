@@ -438,6 +438,9 @@
 .atelier .coverNames, .atelier .coverDate, .atelier .guestName { color: #fff; text-shadow: 0 2px 18px rgba(30,36,22,.55); }
 .atelier .cover .eyebrow, .atelier .cover .guestLabel { color: #fff; text-shadow: 0 1px 10px rgba(30,36,22,.6); }
 .bokeh .coverBg::after, .noir .coverBg::after { background: linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.18) 42%,rgba(0,0,0,.78)); }
+/* Latar cadangan cover foto gelap: sebelum foto termuat cover tidak
+   terlihat abu-abu pucat polos (screenshot pill 2026-12-29). */
+.bokeh .cover, .noir .cover { background: #232323; }
 .bokeh .coverDate, .bokeh .guestName, .noir .coverDate, .noir .guestName { color: #fff; }
 .bokeh .cover .eyebrow, .noir .cover .eyebrow { color: #fff; }
 

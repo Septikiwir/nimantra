@@ -72,3 +72,10 @@ test("cover center, video latar tetap, animasi buka meluncur ke atas", () => {
   // Video latar tidak bocor ke pratinjau katalog/admin yang inert.
   assert.match(tsx, /const showFixedBg = !preview \|\| demo;/);
 });
+
+// User 2026-12-29: cover Kelabu terlihat abu-abu polos saat foto belum
+// termuat karena latar cadangan terang; cover foto gelap wajib gelap.
+test("latar cadangan cover foto gelap tidak abu-abu pucat", () => {
+  const css = read("components/templates/sinematik.module.css");
+  assert.match(css, /\.bokeh \.cover, \.noir \.cover \{ background: #232323; \}/);
+});
