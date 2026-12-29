@@ -1,4 +1,5 @@
 import {
+  validateAdatCanonicalManual,
   validatePageCanonicalManual,
 } from "./article-seo.ts";
 import {
@@ -122,6 +123,10 @@ export type AdatSeoResolved = {
   ogImageHeight?: number;
   keywords: string[];
   automaticUrl: string;
+  canonicalUrl: string;
+  isCanonicalManual: boolean;
+  showInSearch: boolean;
+  followLinks: boolean;
 };
 
 export function resolveAdatSeo(adat: AdatPageEntry): AdatSeoResolved {
@@ -130,6 +135,16 @@ export function resolveAdatSeo(adat: AdatPageEntry): AdatSeoResolved {
   const ogImage = adat.ogImage?.trim() || ADAT_DEFAULT_OG_IMAGE;
   const dims = KNOWN_OG_DIMENSIONS[ogImage];
   const focusKeyword = adat.focusKeyword.trim();
+  const automaticUrl = toAbsoluteSiteUrl(`/${adat.slug}`);
+  const showInSearch = adat.showInSearch !== false;
+  // Fase 4 PR2: kanonis manual satu domain ulemika.id; tidak valid atau
+  // kombinasi noindex + kanonis manual jatuh ke otomatis (normalisasi
+  // CMS membuangnya, resolver defensif dengan aturan yang sama).
+  const canonical = validateAdatCanonicalManual(adat.canonicalManual, adat.slug);
+  const canonicalUrl =
+    showInSearch && canonical.ok && canonical.value
+      ? canonical.value
+      : automaticUrl;
   return {
     metaTitle,
     metaDescription,
@@ -139,8 +154,23 @@ export function resolveAdatSeo(adat: AdatPageEntry): AdatSeoResolved {
     ogImageUrl: toAbsoluteSiteUrl(ogImage),
     ...(dims ? { ogImageWidth: dims.width, ogImageHeight: dims.height } : {}),
     keywords: focusKeyword ? [focusKeyword] : [],
-    automaticUrl: toAbsoluteSiteUrl(`/${adat.slug}`),
+    automaticUrl,
+    canonicalUrl,
+    isCanonicalManual: canonicalUrl !== automaticUrl,
+    showInSearch,
+    followLinks: adat.followLinks !== false,
   };
+}
+
+/**
+ * Halaman adat layak masuk sitemap: diterbitkan (published mengendalikan
+ * halaman pengunjung), boleh tampil di pencarian, dan kanonis URL sendiri.
+ * Noindex tidak mematikan halaman; kanonis manual keluar sitemap.
+ */
+export function isAdatIndexable(adat: AdatPageEntry): boolean {
+  if (!adat.published || !adat.slug.trim()) return false;
+  const seo = resolveAdatSeo(adat);
+  return seo.showInSearch && !seo.isCanonicalManual;
 }
 
 /**
@@ -197,14 +227,124 @@ export function findPageIndexingChanges(
   );
 }
 
-/** Batas peran Fase 2: hanya admin utama mengubah toggle/kanonis halaman. */
+function adatIndexingSignature(adat: AdatPageEntry): string {
+  const canonical = validateAdatCanonicalManual(adat.canonicalManual, adat.slug);
+  return JSON.stringify([
+    adat.showInSearch !== false,
+    adat.followLinks !== false,
+    adat.showInSearch !== false && canonical.ok ? canonical.value : "",
+  ]);
+}
+
+/**
+ * Slug halaman adat yang toggle/kanonisnya berubah dibanding baseline.
+ * Halaman adat baru dengan pengaturan non-default juga terhitung, agar
+ * admin website tidak bisa menerbitkan halaman adat noindex/kanonis
+ * manual baru tanpa admin utama (pola artikel Fase 1).
+ */
+export function findAdatIndexingChanges(
+  before: LandingContent,
+  after: LandingContent
+): string[] {
+  const beforeBySlug = new Map(before.adatPages.map((a) => [a.slug, a]));
+  const changed: string[] = [];
+  for (const adat of after.adatPages) {
+    const prev = beforeBySlug.get(adat.slug);
+    const baseline: AdatPageEntry = prev ?? { ...adat, showInSearch: undefined, followLinks: undefined, canonicalManual: undefined };
+    if (adatIndexingSignature(baseline) !== adatIndexingSignature(adat)) {
+      changed.push(adat.slug);
+    }
+  }
+  return changed;
+}
+
+/**
+ * Batas peran Fase 2 + Fase 4 PR2: hanya admin utama mengubah
+ * toggle/kanonis halaman website dan halaman adat. Ditegakkan server
+ * pada semua API simpan CMS landing (terbit, draf, pratinjau, restore).
+ */
 export function pageIndexingChangeError(
   role: string,
   before: LandingContent,
   after: LandingContent
 ): string | null {
   if (role === "super_admin") return null;
-  const changed = findPageIndexingChanges(before, after);
-  if (changed.length === 0) return null;
-  return `Hanya admin utama yang bisa mengubah pengaturan tampil di pencarian, ikuti tautan, atau URL kanonis halaman (${changed.join(", ")}).`;
+  const changedPages = findPageIndexingChanges(before, after);
+  const changedAdat = findAdatIndexingChanges(before, after);
+  if (changedPages.length === 0 && changedAdat.length === 0) return null;
+  const parts: string[] = [];
+  if (changedPages.length > 0) parts.push(`halaman ${changedPages.join(", ")}`);
+  if (changedAdat.length > 0) parts.push(`halaman adat ${changedAdat.join(", ")}`);
+  return `Hanya admin utama yang bisa mengubah pengaturan tampil di pencarian, ikuti tautan, atau URL kanonis (${parts.join("; ")}).`;
 }
+
+/**
+ * Penolakan eksplisit server untuk kanonis manual adat tidak valid —
+ * terutama domain selain ulemika.id — pada dokumen CMS mentah sebelum
+ * normalisasi membuangnya diam-diam. Berlaku untuk semua peran,
+ * termasuk admin utama. Mengembalikan pesan error atau null.
+ */
+export function adatCanonicalManualError(rawContent: unknown): string | null {
+  if (!rawContent || typeof rawContent !== "object") return null;
+  const adatPages = (rawContent as { adatPages?: unknown }).adatPages;
+  if (!Array.isArray(adatPages)) return null;
+  for (const item of adatPages) {
+    if (!item || typeof item !== "object") continue;
+    const entry = item as { slug?: unknown; canonicalManual?: unknown };
+    if (typeof entry.canonicalManual !== "string" || !entry.canonicalManual.trim()) {
+      continue;
+    }
+    const slug = typeof entry.slug === "string" ? entry.slug : "";
+    const check = validateAdatCanonicalManual(entry.canonicalManual, slug);
+    if (!check.ok) {
+      return `URL kanonis halaman adat ${slug || "(tanpa slug)"} ditolak: ${check.error}`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Registry rute publik SEO (Fase 4 PR2). Setiap berkas page.tsx di bawah app/ yang publik
+ * wajib terdaftar di sini dengan resolver bersama yang dipakai metadata
+ * halamannya dan tercakup builder sitemap (`buildPublicSitemapEntries`),
+ * atau masuk daftar pengecualian eksplisit di bawah. Test invarian
+ * `tests/seo-fase4-pr2.test.ts` memindai pohon app/ dan gagal bila ada
+ * rute baru yang belum terdaftar — rute publik baru tidak boleh lahir
+ * tanpa keputusan SEO/sitemap.
+ */
+export type PublicSeoRoute = {
+  /** Berkas rute relatif repo, mis. "app/katalog/page.tsx". */
+  file: string;
+  /** Pola URL publik, mis. "/katalog" atau "/demo/[template]". */
+  pattern: string;
+  /** Sumber pengaturan SEO rute ini. */
+  source: string;
+  /** Token resolver bersama yang wajib muncul di berkas rute. */
+  resolver: string;
+};
+
+export const PUBLIC_SEO_ROUTES: PublicSeoRoute[] = [
+  { file: "app/page.tsx", pattern: "/", source: "pageSeo:landing", resolver: "buildPageMetadata" },
+  { file: "app/katalog/page.tsx", pattern: "/katalog", source: "pageSeo:katalog", resolver: "buildPageMetadata" },
+  { file: "app/vendor/page.tsx", pattern: "/vendor", source: "pageSeo:vendor", resolver: "buildPageMetadata" },
+  { file: "app/blog/page.tsx", pattern: "/blog", source: "pageSeo:blog", resolver: "buildPageMetadata" },
+  { file: "app/about-us/page.tsx", pattern: "/about-us", source: "pageSeo:about", resolver: "buildPageMetadata" },
+  { file: "app/contact-us/page.tsx", pattern: "/contact-us", source: "pageSeo:contact", resolver: "buildPageMetadata" },
+  { file: "app/harga/page.tsx", pattern: "/harga", source: "pageSeo:harga", resolver: "buildPageMetadata" },
+  { file: "app/contoh/page.tsx", pattern: "/contoh", source: "pageSeo:contoh", resolver: "buildPageMetadata" },
+  { file: "app/[slug]/page.tsx", pattern: "/[slug-adat]", source: "adatPages", resolver: "resolveAdatSeo" },
+  { file: "app/blog/[slug]/page.tsx", pattern: "/blog/[slug]", source: "blog.articles", resolver: "resolveArticleSeo" },
+  { file: "app/demo/[template]/page.tsx", pattern: "/demo/[template]", source: "templates", resolver: "resolveDemoOgCover" },
+];
+
+/** Rute yang sengaja di luar sitemap/indeks: area privat & undangan pelanggan. */
+export const SEO_ROUTE_EXCLUSIONS: Array<{ prefix: string; reason: string }> = [
+  { prefix: "app/admin/", reason: "area admin, noindex" },
+  { prefix: "app/dashboard/", reason: "area member/vendor, noindex" },
+  { prefix: "app/auth/", reason: "alur autentikasi, noindex" },
+  { prefix: "app/login/", reason: "halaman masuk, noindex" },
+  { prefix: "app/onboarding/", reason: "alur pendaftaran, noindex" },
+  { prefix: "app/tamu/", reason: "Portal Pengantin per slug, noindex" },
+  { prefix: "app/[slug]/[template]/", reason: "undangan pelanggan, noindex" },
+  { prefix: "app/fizah-hanif/", reason: "undangan pelanggan hardcoded, noindex" },
+];

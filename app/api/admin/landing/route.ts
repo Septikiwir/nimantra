@@ -11,7 +11,7 @@ import {
   indexingChangeError,
   stampArticleUpdatedAt,
 } from "@/lib/article-seo";
-import { pageIndexingChangeError } from "@/lib/page-seo";
+import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
 import { googleAnalyticsIdError } from "@/lib/google-analytics";
 
 /**
@@ -124,6 +124,12 @@ export async function PUT(request: Request) {
   const gaError = googleAnalyticsIdError(body);
   if (gaError) {
     return NextResponse.json({ error: gaError }, { status: 400 });
+  }
+  // Fase 4 PR2: kanonis manual adat domain lain ditolak server untuk
+  // semua peran, sebelum normalisasi membuangnya diam-diam.
+  const canonicalError = adatCanonicalManualError(body);
+  if (canonicalError) {
+    return NextResponse.json({ error: canonicalError }, { status: 400 });
   }
   const normalized = normalizeLandingContent(body);
   const indexingError =

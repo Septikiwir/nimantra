@@ -2345,6 +2345,7 @@ function LandingCmsPageInner() {
               <AdatSeoPanel
                 value={adat}
                 baselineValue={baseline.adatPages.find((x) => x.slug === adat.slug)}
+                canEditIndexing={canEditIndexing}
                 onChange={(nextAdat) =>
                   patch(
                     "adatPages",

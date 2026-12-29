@@ -45,18 +45,20 @@ export async function generateMetadata({
 
   // Fase 4 PR1: OG per halaman adat dari CMS; kosong = perilaku lama
   // (meta title/description + gambar adat 840×473). Keywords dari
-  // focus keyword yang sama dengan editor CMS.
+  // focus keyword yang sama dengan editor CMS. Fase 4 PR2: toggle
+  // tampil/ikuti + kanonis manual satu domain dari resolver yang sama;
+  // default index/follow/kanonis diri = perilaku live sebelumnya persis.
   const seo = resolveAdatSeo(adatPage);
   return {
     title: seo.metaTitle,
     description: seo.metaDescription,
     ...(seo.keywords.length > 0 ? { keywords: seo.keywords } : {}),
-    alternates: { canonical: `/${adatPage.slug}` },
-    robots: { index: true, follow: true },
+    alternates: { canonical: seo.canonicalUrl },
+    robots: { index: seo.showInSearch, follow: seo.followLinks },
     openGraph: {
       title: seo.ogTitle,
       description: seo.ogDescription,
-      url: `/${adatPage.slug}`,
+      url: seo.canonicalUrl,
       type: "website",
       locale: "id_ID",
       siteName: "Ulemika",
@@ -106,9 +108,10 @@ export default async function AdatLandingPage({
     (p) => p.published && p.slug !== adatPage.slug
   );
 
-  // Keputusan eksplisit Fase 2: halaman adat terbit tampil di pencarian
-  // (index, follow) dan masuk sitemap; nonaktif = tidak dirender sama sekali.
-  const adatUrl = toAbsoluteSiteUrl(`/${adatPage.slug}`);
+  // published mengendalikan halaman pengunjung; toggle noindex Fase 4
+  // PR2 hanya mengatur mesin pencari/sitemap, halaman tetap dirender.
+  // JSON-LD menunjuk URL kanonis resolver (default = URL sendiri).
+  const adatUrl = resolveAdatSeo(adatPage).canonicalUrl;
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

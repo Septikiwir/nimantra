@@ -14,7 +14,11 @@
  * 2026-12-26 dan menjadi default; CMS tetap dapat menggantinya.
  */
 
-import { validateCanonicalManual, validatePageCanonicalManual } from "./article-seo.ts";
+import {
+  validateAdatCanonicalManual,
+  validateCanonicalManual,
+  validatePageCanonicalManual,
+} from "./article-seo.ts";
 import { normalizeGoogleAnalyticsId } from "./google-analytics.ts";
 import { isAllowedCmsImageUrl, sanitizeCmsBodyImages } from "./blog-seo.ts";
 import {
@@ -163,6 +167,12 @@ export type AdatPageEntry = {
   ogDescription?: string;
   /** Fase 4: gambar saat dibagikan; kosong memakai gambar adat bawaan. */
   ogImage?: string;
+  /** Fase 4 PR2: undefined = boleh tampil di hasil pencarian. Hanya admin utama yang mengubah. */
+  showInSearch?: boolean;
+  /** Fase 4 PR2: undefined = tautan boleh diikuti mesin pencari. Hanya admin utama yang mengubah. */
+  followLinks?: boolean;
+  /** Fase 4 PR2: URL kanonis manual mode lanjutan, satu domain ulemika.id; kosong = otomatis. Hanya admin utama. */
+  canonicalManual?: string;
   directAnswer: string;
   templateId: string;
   invitationSampleTitle: string;
@@ -2010,8 +2020,20 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         .replace(/[^a-z0-9-]+/g, "-")
         .replace(/^-+|-+$/g, "");
       const rawTpl = cleanText(item.templateId, fallback.templateId, 80).toLowerCase();
+      const slug = rawSlug.length >= 6 ? rawSlug : fallback.slug;
+      const showInSearch = item.showInSearch === false ? false : undefined;
+      const followLinks = item.followLinks === false ? false : undefined;
+      const canonicalCheck = validateAdatCanonicalManual(
+        cleanText(item.canonicalManual, "", 500),
+        slug
+      );
+      // Kanonis manual tidak valid (termasuk domain selain ulemika.id)
+      // dibuang; kombinasi noindex + kanonis manual membingungkan
+      // sehingga kanonisnya yang dibuang, pola Fase 1–2.
+      const canonicalManual =
+        canonicalCheck.ok && showInSearch !== false ? canonicalCheck.value : "";
       return {
-        slug: rawSlug.length >= 6 ? rawSlug : fallback.slug,
+        slug,
         region: cleanText(item.region, fallback.region, 80) || fallback.region,
         title: cleanText(item.title, fallback.title, 200) || fallback.title,
         metaTitle: cleanText(item.metaTitle, fallback.metaTitle, 140) || fallback.metaTitle,
@@ -2066,6 +2088,9 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           };
         }),
         published: typeof item.published === "boolean" ? item.published : fallback.published,
+        ...(showInSearch === false ? { showInSearch } : {}),
+        ...(followLinks === false ? { followLinks } : {}),
+        ...(canonicalManual ? { canonicalManual } : {}),
       };
     }),
   };

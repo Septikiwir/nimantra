@@ -16,7 +16,7 @@ import type {
   PageSeoEntry,
   SeoPageKey,
 } from "./landing-content.ts";
-import { isPageIndexable, resolvePageSeo } from "./page-seo.ts";
+import { isAdatIndexable, isPageIndexable, resolvePageSeo } from "./page-seo.ts";
 import { SITE_URL, toAbsoluteSiteUrl } from "./site-url.ts";
 import { CATALOG_CATEGORIES, CATALOG_CATEGORY_PRICE, TEMPLATES } from "./templates.ts";
 
@@ -413,8 +413,10 @@ export function buildPublicSitemapEntries(
     });
   }
 
+  // Fase 4 PR2: adat noindex atau kanonis manual keluar sitemap;
+  // published tetap mengendalikan halaman pengunjungnya.
   const adatRoutes: PublicSitemapItem[] = content.adatPages
-    .filter((page) => page.published && page.slug.trim().length > 0)
+    .filter((page) => isAdatIndexable(page))
     .map((page) => ({
       url: toAbsoluteSiteUrl(`/${page.slug}`),
       lastModified: cmsDate,
