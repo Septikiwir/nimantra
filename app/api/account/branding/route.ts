@@ -13,6 +13,7 @@ import {
   resolveAccountPlan,
 } from "@/lib/server-entitlements";
 import { requireWorkspace, writeWorkspaceAudit } from "@/lib/server-workspace";
+import { assetsBaseUrl, isOwnMediaOrigin } from "@/lib/media-url";
 
 /**
  * Profil branding vendor milik akun login. Profil ini hanya sumber
@@ -80,9 +81,11 @@ export async function PUT(request: Request) {
   // Logo harus file branding hasil unggahan akun ini sendiri yang
   // sudah terkonfirmasi storage (dihitung kuota akun ini).
   if (profile.logoUrl) {
-    // Host logo dipin ke origin Supabase proyek ini: URL host lain
-    // yang path-nya meniru path storage sendiri tetap ditolak,
-    // agar tamu tidak memuat gambar dari host eksternal arbitrer.
+    // Host logo dipin ke origin media Ulemika sendiri: Supabase
+    // proyek ini (unggahan lama) atau domain asset R2 (unggahan
+    // baru). URL host lain yang path-nya meniru path storage
+    // sendiri tetap ditolak, agar tamu tidak memuat gambar dari
+    // host eksternal arbitrer.
     const supabaseOrigin = (() => {
       try {
         return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "").origin;
@@ -96,7 +99,7 @@ export async function PUT(request: Request) {
     } catch {
       logoOrigin = "";
     }
-    if (!supabaseOrigin || logoOrigin !== supabaseOrigin) {
+    if (!isOwnMediaOrigin(logoOrigin, supabaseOrigin, assetsBaseUrl())) {
       return NextResponse.json(
         { error: "Logo brand harus diunggah lewat panel Branding Vendor, bukan URL eksternal." },
         { status: 400 }
