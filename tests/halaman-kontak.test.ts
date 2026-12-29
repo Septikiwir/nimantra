@@ -54,5 +54,25 @@ test("halaman /kontak memakai identitas visual homepage", () => {
   assert.match(css, /var\(--rm-navy-900\)/);
   assert.match(css, /var\(--font-display\)/);
   // Cover tema asli katalog, bukan aproksimasi.
-  assert.match(page, /\/orbit-covers\//);
+  assert.match(read("app/kontak/CoverRotator.tsx"), /\/orbit-covers\//);
+});
+
+test("cover hero /kontak berotasi semua 22 tema, ringan dan sopan", () => {
+  const page = read("app/kontak/page.tsx");
+  const rotator = read("app/kontak/CoverRotator.tsx");
+  // Semua tema dari konten yang sama dengan katalog ikut rotasi.
+  assert.match(page, /CoverRotator/);
+  assert.match(page, /content\.templates/);
+  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 22);
+  // Cover katalog asli, crossfade, interval beberapa detik.
+  assert.match(rotator, /\/orbit-covers\/\$\{current\.version\}\.webp/);
+  assert.match(rotator, /INTERVAL_MS = 3000/);
+  assert.match(rotator, /coverFadeIn/);
+  // Ringan: prefetch trio berikutnya saja, lazy.
+  assert.match(rotator, /coverPrefetch/);
+  assert.match(rotator, /loading="lazy"/);
+  // Pause tab tersembunyi + hormati reduced-motion.
+  assert.match(rotator, /visibilitychange/);
+  assert.match(rotator, /prefers-reduced-motion/);
+  assert.match(rotator, /IntersectionObserver/);
 });

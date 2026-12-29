@@ -56,7 +56,9 @@
 }
 
 .cover {
+  position: relative;
   display: block;
+  aspect-ratio: 320 / 569;
   width: clamp(118px, 34vw, 168px);
   border-radius: 18px;
   overflow: hidden;
@@ -68,9 +70,40 @@
 
 .cover img {
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   object-fit: cover;
+}
+
+.coverLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.coverFadeIn {
+  animation: kontak-cover-fade 0.9s ease both;
+}
+
+@keyframes kontak-cover-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.coverPrefetch {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coverFadeIn {
+    animation: none;
+  }
 }
 
 .coverLeft {

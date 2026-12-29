@@ -4,6 +4,7 @@ import Link from "next/link";
 import BrandLogo from "@/components/BrandLogo";
 import styles from "../page.module.css";
 import kontak from "./kontak.module.css";
+import CoverRotator from "./CoverRotator";
 import { TrackedExternalAnchor, TrackedLink } from "../TrackedAction";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import {
@@ -29,11 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * isi fitur/langkah/kontak membaca konten CMS yang sama dengan
  * beranda, tanpa klaim yang belum terbukti.
  */
-const COVER_TRIO = [
-  { src: "/orbit-covers/taman-sage.webp", alt: "Cover tema Taman Sage", tilt: kontak.coverLeft },
-  { src: "/orbit-covers/sogan-keraton.webp", alt: "Cover tema Sogan Keraton", tilt: kontak.coverCenter },
-  { src: "/orbit-covers/editorial-gading.webp", alt: "Cover tema Editorial Gading", tilt: kontak.coverRight },
-];
+/** Trio awal hero; rotasi CoverRotator lalu menelusuri semua 22 tema. */
+const COVER_LEAD = ["taman-sage", "sogan-keraton", "editorial-gading"];
 
 const PORTAL_POINTS = [
   {
@@ -122,20 +120,16 @@ export default async function KontakPage() {
             membukanya tanpa instal aplikasi.
           </p>
 
-          <div className={kontak.covers} aria-hidden="true">
-            {COVER_TRIO.map((cover) => (
-              <span key={cover.src} className={`${kontak.cover} ${cover.tilt}`}>
-                <Image
-                  src={cover.src}
-                  alt=""
-                  width={320}
-                  height={569}
-                  sizes="(max-width: 560px) 34vw, 180px"
-                  priority={cover.tilt === kontak.coverCenter}
-                />
-              </span>
-            ))}
-          </div>
+          <CoverRotator
+            covers={[
+              ...COVER_LEAD.flatMap((version) =>
+                content.templates.filter((t) => t.version === version)
+              ),
+              ...content.templates.filter(
+                (t) => !COVER_LEAD.includes(t.version)
+              ),
+            ].map((t) => ({ version: t.version, name: t.name }))}
+          />
 
           <div className={kontak.ctaStack}>
             <TrackedExternalAnchor
