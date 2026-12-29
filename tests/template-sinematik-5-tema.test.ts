@@ -97,8 +97,10 @@ test("audit live: treatment foto semua section, bentuk foto beda, kontras tombol
   // Tombol berlatar pekat, kontras di atas foto.
   assert.match(css, /\.bokeh \.openBtn \{ background: rgba\(10,10,10,\.68\)/);
   assert.match(css, /\.noir \.pillBtn \{ background: #fff; color: #0a0a0a/);
-  // Pill demo di kanan atas, tidak menutupi Buka Undangan di bawah.
+  // Pill demo bersama seluruh template: satu baris ringkas di tengah
+  // bawah seperti template lain, tidak menimpa monogram cover di atas.
   const preview = read("app/CatalogPreview.tsx");
-  assert.match(preview, /data-demo-pill="true"[\s\S]{0,400}top: 12/);
-  assert.doesNotMatch(preview, /data-demo-pill="true"[\s\S]{0,400}bottom: 10/);
+  assert.match(preview, /data-demo-pill="true"[\s\S]{0,1000}bottom: 10/);
+  assert.match(preview, /data-demo-pill="true"[\s\S]{0,1000}whiteSpace: "nowrap"/);
+  assert.doesNotMatch(preview, /data-demo-pill="true"[\s\S]{0,1000}top: 12/);
 });

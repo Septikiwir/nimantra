@@ -21,6 +21,14 @@ const CatalogPreview = dynamic(() => import("./CatalogPreview"), {
   ssr: false,
 });
 
+const SINEMATIK_BARU = new Set([
+  "lengkung-krem",
+  "kelabu-bokeh",
+  "atelier-zaitun",
+  "galeri-monokrom",
+  "panggung-noir",
+]);
+
 export default function LazyCatalogPreview(props: {
   version: string;
   immediate?: boolean;
@@ -73,14 +81,21 @@ export default function LazyCatalogPreview(props: {
 
   if (ready) return <CatalogPreview {...props} />;
 
+  // 5 tema Sinematik Video tidak punya plate/frame versi-baru di
+  // public/templates/<slug>/ — placeholder-nya thumbnail cover katalog
+  // yang sama dengan orbit (320x569, tombol Buka Undangan terlihat),
+  // bukan gambar 404 di atas rangka navy kosong.
+  const sinematikBaru = SINEMATIK_BARU.has(props.version);
   const plate =
     props.version === "v1"
       ? "/fizah-hanif/opening.webp"
       : props.version === "v4"
         ? "https://assets.ulemika.id/raymond-lusi/media/openingPhoto_zz2xbo0rua.jpeg"
-        : `/templates/${props.version}/landscape-v2.webp`;
+        : sinematikBaru
+          ? `/orbit-covers/${props.version}.webp`
+          : `/templates/${props.version}/landscape-v2.webp`;
   const frame =
-    props.version === "v1" || props.version === "v4"
+    props.version === "v1" || props.version === "v4" || sinematikBaru
       ? null
       : `/templates/${props.version}/frame-v2.webp`;
   const cover = (
