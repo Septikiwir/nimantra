@@ -1,4 +1,5 @@
 import { SITE_URL, toAbsoluteSiteUrl } from "./site-url.ts";
+import { DEFAULT_ASSETS_URL } from "./media-url.ts";
 
 export { SITE_URL };
 
@@ -244,7 +245,7 @@ export function isAllowedCmsImageUrl(value: string): boolean {
   // lama dari Supabase Storage; keduanya file yang sama di folder blog
   // akun. Tanpa cabang R2, normalisasi saat publish membuang sampul/OG/
   // foto isi yang baru diunggah dan artikel kembali ke gambar kategori.
-  if (parsed.hostname === "assets.ulemika.id") {
+  if (parsed.origin === DEFAULT_ASSETS_URL) {
     return /^\/account-[0-9a-f-]{36}\/blog\/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp|avif)$/i.test(
       parsed.pathname
     );

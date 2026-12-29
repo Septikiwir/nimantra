@@ -69,6 +69,31 @@ export function rewriteMediaUrlsDeep<T>(
   return walk(value, 0) as T;
 }
 
+/**
+ * Origin media Ulemika yang sah: Supabase Storage proyek ini
+ * (unggahan lama) dan domain asset R2 (unggahan baru sejak flip
+ * MEDIA_BACKEND=r2). Satu sumber aturan untuk semua validator host
+ * media; memin ke satu origin saja membuat unggahan baru ditolak /
+ * dibuang saat publish (bug sampul blog & logo branding vendor).
+ */
+export function isOwnMediaOrigin(
+  origin: string,
+  supabaseOrigin: string,
+  assetsUrl: string = DEFAULT_ASSETS_URL
+): boolean {
+  if (!origin) return false;
+  let assetsOrigin = "";
+  try {
+    assetsOrigin = new URL(assetsUrl).origin;
+  } catch {
+    assetsOrigin = "";
+  }
+  return (
+    (Boolean(supabaseOrigin) && origin === supabaseOrigin) ||
+    (Boolean(assetsOrigin) && origin === assetsOrigin)
+  );
+}
+
 /** True bila string adalah URL media Ulemika (Supabase lama atau R2). */
 export function isUlemikaMediaUrl(value: unknown): boolean {
   return (

@@ -5,6 +5,7 @@ import {
   templateTier,
   type TemplateTier,
 } from "./templates.ts";
+import { DEFAULT_ASSETS_URL, SUPABASE_MEDIA_MARKER } from "./media-url.ts";
 
 /**
  * Aturan Tahap 7 Batch 2 sebagai fungsi murni: tier template,
@@ -496,11 +497,11 @@ export function canReserveStorage(input: {
  */
 export function extractInvitationStoragePath(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const marker = "/storage/v1/object/public/invitations/";
+  const marker = SUPABASE_MEDIA_MARKER;
   const index = value.indexOf(marker);
   // Tahap 3 R2: URL assets.ulemika.id/<path> adalah file yang sama
   // dengan path yang sama; hapus/kuota harus mengenalinya juga.
-  const assetsPrefix = "https://assets.ulemika.id/";
+  const assetsPrefix = `${DEFAULT_ASSETS_URL}/`;
   const raw =
     index !== -1
       ? value.slice(index + marker.length).split(/[?#]/)[0]
@@ -531,8 +532,8 @@ export function collectContentStrings(value: unknown, limit = 400): string[] {
     if (found.length >= limit || depth > 8) return;
     if (typeof node === "string") {
       if (
-        node.includes("/storage/v1/object/public/invitations/") ||
-        node.startsWith("https://assets.ulemika.id/")
+        node.includes(SUPABASE_MEDIA_MARKER) ||
+        node.startsWith(`${DEFAULT_ASSETS_URL}/`)
       ) {
         found.push(node);
       }
