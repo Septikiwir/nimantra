@@ -9,7 +9,7 @@ import {
   indexingChangeError,
   stampArticleUpdatedAt,
 } from "@/lib/article-seo";
-import { pageIndexingChangeError } from "@/lib/page-seo";
+import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
 
 function isRevisionsTableMissing(message: string) {
   return (
@@ -82,6 +82,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Versi tidak ditemukan" }, { status: 404 });
   }
 
+  const canonicalError = adatCanonicalManualError(targetRow.snapshot);
+  if (canonicalError) {
+    return NextResponse.json({ error: canonicalError }, { status: 400 });
+  }
   const snapshot = normalizeLandingContent(targetRow.snapshot);
   const currentRow = await auth.supabase
     .from("landing_content")

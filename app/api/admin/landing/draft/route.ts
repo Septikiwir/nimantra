@@ -6,7 +6,7 @@ import {
   normalizeLandingContent,
 } from "@/lib/landing-content";
 import { indexingChangeError } from "@/lib/article-seo";
-import { pageIndexingChangeError } from "@/lib/page-seo";
+import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
 import { googleAnalyticsIdError } from "@/lib/google-analytics";
 
 const MAX_BODY_BYTES = 200_000;
@@ -69,6 +69,10 @@ export async function PUT(request: Request) {
   const gaError = googleAnalyticsIdError(body);
   if (gaError) {
     return NextResponse.json({ error: gaError }, { status: 400 });
+  }
+  const canonicalError = adatCanonicalManualError(body);
+  if (canonicalError) {
+    return NextResponse.json({ error: canonicalError }, { status: 400 });
   }
   const content = normalizeLandingContent(body);
   if (auth.account.role !== "super_admin") {

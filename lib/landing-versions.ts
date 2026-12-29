@@ -1,7 +1,7 @@
 import { CATALOG_CATEGORIES, formatRupiah } from "./templates.ts";
 import type { LandingContent } from "./landing-content.ts";
 import { findIndexingChanges } from "./article-seo.ts";
-import { findPageIndexingChanges } from "./page-seo.ts";
+import { findAdatIndexingChanges, findPageIndexingChanges } from "./page-seo.ts";
 
 export type SensitiveChangeItem = {
   category: string;
@@ -149,6 +149,27 @@ export function detectSensitiveChanges(
       label: after.pageSeo[key].canonicalPath,
       before: describe(before),
       after: describe(after),
+    });
+  }
+
+  for (const slug of findAdatIndexingChanges(before, after)) {
+    const prev = before.adatPages.find((a) => a.slug === slug);
+    const next = after.adatPages.find((a) => a.slug === slug);
+    const describe = (a: typeof prev) =>
+      !a
+        ? "(Belum ada)"
+        : [
+            a.showInSearch === false ? "tidak tampil di Google" : "tampil di Google",
+            a.followLinks === false ? "tautan tidak diikuti" : "tautan diikuti",
+            a.canonicalManual
+              ? `kanonis manual ${a.canonicalManual} (keluar sitemap)`
+              : "kanonis otomatis",
+          ].join(", ");
+    changes.push({
+      category: "Indeks Halaman Adat",
+      label: next?.title || slug,
+      before: describe(prev),
+      after: describe(next),
     });
   }
 

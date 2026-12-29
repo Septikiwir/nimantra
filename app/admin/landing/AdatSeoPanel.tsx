@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useToast } from "@/app/Toast";
-import { richResultsTestUrl } from "@/lib/article-seo";
+import { richResultsTestUrl, validateAdatCanonicalManual } from "@/lib/article-seo";
 import { authHeaders } from "@/lib/client-auth";
 import { prepareUploadFile } from "@/lib/client-media";
 import type { AdatPageEntry } from "@/lib/landing-content";
@@ -10,24 +10,30 @@ import { ADAT_DEFAULT_OG_IMAGE, resolveAdatSeo } from "@/lib/page-seo";
 import { SITE_URL } from "@/lib/site-url";
 
 /**
- * Panel Meta & Google halaman adat (Fase 4 PR1), pola Fase 1–2:
+ * Panel Meta & Google halaman adat (Fase 4), pola Fase 1–2:
  * pratinjau WhatsApp dari resolver yang sama dengan metadata publik,
  * penghitung karakter, dan Uji di Google sesudah diterbitkan.
  * Field OG kosong mengikuti meta title/description dan gambar adat
  * bawaan, jadi halaman live tidak berubah sebelum diisi.
+ * PR2 menambah toggle tampil di pencarian + ikuti tautan dan URL
+ * kanonis manual mode lanjutan (satu domain ulemika.id); ketiganya
+ * hanya admin utama, ditegakkan juga di server.
  */
 export default function AdatSeoPanel({
   value,
   baselineValue,
+  canEditIndexing,
   onChange,
 }: {
   value: AdatPageEntry;
   baselineValue: AdatPageEntry | undefined;
+  canEditIndexing: boolean;
   onChange: (next: AdatPageEntry) => void;
 }) {
-  const { showToast, toastNode } = useToast();
+  const { showToast, toastNode, confirmDialog } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [canonicalAdvancedOpen, setCanonicalAdvancedOpen] = useState(false);
   const seo = resolveAdatSeo(value);
   const ogTitle = value.ogTitle ?? "";
   const ogDescription = value.ogDescription ?? "";
@@ -35,6 +41,14 @@ export default function AdatSeoPanel({
   const hasUnpublishedChanges =
     !baselineValue || JSON.stringify(baselineValue) !== JSON.stringify(value);
   const canTestInGoogle = value.published && !hasUnpublishedChanges;
+  const canonicalManual = value.canonicalManual ?? "";
+  const canonicalCheck = validateAdatCanonicalManual(canonicalManual, value.slug);
+  const canonicalError = canonicalCheck.ok ? "" : canonicalCheck.error;
+  // Halaman yang sedang terbit + tampil di pencarian: menyembunyikannya
+  // dari Google wajib konfirmasi eksplisit (dialog branded).
+  const isCurrentlyIndexed =
+    (baselineValue?.published ?? value.published) &&
+    (baselineValue?.showInSearch ?? value.showInSearch) !== false;
   const ogRatioWarning =
     seo.ogImageWidth && seo.ogImageHeight
       ? Math.abs(seo.ogImageWidth / seo.ogImageHeight - 1.91) > 0.35
@@ -215,6 +229,183 @@ export default function AdatSeoPanel({
           Anjuran 1200×630px, minimum 600×315px, rasio sekitar 1.91:1.
           Kosong memakai gambar adat bawaan.
         </span>
+      </div>
+
+
+      {/* Mesin pencari (Fase 4 PR2) */}
+      <div
+        style={{
+          display: "grid",
+          gap: "0.55rem",
+          borderTop: "1px solid var(--color-admin-border)",
+          paddingTop: "0.85rem",
+        }}
+      >
+        <span className="admin-label">Mesin pencari</span>
+        <label
+          style={{
+            display: "flex",
+            gap: "0.6rem",
+            alignItems: "flex-start",
+            cursor: canEditIndexing ? "pointer" : "not-allowed",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={value.showInSearch !== false}
+            disabled={!canEditIndexing}
+            onChange={async (e) => {
+              if (!e.target.checked) {
+                if (
+                  isCurrentlyIndexed &&
+                  !(await confirmDialog(
+                    `Halaman adat "${value.title}" sedang terbit dan tampil di Google. Menyembunyikannya akan mengeluarkannya dari hasil pencarian dan sitemap. Halaman tetap bisa dibuka pengunjung selama diterbitkan. Lanjutkan?`,
+                    { confirmLabel: "Sembunyikan dari Google", danger: true }
+                  ))
+                )
+                  return;
+                onChange({ ...value, showInSearch: false, canonicalManual: "" });
+              } else {
+                onChange({ ...value, showInSearch: true });
+              }
+            }}
+          />
+          <span>
+            <span className="text-xs font-semibold text-[#0b1b3a] block">
+              Boleh tampil di hasil pencarian
+            </span>
+            <span className="admin-helper">
+              Halaman adat ini bisa ditemukan lewat Google dan masuk sitemap.
+              Mematikannya tidak mematikan halaman untuk pengunjung.
+            </span>
+          </span>
+        </label>
+        <label
+          style={{
+            display: "flex",
+            gap: "0.6rem",
+            alignItems: "flex-start",
+            cursor: canEditIndexing ? "pointer" : "not-allowed",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={value.followLinks !== false}
+            disabled={!canEditIndexing}
+            onChange={(e) =>
+              onChange({ ...value, followLinks: e.target.checked })
+            }
+          />
+          <span>
+            <span className="text-xs font-semibold text-[#0b1b3a] block">
+              Boleh mengikuti tautan di halaman
+            </span>
+            <span className="admin-helper">
+              Tautan di dalamnya ikut diperhitungkan mesin pencari.
+            </span>
+          </span>
+        </label>
+        {!canEditIndexing && (
+          <span className="admin-helper">
+            Hanya admin utama yang bisa mengubah pengaturan ini.
+          </span>
+        )}
+        {value.showInSearch === false && (
+          <span
+            className="admin-badge admin-badge-amber"
+            style={{ justifySelf: "start" }}
+          >
+            Tidak tampil di Google · keluar sitemap
+          </span>
+        )}
+        {value.followLinks === false && (
+          <span
+            className="admin-badge admin-badge-amber"
+            style={{ justifySelf: "start" }}
+          >
+            Tautan tidak diikuti
+          </span>
+        )}
+      </div>
+
+      {/* URL kanonis (Fase 4 PR2, mode lanjutan) */}
+      <div
+        style={{
+          display: "grid",
+          gap: "0.55rem",
+          borderTop: "1px solid var(--color-admin-border)",
+          paddingTop: "0.85rem",
+        }}
+      >
+        <span className="admin-label">URL kanonis</span>
+        <code className="admin-helper" style={{ wordBreak: "break-all" }}>
+          {seo.canonicalUrl}
+        </code>
+        <span className="admin-helper">
+          Alamat resmi halaman adat ini di Google. Terisi otomatis dari
+          slug. Domain utama: {SITE_URL} (diatur lewat konfigurasi server).
+        </span>
+        {canEditIndexing && !canonicalAdvancedOpen && !canonicalManual && (
+          <button
+            type="button"
+            className="text-xs font-semibold text-[#0156fc] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+            style={{ justifySelf: "start" }}
+            onClick={() => setCanonicalAdvancedOpen(true)}
+          >
+            Isi alamat lengkap (mode lanjutan)
+          </button>
+        )}
+        {(canonicalAdvancedOpen || canonicalManual) && (
+          <div style={{ display: "grid", gap: "0.45rem" }}>
+            <input
+              className="admin-input"
+              placeholder={`${SITE_URL}/undangan-digital-adat-jawa`}
+              value={canonicalManual}
+              disabled={!canEditIndexing || value.showInSearch === false}
+              aria-label="URL kanonis manual halaman adat"
+              onChange={(e) =>
+                onChange({ ...value, canonicalManual: e.target.value })
+              }
+            />
+            {value.showInSearch === false ? (
+              <span className="admin-helper" style={{ color: "#b45309" }}>
+                Kanonis manual tidak dipakai selama halaman disembunyikan
+                dari pencarian.
+              </span>
+            ) : canonicalError ? (
+              <span className="admin-helper" style={{ color: "#b91c1c" }}>
+                {canonicalError}
+              </span>
+            ) : canonicalManual ? (
+              <span className="admin-helper" style={{ color: "#b45309" }}>
+                Peringatan: halaman adat ini akan dianggap salinan dari
+                alamat tersebut, tidak tampil sendiri di Google, dan keluar
+                dari sitemap. Hanya alamat domain{" "}
+                {SITE_URL.replace(/^https?:\/\//, "")} yang diterima;
+                domain lain ditolak server saat disimpan.
+              </span>
+            ) : (
+              <span className="admin-helper">
+                Hanya alamat lengkap domain{" "}
+                {SITE_URL.replace(/^https?:\/\//, "")} yang diterima;
+                domain lain ditolak server saat disimpan.
+              </span>
+            )}
+            {canEditIndexing && (
+              <button
+                type="button"
+                className="admin-btn admin-btn-ghost"
+                style={{ minHeight: 36, fontSize: "0.78rem", justifySelf: "start" }}
+                onClick={() => {
+                  onChange({ ...value, canonicalManual: "" });
+                  setCanonicalAdvancedOpen(false);
+                }}
+              >
+                Kembalikan ke otomatis
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>

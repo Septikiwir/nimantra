@@ -145,6 +145,30 @@ export function validatePageCanonicalManual(
   return { ok: true, value };
 }
 
+/**
+ * Validasi URL kanonis manual halaman adat (Fase 4 PR2). Pengaman pemilik:
+ * satu domain saja — alamat harus memakai domain utama Ulemika persis
+ * (host SITE_URL); domain lain, termasuk subdomain seperti www, ditolak.
+ * Aturan path mengikuti halaman website: hanya halaman publik, tidak
+ * pernah area privat atau undangan klien. Penolakan ini ditegakkan server
+ * pada API simpan CMS, bukan hanya panel.
+ */
+export function validateAdatCanonicalManual(
+  raw: unknown,
+  adatSlug: string
+): CanonicalValidation {
+  const check = validatePageCanonicalManual(raw, `/${adatSlug}`);
+  if (!check.ok || !check.value) return check;
+  const siteHost = new URL(SITE_URL).hostname.toLowerCase();
+  if (new URL(check.value).hostname.toLowerCase() !== siteHost) {
+    return {
+      ok: false,
+      error: `Alamat kanonis halaman adat hanya boleh memakai domain ${siteHost}; domain lain ditolak server.`,
+    };
+  }
+  return check;
+}
+
 export function articleAutomaticUrl(article: { slug: string }): string {
   return `${SITE_URL}/blog/${article.slug}`;
 }

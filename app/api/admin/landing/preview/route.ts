@@ -6,7 +6,7 @@ import {
   normalizeLandingContent,
 } from "@/lib/landing-content";
 import { indexingChangeError } from "@/lib/article-seo";
-import { pageIndexingChangeError } from "@/lib/page-seo";
+import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
 import { normalizePreviewPath } from "@/lib/landing-versions";
 
 const MAX_BODY_BYTES = 200_000;
@@ -56,6 +56,10 @@ export async function POST(request: Request) {
   }
 
   if (body.content !== undefined) {
+    const canonicalError = adatCanonicalManualError(body.content);
+    if (canonicalError) {
+      return NextResponse.json({ error: canonicalError }, { status: 400 });
+    }
     const normalized = normalizeLandingContent(body.content);
     if (auth.account.role !== "super_admin") {
       const [draftRow, publishedRow] = await Promise.all([
