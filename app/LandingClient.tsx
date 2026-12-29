@@ -173,7 +173,7 @@ export default function LandingClient({ content }: { content: LandingContent }) 
                 </h2>
                 <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
                   Pilih dari 4 kategori gaya dan atur mode Dengan Foto atau Tanpa Foto —
-                  kecuali 2 tema Sinematik Video, semua tema bisa tampil elegan tanpa foto wajah.
+                  kecuali 7 tema Sinematik Video, semua tema bisa tampil elegan tanpa foto wajah.
                 </p>
               </div>
 

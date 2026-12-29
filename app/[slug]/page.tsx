@@ -315,7 +315,7 @@ export default async function AdatLandingPage({
               Jelajahi harga & undangan adat Nusantara lainnya
             </h2>
             <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
-              Bandingkan nuansa budaya lain atau periksa daftar tarif serta 22 contoh tema sebelum memilih.
+              Bandingkan nuansa budaya lain atau periksa daftar tarif serta 27 contoh tema sebelum memilih.
             </p>
             <div className={styles.internalLinkGrid}>
               <Link href="/harga" className={styles.internalLinkCard}>

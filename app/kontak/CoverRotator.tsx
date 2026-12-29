@@ -2,7 +2,7 @@
 
 /**
  * Trio cover hero /kontak yang berganti tiap 3 detik menelusuri semua
- * 22 cover tema katalog asli (public/orbit-covers/<tema>.webp).
+ * 27 cover tema katalog asli (public/orbit-covers/<tema>.webp).
  * Ringan: hanya trio tampil + trio berikutnya (prefetch tersembunyi)
  * yang dimuat, bukan 22 gambar sekaligus; crossfade opacity murni.
  * Berhenti saat tab tersembunyi, hero keluar layar, atau pengguna

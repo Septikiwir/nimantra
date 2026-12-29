@@ -5,7 +5,7 @@ import type { InvitationData, InvitationPayment } from "@/lib/invitation-data";
  * section Fitur Inti homepage.
  *
  * Sengaja modul data kecil terpisah dari `app/CatalogPreview.tsx`:
- * homepage tidak boleh menyeret registri 22 template + font template
+ * homepage tidak boleh menyeret registri 27 template + font template
  * hanya untuk empat kartu fitur (Lighthouse Tahap 1). Nilai di sini
  * harus sama persis dengan hasil `dummyData("sogan-keraton")` dan
  * `dummyData("v1")` di CatalogPreview; invariant test

@@ -22,15 +22,15 @@ import {
   type PlanKey,
 } from "../lib/entitlements.ts";
 
-test("22 template terklasifikasi tier lengkap", () => {
-  assert.equal(TEMPLATES.length, 22);
-  assert.equal(Object.keys(TEMPLATE_TIERS).length, 22);
+test("27 template terklasifikasi tier lengkap", () => {
+  assert.equal(TEMPLATES.length, 27);
+  assert.equal(Object.keys(TEMPLATE_TIERS).length, 27);
   for (const template of TEMPLATES) {
     assert.ok(["standard", "premium", "signature"].includes(templateTier(template.id)));
   }
   const counts = { standard: 0, premium: 0, signature: 0 };
   for (const tier of Object.values(TEMPLATE_TIERS)) counts[tier] += 1;
-  assert.deepEqual(counts, { standard: 2, premium: 15, signature: 5 });
+  assert.deepEqual(counts, { standard: 2, premium: 15, signature: 10 });
   // Tier Standard (Rp 99.000 / Tanpa Foto) khusus template tanpa foto wajah;
   // V1 kini berada di tier Favorit (premium) dan V4 Emerald di signature.
   assert.equal(templateTier("monogram-sakinah"), "standard");

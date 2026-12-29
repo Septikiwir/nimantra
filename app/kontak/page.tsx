@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * isi fitur/langkah/kontak membaca konten CMS yang sama dengan
  * beranda, tanpa klaim yang belum terbukti.
  */
-/** Trio awal hero; rotasi CoverRotator lalu menelusuri semua 22 tema. */
+/** Trio awal hero; rotasi CoverRotator lalu menelusuri semua 27 tema. */
 const COVER_LEAD = ["taman-sage", "sogan-keraton", "editorial-gading"];
 
 const PORTAL_POINTS = [

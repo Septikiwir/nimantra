@@ -67,10 +67,10 @@ const VENDOR_PLAN_SPECS: Record<string, { summary: string; features: string[]; h
     ],
   },
   silver: {
-    summary: "Pilihan favorit vendor: semua 22 tema terbuka plus white-label penuh.",
+    summary: "Pilihan favorit vendor: semua 27 tema terbuka plus white-label penuh.",
     highlighted: true,
     features: [
-      "Semua 22 tema termasuk Premium",
+      "Semua 27 tema termasuk Premium",
       "White-label penuh",
       "10 seat tim · storage 10 GB",
       "Undangan klien aktif 12 bulan",
@@ -80,7 +80,7 @@ const VENDOR_PLAN_SPECS: Record<string, { summary: string; features: string[]; h
   gold: {
     summary: "Skala agensi besar dengan kuota kredit maksimal dan 20 seat tim.",
     features: [
-      "Semua 22 tema termasuk Premium",
+      "Semua 27 tema termasuk Premium",
       "White-label penuh",
       "20 seat tim · storage 20 GB",
       "Undangan klien aktif 12 bulan",

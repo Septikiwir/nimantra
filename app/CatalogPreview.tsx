@@ -51,6 +51,11 @@ const TemplateBeludruBurgundy = dynamic(() => import("@/components/templates/Fin
 const TemplatePastelSeoul = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplatePastelSeoul), { ssr: false });
 const TemplateTamanKaca = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTamanKaca), { ssr: false });
 const TemplateTerakotaRustic = dynamic(() => import("@/components/templates/FinalTemplates").then((m) => m.TemplateTerakotaRustic), { ssr: false });
+const TemplateLengkungKrem = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateLengkungKrem), { ssr: false });
+const TemplateKelabuBokeh = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateKelabuBokeh), { ssr: false });
+const TemplateAtelierZaitun = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateAtelierZaitun), { ssr: false });
+const TemplateGaleriMonokrom = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplateGaleriMonokrom), { ssr: false });
+const TemplatePanggungNoir = dynamic(() => import("@/components/templates/SinematikTemplates").then((m) => m.TemplatePanggungNoir), { ssr: false });
 
 const STAGE_W = 390;
 const STAGE_H = 694;
@@ -566,6 +571,51 @@ const DUMMIES: Record<string, DummySpec> = {
     scene: "clayarch",
     bank: "Mandiri",
   },
+  "lengkung-krem": {
+    bride: { short: "Kirana", full: "Kirana Ayu Lestari, S.Ars.", father: "Bapak H. Bambang Prameswari", mother: "Ibu Hj. Ratna Dewi" },
+    groom: { short: "Arka", full: "Arka Pradana, S.T.", father: "Bapak H. Slamet Aditya", mother: "Ibu Hj. Endang Wahyuni" },
+    daysAhead: 64,
+    locationName: "Galeri Krem",
+    locationCity: "Jakarta",
+    palette: { sky: ["#f7f2ea", "#e4d8c6"], sun: "#d8c3a5", hills: ["#e8dcc8", "#d8c3a5", "#a68b6b"], silhouette: "#2b2118", accent: "#c9a87c" },
+    bank: "BCA",
+  },
+  "kelabu-bokeh": {
+    bride: { short: "Sinta", full: "Sinta Maharani, S.Psi.", father: "Bapak H. Bambang Prameswari", mother: "Ibu Hj. Ratna Dewi" },
+    groom: { short: "Galih", full: "Galih Ramadhan, S.Kom.", father: "Bapak H. Slamet Aditya", mother: "Ibu Hj. Endang Wahyuni" },
+    daysAhead: 58,
+    locationName: "Studio Kelabu",
+    locationCity: "Bandung",
+    palette: { sky: ["#f4f4f2", "#d9d9d9"], sun: "#ffffff", hills: ["#cfcfcf", "#9a9a9a", "#555550"], silhouette: "#1a1a1a", accent: "#8a8a85" },
+    bank: "Mandiri",
+  },
+  "atelier-zaitun": {
+    bride: { short: "Larassati", full: "Larassati Wulandari, S.Sn.", father: "Bapak H. Bambang Prameswari", mother: "Ibu Hj. Ratna Dewi" },
+    groom: { short: "Bimo", full: "Bimo Aditama, S.T.", father: "Bapak H. Slamet Aditya", mother: "Ibu Hj. Endang Wahyuni" },
+    daysAhead: 72,
+    locationName: "Atelier Zaitun",
+    locationCity: "Yogyakarta",
+    palette: { sky: ["#f3efe3", "#c9cdb4"], sun: "#c2a86b", hills: ["#b7bda0", "#9aa483", "#6b7250"], silhouette: "#262b1e", accent: "#c2a86b" },
+    bank: "BNI",
+  },
+  "galeri-monokrom": {
+    bride: { short: "Nadia", full: "Nadia Kirana, S.Ds.", father: "Bapak H. Bambang Prameswari", mother: "Ibu Hj. Ratna Dewi" },
+    groom: { short: "Raka", full: "Raka Prameswara, S.E.", father: "Bapak H. Slamet Aditya", mother: "Ibu Hj. Endang Wahyuni" },
+    daysAhead: 66,
+    locationName: "Galeri Putih",
+    locationCity: "Surabaya",
+    palette: { sky: ["#ffffff", "#fafafa"], sun: "#e8e8e8", hills: ["#e8e8e8", "#c9c9c9", "#6e6e6e"], silhouette: "#111111", accent: "#111111" },
+    bank: "BRI",
+  },
+  "panggung-noir": {
+    bride: { short: "Velia", full: "Velia Anastasia, S.Sn.", father: "Bapak H. Bambang Prameswari", mother: "Ibu Hj. Ratna Dewi" },
+    groom: { short: "Damar", full: "Damar Wicaksono, S.T.", father: "Bapak H. Slamet Aditya", mother: "Ibu Hj. Endang Wahyuni" },
+    daysAhead: 60,
+    locationName: "Panggung Noir",
+    locationCity: "Jakarta",
+    palette: { sky: ["#1e1e1e", "#0a0a0a"], sun: "#c9c9c9", hills: ["#3a3a3a", "#2c2c2c", "#141414"], silhouette: "#ffffff", accent: "#c9c9c9" },
+    bank: "BCA",
+  },
 };
 
 /**
@@ -666,7 +716,7 @@ function dummyData(version: string): InvitationData {
       },
     },
     media: spec.media ?? {
-      // Trek demo publik: tanpa ini 20 template versi baru tidak
+      // Trek demo publik: tanpa ini template versi baru tidak
       // punya musik sama sekali di /demo. Kartu katalog tidak
       // mengunduhnya (audio tidak dirender di preview non-demo).
       music: "/fizah-hanif/music.m4a",
@@ -772,6 +822,16 @@ function renderTemplate(
   <TemplateTamanKaca data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "terakota-rustic" ? (
   <TemplateTerakotaRustic data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
+) : v === "lengkung-krem" ? (
+  <TemplateLengkungKrem data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
+) : v === "kelabu-bokeh" ? (
+  <TemplateKelabuBokeh data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
+) : v === "atelier-zaitun" ? (
+  <TemplateAtelierZaitun data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
+) : v === "galeri-monokrom" ? (
+  <TemplateGaleriMonokrom data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
+) : v === "panggung-noir" ? (
+  <TemplatePanggungNoir data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "editorial-gading" ? (
   <TemplateEditorialGading data={data} slug="demo-contoh" preview demo={demo} previewOpened={opened} onPreviewOpenedChange={onOpenedChange} coverOnly={coverOnly} />
 ) : v === "monogram-sakinah" ? (
@@ -808,7 +868,7 @@ function stripInvitationPhotos(data: InvitationData): InvitationData {
  * Undangan demo publik: dummy katalog (V1/V4 meniru undangan live
  * Fizah & Hanif / raymond-lusi — aset persis live, hanya nama, nomor
  * HP, bank, alamat/lokasi, dan IG yang dummy), mode pratinjau
- * sehingga RSVP/ucapan tidak pernah terkirim. Seluruh 22 template
+ * sehingga RSVP/ucapan tidak pernah terkirim. Seluruh 27 template
  * menampilkan kartu amplop digital / wedding gift dummy fiktif (bank,
  * QRIS, dan alamat pengiriman). Template Tembus Ambang memainkan
  * animasi pembukanya sungguhan di demo; kartu katalog tetap statik-inert.

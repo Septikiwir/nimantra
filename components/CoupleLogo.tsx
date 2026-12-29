@@ -2,7 +2,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { coupleInitials, monogramTheme, resolveLogoMode, type LogoMode } from "@/lib/monogram";
-/** Logo pasangan semua 22 template: Upload menampilkan berkas di slot monogram tema; Otomatis inisial tumpuk tanpa &, tanpa latar, font/warna per tema. */
+/** Logo pasangan semua 27 template: Upload menampilkan berkas di slot monogram tema; Otomatis inisial tumpuk tanpa &, tanpa latar, font/warna per tema. */
 export default function CoupleLogo({logo,mode,groomName,brideName,theme,height=64,color,className,style}:{
   logo?:string; mode?:LogoMode; groomName?:string; brideName?:string; theme:string;
   height?:number|string; color?:string; className?:string; style?:CSSProperties;

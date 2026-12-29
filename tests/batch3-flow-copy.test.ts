@@ -40,7 +40,7 @@ test("batch 3: fitur paket sesuai penamaan Tanpa Foto, Favorit, Premium", () => 
   assert.ok(tanpaFoto.features.includes("Tampil rapi tanpa foto mempelai / prewedding"));
   assert.ok(favorit.features.includes("Pilih 1 dari 17 tema (15 berfoto + 2 tanpa foto)"));
   assert.ok(favorit.features.includes("Galeri 30 foto + cerita cinta kalian"));
-  assert.ok(premium.features.includes("Pilih 1 dari semua 22 tema (termasuk 5 Signature)"));
+  assert.ok(premium.features.includes("Pilih 1 dari semua 27 tema (termasuk 10 Signature)"));
   assert.ok(premium.features.includes("Galeri 50 foto kenangan"));
   assert.ok(premium.features.includes("Video pembuka + 1 video galeri"));
   for (const pkg of [tanpaFoto, favorit, premium]) {

@@ -34,10 +34,10 @@ test("dummy defaults are complete, realistic, and marked for CMS revision", () =
   assert.equal(/\b4\.000\b/.test(text), false);
   assert.equal(/\b4000\b/.test(text), false);
   assert.equal(text.includes("nimara"), false);
-  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 22);
+  assert.equal(DEFAULT_LANDING_CONTENT.templates.length, 27);
   assert.deepEqual(
     DEFAULT_LANDING_CONTENT.templates.map((t) => t.version),
-    ["v1", "v4", "editorial-gading", "monogram-sakinah", "sogan-keraton", "priangan-teduh", "songket-minang", "kamboja-bali", "ulos-danau", "pucuk-melayu", "mihrab-zamrud", "hong-emas", "surat-sepia", "kapel-putih", "angin-samudra", "ilustrasi-berdua", "taman-sage", "noir-sinematik", "beludru-burgundy", "pastel-seoul", "taman-kaca", "terakota-rustic"]
+    ["v1", "v4", "editorial-gading", "monogram-sakinah", "sogan-keraton", "priangan-teduh", "songket-minang", "kamboja-bali", "ulos-danau", "pucuk-melayu", "mihrab-zamrud", "hong-emas", "surat-sepia", "kapel-putih", "angin-samudra", "ilustrasi-berdua", "taman-sage", "noir-sinematik", "beludru-burgundy", "pastel-seoul", "taman-kaca", "terakota-rustic", "lengkung-krem", "kelabu-bokeh", "atelier-zaitun", "galeri-monokrom", "panggung-noir"]
   );
 });
 

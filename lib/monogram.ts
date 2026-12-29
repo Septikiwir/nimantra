@@ -46,6 +46,11 @@ export const MONOGRAM_THEME: Record<string, MonogramTheme> = {
   "taman-kaca": t("Taman Kaca","var(--font-great-vibes, 'Great Vibes'), cursive","#42624c","linear-gradient(135deg,#fff8ee,#d8ead8)"),
   "terakota-rustic": t("Terakota Rustic","var(--font-great-vibes, 'Great Vibes'), cursive","#96482a","linear-gradient(135deg,#f6ebdd,#ecc9ae)"),
   "editorial-gading": t("Editorial Gading","var(--font-italiana, 'Italiana'), Georgia, serif","#3b2f28","linear-gradient(135deg,#faf6ee,#e8dcc4)"),
+  "lengkung-krem": t("Lengkung Krem","var(--font-italiana, 'Italiana'), Georgia, serif","#2b2118","linear-gradient(135deg,#f7f2ea,#e4d8c6)"),
+  "kelabu-bokeh": t("Kelabu Bokeh","var(--font-great-vibes, 'Great Vibes'), cursive","#ffffff","linear-gradient(135deg,#3a3a3a,#111111)"),
+  "atelier-zaitun": t("Atelier Zaitun","'Dream-Avenue', var(--font-cormorant-garamond), Georgia, serif","#3f4632","linear-gradient(135deg,#f3efe3,#c9cdb4)"),
+  "galeri-monokrom": t("Galeri Monokrom","var(--font-cormorant-garamond, 'Cormorant Garamond Variable'), Georgia, serif","#111111","linear-gradient(135deg,#ffffff,#e8e8e8)"),
+  "panggung-noir": t("Panggung Noir","var(--font-alex-brush, 'Alex Brush'), cursive","#ffffff","linear-gradient(135deg,#1e1e1e,#0a0a0a)"),
   "monogram-sakinah": t("Monogram Sakinah","var(--font-italiana, 'Italiana'), Georgia, serif","#20241f","linear-gradient(135deg,#f7f2e9,#dfe8d8)"),
 };
 export function monogramTheme(template?: string): MonogramTheme { return MONOGRAM_THEME[template || ""] || MONOGRAM_THEME.v1; }
