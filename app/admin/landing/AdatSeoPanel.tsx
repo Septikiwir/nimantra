@@ -8,6 +8,7 @@ import { prepareUploadFile } from "@/lib/client-media";
 import type { AdatPageEntry } from "@/lib/landing-content";
 import { ADAT_DEFAULT_OG_IMAGE, resolveAdatSeo } from "@/lib/page-seo";
 import { SITE_URL } from "@/lib/site-url";
+import { evaluateAdatSeoScore } from "@/lib/seo-score";
 
 /**
  * Panel Meta & Google halaman adat (Fase 4), pola Fase 1–2:
@@ -35,6 +36,7 @@ export default function AdatSeoPanel({
   const [uploading, setUploading] = useState(false);
   const [canonicalAdvancedOpen, setCanonicalAdvancedOpen] = useState(false);
   const seo = resolveAdatSeo(value);
+  const audit = evaluateAdatSeoScore(value);
   const ogTitle = value.ogTitle ?? "";
   const ogDescription = value.ogDescription ?? "";
   const ogImage = value.ogImage ?? "";
@@ -120,6 +122,12 @@ export default function AdatSeoPanel({
         <p className="admin-helper" style={{ marginTop: 2 }}>
           Kosongkan bila ingin mengikuti judul dan deskripsi meta halaman
           adat ini. Kata kunci utama halaman mengikuti Focus Keyword di atas.
+        </p>
+        <p className="admin-helper" style={{ marginTop: 6 }}>
+          Skor SEO {audit.score}/100 · {audit.grade}
+          {audit.checks.some((c) => c.status === "gagal")
+            ? ` — ${audit.checks.filter((c) => c.status === "gagal").map((c) => c.tip).join(" ")}`
+            : " — semua cek tahap satu terpenuhi."}
         </p>
       </div>
 

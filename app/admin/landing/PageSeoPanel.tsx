@@ -20,9 +20,9 @@ import { resolvePageSeo } from "@/lib/page-seo";
 import {
   buildBlogNode,
   buildPageJsonLd,
-  evaluatePageSeo,
   type PageJsonLdOptions,
 } from "@/lib/seo-schema";
+import { evaluateFixedPageSeoScore } from "@/lib/seo-score";
 import { SITE_URL } from "@/lib/site-url";
 
 const PAGE_LABELS: Record<SeoPageKey, string> = {
@@ -125,7 +125,10 @@ export default function PageSeoPanel({
   const [uploading, setUploading] = useState(false);
   const [canonicalAdvancedOpen, setCanonicalAdvancedOpen] = useState(false);
   const [jsonPreviewOpen, setJsonPreviewOpen] = useState(false);
-  const audit = evaluatePageSeo(value);
+  const audit = evaluateFixedPageSeoScore(
+    { ...content, pageSeo: { ...content.pageSeo, [pageKey]: value } },
+    pageKey
+  );
   const seo = resolvePageSeo(content, pageKey);
   const jsonLd = buildPageJsonLd(content, pageKey, pageJsonLdOptions(content, pageKey));
   const canonicalCheck = validatePageCanonicalManual(
@@ -316,7 +319,7 @@ export default function PageSeoPanel({
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-xs font-semibold text-[#0b1b3a]">{c.label}</div>
-              <div className="text-[11px] text-admin-text-sub">{c.detail}</div>
+              <div className="text-[11px] text-admin-text-sub">{c.status === "gagal" ? c.tip : `${c.points}/${c.maxPoints} poin · ${c.field}`}</div>
             </div>
           </li>
         ))}

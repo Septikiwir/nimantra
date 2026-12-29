@@ -34,10 +34,8 @@ import {
 import AdatSeoPanel from "./AdatSeoPanel";
 import BlogEditorialStudio from "./BlogEditorialStudio";
 import PageSeoPanel from "./PageSeoPanel";
-import {
-  buildPublicSitemapEntries,
-  evaluatePageSeo,
-} from "@/lib/seo-schema";
+import { buildPublicSitemapEntries } from "@/lib/seo-schema";
+import { evaluateFixedPageSeoScore } from "@/lib/seo-score";
 import {
   detectSensitiveChanges,
   type SensitiveChangeItem,
@@ -1719,7 +1717,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("landing-seo")}
           onToggle={() => toggleSection("landing-seo")}
           title="5. Meta & Google (Beranda)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.landing).score}/100${content.pageSeo.landing.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "landing").score}/100${content.pageSeo.landing.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, Open Graph, serta status indeks beranda utama."
         >
           <PageSeoPanel
@@ -1962,7 +1960,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("katalog-seo")}
           onToggle={() => toggleSection("katalog-seo")}
           title="Meta & Google (Katalog)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.katalog).score}/100${content.pageSeo.katalog.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "katalog").score}/100${content.pageSeo.katalog.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, tampilan saat dibagikan, serta status indeks halaman /katalog."
         >
           <PageSeoPanel
@@ -2141,7 +2139,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("harga-seo")}
           onToggle={() => toggleSection("harga-seo")}
           title="3. Meta & Google (/harga)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.harga).score}/100${content.pageSeo.harga.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "harga").score}/100${content.pageSeo.harga.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, Open Graph, serta status indeks halaman /harga."
         >
           <PageSeoPanel
@@ -2199,7 +2197,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("contoh-seo")}
           onToggle={() => toggleSection("contoh-seo")}
           title="2. Meta & Google (/contoh)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.contoh).score}/100${content.pageSeo.contoh.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "contoh").score}/100${content.pageSeo.contoh.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, Open Graph, serta status indeks halaman /contoh."
         >
           <PageSeoPanel
@@ -2928,7 +2926,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("vendor-seo")}
           onToggle={() => toggleSection("vendor-seo")}
           title="6. Meta & Google (Vendor)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.vendor).score}/100${content.pageSeo.vendor.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "vendor").score}/100${content.pageSeo.vendor.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, dan pratinjau share untuk halaman /vendor."
         >
           <PageSeoPanel
@@ -2987,7 +2985,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("blog-seo")}
           onToggle={() => toggleSection("blog-seo")}
           title="2. Meta & Google (Halaman Daftar Blog)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.blog).score}/100${content.pageSeo.blog.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "blog").score}/100${content.pageSeo.blog.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Pengaturan SEO untuk indeks utama /blog (SEO tiap artikel tetap diatur di dalam masing-masing editor artikel)."
         >
           <PageSeoPanel
@@ -3192,7 +3190,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("about-seo")}
           onToggle={() => toggleSection("about-seo")}
           title="4. Meta & Google (About Us)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.about).score}/100${content.pageSeo.about.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "about").score}/100${content.pageSeo.about.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, dan Open Graph untuk halaman /about-us."
         >
           <PageSeoPanel
@@ -3241,7 +3239,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("contact-seo")}
           onToggle={() => toggleSection("contact-seo")}
           title="Meta & Google (Contact Us)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.contact).score}/100${content.pageSeo.contact.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "contact").score}/100${content.pageSeo.contact.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, dan Open Graph untuk halaman /contact-us."
         >
           <PageSeoPanel
@@ -3264,7 +3262,7 @@ function LandingCmsPageInner() {
           open={isSectionOpen("kontak-seo")}
           onToggle={() => toggleSection("kontak-seo")}
           title="Meta & Google (Kontak Admin)"
-          badge={`SEO ${evaluatePageSeo(content.pageSeo.kontak).score}/100${content.pageSeo.kontak.noIndex ? " · Tidak tampil di Google" : ""}`}
+          badge={`SEO ${evaluateFixedPageSeoScore(content, "kontak").score}/100${content.pageSeo.kontak.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, dan Open Graph untuk landing tautan bio /kontak. Isi halaman mengikuti fitur dan langkah beranda; saluran WhatsApp dan media sosial diatur di tab Kontak & Sosmed."
         >
           <PageSeoPanel

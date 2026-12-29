@@ -404,200 +404,51 @@ export function extractArticleStats(body: string): {
   return { headings, wordCount, readingMinutes };
 }
 
-export type SeoCheckItem = {
-  id: string;
-  label: string;
-  passed: boolean;
-  points: number;
-  maxPoints: number;
-  tip: string;
-};
-
-export type ArticleSeoEvaluation = {
-  score: number;
-  grade: "Sangat Baik" | "Baik" | "Perlu Optimasi";
-  checks: SeoCheckItem[];
-  stats: {
-    wordCount: number;
-    readingMinutes: number;
-    h2Count: number;
-    h3Count: number;
-    internalLinks: number;
-    externalLinks: number;
-    bodyImages: number;
-    hasLists: boolean;
+/**
+ * FAQ yang tampil di isi artikel: bagian bersubjudul FAQ / tanya-jawab,
+ * tiap subjudul kecil adalah pertanyaan dan paragraf sesudahnya jawaban.
+ * Sumber yang sama dipakai JSON-LD FAQPage dan penilai skor SEO, jadi
+ * teks tampil dan schema tidak bisa berpisah.
+ */
+export function extractArticleFaqs(
+  body: string
+): Array<{ category: string; question: string; answer: string }> {
+  const faqs: Array<{ category: string; question: string; answer: string }> = [];
+  let inFaq = false;
+  let current: { question: string; answers: string[] } | null = null;
+  const flush = () => {
+    if (current && current.question && current.answers.length > 0) {
+      faqs.push({
+        category: "FAQ",
+        question: current.question,
+        answer: current.answers.join(" "),
+      });
+    }
+    current = null;
   };
-};
-
-export function evaluateArticleSeo(article: {
-  slug: string;
-  title: string;
-  excerpt: string;
-  body: string;
-  seoTitle?: string;
-  seoDescription?: string;
-  focusKeyword?: string;
-  coverAlt?: string;
-}): ArticleSeoEvaluation {
-  const blocks = parseCmsBlocks(article.body);
-  const { headings, wordCount, readingMinutes } = extractArticleStats(article.body);
-  const h2Count = headings.filter((h) => h.level === 2).length;
-  const h3Count = headings.filter((h) => h.level === 3).length;
-  const hasLists = blocks.some(
-    (b) => b.type === "ul" || b.type === "ol" || b.type === "blockquote"
-  );
-  const bodyImages = blocks.filter((b) => b.type === "image");
-
-  let internalLinks = 0;
-  let externalLinks = 0;
-  for (const block of blocks) {
-    const texts =
-      block.type === "p" || block.type === "blockquote"
-        ? [block.text]
-        : block.type === "ul" || block.type === "ol"
-          ? block.items
-          : [];
-    for (const chunk of texts) {
-      for (const token of parseInlineCms(chunk)) {
-        if (token.type === "link") {
-          if (token.external) externalLinks += 1;
-          else internalLinks += 1;
-        }
-      }
+  for (const block of parseCmsBlocks(body)) {
+    if (block.type === "h2") {
+      flush();
+      inFaq = /\b(faq|tanya[ -]?jawab|pertanyaan yang sering|pertanyaan umum)\b/i.test(
+        block.text
+      );
+      continue;
+    }
+    if (!inFaq) continue;
+    if (block.type === "h3") {
+      flush();
+      current = { question: block.text.trim(), answers: [] };
+    } else if (block.type === "p" && current) {
+      const answer = block.text
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\*([^*]+)\*/g, "$1")
+        .trim();
+      if (answer) current.answers.push(answer);
     }
   }
-
-  const effectiveTitle = (article.seoTitle || article.title).trim();
-  const effectiveDesc = (article.seoDescription || article.excerpt).trim();
-  const keyword = (article.focusKeyword ?? "").trim().toLowerCase();
-  const slugLower = article.slug.trim().toLowerCase();
-  const introText = blocks
-    .filter((b): b is Extract<CmsBlock, { type: "p" }> => b.type === "p")
-    .slice(0, 2)
-    .map((b) => b.text)
-    .join(" ")
-    .toLowerCase();
-
-  const titleLengthOk = effectiveTitle.length >= 35 && effectiveTitle.length <= 68;
-  const descLengthOk = effectiveDesc.length >= 120 && effectiveDesc.length <= 165;
-  const keywordSet = keyword.length >= 3;
-  const keywordTokens = keyword.split(/\s+/).filter(Boolean);
-  const slugTokensMatched =
-    keywordSet &&
-    keywordTokens.every((t) => slugLower.includes(t.replace(/[^a-z0-9]/g, "")));
-
-  const titleHasKeyword =
-    keywordSet && effectiveTitle.toLowerCase().includes(keyword);
-  const introHasKeyword = keywordSet && introText.includes(keyword);
-  const wordPoints = wordCount >= 500 ? 15 : wordCount >= 300 ? 10 : 0;
-  const headingOk = h2Count >= 2;
-  const internalLinkOk = internalLinks >= 1;
-  const mediaAltOk =
-    Boolean((article.coverAlt ?? "").trim()) ||
-    bodyImages.some((img) => img.alt.trim().length >= 5);
-
-  const checks: SeoCheckItem[] = [
-    {
-      id: "title-len",
-      label: `Panjang judul SEO ideal (${effectiveTitle.length}/35–68 karakter)`,
-      passed: titleLengthOk,
-      points: titleLengthOk ? 10 : 0,
-      maxPoints: 10,
-      tip: "Jaga judul tampil di Google antara 35–68 karakter agar tidak terpotong di hasil pencarian.",
-    },
-    {
-      id: "desc-len",
-      label: `Meta description ideal (${effectiveDesc.length}/120–165 karakter)`,
-      passed: descLengthOk,
-      points: descLengthOk ? 10 : 0,
-      maxPoints: 10,
-      tip: "Tulis ringkasan atau Meta Description 120–165 karakter yang mengajak calon pengantin mengklik.",
-    },
-    {
-      id: "kw-title",
-      label: "Kata kunci target ada di judul",
-      passed: titleHasKeyword,
-      points: titleHasKeyword ? 10 : 0,
-      maxPoints: 10,
-      tip: "Isi Focus Keyword lalu pastikan frasa tersebut muncul alami pada judul artikel.",
-    },
-    {
-      id: "kw-slug",
-      label: "Kata kunci muncul di URL slug",
-      passed: slugTokensMatched,
-      points: slugTokensMatched ? 10 : 0,
-      maxPoints: 10,
-      tip: "Sertakan kata kunci pada slug (mis. /blog/panduan-undangan-digital-minimalis).",
-    },
-    {
-      id: "kw-intro",
-      label: "Kata kunci muncul di paragraf pembuka",
-      passed: introHasKeyword,
-      points: introHasKeyword ? 10 : 0,
-      maxPoints: 10,
-      tip: "Sebutkan focus keyword pada paragraf pertama atau kedua sebagai penegasan topik.",
-    },
-    {
-      id: "word-count",
-      label: `Kedalaman artikel (${wordCount} kata · ${wordCount >= 500 ? "optimal >= 500" : wordCount >= 300 ? "cukup, ideal 500+ kata" : "minimal 300 kata"})`,
-      passed: wordCount >= 300,
-      points: wordPoints,
-      maxPoints: 15,
-      tip: "Artikel edukasi 300–500+ kata memberi penjelasan tuntas dan peluang peringkat lebih kuat.",
-    },
-    {
-      id: "headings",
-      label: `Struktur subjudul H2 jelas (${h2Count} subjudul)`,
-      passed: headingOk,
-      points: headingOk ? 10 : 0,
-      maxPoints: 10,
-      tip: "Gunakan minimal 2 baris awalan '## ' untuk membentuk Daftar Isi otomatis dan hierarki baca.",
-    },
-    {
-      id: "scannable",
-      label: "Ada daftar poin, langkah bernomor, atau sorotan",
-      passed: hasLists,
-      points: hasLists ? 10 : 0,
-      maxPoints: 10,
-      tip: "Tambahkan daftar ('- ' atau '1. ') atau sorotan ('> ') agar mudah dipindai pembaca dan Google snippet.",
-    },
-    {
-      id: "internal-links",
-      label: `Tautan internal ke halaman Ulemika (${internalLinks} tautan)`,
-      passed: internalLinkOk,
-      points: internalLinkOk ? 10 : 0,
-      maxPoints: 10,
-      tip: "Sisipkan minimal 1 tautan seperti [lihat katalog tema](/katalog) atau artikel blog terkait.",
-    },
-    {
-      id: "media-alt",
-      label: "Alt text gambar sampul atau foto artikel terisi",
-      passed: mediaAltOk,
-      points: mediaAltOk ? 5 : 0,
-      maxPoints: 5,
-      tip: "Lengkapi alt text pada gambar sampul atau sisipkan foto isi artikel berdeskripsi jelas.",
-    },
-  ];
-
-  const score = checks.reduce((sum, item) => sum + item.points, 0);
-  const grade: ArticleSeoEvaluation["grade"] =
-    score >= 80 ? "Sangat Baik" : score >= 60 ? "Baik" : "Perlu Optimasi";
-
-  return {
-    score,
-    grade,
-    checks,
-    stats: {
-      wordCount,
-      readingMinutes,
-      h2Count,
-      h3Count,
-      internalLinks,
-      externalLinks,
-      bodyImages: bodyImages.length,
-      hasLists,
-    },
-  };
+  flush();
+  return faqs;
 }
 
 export const EDITORIAL_TEMPLATES = [

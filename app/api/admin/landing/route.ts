@@ -13,6 +13,7 @@ import {
 } from "@/lib/article-seo";
 import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
 import { googleAnalyticsIdError } from "@/lib/google-analytics";
+import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
 
 /**
  * CMS storage for the landing page: one JSON document in `landing_content`
@@ -171,6 +172,12 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Gagal menyimpan konten landing" }, { status: 500 });
   }
 
+  // Skor SEO tahap satu dinilai server dari konten yang baru diterbitkan
+  // dan disimpan bersama snapshot versi untuk audit Riwayat Versi.
+  // Skor rendah tidak pernah memblokir publish.
+  const seoScoreAudit = await buildServerSeoScoreAudit(content, body).catch(
+    () => null
+  );
   // Simpan snapshot riwayat versi & bersihkan draf aktif jika tabel Stage 9 sudah terpasang.
   const summary = summarizeLandingChanges(prevContent, content);
   const revInsert = await auth.supabase.from("landing_content_revisions").insert({
@@ -180,7 +187,7 @@ export async function PUT(request: Request) {
     actor_role: auth.account.role,
     action_type: "publish",
     section_summary: summary,
-    snapshot: content,
+    snapshot: seoScoreAudit ? { ...content, seoScoreAudit } : content,
     created_at: now,
   });
   if (!revInsert.error) {
@@ -201,5 +208,6 @@ export async function PUT(request: Request) {
     updatedAt: data.updated_at,
     hasDraft: false,
     revisionSaved: !revInsert.error,
+    seoScoreAudit,
   });
 }

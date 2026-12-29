@@ -8,7 +8,6 @@ import {
   EDITORIAL_TEMPLATES,
   SITE_URL,
   buildCmsImageMarkdown,
-  evaluateArticleSeo,
   formatIndonesianDate,
   parseCmsBlocks,
   parseInlineCms,
@@ -16,6 +15,7 @@ import {
   slugifyArticleTitle,
   toDateInputValue,
 } from "@/lib/blog-seo";
+import { evaluateArticleSeoScore } from "@/lib/seo-score";
 import { authHeaders } from "@/lib/client-auth";
 import { prepareUploadFile } from "@/lib/client-media";
 import {
@@ -421,7 +421,7 @@ export default function BlogEditorialStudio({
   // VIEW 2: FOCUSED EDITORIAL STUDIO (LEFT WRITING + RIGHT SEO RAIL)
   // ════════════════════════════════════════════════════════════════
   if (activeArticle && activeIndex >= 0) {
-    const seo = evaluateArticleSeo(activeArticle);
+    const seo = evaluateArticleSeoScore(activeArticle, activeIndex);
     const tone = scoreTone(seo.score);
     const coverSrc = resolveArticleCover(activeArticle, activeIndex);
     const parsedBlocks = parseCmsBlocks(activeArticle.body);
@@ -455,8 +455,8 @@ export default function BlogEditorialStudio({
       Boolean(baselineArticle) &&
       JSON.stringify({ ...baselineArticle, updatedAt: undefined }) ===
         JSON.stringify({ ...activeArticle, updatedAt: undefined });
-    const failedChecks = seo.checks.filter((c) => !c.passed);
-    const passedChecks = seo.checks.filter((c) => c.passed);
+    const failedChecks = seo.checks.filter((c) => c.status === "gagal");
+    const passedChecks = seo.checks.filter((c) => c.status !== "gagal");
 
     const handleQuickFixCheck = (checkId: string) => {
       if (checkId === "internal-links") {
@@ -465,7 +465,7 @@ export default function BlogEditorialStudio({
         setPhotoPanelOpen(false);
         return;
       }
-      if (checkId === "media-alt") {
+      if (checkId === "gambar-khusus") {
         setRailTab("cover");
         return;
       }
@@ -1131,7 +1131,7 @@ export default function BlogEditorialStudio({
                     { label: "Kata", value: seo.stats.wordCount },
                     { label: "H2", value: seo.stats.h2Count },
                     { label: "Link", value: seo.stats.internalLinks },
-                    { label: "Foto", value: seo.stats.bodyImages },
+                    { label: "FAQ", value: seo.stats.faqCount },
                   ].map((stat) => (
                     <div key={stat.label} className="admin-blog-stat-tile">
                       <span className="admin-blog-stat-val">{stat.value}</span>
@@ -1511,7 +1511,7 @@ export default function BlogEditorialStudio({
                                 check.id === "title-len" ||
                                 check.id === "desc-len" ||
                                 check.id === "internal-links" ||
-                                check.id === "media-alt") && (
+                                check.id === "gambar-khusus") && (
                                 <button
                                   type="button"
                                   className="text-[11px] font-semibold text-[#0156fc] hover:underline bg-transparent border-0 p-0 mt-1 cursor-pointer"
@@ -1519,7 +1519,7 @@ export default function BlogEditorialStudio({
                                 >
                                   {check.id === "internal-links"
                                     ? "Sisipkan tautan →"
-                                    : check.id === "media-alt"
+                                    : check.id === "gambar-khusus"
                                       ? "Atur sampul & alt →"
                                       : "Lengkapi di Meta SEO →"}
                                 </button>
@@ -1833,7 +1833,7 @@ export default function BlogEditorialStudio({
       ) : (
         <div className="admin-blog-list-grid">
           {filteredArticles.map(({ article, idx }) => {
-            const seo = evaluateArticleSeo(article);
+            const seo = evaluateArticleSeoScore(article, idx);
             const tone = scoreTone(seo.score);
             const cover = resolveArticleCover(article, idx);
             const liveReady = Boolean(article.slug) && savedSlugs.has(article.slug);

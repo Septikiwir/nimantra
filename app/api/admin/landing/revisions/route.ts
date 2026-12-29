@@ -10,6 +10,7 @@ import {
   stampArticleUpdatedAt,
 } from "@/lib/article-seo";
 import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
+import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
 
 function isRevisionsTableMissing(message: string) {
   return (
@@ -123,6 +124,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Gagal memulihkan versi konten" }, { status: 500 });
   }
 
+  const seoScoreAudit = await buildServerSeoScoreAudit(restored).catch(
+    () => null
+  );
   await auth.supabase.from("landing_content_revisions").insert({
     landing_id: "main",
     actor_id: auth.account.user_id,
@@ -130,7 +134,7 @@ export async function POST(request: Request) {
     actor_role: auth.account.role,
     action_type: "restore",
     section_summary: `Pulihkan versi ${new Date(targetRow.created_at).toLocaleString("id-ID")} (${targetRow.section_summary || "Snapshot"})`,
-    snapshot: restored,
+    snapshot: seoScoreAudit ? { ...restored, seoScoreAudit } : restored,
     created_at: now,
   });
 
@@ -141,5 +145,6 @@ export async function POST(request: Request) {
     data: restored,
     saved: true,
     updatedAt: now,
+    seoScoreAudit,
   });
 }
