@@ -77,3 +77,28 @@ test("wiring tamu, katalog/demo, admin preview, SQL tier", () => {
     );
   }
 });
+
+test("audit live: treatment foto semua section, bentuk foto beda, kontras tombol, pill demo", () => {
+  const css = read("components/templates/sinematik.module.css");
+  // Grayscale/duotone per tema berlaku ke semua foto section, bukan cover saja.
+  for (const cls of [".bokeh", ".galeri", ".noir"]) {
+    assert.match(css, new RegExp(`\\${cls} \\{ --photo-filter: grayscale`), cls);
+  }
+  for (const sel of [".coverBg img", ".heroMedia video", ".personPhoto img", ".storyPhoto img", ".galleryItem img", ".galleryVideo video", ".lightbox img"]) {
+    assert.ok(css.includes(sel), sel);
+  }
+  assert.match(css, /filter: var\(--photo-filter\)/);
+  // Bentuk foto section berbeda per tema.
+  assert.match(css, /\.lengkung \.personPhoto[^{]*\{[^}]*999px 999px 18px 18px/);
+  assert.match(css, /\.bokeh \.personPhoto \{[^}]*border-radius: 50%/);
+  assert.match(css, /\.atelier \.personPhoto[^{]*\{[^}]*box-shadow: 12px 12px 0/);
+  assert.match(css, /\.galeri \.personPhoto[^{]*\{[^}]*border: 12px solid #fff/);
+  assert.match(css, /\.noir \.personPhoto[^{]*\{[^}]*clip-path: polygon/);
+  // Tombol berlatar pekat, kontras di atas foto.
+  assert.match(css, /\.bokeh \.openBtn \{ background: rgba\(10,10,10,\.68\)/);
+  assert.match(css, /\.noir \.pillBtn \{ background: #fff; color: #0a0a0a/);
+  // Pill demo di kanan atas, tidak menutupi Buka Undangan di bawah.
+  const preview = read("app/CatalogPreview.tsx");
+  assert.match(preview, /data-demo-pill="true"[\s\S]{0,400}top: 12/);
+  assert.doesNotMatch(preview, /data-demo-pill="true"[\s\S]{0,400}bottom: 10/);
+});

@@ -430,7 +430,7 @@ export function SinematikTemplate({
         {variant === "kelabu-bokeh" ? (
           <div className={styles.countdown} role="timer" aria-label="Hitung mundur acara">{countdownCells}</div>
         ) : null}
-        <p className={styles.guestLabel}>Kepada Bapak/Ibu/Saudara/i</p>
+        <p className={styles.guestLabel}>Kepada Yth. Bapak/Ibu/Saudara/i</p>
         <p className={styles.guestName}>{guestName}</p>
         <button type="button" className={styles.openBtn} onClick={handleOpen}>
           Buka Undangan

@@ -920,16 +920,21 @@ export function DemoInvitation({
       {renderTemplate(v, data, opened, handleOpenedChange, true)}
       <div
         role="note"
+        data-demo-pill="true"
         style={{
+          // Audit live 2026-12-29: pill di tengah bawah menutupi tombol
+          // Buka Undangan dan tombol musik. Pindah ke kanan atas panggung
+          // demo (430px), jauh dari tombol dan nama mempelai.
           position: "fixed",
-          left: "50%",
-          transform: "translateX(-50%)",
-          bottom: 10,
+          right: "max(12px, calc(50vw - 203px))",
+          top: 12,
           zIndex: 9999,
           display: "flex",
-          gap: 10,
+          flexWrap: "wrap",
+          columnGap: 8,
+          rowGap: 2,
           alignItems: "center",
-          maxWidth: "calc(100vw - 24px)", whiteSpace: "nowrap",
+          maxWidth: "min(205px, calc(100vw - 24px))",
           padding: "7px 12px",
           borderRadius: 999,
           background: "rgba(1, 57, 168, 0.94)",
@@ -937,14 +942,14 @@ export function DemoInvitation({
           fontSize: 11.5,
           fontWeight: 600,
           boxShadow: "0 10px 30px rgba(1, 40, 120, 0.35)",
-          textAlign: "center",
+          textAlign: "left",
           lineHeight: 1.35,
         }}
       >
         <span>
           {"Contoh · data fiktif · RSVP & ucapan tidak dikirim"}
         </span>
-        <Link href="/katalog" style={{ color: "#ffffff", textDecoration: "underline" }}>
+        <Link href="/katalog" style={{ color: "#ffffff", textDecoration: "underline", marginLeft: 8, flexShrink: 0 }}>
           Katalog
         </Link>
       </div>
