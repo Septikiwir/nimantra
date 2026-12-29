@@ -215,6 +215,7 @@ export function SinematikTemplate({
   const coverPhoto = data.media.openingPhoto || bride.photo || groom.photo || "";
   const heroIsVideo = isVideoUrl(data.media.heroVideo);
   const galleryIsVideo = isVideoUrl(data.media.galleryVideo);
+  const showFixedBg = !preview || demo;
   const carouselPhotos = data.media.gallery.slice(0, 5);
 
   useEffect(() => {
@@ -395,7 +396,12 @@ export function SinematikTemplate({
   ));
 
   const cover = (
-    <section className={styles.cover} aria-label="Sampul undangan">
+    <section
+      className={`${styles.cover} ${opened ? styles.coverOpened : ""}`}
+      aria-label="Sampul undangan"
+      aria-hidden={opened}
+      inert={opened}
+    >
       {variant === "kelabu-bokeh" || variant === "panggung-noir" ? (
         coverPhoto ? (
           <div className={styles.coverBg} aria-hidden="true">
@@ -528,23 +534,32 @@ export function SinematikTemplate({
 
   return (
     <div ref={rootRef} className={`${styles.root} ${VARIANT_CLASS[variant]}`} data-nimantra-template={variant}>
-      {!opened ? cover : null}
+      {cover}
+      {showFixedBg && (heroIsVideo || coverPhoto) ? (
+        <div className={styles.fixedBgVideo} aria-hidden="true">
+          {heroIsVideo ? (
+            <video
+              ref={heroVideoRef}
+              className={styles.fixedBgMedia}
+              src={data.media.heroVideo}
+              muted
+              loop
+              playsInline
+              preload="none"
+              poster={coverPhoto || undefined}
+            />
+          ) : (
+            <Image src={coverPhoto} alt="" fill sizes="430px" style={{ objectFit: "cover" }} />
+          )}
+          <div className={styles.fixedBgOverlay} />
+        </div>
+      ) : null}
       <main className={styles.body} inert={!opened}>
         {/* 1. Hero + countdown */}
         <header className={styles.hero}>
+          {heroIsVideo && showFixedBg ? null : (
           <div className={styles.heroMedia}>
-            {heroIsVideo ? (
-              <video
-                ref={heroVideoRef}
-                className={styles.heroVideo}
-                src={data.media.heroVideo}
-                muted
-                loop
-                playsInline
-                preload="none"
-                poster={coverPhoto || undefined}
-              />
-            ) : variant === "galeri-monokrom" && carouselPhotos.length > 1 ? (
+            {variant === "galeri-monokrom" && carouselPhotos.length > 1 ? (
               <>
                 {carouselPhotos.map((photo, i) => (
                   <div key={photo.src + i} className={`${styles.carouselSlide} ${i === carousel ? styles.carouselActive : ""}`} aria-hidden={i !== carousel}>
@@ -561,8 +576,9 @@ export function SinematikTemplate({
               <Image src={coverPhoto} alt={`Foto ${bride.shortName} dan ${groom.shortName}`} fill sizes="430px" style={{ objectFit: "cover" }} />
             ) : null}
           </div>
+          )}
           <p className={styles.heroLogo}>
-            <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme={variant} height={56} color={variant === "kelabu-bokeh" ? "#1a1a1a" : undefined} />
+            <CoupleLogo logo={data.media.logo} mode={data.media.logoMode} groomName={groom.shortName} brideName={bride.shortName} theme={variant} height={56} color={variant === "kelabu-bokeh" || variant === "atelier-zaitun" || variant === "panggung-noir" ? "#ffffff" : undefined} />
           </p>
           <p className={styles.eyebrow}>{copy.coverEyebrow || "The Wedding Of"}</p>
           <h2 className={styles.heroNames}>{groom.shortName} &amp; {bride.shortName}</h2>

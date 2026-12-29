@@ -311,7 +311,7 @@
 /* Lengkung Krem ~ Mewa: nama renggang di atas, foto arch bingkai hitam tebal di bawah tombol. */
 .lengkung .coverInner { gap: 8px; }
 .lengkung .cover .eyebrow { order: 1; } .lengkung .coverNames { order: 2; font-size: clamp(38px,11cqw,52px); letter-spacing: .14em; }
-.lengkung .coverDate { order: 3; letter-spacing: .22em; text-transform: uppercase; font-size: 14px; }
+.lengkung .cover .coverDate { order: 3; letter-spacing: .22em; text-transform: uppercase; font-size: 14px; }
 .lengkung .cover .guestLabel { order: 4; } .lengkung .cover .guestName { order: 5; font-size: 20px; }
 .lengkung .cover .openBtn { order: 6; } .lengkung .coverPhoto { order: 7; width: min(215px,62cqw); max-height: 30cqh; border: 6px solid #1c1712; border-radius: 999px 999px 22px 22px; box-shadow: none; }
 .lengkung .coverLogo { order: 0; }
@@ -419,3 +419,41 @@
 /* Eyebrow terang hanya di cover foto gelap; section terang tetap gelap. */
 .bokeh .eyebrow, .bokeh .fieldLabel { color: #3d3d3a; }
 .bokeh .cover .eyebrow { color: #f2f2f2; }
+
+/* ---------- Cover center + video latar + animasi buka V1/V4 2026-12-29 ---------- */
+/* Semua cover terpusat seperti contoh: satu sumbu tengah, teks kontras. */
+.cover { position: absolute; top: 0; left: 0; right: 0; z-index: 50; height: 100cqh; min-height: 100cqh; align-items: center; justify-content: center; text-align: center; transition: transform 1s cubic-bezier(.82,.01,.18,1), opacity .8s ease-in-out; will-change: transform; }
+.coverOpened { transform: translateY(-105%); opacity: 0; pointer-events: none; }
+.coverInner, .bokeh .coverInner, .atelier .coverInner { align-items: center; text-align: center; margin-inline: auto; }
+.bokeh .cover, .noir .cover, .atelier .cover { align-items: center; }
+.bokeh .coverLogo, .atelier .coverPhoto { align-self: center; margin-inline: auto; }
+.atelier .coverNames { margin-top: -18px; }
+.noir .guestLabel { margin-top: 12px; }
+.coverNames, .coverDate, .guestLabel, .guestName, .cover .eyebrow { text-align: center; max-width: 100%; }
+.lengkung .cover .eyebrow, .lengkung .guestLabel { color: #5d4630; }
+.lengkung .coverDate, .lengkung .guestName { color: #241a10; }
+.galeri .cover .eyebrow, .galeri .guestLabel { color: #3f3f3f; }
+.galeri .coverDate, .galeri .guestName { color: #111; }
+.atelier .cover { background: linear-gradient(180deg,#87936f,#6f7a58); }
+.atelier .coverNames, .atelier .coverDate, .atelier .guestName { color: #fff; text-shadow: 0 2px 18px rgba(30,36,22,.55); }
+.atelier .cover .eyebrow, .atelier .cover .guestLabel { color: #fff; text-shadow: 0 1px 10px rgba(30,36,22,.6); }
+.bokeh .coverBg::after, .noir .coverBg::after { background: linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.18) 42%,rgba(0,0,0,.78)); }
+.bokeh .coverDate, .bokeh .guestName, .noir .coverDate, .noir .guestName { color: #fff; }
+.bokeh .cover .eyebrow, .noir .cover .eyebrow { color: #fff; }
+
+/* Video latar tetap seperti .fixed-bg-video V1/V4: sudah ada di belakang
+   hero begitu cover meluncur terbuka, berlanjut di belakang isi. */
+.fixedBgVideo { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: min(430px,100%); z-index: 0; pointer-events: none; overflow: hidden; background: #111; }
+.fixedBgMedia, .fixedBgVideo img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; filter: var(--photo-filter); }
+.fixedBgOverlay { position: absolute; inset: 0; background: rgba(0,0,0,.52); animation: fadeIn 2s ease backwards; }
+.lengkung .fixedBgOverlay, .galeri .fixedBgOverlay { background: rgba(247,242,234,.62); }
+.atelier .fixedBgOverlay { background: rgba(63,70,50,.58); }
+.body { position: relative; z-index: 1; background: transparent; }
+.hero, .bokeh .hero, .atelier .hero { align-items: center; text-align: center; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.55); background: transparent; }
+.lengkung .hero, .galeri .hero { color: #1d150d; text-shadow: 0 1px 14px rgba(255,252,246,.85); }
+.hero .eyebrow, .hero .countCell span { color: inherit; }
+.heroNames { color: inherit; }
+.section { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(3px); }
+.closing { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(3px); }
+@media (prefers-reduced-motion: reduce) { .cover { transition: opacity .2s ease; } .coverOpened { transform: none; } }
+.root:has(> .cover:only-child) .cover { position: relative; }
