@@ -201,7 +201,7 @@ test("Fase 2: batas peran halaman dan perubahan sensitif", () => {
 
 test("Fase 2: panel katalog, UI customer, FAQ satu blok, meta privat, demo/adat eksplisit", () => {
   const cms = read("app/admin/landing/page.tsx");
-  assert.equal((cms.match(/<PageSeoPanel/g) ?? []).length, 8);
+  assert.equal((cms.match(/<PageSeoPanel/g) ?? []).length, 9);
   assert.match(cms, /pageKey="katalog"/);
   assert.match(cms, /label="Facebook"/);
   assert.match(cms, /label="YouTube"/);

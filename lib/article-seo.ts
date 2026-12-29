@@ -98,7 +98,7 @@ export function validateCanonicalManual(
 
 
 const PAGE_CANONICAL_OWN_PATHS = new Set([
-  "/", "/katalog", "/vendor", "/blog", "/about-us", "/contact-us", "/harga", "/contoh",
+  "/", "/katalog", "/vendor", "/blog", "/about-us", "/contact-us", "/kontak", "/harga", "/contoh",
 ]);
 
 /**

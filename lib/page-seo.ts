@@ -330,6 +330,7 @@ export const PUBLIC_SEO_ROUTES: PublicSeoRoute[] = [
   { file: "app/blog/page.tsx", pattern: "/blog", source: "pageSeo:blog", resolver: "buildPageMetadata" },
   { file: "app/about-us/page.tsx", pattern: "/about-us", source: "pageSeo:about", resolver: "buildPageMetadata" },
   { file: "app/contact-us/page.tsx", pattern: "/contact-us", source: "pageSeo:contact", resolver: "buildPageMetadata" },
+  { file: "app/kontak/page.tsx", pattern: "/kontak", source: "pageSeo:kontak", resolver: "buildPageMetadata" },
   { file: "app/harga/page.tsx", pattern: "/harga", source: "pageSeo:harga", resolver: "buildPageMetadata" },
   { file: "app/contoh/page.tsx", pattern: "/contoh", source: "pageSeo:contoh", resolver: "buildPageMetadata" },
   { file: "app/[slug]/page.tsx", pattern: "/[slug-adat]", source: "adatPages", resolver: "resolveAdatSeo" },

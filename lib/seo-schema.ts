@@ -400,6 +400,7 @@ export function buildPublicSitemapEntries(
     { key: "vendor", changeFrequency: "monthly", priority: 0.7 },
     { key: "about", changeFrequency: "monthly", priority: 0.65 },
     { key: "contact", changeFrequency: "monthly", priority: 0.65 },
+    { key: "kontak", changeFrequency: "weekly", priority: 0.8 },
   ];
 
   const staticRoutes: PublicSitemapItem[] = [];
