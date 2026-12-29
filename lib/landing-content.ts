@@ -157,6 +157,12 @@ export type AdatPageEntry = {
   metaTitle: string;
   metaDescription: string;
   focusKeyword: string;
+  /** Fase 4: judul saat dibagikan; kosong mengikuti metaTitle. */
+  ogTitle?: string;
+  /** Fase 4: deskripsi saat dibagikan; kosong mengikuti metaDescription. */
+  ogDescription?: string;
+  /** Fase 4: gambar saat dibagikan; kosong memakai gambar adat bawaan. */
+  ogImage?: string;
   directAnswer: string;
   templateId: string;
   invitationSampleTitle: string;
@@ -1064,6 +1070,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       metaDescription:
         "Pesan undangan pernikahan digital Adat Jawa bernuansa sogan keraton klasik, lengkap contoh kalimat undangan, urutan Siraman–Pahargyan, RSVP, & amplop QRIS Rp149.000.",
       focusKeyword: "undangan digital adat jawa",
+      ogTitle: "",
+      ogDescription: "",
+      ogImage: "",
       directAnswer:
         "Undangan digital Adat Jawa Ulemika memadukan motif parang-kawung, palet cokelat sogan hangat, dan ornamen gunungan dalam satu tautan ringan seharga Rp149.000 sekali bayar. Tema unggulan Sogan Keraton siap dicoba langsung baik memakai foto busana beskap-kebaya maupun mode monogram tanpa foto.",
       templateId: "sogan-keraton",
@@ -1121,6 +1130,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       metaDescription:
         "Template undangan pernikahan digital Adat Sunda Priangan Teduh dengan motif mega mendung, contoh teks undangan, istilah Ngeuyeuk Seureuh, dan RSVP Rp149.000.",
       focusKeyword: "undangan digital adat sunda",
+      ogTitle: "",
+      ogDescription: "",
+      ogImage: "",
       directAnswer:
         "Undangan pernikahan digital Adat Sunda Ulemika hadir lewat desain Priangan Teduh yang mengangkat keanggunan batik priangan, aksen siger lembut, dan palet hijau zamrud-gading seharga Rp149.000 sekali bayar. Sudah termasuk penulisan gelar keluarga, peta Google Maps, RSVP online, dan amplop QRIS.",
       templateId: "priangan-teduh",
@@ -1178,6 +1190,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       metaDescription:
         "Buat undangan digital Adat Minang dengan ornamen Rumah Gadang & songket merah-emas, lengkap contoh kata baralek, istilah Malam Bainai, RSVP, & amplop digital Rp149.000.",
       focusKeyword: "undangan digital adat minang",
+      ogTitle: "",
+      ogDescription: "",
+      ogImage: "",
       directAnswer:
         "Undangan digital Adat Minang Ulemika diwakili desain Songket Minang bergaya marun-emas lengkap dengan siluet atap gonjong dan pola tenun tradisional seharga Rp149.000. Mendukung foto busana suntiang maupun mode monogram tanpa foto dengan pengerjaan selesai 1–2 hari kerja.",
       templateId: "songket-minang",
@@ -1235,6 +1250,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       metaDescription:
         "Template undangan pernikahan digital Adat Bali Kamboja Bali bernuansa ukiran pura dan bunga kamboja, lengkap contoh kalimat Om Swastiastu & istilah Pawiwahan Rp149.000.",
       focusKeyword: "undangan digital adat bali",
+      ogTitle: "",
+      ogDescription: "",
+      ogImage: "",
       directAnswer:
         "Undangan pernikahan digital Adat Bali Ulemika menghadirkan tema Kamboja Bali bernuansa krem hangat, detail ukiran khas Bali, serta salam pembuka Om Swastiastu seharga Rp149.000 sekali bayar. Sudah mendukung penyebutan kasta/nama keluarga Bali, penanda jadwal Mepandes/Pawiwahan, dan RSVP online.",
       templateId: "kamboja-bali",
@@ -1292,6 +1310,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       metaDescription:
         "Undangan pernikahan digital Adat Batak bertema Ulos Danau lengkap motif gorga-ulos, contoh kalimat Martumpol hingga Pesta Unjuk, RSVP tamu, & amplop digital Rp149.000.",
       focusKeyword: "undangan digital adat batak",
+      ogTitle: "",
+      ogDescription: "",
+      ogImage: "",
       directAnswer:
         "Undangan pernikahan digital Adat Batak Ulemika menggunakan desain Ulos Danau dengan aksen tenun ulos dan pola gorga berkarakter tegas seharga Rp149.000 sekali bayar. Tepat untuk memuat informasi Martumpol, Pemberkatan Gereja, dan Pesta Unjuk Adat (Sulang-sulang Pahompu) dalam satu tautan rapi.",
       templateId: "ulos-danau",
@@ -1349,6 +1370,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       metaDescription:
         "Desain undangan digital Adat Melayu Pucuk Melayu bernuansa songket kuning-zamrud, contoh kalimat pantun pembuka, istilah Berinai & Tepuk Tepung Tawar Rp149.000.",
       focusKeyword: "undangan digital adat melayu",
+      ogTitle: "",
+      ogDescription: "",
+      ogImage: "",
       directAnswer:
         "Undangan pernikahan digital Adat Melayu Ulemika hadir lewat desain Pucuk Melayu bermotif pucuk rebung dan songket keemasan seharga Rp149.000 sekali bayar. Ideal untuk acara di Sumatera, Kepulauan Riau, Kalimantan Barat, maupun pernikahan bernuansa Melayu dengan foto maupun tanpa foto.",
       templateId: "pucuk-melayu",
@@ -1406,6 +1430,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       metaDescription:
         "Undangan pernikahan digital Adat Tionghoa bertema Hong Emas merah-keemasan dengan simbol Shuang Xi, contoh kalimat Sangjit & Tea Pai, RSVP online Rp149.000.",
       focusKeyword: "undangan digital adat tionghoa",
+      ogTitle: "",
+      ogDescription: "",
+      ogImage: "",
       directAnswer:
         "Undangan digital Adat Tionghoa Ulemika mengusung tema Hong Emas berpalet merah tua dan emas dengan ornamen Shuang Xi (Kebahagiaan Ganda) seharga Rp149.000 sekali bayar. Cocok untuk rangkaian Sangjit, upacara Tea Pai, Pemberkatan, hingga Resepsi Malam dengan RSVP pencatatan meja tamu.",
       templateId: "hong-emas",
@@ -1992,6 +2019,16 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           cleanText(item.metaDescription, fallback.metaDescription, 240) ||
           fallback.metaDescription,
         focusKeyword: cleanText(item.focusKeyword, fallback.focusKeyword, 100),
+        ogTitle: cleanText(item.ogTitle, "", 120),
+        ogDescription: cleanText(item.ogDescription, "", 240),
+        ogImage: (() => {
+          const rawOgImg = cleanText(item.ogImage, "", 500);
+          return !rawOgImg ||
+            (rawOgImg.startsWith("/") && !rawOgImg.startsWith("//")) ||
+            isAllowedCmsImageUrl(rawOgImg)
+            ? rawOgImg
+            : "";
+        })(),
         directAnswer:
           cleanText(item.directAnswer, fallback.directAnswer, MAX_LONG_TEXT) ||
           fallback.directAnswer,
