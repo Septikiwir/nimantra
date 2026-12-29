@@ -76,7 +76,7 @@ test("sidebar admin dikelompokkan rapi dan memuat pintasan langsung per halaman 
 
   assert.deepEqual(
     CMS_PAGES.map((p) => p.id),
-    ["landing", "katalog", "harga", "contoh", "adat", "vendor", "blog", "about", "contact", "umum"]
+    ["landing", "katalog", "harga", "contoh", "adat", "vendor", "blog", "about", "contact", "kontak", "umum"]
   );
   assert.equal(parseCmsPageId("vendor"), "vendor");
   assert.equal(parseCmsPageId("tidak-ada"), "landing");

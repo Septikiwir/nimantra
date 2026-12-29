@@ -34,6 +34,7 @@ const PAGE_LABELS: Record<SeoPageKey, string> = {
   blog: "Blog (/blog)",
   about: "About Us (/about-us)",
   contact: "Contact Us (/contact-us)",
+  kontak: "Kontak Admin (/kontak)",
 };
 
 const BREADCRUMB_LABELS: Record<SeoPageKey, string> = {
@@ -45,6 +46,7 @@ const BREADCRUMB_LABELS: Record<SeoPageKey, string> = {
   blog: "Blog",
   about: "About Us",
   contact: "Contact Us",
+  kontak: "Kontak Admin",
 };
 
 /** Opsi graph yang sama persis dengan halaman publiknya. */
@@ -92,6 +94,8 @@ function pageJsonLdOptions(
       return { breadcrumb, faqs: ABOUT_FAQS };
     case "contact":
       return { breadcrumb, faqs: CONTACT_FAQS };
+    case "kontak":
+      return { breadcrumb, includeProduct: true };
   }
 }
 

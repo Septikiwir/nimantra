@@ -103,6 +103,7 @@ export const SEO_PAGE_KEYS = [
   "blog",
   "about",
   "contact",
+  "kontak",
   "harga",
   "contoh",
 ] as const;
@@ -130,6 +131,7 @@ export const CORE_PAGE_CANONICAL: Record<SeoPageKey, string> = {
   blog: "/blog",
   about: "/about-us",
   contact: "/contact-us",
+  kontak: "/kontak",
   harga: "/harga",
   contoh: "/contoh",
 };
@@ -986,6 +988,20 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       ogTitle: "Hubungi Ulemika — Konsultasi & Pemesanan Undangan",
       ogDescription:
         "Tanyakan tema yang cocok untuk konsep acaramu lewat WhatsApp maupun formulir singkat Ulemika.",
+      ogImage: "/opengraph-image.jpg",
+      noIndex: false,
+      followLinks: true,
+      canonicalManual: "",
+    },
+    kontak: {
+      focusKeyword: "kontak admin ulemika",
+      title: "Kontak Admin Ulemika — Chat WhatsApp & Katalog Tema",
+      description:
+        "Kontak admin Ulemika lewat WhatsApp untuk konsultasi tema dan pemesanan undangan digital, atau lihat katalog 22 tema adat dan modern beserta demonya.",
+      canonicalPath: "/kontak",
+      ogTitle: "Kontak Admin Ulemika — Undangan Digital Siap Dibagikan",
+      ogDescription:
+        "Chat admin untuk konsultasi tema dan pemesanan, atau jelajahi katalog 22 tema undangan digital Ulemika.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
       followLinks: true,

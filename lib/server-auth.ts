@@ -533,6 +533,7 @@ export const RESERVED_SLUGS = new Set([
   "blog",
   "about-us",
   "contact-us",
+  "kontak",
   "api",
   "auth",
   "onboarding",

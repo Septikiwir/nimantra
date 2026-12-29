@@ -8,6 +8,7 @@ export type CmsPageId =
   | "blog"
   | "about"
   | "contact"
+  | "kontak"
   | "umum";
 
 export type CmsPageMeta = {
@@ -92,6 +93,14 @@ export const CMS_PAGES: CmsPageMeta[] = [
     path: "/contact-us",
     description:
       "Judul dan subjudul hero halaman /contact-us. Saluran WhatsApp, email, dan medsos diatur di Kontak & Sosmed.",
+  },
+  {
+    id: "kontak",
+    label: "Kontak Admin",
+    navLabel: "Kontak Admin (/kontak)",
+    path: "/kontak",
+    description:
+      "Landing tautan bio /kontak: arahkan ke chat admin WhatsApp dan katalog. Isi fitur/langkah mengikuti beranda, saluran diatur di Kontak & Sosmed.",
   },
   {
     id: "umum",

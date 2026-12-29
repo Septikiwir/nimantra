@@ -106,6 +106,7 @@ const PAGE_SECTION_KEYS: Partial<Record<CmsPageId, string[]>> = {
   blog: ["blog-header", "blog-articles", "blog-seo"],
   about: ["about-story", "about-values", "about-sections", "about-seo"],
   contact: ["contact-main", "contact-seo"],
+  kontak: ["kontak-seo"],
   umum: ["umum-contact", "umum-seo-teknis"],
 };
 
@@ -909,6 +910,9 @@ function LandingCmsPageInner() {
         { id: "contact-main", label: "Hero Contact Us" },
         { id: "contact-seo", label: "Meta & Google" },
       ];
+    }
+    if (activePage === "kontak") {
+      return [{ id: "kontak-seo", label: "Meta & Google" }];
     }
     if (activePage === "umum") {
       return [
@@ -3248,6 +3252,29 @@ function LandingCmsPageInner() {
             canEditIndexing={canEditIndexing}
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, contact: nextSeo })
+            }
+          />
+        </Section>
+
+        {/* ═══ PAGE: KONTAK ═══ */}
+        <Section
+          id="kontak-seo"
+          show={activePage === "kontak"}
+          collapsible
+          open={isSectionOpen("kontak-seo")}
+          onToggle={() => toggleSection("kontak-seo")}
+          title="Meta & Google (Kontak Admin)"
+          badge={`SEO ${evaluatePageSeo(content.pageSeo.kontak).score}/100${content.pageSeo.kontak.noIndex ? " · Tidak tampil di Google" : ""}`}
+          description="Atur Meta Title, Deskripsi, dan Open Graph untuk landing tautan bio /kontak. Isi halaman mengikuti fitur dan langkah beranda; saluran WhatsApp dan media sosial diatur di tab Kontak & Sosmed."
+        >
+          <PageSeoPanel
+            pageKey="kontak"
+            value={content.pageSeo.kontak}
+            content={content}
+            baselineContent={baseline}
+            canEditIndexing={canEditIndexing}
+            onChange={(nextSeo) =>
+              patch("pageSeo", { ...content.pageSeo, kontak: nextSeo })
             }
           />
         </Section>
