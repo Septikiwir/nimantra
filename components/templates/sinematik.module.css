@@ -302,10 +302,10 @@
 
 /* Lengkung Krem ~ Mewa: nama renggang di atas, foto arch bingkai hitam tebal di bawah tombol. */
 .lengkung .coverInner { gap: 8px; }
-.lengkung .eyebrow { order: 1; } .lengkung .coverNames { order: 2; font-size: clamp(38px,11vw,52px); letter-spacing: .14em; }
+.lengkung .cover .eyebrow { order: 1; } .lengkung .coverNames { order: 2; font-size: clamp(38px,11vw,52px); letter-spacing: .14em; }
 .lengkung .coverDate { order: 3; letter-spacing: .22em; text-transform: uppercase; font-size: 14px; }
-.lengkung .guestLabel { order: 4; } .lengkung .guestName { order: 5; font-size: 20px; }
-.lengkung .openBtn { order: 6; } .lengkung .coverPhoto { order: 7; width: min(215px,62vw); max-height: 30dvh; border: 6px solid #1c1712; border-radius: 999px 999px 22px 22px; box-shadow: none; }
+.lengkung .cover .guestLabel { order: 4; } .lengkung .cover .guestName { order: 5; font-size: 20px; }
+.lengkung .cover .openBtn { order: 6; } .lengkung .coverPhoto { order: 7; width: min(215px,62vw); max-height: 30dvh; border: 6px solid #1c1712; border-radius: 999px 999px 22px 22px; box-shadow: none; }
 .lengkung .coverLogo { order: 0; }
 .lengkung .heroMedia { border: 6px solid #1c1712; }
 .lengkung .panel { background: #f3e9d8; }
@@ -352,3 +352,62 @@
 .bokeh .cover { padding-bottom: 28px; }
 .bokeh .guestLabel { margin-top: 4px; }
 .lengkung .coverPhoto { max-height: 26dvh; }
+
+/* ---------- Audit live 2026-12-29: treatment foto, bentuk section, kontras ---------- */
+/* Satu treatment per tema untuk SEMUA foto/video section (cover, hero,
+   doa, profil, kisah, galeri, lightbox) — sebelumnya hanya cover/hero,
+   sehingga section bawah Kelabu/Galeri/Noir kembali berwarna. Logo,
+   QRIS, dan logo pembayaran tidak ikut difilter. */
+.lengkung { --photo-filter: sepia(.14) saturate(.88) contrast(1.02); }
+.bokeh { --photo-filter: grayscale(1) contrast(1.08) brightness(.97); }
+.atelier { --photo-filter: sepia(.08) saturate(.86) contrast(1.02); }
+.galeri { --photo-filter: grayscale(.94) sepia(.16) contrast(1.05) brightness(1.01); }
+.noir { --photo-filter: grayscale(.88) sepia(.1) brightness(.8) contrast(1.12); }
+.coverBg img, .coverPhoto img, .heroMedia img, .heroMedia video,
+.quoteBg img, .personPhoto img, .storyPhoto img,
+.galleryItem img, .galleryVideo video, .lightbox img {
+  filter: var(--photo-filter);
+}
+.noir .coverBg img { filter: grayscale(.88) sepia(.1) brightness(.42) contrast(1.12); }
+.galeri .heroMedia { filter: none; }
+
+/* Bentuk foto section berbeda per tema, bukan satu radius bersama. */
+.lengkung .personPhoto, .lengkung .storyPhoto { border-radius: 999px 999px 18px 18px; border: 4px solid #1c1712; box-sizing: border-box; }
+.lengkung .galleryItem { border-radius: 999px 999px 10px 10px; }
+.bokeh .personPhoto { width: min(220px, 62vw); aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 0 0 1px var(--line); box-sizing: border-box; }
+.bokeh .storyPhoto { width: 100%; aspect-ratio: 4 / 3; border-radius: 28px; }
+.bokeh .galleryItem { border-radius: 18px; }
+.atelier .personPhoto, .atelier .storyPhoto { border-radius: 2px; border: 8px solid #fbf8ee; box-shadow: 12px 12px 0 rgba(63,70,50,.28); box-sizing: border-box; }
+.atelier .galleryItem { border-radius: 0; }
+.galeri .personPhoto, .galeri .storyPhoto { width: min(300px, 84vw); border-radius: 0; border: 12px solid #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 38px rgba(0,0,0,.1); box-sizing: border-box; }
+.galeri .galleryGrid { gap: 10px; }
+.galeri .galleryItem { border-radius: 0; border: 6px solid #fff; box-shadow: 0 0 0 1px var(--line); box-sizing: border-box; }
+.noir .personPhoto, .noir .storyPhoto { width: 100%; aspect-ratio: 4 / 5; border: none; border-radius: 0; clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%); }
+.noir .galleryItem { border-radius: 0; }
+.noir .panel { background: rgba(20,20,20,.88); border-color: #3a3a3a; }
+
+/* Kontras tombol: latar pekat di semua tema, tidak transparan di atas foto. */
+.openBtn { box-shadow: 0 10px 26px rgba(0,0,0,.22); }
+.lengkung .openBtn { background: #c9ab84; color: #21180f; border-color: #8a6f4d; }
+.bokeh .openBtn { background: rgba(10,10,10,.68); color: #fff; border-color: #fff; }
+.atelier .openBtn { background: #33402a; color: #fbf8ee; }
+.galeri .openBtn { background: #111; color: #fff; border-color: #111; }
+.noir .openBtn { background: #fff; color: #0a0a0a; border-color: #fff; }
+.lengkung .pillBtn { background: #2b2118; color: #fff7ea; border-color: transparent; }
+.bokeh .pillBtn { background: #1a1a1a; color: #fff; border-color: transparent; }
+.atelier .pillBtn { background: #33402a; color: #fbf8ee; }
+.galeri .pillBtn { background: #111; color: #fff; }
+.noir .pillBtn { background: #fff; color: #0a0a0a; border-color: transparent; }
+.bokeh .musicBtn { background: #1a1a1a; color: #fff; border-color: #fff; }
+.noir .musicBtn { background: #fff; color: #0a0a0a; border-color: #fff; }
+.lengkung .eyebrow, .lengkung .fieldLabel { color: #7a5f3d; }
+.atelier .eyebrow, .atelier .fieldLabel, .atelier .sectionNumber { color: #465236; }
+.atelier .cover .eyebrow, .atelier .hero .eyebrow { color: #f4f6e8; }
+.galeri .eyebrow, .galeri .fieldLabel { color: #3d3d3d; }
+.noir .eyebrow, .noir .fieldLabel { color: #d8d8d8; }
+.bokeh .guestLabel, .noir .guestLabel { color: #f2f2f2; }
+.bokeh .countCell span, .noir .countCell span { color: #e6e6e6; }
+.noir .heroMedia { filter: none; }
+/* Eyebrow terang hanya di cover foto gelap; section terang tetap gelap. */
+.bokeh .eyebrow, .bokeh .fieldLabel { color: #3d3d3a; }
+.bokeh .cover .eyebrow { color: #f2f2f2; }
