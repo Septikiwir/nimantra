@@ -1,7 +1,12 @@
 /* Lima template Sinematik Video: satu struktur V1/V4, lima kulit.
    Token per plan-5-tema-gaya-referensi-v1v4.md. Animasi hanya
    transform/opacity, tanpa animation-fill-mode both pada leluhur
-   elemen fixed. */
+   elemen fixed.
+   Satuan cqh/cqw, bukan dvh/vw: di kartu katalog dan pratinjau admin
+   cover harus mengisi stage ponsel (390x694), bukan viewport browser
+   — dengan dvh nama/tombol jatuh di luar kartu pada layar desktop
+   tinggi. Tanpa container (tamu/demo) cqh/cqw jatuh ke ukuran
+   viewport kecil, perilaku sama seperti dvh/vw di ponsel. */
 
 .root {
   --bg: #f7f2ea;
@@ -73,7 +78,7 @@
 /* ---------- Cover ---------- */
 .cover {
   position: relative;
-  min-height: 100dvh;
+  min-height: 100cqh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -102,7 +107,7 @@
 @keyframes bokehRise {
   from { transform: translateY(0); opacity: 0; }
   15% { opacity: 0.45; }
-  to { transform: translateY(-110dvh); opacity: 0; }
+  to { transform: translateY(-110cqh); opacity: 0; }
 }
 .giantAmp {
   position: absolute; inset: 0; display: grid; place-items: center;
@@ -117,6 +122,9 @@
 }
 .bokeh .coverInner, .atelier .coverInner { align-items: flex-start; }
 .bokeh .cover, .noir .cover { color: #fff; text-shadow: 0 1px 14px rgba(0,0,0,0.55); }
+/* Nama adalah h1: aturan h1 landing mengalahkan warisan warna cover
+   di kartu katalog, jadi tegaskan putih agar tidak gelap di atas foto. */
+.bokeh .coverNames, .noir .coverNames { color: #fff; }
 .bokeh .eyebrow, .noir .eyebrow { color: #e8e8e8; }
 .coverLogo, .heroLogo, .closingLogo { margin: 0; line-height: 0; }
 .eyebrow {
@@ -124,24 +132,24 @@
   letter-spacing: 0.32em; text-transform: uppercase; color: var(--accent);
 }
 .coverPhoto {
-  position: relative; width: min(230px, 66vw); aspect-ratio: 3 / 4; max-height: 34dvh;
+  position: relative; width: min(230px, 66cqw); aspect-ratio: 3 / 4; max-height: 34cqh;
   border-radius: var(--photo-radius); overflow: hidden;
   animation: coverReveal 1100ms cubic-bezier(.22,1,.36,1) backwards;
 }
 .lengkung .coverPhoto { box-shadow: 0 0 0 1px var(--accent-soft), 10px 10px 0 0 var(--bg), 10px 10px 0 1px var(--accent-soft); }
-.galeri .coverPhoto { border: 10px solid #fff; box-shadow: 0 0 0 1px var(--line); width: min(240px, 68vw); box-sizing: border-box; }
-.atelier .coverPhoto { width: min(260px, 72vw); margin-left: auto; }
+.galeri .coverPhoto { border: 10px solid #fff; box-shadow: 0 0 0 1px var(--line); width: min(240px, 68cqw); box-sizing: border-box; }
+.atelier .coverPhoto { width: min(260px, 72cqw); margin-left: auto; }
 @keyframes coverReveal {
   from { opacity: 0; transform: translateY(28px); clip-path: inset(18% 0 0 0); }
   to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
 }
 .coverNames, .heroNames {
   margin: 0; font-family: var(--font-display); font-weight: 400;
-  font-size: clamp(34px, 10.5vw, 48px); line-height: 1.08; overflow-wrap: anywhere;
+  font-size: clamp(34px, 10.5cqw, 48px); line-height: 1.08; overflow-wrap: anywhere;
 }
 .lengkung .coverNames, .atelier .coverNames { text-transform: uppercase; letter-spacing: 0.06em; }
-.bokeh .coverNames { font-size: clamp(56px, 17vw, 76px); }
-.noir .coverNames { font-size: clamp(54px, 16vw, 72px); animation: blurSharp 1400ms cubic-bezier(.22,1,.36,1) backwards; }
+.bokeh .coverNames { font-size: clamp(56px, 17cqw, 76px); }
+.noir .coverNames { font-size: clamp(54px, 16cqw, 72px); animation: blurSharp 1400ms cubic-bezier(.22,1,.36,1) backwards; }
 .galeri .coverNames { font-style: italic; }
 @keyframes blurSharp { from { opacity: 0; filter: blur(14px); } to { opacity: 1; filter: blur(0); } }
 .coverAmp { font-style: italic; color: var(--accent); }
@@ -164,16 +172,16 @@
 /* ---------- Body ---------- */
 .body { position: relative; background: var(--bg); color: var(--ink); }
 .hero {
-  min-height: 100dvh; display: flex; flex-direction: column;
+  min-height: 100cqh; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 16px;
   text-align: var(--align); padding: 48px 28px; box-sizing: border-box;
 }
 .bokeh .hero, .atelier .hero { align-items: flex-start; }
 .heroMedia {
-  position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 58dvh;
+  position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 58cqh;
   border-radius: var(--photo-radius); overflow: hidden; background: var(--accent-soft);
 }
-.bokeh .heroMedia { border-radius: 0; width: calc(100% + 56px); margin: -48px -28px 0; aspect-ratio: auto; height: 62dvh; max-height: none; }
+.bokeh .heroMedia { border-radius: 0; width: calc(100% + 56px); margin: -48px -28px 0; aspect-ratio: auto; height: 62cqh; max-height: none; }
 .bokeh .heroMedia img, .bokeh .personPhoto img, .bokeh .storyPhoto img, .bokeh .galleryItem img { filter: grayscale(1) contrast(1.05); }
 .noir .heroMedia { clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%); border-radius: 0; }
 .galeri .heroMedia { border: 12px solid #fff; box-shadow: 0 0 0 1px var(--line); box-sizing: border-box; }
@@ -202,8 +210,8 @@
 .sectionHead { display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .atelier .sectionHead { align-items: flex-start; }
 .sectionNumber { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--accent); padding-bottom: 8px; }
-.sectionTitle { margin: 0; font-family: var(--font-heading); font-size: clamp(34px, 10vw, 44px); font-weight: 500; line-height: 1.1; }
-.atelier .sectionTitle { text-transform: uppercase; font-size: clamp(40px, 12vw, 56px); }
+.sectionTitle { margin: 0; font-family: var(--font-heading); font-size: clamp(34px, 10cqw, 44px); font-weight: 500; line-height: 1.1; }
+.atelier .sectionTitle { text-transform: uppercase; font-size: clamp(40px, 12cqw, 56px); }
 .galeri .sectionTitle { font-style: italic; }
 .ornament { color: var(--accent); width: 120px; height: 36px; }
 .panel {
@@ -217,7 +225,7 @@
 .greeting { margin: 0; font-family: var(--font-heading); font-size: 26px; font-style: italic; }
 .quoteBg { position: absolute; inset: 0; opacity: 0.16; }
 .quoteText { position: relative; margin: 0; font-family: var(--font-heading); font-size: 21px; font-style: italic; line-height: 1.65; }
-.personPhoto, .storyPhoto { position: relative; width: min(250px, 74vw); aspect-ratio: 3 / 4; border-radius: var(--photo-radius); overflow: hidden; }
+.personPhoto, .storyPhoto { position: relative; width: min(250px, 74cqw); aspect-ratio: 3 / 4; border-radius: var(--photo-radius); overflow: hidden; }
 .atelier .personPhoto, .atelier .storyPhoto { width: 82%; }
 .galeri .personPhoto { border: 10px solid #fff; box-shadow: 0 0 0 1px var(--line); box-sizing: border-box; }
 .noir .personPhoto { border: 1px solid var(--accent); }
@@ -264,7 +272,7 @@
 .noir .wishCard { border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
 .wishName { margin: 0 0 6px; font-family: var(--font-heading); font-size: 19px; font-weight: 600; }
 .closing {
-  min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100cqh; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 18px; text-align: center; padding: 56px 28px; box-sizing: border-box;
 }
 .musicBtn {
@@ -275,7 +283,7 @@
 .lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.92); }
 .lightboxClose { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid #fff; background: transparent; color: #fff; font-size: 24px; cursor: pointer; z-index: 1; }
 .toast {
-  position: fixed; top: 18px; right: 18px; z-index: 90; max-width: min(340px, calc(100vw - 36px));
+  position: fixed; top: 18px; right: 18px; z-index: 90; max-width: min(340px, calc(100cqw - 36px));
   background: #f7f5f2; color: #021d55; border-left: 4px solid #0156fc; border-radius: 12px;
   padding: 14px 16px; font-size: 14px; box-shadow: 0 12px 32px rgba(2,29,85,0.22);
 }
@@ -302,17 +310,17 @@
 
 /* Lengkung Krem ~ Mewa: nama renggang di atas, foto arch bingkai hitam tebal di bawah tombol. */
 .lengkung .coverInner { gap: 8px; }
-.lengkung .cover .eyebrow { order: 1; } .lengkung .coverNames { order: 2; font-size: clamp(38px,11vw,52px); letter-spacing: .14em; }
+.lengkung .cover .eyebrow { order: 1; } .lengkung .coverNames { order: 2; font-size: clamp(38px,11cqw,52px); letter-spacing: .14em; }
 .lengkung .coverDate { order: 3; letter-spacing: .22em; text-transform: uppercase; font-size: 14px; }
 .lengkung .cover .guestLabel { order: 4; } .lengkung .cover .guestName { order: 5; font-size: 20px; }
-.lengkung .cover .openBtn { order: 6; } .lengkung .coverPhoto { order: 7; width: min(215px,62vw); max-height: 30dvh; border: 6px solid #1c1712; border-radius: 999px 999px 22px 22px; box-shadow: none; }
+.lengkung .cover .openBtn { order: 6; } .lengkung .coverPhoto { order: 7; width: min(215px,62cqw); max-height: 30cqh; border: 6px solid #1c1712; border-radius: 999px 999px 22px 22px; box-shadow: none; }
 .lengkung .coverLogo { order: 0; }
 .lengkung .heroMedia { border: 6px solid #1c1712; }
 .lengkung .panel { background: #f3e9d8; }
 
 /* Kelabu Bokeh ~ Sage: script raksasa kiri-bawah, bokeh jelas, countdown ramping. */
 .bokeh .cover { align-items: flex-end; padding-bottom: 44px; }
-.bokeh .coverNames { font-size: clamp(64px,19vw,88px); line-height: .95; }
+.bokeh .coverNames { font-size: clamp(64px,19cqw,88px); line-height: .95; }
 .bokeh .coverLogo { align-self: flex-start; }
 .bokeh .countdown { gap: 16px; } .bokeh .countCell strong { font-size: 26px; }
 .bokeh .bokehField span { background: rgba(255,255,255,.75); }
@@ -322,8 +330,8 @@
 /* Atelier Zaitun ~ Luxy: bidang sage, nama kapital raksasa menimpa foto. */
 .atelier .cover { background: #9aa483; color: #fbf8ee; }
 .atelier .cover .eyebrow, .atelier .cover .guestLabel { color: #eef0e2; }
-.atelier .coverPhoto { width: min(300px,80vw); max-height: 40dvh; border: 10px solid #fbf8ee; box-shadow: 0 18px 40px rgba(38,43,30,.28); }
-.atelier .coverNames { font-size: clamp(48px,14vw,68px); line-height: .92; margin-top: -34px; position: relative; z-index: 2; text-shadow: 0 2px 18px rgba(38,43,30,.35); }
+.atelier .coverPhoto { width: min(300px,80cqw); max-height: 40cqh; border: 10px solid #fbf8ee; box-shadow: 0 18px 40px rgba(38,43,30,.28); }
+.atelier .coverNames { font-size: clamp(48px,14cqw,68px); line-height: .92; margin-top: -34px; position: relative; z-index: 2; text-shadow: 0 2px 18px rgba(38,43,30,.35); }
 .atelier .openBtn { background: #3f4632; color: #fbf8ee; border-color: transparent; }
 .atelier .hero { background: #9aa483; color: #fbf8ee; }
 .atelier .hero .eyebrow, .atelier .hero .countCell span { color: #eef0e2; }
@@ -331,8 +339,8 @@
 .atelier .sectionTitle { letter-spacing: .02em; }
 
 /* Galeri Monokrom ~ Megan: whitespace, foto besar, tanggal italic tipografi. */
-.galeri .coverPhoto { width: min(285px,76vw); max-height: 42dvh; }
-.galeri .coverNames { font-size: clamp(44px,13vw,60px); }
+.galeri .coverPhoto { width: min(285px,76cqw); max-height: 42cqh; }
+.galeri .coverNames { font-size: clamp(44px,13cqw,60px); }
 .galeri .coverDate { font-size: 26px; }
 .galeri .heroMedia { filter: saturate(.55); }
 .galeri .storyDate { font-size: 40px; color: #b9b9b9; margin-top: -28px; position: relative; z-index: 2; }
@@ -343,15 +351,15 @@
 .noir .giantAmp { color: rgba(255,255,255,.13); font-size: 520px; }
 .noir .cover { align-items: flex-start; padding-top: 64px; }
 .noir .cover::after { content:""; position:absolute; left:0; right:0; bottom:0; height:54px; background:#0a0a0a; clip-path: polygon(0 100%,100% 0,100% 100%); }
-.noir .coverNames { font-size: clamp(62px,18vw,84px); line-height:.95; }
-.noir .guestLabel { margin-top: 18dvh; }
-.noir .heroMedia { filter: brightness(.82) saturate(.7); width: calc(100% + 56px); margin: -48px -28px 0; max-height: 62dvh; }
+.noir .coverNames { font-size: clamp(62px,18cqw,84px); line-height:.95; }
+.noir .guestLabel { margin-top: 18cqh; }
+.noir .heroMedia { filter: brightness(.82) saturate(.7); width: calc(100% + 56px); margin: -48px -28px 0; max-height: 62cqh; }
 .noir .section { background: linear-gradient(180deg,#0a0a0a,#141414); }
 .atelier .coverPhoto { z-index: 0; }
 .atelier .coverNames { z-index: 3; margin-top: -22px; }
 .bokeh .cover { padding-bottom: 28px; }
 .bokeh .guestLabel { margin-top: 4px; }
-.lengkung .coverPhoto { max-height: 26dvh; }
+.lengkung .coverPhoto { max-height: 26cqh; }
 
 /* ---------- Audit live 2026-12-29: treatment foto, bentuk section, kontras ---------- */
 /* Satu treatment per tema untuk SEMUA foto/video section (cover, hero,
@@ -374,12 +382,12 @@
 /* Bentuk foto section berbeda per tema, bukan satu radius bersama. */
 .lengkung .personPhoto, .lengkung .storyPhoto { border-radius: 999px 999px 18px 18px; border: 4px solid #1c1712; box-sizing: border-box; }
 .lengkung .galleryItem { border-radius: 999px 999px 10px 10px; }
-.bokeh .personPhoto { width: min(220px, 62vw); aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 0 0 1px var(--line); box-sizing: border-box; }
+.bokeh .personPhoto { width: min(220px, 62cqw); aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 0 0 1px var(--line); box-sizing: border-box; }
 .bokeh .storyPhoto { width: 100%; aspect-ratio: 4 / 3; border-radius: 28px; }
 .bokeh .galleryItem { border-radius: 18px; }
 .atelier .personPhoto, .atelier .storyPhoto { border-radius: 2px; border: 8px solid #fbf8ee; box-shadow: 12px 12px 0 rgba(63,70,50,.28); box-sizing: border-box; }
 .atelier .galleryItem { border-radius: 0; }
-.galeri .personPhoto, .galeri .storyPhoto { width: min(300px, 84vw); border-radius: 0; border: 12px solid #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 38px rgba(0,0,0,.1); box-sizing: border-box; }
+.galeri .personPhoto, .galeri .storyPhoto { width: min(300px, 84cqw); border-radius: 0; border: 12px solid #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 38px rgba(0,0,0,.1); box-sizing: border-box; }
 .galeri .galleryGrid { gap: 10px; }
 .galeri .galleryItem { border-radius: 0; border: 6px solid #fff; box-shadow: 0 0 0 1px var(--line); box-sizing: border-box; }
 .noir .personPhoto, .noir .storyPhoto { width: 100%; aspect-ratio: 4 / 5; border: none; border-radius: 0; clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%); }

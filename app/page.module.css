@@ -2217,6 +2217,10 @@
   left: 0;
   transform-origin: top left;
   overflow: hidden;
+  /* Stage 390x694 adalah container: template yang memakai cqh/cqw
+     (5 tema Sinematik Video) mengukur cover dari kartu ini, bukan
+     viewport browser, sehingga nama dan tombol tidak terpotong. */
+  container-type: size;
 }
 
 /* Cover V1/V4 (template lama) memakai .opening-screen fixed dengan
@@ -2288,6 +2292,8 @@
   padding: 16px;
   text-align: center;
   gap: 8px;
+  /* Rangka ponsel navy: teks skeleton harus terang, bukan navy di navy. */
+  color: #fff;
 }
 
 .catalogSkeletonNames {
