@@ -8,6 +8,7 @@ import {
 import { indexingChangeError } from "@/lib/article-seo";
 import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
 import { googleAnalyticsIdError } from "@/lib/google-analytics";
+import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
 
 const MAX_BODY_BYTES = 200_000;
 
@@ -101,11 +102,16 @@ export async function PUT(request: Request) {
     }
   }
   const now = new Date().toISOString();
+  // Penilaian yang sama dengan publish, disimpan bersama draf;
+  // normalisasi saat baca membuangnya dari konten tampil.
+  const seoScoreAudit = await buildServerSeoScoreAudit(content, body).catch(
+    () => null
+  );
   const { data, error } = await auth.supabase
     .from("landing_content_drafts")
     .upsert({
       id: "main",
-      content,
+      content: seoScoreAudit ? { ...content, seoScoreAudit } : content,
       updated_at: now,
       updated_by_id: auth.account.user_id,
       updated_by_email: auth.account.email,
@@ -135,6 +141,7 @@ export async function PUT(request: Request) {
     data: content,
     updatedAt: data?.updated_at ?? now,
     updatedByEmail: auth.account.email,
+    seoScoreAudit,
   });
 }
 

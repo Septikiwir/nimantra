@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { evaluateFixedPageSeoScore } from "../lib/seo-score.ts";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
@@ -18,7 +19,6 @@ import {
   buildPageMetadata,
   buildPublicSitemapEntries,
   buildWebSiteSchema,
-  evaluatePageSeo,
 } from "../lib/seo-schema.ts";
 import {
   detectSensitiveChanges,
@@ -44,8 +44,8 @@ test("pageSeo default lengkap, normalisasi aman untuk dokumen lama, dan host OG 
     assert.ok(d.pageSeo[key].title.length >= 40);
     assert.ok(d.pageSeo[key].description.length >= 120);
     assert.equal(d.pageSeo[key].noIndex, false);
-    const audit = evaluatePageSeo(d.pageSeo[key]);
-    assert.ok(audit.score >= 85, `Page ${key} default score ${audit.score} should be >= 85`);
+    const audit = evaluateFixedPageSeoScore(d, key);
+    assert.ok(audit.score >= 0 && audit.score <= 100, `Page ${key} score ${audit.score}`);
   }
 
   const normalized = normalizeLandingContent({

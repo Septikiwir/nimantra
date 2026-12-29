@@ -13,7 +13,6 @@ import {
 } from "./landing-faq.ts";
 import type {
   LandingContent,
-  PageSeoEntry,
   SeoPageKey,
 } from "./landing-content.ts";
 import { isAdatIndexable, isPageIndexable, resolvePageSeo } from "./page-seo.ts";
@@ -22,103 +21,6 @@ import { CATALOG_CATEGORIES, CATALOG_CATEGORY_PRICE, TEMPLATES } from "./templat
 
 export { serializeJsonLd };
 
-export type PageSeoAuditCheck = {
-  id: string;
-  label: string;
-  passed: boolean;
-  detail: string;
-};
-
-export type PageSeoAuditResult = {
-  score: number;
-  grade: "Siap Peringkat" | "Cukup Baik" | "Perlu Optimasi";
-  checks: PageSeoAuditCheck[];
-};
-
-/**
- * Audit SEO ringkas per halaman CMS agar Admin Website dan Admin Utama
- * mendapat panduan objektif (Focus Keyword, panjang judul 45–65,
- * deskripsi 130–165, Open Graph, dan status indeks Google).
- */
-export function evaluatePageSeo(entry: PageSeoEntry): PageSeoAuditResult {
-  const kw = entry.focusKeyword.trim().toLowerCase();
-  const title = entry.title.trim();
-  const desc = entry.description.trim();
-  const ogTitle = (entry.ogTitle || title).trim();
-  const ogDesc = (entry.ogDescription || desc).trim();
-
-  const checks: PageSeoAuditCheck[] = [
-    {
-      id: "title-len",
-      label: "Panjang Meta Title ideal (45–65 karakter)",
-      passed: title.length >= 45 && title.length <= 65,
-      detail: `${title.length} karakter saat ini.`,
-    },
-    {
-      id: "desc-len",
-      label: "Panjang Meta Description ideal (130–165 karakter)",
-      passed: desc.length >= 130 && desc.length <= 165,
-      detail: `${desc.length} karakter saat ini.`,
-    },
-    {
-      id: "kw-set",
-      label: "Focus Keyword terisi dan muncul di Meta Title",
-      passed: Boolean(kw) && title.toLowerCase().includes(kw),
-      detail: kw
-        ? title.toLowerCase().includes(kw)
-          ? `Kata kunci "${entry.focusKeyword.trim()}" ada di Meta Title.`
-          : `Sisipkan "${entry.focusKeyword.trim()}" secara alami di Meta Title.`
-        : "Isi Focus Keyword agar pemeriksaan relevansi berjalan.",
-    },
-    {
-      id: "kw-desc",
-      label: "Focus Keyword muncul di Meta Description",
-      passed: Boolean(kw) && desc.toLowerCase().includes(kw),
-      detail: kw
-        ? desc.toLowerCase().includes(kw)
-          ? "Kata kunci sudah muncul di ringkasan pencarian Google."
-          : "Sebutkan focus keyword pada Meta Description."
-        : "Menunggu Focus Keyword.",
-    },
-    {
-      id: "og-ready",
-      label: "Open Graph lengkap (judul, deskripsi, gambar)",
-      passed: ogTitle.length >= 15 && ogDesc.length >= 50 && Boolean(entry.ogImage.trim()),
-      detail: entry.ogImage.trim()
-        ? "Pratinjau kartu WhatsApp / media sosial siap tampil."
-        : "Pasang URL atau unggah gambar OG (default logo/cover).",
-    },
-    {
-      id: "indexable",
-      label: "Halaman diizinkan terindeks Google",
-      passed: !entry.noIndex,
-      detail: entry.noIndex
-        ? "Boleh tampil di hasil pencarian dimatikan — halaman disembunyikan dari mesin pencari & sitemap."
-        : entry.canonicalManual
-          ? "Tampil di pencarian, tetapi URL kanonis manual membuat halaman ini dianggap salinan alamat tersebut."
-          : `Aktif terindeks (index, ${entry.followLinks === false ? "nofollow" : "follow"}) dan terdaftar di sitemap.xml.`,
-    },
-  ];
-
-  const weights: Record<string, number> = {
-    "title-len": 20,
-    "desc-len": 20,
-    "kw-set": 20,
-    "kw-desc": 15,
-    "og-ready": 15,
-    indexable: 10,
-  };
-  let score = 0;
-  for (const c of checks) {
-    if (c.passed) score += weights[c.id] || 0;
-  }
-  const grade =
-    score >= 85 ? "Siap Peringkat" : score >= 60 ? "Cukup Baik" : "Perlu Optimasi";
-
-  return { score, grade, checks };
-}
-
-/** Bentuk metadata Next.js lengkap dari resolver halaman satu sumber. */
 export function buildPageMetadata(
   content: LandingContent,
   pageKey: SeoPageKey,

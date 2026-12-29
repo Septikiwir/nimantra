@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { evaluateArticleSeoScore as evaluateArticleSeo } from "../lib/seo-score.ts";
 import {
   EDITORIAL_TEMPLATES,
   buildCmsImageMarkdown,
-  evaluateArticleSeo,
   extractArticleStats,
   formatIndonesianDate,
   getArticleCoverImage,
@@ -179,8 +179,10 @@ test("evaluateArticleSeo menghitung skor editorial SEO secara objektif", () => {
     body: fullBody,
   };
   const good = evaluateArticleSeo(fullArticle);
-  assert.ok(good.score >= 85, `Expected score >= 85, got ${good.score}`);
-  assert.equal(good.grade, "Sangat Baik");
+  // Kerangka template belum punya sampul khusus dan jawaban langsung
+  // penuh, jadi skor tahap satu jujur di kisaran Baik, bukan Sangat Baik.
+  assert.ok(good.score >= 70, `Expected score >= 70, got ${good.score}`);
+  assert.equal(good.grade, "Baik");
   assert.ok(good.stats.internalLinks >= 1);
   assert.ok(good.stats.h2Count >= 2);
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   ARTICLE_COVER_IMAGES,
+  extractArticleFaqs,
   extractArticleStats,
   isAllowedCmsImageUrl,
   parseIndonesianDateToIso,
@@ -12,6 +13,7 @@ import type {
   LandingContent,
 } from "./landing-content.ts";
 import { SITE_URL, toAbsoluteSiteUrl } from "./site-url.ts";
+import { buildFaqSchema } from "./landing-faq.ts";
 
 /**
  * Resolver SEO artikel satu sumber (Fase 1 SEO CMS).
@@ -418,6 +420,9 @@ export function buildArticleJsonLd(
 ) {
   const seo = resolveArticleSeo(article, articleIndex);
   if (!seo.showInSearch) return null;
+  // FAQPage hanya dari bagian FAQ yang benar-benar tampil di isi
+  // artikel (sumber sama dengan penilai skor), tidak pernah karangan.
+  const articleFaqs = extractArticleFaqs(article.body);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -456,6 +461,9 @@ export function buildArticleJsonLd(
         },
         publisher: { "@id": `${SITE_URL}#organization` },
       },
+      ...(articleFaqs.length > 0
+        ? [buildFaqSchema(articleFaqs, seo.canonicalUrl)]
+        : []),
       {
         "@type": "BreadcrumbList",
         "@id": `${seo.canonicalUrl}#breadcrumb`,
