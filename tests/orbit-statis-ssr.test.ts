@@ -34,6 +34,13 @@ test("cover orbit sama persis katalog: thumbnail render cover katalog, tanpa apr
     0,
   );
   assert.ok(total < 550 * 1024, `orbit-covers ${total} byte`);
+  // Thumbnail tertangkap sebelum foto latar termuat akan jadi gradasi
+  // abu-abu polos berukuran sangat kecil (kasus v4 3,9 KiB): tiap cover
+  // asli katalog jauh di atas ambang ini.
+  for (const f of files) {
+    const size = statSync(`public/orbit-covers/${f}`).size;
+    assert.ok(size > 8 * 1024, `${f} ${size} byte, cover diduga belum termuat saat ditangkap`);
+  }
 });
 
 test("orbit tetap ringan: thumbnail seukuran tampil, nol baca layout per frame", () => {
