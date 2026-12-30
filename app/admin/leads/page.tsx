@@ -99,19 +99,25 @@ function formatCreatedAt(iso: string): string {
   }).format(date) + " WIB";
 }
 
-/* Data teratas card: satu baris paling menentukan tindak lanjut.
+/* Data teratas card berlabel ringkas agar maksud tiap data langsung jelas.
    Detail lengkapnya hanya di modal. */
-function topDetail(lead: Lead): string {
+function topRows(lead: Lead, now: number): [string, string][] {
   const p = lead.payload;
+  const rows: [string, string][] = [
+    ["Jenis", lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"],
+    ["Masuk", ageLabel(lead.created_at, now)],
+  ];
   if (lead.kind === "partner") {
-    return [p.businessName, p.city, p.monthlyClients ? `${p.monthlyClients} klien/bulan` : ""]
-      .filter(Boolean).join(" · ");
+    if (p.businessName) rows.push(["Usaha", p.businessName]);
+    if (p.city) rows.push(["Kota", p.city]);
+    if (p.monthlyClients) rows.push(["Klien/bulan", p.monthlyClients]);
+  } else {
+    if (p.eventDate) rows.push(["Tanggal acara", formatEventDate(p.eventDate)]);
+    if (p.packageName) rows.push(["Paket", p.packageName.replace(/^Paket\s+/i, "")]);
+    const theme = p.themeCategory || p.templateName;
+    if (theme) rows.push([p.themeCategory ? "Gaya tema" : "Template", theme]);
   }
-  return [
-    p.eventDate ? formatEventDate(p.eventDate) : "",
-    p.packageName,
-    p.themeCategory || p.templateName,
-  ].filter(Boolean).join(" · ");
+  return rows;
 }
 
 function detailRows(lead: Lead): [string, string][] {
@@ -299,7 +305,7 @@ export default function AdminLeadsPage() {
                     const stage = stageKey(lead);
                     const isOutcome = OUTCOMES.some((o) => o.key === stage);
                     const waiting = stage === "baru" && now - new Date(lead.created_at).getTime() > 86_400_000;
-                    const top = topDetail(lead);
+                    const facts = topRows(lead, now);
                     return (
                       <article key={lead.id} className="admin-card admin-lead-card">
                         <div className="admin-lead-main">
@@ -315,12 +321,15 @@ export default function AdminLeadsPage() {
                               Detail
                             </button>
                           </div>
-                          <p className="admin-lead-meta">
-                            {lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"}
-                            {" · "}{ageLabel(lead.created_at, now)}
-                            {waiting && <span className="admin-lead-waiting"> · menunggu &gt; 1 hari</span>}
-                          </p>
-                          {top && <p className="admin-lead-detail">{top}</p>}
+                          {waiting && <p className="admin-lead-waiting">Belum dihubungi &gt; 1 hari</p>}
+                          <dl className="admin-lead-facts">
+                            {facts.map(([label, value]) => (
+                              <div key={label}>
+                                <dt>{label}</dt>
+                                <dd>{value}</dd>
+                              </div>
+                            ))}
+                          </dl>
                         </div>
                         {!readOnly && stage === "baru" && (
                           <div className="admin-lead-quick">

@@ -34,10 +34,10 @@ test("funnel lead sederhana: satu aksi utama per tahap, hasil dipilih setelah di
   assert.ok(!page.includes("admin-lead-links"));
 });
 
-test("funnel lead sederhana: detail satu baris dan mobile tombol penuh", () => {
-  assert.ok(page.includes("admin-lead-detail"));
+test("funnel lead sederhana: data card berlabel dan mobile tombol penuh", () => {
+  assert.ok(page.includes("admin-lead-facts"));
   assert.ok(page.includes("formatEventDate"));
-  assert.ok(page.includes("menunggu &gt; 1 hari"));
+  assert.ok(page.includes("Belum dihubungi &gt; 1 hari"));
   assert.ok(css.includes(".admin-lead-action .admin-btn { width:100%;"));
   assert.ok(css.includes("min-height:44px"));
 });
@@ -67,7 +67,7 @@ test("card lead persis versi board: kolom terang, judul tahap berwarna, sans", (
 });
 
 test("card lead hanya data teratas + quick action, detail lengkap di modal", () => {
-  assert.ok(page.includes("function topDetail"));
+  assert.ok(page.includes("function topRows"));
   assert.ok(page.includes("admin-lead-detail-btn"));
   assert.ok(page.includes('aria-haspopup="dialog"'));
   assert.ok(page.includes('role="dialog"'));
@@ -76,7 +76,7 @@ test("card lead hanya data teratas + quick action, detail lengkap di modal", () 
   assert.ok(page.includes("detailRows(selected)"));
   assert.ok(page.includes('e.key === "Escape"'));
   // Nomor WhatsApp, sumber, pindah tahap, hapus tidak lagi di card.
-  const card = page.slice(page.indexOf("const top = topDetail"), page.indexOf("{selected &&"));
+  const card = page.slice(page.indexOf("const facts = topRows"), page.indexOf("{selected &&"));
   for (const lama of ["lead.whatsapp", "lead.source", "Pindah tahap", "Hapus", "Follow-up"]) {
     assert.ok(!card.includes(lama), lama);
   }
@@ -102,4 +102,13 @@ test("modal lead mobile 2 kolom untuk detail dan aksi", () => {
   assert.ok(mobile.includes(".admin-lead-modal-details { grid-template-columns:minmax(0,1fr) minmax(0,1fr);"));
   assert.ok(mobile.includes(".admin-lead-modal-actions { grid-template-columns:minmax(0,1fr) minmax(0,1fr);"));
   assert.ok(!mobile.includes(".admin-lead-modal-details, .admin-lead-modal-actions { grid-template-columns:1fr; }"));
+});
+
+test("data card lead berlabel ringkas agar maksudnya jelas", () => {
+  for (const label of ['"Jenis"', '"Masuk"', '"Tanggal acara"', '"Paket"', '"Gaya tema"', '"Usaha"', '"Kota"', '"Klien/bulan"']) {
+    assert.ok(page.includes(label), label);
+  }
+  assert.ok(page.includes('<dl className="admin-lead-facts">'));
+  assert.ok(css.includes(".admin-lead-facts dt"));
+  assert.ok(css.includes("text-transform:uppercase"));
 });
