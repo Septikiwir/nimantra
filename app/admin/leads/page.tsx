@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
-import { LEAD_STATUSES } from "@/lib/lead-validation";
+import { LEAD_OUTCOMES, LEAD_STATUSES } from "@/lib/lead-validation";
 import { useToast } from "../../Toast";
 
 type Lead = {
@@ -20,7 +20,7 @@ type Lead = {
 
 const PAYLOAD_ORDER = [
   "couple", "eventDate", "packageName", "templateName", "themeCategory",
-  "businessName", "businessType", "city", "partnerPath", "monthlyClients", "email", "note",
+  "businessName", "businessType", "city", "partnerPath", "monthlyClients", "email", "pagePath", "note",
 ] as const;
 
 const PAYLOAD_LABELS: Record<string, string> = {
@@ -35,6 +35,7 @@ const PAYLOAD_LABELS: Record<string, string> = {
   partnerPath: "Jalur kemitraan",
   monthlyClients: "Klien per bulan",
   email: "Email",
+  pagePath: "Halaman asal",
   note: "Catatan",
 };
 
@@ -71,6 +72,15 @@ const SOURCE_LABELS: Record<string, string> = {
   footer: "Newsletter footer",
 };
 
+function kindLabel(lead: Lead): string {
+  return KIND_LABELS[lead.kind] ?? `Jenis tidak dikenal (${lead.kind})`;
+}
+function outcomesFor(lead: Lead) {
+  return OUTCOMES.filter((o) => (LEAD_OUTCOMES[lead.kind] ?? []).includes(o.key));
+}
+function statusesFor(lead: Lead): readonly string[] {
+  return ["baru", "dihubungi", ...(LEAD_OUTCOMES[lead.kind] ?? [])];
+}
 function leadTitle(lead: Lead): string {
   return lead.name || lead.payload.email || "Tanpa nama";
 }
@@ -88,7 +98,7 @@ function stageKey(lead: Lead): string {
   // Status lama dipetakan ke hasil baru sampai SQL migrasi dijalankan.
   if (lead.status === "selesai") return "won";
   if (lead.status === "arsip") return "lost";
-  return lead.status;
+  return (LEAD_STATUSES as readonly string[]).includes(lead.status) ? lead.status : "baru";
 }
 
 function ageLabel(iso: string, now: number): string {
@@ -128,7 +138,7 @@ function formatCreatedAt(iso: string): string {
 function topRows(lead: Lead, now: number): [string, string][] {
   const p = lead.payload;
   const rows: [string, string][] = [
-    ["Jenis", KIND_LABELS[lead.kind]],
+    ["Jenis", kindLabel(lead)],
     ["Masuk", ageLabel(lead.created_at, now)],
   ];
   if (lead.kind === "newsletter") {
@@ -148,7 +158,7 @@ function topRows(lead: Lead, now: number): [string, string][] {
 
 function detailRows(lead: Lead): [string, string][] {
   const rows: [string, string][] = [
-    ["Jenis", KIND_LABELS[lead.kind]],
+    ["Jenis", kindLabel(lead)],
     ["Tahap funnel", STATUS_LABELS[stageKey(lead)] ?? lead.status],
     ...(lead.whatsapp ? [["WhatsApp", `+${lead.whatsapp}`] as [string, string]] : []),
     ["Sumber", SOURCE_LABELS[lead.source] ?? lead.source ?? "-"],
@@ -169,6 +179,7 @@ export default function AdminLeadsPage() {
   const [error, setError] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState<"all" | Lead["kind"]>("all");
   const [readOnly, setReadOnly] = useState(false);
+  const [truncated, setTruncated] = useState(false);
   const [now] = useState(() => Date.now());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -179,9 +190,10 @@ export default function AdminLeadsPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await adminFetch<{ leads: Lead[]; readOnly?: boolean }>("/api/admin/leads");
+      const data = await adminFetch<{ leads: Lead[]; readOnly?: boolean; truncated?: boolean }>("/api/admin/leads");
       setLeads(data.leads);
       setReadOnly(Boolean(data.readOnly));
+      setTruncated(Boolean(data.truncated));
     } catch (e) {
       { const m = e instanceof Error ? e.message : "Gagal memuat kiriman masuk"; setError(m); showToast("error", m); }
     } finally {
@@ -282,7 +294,7 @@ export default function AdminLeadsPage() {
           <h1 className="admin-h1">Kiriman Masuk</h1>
           <p className="admin-p">
             {newCount > 0 ? `${newCount} lead baru belum dihubungi.` : "Tidak ada lead baru yang menunggu."}
-            {readOnly ? " Mode baca-saja." : ""}
+            {readOnly ? " Mode baca-saja." : ""}{truncated ? " Menampilkan 500 kiriman terbaru; kiriman lama tidak ikut terhitung di board." : ""}
           </p>
         </div>
         <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void load()}>
@@ -330,7 +342,7 @@ export default function AdminLeadsPage() {
                 ) : (
                   column.leads.map((lead) => {
                     const stage = stageKey(lead);
-                    const isOutcome = OUTCOMES.some((o) => o.key === stage);
+                    const isOutcome = outcomesFor(lead).some((o) => o.key === stage);
                     const waiting = stage === "baru" && now - new Date(lead.created_at).getTime() > 86_400_000;
                     const facts = topRows(lead, now);
                     return (
@@ -372,7 +384,7 @@ export default function AdminLeadsPage() {
                         )}
                         {!readOnly && stage === "dihubungi" && (
                           <div className="admin-lead-outcomes" aria-label={`Hasil akhir ${leadTitle(lead)}`}>
-                            {OUTCOMES.map((outcome) => (
+                            {outcomesFor(lead).map((outcome) => (
                               <button
                                 key={outcome.key}
                                 type="button"
@@ -414,7 +426,7 @@ export default function AdminLeadsPage() {
             <div className="admin-lead-modal-head">
               <div>
                 <h2 id="admin-lead-modal-title">{leadTitle(selected)}</h2>
-                <p>{KIND_LABELS[selected.kind]} · {ageLabel(selected.created_at, now)}</p>
+                <p>{kindLabel(selected)} · {ageLabel(selected.created_at, now)}</p>
               </div>
               <button type="button" className="admin-lead-modal-close" aria-label="Tutup detail" onClick={closeDetail}>×</button>
             </div>
@@ -442,7 +454,7 @@ export default function AdminLeadsPage() {
                     Sudah dihubungi
                   </button>
                 )}
-                {OUTCOMES.some((o) => o.key === stageKey(selected)) && (
+                {outcomesFor(selected).some((o) => o.key === stageKey(selected)) && (
                   <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void setStatus(selected, "dihubungi")}>
                     Kembalikan ke Dihubungi
                   </button>
@@ -455,7 +467,7 @@ export default function AdminLeadsPage() {
                     value={stageKey(selected)}
                     onChange={(e) => void setStatus(selected, e.target.value)}
                   >
-                    {LEAD_STATUSES.map((status) => (
+                    {statusesFor(selected).map((status) => (
                       <option key={status} value={status}>{STATUS_LABELS[status]}</option>
                     ))}
                   </select>

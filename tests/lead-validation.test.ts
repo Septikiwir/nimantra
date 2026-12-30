@@ -23,7 +23,7 @@ test("order lead validates and normalizes whatsapp", () => {
 
 test("partner lead requires business fields and known type", () => {
   const ok = validateLeadInput({
-    kind: "partner",
+    kind: "partner", source: "vendor",
     name: "Kirana",
     whatsapp: "+62 812 3456 7890",
     businessName: "Kirana WO",
@@ -33,7 +33,7 @@ test("partner lead requires business fields and known type", () => {
   });
   assert.ok(ok.ok);
   const badType = validateLeadInput({
-    kind: "partner",
+    kind: "partner", source: "vendor",
     name: "Kirana",
     whatsapp: "081234567890",
     businessName: "Kirana WO",
@@ -41,27 +41,27 @@ test("partner lead requires business fields and known type", () => {
     businessType: "Apa saja",
   });
   assert.equal(badType.ok, false);
-  const missing = validateLeadInput({ kind: "partner", name: "Kirana", whatsapp: "081234567890" });
+  const missing = validateLeadInput({ kind: "partner", source: "vendor", name: "Kirana", whatsapp: "081234567890" });
   assert.equal(missing.ok, false);
 });
 
 test("honeypot and unexpected fields are rejected", () => {
   assert.equal(
-    validateLeadInput({ kind: "order", name: "Bot", whatsapp: "081234567890", website: "spam" }).ok,
+    validateLeadInput({ kind: "order", source: "landing", name: "Bot", whatsapp: "081234567890", website: "spam" }).ok,
     false
   );
   assert.equal(
-    validateLeadInput({ kind: "order", name: "A", whatsapp: "081234567890", status: "selesai" }).ok,
+    validateLeadInput({ kind: "order", source: "landing", name: "A", whatsapp: "081234567890", status: "selesai" }).ok,
     false
   );
   assert.equal(
-    validateLeadInput({ kind: "order", name: "A", whatsapp: "123" }).ok,
+    validateLeadInput({ kind: "order", source: "landing", name: "A", whatsapp: "123" }).ok,
     false
   );
 });
 
 test("past event date is rejected, today is allowed", () => {
-  const base = { kind: "order", name: "Alya", whatsapp: "081234567890" };
+  const base = { kind: "order", source: "landing", name: "Alya", whatsapp: "081234567890" };
   const past = validateLeadInput({ ...base, eventDate: "2026-12-18" }, "2026-12-19");
   assert.equal(past.ok, false);
   if (!past.ok) assert.match(past.error, /tidak boleh sebelum hari ini/);
@@ -77,6 +77,13 @@ test("newsletter lead requires a valid email and stores it in payload", () => {
     assert.equal(ok.value.payload.email, "halo@example.com");
     assert.equal(ok.value.whatsapp, "");
   }
-  assert.equal(validateLeadInput({ kind: "newsletter", email: "bukan-email" }).ok, false);
-  assert.equal(validateLeadInput({ kind: "newsletter" }).ok, false);
+  assert.equal(validateLeadInput({ kind: "newsletter", source: "footer", email: "bukan-email" }).ok, false);
+  assert.equal(validateLeadInput({ kind: "newsletter", source: "footer" }).ok, false);
+});
+
+test("source harus sesuai jenis dan pagePath tervalidasi", () => {
+  assert.equal(validateLeadInput({ kind: "order", source: "vendor", name: "A", whatsapp: "081234567890" }).ok, false);
+  assert.equal(validateLeadInput({ kind: "partner", source: "footer", name: "A", whatsapp: "081234567890", businessName: "B", city: "C", businessType: "MUA" }).ok, false);
+  assert.equal(validateLeadInput({ kind: "newsletter", source: "footer", email: "A@EXAMPLE.COM", pagePath: "/katalog" }).ok, true);
+  assert.equal(validateLeadInput({ kind: "newsletter", source: "footer", email: "a@example.com", pagePath: "https://evil.example" }).ok, false);
 });

@@ -92,6 +92,15 @@ export async function POST(request: Request) {
       { status: 429 }
     );
   }
+  if (lead.kind === "newsletter") {
+    const { data: existing } = await supabase
+      .from("lead_submissions")
+      .select("id")
+      .eq("kind", "newsletter")
+      .eq("payload->>email", lead.payload.email)
+      .limit(1);
+    if (existing?.length) return NextResponse.json({ ok: true, duplicate: true }, { status: 200 });
+  }
   const { error } = await supabase.from("lead_submissions").insert([
     {
       kind: lead.kind,

@@ -28,7 +28,7 @@ test("funnel lead sederhana: satu aksi utama per tahap, hasil dipilih setelah di
   assert.ok(page.includes("Chat WhatsApp"));
   assert.ok(page.includes('stage === "dihubungi"'));
   assert.ok(page.includes("admin-lead-outcomes"));
-  assert.ok(page.includes("OUTCOMES.map"));
+  assert.ok(page.includes("outcomesFor(lead).map"));
   // Card hanya quick action; aksi sekunder pindah ke modal detail.
   assert.ok(page.includes("admin-lead-quick"));
   assert.ok(!page.includes("admin-lead-links"));
@@ -131,4 +131,20 @@ test("jenis lead ditentukan form asal dan semua sumber terpetakan", () => {
   for (const source of ["landing-cta", "about-us", "contact-us", "vendor", "footer"]) {
     assert.ok(page.includes(`"${source}"`) || page.includes(`${source}:`), `label sumber ${source}`);
   }
+});
+
+test("audit total lead: sumber, hasil per jenis, inquiry, SQL selaras", () => {
+  assert.ok(validation.includes("LEAD_SOURCES"));
+  assert.ok(validation.includes('order: ["won", "lost"]'));
+  assert.ok(validation.includes('partner: ["vendor", "referal", "lost"]'));
+  assert.ok(validation.includes('newsletter: ["lost"]'));
+  const inquiry = read("app/api/admin/website-inquiry/route.ts");
+  assert.ok(inquiry.includes("newsletterLeads"));
+  assert.ok(!inquiry.includes('else orderLeads += 1'));
+  const invite = read("lib/server-invite.ts");
+  assert.ok(!invite.includes('status: "selesai"'));
+  assert.ok(invite.includes('lead.kind === "newsletter"'));
+  const auditSql = read("supabase/lead_audit_total.sql");
+  assert.ok(auditSql.includes("lead_submissions_newsletter_email_key"));
+  assert.ok(read("supabase/lead_submissions.sql").includes("'order', 'partner', 'newsletter'"));
 });

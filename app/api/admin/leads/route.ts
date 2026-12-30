@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireInternalStaff, requireSuperAdmin } from "@/lib/server-auth";
 import { maskWhatsapp } from "@/lib/workspace-access";
 import { isOperator } from "@/lib/account-access";
-import { LEAD_STATUSES } from "@/lib/lead-validation";
+import { LEAD_OUTCOMES, LEAD_STATUSES, type LeadKind } from "@/lib/lead-validation";
 
 /**
  * Lead submissions inbox. Operator boleh membaca untuk support
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
       ? { ...lead, whatsapp: maskWhatsapp(String(lead.whatsapp || "")) }
       : lead
   );
-  return NextResponse.json({ leads, readOnly: isOperator(auth.account) });
+  return NextResponse.json({ leads, readOnly: isOperator(auth.account), truncated: leads.length >= 500 });
 }
 
 export async function PATCH(request: Request) {
@@ -69,14 +69,24 @@ export async function PATCH(request: Request) {
   ) {
     return NextResponse.json({ error: "id/status tidak valid" }, { status: 400 });
   }
-  const { error } = await auth.supabase
+  const { data: existing, error: lookupError } = await auth.supabase
+    .from("lead_submissions").select("kind").eq("id", id).maybeSingle();
+  if (lookupError) return NextResponse.json({ error: "Gagal memperbarui status" }, { status: 500 });
+  if (!existing) return NextResponse.json({ error: "Kiriman tidak ditemukan" }, { status: 404 });
+  const allowed = ["baru", "dihubungi", ...(LEAD_OUTCOMES[existing.kind as LeadKind] ?? [])];
+  if (!allowed.includes(status)) {
+    return NextResponse.json({ error: "Tahap tidak sesuai jenis kiriman" }, { status: 400 });
+  }
+  const { data: updated, error } = await auth.supabase
     .from("lead_submissions")
     .update({ status })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
   if (error) {
     console.error("[admin/leads] update failed:", error.message);
     return NextResponse.json({ error: "Gagal memperbarui status" }, { status: 500 });
   }
+  if (!updated?.length) return NextResponse.json({ error: "Kiriman tidak ditemukan" }, { status: 404 });
   return NextResponse.json({ success: true });
 }
 
@@ -91,7 +101,8 @@ export async function DELETE(request: Request) {
   if (typeof id !== "string" || !id) {
     return NextResponse.json({ error: "id tidak valid" }, { status: 400 });
   }
-  const { error } = await auth.supabase.from("lead_submissions").delete().eq("id", id);
+  const { data: deleted, error } = await auth.supabase.from("lead_submissions").delete().eq("id", id).select("id");
+  if (!error && !deleted?.length) return NextResponse.json({ error: "Kiriman tidak ditemukan" }, { status: 404 });
   if (error) {
     console.error("[admin/leads] delete failed:", error.message);
     return NextResponse.json({ error: "Gagal menghapus kiriman" }, { status: 500 });

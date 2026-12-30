@@ -12,8 +12,9 @@ type InquiryDailyRow = {
 };
 
 type LeadSummaryRow = {
-  kind: "order" | "partner";
+  kind: "order" | "partner" | "newsletter";
   source: string;
+  payload?: { pagePath?: string } | null;
   created_at: string;
 };
 
@@ -66,7 +67,7 @@ export async function GET(request: Request) {
   // Ambil agregat non-PII form kontak/leads (hanya kind, source, created_at — tanpa nama/WA/payload).
   const { data: leadRows } = await auth.supabase
     .from("lead_submissions")
-    .select("kind, source, created_at")
+    .select("kind, source, payload, created_at")
     .gte("created_at", startIso);
 
   // Ambil agregat non-PII penukaran promo (hanya status & tanggal — tanpa ID akun/order).
@@ -205,14 +206,21 @@ export async function GET(request: Request) {
   let leadSubmits = 0;
   let orderLeads = 0;
   let partnerLeads = 0;
+  let newsletterLeads = 0;
   for (const lead of (leadRows ?? []) as LeadSummaryRow[]) {
     leadSubmits += 1;
     if (lead.kind === "partner") partnerLeads += 1;
-    else orderLeads += 1;
+    else if (lead.kind === "newsletter") newsletterLeads += 1;
+    else if (lead.kind === "order") orderLeads += 1;
     const dayKey = typeof lead.created_at === "string" ? lead.created_at.slice(0, 10) : "";
     const dayBucket = dailyMap.get(dayKey);
     if (dayBucket) dayBucket.leadSubmits += 1;
-    const sourcePath = lead.source?.startsWith("/") ? lead.source.slice(0, 120) : "/contact-us";
+    const sourcePages: Record<string, string> = {
+      landing: "/", "landing-cta": "/", "about-us": "/about-us",
+      "contact-us": "/contact-us", vendor: "/vendor", footer: "/",
+    };
+    const pagePath = lead.payload?.pagePath;
+    const sourcePath = pagePath?.startsWith("/") ? pagePath.slice(0, 120) : (sourcePages[lead.source] ?? "/");
     const pageBucket = ensurePage(sourcePath);
     pageBucket.leadSubmits += 1;
     pageBucket.total += 1;
@@ -237,6 +245,7 @@ export async function GET(request: Request) {
       leadSubmits,
       orderLeads,
       partnerLeads,
+      newsletterLeads,
       promoRedeems,
     },
     dailySeries: Array.from(dailyMap.values()),

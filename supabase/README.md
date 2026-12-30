@@ -32,11 +32,13 @@ Jalankan berurutan:
 14. `stage7_promo_prorata.sql`
 15. `isolation_hardening.sql`
 16. `newsletter_lead.sql`
-17. `batch2_privacy_security.sql` — hanya setelah kode Batch 2
+17. `lead_status_hasil.sql` — hasil vendor/referal/won/lost.
+18. `lead_audit_total.sql` — constraint jenis/status + newsletter unik.
+19. `batch2_privacy_security.sql` — hanya setelah kode Batch 2
     tayang (fetch V1–V4 sudah lewat server).
-18. `batch3_manual_payment_expiry.sql`
-19. `batch6_foundation.sql` (ulang) — kini RPC analitik dibuat.
-20. `perf_optimization.sql` — indeks parsial undangan/storage serta RPC
+20. `batch3_manual_payment_expiry.sql`
+21. `batch6_foundation.sql` (ulang) — kini RPC analitik dibuat.
+22. `perf_optimization.sql` — indeks parsial undangan/storage serta RPC
     ringkasan storage, metrik akun, dan corong konversi admin.
 
 Bucket storage `invitations` (publik) dibuat manual di dashboard

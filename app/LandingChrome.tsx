@@ -71,7 +71,7 @@ async function submitLead(
     const response = await fetch("/api/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ pagePath: window.location.pathname, ...payload }),
     });
     const body = (await response.json().catch(() => null)) as { error?: string } | null;
     if (!response.ok) {
