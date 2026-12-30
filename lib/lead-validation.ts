@@ -194,4 +194,66 @@ export function validateLeadInput(
   };
 }
 
+/* Lead manual dari chat WhatsApp langsung, ditambah admin di Kiriman
+   Masuk. Sumber "whatsapp" sengaja TIDAK masuk LEAD_SOURCES publik,
+   jadi form publik tidak bisa memalsukan sumber ini. */
+export const MANUAL_LEAD_ORIGINS = [
+  { value: "/katalog", label: "Katalog" },
+  { value: "/harga", label: "Harga" },
+  { value: "/kontak", label: "Kontak" },
+  { value: "/", label: "Homepage" },
+  { value: "lainnya", label: "Lainnya" },
+] as const;
+
+export function validateManualLeadInput(
+  input: Record<string, unknown>,
+  today: string = todayInJakarta()
+): Result {
+  if (input.kind !== "order" && input.kind !== "partner") {
+    return { ok: false, error: "Jenis lead manual hanya pesanan undangan atau kemitraan vendor" };
+  }
+  const kind = input.kind as LeadKind;
+  const allowed = new Set([
+    "kind", "name", "whatsapp", "themeCategory", "eventDate",
+    "businessName", "city", "origin", "note",
+  ]);
+  for (const key of Object.keys(input)) {
+    if (!allowed.has(key)) return { ok: false, error: `Unexpected field: ${key}` };
+  }
+  const name = text(input, "name", MAX.name, true);
+  if (!name.ok) return name;
+  const phone = text(input, "whatsapp", MAX.phone, true);
+  if (!phone.ok) return phone;
+  const whatsapp = phoneDigits(phone.value);
+  if (whatsapp.length < 9 || whatsapp.length > 15) {
+    return { ok: false, error: "Nomor WhatsApp tidak valid" };
+  }
+  const origin = text(input, "origin", 60, true);
+  if (!origin.ok) return origin;
+  const originOption = MANUAL_LEAD_ORIGINS.find((o) => o.value === origin.value);
+  if (!originOption) return { ok: false, error: "Sumber halaman tidak valid" };
+
+  const payload: Record<string, string> = { originLabel: originOption.label };
+  const optional: [string, number][] = kind === "order"
+    ? [["themeCategory", MAX.short], ["eventDate", MAX.short], ["note", MAX.note]]
+    : [["businessName", MAX.short], ["city", MAX.short], ["note", MAX.note]];
+  for (const [key, max] of optional) {
+    const field = text(input, key, max, false);
+    if (!field.ok) return field;
+    if (field.value) payload[key] = field.value;
+  }
+  if (kind === "order" && payload.themeCategory) {
+    const normalizedTheme = normalizeThemeCategory(payload.themeCategory);
+    if (!normalizedTheme) return { ok: false, error: "themeCategory tidak valid" };
+    payload.themeCategory = normalizedTheme;
+  }
+  if (payload.eventDate && !isRealCalendarDate(payload.eventDate)) {
+    return { ok: false, error: "Tanggal acara tidak valid." };
+  }
+  if (payload.eventDate && isPastEventDate(payload.eventDate, today)) {
+    return { ok: false, error: PAST_EVENT_DATE_MESSAGE };
+  }
+  return { ok: true, value: { kind, name: name.value, whatsapp, source: "whatsapp", payload } };
+}
+
 export const LEAD_STATUSES = ["baru", "dihubungi", "vendor", "referal", "won", "lost"] as const;

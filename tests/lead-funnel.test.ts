@@ -23,7 +23,7 @@ test("funnel lead sederhana: baru, dihubungi, lalu hasil vendor/referal/won/lost
 });
 
 test("funnel lead sederhana: satu aksi utama per tahap, hasil dipilih setelah dihubungi", () => {
-  assert.equal(page.match(/admin-btn-primary/g)?.length, 3); // card + modal WA + modal email newsletter
+  assert.equal(page.match(/admin-btn-primary/g)?.length, 5); // card + modal WA + modal email + tombol Tambah Lead + submit modal tambah
   assert.ok(page.includes('stage === "baru"'));
   assert.ok(page.includes("Chat WhatsApp"));
   assert.ok(page.includes('stage === "dihubungi"'));
@@ -158,4 +158,24 @@ test("button hasil setelah dihubungi hanya sesuai jenis lead", () => {
   // kembali ke Dihubungi agar tombol hasil yang benar muncul.
   assert.ok(page.includes('!statusesFor(lead).includes(mapped)'));
   assert.ok(page.includes('return "dihubungi";'));
+});
+
+test("tambah lead WhatsApp manual di admin masuk kolom Dihubungi", () => {
+  assert.ok(page.includes("Tambah Lead"));
+  assert.ok(page.includes("Tambah Lead WhatsApp"));
+  assert.ok(page.includes("Tambah ke Dihubungi"));
+  assert.ok(page.includes("MANUAL_LEAD_ORIGINS"));
+  assert.ok(page.includes("THEME_CATEGORY_OPTIONS"));
+  assert.ok(page.includes('whatsapp: "WhatsApp langsung"'));
+  assert.ok(page.includes("Buka card"));
+  const route = read("app/api/admin/leads/route.ts");
+  assert.ok(route.includes("export async function POST"));
+  assert.ok(route.includes("requireSuperAdmin"));
+  assert.ok(route.includes("validateManualLeadInput"));
+  assert.ok(route.includes('status: "dihubungi"'));
+  assert.ok(route.includes('.in("status", ["baru", "dihubungi"])'));
+  assert.ok(route.includes("status: 409"));
+  // Sumber whatsapp tidak dibuka untuk form publik.
+  assert.ok(!validation.includes('order: ["landing", "landing-cta", "about-us", "contact-us", "whatsapp"]'));
+  assert.ok(css.includes(".admin-lead-add-form"));
 });

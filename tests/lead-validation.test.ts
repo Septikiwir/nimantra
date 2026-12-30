@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateLeadInput } from "../lib/lead-validation.ts";
+import { validateLeadInput, validateManualLeadInput } from "../lib/lead-validation.ts";
 
 test("order lead validates and normalizes whatsapp", () => {
   const result = validateLeadInput({
@@ -87,4 +87,32 @@ test("source harus sesuai jenis dan pagePath tervalidasi", () => {
   assert.equal(validateLeadInput({ kind: "partner", source: "footer", name: "A", whatsapp: "081234567890", businessName: "B", city: "C", businessType: "MUA" }).ok, false);
   assert.equal(validateLeadInput({ kind: "newsletter", source: "footer", email: "A@EXAMPLE.COM", pagePath: "/katalog" }).ok, true);
   assert.equal(validateLeadInput({ kind: "newsletter", source: "footer", email: "a@example.com", pagePath: "https://evil.example" }).ok, false);
+});
+
+test("lead manual WhatsApp hanya order/partner dan sumber whatsapp", () => {
+  const order = validateManualLeadInput({
+    kind: "order", name: "Alya", whatsapp: "0812-3456-7890",
+    themeCategory: "Adat Nusantara", eventDate: "2027-09-26", origin: "/katalog", note: "Chat dari katalog",
+  }, "2026-12-31");
+  assert.ok(order.ok);
+  if (order.ok) {
+    assert.equal(order.value.source, "whatsapp");
+    assert.equal(order.value.whatsapp, "6281234567890");
+    assert.equal(order.value.payload.originLabel, "Katalog");
+    assert.equal(order.value.payload.themeCategory, "Adat Nusantara");
+  }
+  const partner = validateManualLeadInput({
+    kind: "partner", name: "Kirana", whatsapp: "081234567890", origin: "/harga",
+  });
+  assert.ok(partner.ok);
+  assert.equal(validateManualLeadInput({
+    kind: "newsletter", name: "A", whatsapp: "081234567890", origin: "/katalog",
+  }).ok, false);
+  assert.equal(validateManualLeadInput({
+    kind: "order", name: "A", whatsapp: "081234567890", origin: "https://evil.example",
+  }).ok, false);
+  // Form publik tidak bisa memalsukan sumber whatsapp.
+  assert.equal(validateLeadInput({
+    kind: "order", source: "whatsapp", name: "A", whatsapp: "081234567890",
+  }).ok, false);
 });
