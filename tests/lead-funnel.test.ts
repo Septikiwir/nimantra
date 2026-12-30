@@ -148,3 +148,14 @@ test("audit total lead: sumber, hasil per jenis, inquiry, SQL selaras", () => {
   assert.ok(auditSql.includes("lead_submissions_newsletter_email_key"));
   assert.ok(read("supabase/lead_submissions.sql").includes("'order', 'partner', 'newsletter'"));
 });
+
+test("button hasil setelah dihubungi hanya sesuai jenis lead", () => {
+  // Card dan modal memakai outcomesFor/statusesFor yang disaring LEAD_OUTCOMES.
+  assert.ok(page.includes("outcomesFor(lead).map"));
+  assert.ok(page.includes("statusesFor(selected).map"));
+  assert.ok(page.includes("(LEAD_OUTCOMES[lead.kind] ?? [])"));
+  // Status hasil yang tidak cocok jenis (mis. kemitraan lama selesai->Won)
+  // kembali ke Dihubungi agar tombol hasil yang benar muncul.
+  assert.ok(page.includes('!statusesFor(lead).includes(mapped)'));
+  assert.ok(page.includes('return "dihubungi";'));
+});
