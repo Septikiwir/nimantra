@@ -23,6 +23,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Tipe event inquiry tidak dikenal" }, { status: 400 });
   }
 
+  // Pratinjau tautan dan crawler bukan pengunjung manusia; jangan
+  // masukkan ke jumlah pengunjung. User-agent tidak disimpan.
+  if (
+    event.eventType === "page_view" &&
+    /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegram|discord|slack|headless|lighthouse|pagespeed/i.test(
+      request.headers.get("user-agent") ?? ""
+    )
+  ) {
+    return NextResponse.json({ ok: true, skipped: true }, { status: 202 });
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceKey) {
