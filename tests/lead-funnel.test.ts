@@ -84,3 +84,22 @@ test("card lead hanya data teratas + quick action, detail lengkap di modal", () 
     assert.ok(css.includes(token), token);
   }
 });
+
+test("card lead tidak overflow kolom: track minmax(0,1fr), tombol boleh wrap", () => {
+  const board = css.slice(css.indexOf("board funnel lead side to side"));
+  for (const token of [
+    ".admin-lead-column-body { display:grid; grid-template-columns:minmax(0,1fr);",
+    ".admin-lead-card { padding:.875rem; display:grid; grid-template-columns:minmax(0,1fr);",
+    "min-width:0; box-sizing:border-box; }",
+    ".admin-lead-quick { display:grid; grid-template-columns:minmax(0,1fr);",
+  ]) assert.ok(board.includes(token), token);
+  // Tombol quick action/outcome tidak nowrap: label panjang tidak mendorong card keluar kolom.
+  assert.ok(!board.includes("white-space:nowrap"), "nowrap di board lead");
+});
+
+test("modal lead mobile 2 kolom untuk detail dan aksi", () => {
+  const mobile = css.slice(css.indexOf("@media (max-width:767px)", css.indexOf("board funnel lead")));
+  assert.ok(mobile.includes(".admin-lead-modal-details { grid-template-columns:minmax(0,1fr) minmax(0,1fr);"));
+  assert.ok(mobile.includes(".admin-lead-modal-actions { grid-template-columns:minmax(0,1fr) minmax(0,1fr);"));
+  assert.ok(!mobile.includes(".admin-lead-modal-details, .admin-lead-modal-actions { grid-template-columns:1fr; }"));
+});

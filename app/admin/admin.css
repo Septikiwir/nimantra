@@ -2278,30 +2278,31 @@ select.admin-invitations-select:focus { border-color: #0156fc; box-shadow: 0 0 0
   background:#fff; border:1px solid var(--color-admin-border);
   font-size:.8125rem; font-variant-numeric:tabular-nums; color:var(--color-admin-text);
 }
-.admin-lead-column-body { display:grid; gap:.625rem; }
+.admin-lead-column-body { display:grid; grid-template-columns:minmax(0,1fr); gap:.625rem; }
 .admin-lead-column-empty {
   margin:0; padding:1.25rem .75rem; text-align:center; font-size:.875rem;
   color:var(--color-admin-text-muted); border:1px dashed var(--color-admin-border);
   border-radius:12px; background:#fff;
 }
-.admin-lead-card { padding:.875rem; display:grid; gap:.625rem; }
+.admin-lead-card { padding:.875rem; display:grid; grid-template-columns:minmax(0,1fr); gap:.625rem; min-width:0; box-sizing:border-box; }
 .admin-lead-main { min-width:0; }
 .admin-lead-main h3 { margin:0; font-size:1.0625rem; line-height:1.3; color:var(--color-admin-text); overflow-wrap:anywhere; }
-.admin-lead-outcomes { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
-.admin-lead-outcomes .admin-btn { min-height:44px; box-sizing:border-box; white-space:nowrap; padding-inline:.5rem; }
+.admin-lead-outcomes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5rem; }
+.admin-lead-outcomes .admin-btn { min-height:44px; min-width:0; box-sizing:border-box; white-space:normal; text-align:center; line-height:1.3; padding-inline:.375rem; }
 .admin-lead-outcomes .is-lost { color:#b42318; }
 .admin-lead-meta, .admin-lead-detail { margin:.25rem 0 0; font-size:.875rem; line-height:1.5; color:var(--color-admin-text-sub); overflow-wrap:anywhere; }
 .admin-lead-detail { color:var(--color-admin-text); }
 .admin-lead-waiting { color:#b42318; font-weight:700; }
-.admin-lead-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; }
+.admin-lead-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; min-width:0; }
+.admin-lead-card-head .admin-lead-main { flex:1 1 auto; min-width:0; }
 .admin-lead-detail-btn {
   flex:none; min-height:36px; padding:.375rem .625rem; border:1px solid var(--color-admin-border);
   border-radius:999px; background:#fff; font:inherit; font-size:.8125rem; font-weight:700;
   color:var(--color-admin-primary-hover); cursor:pointer;
 }
 .admin-lead-detail-btn:hover { border-color:var(--color-admin-primary); }
-.admin-lead-quick { display:grid; grid-template-columns:1.2fr 1fr; gap:.5rem; }
-.admin-lead-quick .admin-btn { min-height:44px; box-sizing:border-box; padding-inline:.5rem; white-space:nowrap; }
+.admin-lead-quick { display:grid; grid-template-columns:minmax(0,1fr); gap:.5rem; }
+.admin-lead-quick .admin-btn { width:100%; min-height:44px; min-width:0; box-sizing:border-box; padding-inline:.5rem; white-space:normal; text-align:center; line-height:1.3; }
 .admin-lead-action .admin-btn { width:100%; min-height:44px; box-sizing:border-box; }
 .admin-lead-modal-overlay { z-index:120; }
 .admin-lead-modal { max-width:560px; max-height:calc(100dvh - 2rem); overflow-y:auto; padding:1.25rem; }
@@ -2312,12 +2313,12 @@ select.admin-invitations-select:focus { border-color: #0156fc; box-shadow: 0 0 0
   flex:none; width:44px; height:44px; border:1px solid var(--color-admin-border); border-radius:999px;
   background:#fff; font-size:1.375rem; line-height:1; color:var(--color-admin-text); cursor:pointer;
 }
-.admin-lead-modal-details { display:grid; grid-template-columns:1fr 1fr; gap:.75rem 1rem; margin:1.25rem 0 0; }
+.admin-lead-modal-details { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.75rem 1rem; margin:1.25rem 0 0; }
 .admin-lead-modal-details div { min-width:0; padding:.75rem; border:1px solid var(--color-admin-border); border-radius:12px; background:#f8f7f4; }
 .admin-lead-modal-details dt { font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--color-admin-text-muted); }
 .admin-lead-modal-details dd { margin:.25rem 0 0; font-size:.9375rem; line-height:1.45; color:var(--color-admin-text); overflow-wrap:anywhere; }
-.admin-lead-modal-actions { display:grid; grid-template-columns:1fr 1fr; gap:.625rem; margin-top:1.25rem; }
-.admin-lead-modal-actions .admin-btn { min-height:44px; box-sizing:border-box; }
+.admin-lead-modal-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.625rem; margin-top:1.25rem; }
+.admin-lead-modal-actions .admin-btn { min-height:44px; min-width:0; box-sizing:border-box; white-space:normal; text-align:center; line-height:1.3; }
 .admin-lead-modal-actions .is-danger { color:#b42318; }
 .admin-lead-modal-stage { display:grid; gap:.375rem; font-size:.8125rem; font-weight:700; color:var(--color-admin-text-sub); }
 .admin-lead-modal-stage .admin-input { min-height:44px; box-sizing:border-box; width:100%; }
@@ -2326,6 +2327,9 @@ select.admin-invitations-select:focus { border-color: #0156fc; box-shadow: 0 0 0
   .admin-lead-kind { width:100%; }
   .admin-lead-board-hint { order:2; }
   .admin-lead-modal { padding:1rem; }
-  .admin-lead-modal-details, .admin-lead-modal-actions { grid-template-columns:1fr; }
-  .admin-lead-quick { grid-template-columns:1fr; }
+  .admin-lead-modal-details { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5rem; margin-top:1rem; }
+  .admin-lead-modal-details div { padding:.625rem; }
+  .admin-lead-modal-details dd { font-size:.875rem; }
+  .admin-lead-modal-actions { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.5rem; margin-top:1rem; }
+  .admin-lead-modal-stage { grid-column:1 / -1; }
 }
