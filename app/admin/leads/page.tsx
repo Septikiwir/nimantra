@@ -80,7 +80,6 @@ export default function AdminLeadsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState<"all" | "order" | "partner">("all");
-  const [stageFilter, setStageFilter] = useState<string>("all");
   const [readOnly, setReadOnly] = useState(false);
   const [now] = useState(() => Date.now());
   const { showToast, confirmDialog } = useToast();
@@ -111,18 +110,24 @@ export default function AdminLeadsPage() {
     return counts;
   }, [kindLeads]);
 
-  /* Prioritas tindak lanjut: yang baru dan paling lama menunggu di atas,
-     lalu yang sudah dihubungi; hasil akhir paling bawah. */
-  const visible = useMemo(() => {
-    const rank: Record<string, number> = { baru: 0, dihubungi: 1, vendor: 2, referal: 2, won: 2, lost: 3 };
-    return kindLeads
-      .filter((lead) => stageFilter === "all" || stageKey(lead) === stageFilter)
-      .slice()
-      .sort((a, b) =>
-        (rank[stageKey(a)] ?? 9) - (rank[stageKey(b)] ?? 9) ||
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-      );
-  }, [kindLeads, stageFilter]);
+  /* Board side to side: satu kolom per kategori funnel.
+     Di kolom Baru/Dihubungi yang paling lama menunggu di atas;
+     di kolom hasil akhir yang terbaru di atas. */
+  const columns = useMemo(
+    () =>
+      STAGES.map((stage) => ({
+        ...stage,
+        leads: kindLeads
+          .filter((lead) => stageKey(lead) === stage.key)
+          .slice()
+          .sort((a, b) =>
+            stage.key === "baru" || stage.key === "dihubungi"
+              ? new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+              : new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          ),
+      })),
+    [kindLeads]
+  );
 
   const newCount = leads.filter((lead) => lead.status === "baru").length;
 
@@ -179,21 +184,7 @@ export default function AdminLeadsPage() {
       </div>
 
       <div className="admin-lead-bar">
-        <nav className="admin-lead-stages" aria-label="Tahap lead">
-          {STAGES.map((stage, index) => (
-            <React.Fragment key={stage.key}>
-              {index > 0 && <span aria-hidden="true">{index === 2 ? "→" : "·"}</span>}
-              <button
-                type="button"
-                className={stageFilter === stage.key ? "is-active" : undefined}
-                aria-pressed={stageFilter === stage.key}
-                onClick={() => setStageFilter(stageFilter === stage.key ? "all" : stage.key)}
-              >
-                {stage.label} <strong>{stageCounts[stage.key] ?? 0}</strong>
-              </button>
-            </React.Fragment>
-          ))}
-        </nav>
+        <p className="admin-lead-board-hint">Geser menyamping untuk melihat semua tahap funnel.</p>
         <select
           className="admin-input admin-lead-kind"
           aria-label="Jenis kiriman"
@@ -213,92 +204,103 @@ export default function AdminLeadsPage() {
       )}
       {loading ? (
         <p className="admin-p">Memuat kiriman…</p>
-      ) : visible.length === 0 && !error ? (
-        <div className="admin-card" style={{ padding: "2rem", textAlign: "center" }}>
-          <p className="admin-p" style={{ margin: 0 }}>Belum ada kiriman untuk filter ini.</p>
-        </div>
       ) : (
-        visible.map((lead) => {
-          const stage = stageKey(lead);
-          const isOutcome = OUTCOMES.some((o) => o.key === stage);
-          const waiting = stage === "baru" && now - new Date(lead.created_at).getTime() > 86_400_000;
-          const detail = [
-            ...PAYLOAD_ORDER.filter((key) => lead.payload[key]).map((key) => payloadValue(key, lead.payload[key])),
-            ...Object.entries(lead.payload)
-              .filter(([key]) => !(PAYLOAD_ORDER as readonly string[]).includes(key))
-              .map(([, value]) => value),
-          ].join(" · ");
-          return (
-            <article key={lead.id} className="admin-card admin-lead-card">
-              <div className="admin-lead-main">
-                <h2>
-                  {lead.name}{" "}
-                  <span className={`admin-lead-stage-text stage-${stage}`}>
-                    {STAGES.find((s) => s.key === stage)?.label ?? stage}
-                  </span>
-                </h2>
-                <p className="admin-lead-meta">
-                  {lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"}
-                  {lead.source ? ` · ${lead.source}` : ""} · {ageLabel(lead.created_at, now)}
-                  {waiting && <span className="admin-lead-waiting"> · menunggu &gt; 1 hari</span>}
-                  {" · "}+{lead.whatsapp}
-                </p>
-                {detail && <p className="admin-lead-detail">{detail}</p>}
-                {!readOnly && (
-                  <p className="admin-lead-links">
-                    {stage === "baru" && (
-                      <button type="button" onClick={() => void setStatus(lead, "dihubungi")}>Sudah dihubungi</button>
-                    )}
-                    {stage === "dihubungi" && (
-                      <a href={waLink(lead)} target="_blank" rel="noopener noreferrer">Follow-up WhatsApp</a>
-                    )}
-                    {isOutcome && (
-                      <button type="button" onClick={() => void setStatus(lead, "dihubungi")}>Kembalikan ke Dihubungi</button>
-                    )}
-                    <select
-                      aria-label={`Pindah tahap ${lead.name}`}
-                      value={stage}
-                      onChange={(e) => void setStatus(lead, e.target.value)}
-                    >
-                      {LEAD_STATUSES.map((status) => (
-                        <option key={status} value={status}>{STATUS_LABELS[status]}</option>
-                      ))}
-                    </select>
-                    <button type="button" className="is-danger" onClick={() => void remove(lead)}>Hapus</button>
-                  </p>
+        <div className="admin-lead-board" aria-label="Board funnel lead">
+          {columns.map((column) => (
+            <section
+              key={column.key}
+              className={`admin-lead-column stage-${column.key}`}
+              aria-label={`Tahap ${column.label}, ${column.leads.length} lead`}
+            >
+              <header className="admin-lead-column-head">
+                <h2>{column.label}</h2>
+                <strong>{stageCounts[column.key] ?? 0}</strong>
+              </header>
+              <div className="admin-lead-column-body">
+                {column.leads.length === 0 ? (
+                  <p className="admin-lead-column-empty">Kosong</p>
+                ) : (
+                  column.leads.map((lead) => {
+                    const stage = stageKey(lead);
+                    const isOutcome = OUTCOMES.some((o) => o.key === stage);
+                    const waiting = stage === "baru" && now - new Date(lead.created_at).getTime() > 86_400_000;
+                    const detail = [
+                      ...PAYLOAD_ORDER.filter((key) => lead.payload[key]).map((key) => payloadValue(key, lead.payload[key])),
+                      ...Object.entries(lead.payload)
+                        .filter(([key]) => !(PAYLOAD_ORDER as readonly string[]).includes(key))
+                        .map(([, value]) => value),
+                    ].join(" · ");
+                    return (
+                      <article key={lead.id} className="admin-card admin-lead-card">
+                        <div className="admin-lead-main">
+                          <h3>{lead.name}</h3>
+                          <p className="admin-lead-meta">
+                            {lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"}
+                            {lead.source ? ` · ${lead.source}` : ""} · {ageLabel(lead.created_at, now)}
+                            {waiting && <span className="admin-lead-waiting"> · menunggu &gt; 1 hari</span>}
+                            {" · "}+{lead.whatsapp}
+                          </p>
+                          {detail && <p className="admin-lead-detail">{detail}</p>}
+                          {!readOnly && (
+                            <p className="admin-lead-links">
+                              {stage === "baru" && (
+                                <button type="button" onClick={() => void setStatus(lead, "dihubungi")}>Sudah dihubungi</button>
+                              )}
+                              {stage === "dihubungi" && (
+                                <a href={waLink(lead)} target="_blank" rel="noopener noreferrer">Follow-up WhatsApp</a>
+                              )}
+                              {isOutcome && (
+                                <button type="button" onClick={() => void setStatus(lead, "dihubungi")}>Kembalikan ke Dihubungi</button>
+                              )}
+                              <select
+                                aria-label={`Pindah tahap ${lead.name}`}
+                                value={stage}
+                                onChange={(e) => void setStatus(lead, e.target.value)}
+                              >
+                                {LEAD_STATUSES.map((status) => (
+                                  <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+                                ))}
+                              </select>
+                              <button type="button" className="is-danger" onClick={() => void remove(lead)}>Hapus</button>
+                            </p>
+                          )}
+                        </div>
+                        {!readOnly && stage === "baru" && (
+                          <div className="admin-lead-action">
+                            <a className="admin-btn admin-btn-primary" href={waLink(lead)} target="_blank" rel="noopener noreferrer">
+                              Chat WhatsApp
+                            </a>
+                          </div>
+                        )}
+                        {!readOnly && stage === "dihubungi" && (
+                          <div className="admin-lead-outcomes" aria-label={`Hasil akhir ${lead.name}`}>
+                            {OUTCOMES.map((outcome) => (
+                              <button
+                                key={outcome.key}
+                                type="button"
+                                className={`admin-btn admin-btn-ghost${outcome.key === "lost" ? " is-lost" : ""}`}
+                                onClick={() => void setStatus(lead, outcome.key)}
+                              >
+                                {outcome.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {!readOnly && isOutcome && (
+                          <div className="admin-lead-action">
+                            <a className="admin-btn admin-btn-ghost" href={waLink(lead)} target="_blank" rel="noopener noreferrer">
+                              Chat WhatsApp
+                            </a>
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })
                 )}
               </div>
-              {!readOnly && stage === "baru" && (
-                <div className="admin-lead-action">
-                  <a className="admin-btn admin-btn-primary" href={waLink(lead)} target="_blank" rel="noopener noreferrer">
-                    Chat WhatsApp
-                  </a>
-                </div>
-              )}
-              {!readOnly && stage === "dihubungi" && (
-                <div className="admin-lead-outcomes" aria-label={`Hasil akhir ${lead.name}`}>
-                  {OUTCOMES.map((outcome) => (
-                    <button
-                      key={outcome.key}
-                      type="button"
-                      className={`admin-btn admin-btn-ghost${outcome.key === "lost" ? " is-lost" : ""}`}
-                      onClick={() => void setStatus(lead, outcome.key)}
-                    >
-                      {outcome.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {!readOnly && isOutcome && (
-                <div className="admin-lead-action">
-                  <a className="admin-btn admin-btn-ghost" href={waLink(lead)} target="_blank" rel="noopener noreferrer">
-                    Chat WhatsApp
-                  </a>
-                </div>
-              )}
-            </article>
-          );
-        })
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );

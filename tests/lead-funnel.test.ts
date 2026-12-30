@@ -37,6 +37,21 @@ test("funnel lead sederhana: detail satu baris dan mobile tombol penuh", () => {
   assert.ok(page.includes("admin-lead-detail"));
   assert.ok(page.includes("formatEventDate"));
   assert.ok(page.includes("menunggu &gt; 1 hari"));
-  assert.ok(css.includes(".admin-lead-action .admin-btn { width:100%; }"));
+  assert.ok(css.includes(".admin-lead-action .admin-btn { width:100%;"));
   assert.ok(css.includes("min-height:44px"));
+});
+
+test("board lead side to side: satu kolom per kategori funnel, geser di mobile", () => {
+  assert.ok(page.includes('className="admin-lead-board"'));
+  assert.ok(page.includes("columns.map((column)"));
+  assert.ok(page.includes("admin-lead-column stage-"));
+  assert.ok(page.includes("admin-lead-column-head"));
+  assert.ok(page.includes("admin-lead-column-empty"));
+  // Chip filter tahap lama diganti kolom board.
+  assert.ok(!page.includes("admin-lead-stages"));
+  assert.ok(!page.includes("stageFilter"));
+  assert.ok(css.includes("grid-auto-flow:column"));
+  assert.ok(css.includes("overflow-x:auto"));
+  assert.ok(css.includes("scroll-snap-type:x mandatory"));
+  assert.ok(css.includes("grid-auto-columns:82vw"));
 });
