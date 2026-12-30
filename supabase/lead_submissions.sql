@@ -7,7 +7,7 @@ create table if not exists public.lead_submissions (
   id uuid primary key default gen_random_uuid(),
   kind text not null check (kind in ('order', 'partner')),
   status text not null default 'baru'
-    check (status in ('baru', 'dihubungi', 'selesai', 'arsip')),
+    check (status in ('baru', 'dihubungi', 'vendor', 'referal', 'won', 'lost')),
   name text not null,
   whatsapp text not null,
   source text not null default '',

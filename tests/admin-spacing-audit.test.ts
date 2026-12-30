@@ -5,10 +5,10 @@ import test from "node:test";
 
 const read = (relPath: string) => readFileSync(join(process.cwd(), relPath), "utf8");
 
-test("tahap 1: Kiriman memakai admin-filter-bar, label filter melebar", () => {
+test("tahap 1: Kiriman memakai bar tahap sederhana, filter jenis ringkas", () => {
   const leads = read("app/admin/leads/page.tsx");
-  assert.ok(leads.includes('className="admin-card admin-filter-bar"'));
-  assert.ok(leads.includes('flex: "1 1 220px"'));
+  assert.ok(leads.includes('className="admin-lead-bar"'));
+  assert.ok(leads.includes('className="admin-input admin-lead-kind"'));
   assert.ok(!leads.includes('padding: "0.875rem 1rem", display: "flex"'));
 });
 

@@ -155,4 +155,4 @@ export function validateLeadInput(
   };
 }
 
-export const LEAD_STATUSES = ["baru", "dihubungi", "selesai", "arsip"] as const;
+export const LEAD_STATUSES = ["baru", "dihubungi", "vendor", "referal", "won", "lost"] as const;
