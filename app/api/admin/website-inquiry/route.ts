@@ -4,7 +4,7 @@ import { getTemplateMeta, templateLabel } from "@/lib/templates";
 
 type InquiryDailyRow = {
   event_date: string;
-  event_type: "demo_click" | "package_click" | "whatsapp_click";
+  event_type: "page_view" | "demo_click" | "package_click" | "whatsapp_click";
   source_path: string;
   target_key: string;
   utm_source: string;
@@ -80,6 +80,7 @@ export async function GET(request: Request) {
     string,
     {
       date: string;
+      visitors: number;
       demoClicks: number;
       packageClicks: number;
       whatsappClicks: number;
@@ -90,6 +91,7 @@ export async function GET(request: Request) {
   for (const key of dateKeys) {
     dailyMap.set(key, {
       date: key,
+      visitors: 0,
       demoClicks: 0,
       packageClicks: 0,
       whatsappClicks: 0,
@@ -102,6 +104,7 @@ export async function GET(request: Request) {
     string,
     {
       sourcePath: string;
+      visitors: number;
       demoClicks: number;
       packageClicks: number;
       whatsappClicks: number;
@@ -115,6 +118,7 @@ export async function GET(request: Request) {
     if (!item) {
       item = {
         sourcePath: key,
+        visitors: 0,
         demoClicks: 0,
         packageClicks: 0,
         whatsappClicks: 0,
@@ -130,6 +134,7 @@ export async function GET(request: Request) {
   const packageCounts = new Map<string, number>();
   const utmCounts = new Map<string, number>();
 
+  let visitors = 0;
   let demoClicks = 0;
   let packageClicks = 0;
   let whatsappClicks = 0;
@@ -140,7 +145,13 @@ export async function GET(request: Request) {
     const dayBucket = dailyMap.get(row.event_date);
     const pageBucket = ensurePage(row.source_path);
 
-    if (row.event_type === "demo_click") {
+    if (row.event_type === "page_view") {
+      // Sesi pengunjung: dihitung terpisah dari klik agar total halaman
+      // tetap berarti aktivitas, dan UTM klik tidak tercampur kunjungan.
+      visitors += hits;
+      if (dayBucket) dayBucket.visitors += hits;
+      pageBucket.visitors += hits;
+    } else if (row.event_type === "demo_click") {
       demoClicks += hits;
       if (dayBucket) dayBucket.demoClicks += hits;
       pageBucket.demoClicks += hits;
@@ -186,7 +197,7 @@ export async function GET(request: Request) {
       }
     }
 
-    if (row.utm_source) {
+    if (row.utm_source && row.event_type !== "page_view") {
       utmCounts.set(row.utm_source, (utmCounts.get(row.utm_source) ?? 0) + hits);
     }
   }
@@ -219,6 +230,7 @@ export async function GET(request: Request) {
     setupRequired,
     periodDays: 30,
     summary: {
+      visitors,
       demoClicks,
       packageClicks,
       whatsappClicks,
@@ -229,7 +241,7 @@ export async function GET(request: Request) {
     },
     dailySeries: Array.from(dailyMap.values()),
     bySourcePage: Array.from(pageMap.values())
-      .sort((a, b) => b.total - a.total)
+      .sort((a, b) => b.visitors + b.total - (a.visitors + a.total))
       .slice(0, 15),
     byTemplate: Array.from(templateCounts.values())
       .sort((a, b) => b.clicks - a.clicks)

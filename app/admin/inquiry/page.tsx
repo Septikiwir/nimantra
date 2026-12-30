@@ -5,6 +5,7 @@ import { adminFetch } from "@/lib/admin-client";
 import { useToast } from "../../Toast";
 
 type InquirySummary = {
+  visitors: number;
   demoClicks: number;
   packageClicks: number;
   whatsappClicks: number;
@@ -16,6 +17,7 @@ type InquirySummary = {
 
 type DailyPoint = {
   date: string;
+  visitors: number;
   demoClicks: number;
   packageClicks: number;
   whatsappClicks: number;
@@ -25,6 +27,7 @@ type DailyPoint = {
 
 type SourcePageRow = {
   sourcePath: string;
+  visitors: number;
   demoClicks: number;
   packageClicks: number;
   whatsappClicks: number;
@@ -90,6 +93,7 @@ export default function AdminInquiryPage() {
   }, []);
 
   const series = data?.dailySeries ?? [];
+  const maxVisitors = Math.max(1, ...series.map((d) => d.visitors));
   const maxDayTotal = Math.max(
     1,
     ...series.map(
@@ -108,7 +112,7 @@ export default function AdminInquiryPage() {
             </span>
           </h1>
           <p className="admin-p">
-            Ringkasan klik demo tema, paket harga, tombol WhatsApp, kiriman form, dan penukaran promo per halaman tanpa data pribadi tamu.
+            Ringkasan pengunjung, klik demo tema, paket harga, tombol WhatsApp, kiriman form, dan penukaran promo per halaman tanpa data pribadi tamu.
           </p>
         </div>
         <div className="admin-head-actions">
@@ -147,6 +151,11 @@ export default function AdminInquiryPage() {
         }}
       >
         {[
+          {
+            label: "Pengunjung",
+            value: data?.summary.visitors ?? 0,
+            hint: "Sesi kunjungan · tanpa cookie",
+          },
           {
             label: "Klik WhatsApp",
             value: data?.summary.whatsappClicks ?? 0,
@@ -188,6 +197,12 @@ export default function AdminInquiryPage() {
         ))}
       </div>
 
+      <p className="admin-p" style={{ margin: "-0.35rem 0 1rem" }}>
+        Pengunjung dihitung per sesi browser di halaman publik, tanpa cookie dan tanpa data pribadi,
+        mulai sejak fitur ini aktif — kunjungan sebelum itu tidak bisa diisi mundur. Angka Google
+        Analytics bisa berbeda karena GA baru memuat kode setelah aksi pertama pengunjung.
+      </p>
+
       {/* Tren Harian 30 Hari */}
       <section className="admin-card" style={{ padding: "1.25rem", marginBottom: "1rem" }}>
         <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
@@ -196,10 +211,14 @@ export default function AdminInquiryPage() {
               Tren Aktivitas 30 Hari
             </h2>
             <p className="admin-p" style={{ margin: "0.2rem 0 0" }}>
-              Gabungan harian klik WhatsApp, klik demo tema, paket harga, form, dan promo.
+              Batang pucat: sesi pengunjung. Batang biru: klik WhatsApp, demo tema, paket harga, form, dan promo.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs text-admin-text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span style={{ width: 10, height: 10, borderRadius: 3, background: "#dbeafe" }} />
+              Pengunjung
+            </span>
             <span className="inline-flex items-center gap-1.5">
               <span style={{ width: 10, height: 10, borderRadius: 3, background: "#0156fc" }} />
               WhatsApp &amp; Lead
@@ -217,7 +236,7 @@ export default function AdminInquiryPage() {
             gridTemplateColumns: `repeat(${Math.max(series.length, 1)}, minmax(6px, 1fr))`,
             gap: 4,
             alignItems: "end",
-            height: maxDayTotal > 1 ? 150 : 72,
+            height: maxDayTotal > 1 || maxVisitors > 1 ? 150 : 72,
             paddingTop: 12,
             borderBottom: "1px solid var(--color-admin-border, #e3e9f5)",
           }}
@@ -230,30 +249,52 @@ export default function AdminInquiryPage() {
             const total = waAndLead + demoAndPkg;
             const totalPct = total === 0 ? 3 : Math.max(8, Math.round((total / maxDayTotal) * 100));
             const waRatio = total > 0 ? Math.round((waAndLead / total) * 100) : 0;
-            const tooltip = `${d.date}: WA ${d.whatsappClicks}, Demo ${d.demoClicks}, Paket ${d.packageClicks}, Form ${d.leadSubmits}, Promo ${d.promoRedeems}`;
+            const visitorPct =
+              d.visitors === 0 ? 3 : Math.max(8, Math.round((d.visitors / maxVisitors) * 100));
+            const tooltip = `${d.date}: Pengunjung ${d.visitors}, WA ${d.whatsappClicks}, Demo ${d.demoClicks}, Paket ${d.packageClicks}, Form ${d.leadSubmits}, Promo ${d.promoRedeems}`;
             return (
               <div
                 key={d.date}
                 title={tooltip}
-                style={{
-                  height: `${totalPct}%`,
-                  minHeight: 4,
-                  borderRadius: "4px 4px 0 0",
-                  overflow: "hidden",
-                  background: total === 0 ? "#eef2f9" : "#60a5fa",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "flex-end",
-                }}
+                style={{ position: "relative", height: "100%" }}
               >
-                {waRatio > 0 && (
-                  <div
-                    style={{
-                      height: `${waRatio}%`,
-                      background: "#0156fc",
-                    }}
-                  />
-                )}
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: `${visitorPct}%`,
+                    minHeight: 4,
+                    borderRadius: "4px 4px 0 0",
+                    background: d.visitors === 0 ? "#eef2f9" : "#dbeafe",
+                  }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: 0,
+                    left: "22%",
+                    right: "22%",
+                    height: `${totalPct}%`,
+                    minHeight: 4,
+                    borderRadius: "4px 4px 0 0",
+                    overflow: "hidden",
+                    background: total === 0 ? "transparent" : "#60a5fa",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  {waRatio > 0 && (
+                    <div
+                      style={{
+                        height: `${waRatio}%`,
+                        background: "#0156fc",
+                      }}
+                    />
+                  )}
+                </div>
               </div>
             );
           })}
@@ -286,6 +327,7 @@ export default function AdminInquiryPage() {
                 <thead>
                   <tr style={{ borderBottom: "1px solid var(--color-admin-border, #e3e9f5)", textAlign: "left" }}>
                     <th style={{ padding: "0.45rem 0.35rem" }}>Halaman</th>
+                    <th style={{ padding: "0.45rem 0.35rem", textAlign: "right" }}>Pengunjung</th>
                     <th style={{ padding: "0.45rem 0.35rem", textAlign: "right" }}>WA</th>
                     <th style={{ padding: "0.45rem 0.35rem", textAlign: "right" }}>Demo</th>
                     <th style={{ padding: "0.45rem 0.35rem", textAlign: "right" }}>Paket</th>
@@ -297,6 +339,9 @@ export default function AdminInquiryPage() {
                     <tr key={row.sourcePath} style={{ borderBottom: "1px solid #f1f5f9" }}>
                       <td style={{ padding: "0.5rem 0.35rem" }}>
                         <code>{row.sourcePath}</code>
+                      </td>
+                      <td style={{ padding: "0.5rem 0.35rem", textAlign: "right", fontWeight: 600 }}>
+                        {row.visitors}
                       </td>
                       <td style={{ padding: "0.5rem 0.35rem", textAlign: "right", fontWeight: 600 }}>
                         {row.whatsappClicks + row.leadSubmits}

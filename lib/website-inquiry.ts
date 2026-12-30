@@ -1,4 +1,7 @@
+import { isGaPublicPath } from "./google-analytics.ts";
+
 export const INQUIRY_EVENT_TYPES = [
+  "page_view",
   "demo_click",
   "package_click",
   "whatsapp_click",
@@ -54,10 +57,17 @@ export function normalizeInquiryPayload(input: unknown): NormalizedInquiryEvent 
     return null;
   }
 
+  const sourcePath = normalizeSourcePath(root.sourcePath);
+  // Kunjungan hanya boleh dicatat dari halaman marketing publik yang sama
+  // dengan batas GA: undangan live customer, portal, admin, dan dashboard
+  // tidak pernah masuk hitungan pengunjung website.
+  const rawPath =
+    typeof root.sourcePath === "string" ? root.sourcePath.trim().split(/[?#]/, 1)[0] : "";
+  if (eventType === "page_view" && !isGaPublicPath(rawPath || "/")) return null;
   return {
     eventType: eventType as InquiryEventType,
-    sourcePath: normalizeSourcePath(root.sourcePath),
-    targetKey: normalizeTargetKey(root.targetKey),
+    sourcePath,
+    targetKey: eventType === "page_view" ? "" : normalizeTargetKey(root.targetKey),
     utmSource: normalizeUtmSource(root.utmSource),
   };
 }
@@ -145,6 +155,58 @@ export function trackWebsiteInquiry(payload: {
     });
   } catch {
     // Abaikan kegagalan analitik agar tidak pernah menghambat navigasi/chat pengguna.
+  }
+}
+
+const VISITOR_SESSION_KEY = "ulemika:visitor-counted";
+
+/**
+ * Keputusan murni apakah kunjungan ini dihitung: hanya halaman publik,
+ * belum terhitung di sesi browser ini, dan pengunjung tidak meminta
+ * tidak dilacak (Do Not Track / Global Privacy Control).
+ */
+export function shouldCountVisitor(input: {
+  pathname: string;
+  alreadyCounted: boolean;
+  doNotTrack?: string | null;
+  globalPrivacyControl?: boolean;
+}): boolean {
+  if (input.alreadyCounted) return false;
+  if (input.doNotTrack === "1" || input.doNotTrack === "yes") return false;
+  if (input.globalPrivacyControl) return false;
+  return isGaPublicPath(input.pathname);
+}
+
+/**
+ * Hitung satu sesi pengunjung per sesi browser (tab), tanpa cookie dan
+ * tanpa identifier: yang terkirim hanya halaman publik pertama yang
+ * dibuka dan sumber UTM, lalu server menyimpannya sebagai agregat
+ * harian. Pindah halaman di sesi yang sama tidak dihitung ulang,
+ * sehingga angkanya adalah jumlah sesi kunjungan, bukan klik halaman.
+ * Berbeda dengan GA yang baru memuat kode berat setelah aksi pertama,
+ * beacon kecil ini tetap menghitung pengunjung yang langsung pergi.
+ */
+export function trackVisitorSessionOnce(pathname: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+    const alreadyCounted =
+      window.sessionStorage.getItem(VISITOR_SESSION_KEY) === "1";
+    if (
+      !shouldCountVisitor({
+        pathname,
+        alreadyCounted,
+        doNotTrack: nav.doNotTrack,
+        globalPrivacyControl: nav.globalPrivacyControl === true,
+      })
+    ) {
+      return;
+    }
+    // Tandai sebelum mengirim agar render ganda tidak menghitung dua kali.
+    window.sessionStorage.setItem(VISITOR_SESSION_KEY, "1");
+    trackWebsiteInquiry({ eventType: "page_view", sourcePath: pathname });
+  } catch {
+    // Analitik tidak boleh mengganggu pengunjung.
   }
 }
 

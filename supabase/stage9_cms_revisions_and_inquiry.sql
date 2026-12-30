@@ -43,7 +43,7 @@ alter table public.landing_content_revisions enable row level security;
 -- ---------------------------------------------------------------------
 create table if not exists public.website_inquiry_daily (
   event_date date not null default current_date,
-  event_type text not null check (event_type in ('demo_click', 'package_click', 'whatsapp_click')),
+  event_type text not null check (event_type in ('page_view', 'demo_click', 'package_click', 'whatsapp_click')),
   source_path text not null,
   target_key text not null default '',
   utm_source text not null default '',
@@ -77,7 +77,7 @@ declare
   v_target text := left(trim(coalesce(p_target_key, '')), 120);
   v_utm text := left(trim(coalesce(p_utm_source, '')), 80);
 begin
-  if v_type not in ('demo_click', 'package_click', 'whatsapp_click') then
+  if v_type not in ('page_view', 'demo_click', 'package_click', 'whatsapp_click') then
     raise exception 'invalid event_type';
   end if;
 
