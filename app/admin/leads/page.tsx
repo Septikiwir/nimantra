@@ -96,9 +96,17 @@ const STATUS_LABELS: Record<string, string> = {
 
 function stageKey(lead: Lead): string {
   // Status lama dipetakan ke hasil baru sampai SQL migrasi dijalankan.
-  if (lead.status === "selesai") return "won";
-  if (lead.status === "arsip") return "lost";
-  return (LEAD_STATUSES as readonly string[]).includes(lead.status) ? lead.status : "baru";
+  const mapped =
+    lead.status === "selesai" ? "won" : lead.status === "arsip" ? "lost" : lead.status;
+  if (!(LEAD_STATUSES as readonly string[]).includes(mapped)) return "baru";
+  // Hasil akhir hanya sesuai jenis: pesanan Won/Lost, kemitraan
+  // Jadi vendor/Referal/Lost. Status hasil yang tidak cocok jenisnya
+  // (mis. kemitraan lama "selesai" -> Won) kembali ke Dihubungi agar
+  // tombol hasil yang benar muncul dan bisa dipilih ulang.
+  if (mapped !== "baru" && mapped !== "dihubungi" && !statusesFor(lead).includes(mapped)) {
+    return "dihubungi";
+  }
+  return mapped;
 }
 
 function ageLabel(iso: string, now: number): string {
