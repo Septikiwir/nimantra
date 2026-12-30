@@ -178,7 +178,7 @@ export function detectSensitiveChanges(
 
 const SECTION_LABELS: Array<{ key: keyof LandingContent; label: string }> = [
   { key: "catalogPrices", label: "Harga Katalog" },
-  { key: "packages", label: "Paket Form" },
+  { key: "packages", label: "Paket lama (arsip)" },
   { key: "faqs", label: "FAQ Beranda" },
   { key: "homepageFaq", label: "Judul FAQ Beranda" },
   { key: "templates", label: "Katalog Template" },

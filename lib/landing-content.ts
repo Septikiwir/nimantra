@@ -725,7 +725,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       },
     ],
     commission:
-      "Komisi 20% dari harga paket untuk setiap pesanan Mitra Referral yang berhasil. Tanpa minimum pemesanan dan tanpa biaya pendaftaran.",
+      "Komisi 20% dari harga kategori tema untuk setiap pesanan Mitra Referral yang berhasil. Tanpa minimum pemesanan dan tanpa biaya pendaftaran.",
     commissionRate: 20,
     pathsTitle: "Dua jalur kemitraan, pilih yang cocok untuk usahamu",
     pathsSubtitle:
@@ -762,7 +762,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       },
       {
         title: "Komisi, kredit, harga & pembayaran",
-        body: "## Mitra Referral\n- Komisi 20% dari harga paket untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga paket/retail yang berlaku.\n- Komisi direkap dan dibayarkan berkala via transfer bank, disertai rincian pesanan.\n- Masa aktif dan jumlah revisi mengikuti paket yang dipilih klien.\n\n## Vendor Self-Serve\n- Kredit prabayar berlaku 12 bulan dan tidak hangus bulanan.\n- Satu kredit untuk satu undangan klien aktif 12 bulan dengan galeri 50 foto.\n- Vendor menentukan harga jual ke klien dan menyimpan 100% hasilnya; tidak ada komisi pada pesanan self-serve.",
+        body: "## Mitra Referral\n- Komisi 20% dari harga kategori tema untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga kategori tema yang berlaku.\n- Komisi direkap dan dibayarkan berkala via transfer bank, disertai rincian pesanan.\n- Masa aktif dan jumlah revisi mengikuti ketentuan kategori tema yang dipilih klien.\n\n## Vendor Self-Serve\n- Kredit prabayar berlaku 12 bulan dan tidak hangus bulanan.\n- Satu kredit untuk satu undangan klien aktif 12 bulan dengan galeri 50 foto.\n- Vendor menentukan harga jual ke klien dan menyimpan 100% hasilnya; tidak ada komisi pada pesanan self-serve.",
       },
       {
         title: "Merek, data & ketentuan",
@@ -790,7 +790,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         category: "Komisi & Alur",
         question: "Berapa komisi untuk vendor atau reseller?",
         answer:
-          "Komisi hanya berlaku untuk Mitra Referral: 20% dari harga paket untuk setiap pesanan yang berhasil, direkap dan dibayarkan berkala via transfer. Vendor Self-Serve tidak menerima komisi karena menentukan harga jualnya sendiri dan menyimpan 100% hasil penjualannya.",
+          "Komisi hanya berlaku untuk Mitra Referral: 20% dari harga kategori tema untuk setiap pesanan yang berhasil, direkap dan dibayarkan berkala via transfer. Vendor Self-Serve tidak menerima komisi karena menentukan harga jualnya sendiri dan menyimpan 100% hasil penjualannya.",
       },
       {
         category: "Ketentuan",
@@ -802,7 +802,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         category: "Ketentuan",
         question: "Apakah saya boleh menentukan harga sendiri?",
         answer:
-          "Pada Mitra Referral, harga ke klien mengikuti harga paket/retail yang berlaku agar penawaran konsisten. Pada Vendor Self-Serve, kamu menentukan harga jual ke klienmu sendiri dan menyimpan 100% hasilnya; yang dibayar ke Ulemika adalah paket kredit undangannya.",
+          "Pada Mitra Referral, harga ke klien mengikuti harga kategori tema yang berlaku agar penawaran konsisten. Pada Vendor Self-Serve, kamu menentukan harga jual ke klienmu sendiri dan menyimpan 100% hasilnya; yang dibayar ke Ulemika adalah paket kredit undangannya.",
       },
       {
         category: "Ketentuan",
@@ -2153,6 +2153,10 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   // yang sudah berbeda tidak ditimpa.
   const OLD_PARTNER_MARKERS =
     /Ulemika yang membuatkan|tampil dengan merek Ulemika|mengikuti harga paket di halaman ini|tanggal 5 bulan berikutnya|Dibuatkan sampai jadi|Komisi yang jelas|kami yang membuatkan undangannya|Halaman ini menjelaskan cara kerja sama/;
+  result.partner.commission = result.partner.commission.replace(
+    "Komisi 20% dari harga paket untuk setiap pesanan Mitra Referral",
+    "Komisi 20% dari harga kategori tema untuk setiap pesanan Mitra Referral"
+  );
   if (OLD_PARTNER_MARKERS.test(result.partner.subtitle)) result.partner.subtitle = d.partner.subtitle;
   if (OLD_PARTNER_MARKERS.test(result.partner.pageSubtitle)) result.partner.pageSubtitle = d.partner.pageSubtitle;
   if (result.partner.highlights.some((h) => OLD_PARTNER_MARKERS.test(`${h.title} ${h.description}`))) {

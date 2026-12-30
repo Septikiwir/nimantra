@@ -87,7 +87,6 @@ const DEFAULT_OPEN_SECTIONS: Record<string, boolean> = {
 const PAGE_SECTION_KEYS: Partial<Record<CmsPageId, string[]>> = {
   landing: [
     "landing-catalog-prices",
-    "landing-packages",
     "landing-faqs",
     "landing-cta",
     "landing-seo",
@@ -851,7 +850,6 @@ function LandingCmsPageInner() {
     if (activePage === "landing") {
       return [
         { id: "landing-catalog-prices", label: "Harga Katalog", count: CATALOG_CATEGORIES.length },
-        { id: "landing-packages", label: "Paket Form & Simulator", count: content.packages.length },
         { id: "landing-faqs", label: "FAQ Beranda", count: visibleLandingFaqCount },
         { id: "landing-cta", label: "CTA Subhalaman" },
         { id: "landing-seo", label: "Meta & Google" },
@@ -1231,7 +1229,7 @@ function LandingCmsPageInner() {
           onToggle={() => toggleSection("landing-catalog-prices")}
           title="1. Harga Katalog Tema per Kategori"
           badge={`${CATALOG_CATEGORIES.length} kategori`}
-          description="Menentukan harga jual, harga coret, dan persentase diskon pada kartu katalog di Homepage (/) dan halaman /katalog."
+          description="Menentukan harga jual, harga coret, dan persentase diskon pada kartu katalog, pilihan tema undangan di form pesanan, dan simulator komisi vendor."
         >
           {CATALOG_CATEGORIES.map((category: CatalogCategory) => {
             const entry = content.catalogPrices[category];
@@ -1357,142 +1355,12 @@ function LandingCmsPageInner() {
         </Section>
 
         <Section
-          id="landing-packages"
-          show={activePage === "landing"}
-          collapsible
-          open={isSectionOpen("landing-packages")}
-          onToggle={() => toggleSection("landing-packages")}
-          title="2. Pilihan Paket Form & Simulator"
-          badge={`${content.packages.length} paket`}
-          description="Ditampilkan pada dropdown Pilihan Paket di formulir konsultasi (/contact-us, /about-us, CTA beranda) serta simulator komisi di /vendor."
-          action={
-            content.packages.length < 4 ? (
-              <button
-                type="button"
-                className="admin-btn admin-btn-ghost"
-                onClick={() =>
-                  patch("packages", [
-                    ...content.packages,
-                    {
-                      name: "Paket baru",
-                      price: "Rp 000.000",
-                      priceValue: 0,
-                      period: "untuk 1 undangan",
-                      description: "",
-                      features: [""],
-                      highlighted: false,
-                    },
-                  ])
-                }
-              >
-                + Tambah Paket
-              </button>
-            ) : undefined
-          }
-        >
-          {content.packages.map((pkg, i) => (
-            <ItemBox
-              key={i}
-              title={`${pkg.name || `Paket ${i + 1}`} — ${pkg.price || "Rp 0"}`}
-              collapsible
-              defaultOpen={i === 0}
-              onRemove={
-                content.packages.length > 1
-                  ? () =>
-                      patch(
-                        "packages",
-                        content.packages.filter((_, j) => j !== i)
-                      )
-                  : undefined
-              }
-            >
-              <div className="admin-price-grid">
-                <Field
-                  label="Nama paket"
-                  value={pkg.name}
-                  onChange={(v) =>
-                    patch(
-                      "packages",
-                      content.packages.map((p, j) =>
-                        j === i ? { ...p, name: v } : p
-                      )
-                    )
-                  }
-                />
-                <Field
-                  label="Harga tampil di dropdown"
-                  value={pkg.price}
-                  onChange={(v) =>
-                    patch(
-                      "packages",
-                      content.packages.map((p, j) =>
-                        j === i ? { ...p, price: v } : p
-                      )
-                    )
-                  }
-                  placeholder="Rp 149.000"
-                />
-                <Field
-                  label="Nominal angka simulator (Rp)"
-                  value={String(pkg.priceValue)}
-                  onChange={(v) =>
-                    patch(
-                      "packages",
-                      content.packages.map((p, j) =>
-                        j === i
-                          ? { ...p, priceValue: Number(v.replace(/[^0-9]/g, "")) || 0 }
-                          : p
-                      )
-                    )
-                  }
-                  placeholder="149000"
-                  helper="Angka murni untuk kalkulator estimasi komisi di halaman vendor."
-                />
-              </div>
-              <label
-                style={{
-                  display: "flex",
-                  gap: "0.6rem",
-                  alignItems: "center",
-                  padding: "0.7rem 0.9rem",
-                  border: "1px solid var(--color-admin-border, #e3e9f5)",
-                  borderRadius: 10,
-                  background: "#ffffff",
-                  cursor: "pointer",
-                  fontSize: "0.85rem",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={pkg.highlighted}
-                  onChange={(e) =>
-                    patch(
-                      "packages",
-                      content.packages.map((p, j) => ({
-                        ...p,
-                        highlighted:
-                          j === i
-                            ? e.target.checked
-                            : e.target.checked
-                              ? false
-                              : p.highlighted,
-                      }))
-                    )
-                  }
-                />
-                <span>Jadikan pilihan default di formulir</span>
-              </label>
-            </ItemBox>
-          ))}
-        </Section>
-
-        <Section
           id="landing-faqs"
           show={activePage === "landing"}
           collapsible
           open={isSectionOpen("landing-faqs")}
           onToggle={() => toggleSection("landing-faqs")}
-          title="3. FAQ Beranda & Schema FAQPage"
+          title="2. FAQ Beranda & Schema FAQPage"
           badge={`${visibleLandingFaqCount}/${content.faqs.length} tampil`}
           description="Pertanyaan pembeli di halaman beranda sekaligus sumber otomatis schema FAQPage (teks tampil & JSON-LD selalu identik). Target jawaban ringkas 40–80 kata."
           action={
@@ -1697,7 +1565,7 @@ function LandingCmsPageInner() {
           collapsible
           open={isSectionOpen("landing-cta")}
           onToggle={() => toggleSection("landing-cta")}
-          title="4. Banner CTA Subhalaman"
+          title="3. Banner CTA Subhalaman"
           description="Panel ajakan biru besar di bagian bawah halaman Katalog, Blog, About Us, dan Contact Us."
         >
           <Field
@@ -1719,7 +1587,7 @@ function LandingCmsPageInner() {
           collapsible
           open={isSectionOpen("landing-seo")}
           onToggle={() => toggleSection("landing-seo")}
-          title="5. Meta & Google (Beranda)"
+          title="4. Meta & Google (Beranda)"
           badge={`SEO ${evaluateFixedPageSeoScore(content, "landing").score}/100${content.pageSeo.landing.noIndex ? " · Tidak tampil di Google" : ""}`}
           description="Atur Meta Title, Deskripsi, Open Graph, serta status indeks beranda utama."
         >

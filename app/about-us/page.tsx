@@ -88,7 +88,6 @@ export default async function AboutPage() {
               <UlemikaOrderForm
                 content={content}
                 submitLabel="Mulai Buat Undangan"
-                defaultPackage={content.packages.find((p) => p.highlighted)?.name}
                 source="about-us"
               />
             </div>

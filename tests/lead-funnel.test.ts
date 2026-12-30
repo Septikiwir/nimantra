@@ -105,7 +105,7 @@ test("modal lead mobile 2 kolom untuk detail dan aksi", () => {
 });
 
 test("data card lead berlabel ringkas agar maksudnya jelas", () => {
-  for (const label of ['"Jenis"', '"Masuk"', '"Tanggal acara"', '"Paket"', '"Gaya tema"', '"Usaha"', '"Kota"', '"Klien/bulan"']) {
+  for (const label of ['"Jenis"', '"Masuk"', '"Tanggal acara"', '"Tema undangan"', '"Template"', '"Usaha"', '"Kota"', '"Klien/bulan"']) {
     assert.ok(page.includes(label), label);
   }
   assert.ok(page.includes('<dl className="admin-lead-facts">'));

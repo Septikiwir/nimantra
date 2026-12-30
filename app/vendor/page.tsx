@@ -238,7 +238,7 @@ export default async function VendorPage() {
                     ["Siapa membuat undangan", "Tim Ulemika dari data klien yang dikirim mitra", "Vendor sendiri dari dashboard"],
                     ["Yang dibayar", "Tanpa langganan; klien membayar harga retail paket", "Kredit undangan prabayar; tidak hangus bulanan, berlaku 12 bulan"],
                     ["Penghasilan vendor", `Komisi ${partner.commissionRate}% per pesanan berhasil`, "Menyimpan 100% harga jual ke klien; tanpa komisi tambahan"],
-                    ["Harga ke klien", "Mengikuti harga paket/retail yang berlaku", "Ditentukan vendor sendiri"],
+                    ["Harga ke klien", "Mengikuti harga kategori tema yang berlaku", "Ditentukan vendor sendiri"],
                     ["Merek di undangan", "Merek Ulemika", "Starter/Bronze: logo dan nama vendor, kredit Ulemika tetap tampil. Silver/Gold: white-label penuh"],
                     ["Masa aktif undangan klien", "Mengikuti kategori yang dipilih klien", "12 bulan, galeri 50 foto"],
                     ["Cocok untuk", partner.referralFit, partner.selfServeFit],
@@ -425,7 +425,7 @@ export default async function VendorPage() {
             <VendorCommissionSimulator
               commissionText={partner.commission}
               commissionRate={partner.commissionRate}
-              packages={content.packages}
+              catalogPrices={content.catalogPrices}
             />
           </div>
         </section>

@@ -29,7 +29,7 @@ export const CMS_PAGES: CmsPageMeta[] = [
     navLabel: "Harga & Beranda (/)",
     path: "/",
     description:
-      "Atur harga katalog tema per kategori, paket di form konsultasi & simulator, serta CTA penutup subhalaman.",
+      "Atur harga katalog tema per kategori untuk katalog, form pesanan, dan simulator vendor, serta CTA penutup subhalaman.",
   },
   {
     id: "katalog",
