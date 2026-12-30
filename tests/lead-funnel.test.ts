@@ -56,11 +56,11 @@ test("board lead side to side: satu kolom per kategori funnel, geser di mobile",
   assert.ok(css.includes("grid-auto-columns:82vw"));
 });
 
-test("card lead sesuai brand identity Ulemika", () => {
+test("card lead persis versi board: kolom terang, judul tahap berwarna, sans", () => {
   const board = css.slice(css.indexOf("board funnel lead side to side"));
-  for (const token of ["#f7f5f2", "#0156fc", "#021d55", "#eef4ff", "#ccddfe", "var(--font-fraunces)", "border-radius:20px", "rgba(2,29,85,.06)", "border-radius:999px"]) {
+  for (const token of ["#f8f7f4", "#92400e", "#166534", "border-radius:16px", "stage-dihubungi", "stage-vendor"]) {
     assert.ok(board.includes(token), token);
   }
-  // Warna tahap generik lama tidak dipakai lagi di board.
-  for (const lama of ["#92400e", "#166534", "#f8f7f4"]) assert.ok(!board.includes(lama), lama);
+  // Gaya brand sesudahnya tidak dipakai lagi di board.
+  for (const lama of ["#f7f5f2", "var(--font-fraunces)", "border-radius:20px"]) assert.ok(!board.includes(lama), lama);
 });
