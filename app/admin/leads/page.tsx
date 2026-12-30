@@ -241,29 +241,6 @@ export default function AdminLeadsPage() {
                             {" · "}+{lead.whatsapp}
                           </p>
                           {detail && <p className="admin-lead-detail">{detail}</p>}
-                          {!readOnly && (
-                            <p className="admin-lead-links">
-                              {stage === "baru" && (
-                                <button type="button" onClick={() => void setStatus(lead, "dihubungi")}>Sudah dihubungi</button>
-                              )}
-                              {stage === "dihubungi" && (
-                                <a href={waLink(lead)} target="_blank" rel="noopener noreferrer">Follow-up WhatsApp</a>
-                              )}
-                              {isOutcome && (
-                                <button type="button" onClick={() => void setStatus(lead, "dihubungi")}>Kembalikan ke Dihubungi</button>
-                              )}
-                              <select
-                                aria-label={`Pindah tahap ${lead.name}`}
-                                value={stage}
-                                onChange={(e) => void setStatus(lead, e.target.value)}
-                              >
-                                {LEAD_STATUSES.map((status) => (
-                                  <option key={status} value={status}>{STATUS_LABELS[status]}</option>
-                                ))}
-                              </select>
-                              <button type="button" className="is-danger" onClick={() => void remove(lead)}>Hapus</button>
-                            </p>
-                          )}
                         </div>
                         {!readOnly && stage === "baru" && (
                           <div className="admin-lead-action">
@@ -293,6 +270,36 @@ export default function AdminLeadsPage() {
                             </a>
                           </div>
                         )}
+                        {!readOnly && (
+                          <div className="admin-lead-tools" aria-label={`Aksi lead ${lead.name}`}>
+                              {stage === "baru" && (
+                                <button type="button" className="admin-lead-tool is-next" onClick={() => void setStatus(lead, "dihubungi")}><span aria-hidden="true">✓</span> Sudah dihubungi</button>
+                              )}
+                              {stage === "dihubungi" && (
+                                <a className="admin-lead-tool is-next" href={waLink(lead)} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Follow-up WhatsApp</a>
+                              )}
+                              {isOutcome && (
+                                <button type="button" className="admin-lead-tool is-next" onClick={() => void setStatus(lead, "dihubungi")}><span aria-hidden="true">↩</span> Kembalikan ke Dihubungi</button>
+                              )}
+                              <details className="admin-lead-move">
+                                <summary className="admin-lead-tool is-move" aria-label={`Pindah tahap ${lead.name}`}><span aria-hidden="true">⇄</span> Pindah tahap <span aria-hidden="true">▾</span></summary>
+                                <div className="admin-lead-move-menu" role="menu" aria-label={`Pilih tahap ${lead.name}`}>
+                                  {LEAD_STATUSES.map((status) => (
+                                    <button
+                                      key={status}
+                                      type="button"
+                                      role="menuitem"
+                                      disabled={status === stage}
+                                      onClick={(e) => { e.currentTarget.closest("details")?.removeAttribute("open"); void setStatus(lead, status); }}
+                                    >
+                                      {STATUS_LABELS[status]}{status === stage ? " · saat ini" : ""}
+                                    </button>
+                                  ))}
+                                </div>
+                              </details>
+                              <button type="button" className="admin-lead-tool is-danger" onClick={() => void remove(lead)}><span aria-hidden="true">×</span> Hapus</button>
+                            </div>
+                          )}
                       </article>
                     );
                   })

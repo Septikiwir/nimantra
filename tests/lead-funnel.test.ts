@@ -30,7 +30,7 @@ test("funnel lead sederhana: satu aksi utama per tahap, hasil dipilih setelah di
   assert.ok(page.includes("admin-lead-outcomes"));
   assert.ok(page.includes("OUTCOMES.map"));
   // Aksi sekunder jadi tautan kecil, bukan tombol.
-  assert.ok(page.includes("admin-lead-links"));
+  assert.ok(page.includes("admin-lead-tools"));
 });
 
 test("funnel lead sederhana: detail satu baris dan mobile tombol penuh", () => {
@@ -63,4 +63,14 @@ test("card lead sesuai brand identity Ulemika", () => {
   }
   // Warna tahap generik lama tidak dipakai lagi di board.
   for (const lama of ["#92400e", "#166534", "#f8f7f4"]) assert.ok(!board.includes(lama), lama);
+});
+
+test("tombol sekunder lead berbentuk pill brand dengan hierarki jelas", () => {
+  const css = read("app/admin/admin.css");
+  assert.ok(page.includes("admin-lead-tool is-next"));
+  assert.ok(page.includes("admin-lead-tool is-danger"));
+  assert.ok(page.includes("admin-lead-move-menu"));
+  assert.ok(css.includes(".admin-lead-tool.is-next"));
+  assert.ok(css.includes("min-height:40px"));
+  assert.ok(!css.includes(".admin-lead-links"));
 });
