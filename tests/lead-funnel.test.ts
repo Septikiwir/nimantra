@@ -23,7 +23,7 @@ test("funnel lead sederhana: baru, dihubungi, lalu hasil vendor/referal/won/lost
 });
 
 test("funnel lead sederhana: satu aksi utama per tahap, hasil dipilih setelah dihubungi", () => {
-  assert.equal(page.match(/admin-btn-primary/g)?.length, 2); // card quick action + modal
+  assert.equal(page.match(/admin-btn-primary/g)?.length, 3); // card + modal WA + modal email newsletter
   assert.ok(page.includes('stage === "baru"'));
   assert.ok(page.includes("Chat WhatsApp"));
   assert.ok(page.includes('stage === "dihubungi"'));
@@ -77,7 +77,7 @@ test("card lead hanya data teratas + quick action, detail lengkap di modal", () 
   assert.ok(page.includes('e.key === "Escape"'));
   // Nomor WhatsApp, sumber, pindah tahap, hapus tidak lagi di card.
   const card = page.slice(page.indexOf("const facts = topRows"), page.indexOf("{selected &&"));
-  for (const lama of ["lead.whatsapp", "lead.source", "Pindah tahap", "Hapus", "Follow-up"]) {
+  for (const lama of ["+${lead.whatsapp}", "lead.source", "Pindah tahap", "Hapus", "Follow-up"]) {
     assert.ok(!card.includes(lama), lama);
   }
   for (const token of [".admin-lead-modal", ".admin-lead-modal-details", ".admin-lead-quick"]) {
@@ -111,4 +111,24 @@ test("data card lead berlabel ringkas agar maksudnya jelas", () => {
   assert.ok(page.includes('<dl className="admin-lead-facts">'));
   assert.ok(css.includes(".admin-lead-facts dt"));
   assert.ok(css.includes("text-transform:uppercase"));
+});
+
+test("jenis lead ditentukan form asal dan semua sumber terpetakan", () => {
+  const chrome = readFileSync("app/LandingChrome.tsx", "utf8");
+  // Form pesanan = order, form kemitraan = partner, newsletter = newsletter.
+  assert.match(chrome, /kind: "order",\s+source,/);
+  assert.match(chrome, /kind: "order",\s+source: "landing-cta"/);
+  assert.match(chrome, /kind: "partner",\s+source: "vendor"/);
+  assert.match(chrome, /kind: "newsletter",\s+source: "footer"/);
+  const about = readFileSync("app/about-us/page.tsx", "utf8");
+  const contact = readFileSync("app/contact-us/page.tsx", "utf8");
+  assert.match(about, /source="about-us"/);
+  assert.match(contact, /source="contact-us"/);
+  // Admin mengenal ketiga jenis, termasuk newsletter (bukan pesanan).
+  const page = readFileSync("app/admin/leads/page.tsx", "utf8");
+  assert.match(page, /newsletter: "Newsletter"/);
+  assert.match(page, /<option value="newsletter">Newsletter<\/option>/);
+  for (const source of ["landing-cta", "about-us", "contact-us", "vendor", "footer"]) {
+    assert.ok(page.includes(`"${source}"`) || page.includes(`${source}:`), `label sumber ${source}`);
+  }
 });

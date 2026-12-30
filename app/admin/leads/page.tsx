@@ -7,7 +7,7 @@ import { useToast } from "../../Toast";
 
 type Lead = {
   id: string;
-  kind: "order" | "partner";
+  kind: "order" | "partner" | "newsletter";
   status: string;
   name: string;
   whatsapp: string;
@@ -50,6 +50,30 @@ const STAGES = [
 ] as const;
 
 const OUTCOMES = STAGES.slice(2);
+
+/* Jenis ditentukan form asal kiriman, bukan tebakan dari isi:
+   form pesanan (CTA homepage, /about-us, /contact-us) = order,
+   form kemitraan /vendor = partner, newsletter footer = newsletter.
+   Tombol WhatsApp langsung (floating, katalog, /kontak, dll) tidak
+   membuat lead; kliknya hanya tercatat di Inquiry Website. */
+const KIND_LABELS: Record<Lead["kind"], string> = {
+  order: "Pesanan undangan",
+  partner: "Kemitraan vendor",
+  newsletter: "Newsletter",
+};
+
+const SOURCE_LABELS: Record<string, string> = {
+  "landing-cta": "Form CTA homepage",
+  landing: "Form pesanan landing",
+  "about-us": "Form pesanan /about-us",
+  "contact-us": "Form pesanan /contact-us",
+  vendor: "Form kemitraan /vendor",
+  footer: "Newsletter footer",
+};
+
+function leadTitle(lead: Lead): string {
+  return lead.name || lead.payload.email || "Tanpa nama";
+}
 
 const STATUS_LABELS: Record<string, string> = {
   baru: "Baru",
@@ -104,10 +128,12 @@ function formatCreatedAt(iso: string): string {
 function topRows(lead: Lead, now: number): [string, string][] {
   const p = lead.payload;
   const rows: [string, string][] = [
-    ["Jenis", lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"],
+    ["Jenis", KIND_LABELS[lead.kind]],
     ["Masuk", ageLabel(lead.created_at, now)],
   ];
-  if (lead.kind === "partner") {
+  if (lead.kind === "newsletter") {
+    if (p.email) rows.push(["Email", p.email]);
+  } else if (lead.kind === "partner") {
     if (p.businessName) rows.push(["Usaha", p.businessName]);
     if (p.city) rows.push(["Kota", p.city]);
     if (p.monthlyClients) rows.push(["Klien/bulan", p.monthlyClients]);
@@ -122,10 +148,10 @@ function topRows(lead: Lead, now: number): [string, string][] {
 
 function detailRows(lead: Lead): [string, string][] {
   const rows: [string, string][] = [
-    ["Jenis", lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"],
+    ["Jenis", KIND_LABELS[lead.kind]],
     ["Tahap funnel", STATUS_LABELS[stageKey(lead)] ?? lead.status],
-    ["WhatsApp", `+${lead.whatsapp}`],
-    ["Sumber", lead.source || "-"],
+    ...(lead.whatsapp ? [["WhatsApp", `+${lead.whatsapp}`] as [string, string]] : []),
+    ["Sumber", SOURCE_LABELS[lead.source] ?? lead.source ?? "-"],
     ["Masuk", formatCreatedAt(lead.created_at)],
   ];
   for (const key of PAYLOAD_ORDER) {
@@ -141,7 +167,7 @@ export default function AdminLeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [kindFilter, setKindFilter] = useState<"all" | "order" | "partner">("all");
+  const [kindFilter, setKindFilter] = useState<"all" | Lead["kind"]>("all");
   const [readOnly, setReadOnly] = useState(false);
   const [now] = useState(() => Date.now());
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -219,7 +245,7 @@ export default function AdminLeadsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: lead.id, status }),
       });
-      showToast("success", `${lead.name} dipindah ke tahap ${STATUS_LABELS[status] ?? status}.`);
+      showToast("success", `${leadTitle(lead)} dipindah ke tahap ${STATUS_LABELS[status] ?? status}.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memperbarui status");
       void load();
@@ -227,7 +253,7 @@ export default function AdminLeadsPage() {
   }
 
   async function remove(lead: Lead) {
-    if (!(await confirmDialog(`Hapus kiriman dari ${lead.name}?`, { confirmLabel: "Hapus", danger: true }))) return;
+    if (!(await confirmDialog(`Hapus kiriman dari ${leadTitle(lead)}?`, { confirmLabel: "Hapus", danger: true }))) return;
     setSelectedId(null);
     setLeads((prev) => prev.filter((l) => l.id !== lead.id));
     try {
@@ -275,6 +301,7 @@ export default function AdminLeadsPage() {
           <option value="all">Semua jenis</option>
           <option value="order">Pesanan undangan</option>
           <option value="partner">Kemitraan vendor</option>
+          <option value="newsletter">Newsletter</option>
         </select>
       </div>
 
@@ -310,11 +337,11 @@ export default function AdminLeadsPage() {
                       <article key={lead.id} className="admin-card admin-lead-card">
                         <div className="admin-lead-main">
                           <div className="admin-lead-card-head">
-                            <h3>{lead.name}</h3>
+                            <h3>{leadTitle(lead)}</h3>
                             <button
                               type="button"
                               className="admin-lead-detail-btn"
-                              aria-label={`Lihat detail ${lead.name}`}
+                              aria-label={`Lihat detail ${leadTitle(lead)}`}
                               aria-haspopup="dialog"
                               onClick={(e) => { detailTriggerRef.current = e.currentTarget; setSelectedId(lead.id); }}
                             >
@@ -333,16 +360,18 @@ export default function AdminLeadsPage() {
                         </div>
                         {!readOnly && stage === "baru" && (
                           <div className="admin-lead-quick">
-                            <a className="admin-btn admin-btn-primary" href={waLink(lead)} target="_blank" rel="noopener noreferrer">
-                              Chat WhatsApp
-                            </a>
+                            {lead.whatsapp && (
+                              <a className="admin-btn admin-btn-primary" href={waLink(lead)} target="_blank" rel="noopener noreferrer">
+                                Chat WhatsApp
+                              </a>
+                            )}
                             <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void setStatus(lead, "dihubungi")}>
                               Sudah dihubungi
                             </button>
                           </div>
                         )}
                         {!readOnly && stage === "dihubungi" && (
-                          <div className="admin-lead-outcomes" aria-label={`Hasil akhir ${lead.name}`}>
+                          <div className="admin-lead-outcomes" aria-label={`Hasil akhir ${leadTitle(lead)}`}>
                             {OUTCOMES.map((outcome) => (
                               <button
                                 key={outcome.key}
@@ -355,7 +384,7 @@ export default function AdminLeadsPage() {
                             ))}
                           </div>
                         )}
-                        {!readOnly && isOutcome && (
+                        {!readOnly && isOutcome && lead.whatsapp && (
                           <div className="admin-lead-action">
                             <a className="admin-btn admin-btn-ghost" href={waLink(lead)} target="_blank" rel="noopener noreferrer">
                               Chat WhatsApp
@@ -384,8 +413,8 @@ export default function AdminLeadsPage() {
           >
             <div className="admin-lead-modal-head">
               <div>
-                <h2 id="admin-lead-modal-title">{selected.name}</h2>
-                <p>{selected.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"} · {ageLabel(selected.created_at, now)}</p>
+                <h2 id="admin-lead-modal-title">{leadTitle(selected)}</h2>
+                <p>{KIND_LABELS[selected.kind]} · {ageLabel(selected.created_at, now)}</p>
               </div>
               <button type="button" className="admin-lead-modal-close" aria-label="Tutup detail" onClick={closeDetail}>×</button>
             </div>
@@ -399,9 +428,15 @@ export default function AdminLeadsPage() {
             </dl>
             {!readOnly && (
               <div className="admin-lead-modal-actions">
-                <a className="admin-btn admin-btn-primary" href={waLink(selected)} target="_blank" rel="noopener noreferrer">
-                  {stageKey(selected) === "dihubungi" ? "Follow-up WhatsApp" : "Chat WhatsApp"}
-                </a>
+                {selected.whatsapp ? (
+                  <a className="admin-btn admin-btn-primary" href={waLink(selected)} target="_blank" rel="noopener noreferrer">
+                    {stageKey(selected) === "dihubungi" ? "Follow-up WhatsApp" : "Chat WhatsApp"}
+                  </a>
+                ) : selected.payload.email ? (
+                  <a className="admin-btn admin-btn-primary" href={`mailto:${selected.payload.email}`}>
+                    Kirim Email
+                  </a>
+                ) : null}
                 {stageKey(selected) === "baru" && (
                   <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void setStatus(selected, "dihubungi")}>
                     Sudah dihubungi
@@ -416,7 +451,7 @@ export default function AdminLeadsPage() {
                   <span>Pindah tahap</span>
                   <select
                     className="admin-input"
-                    aria-label={`Pindah tahap ${selected.name}`}
+                    aria-label={`Pindah tahap ${leadTitle(selected)}`}
                     value={stageKey(selected)}
                     onChange={(e) => void setStatus(selected, e.target.value)}
                   >
