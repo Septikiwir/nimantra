@@ -1,13 +1,13 @@
--- Nimantra lead submissions (form pesanan + form kemitraan vendor).
+-- Ulemika lead submissions (pesanan, kemitraan vendor, newsletter).
 -- Run once in the Supabase SQL Editor (project nimantra). Safe to re-run.
 -- Until this runs, the forms honestly report that storage is not active
 -- yet instead of pretending the data was recorded.
 
 create table if not exists public.lead_submissions (
   id uuid primary key default gen_random_uuid(),
-  kind text not null check (kind in ('order', 'partner')),
+  kind text not null check (kind in ('order', 'partner', 'newsletter')),
   status text not null default 'baru'
-    check (status in ('baru', 'dihubungi', 'selesai', 'arsip')),
+    check (status in ('baru', 'dihubungi', 'vendor', 'referal', 'won', 'lost')),
   name text not null,
   whatsapp text not null,
   source text not null default '',

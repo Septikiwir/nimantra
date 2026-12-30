@@ -12,6 +12,7 @@ type InquirySummary = {
   leadSubmits: number;
   orderLeads: number;
   partnerLeads: number;
+  newsletterLeads: number;
   promoRedeems: number;
 };
 
@@ -226,7 +227,7 @@ export default function AdminInquiryPage() {
           {
             label: "Kiriman Form",
             value: data?.summary.leadSubmits ?? 0,
-            hint: `${data?.summary.orderLeads ?? 0} order · ${data?.summary.partnerLeads ?? 0} vendor`,
+            hint: `${data?.summary.orderLeads ?? 0} pesanan · ${data?.summary.partnerLeads ?? 0} kemitraan · ${data?.summary.newsletterLeads ?? 0} newsletter`,
           },
           {
             label: "Penukaran Promo",

@@ -1,9 +1,21 @@
-// Pure validation for public lead submissions (order + partner forms),
+// Pure validation for public lead submissions (order, partner, newsletter),
 // split out so it can be unit-tested without Supabase/Next. Mirrors the
 // guest RSVP/wishes pattern: allowlist fields, honeypot, length caps.
 
 export const LEAD_KINDS = ["order", "partner", "newsletter"] as const;
 export type LeadKind = (typeof LEAD_KINDS)[number];
+
+export const LEAD_SOURCES: Record<LeadKind, readonly string[]> = {
+  order: ["landing", "landing-cta", "about-us", "contact-us"],
+  partner: ["vendor"],
+  newsletter: ["footer"],
+};
+
+export const LEAD_OUTCOMES: Record<LeadKind, readonly string[]> = {
+  order: ["won", "lost"],
+  partner: ["vendor", "referal", "lost"],
+  newsletter: ["lost"],
+};
 
 export const BUSINESS_TYPES = [
   "Wedding Organizer",
@@ -56,15 +68,15 @@ function phoneDigits(value: string): string {
 const FIELDS: Record<LeadKind, { required: string[]; optional: string[] }> = {
   order: {
     required: ["name", "whatsapp"],
-    optional: ["couple", "eventDate", "themeCategory", "packageName", "templateName", "note"],
+    optional: ["couple", "eventDate", "themeCategory", "packageName", "templateName", "note", "pagePath"],
   },
   partner: {
     required: ["name", "whatsapp", "businessName", "city", "businessType"],
-    optional: ["monthlyClients", "partnerPath", "note"],
+    optional: ["monthlyClients", "partnerPath", "note", "pagePath"],
   },
   newsletter: {
     required: ["email"],
-    optional: [],
+    optional: ["pagePath"],
   },
 };
 
@@ -141,18 +153,34 @@ export function validateLeadInput(
   if (kind === "partner" && !(BUSINESS_TYPES as readonly string[]).includes(payload.businessType)) {
     return { ok: false, error: "businessType tidak valid" };
   }
+  if (payload.monthlyClients && !["1–5 klien", "6–10 klien", "11–20 klien", "Lebih dari 20 klien"].includes(payload.monthlyClients)) {
+    return { ok: false, error: "monthlyClients tidak valid" };
+  }
+  if (payload.partnerPath && !["Belum tahu, minta dibantu memilih", "Mitra Referral — dibuatkan tim", "Vendor Self-Serve — buat sendiri"].includes(payload.partnerPath)) {
+    return { ok: false, error: "partnerPath tidak valid" };
+  }
+  if (payload.themeCategory && !["Modern Minimalis", "Adat Nusantara", "Floral Romantis", "Luxury & Sinematik", "Islami & Syar'i", "Klasik & Vintage"].includes(payload.themeCategory)) {
+    return { ok: false, error: "themeCategory tidak valid" };
+  }
+  if (payload.pagePath && !/^\/[a-z0-9\/-]*$/i.test(payload.pagePath)) {
+    return { ok: false, error: "pagePath tidak valid" };
+  }
+  if (kind === "newsletter" && payload.email) payload.email = payload.email.toLowerCase();
   if (payload.eventDate && !isRealCalendarDate(payload.eventDate)) {
     return { ok: false, error: "Tanggal acara tidak valid." };
   }
   if (payload.eventDate && isPastEventDate(payload.eventDate, today)) {
     return { ok: false, error: PAST_EVENT_DATE_MESSAGE };
   }
-  const source = text(input, "source", 60, false);
+  const source = text(input, "source", 60, true);
   if (!source.ok) return source;
+  if (!LEAD_SOURCES[kind].includes(source.value)) {
+    return { ok: false, error: "source tidak sesuai jenis kiriman" };
+  }
   return {
     ok: true,
-    value: { kind, name, whatsapp, source: source.value || kind, payload },
+    value: { kind, name, whatsapp, source: source.value, payload },
   };
 }
 
-export const LEAD_STATUSES = ["baru", "dihubungi", "selesai", "arsip"] as const;
+export const LEAD_STATUSES = ["baru", "dihubungi", "vendor", "referal", "won", "lost"] as const;

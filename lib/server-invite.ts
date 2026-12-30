@@ -118,6 +118,9 @@ export async function inviteAccount(
     }
     if (!data) return { ok: false, status: 404, error: "Kiriman tidak ditemukan" };
     lead = data as Record<string, unknown>;
+    if (lead.kind === "newsletter") {
+      return { ok: false, status: 400, error: "Lead newsletter tidak bisa diundang menjadi akun" };
+    }
     if (lead.converted_account_id) {
       return {
         ok: true,
@@ -185,7 +188,7 @@ export async function inviteAccount(
         converted_account_id: accountId,
         converted_at: new Date().toISOString(),
         converted_by: actorId,
-        status: "selesai",
+        status: lead?.kind === "partner" ? "vendor" : "won",
       })
       .eq("id", leadId)
       .is("converted_account_id", null);

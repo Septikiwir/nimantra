@@ -70,7 +70,7 @@ test("batch 3: migrasi CMS lama tidak menimpa edit pemilik tanpa penanda lama", 
 
 test("batch 3: lead menyimpan template pilihan dan jalur kemitraan", () => {
   const order = validateLeadInput({
-    kind: "order",
+    kind: "order", source: "landing",
     name: "Alya",
     whatsapp: "081234567890",
     packageName: "Paket Premium",
@@ -80,7 +80,7 @@ test("batch 3: lead menyimpan template pilihan dan jalur kemitraan", () => {
   if (order.ok) assert.equal(order.value.payload.templateName, "Taman Kaca");
 
   const partner = validateLeadInput({
-    kind: "partner",
+    kind: "partner", source: "vendor",
     name: "Kirana",
     whatsapp: "081234567890",
     businessName: "Kirana WO",
