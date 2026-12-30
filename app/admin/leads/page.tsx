@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
 import { LEAD_STATUSES } from "@/lib/lead-validation";
 import { useToast } from "../../Toast";
@@ -20,8 +20,23 @@ type Lead = {
 
 const PAYLOAD_ORDER = [
   "couple", "eventDate", "packageName", "templateName", "themeCategory",
-  "businessName", "businessType", "city", "partnerPath", "monthlyClients", "note",
+  "businessName", "businessType", "city", "partnerPath", "monthlyClients", "email", "note",
 ] as const;
+
+const PAYLOAD_LABELS: Record<string, string> = {
+  couple: "Nama mempelai",
+  eventDate: "Tanggal acara",
+  packageName: "Paket",
+  templateName: "Template",
+  themeCategory: "Gaya tema",
+  businessName: "Nama usaha",
+  businessType: "Jenis usaha",
+  city: "Kota",
+  partnerPath: "Jalur kemitraan",
+  monthlyClients: "Klien per bulan",
+  email: "Email",
+  note: "Catatan",
+};
 
 /* Funnel sederhana: Baru → Dihubungi → hasil akhir
    (Jadi vendor / Referal / Won / Lost). */
@@ -75,6 +90,47 @@ function payloadValue(key: string, value: string): string {
   return key === "eventDate" ? formatEventDate(value) : value;
 }
 
+function formatCreatedAt(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
+  }).format(date) + " WIB";
+}
+
+/* Data teratas card: satu baris paling menentukan tindak lanjut.
+   Detail lengkapnya hanya di modal. */
+function topDetail(lead: Lead): string {
+  const p = lead.payload;
+  if (lead.kind === "partner") {
+    return [p.businessName, p.city, p.monthlyClients ? `${p.monthlyClients} klien/bulan` : ""]
+      .filter(Boolean).join(" · ");
+  }
+  return [
+    p.eventDate ? formatEventDate(p.eventDate) : "",
+    p.packageName,
+    p.themeCategory || p.templateName,
+  ].filter(Boolean).join(" · ");
+}
+
+function detailRows(lead: Lead): [string, string][] {
+  const rows: [string, string][] = [
+    ["Jenis", lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"],
+    ["Tahap funnel", STATUS_LABELS[stageKey(lead)] ?? lead.status],
+    ["WhatsApp", `+${lead.whatsapp}`],
+    ["Sumber", lead.source || "-"],
+    ["Masuk", formatCreatedAt(lead.created_at)],
+  ];
+  for (const key of PAYLOAD_ORDER) {
+    if (lead.payload[key]) rows.push([PAYLOAD_LABELS[key] ?? key, payloadValue(key, lead.payload[key])]);
+  }
+  for (const [key, value] of Object.entries(lead.payload)) {
+    if (!(PAYLOAD_ORDER as readonly string[]).includes(key) && value) rows.push([PAYLOAD_LABELS[key] ?? key, value]);
+  }
+  return rows;
+}
+
 export default function AdminLeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,6 +138,9 @@ export default function AdminLeadsPage() {
   const [kindFilter, setKindFilter] = useState<"all" | "order" | "partner">("all");
   const [readOnly, setReadOnly] = useState(false);
   const [now] = useState(() => Date.now());
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const detailTriggerRef = useRef<HTMLButtonElement | null>(null);
   const { showToast, confirmDialog } = useToast();
 
   const load = useCallback(async () => {
@@ -99,6 +158,21 @@ export default function AdminLeadsPage() {
   }, [showToast]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const selected = leads.find((lead) => lead.id === selectedId) ?? null;
+
+  const closeDetail = useCallback(() => {
+    setSelectedId(null);
+    detailTriggerRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!selected) return;
+    modalRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeDetail(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selected, closeDetail]);
 
   const kindLeads = useMemo(
     () => leads.filter((lead) => kindFilter === "all" || lead.kind === kindFilter),
@@ -148,6 +222,7 @@ export default function AdminLeadsPage() {
 
   async function remove(lead: Lead) {
     if (!(await confirmDialog(`Hapus kiriman dari ${lead.name}?`, { confirmLabel: "Hapus", danger: true }))) return;
+    setSelectedId(null);
     setLeads((prev) => prev.filter((l) => l.id !== lead.id));
     try {
       await adminFetch("/api/admin/leads", {
@@ -224,52 +299,37 @@ export default function AdminLeadsPage() {
                     const stage = stageKey(lead);
                     const isOutcome = OUTCOMES.some((o) => o.key === stage);
                     const waiting = stage === "baru" && now - new Date(lead.created_at).getTime() > 86_400_000;
-                    const detail = [
-                      ...PAYLOAD_ORDER.filter((key) => lead.payload[key]).map((key) => payloadValue(key, lead.payload[key])),
-                      ...Object.entries(lead.payload)
-                        .filter(([key]) => !(PAYLOAD_ORDER as readonly string[]).includes(key))
-                        .map(([, value]) => value),
-                    ].join(" · ");
+                    const top = topDetail(lead);
                     return (
                       <article key={lead.id} className="admin-card admin-lead-card">
                         <div className="admin-lead-main">
-                          <h3>{lead.name}</h3>
+                          <div className="admin-lead-card-head">
+                            <h3>{lead.name}</h3>
+                            <button
+                              type="button"
+                              className="admin-lead-detail-btn"
+                              aria-label={`Lihat detail ${lead.name}`}
+                              aria-haspopup="dialog"
+                              onClick={(e) => { detailTriggerRef.current = e.currentTarget; setSelectedId(lead.id); }}
+                            >
+                              Detail
+                            </button>
+                          </div>
                           <p className="admin-lead-meta">
                             {lead.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"}
-                            {lead.source ? ` · ${lead.source}` : ""} · {ageLabel(lead.created_at, now)}
+                            {" · "}{ageLabel(lead.created_at, now)}
                             {waiting && <span className="admin-lead-waiting"> · menunggu &gt; 1 hari</span>}
-                            {" · "}+{lead.whatsapp}
                           </p>
-                          {detail && <p className="admin-lead-detail">{detail}</p>}
-                          {!readOnly && (
-                            <p className="admin-lead-links">
-                              {stage === "baru" && (
-                                <button type="button" onClick={() => void setStatus(lead, "dihubungi")}>Sudah dihubungi</button>
-                              )}
-                              {stage === "dihubungi" && (
-                                <a href={waLink(lead)} target="_blank" rel="noopener noreferrer">Follow-up WhatsApp</a>
-                              )}
-                              {isOutcome && (
-                                <button type="button" onClick={() => void setStatus(lead, "dihubungi")}>Kembalikan ke Dihubungi</button>
-                              )}
-                              <select
-                                aria-label={`Pindah tahap ${lead.name}`}
-                                value={stage}
-                                onChange={(e) => void setStatus(lead, e.target.value)}
-                              >
-                                {LEAD_STATUSES.map((status) => (
-                                  <option key={status} value={status}>{STATUS_LABELS[status]}</option>
-                                ))}
-                              </select>
-                              <button type="button" className="is-danger" onClick={() => void remove(lead)}>Hapus</button>
-                            </p>
-                          )}
+                          {top && <p className="admin-lead-detail">{top}</p>}
                         </div>
                         {!readOnly && stage === "baru" && (
-                          <div className="admin-lead-action">
+                          <div className="admin-lead-quick">
                             <a className="admin-btn admin-btn-primary" href={waLink(lead)} target="_blank" rel="noopener noreferrer">
                               Chat WhatsApp
                             </a>
+                            <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void setStatus(lead, "dihubungi")}>
+                              Sudah dihubungi
+                            </button>
                           </div>
                         )}
                         {!readOnly && stage === "dihubungi" && (
@@ -300,6 +360,68 @@ export default function AdminLeadsPage() {
               </div>
             </section>
           ))}
+        </div>
+      )}
+      {selected && (
+        <div className="admin-modal-overlay admin-lead-modal-overlay" onClick={closeDetail}>
+          <div
+            ref={modalRef}
+            tabIndex={-1}
+            className="admin-modal admin-lead-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-lead-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-lead-modal-head">
+              <div>
+                <h2 id="admin-lead-modal-title">{selected.name}</h2>
+                <p>{selected.kind === "partner" ? "Kemitraan vendor" : "Pesanan undangan"} · {ageLabel(selected.created_at, now)}</p>
+              </div>
+              <button type="button" className="admin-lead-modal-close" aria-label="Tutup detail" onClick={closeDetail}>×</button>
+            </div>
+            <dl className="admin-lead-modal-details">
+              {detailRows(selected).map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {!readOnly && (
+              <div className="admin-lead-modal-actions">
+                <a className="admin-btn admin-btn-primary" href={waLink(selected)} target="_blank" rel="noopener noreferrer">
+                  {stageKey(selected) === "dihubungi" ? "Follow-up WhatsApp" : "Chat WhatsApp"}
+                </a>
+                {stageKey(selected) === "baru" && (
+                  <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void setStatus(selected, "dihubungi")}>
+                    Sudah dihubungi
+                  </button>
+                )}
+                {OUTCOMES.some((o) => o.key === stageKey(selected)) && (
+                  <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void setStatus(selected, "dihubungi")}>
+                    Kembalikan ke Dihubungi
+                  </button>
+                )}
+                <label className="admin-lead-modal-stage">
+                  <span>Pindah tahap</span>
+                  <select
+                    className="admin-input"
+                    aria-label={`Pindah tahap ${selected.name}`}
+                    value={stageKey(selected)}
+                    onChange={(e) => void setStatus(selected, e.target.value)}
+                  >
+                    {LEAD_STATUSES.map((status) => (
+                      <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+                    ))}
+                  </select>
+                </label>
+                <button type="button" className="admin-btn admin-btn-ghost is-danger" onClick={() => void remove(selected)}>
+                  Hapus
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

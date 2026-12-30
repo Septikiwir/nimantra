@@ -23,14 +23,15 @@ test("funnel lead sederhana: baru, dihubungi, lalu hasil vendor/referal/won/lost
 });
 
 test("funnel lead sederhana: satu aksi utama per tahap, hasil dipilih setelah dihubungi", () => {
-  assert.equal(page.match(/admin-btn-primary/g)?.length, 1);
+  assert.equal(page.match(/admin-btn-primary/g)?.length, 2); // card quick action + modal
   assert.ok(page.includes('stage === "baru"'));
   assert.ok(page.includes("Chat WhatsApp"));
   assert.ok(page.includes('stage === "dihubungi"'));
   assert.ok(page.includes("admin-lead-outcomes"));
   assert.ok(page.includes("OUTCOMES.map"));
-  // Aksi sekunder jadi tautan kecil, bukan tombol.
-  assert.ok(page.includes("admin-lead-links"));
+  // Card hanya quick action; aksi sekunder pindah ke modal detail.
+  assert.ok(page.includes("admin-lead-quick"));
+  assert.ok(!page.includes("admin-lead-links"));
 });
 
 test("funnel lead sederhana: detail satu baris dan mobile tombol penuh", () => {
@@ -63,4 +64,23 @@ test("card lead persis versi board: kolom terang, judul tahap berwarna, sans", (
   }
   // Gaya brand sesudahnya tidak dipakai lagi di board.
   for (const lama of ["#f7f5f2", "var(--font-fraunces)", "border-radius:20px"]) assert.ok(!board.includes(lama), lama);
+});
+
+test("card lead hanya data teratas + quick action, detail lengkap di modal", () => {
+  assert.ok(page.includes("function topDetail"));
+  assert.ok(page.includes("admin-lead-detail-btn"));
+  assert.ok(page.includes('aria-haspopup="dialog"'));
+  assert.ok(page.includes('role="dialog"'));
+  assert.ok(page.includes('aria-modal="true"'));
+  assert.ok(page.includes("admin-lead-modal-details"));
+  assert.ok(page.includes("detailRows(selected)"));
+  assert.ok(page.includes('e.key === "Escape"'));
+  // Nomor WhatsApp, sumber, pindah tahap, hapus tidak lagi di card.
+  const card = page.slice(page.indexOf("const top = topDetail"), page.indexOf("{selected &&"));
+  for (const lama of ["lead.whatsapp", "lead.source", "Pindah tahap", "Hapus", "Follow-up"]) {
+    assert.ok(!card.includes(lama), lama);
+  }
+  for (const token of [".admin-lead-modal", ".admin-lead-modal-details", ".admin-lead-quick"]) {
+    assert.ok(css.includes(token), token);
+  }
 });
