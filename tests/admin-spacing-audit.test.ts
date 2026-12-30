@@ -40,8 +40,8 @@ test("tahap 3: Promo page-head, grid label sejajar, margin token", () => {
 
 test("tahap 4: Inquiry KPI mobile 2 kolom, tren kosong padat, token", () => {
   const inquiry = read("app/admin/inquiry/page.tsx");
-  assert.ok(inquiry.includes("minmax(min(160px, 100%), 1fr)"));
-  assert.ok(inquiry.includes("maxDayTotal > 1 || maxVisitors > 1 ? 150 : 72"));
+  assert.ok(inquiry.includes('className="admin-stat-grid"'));
+  assert.ok(inquiry.includes("maxDayTotal > 1 || maxVisitors > 1 ? 170 : 84"));
   assert.ok(!inquiry.includes("0.9rem"));
   assert.ok(!inquiry.includes("1.1rem"));
   assert.ok(!inquiry.includes("1.35rem"));
