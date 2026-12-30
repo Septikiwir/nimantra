@@ -19,16 +19,16 @@ type Lead = {
 };
 
 const PAYLOAD_ORDER = [
-  "couple", "eventDate", "packageName", "templateName", "themeCategory",
+  "couple", "eventDate", "themeCategory", "templateName", "packageName",
   "businessName", "businessType", "city", "partnerPath", "monthlyClients", "email", "pagePath", "note",
 ] as const;
 
 const PAYLOAD_LABELS: Record<string, string> = {
   couple: "Nama mempelai",
   eventDate: "Tanggal acara",
-  packageName: "Paket",
+  packageName: "Paket (data lama)",
   templateName: "Template",
-  themeCategory: "Gaya tema",
+  themeCategory: "Pilihan tema undangan",
   businessName: "Nama usaha",
   businessType: "Jenis usaha",
   city: "Kota",
@@ -157,9 +157,9 @@ function topRows(lead: Lead, now: number): [string, string][] {
     if (p.monthlyClients) rows.push(["Klien/bulan", p.monthlyClients]);
   } else {
     if (p.eventDate) rows.push(["Tanggal acara", formatEventDate(p.eventDate)]);
-    if (p.packageName) rows.push(["Paket", p.packageName.replace(/^Paket\s+/i, "")]);
-    const theme = p.themeCategory || p.templateName;
-    if (theme) rows.push([p.themeCategory ? "Gaya tema" : "Template", theme]);
+    if (p.themeCategory) rows.push(["Tema undangan", p.themeCategory]);
+    else if (p.packageName) rows.push(["Paket lama", p.packageName.replace(/^Paket\s+/i, "")]);
+    if (p.templateName) rows.push(["Template", p.templateName]);
   }
   return rows;
 }

@@ -17,7 +17,8 @@ test("order lead validates and normalizes whatsapp", () => {
   assert.ok(result.ok);
   if (result.ok) {
     assert.equal(result.value.whatsapp, "6281234567890");
-    assert.equal(result.value.payload.packageName, "Paket Favorit");
+    assert.equal(result.value.payload.themeCategory, "Mewah");
+    assert.equal(result.value.payload.packageName, undefined);
   }
 });
 

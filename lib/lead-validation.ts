@@ -1,6 +1,7 @@
 // Pure validation for public lead submissions (order, partner, newsletter),
 // split out so it can be unit-tested without Supabase/Next. Mirrors the
 // guest RSVP/wishes pattern: allowlist fields, honeypot, length caps.
+import { normalizeThemeCategory } from "./theme-category-options.ts";
 
 export const LEAD_KINDS = ["order", "partner", "newsletter"] as const;
 export type LeadKind = (typeof LEAD_KINDS)[number];
@@ -159,8 +160,18 @@ export function validateLeadInput(
   if (payload.partnerPath && !["Belum tahu, minta dibantu memilih", "Mitra Referral — dibuatkan tim", "Vendor Self-Serve — buat sendiri"].includes(payload.partnerPath)) {
     return { ok: false, error: "partnerPath tidak valid" };
   }
-  if (payload.themeCategory && !["Modern Minimalis", "Adat Nusantara", "Floral Romantis", "Luxury & Sinematik", "Islami & Syar'i", "Klasik & Vintage"].includes(payload.themeCategory)) {
-    return { ok: false, error: "themeCategory tidak valid" };
+  if (kind === "order") {
+    // Form baru mengirim empat kategori katalog. Nilai gaya/paket lama
+    // dari halaman yang masih terbuka dinormalkan ke kategori setara;
+    // packageName tidak lagi disimpan sebagai data baru.
+    const normalizedTheme =
+      normalizeThemeCategory(payload.themeCategory) ??
+      normalizeThemeCategory(payload.packageName);
+    if ((payload.themeCategory || payload.packageName) && !normalizedTheme) {
+      return { ok: false, error: "themeCategory tidak valid" };
+    }
+    if (normalizedTheme) payload.themeCategory = normalizedTheme;
+    delete payload.packageName;
   }
   if (payload.pagePath && !/^\/[a-z0-9\/-]*$/i.test(payload.pagePath)) {
     return { ok: false, error: "pagePath tidak valid" };

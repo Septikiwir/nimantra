@@ -20,6 +20,14 @@ import {
 } from "@/lib/lead-validation";
 import { publicSignupEnabled } from "@/lib/onboarding";
 import {
+  DEFAULT_THEME_CATEGORY,
+  formatThemePrice,
+  normalizeThemeCategory,
+  THEME_CATEGORY_OPTIONS,
+  themeCategoryOption,
+  type ThemeCategoryValue,
+} from "@/lib/theme-category-options";
+import {
   buildTrackedWhatsappHref,
   captureUtmSource,
   trackWebsiteInquiry,
@@ -136,16 +144,51 @@ function Honeypot({
   );
 }
 
+function ThemeCategorySelect({
+  id,
+  content,
+  value,
+  onChange,
+}: {
+  id: string;
+  content: LandingContent;
+  value: ThemeCategoryValue;
+  onChange: (value: ThemeCategoryValue) => void;
+}) {
+  return (
+    <>
+      <label className={styles.formLabel} htmlFor={id}>Pilihan Tema Undangan</label>
+      <select
+        id={id}
+        className={styles.formSelect}
+        value={value}
+        onChange={(e) => onChange(e.target.value as ThemeCategoryValue)}
+      >
+        {THEME_CATEGORY_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label} ({formatThemePrice(content.catalogPrices[option.catalogCategory].price)})
+          </option>
+        ))}
+      </select>
+    </>
+  );
+}
+
+function themeCategorySummary(content: LandingContent, value: ThemeCategoryValue) {
+  const option = themeCategoryOption(value);
+  return `${option.label} (${formatThemePrice(content.catalogPrices[option.catalogCategory].price)})`;
+}
+
 export function UlemikaOrderForm({
   content,
   submitLabel = "Jadwalkan Konsultasi Gratis",
-  defaultPackage,
+  defaultThemeCategory,
   defaultTemplate,
   source = "landing",
 }: {
   content: LandingContent;
   submitLabel?: string;
-  defaultPackage?: string;
+  defaultThemeCategory?: string;
   defaultTemplate?: string;
   source?: string;
 }) {
@@ -154,21 +197,15 @@ export function UlemikaOrderForm({
   const [phone, setPhone] = useState("");
   const [couple, setCouple] = useState("");
   const [eventDate, setEventDate] = useState("");
-  const [themeCategory, setThemeCategory] = useState("Modern Minimalis");
-  // Default harus cocok dengan opsi paket CMS agar yang tercatat sama
-  // dengan yang dilihat pengunjung (Batch 3: literal "Premium" lama tidak
-  // cocok opsi "Paket Premium").
-  const [pkg, setPkg] = useState(
-    content.packages.find((p) => p.name === defaultPackage)?.name ??
-      content.packages.find((p) => p.highlighted)?.name ??
-      content.packages[0]?.name ??
-      ""
+  const defaultTemplateEntry = content.templates.find(
+    (t) => t.version === defaultTemplate || t.name === defaultTemplate
   );
-  const [templateName, setTemplateName] = useState(
-    content.templates.find(
-      (t) => t.version === defaultTemplate || t.name === defaultTemplate
-    )?.name ?? ""
+  const [themeCategory, setThemeCategory] = useState<ThemeCategoryValue>(
+    normalizeThemeCategory(defaultThemeCategory) ??
+      normalizeThemeCategory(defaultTemplateEntry?.category) ??
+      DEFAULT_THEME_CATEGORY
   );
+  const [templateName, setTemplateName] = useState(defaultTemplateEntry?.name ?? "");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<LeadState>({ phase: "idle" });
   const { showToast, toastNode } = useToast();
@@ -195,9 +232,8 @@ export function UlemikaOrderForm({
       `Nama: ${name || "-"}`,
       `Pasangan: ${couple || "-"}`,
       `Tanggal Acara: ${eventDate || "-"}`,
-      `Kategori Tema: ${themeCategory}`,
+      `Pilihan Tema Undangan: ${themeCategorySummary(content, themeCategory)}`,
       templateName ? `Template Pilihan: ${templateName}` : "",
-      `Paket: ${pkg}`,
       phone ? `No. WhatsApp: ${phone}` : "",
     ]
       .filter(Boolean)
@@ -211,7 +247,6 @@ export function UlemikaOrderForm({
       couple,
       eventDate,
       themeCategory,
-      packageName: pkg,
       ...(templateName ? { templateName } : {}),
       website,
     });
@@ -265,25 +300,14 @@ export function UlemikaOrderForm({
           )}
         </div>
         <div>
-          <label className={styles.formLabel} htmlFor={`${baseId}-theme`}>Gaya Tema</label>
-          <select id={`${baseId}-theme`} className={styles.formSelect} value={themeCategory} onChange={(e) => setThemeCategory(e.target.value)}>
-            <option value="Modern Minimalis">Modern Minimalis</option>
-            <option value="Adat Nusantara">Adat Nusantara</option>
-            <option value="Floral Romantis">Floral Romantis</option>
-            <option value="Luxury & Sinematik">Luxury &amp; Sinematik</option>
-            <option value="Islami & Syar'i">Islami &amp; Syar&apos;i</option>
-            <option value="Klasik & Vintage">Klasik &amp; Vintage</option>
-          </select>
+          <ThemeCategorySelect
+            id={`${baseId}-theme`}
+            content={content}
+            value={themeCategory}
+            onChange={setThemeCategory}
+          />
         </div>
         <div>
-          <label className={styles.formLabel} htmlFor={`${baseId}-pkg`}>Pilihan Paket</label>
-          <select id={`${baseId}-pkg`} className={styles.formSelect} value={pkg} onChange={(e) => setPkg(e.target.value)}>
-            {content.packages.map((p) => (
-              <option key={p.name} value={p.name}>{p.name} ({p.price})</option>
-            ))}
-          </select>
-        </div>
-        <div className={styles.formFieldFull}>
           <label className={styles.formLabel} htmlFor={`${baseId}-template`}>Template Pilihan (opsional)</label>
           <select id={`${baseId}-template`} className={styles.formSelect} value={templateName} onChange={(e) => setTemplateName(e.target.value)}>
             <option value="">Belum menentukan</option>
@@ -317,11 +341,8 @@ export function CtaWhatsappForm({ content }: { content: LandingContent }) {
   const [phone, setPhone] = useState("");
   const [couple, setCouple] = useState("");
   const [eventDate, setEventDate] = useState("");
-  const [pkg, setPkg] = useState(
-    content.packages.find((p) => p.highlighted)?.name ??
-      content.packages[0]?.name ??
-      ""
-  );
+  const [themeCategory, setThemeCategory] =
+    useState<ThemeCategoryValue>(DEFAULT_THEME_CATEGORY);
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<LeadState>({ phase: "idle" });
   const { showToast, toastNode } = useToast();
@@ -348,7 +369,7 @@ export function CtaWhatsappForm({ content }: { content: LandingContent }) {
       `Nama: ${name || "-"}`,
       `Pasangan: ${couple || "-"}`,
       `Tanggal Acara: ${eventDate || "-"}`,
-      `Paket: ${pkg}`,
+      `Pilihan Tema Undangan: ${themeCategorySummary(content, themeCategory)}`,
       phone ? `No. WhatsApp: ${phone}` : "",
     ]
       .filter(Boolean)
@@ -367,7 +388,7 @@ export function CtaWhatsappForm({ content }: { content: LandingContent }) {
       whatsapp: phone,
       couple,
       eventDate,
-      packageName: pkg,
+      themeCategory,
       website,
     });
     if (result.ok) {
@@ -425,12 +446,12 @@ export function CtaWhatsappForm({ content }: { content: LandingContent }) {
           )}
         </div>
         <div className={styles.formFieldFull}>
-          <label className={styles.formLabel} htmlFor={`${baseId}-pkg`}>Pilihan Paket</label>
-          <select id={`${baseId}-pkg`} className={styles.formSelect} value={pkg} onChange={(e) => setPkg(e.target.value)}>
-            {content.packages.map((p) => (
-              <option key={p.name} value={p.name}>{p.name} ({p.price})</option>
-            ))}
-          </select>
+          <ThemeCategorySelect
+            id={`${baseId}-theme`}
+            content={content}
+            value={themeCategory}
+            onChange={setThemeCategory}
+          />
         </div>
         <div className={styles.formFieldFull}>
           <button type="submit" className={styles.btnPrimary} style={{ width: "100%" }} disabled={state.phase === "sending"}>

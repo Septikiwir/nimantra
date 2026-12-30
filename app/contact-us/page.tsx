@@ -28,9 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paket?: string; template?: string }>;
+  searchParams: Promise<{ paket?: string; kategori?: string; template?: string }>;
 }) {
-  const { paket, template } = await searchParams;
+  const { paket, kategori, template } = await searchParams;
   const content = await loadLandingContent();
   const { contact, contactPage } = content;
   const jsonLd = buildPageJsonLd(content, "contact", {
@@ -147,14 +147,7 @@ export default async function ContactPage({
               <UlemikaOrderForm
                 content={content}
                 source="contact-us"
-                defaultPackage={
-                  content.packages.find((p) =>
-                    paket
-                      ? p.name.toLowerCase() === paket.toLowerCase() ||
-                        p.name.toLowerCase().endsWith(` ${paket.toLowerCase()}`)
-                      : false
-                  )?.name
-                }
+                defaultThemeCategory={kategori ?? paket}
                 defaultTemplate={template}
               />
             </div>

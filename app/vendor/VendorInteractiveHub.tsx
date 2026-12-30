@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import type {
-  LandingPackage,
+  LandingContent,
   LandingPartnerSection,
 } from "@/lib/landing-content";
+import { THEME_CATEGORY_OPTIONS } from "@/lib/theme-category-options";
 import CmsBody from "../CmsBody";
 import styles from "../page.module.css";
 
@@ -15,40 +16,27 @@ function formatRupiah(amount: number): string {
 export function VendorCommissionSimulator({
   commissionText,
   commissionRate,
-  packages,
+  catalogPrices,
 }: {
   commissionText: string;
   /** Persen komisi numerik dari CMS; teks hanya untuk ditampilkan. */
   commissionRate: number;
-  packages: LandingPackage[];
+  catalogPrices: LandingContent["catalogPrices"];
 }) {
-  const safePackages = useMemo(
+  const categories = useMemo(
     () =>
-      packages.length > 0
-        ? packages
-        : [
-            {
-              name: "Favorit",
-              price: "Rp 149.000",
-              priceValue: 149000,
-              period: "untuk 1 undangan",
-              description: "",
-              features: [],
-              highlighted: true,
-            },
-          ],
-    [packages]
+      THEME_CATEGORY_OPTIONS.map((option) => ({
+        ...option,
+        priceValue: catalogPrices[option.catalogCategory].price,
+        price: formatRupiah(catalogPrices[option.catalogCategory].price),
+      })),
+    [catalogPrices]
   );
-
-  const highlightedIdx = Math.max(
-    0,
-    safePackages.findIndex((p) => p.highlighted)
-  );
-  const [selectedPkgIdx, setSelectedPkgIdx] = useState(highlightedIdx);
+  const [selectedCategoryIdx, setSelectedCategoryIdx] = useState(1);
   const [clientCount, setClientCount] = useState(5);
 
-  const currentPkg = safePackages[selectedPkgIdx] ?? safePackages[0];
-  const pkgPrice = currentPkg.priceValue;
+  const currentCategory = categories[selectedCategoryIdx] ?? categories[0];
+  const pkgPrice = currentCategory.priceValue;
   const perOrderCommission = Math.round((pkgPrice * commissionRate) / 100);
   const monthlyCommission = perOrderCommission * clientCount;
 
@@ -70,19 +58,19 @@ export function VendorCommissionSimulator({
           </span>
         </div>
 
-        <div className={styles.vendorPkgPills} role="group" aria-label="Pilih paket klien">
-          {safePackages.map((pkg, idx) => (
+        <div className={styles.vendorPkgPills} role="group" aria-label="Pilih kategori tema undangan klien">
+          {categories.map((category, idx) => (
             <button
-              key={pkg.name}
+              key={category.value}
               type="button"
-              aria-pressed={idx === selectedPkgIdx}
-              onClick={() => setSelectedPkgIdx(idx)}
+              aria-pressed={idx === selectedCategoryIdx}
+              onClick={() => setSelectedCategoryIdx(idx)}
               className={`${styles.vendorPkgPill} ${
-                idx === selectedPkgIdx ? styles.vendorPkgPillActive : ""
+                idx === selectedCategoryIdx ? styles.vendorPkgPillActive : ""
               }`}
             >
-              <span>{pkg.name}</span>
-              <strong>{pkg.price}</strong>
+              <span>{category.label}</span>
+              <strong>{category.price}</strong>
             </button>
           ))}
         </div>
@@ -127,7 +115,7 @@ export function VendorCommissionSimulator({
           <div>
             <span className={styles.vendorCalcResultLabel}>Estimasi komisi per bulan</span>
             <p className={styles.vendorCalcFormula}>
-              {commissionRate}% × {currentPkg.price} × {clientCount} pesanan
+              {commissionRate}% × {currentCategory.price} × {clientCount} pesanan
             </p>
           </div>
           <strong className={styles.vendorCalcAmount}>
