@@ -608,8 +608,8 @@ export default function AdminLeadsPage() {
                   value={addForm.kind}
                   onChange={(e) => setAddForm((prev) => ({ ...prev, kind: e.target.value as "order" | "partner" }))}
                 >
-                  <option value="order">Pesanan undangan</option>
-                  <option value="partner">Kemitraan vendor</option>
+                  <option value="order">Pesanan</option>
+                  <option value="partner">Kemitraan</option>
                 </select>
               </label>
               <label className="admin-lead-add-field">

@@ -222,3 +222,17 @@ test("font modal lead sama dengan card admin (Plus Jakarta Sans)", () => {
   assert.ok(!css.includes(".admin-lead-add-note { resize:vertical; padding:.625rem .75rem; font:inherit; }"));
   assert.ok(css.includes(".admin-lead-add-note { resize:vertical; padding:.625rem .75rem; font-family:inherit; font-size:.84rem; font-weight:400;"));
 });
+
+test("polish kecil: tahun footer dinamis dan label Jenis modal pendek", () => {
+  for (const path of ["components/TemplateV4.tsx", "app/fizah-hanif/page.tsx"]) {
+    const src = read(path);
+    assert.ok(src.includes("© {new Date().getFullYear()} Ulemika, All rights reserved."), path);
+    assert.ok(!src.includes("© 2026 Ulemika"), path);
+  }
+  // Hanya select modal Tambah Lead yang dipendekkan agar terbaca di mobile;
+  // nilai tersimpan dan label lengkap di filter/card/modal detail tetap sama.
+  assert.ok(page.includes('<option value="order">Pesanan</option>'));
+  assert.ok(page.includes('<option value="partner">Kemitraan</option>'));
+  assert.ok(page.includes('order: "Pesanan undangan"'));
+  assert.ok(page.includes('partner: "Kemitraan vendor"'));
+});
