@@ -208,3 +208,17 @@ test("pesan WhatsApp publik tanpa label sumber/UTM otomatis", () => {
   assert.ok(tracked.includes("trackWebsiteInquiry"));
   assert.ok(tracked.includes("captureUtmSource()"));
 });
+
+test("font modal lead sama dengan card admin (Plus Jakarta Sans)", () => {
+  // Modal menegaskan font admin sendiri, tidak mewarisi serif global.
+  assert.ok(css.includes(".admin-lead-modal { font-family:var(--font-plus-jakarta-sans)"));
+  // Kontrol form mewarisi font admin, bukan font bawaan browser.
+  assert.match(css, /\.admin-btn \{[^}]*font-family: inherit;/);
+  assert.match(css, /\.admin-input \{[^}]*font-family: inherit;[^}]*font-weight: 400;/);
+  // Judul modal seberat judul card, label seberat label admin.
+  assert.ok(css.includes(".admin-lead-modal-head h2 { margin:0; font-size:1.375rem; font-weight:700;"));
+  assert.ok(css.includes(".admin-lead-add-field { display:grid; gap:.375rem; min-width:0; font-size:.8125rem; font-weight:600;"));
+  // Textarea catatan tidak mewarisi tebal label lewat font:inherit.
+  assert.ok(!css.includes(".admin-lead-add-note { resize:vertical; padding:.625rem .75rem; font:inherit; }"));
+  assert.ok(css.includes(".admin-lead-add-note { resize:vertical; padding:.625rem .75rem; font-family:inherit; font-size:.84rem; font-weight:400;"));
+});
