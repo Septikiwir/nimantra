@@ -304,6 +304,16 @@ export default async function HargaPage() {
               <Link href="/katalog" className={styles.btnSecondary}>
                 Jelajahi Katalog Lengkap →
               </Link>
+              {content.blog.articles.some(
+                (article) => article.slug === "harga-undangan-digital"
+              ) && (
+                <Link
+                  href="/blog/harga-undangan-digital"
+                  className={styles.btnSecondary}
+                >
+                  Baca Panduan Harga →
+                </Link>
+              )}
             </div>
           </div>
         </section>

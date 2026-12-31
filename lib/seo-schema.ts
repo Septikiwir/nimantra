@@ -126,7 +126,11 @@ export function buildCatalogProductSchema(content: LandingContent) {
           price: tier.price,
           priceCurrency: "IDR",
           availability: "https://schema.org/InStock",
-          url: `${SITE_URL}/katalog?kategori=${encodeURIComponent(category)}`,
+          // URL kanonis katalog, bukan varian ?kategori= yang oleh
+          // Search Console dicatat sebagai alternate page (kanonisnya
+          // memang /katalog). Tautan footer tetap memakai ?kategori=
+          // untuk pengalaman pengunjung yang tersaring.
+          url: `${SITE_URL}/katalog`,
         };
       }),
     },
