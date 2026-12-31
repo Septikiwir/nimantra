@@ -404,7 +404,8 @@ test("floating WhatsApp kanan bawah: pil langsung muncul + ke wa.me, panel chat 
   assert.match(chrome, /Tulis pesanmu\.\.\./);
   assert.match(chrome, /Kirim pesan/);
   // Kirim di panel langsung mengarahkan ke WhatsApp dengan pesan terisi.
-  assert.match(chrome, /window\.open\(waHref\(text\), "_blank", "noopener,noreferrer"\)/);
+  assert.match(chrome, /window\.open\(waHref\(rawText\), "_blank", "noopener,noreferrer"\)/);
+  assert.doesNotMatch(chrome, /halaman \$\{|utm:\$\{/);
   // Pil Gratis Konsultasi BUKAN membuka panel: tautan langsung ke wa.me.
   const widgetPil = chrome.slice(
     chrome.indexOf("export function FloatingWhatsapp"),
