@@ -1,5 +1,5 @@
 import type { LandingContent } from "./landing-content.ts";
-import { CATALOG_CATEGORIES } from "./templates.ts";
+import { CATALOG_CATEGORIES, TEMPLATES } from "./templates.ts";
 
 export type InternalLinkItem = {
   title: string;
@@ -16,7 +16,7 @@ export function buildPublicLinkDirectory(content: LandingContent): InternalLinkI
   const core: InternalLinkItem[] = [
     { title: "Beranda Ulemika", href: "/", group: "Halaman Utama", keywords: "utama home" },
     { title: "Daftar Harga Resmi", href: "/harga", group: "Halaman Utama", keywords: "harga paket biaya tarif" },
-    { title: "Contoh & Live Demo 22 Tema", href: "/contoh", group: "Halaman Utama", keywords: "contoh demo pratinjau" },
+    { title: `Contoh & Live Demo ${TEMPLATES.length} Tema`, href: "/contoh", group: "Halaman Utama", keywords: "contoh demo pratinjau" },
     { title: "Katalog Template Lengkap", href: "/katalog", group: "Halaman Utama", keywords: "katalog tema desain" },
     { title: "Kemitraan Vendor & Reseller", href: "/vendor", group: "Halaman Utama", keywords: "vendor mitra wo reseller komisi" },
     { title: "Blog & Panduan Pernikahan", href: "/blog", group: "Halaman Utama", keywords: "blog panduan artikel" },

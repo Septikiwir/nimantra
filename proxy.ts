@@ -44,6 +44,17 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(fallbackUrl);
   }
 
+  // Slug sampah satu segmen yang hanya berisi tanda baca (mis. "/&" dari
+  // tautan rusak yang ditemukan Search Console sebagai noindex) tidak
+  // pernah bisa menjadi slug undangan/adat yang sah, jadi arahkan permanen
+  // ke beranda alih-alih menyajikan 404 ber-noindex.
+  if (/^\/[^a-zA-Z0-9\/._~-]+$/.test(request.nextUrl.pathname)) {
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    homeUrl.search = "";
+    return NextResponse.redirect(homeUrl, 301);
+  }
+
   const canonicalHost = (process.env.CANONICAL_HOST || "").trim().toLowerCase();
   const method = request.method.toUpperCase();
   if (

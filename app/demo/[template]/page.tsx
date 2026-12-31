@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import DemoView from "./DemoView";
 import { loadLandingContent } from "@/lib/landing-server";
@@ -101,6 +102,16 @@ export default async function DemoPage({
   const content = await loadLandingContent();
   const cmsTemplate = content.templates.find((t) => t.version === version);
   const displayName = cmsTemplate?.name?.trim() || templateLabel(version);
+  const meta = getTemplateMeta(version);
+  const category = resolveTemplateCategory({
+    version,
+    category: cmsTemplate?.category,
+  });
+  const price = content.catalogPrices[category]?.price;
+  const character =
+    meta?.character?.trim() ||
+    cmsTemplate?.character?.trim() ||
+    `Tema undangan pernikahan digital kategori ${category}.`;
   // Keputusan eksplisit Fase 2: demo tetap tampil di pencarian
   // (index, follow), canonical bersih /demo/<template>, masuk sitemap.
   const demoUrl = `${SITE_URL}/demo/${version}`;
@@ -145,6 +156,45 @@ export default async function DemoPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
+      {/*
+        Ringkasan aksesibel yang dirender server. Template demo dimuat
+        ssr:false dan cover-nya terkunci sampai tombol Buka Undangan
+        ditekan, jadi tanpa blok ini HTML awal demo hampir tanpa teks
+        (penyebab "Crawled - currently not indexed" di Search Console
+        untuk demo baru). Blok ini menjelaskan halaman yang sama untuk
+        pembaca layar dan crawler tanpa mengubah tampilan visual demo.
+      */}
+      <section
+        aria-label={`Tentang demo ${displayName}`}
+        style={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          padding: 0,
+          margin: -1,
+          overflow: "hidden",
+          clip: "rect(0, 0, 0, 0)",
+          whiteSpace: "nowrap",
+          border: 0,
+        }}
+      >
+        <h1>
+          Demo {displayName} — Undangan Digital {category}
+        </h1>
+        <p>
+          {character} Demo interaktif tema {displayName} kategori {category}
+          {price ? ` seharga ${formatRupiah(price)} sekali bayar` : ""} ini
+          memakai data contoh fiktif: nama mempelai, jadwal, foto, musik,
+          RSVP, ucapan, dan amplop digital akan diganti penuh dengan data
+          acara pemesan. Tekan tombol Buka Undangan pada sampul untuk
+          melihat isi undangannya.
+        </p>
+        <nav aria-label="Jelajahi Ulemika">
+          <Link href="/katalog">Katalog tema undangan digital</Link>
+          <Link href="/contoh">Contoh demo tema lainnya</Link>
+          <Link href="/harga">Harga undangan digital</Link>
+        </nav>
+      </section>
       <DemoView version={version} content={content} noPhoto={foto === "0"} />
     </main>
   );
