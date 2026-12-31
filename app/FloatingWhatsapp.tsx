@@ -218,16 +218,7 @@ export function FloatingWhatsapp({
       targetKey: "floating-panel",
       utmSource: utm,
     });
-    const sourceLabel =
-      typeof window !== "undefined" ? window.location.pathname : "";
-    const meta = [
-      sourceLabel ? `halaman ${sourceLabel}` : "",
-      utm ? `utm:${utm}` : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    const text = meta ? `${rawText} [${meta}]` : rawText;
-    window.open(waHref(text), "_blank", "noopener,noreferrer");
+    window.open(waHref(rawText), "_blank", "noopener,noreferrer");
   };
 
   return (

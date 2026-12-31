@@ -202,7 +202,6 @@ export default async function BlogArticlePage({
                           eventType="whatsapp_click"
                           targetKey={`blog:${slug}`}
                           sourcePath={`/blog/${slug}`}
-                          appendUtmToWaText
                           className={styles.btnOutline}
                         >
                           Konsultasi WhatsApp

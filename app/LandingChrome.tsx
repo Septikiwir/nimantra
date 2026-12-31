@@ -115,8 +115,6 @@ function LeadResult({
             e.currentTarget.href = buildTrackedWhatsappHref({
               phone: whatsapp,
               text: state.summary,
-              sourceLabel: typeof window !== "undefined" ? window.location.pathname : "/",
-              utmSource: utm,
             });
           }
         }}

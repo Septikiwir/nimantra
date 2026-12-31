@@ -56,7 +56,8 @@ const OUTCOMES = STAGES.slice(2);
    form pesanan (CTA homepage, /about-us, /contact-us) = order,
    form kemitraan /vendor = partner, newsletter footer = newsletter.
    Tombol WhatsApp langsung (floating, katalog, /kontak, dll) tidak
-   membuat lead; kliknya hanya tercatat di Inquiry Website. */
+   membuat lead otomatis; kliknya tercatat di Inquiry Website. Chat
+   yang benar-benar masuk ditambah admin lewat tombol Tambah Lead. */
 const KIND_LABELS: Record<Lead["kind"], string> = {
   order: "Pesanan undangan",
   partner: "Kemitraan vendor",
@@ -70,6 +71,7 @@ const SOURCE_LABELS: Record<string, string> = {
   "contact-us": "Form pesanan /contact-us",
   vendor: "Form kemitraan /vendor",
   footer: "Newsletter footer",
+  whatsapp: "WhatsApp langsung",
 };
 
 function kindLabel(lead: Lead): string {
@@ -149,6 +151,7 @@ function topRows(lead: Lead, now: number): [string, string][] {
     ["Jenis", kindLabel(lead)],
     ["Masuk", ageLabel(lead.created_at, now)],
   ];
+  if (lead.source === "whatsapp") rows.push(["Sumber", "WhatsApp langsung"]);
   if (lead.kind === "newsletter") {
     if (p.email) rows.push(["Email", p.email]);
   } else if (lead.kind === "partner") {
@@ -190,7 +193,22 @@ export default function AdminLeadsPage() {
   const [truncated, setTruncated] = useState(false);
   const [now] = useState(() => Date.now());
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addSaving, setAddSaving] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [duplicateLead, setDuplicateLead] = useState<Lead | null>(null);
+  const [addForm, setAddForm] = useState({
+    kind: "order" as "order" | "partner",
+    name: "",
+    whatsapp: "",
+    eventDate: "",
+    businessName: "",
+    city: "",
+    note: "",
+  });
   const modalRef = useRef<HTMLDivElement>(null);
+  const addModalRef = useRef<HTMLDivElement>(null);
+  const addTriggerRef = useRef<HTMLButtonElement | null>(null);
   const detailTriggerRef = useRef<HTMLButtonElement | null>(null);
   const { showToast, confirmDialog } = useToast();
 
@@ -202,11 +220,13 @@ export default function AdminLeadsPage() {
       setLeads(data.leads);
       setReadOnly(Boolean(data.readOnly));
       setTruncated(Boolean(data.truncated));
+      return data.leads;
     } catch (e) {
       { const m = e instanceof Error ? e.message : "Gagal memuat kiriman masuk"; setError(m); showToast("error", m); }
     } finally {
       setLoading(false);
     }
+    return [];
   }, [showToast]);
 
   useEffect(() => { void load(); }, [load]);
@@ -225,6 +245,21 @@ export default function AdminLeadsPage() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [selected, closeDetail]);
+
+  const closeAdd = useCallback(() => {
+    setAddOpen(false);
+    setAddError(null);
+    setDuplicateLead(null);
+    addTriggerRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!addOpen) return;
+    addModalRef.current?.querySelector<HTMLElement>("select, input, textarea")?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeAdd(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [addOpen, closeAdd]);
 
   const kindLeads = useMemo(
     () => leads.filter((lead) => kindFilter === "all" || lead.kind === kindFilter),
@@ -288,10 +323,58 @@ export default function AdminLeadsPage() {
     }
   }
 
+  async function openDuplicate() {
+    if (!duplicateLead) return;
+    const duplicateId = duplicateLead.id;
+    setAddOpen(false);
+    setDuplicateLead(null);
+    setAddError(null);
+    setKindFilter("all");
+    if (!leads.some((lead) => lead.id === duplicateId)) await load();
+    setSelectedId(duplicateId);
+  }
+
+  async function submitAddLead(e: React.FormEvent) {
+    e.preventDefault();
+    setAddSaving(true);
+    setAddError(null);
+    setDuplicateLead(null);
+    try {
+      const payload = addForm.kind === "order"
+        ? {
+            kind: addForm.kind, name: addForm.name, whatsapp: addForm.whatsapp,
+            eventDate: addForm.eventDate, note: addForm.note,
+          }
+        : {
+            kind: addForm.kind, name: addForm.name, whatsapp: addForm.whatsapp,
+            businessName: addForm.businessName, city: addForm.city,
+            note: addForm.note,
+          };
+      const data = await adminFetch<{ lead: Lead }>("/api/admin/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      setLeads((prev) => [data.lead, ...prev.filter((lead) => lead.id !== data.lead.id)]);
+      setKindFilter("all");
+      setAddForm((prev) => ({ ...prev, name: "", whatsapp: "", eventDate: "", businessName: "", city: "", note: "" }));
+      closeAdd();
+      showToast("success", `${data.lead.name} ditambah ke kolom Dihubungi.`);
+    } catch (err) {
+      const body = (err as Error & { body?: { duplicate?: Lead } }).body;
+      if (body?.duplicate) setDuplicateLead(body.duplicate);
+      setAddError(err instanceof Error ? err.message : "Gagal menambah lead");
+    } finally {
+      setAddSaving(false);
+    }
+  }
+
   function waLink(lead: Lead): string {
     const text = lead.kind === "partner"
       ? `Halo ${lead.name}, terima kasih sudah mengajukan kemitraan vendor Ulemika. Kami tindak lanjuti di sini ya.`
-      : `Halo ${lead.name}, terima kasih sudah mengisi form pesanan undangan Ulemika. Kami bantu lanjutkan di sini ya.`;
+      : lead.source === "whatsapp"
+        ? `Halo ${lead.name}, terima kasih sudah menghubungi Ulemika. Kami bantu lanjutkan di sini ya.`
+        : `Halo ${lead.name}, terima kasih sudah mengisi form pesanan undangan Ulemika. Kami bantu lanjutkan di sini ya.`;
     return `https://wa.me/${lead.whatsapp}?text=${encodeURIComponent(text)}`;
   }
 
@@ -305,9 +388,21 @@ export default function AdminLeadsPage() {
             {readOnly ? " Mode baca-saja." : ""}{truncated ? " Menampilkan 500 kiriman terbaru; kiriman lama tidak ikut terhitung di board." : ""}
           </p>
         </div>
-        <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void load()}>
-          Muat Ulang
-        </button>
+        <div className="admin-lead-head-actions">
+          {!readOnly && (
+            <button
+              type="button"
+              className="admin-btn admin-btn-primary"
+              aria-haspopup="dialog"
+              onClick={(e) => { addTriggerRef.current = e.currentTarget; setAddOpen(true); }}
+            >
+              Tambah Lead
+            </button>
+          )}
+          <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void load()}>
+            Muat Ulang
+          </button>
+        </div>
       </div>
 
       <div className="admin-lead-bar">
@@ -488,6 +583,130 @@ export default function AdminLeadsPage() {
           </div>
         </div>
       )}
+      {addOpen && !readOnly && (
+        <div className="admin-modal-overlay admin-lead-modal-overlay" onClick={closeAdd}>
+          <div
+            ref={addModalRef}
+            className="admin-modal admin-lead-modal admin-lead-add-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-lead-add-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-lead-modal-head">
+              <div>
+                <h2 id="admin-lead-add-title">Tambah Lead WhatsApp</h2>
+                <p>Untuk chat yang sudah masuk. Card langsung masuk kolom Dihubungi.</p>
+              </div>
+              <button type="button" className="admin-lead-modal-close" aria-label="Tutup tambah lead" onClick={closeAdd}>×</button>
+            </div>
+            <form className="admin-lead-add-form" onSubmit={(e) => void submitAddLead(e)}>
+              <label className="admin-lead-add-field">
+                <span>Jenis</span>
+                <select
+                  className="admin-input"
+                  value={addForm.kind}
+                  onChange={(e) => setAddForm((prev) => ({ ...prev, kind: e.target.value as "order" | "partner" }))}
+                >
+                  <option value="order">Pesanan undangan</option>
+                  <option value="partner">Kemitraan vendor</option>
+                </select>
+              </label>
+              <label className="admin-lead-add-field">
+                <span>Nama</span>
+                <input
+                  className="admin-input"
+                  required
+                  maxLength={100}
+                  autoComplete="name"
+                  placeholder="Nama calon pelanggan"
+                  value={addForm.name}
+                  onChange={(e) => setAddForm((prev) => ({ ...prev, name: e.target.value }))}
+                />
+              </label>
+              <label className={addForm.kind === "order" ? "admin-lead-add-field" : "admin-lead-add-field is-wide"}>
+                <span>Nomor WhatsApp</span>
+                <input
+                  className="admin-input"
+                  required
+                  maxLength={30}
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="0812-xxxx-xxxx"
+                  value={addForm.whatsapp}
+                  onChange={(e) => setAddForm((prev) => ({ ...prev, whatsapp: e.target.value }))}
+                />
+              </label>
+              {addForm.kind === "order" ? (
+                <>
+                  <label className="admin-lead-add-field">
+                    <span>Tanggal acara (opsional)</span>
+                    <input
+                      className="admin-input"
+                      type="date"
+                      value={addForm.eventDate}
+                      onChange={(e) => setAddForm((prev) => ({ ...prev, eventDate: e.target.value }))}
+                    />
+                  </label>
+                </>
+              ) : (
+                <>
+                  <label className="admin-lead-add-field">
+                    <span>Nama usaha (opsional)</span>
+                    <input
+                      className="admin-input"
+                      maxLength={120}
+                      placeholder="Nama usaha"
+                      value={addForm.businessName}
+                      onChange={(e) => setAddForm((prev) => ({ ...prev, businessName: e.target.value }))}
+                    />
+                  </label>
+                  <label className="admin-lead-add-field">
+                    <span>Kota (opsional)</span>
+                    <input
+                      className="admin-input"
+                      maxLength={120}
+                      placeholder="Kota"
+                      value={addForm.city}
+                      onChange={(e) => setAddForm((prev) => ({ ...prev, city: e.target.value }))}
+                    />
+                  </label>
+                </>
+              )}
+              <label className="admin-lead-add-field is-wide">
+                <span>Catatan singkat (opsional)</span>
+                <textarea
+                  className="admin-input admin-lead-add-note"
+                  maxLength={600}
+                  rows={3}
+                  placeholder="Mis. tanya tema Adat, acara September"
+                  value={addForm.note}
+                  onChange={(e) => setAddForm((prev) => ({ ...prev, note: e.target.value }))}
+                />
+              </label>
+              {addError && (
+                <div className="admin-lead-add-error" role="alert">
+                  <p>{addError}</p>
+                  {duplicateLead && (
+                    <button type="button" className="admin-btn admin-btn-ghost" onClick={() => void openDuplicate()}>
+                      Buka card {leadTitle(duplicateLead)}
+                    </button>
+                  )}
+                </div>
+              )}
+              <div className="admin-lead-add-actions">
+                <button type="button" className="admin-btn admin-btn-ghost" onClick={closeAdd} disabled={addSaving}>
+                  Batal
+                </button>
+                <button type="submit" className="admin-btn admin-btn-primary" disabled={addSaving}>
+                  {addSaving ? "Menyimpan…" : "Tambah ke Dihubungi"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireInternalStaff, requireSuperAdmin } from "@/lib/server-auth";
 import { maskWhatsapp } from "@/lib/workspace-access";
 import { isOperator } from "@/lib/account-access";
-import { LEAD_OUTCOMES, LEAD_STATUSES, type LeadKind } from "@/lib/lead-validation";
+import { LEAD_OUTCOMES, LEAD_STATUSES, validateManualLeadInput, type LeadKind } from "@/lib/lead-validation";
 
 /**
  * Lead submissions inbox. Operator boleh membaca untuk support
@@ -108,4 +108,65 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Gagal menghapus kiriman" }, { status: 500 });
   }
   return NextResponse.json({ success: true });
+}
+
+/**
+ * Tambah lead manual dari chat WhatsApp langsung. Hanya admin utama,
+ * sama seperti ubah status/hapus. Card langsung masuk tahap Dihubungi
+ * karena orangnya sudah chat duluan. Sumber "whatsapp" tidak dikunci
+ * constraint database (kolom source teks bebas), jadi tanpa SQL baru.
+ */
+export async function POST(request: Request) {
+  const auth = await requireSuperAdmin(request);
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  let body: unknown;
+  try { body = await request.json(); } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Data lead tidak valid" }, { status: 400 });
+  }
+  const parsed = validateManualLeadInput(body as Record<string, unknown>);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const lead = parsed.value;
+
+  const { data: duplicate, error: duplicateError } = await auth.supabase
+    .from("lead_submissions")
+    .select("id, kind, status, name, whatsapp, source, payload, created_at")
+    .eq("whatsapp", lead.whatsapp)
+    .in("status", ["baru", "dihubungi"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (duplicateError) {
+    console.error("[admin/leads] duplicate check failed:", duplicateError.message);
+    return NextResponse.json({ error: "Gagal memeriksa duplikat lead" }, { status: 500 });
+  }
+  if (duplicate) {
+    return NextResponse.json(
+      {
+        error: "Nomor WhatsApp ini sudah ada di lead yang masih terbuka. Buka card lamanya agar tidak dobel.",
+        duplicate,
+      },
+      { status: 409 }
+    );
+  }
+
+  const { data: created, error } = await auth.supabase
+    .from("lead_submissions")
+    .insert({
+      kind: lead.kind,
+      status: "dihubungi",
+      name: lead.name,
+      whatsapp: lead.whatsapp,
+      source: lead.source,
+      payload: lead.payload,
+    })
+    .select("id, kind, status, name, whatsapp, source, payload, created_at")
+    .single();
+  if (error) {
+    console.error("[admin/leads] manual create failed:", error.message);
+    return NextResponse.json({ error: "Gagal menambah lead" }, { status: 500 });
+  }
+  return NextResponse.json({ lead: created }, { status: 201 });
 }

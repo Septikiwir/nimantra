@@ -11,7 +11,13 @@ export async function adminFetch<T>(url: string, init: RequestInit = {}): Promis
     | (T & { error?: string })
     | null;
   if (!response.ok) {
-    throw new Error(body?.error || `Permintaan gagal (${response.status})`);
+    const error = new Error(body?.error || `Permintaan gagal (${response.status})`) as Error & {
+      body?: unknown;
+      status?: number;
+    };
+    error.body = body;
+    error.status = response.status;
+    throw error;
   }
   return body as T;
 }

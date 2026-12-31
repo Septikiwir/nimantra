@@ -139,7 +139,6 @@ export default async function VendorPage() {
                     eventType="whatsapp_click"
                     targetKey="vendor-hero"
                     sourcePath="/vendor"
-                    appendUtmToWaText
                     className={styles.btnSecondary}
                   >
                     Daftar via WhatsApp →
@@ -190,7 +189,6 @@ export default async function VendorPage() {
                       eventType="whatsapp_click"
                       targetKey="vendor-referral"
                       sourcePath="/vendor"
-                      appendUtmToWaText
                       className={styles.btnPrimary}
                     >
                       Daftar Mitra Referral via WhatsApp
@@ -381,7 +379,6 @@ export default async function VendorPage() {
                           eventType="whatsapp_click"
                           targetKey={`vendor-plan:${plan.name}`}
                           sourcePath="/vendor"
-                          appendUtmToWaText
                           className={isBest ? styles.btnSecondary : styles.btnPrimary}
                           style={{ position: "relative", zIndex: 2 }}
                         >

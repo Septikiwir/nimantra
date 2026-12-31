@@ -201,12 +201,11 @@ export default async function AdatLandingPage({
                   href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
                     `Halo Ulemika, saya tertarik memesan undangan ${adatPage.region} dengan tema ${displayName} (${formatRupiah(
                       priceItem.price
-                    )}) dari halaman /${adatPage.slug}.`
+                    )}).`
                   )}`}
                   eventType="whatsapp_click"
                   targetKey={`card:${adatPage.templateId}`}
                   sourcePath={`/${adatPage.slug}`}
-                  appendUtmToWaText
                   className={styles.btnSecondary}
                 >
                   Konsultasi {adatPage.region} via WhatsApp

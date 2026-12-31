@@ -23,7 +23,7 @@ test("funnel lead sederhana: baru, dihubungi, lalu hasil vendor/referal/won/lost
 });
 
 test("funnel lead sederhana: satu aksi utama per tahap, hasil dipilih setelah dihubungi", () => {
-  assert.equal(page.match(/admin-btn-primary/g)?.length, 3); // card + modal WA + modal email newsletter
+  assert.equal(page.match(/admin-btn-primary/g)?.length, 5); // card + modal WA + modal email + tombol Tambah Lead + submit modal tambah
   assert.ok(page.includes('stage === "baru"'));
   assert.ok(page.includes("Chat WhatsApp"));
   assert.ok(page.includes('stage === "dihubungi"'));
@@ -158,4 +158,67 @@ test("button hasil setelah dihubungi hanya sesuai jenis lead", () => {
   // kembali ke Dihubungi agar tombol hasil yang benar muncul.
   assert.ok(page.includes('!statusesFor(lead).includes(mapped)'));
   assert.ok(page.includes('return "dihubungi";'));
+});
+
+test("tambah lead WhatsApp manual di admin masuk kolom Dihubungi", () => {
+  assert.ok(page.includes("Tambah Lead"));
+  assert.ok(page.includes("Tambah Lead WhatsApp"));
+  assert.ok(page.includes("Tambah ke Dihubungi"));
+  // Modal sederhana: tanpa sumber halaman, tanpa pilihan tema.
+  assert.ok(!page.includes("MANUAL_LEAD_ORIGINS"));
+  assert.ok(!page.includes("Sumber halaman"));
+  assert.ok(!page.includes("Pilihan Tema Undangan"));
+  assert.ok(page.includes('whatsapp: "WhatsApp langsung"'));
+  assert.ok(page.includes("Buka card"));
+  const route = read("app/api/admin/leads/route.ts");
+  assert.ok(route.includes("export async function POST"));
+  assert.ok(route.includes("requireSuperAdmin"));
+  assert.ok(route.includes("validateManualLeadInput"));
+  assert.ok(route.includes('status: "dihubungi"'));
+  assert.ok(route.includes('.in("status", ["baru", "dihubungi"])'));
+  assert.ok(route.includes("status: 409"));
+  // Sumber whatsapp tidak dibuka untuk form publik.
+  assert.ok(!validation.includes('order: ["landing", "landing-cta", "about-us", "contact-us", "whatsapp"]'));
+  assert.ok(css.includes(".admin-lead-add-form"));
+  // Nomor WhatsApp dan tanggal acara bersampingan satu baris (grid 2 kolom):
+  // keduanya tanpa is-wide untuk pesanan; nomor lebar penuh hanya kemitraan.
+  assert.ok(page.includes('addForm.kind === "order" ? "admin-lead-add-field" : "admin-lead-add-field is-wide"'));
+  assert.ok(!page.includes('admin-lead-add-field is-wide">\n                    <span>Tanggal acara'));
+  assert.ok(css.includes(".admin-lead-add-form { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);"));
+});
+
+test("pesan WhatsApp publik tanpa label sumber/UTM otomatis", () => {
+  const inquiry = read("lib/website-inquiry.ts");
+  assert.ok(!inquiry.includes("halaman ${"));
+  assert.ok(!inquiry.includes("utm:${"));
+  const tracked = read("app/TrackedAction.tsx");
+  assert.ok(!tracked.includes("appendUtmToWaText"));
+  assert.ok(!tracked.includes("[utm:"));
+  for (const path of [
+    "app/FloatingWhatsapp.tsx", "app/useWhatsapp.ts", "app/LandingChrome.tsx",
+    "app/harga/page.tsx", "app/[slug]/page.tsx", "app/kontak/page.tsx",
+    "app/contact-us/page.tsx", "app/vendor/page.tsx", "app/blog/[slug]/page.tsx",
+  ]) {
+    const src = read(path);
+    assert.ok(!src.includes("appendUtmToWaText"), path);
+    assert.ok(!src.includes("dari halaman /"), path);
+    assert.ok(!src.includes("[utm:"), path);
+  }
+  // Analitik internal tetap mencatat klik + UTM, hanya teks chat yang bersih.
+  assert.ok(tracked.includes("trackWebsiteInquiry"));
+  assert.ok(tracked.includes("captureUtmSource()"));
+});
+
+test("font modal lead sama dengan card admin (Plus Jakarta Sans)", () => {
+  // Modal menegaskan font admin sendiri, tidak mewarisi serif global.
+  assert.ok(css.includes(".admin-lead-modal { font-family:var(--font-plus-jakarta-sans)"));
+  // Kontrol form mewarisi font admin, bukan font bawaan browser.
+  assert.match(css, /\.admin-btn \{[^}]*font-family: inherit;/);
+  assert.match(css, /\.admin-input \{[^}]*font-family: inherit;[^}]*font-weight: 400;/);
+  // Judul modal seberat judul card, label seberat label admin.
+  assert.ok(css.includes(".admin-lead-modal-head h2 { margin:0; font-size:1.375rem; font-weight:700;"));
+  assert.ok(css.includes(".admin-lead-add-field { display:grid; gap:.375rem; min-width:0; font-size:.8125rem; font-weight:600;"));
+  // Textarea catatan tidak mewarisi tebal label lewat font:inherit.
+  assert.ok(!css.includes(".admin-lead-add-note { resize:vertical; padding:.625rem .75rem; font:inherit; }"));
+  assert.ok(css.includes(".admin-lead-add-note { resize:vertical; padding:.625rem .75rem; font-family:inherit; font-size:.84rem; font-weight:400;"));
 });
