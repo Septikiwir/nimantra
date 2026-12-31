@@ -37,10 +37,10 @@ const BEST_CHOICE_STARBURST = Array.from({ length: 40 }, (_, i) => {
 }).join(" ") + " Z";
 
 const VENDOR_PRICE_SHARED = [
-  "Berlaku 12 bulan",
+  "Berlaku selamanya",
   "Tidak hangus bulanan",
   "100% harga jual milikmu",
-  "Aktif klien 12 bulan",
+  "Undangan klien aktif selamanya",
   "Galeri 50 foto",
   "Tanpa komisi tambahan",
 ];
@@ -52,7 +52,7 @@ const VENDOR_PLAN_SPECS: Record<string, { summary: string; features: string[]; h
       "Tema Tanpa Foto + Favorit",
       "Logo vendor + kredit Ulemika",
       "2 seat tim · storage 2 GB",
-      "Undangan klien aktif 12 bulan",
+      "Undangan klien aktif selamanya",
       "Galeri 50 foto per undangan",
     ],
   },
@@ -62,7 +62,7 @@ const VENDOR_PLAN_SPECS: Record<string, { summary: string; features: string[]; h
       "Tema Tanpa Foto + Favorit",
       "Logo vendor + kredit Ulemika",
       "5 seat tim · storage 5 GB",
-      "Undangan klien aktif 12 bulan",
+      "Undangan klien aktif selamanya",
       "Galeri 50 foto per undangan",
     ],
   },
@@ -73,7 +73,7 @@ const VENDOR_PLAN_SPECS: Record<string, { summary: string; features: string[]; h
       "Semua 27 tema termasuk Premium",
       "White-label penuh",
       "10 seat tim · storage 10 GB",
-      "Undangan klien aktif 12 bulan",
+      "Undangan klien aktif selamanya",
       "Galeri 50 foto per undangan",
     ],
   },
@@ -83,7 +83,7 @@ const VENDOR_PLAN_SPECS: Record<string, { summary: string; features: string[]; h
       "Semua 27 tema termasuk Premium",
       "White-label penuh",
       "20 seat tim · storage 20 GB",
-      "Undangan klien aktif 12 bulan",
+      "Undangan klien aktif selamanya",
       "Galeri 50 foto per undangan",
     ],
   },
@@ -211,7 +211,7 @@ export default async function VendorPage() {
                 <p className={styles.partnerPathDesc}>{partner.selfServeDescription}</p>
                 <ul className={`${styles.partnerPathList} ${styles.partnerPathListFeatured}`}>
                   <li>4 paket kredit: Starter, Bronze, Silver, Gold</li>
-                  <li>Kredit berlaku 12 bulan &amp; tidak hangus bulanan</li>
+                  <li>Kredit berlaku selamanya &amp; tidak hangus bulanan</li>
                   <li>Harga jual ke klien bebas kamu tentukan sendiri</li>
                 </ul>
                 <div className={styles.partnerPathCta}>
@@ -234,11 +234,11 @@ export default async function VendorPage() {
                 <tbody>
                   {[
                     ["Siapa membuat undangan", "Tim Ulemika dari data klien yang dikirim mitra", "Vendor sendiri dari dashboard"],
-                    ["Yang dibayar", "Tanpa langganan; klien membayar harga retail paket", "Kredit undangan prabayar; tidak hangus bulanan, berlaku 12 bulan"],
+                    ["Yang dibayar", "Tanpa langganan; klien membayar harga retail paket", "Kredit undangan prabayar; tidak hangus bulanan, berlaku selamanya"],
                     ["Penghasilan vendor", `Komisi ${partner.commissionRate}% per pesanan berhasil`, "Menyimpan 100% harga jual ke klien; tanpa komisi tambahan"],
                     ["Harga ke klien", "Mengikuti harga kategori tema yang berlaku", "Ditentukan vendor sendiri"],
                     ["Merek di undangan", "Merek Ulemika", "Starter/Bronze: logo dan nama vendor, kredit Ulemika tetap tampil. Silver/Gold: white-label penuh"],
-                    ["Masa aktif undangan klien", "Mengikuti kategori yang dipilih klien", "12 bulan, galeri 50 foto"],
+                    ["Masa aktif undangan klien", "Mengikuti kategori yang dipilih klien", "Aktif selamanya, galeri 50 foto"],
                     ["Cocok untuk", partner.referralFit, partner.selfServeFit],
                     ["Cara mulai", "Isi form kemitraan dan sepakati skema sebelum menjual", publicSignupEnabled() ? "Pilih plan kredit di pricelist, lalu buat undangan dari dashboard" : "Pilih plan kredit di bawah atau isi form kemitraan"],
                   ].map(([aspect, referral, selfServe]) => (
@@ -261,7 +261,7 @@ export default async function VendorPage() {
                 <span className={styles.eyebrowDot} /> Pricelist Vendor Self-Serve
               </p>
               <h2 id="vendor-pricelist-heading" className={`${styles.sectionTitle} ${styles.sectionTitleCenter}`}>
-                Sekali bayar, kredit siap dipakai 12 bulan
+                Sekali bayar, kredit berlaku selamanya
               </h2>
               <p className={`${styles.sectionSub} ${styles.sectionSubCenter}`}>
                 Beli kredit prabayar sesuai kebutuhan usahamu — buat undangan klien sendiri dari dashboard dan simpan 100% harga jualnya.

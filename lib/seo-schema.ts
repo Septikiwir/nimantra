@@ -15,8 +15,15 @@ import type {
   LandingContent,
   SeoPageKey,
 } from "./landing-content.ts";
-import { isAdatIndexable, isPageIndexable, resolvePageSeo } from "./page-seo.ts";
+import {
+  isAdatIndexable,
+  isPageIndexable,
+  resolveAdatSeo,
+  resolveDemoOgCover,
+  resolvePageSeo,
+} from "./page-seo.ts";
 import { SITE_URL, toAbsoluteSiteUrl } from "./site-url.ts";
+import { absoluteBrandTitle } from "./page-title.ts";
 import { CATALOG_CATEGORIES, CATALOG_CATEGORY_PRICE, TEMPLATES } from "./templates.ts";
 
 export { serializeJsonLd };
@@ -39,7 +46,7 @@ export function buildPageMetadata(
     )
   );
   return {
-    title: seo.metaTitle,
+    title: absoluteBrandTitle(seo.metaTitle),
     description: seo.metaDescription,
     keywords,
     alternates: { canonical: seo.canonicalUrl },
@@ -272,7 +279,7 @@ export function buildPageJsonLd(
 
 export type PublicSitemapItem = {
   url: string;
-  lastModified: Date;
+  lastModified?: Date;
   changeFrequency: "weekly" | "monthly";
   priority: number;
   images?: string[];
@@ -312,11 +319,13 @@ export function buildPublicSitemapEntries(
   const staticRoutes: PublicSitemapItem[] = [];
   for (const def of coreDefs) {
     if (!isPageIndexable(content, def.key)) continue;
+    const seo = resolvePageSeo(content, def.key);
     staticRoutes.push({
-      url: resolvePageSeo(content, def.key).canonicalUrl,
+      url: seo.canonicalUrl,
       lastModified: cmsDate,
       changeFrequency: def.changeFrequency,
       priority: def.priority,
+      images: [seo.ogImageUrl],
     });
   }
 
@@ -326,16 +335,24 @@ export function buildPublicSitemapEntries(
     .filter((page) => isAdatIndexable(page))
     .map((page) => ({
       url: toAbsoluteSiteUrl(`/${page.slug}`),
-      lastModified: cmsDate,
+      // Lastmod per halaman adat dari cap servernya; dokumen lama
+      // tanpa cap jatuh ke tanggal CMS sampai publish berikutnya.
+      lastModified:
+        page.updatedAt && !Number.isNaN(Date.parse(page.updatedAt))
+          ? new Date(page.updatedAt)
+          : cmsDate,
       changeFrequency: "weekly" as const,
       priority: 0.85,
+      images: [resolveAdatSeo(page).ogImageUrl],
     }));
 
+  // Demo tidak ikut CMS: tanpa lastmod agar publish CMS tidak
+  // menaikkan lastmod 27 demo yang tidak berubah.
   const demoRoutes: PublicSitemapItem[] = TEMPLATES.map((tpl) => ({
     url: toAbsoluteSiteUrl(`/demo/${tpl.id}`),
-    lastModified: cmsDate,
     changeFrequency: "monthly" as const,
     priority: 0.7,
+    images: [resolveDemoOgCover(tpl.id).ogImageUrl],
   }));
 
   const articleRoutes: PublicSitemapItem[] = content.blog.articles

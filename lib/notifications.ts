@@ -42,7 +42,7 @@ export type NotificationSnapshot = {
   credit: {
     available: number;
     hasHistory: boolean;
-    lots: { id: string; creditsRemaining: number; expiresAt: string }[];
+    lots: { id: string; creditsRemaining: number; expiresAt: string | null }[];
   } | null;
   /** Undangan berbayar (paket pribadi/vendor) yang masih hidup. */
   paidInvitations: {

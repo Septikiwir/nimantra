@@ -307,8 +307,8 @@ export async function buildCheckoutQuote(
       )
       .eq("account_id", input.accountId)
       .gt("credits_remaining", 0)
-      .gt("expires_at", now.toISOString())
-      .order("expires_at", { ascending: true })
+      .or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)
+      .order("expires_at", { ascending: true, nullsFirst: false })
       .limit(200);
     if (lotsError) {
       if (isMissingCreditSchema(lotsError)) {
@@ -330,7 +330,7 @@ export async function buildCheckoutQuote(
         creditsTotal: Number(lot.credits_total),
         creditsRemaining: Number(lot.credits_remaining),
         priceIdr: Number(lot.price_idr),
-        expiresAt: String(lot.expires_at),
+        expiresAt: lot.expires_at ? String(lot.expires_at) : null,
         createdAt: String(lot.created_at),
       })),
       newPriceIdr: subtotalIdr,

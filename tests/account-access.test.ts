@@ -76,8 +76,8 @@ test("plan definitions match locked credits, prices, and trial limits", () => {
   assert.equal(VENDOR_PLANS.silver.credits, 30);
   assert.equal(VENDOR_PLANS.gold.credits, 50);
   for (const plan of Object.values(VENDOR_PLANS)) {
-    assert.equal(plan.creditValidityMonths, 12);
-    assert.equal(plan.invitationActiveMonths, 12);
+    assert.equal(plan.creditValidityMonths, null);
+    assert.equal(plan.invitationActiveMonths, null);
     assert.equal(plan.galleryMax, 50);
   }
   assert.equal(PERSONAL_PACKAGES.sederhana.priceIdr, 99_000);

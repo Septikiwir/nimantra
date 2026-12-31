@@ -40,16 +40,22 @@ Jalankan berurutan:
 21. `batch6_foundation.sql` (ulang) — kini RPC analitik dibuat.
 22. `perf_optimization.sql` — indeks parsial undangan/storage serta RPC
     ringkasan storage, metrik akun, dan corong konversi admin.
+23. `vendor_selamanya.sql` — kredit vendor & undangan klien aktif
+    selamanya (keputusan 2027-01-01); jalankan SETELAH kode PR
+    perbaikan 1 Jan live, karena kode lama belum membaca lot
+    `expires_at` null.
 
 Bucket storage `invitations` (publik) dibuat manual di dashboard
 Supabase; policy list-nya periksa manual (daftar cek audit).
 
 ## Produksi saat ini
 
-Semua file di atas sudah dijalankan pemilik sampai
-`batch3_manual_payment_expiry.sql` (terkonfirmasi di chat
-2026-12-18/19). Yang tersisa dari Batch 6 hanyalah menjalankan
-`batch6_foundation.sql` sekali setelah PR Batch 6 merge.
+Status produksi per 2027-01-01: file sampai batch3 terkonfirmasi
+2026-12-18/19; sesudahnya stage8/stage9, sesi pengunjung Inquiry,
+lead audit total, dan tier 5 tema Sinematik terkonfirmasi dijalankan
+pemilik pada 2026-12-30. `vendor_selamanya.sql` menunggu PR
+perbaikan 1 Jan 2027 merge + Production live, lalu dijalankan pemilik
+dan tabel verifikasinya (tiga angka 0) ditempel kembali ke chat.
 
 Baseline di `batch6_foundation.sql` adalah rekonstruksi dari kode
 + SQL repo, **bukan dump struktur produksi**. Sebelum benar-benar

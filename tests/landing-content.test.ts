@@ -148,10 +148,10 @@ test("dua jalur kemitraan vendor terisi default dan bisa diedit CMS", () => {
   assert.deepEqual(
     d.partner.vendorPlans.map((p) => [p.name, p.price, p.quota]),
     [
-      ["Starter", "Rp 199.000", "5 kredit · berlaku 12 bulan"],
-      ["Bronze", "Rp 449.000", "15 kredit · berlaku 12 bulan"],
-      ["Silver", "Rp 799.000", "30 kredit · berlaku 12 bulan"],
-      ["Gold", "Rp 1.199.000", "50 kredit · berlaku 12 bulan"],
+      ["Starter", "Rp 199.000", "5 kredit · berlaku selamanya"],
+      ["Bronze", "Rp 449.000", "15 kredit · berlaku selamanya"],
+      ["Silver", "Rp 799.000", "30 kredit · berlaku selamanya"],
+      ["Gold", "Rp 1.199.000", "50 kredit · berlaku selamanya"],
     ]
   );
   // Dokumen CMS lama tanpa field dua jalur terisi default tanpa simpan ulang.

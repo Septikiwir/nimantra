@@ -180,7 +180,7 @@ test("sitemap menghormati toggle dan kanonis eksternal, lastmod updatedAt", () =
   assert.ok(!urls.includes(`${SITE_URL}/blog/sembunyi`));
   assert.ok(!urls.includes(`${SITE_URL}/blog/salinan`));
   const entry = entries.find((e) => e.url.endsWith("/blog/panduan-uji"));
-  assert.equal(entry?.lastModified.toISOString(), "2026-12-20T00:00:00.000Z");
+  assert.equal(entry?.lastModified?.toISOString(), "2026-12-20T00:00:00.000Z");
 });
 
 test("updatedAt hanya berubah untuk artikel yang berubah", () => {

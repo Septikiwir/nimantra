@@ -70,7 +70,9 @@ test("halaman publik memakai unstable_cache & mutasi memicu revalidateTag", () =
   assert.match(landingServer, /unstable_cache/);
   assert.match(landingServer, /"landing-content"/);
 
-  assert.match(read("app/api/admin/landing/route.ts"), /revalidateTag\("landing-content", "max"\)/);
+  assert.match(read("app/api/admin/landing/route.ts"), /revalidateTag\("landing-content", \{ expire: 0 \}\)/);
+  assert.match(read("app/api/admin/landing/route.ts"), /revalidatePath\("\/sitemap\.xml"\)/);
+  assert.match(read("app/api/admin/landing/revisions/route.ts"), /revalidatePath\("\/sitemap\.xml"\)/);
   assert.match(read("app/api/invitations/route.ts"), /revalidateTag\(`invitation:\$\{validated\.value\.slug\}`, "max"\)/);
   assert.match(read("app/api/invitations/[id]/route.ts"), /revalidateTag\(`invitation:\$\{ownedInvitation\.slug\}`, "max"\)/);
   assert.match(read("app/api/admin/orders/[id]/confirm/route.ts"), /revalidateTag\("invitations", "max"\)/);

@@ -394,7 +394,8 @@ export type VendorLotForProrata = {
   creditsRemaining: number;
   /** Basis nilai lot (subtotal snapshot - diskon kupon saat pembelian). */
   priceIdr: number;
-  expiresAt: string;
+  /** null = kredit berlaku selamanya. */
+  expiresAt: string | null;
   createdAt: string;
 };
 
@@ -405,7 +406,7 @@ export type VendorConversionLot = {
   creditsTotal: number;
   basisIdr: number;
   valueIdr: number;
-  expiresAt: string;
+  expiresAt: string | null;
 };
 
 export type VendorProrata = {
@@ -421,7 +422,7 @@ export type VendorProrata = {
 /**
  * Lot yang ikut konversi: lot hasil order berbayar (bukan pemberian /
  * penyesuaian manual admin) yang belum kedaluwarsa dan masih punya
- * saldo. Nilai per lot = basis harga lot x sisa kredit / total kredit
+ * saldo (lot selamanya expiresAt null ikut). Nilai per lot = basis harga lot x sisa kredit / total kredit
  * lot, floor per lot (FIFO hanya urutan tampil; semua lot aktif ikut
  * dikonversi agar tidak ada double-count).
  */
@@ -437,11 +438,12 @@ export function vendorProrata(input: {
         lot.source === "order" &&
         lot.creditsRemaining > 0 &&
         lot.creditsTotal > 0 &&
-        Date.parse(lot.expiresAt) > now.getTime()
+        (!lot.expiresAt || Date.parse(lot.expiresAt) > now.getTime())
     )
     .sort(
       (a, b) =>
-        Date.parse(a.expiresAt) - Date.parse(b.expiresAt) ||
+        (a.expiresAt ? Date.parse(a.expiresAt) : Number.POSITIVE_INFINITY) -
+          (b.expiresAt ? Date.parse(b.expiresAt) : Number.POSITIVE_INFINITY) ||
         Date.parse(a.createdAt) - Date.parse(b.createdAt)
     );
   let currentPlanCode: VendorPlanCode | null = null;

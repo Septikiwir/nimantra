@@ -133,7 +133,7 @@ export default function CheckoutQuote({
             ? `, dibatasi harga bundle tujuan (kelebihan ${formatRupiah(vendor.forfeitedIdr)} tidak dikembalikan tunai)`
             : ""}
           . Saat lunas, kredit lama ditarik dan lot bundle tujuan terbit penuh berlaku
-          12 bulan, jadi saldo tidak dobel.
+          selamanya, jadi saldo tidak dobel.
         </p>
       )}
       <p className="admin-p" style={{ marginTop: 4 }}>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { draftMode } from "next/headers";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireWebsiteOrSuperAdmin } from "@/lib/server-auth";
 import {
   DEFAULT_LANDING_CONTENT,
@@ -11,7 +11,11 @@ import {
   indexingChangeError,
   stampArticleUpdatedAt,
 } from "@/lib/article-seo";
-import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
+import {
+  adatCanonicalManualError,
+  pageIndexingChangeError,
+  stampAdatUpdatedAt,
+} from "@/lib/page-seo";
 import { googleAnalyticsIdError } from "@/lib/google-analytics";
 import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
 
@@ -142,6 +146,7 @@ export async function PUT(request: Request) {
   const now = new Date().toISOString();
   const content = {
     ...normalized,
+    adatPages: stampAdatUpdatedAt(prevContent.adatPages, normalized.adatPages, now),
     blog: {
       ...normalized.blog,
       articles: stampArticleUpdatedAt(
@@ -201,7 +206,13 @@ export async function PUT(request: Request) {
     // Abaikan di luar konteks request HTTP penuh.
   }
 
-  revalidateTag("landing-content", "max");
+  // expire: 0 = cache CMS kedaluwarsa seketika, fetch pertama sesudah
+  // publish (termasuk /sitemap.xml oleh Google) membaca konten baru,
+  // bukan basi-pertama ala stale-while-revalidate "max".
+  revalidateTag("landing-content", { expire: 0 });
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/blog/[slug]", "page");
+  revalidatePath("/[slug]", "page");
   return NextResponse.json({
     data: content,
     saved: true,

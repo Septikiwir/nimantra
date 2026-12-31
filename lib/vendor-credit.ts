@@ -16,7 +16,8 @@ export type CreditLot = {
   credits_total: number;
   credits_remaining: number;
   price_idr: number;
-  expires_at: string;
+  /** null = berlaku selamanya (keputusan 2027-01-01). */
+  expires_at: string | null;
   created_at: string;
 };
 
@@ -35,8 +36,14 @@ export function summarizeCredits(
   lots: CreditLot[],
   now: Date = new Date()
 ): CreditSummary {
+  // FIFO: lot bertanggal (data lama sebelum SQL selamanya) lebih dulu,
+  // lot selamanya (expires_at null) terakhir, urut waktu dibuat.
+  const expiryTime = (lot: CreditLot) =>
+    lot.expires_at ? Date.parse(lot.expires_at) : Number.POSITIVE_INFINITY;
   const sorted = [...lots].sort(
-    (a, b) => Date.parse(a.expires_at) - Date.parse(b.expires_at)
+    (a, b) =>
+      expiryTime(a) - expiryTime(b) ||
+      Date.parse(a.created_at) - Date.parse(b.created_at)
   );
   let available = 0;
   let expired = 0;
@@ -44,9 +51,9 @@ export function summarizeCredits(
   let nextExpiryCredits = 0;
   for (const lot of sorted) {
     const remaining = Math.max(0, lot.credits_remaining || 0);
-    if (Date.parse(lot.expires_at) > now.getTime()) {
+    if (!lot.expires_at || Date.parse(lot.expires_at) > now.getTime()) {
       available += remaining;
-      if (remaining > 0 && nextExpiryAt === null) {
+      if (remaining > 0 && lot.expires_at && nextExpiryAt === null) {
         nextExpiryAt = lot.expires_at;
         nextExpiryCredits = remaining;
       }
@@ -186,7 +193,7 @@ export function validateReason(
 const RPC_ERRORS: Record<string, { status: number; error: string }> = {
   INSUFFICIENT_CREDIT: {
     status: 402,
-    error: "Kredit undangan habis atau kedaluwarsa. Beli kredit untuk melanjutkan.",
+    error: "Kredit undangan habis. Beli kredit untuk melanjutkan.",
   },
   SLUG_TAKEN: { status: 409, error: "Slug sudah dipakai. Pilih slug lain." },
   GALLERY_LIMIT: { status: 400, error: "Galeri melebihi batas paket." },

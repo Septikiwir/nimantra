@@ -349,3 +349,31 @@ export const SEO_ROUTE_EXCLUSIONS: Array<{ prefix: string; reason: string }> = [
   { prefix: "app/[slug]/[template]/", reason: "undangan pelanggan, noindex" },
   { prefix: "app/fizah-hanif/", reason: "undangan pelanggan hardcoded, noindex" },
 ];
+
+/**
+ * Cap updatedAt server saat publish/restore halaman adat, meniru
+ * stampArticleUpdatedAt: adat baru/berubah mendapat waktu sekarang,
+ * adat tidak berubah mempertahankan cap lama. Nilai klien tidak
+ * dipercaya. Dipakai sebagai lastmod sitemap per halaman adat.
+ */
+export function stampAdatUpdatedAt(
+  before: AdatPageEntry[],
+  after: AdatPageEntry[],
+  nowIso: string
+): AdatPageEntry[] {
+  const signature = (page: AdatPageEntry): string => {
+    const rest: Record<string, unknown> = { ...page };
+    delete rest.updatedAt;
+    return JSON.stringify(rest);
+  };
+  const beforeBySlug = new Map(before.map((page) => [page.slug, page]));
+  return after.map((page) => {
+    const prev = beforeBySlug.get(page.slug);
+    if (!prev || signature(prev) !== signature(page)) {
+      return { ...page, updatedAt: nowIso };
+    }
+    const rest: AdatPageEntry = { ...page };
+    delete rest.updatedAt;
+    return prev.updatedAt ? { ...rest, updatedAt: prev.updatedAt } : rest;
+  });
+}

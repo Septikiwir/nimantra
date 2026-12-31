@@ -32,7 +32,7 @@ import {
  *
  * - super_admin: internal, tanpa masa kedaluwarsa.
  * - member vendor berplan/kredit: vendor_plan lewat RPC transaksional
- *   yang memotong tepat 1 kredit FIFO; undangan klien aktif 12 bulan,
+ *   yang memotong tepat 1 kredit FIFO; undangan klien aktif selamanya,
  *   galeri maks 50 foto. Kredit habis tidak mematikan undangan lama,
  *   hanya menolak pembuatan baru (402). Hapus undangan tidak
  *   mengembalikan kredit (ledger permanen).
@@ -155,8 +155,8 @@ export async function POST(request: Request) {
       .select("plan_code")
       .eq("account_id", workspace.ownerId)
       .gt("credits_remaining", 0)
-      .gt("expires_at", new Date().toISOString())
-      .order("expires_at", { ascending: true })
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      .order("expires_at", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: true })
       .limit(1)
       .maybeSingle();

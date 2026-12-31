@@ -175,7 +175,7 @@ export default function MemberShell({
           ? "Kredit habis. Undangan lama tetap hidup; top up untuk membuat undangan klien baru."
           : credit.nextExpiryAt
             ? `Lot terdekat kedaluwarsa ${formatDateWib(credit.nextExpiryAt)}. Satu undangan klien memakai 1 kredit.`
-            : "Satu undangan klien memakai 1 kredit.",
+            : "Kredit berlaku selamanya. Satu undangan klien memakai 1 kredit.",
         actionLabel: "Top Up Kredit",
         actionHref: "/dashboard/kredit",
         warn: empty,
@@ -185,9 +185,11 @@ export default function MemberShell({
       return {
         eyebrow: isVendor ? "Paket Vendor" : "Paket Saya",
         title: planDisplayName(account.currentPlanCode),
-        text: account.planExpiresAt
-          ? `Masa aktif sampai ${formatDateWib(account.planExpiresAt)}.`
-          : "Paket aktif. Kelola undanganmu dari Beranda.",
+        text: isVendor
+          ? "Kredit dan undangan klien aktif selamanya selama Ulemika beroperasi."
+          : account.planExpiresAt
+            ? `Masa aktif sampai ${formatDateWib(account.planExpiresAt)}.`
+            : "Paket aktif. Kelola undanganmu dari Beranda.",
         actionLabel: isVendor ? "Lihat Kredit" : "Lihat Paket",
         actionHref: isVendor ? "/dashboard/kredit" : "/dashboard/paket",
         warn: false,
@@ -209,7 +211,7 @@ export default function MemberShell({
     if (isVendor && credit && credit.available <= 0 && account.status !== "pending_payment") {
       return {
         warn: true,
-        text: "Kredit vendor habis. Undangan lama tetap hidup sampai masa aktifnya; top up untuk membuat undangan klien baru.",
+        text: "Kredit vendor habis. Undangan klien lama tetap aktif selamanya; top up untuk membuat undangan klien baru.",
         actionLabel: "Top Up Kredit",
         actionHref: "/dashboard/kredit",
       };
@@ -222,7 +224,7 @@ export default function MemberShell({
         actionHref: "/dashboard/kredit",
       };
     }
-    if (account.planExpiresAt) {
+    if (!isVendor && account.planExpiresAt) {
       const days = Math.ceil(
         (new Date(account.planExpiresAt).getTime() - now) / 86_400_000
       );

@@ -295,7 +295,7 @@ export default function VendorCreditPanel({
       const payload = await response.json().catch(() => null);
       if (!response.ok) throw new Error(payload?.error || "Gagal upgrade trial");
       setMessage(
-        "Undangan trial ter-upgrade: aktif 12 bulan, RSVP & ucapan terbuka, 1 kredit terpakai."
+        "Undangan trial ter-upgrade: aktif selamanya, RSVP & ucapan terbuka, 1 kredit terpakai."
       );
       toast("success", "Undangan trial ter-upgrade. RSVP & ucapan terbuka, 1 kredit terpakai.");
       await load();
@@ -332,15 +332,15 @@ export default function VendorCreditPanel({
             <span className="member-credit-sub">
               {credit?.nextExpiryAt
                 ? `Lot terdekat: ${credit.nextExpiryCredits} kredit kedaluwarsa ${formatDate(credit.nextExpiryAt)}`
-                : "Belum ada lot kredit aktif"}
+                : "Kredit berlaku selamanya, tidak hangus bulanan"}
               {effectivePlanCode
                 ? ` · Paket Vendor saat ini: ${VENDOR_PLANS[effectivePlanCode as VendorPlanCode]?.name || effectivePlanCode}`
                 : ""}
             </span>
           </div>
           <span className="member-credit-note">
-            1 kredit = 1 undangan klien aktif 12 bulan. Kredit berlaku 12
-            bulan sejak dibeli, tidak hangus bulanan.
+            1 kredit = 1 undangan klien aktif selamanya. Kredit berlaku
+            selamanya dan tidak hangus bulanan.
           </span>
         </div>
       )}
@@ -368,8 +368,8 @@ export default function VendorCreditPanel({
             {credit && credit.expired > 0
               ? ` · ${credit.expired} kredit sudah kedaluwarsa`
               : ""}
-            . Kredit berlaku 12 bulan sejak dibeli dan tidak hangus bulanan;
-            setiap undangan klien aktif 12 bulan.
+            . Kredit berlaku selamanya dan tidak hangus bulanan; setiap
+            undangan klien aktif selamanya.
           </p>
           )}
 

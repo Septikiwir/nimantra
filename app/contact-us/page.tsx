@@ -87,7 +87,7 @@ export default async function ContactPage({
     contact.tiktok && {
       label: "TikTok",
       value: handleOf(contact.tiktok),
-      hint: "Animasi pembuka dan detail template dalam video singkat.",
+      hint: "Animasi pembuka dan detail tema dalam video singkat.",
       href: contact.tiktok,
       external: true,
       icon: "/icons/tiktok.svg",

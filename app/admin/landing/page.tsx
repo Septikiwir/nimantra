@@ -2416,7 +2416,7 @@ function LandingCmsPageInner() {
                       {
                         name: "Plan baru",
                         price: "Rp 0",
-                        quota: "0 kredit · berlaku 12 bulan",
+                        quota: "0 kredit · berlaku selamanya",
                       },
                     ],
                   })
@@ -2543,7 +2543,7 @@ function LandingCmsPageInner() {
                       ),
                     })
                   }
-                  placeholder="15 kredit · berlaku 12 bulan"
+                  placeholder="15 kredit · berlaku selamanya"
                 />
               </div>
             </ItemBox>

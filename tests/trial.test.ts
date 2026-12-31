@@ -21,10 +21,10 @@ test("Opsi A: Sederhana dilengkapi musik, nama tamu, dan QRIS", () => {
   assert.equal(sederhana.galleryMax, 10);
 });
 
-test("Opsi A: vendor galeri 50 foto dan undangan klien aktif 12 bulan", () => {
+test("Vendor galeri 50 foto dan undangan klien aktif selamanya", () => {
   for (const plan of Object.values(VENDOR_PLANS)) {
     assert.equal(plan.galleryMax, 50);
-    assert.equal(plan.invitationActiveMonths, 12);
+    assert.equal(plan.invitationActiveMonths, null);
   }
 });
 

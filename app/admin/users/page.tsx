@@ -1294,7 +1294,7 @@ export default function AdminUsersPage() {
               <strong>Lot kredit</strong>
               {(detail.credit?.lots || []).map((lot) => (
                 <p key={lot.id} className="admin-p">
-                  {lot.planCode} ({lot.source}): {lot.creditsRemaining}/{lot.creditsTotal} · s.d. {formatDate(lot.expiresAt)}
+                  {lot.planCode} ({lot.source}): {lot.creditsRemaining}/{lot.creditsTotal} · {lot.expiresAt ? `s.d. ${formatDate(lot.expiresAt)}` : "berlaku selamanya"}
                 </p>
               ))}
               {(detail.credit?.lots || []).length === 0 && <p className="admin-p">Belum ada lot kredit.</p>}

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireWebsiteOrSuperAdmin } from "@/lib/server-auth";
 import {
   DEFAULT_LANDING_CONTENT,
@@ -9,7 +9,11 @@ import {
   indexingChangeError,
   stampArticleUpdatedAt,
 } from "@/lib/article-seo";
-import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
+import {
+  adatCanonicalManualError,
+  pageIndexingChangeError,
+  stampAdatUpdatedAt,
+} from "@/lib/page-seo";
 import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
 
 function isRevisionsTableMissing(message: string) {
@@ -105,6 +109,7 @@ export async function POST(request: Request) {
   const now = new Date().toISOString();
   const restored = {
     ...snapshot,
+    adatPages: stampAdatUpdatedAt(current.adatPages, snapshot.adatPages, now),
     blog: {
       ...snapshot.blog,
       articles: stampArticleUpdatedAt(
@@ -139,7 +144,10 @@ export async function POST(request: Request) {
   });
 
   await auth.supabase.from("landing_content_drafts").delete().eq("id", "main");
-  revalidateTag("landing-content", "max");
+  revalidateTag("landing-content", { expire: 0 });
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/blog/[slug]", "page");
+  revalidatePath("/[slug]", "page");
 
   return NextResponse.json({
     data: restored,
