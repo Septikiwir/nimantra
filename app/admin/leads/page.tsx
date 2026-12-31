@@ -624,7 +624,7 @@ export default function AdminLeadsPage() {
                   onChange={(e) => setAddForm((prev) => ({ ...prev, name: e.target.value }))}
                 />
               </label>
-              <label className="admin-lead-add-field is-wide">
+              <label className={addForm.kind === "order" ? "admin-lead-add-field" : "admin-lead-add-field is-wide"}>
                 <span>Nomor WhatsApp</span>
                 <input
                   className="admin-input"
@@ -639,7 +639,7 @@ export default function AdminLeadsPage() {
               </label>
               {addForm.kind === "order" ? (
                 <>
-                  <label className="admin-lead-add-field is-wide">
+                  <label className="admin-lead-add-field">
                     <span>Tanggal acara (opsional)</span>
                     <input
                       className="admin-input"

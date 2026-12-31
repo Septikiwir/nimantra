@@ -180,6 +180,11 @@ test("tambah lead WhatsApp manual di admin masuk kolom Dihubungi", () => {
   // Sumber whatsapp tidak dibuka untuk form publik.
   assert.ok(!validation.includes('order: ["landing", "landing-cta", "about-us", "contact-us", "whatsapp"]'));
   assert.ok(css.includes(".admin-lead-add-form"));
+  // Nomor WhatsApp dan tanggal acara bersampingan satu baris (grid 2 kolom):
+  // keduanya tanpa is-wide untuk pesanan; nomor lebar penuh hanya kemitraan.
+  assert.ok(page.includes('addForm.kind === "order" ? "admin-lead-add-field" : "admin-lead-add-field is-wide"'));
+  assert.ok(!page.includes('admin-lead-add-field is-wide">\n                    <span>Tanggal acara'));
+  assert.ok(css.includes(".admin-lead-add-form { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);"));
 });
 
 test("pesan WhatsApp publik tanpa label sumber/UTM otomatis", () => {
