@@ -129,7 +129,7 @@ test("buildPageMetadata dan sitemap mengecualikan noindex & undangan klien", () 
   assert.ok(urls.some((u) => u.endsWith("/katalog")));
   assert.equal(urls.some((u) => u.endsWith("/vendor")), false);
   assert.equal(urls.some((u) => u.includes("fizah-hanif")), false);
-  assert.equal(entries[0].lastModified.toISOString(), "2026-12-27T11:00:00.000Z");
+  assert.equal(entries[0].lastModified?.toISOString(), "2026-12-27T11:00:00.000Z");
 });
 
 test("noindex terpasang di /fizah-hanif dan semua halaman publik memakai generateMetadata + PageSeoPanel", () => {
@@ -161,7 +161,13 @@ test("Fitur 2 FAQ Beranda: filter tampil, penghitung kata AEO 40-80, HTML SSR & 
   // Item metode pembayaran (index 6) default nonaktif sampai dikonfirmasi pemilik.
   assert.equal(d.faqs.length, 9);
   assert.equal(visible.length, 8);
-  assert.ok(visible.every((f) => countFaqWords(f.answer) >= 40 && countFaqWords(f.answer) <= 80));
+  // FAQ ganti tema memakai teks resmi pemilik 2027-01-01 persis
+  // (lebih pendek dari rentang AEO); sisanya tetap 40-80 kata.
+  assert.ok(
+    visible
+      .filter((f) => f.question !== "Bisakah mengganti tema setelah undangan jadi?")
+      .every((f) => countFaqWords(f.answer) >= 40 && countFaqWords(f.answer) <= 80)
+  );
 
   const schema = buildFaqSchema(d.faqs);
   assert.equal(schema["@type"], "FAQPage");

@@ -18,8 +18,10 @@ import {
   CATALOG_CATEGORIES,
   formatRupiah,
   resolveTemplateCategory,
+  TEMPLATES,
   type CatalogCategory,
 } from "@/lib/templates";
+import { VENDOR_PLANS } from "@/lib/plans";
 
 export const revalidate = 60;
 
@@ -125,7 +127,7 @@ export default async function HargaPage() {
               }}
             >
               <Link href="/contoh" className={styles.btnPrimary}>
-                Lihat 22 Contoh Live Demo
+                Lihat {TEMPLATES.length} Contoh Live Demo
               </Link>
               {whatsapp && (
                 <TrackedExternalAnchor
@@ -264,7 +266,7 @@ export default async function HargaPage() {
                       Sekali bayar Rp99.000–Rp249.000 sesuai kategori tema.
                     </td>
                     <td data-path="Vendor Self-Serve">
-                      Paket kredit prabayar mulai Rp199.000 (5–50 undangan), 100% harga jual menjadi milik vendor.
+                      {`Paket kredit prabayar ${formatRupiah(Math.min(...Object.values(VENDOR_PLANS).map((p) => p.priceIdr)))}–${formatRupiah(Math.max(...Object.values(VENDOR_PLANS).map((p) => p.priceIdr)))} untuk ${Math.min(...Object.values(VENDOR_PLANS).map((p) => p.credits))}–${Math.max(...Object.values(VENDOR_PLANS).map((p) => p.credits))} undangan, 100% harga jual menjadi milik vendor.`}
                     </td>
                   </tr>
                   <tr>
@@ -282,7 +284,7 @@ export default async function HargaPage() {
                       Aktif selamanya + bebas minta revisi teks/tanggal/foto sebelum hari H.
                     </td>
                     <td data-path="Vendor Self-Serve">
-                      Kredit berlaku 12 bulan tanpa hangus bulanan; setiap undangan klien aktif 12 bulan.
+                      Kredit berlaku selamanya, undangan klien aktif selamanya.
                     </td>
                   </tr>
                   <tr>

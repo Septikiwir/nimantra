@@ -20,6 +20,7 @@ import {
 } from "@/lib/article-seo";
 import { ENV_WHATSAPP, loadLandingContent } from "@/lib/landing-server";
 import BrandLogo from "@/components/BrandLogo";
+import { TEMPLATES } from "@/lib/templates";
 import { TrackedExternalAnchor } from "../../TrackedAction";
 
 export const revalidate = 60;
@@ -223,7 +224,7 @@ export default async function BlogArticlePage({
                   <div className={styles.articleSideCta}>
                     <p className={styles.articleSideCtaEyebrow}>Siap pilih desain?</p>
                     <h2 className={styles.articleSideCtaTitle}>
-                      Uji coba 24 tema undangan langsung dari ponselmu.
+                      Uji coba {TEMPLATES.length} tema undangan digital secara gratis tanpa perlu mendaftar.
                     </h2>
                     <Link href="/katalog" className={styles.articleSideCtaBtn}>
                       Jelajahi Katalog →

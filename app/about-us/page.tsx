@@ -72,7 +72,7 @@ export default async function AboutPage() {
               </ul>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <Link href="/katalog" className={styles.btnSecondary}>
-                  Lihat Katalog Template →
+                  Lihat Katalog Undangan →
                 </Link>
                 <Link href="/contact-us" className={styles.btnOutline}>
                   Hubungi Kami

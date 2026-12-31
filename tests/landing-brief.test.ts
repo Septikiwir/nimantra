@@ -228,12 +228,12 @@ test("pricelist pindah ke /vendor dengan data 4 plan vendor, homepage tanpa #har
   const vendorPage = readFileSync(new URL("../app/vendor/page.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(client, /id="harga"|packageAll/);
   assert.match(vendorPage, /Pricelist Vendor Self-Serve/);
-  assert.match(vendorPage, /Sekali bayar, kredit siap dipakai 12 bulan/);
+  assert.match(vendorPage, /Sekali bayar, kredit berlaku selamanya/);
   for (const item of [
-    "Berlaku 12 bulan",
+    "Berlaku selamanya",
     "Tidak hangus bulanan",
     "100% harga jual milikmu",
-    "Aktif klien 12 bulan",
+    "Undangan klien aktif selamanya",
     "Galeri 50 foto",
     "Tanpa komisi tambahan",
   ]) {
@@ -301,10 +301,10 @@ test("pricelist pindah ke /vendor dengan data 4 plan vendor, homepage tanpa #har
   assert.deepEqual(
     DEFAULT_LANDING_CONTENT.partner.vendorPlans.map((p) => [p.name, p.price, p.quota]),
     [
-      ["Starter", "Rp 199.000", "5 kredit · berlaku 12 bulan"],
-      ["Bronze", "Rp 449.000", "15 kredit · berlaku 12 bulan"],
-      ["Silver", "Rp 799.000", "30 kredit · berlaku 12 bulan"],
-      ["Gold", "Rp 1.199.000", "50 kredit · berlaku 12 bulan"],
+      ["Starter", "Rp 199.000", "5 kredit · berlaku selamanya"],
+      ["Bronze", "Rp 449.000", "15 kredit · berlaku selamanya"],
+      ["Silver", "Rp 799.000", "30 kredit · berlaku selamanya"],
+      ["Gold", "Rp 1.199.000", "50 kredit · berlaku selamanya"],
     ],
   );
   // Katalog menampilkan 4 kategori sejajar + filter ?harga= / ?foto= / ?kategori=.
@@ -547,8 +547,8 @@ test("tombol chat kartu tema memunculkan panel chat WhatsApp", () => {
   assert.match(bridge, /export function openWhatsappPanel/);
   // Tombol chat kartu tema (homepage + /katalog, grid yang sama) membuka
   // panel dengan pesan konteks template, bukan langsung melompat ke wa.me.
-  assert.match(grid, /openWhatsappPanel\(\s*`Halo Ulemika, saya tertarik dengan template \$\{tpl\.name\}/);
-  assert.match(grid, /aria-label=\{`Chat WhatsApp tentang template \$\{tpl\.name\}`\}/);
+  assert.match(grid, /openWhatsappPanel\(\s*`Halo Ulemika, saya tertarik dengan tema \$\{tpl\.name\}/);
+  assert.match(grid, /aria-label=\{`Chat WhatsApp tentang tema \$\{tpl\.name\}`\}/);
   assert.doesNotMatch(grid, /wa\.me/);
   // Tanpa nomor WhatsApp, fallback konsultasi berkoteks template tetap ada.
   assert.match(grid, /\/contact-us\?template=/);

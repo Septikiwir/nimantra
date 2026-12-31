@@ -71,9 +71,10 @@ export const PERSONAL_PACKAGES = {
 export type PersonalPackageCode = keyof typeof PERSONAL_PACKAGES;
 
 /**
- * Kredit vendor prabayar (Opsi A, Tahap 4): kredit tidak hangus
- * bulanan, setiap pembelian berlaku 12 bulan (lot FIFO di database),
- * undangan klien aktif 12 bulan di semua level, galeri 50 foto.
+ * Kredit vendor prabayar: kredit berlaku selamanya dan tidak hangus
+ * bulanan (lot FIFO di database, expires_at null = selamanya selama
+ * Ulemika beroperasi), undangan klien aktif selamanya di semua level,
+ * galeri 50 foto. Keputusan pemilik 2027-01-01.
  */
 export const VENDOR_PLANS = {
   starter: {
@@ -81,8 +82,8 @@ export const VENDOR_PLANS = {
     name: "Starter",
     credits: 5,
     priceIdr: 199_000,
-    creditValidityMonths: 12,
-    invitationActiveMonths: 12,
+    creditValidityMonths: null,
+    invitationActiveMonths: null,
     galleryMax: 50,
   },
   bronze: {
@@ -90,8 +91,8 @@ export const VENDOR_PLANS = {
     name: "Bronze",
     credits: 15,
     priceIdr: 449_000,
-    creditValidityMonths: 12,
-    invitationActiveMonths: 12,
+    creditValidityMonths: null,
+    invitationActiveMonths: null,
     galleryMax: 50,
   },
   silver: {
@@ -99,8 +100,8 @@ export const VENDOR_PLANS = {
     name: "Silver",
     credits: 30,
     priceIdr: 799_000,
-    creditValidityMonths: 12,
-    invitationActiveMonths: 12,
+    creditValidityMonths: null,
+    invitationActiveMonths: null,
     galleryMax: 50,
   },
   gold: {
@@ -108,8 +109,8 @@ export const VENDOR_PLANS = {
     name: "Gold",
     credits: 50,
     priceIdr: 1_199_000,
-    creditValidityMonths: 12,
-    invitationActiveMonths: 12,
+    creditValidityMonths: null,
+    invitationActiveMonths: null,
     galleryMax: 50,
   },
 } as const;

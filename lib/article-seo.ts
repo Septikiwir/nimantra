@@ -14,6 +14,7 @@ import type {
 } from "./landing-content.ts";
 import { SITE_URL, toAbsoluteSiteUrl } from "./site-url.ts";
 import { buildFaqSchema } from "./landing-faq.ts";
+import { absoluteBrandTitle } from "./page-title.ts";
 
 /**
  * Resolver SEO artikel satu sumber (Fase 1 SEO CMS).
@@ -313,7 +314,7 @@ export function buildArticleMetadata(
     new Set([...seo.keywords, "undangan pernikahan digital", "undangan digital", "ulemika"])
   );
   return {
-    title: seo.metaTitle,
+    title: absoluteBrandTitle(seo.metaTitle),
     description: seo.metaDescription,
     keywords,
     authors: [{ name: seo.authorName, url: `${SITE_URL}/about-us` }],

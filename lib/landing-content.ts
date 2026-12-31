@@ -20,6 +20,9 @@ import {
   validatePageCanonicalManual,
 } from "./article-seo.ts";
 import { normalizeGoogleAnalyticsId } from "./google-analytics.ts";
+import { THEME_CHANGE_ANSWER, THEME_CHANGE_QUESTION } from "./landing-faq.ts";
+
+export { THEME_CHANGE_ANSWER, THEME_CHANGE_QUESTION };
 import { isAllowedCmsImageUrl, sanitizeCmsBodyImages } from "./blog-seo.ts";
 import {
   CATALOG_CATEGORIES,
@@ -175,6 +178,8 @@ export type AdatPageEntry = {
   followLinks?: boolean;
   /** Fase 4 PR2: URL kanonis manual mode lanjutan, satu domain ulemika.id; kosong = otomatis. Hanya admin utama. */
   canonicalManual?: string;
+  /** Cap server waktu ubah terakhir halaman adat (lastmod sitemap). */
+  updatedAt?: string;
   directAnswer: string;
   templateId: string;
   invitationSampleTitle: string;
@@ -674,9 +679,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     },
     {
       category: "Fitur & Revisi",
-      question: "Bisakah mengganti template setelah undangan jadi?",
+      question: "Bisakah mengganti tema setelah undangan jadi?",
       answer:
-        "Bisa, selama masih dalam periode revisi sebelum hari H dan berada dalam kategori harga yang sama atau lebih terjangkau. Cukup sampaikan nama desain pengganti melalui WhatsApp admin, lalu tim kami akan memindahkan seluruh data mempelai, jadwal acara, dan galeri ke template baru tersebut.",
+        "Tema yang dipilih akan digunakan untuk undangan Anda, jadi silakan lihat demonya dulu sebelum memesan. Isi undangan dapat diubah kapan saja sebelum hari H.",
       visible: true,
     },
   ],
@@ -711,7 +716,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       {
         title: "Katalog siap ditunjukkan",
         description:
-          "27 template dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
+          "27 undangan dengan pratinjau dan demo langsung, dari adat sampai modern, jadi klien bisa memilih desainnya sendiri.",
       },
       {
         title: "Dua cara melayani klien",
@@ -736,13 +741,13 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     referralFit: "Cocok untuk 1–3 undangan per bulan",
     selfServeTitle: "Vendor Self-Serve",
     selfServeDescription:
-      "Beli kredit undangan prabayar yang berlaku 12 bulan dan tidak hangus bulanan. Kamu membuat undangan sendiri untuk klienmu dan menyimpan 100% harga jualnya, tanpa komisi tambahan. Setiap undangan klien aktif 12 bulan dengan galeri 50 foto.",
+      "Beli kredit undangan prabayar yang berlaku selamanya dan tidak hangus bulanan. Kamu membuat undangan sendiri untuk klienmu dan menyimpan 100% harga jualnya, tanpa komisi tambahan. Setiap undangan klien aktif selamanya dengan galeri 50 foto, RSVP, dan ucapan.",
     selfServeFit: "Mulai sekitar 4 undangan per bulan, jalur ini mengalahkan komisi",
     vendorPlans: [
-      { name: "Starter", price: "Rp 199.000", quota: "5 kredit · berlaku 12 bulan" },
-      { name: "Bronze", price: "Rp 449.000", quota: "15 kredit · berlaku 12 bulan" },
-      { name: "Silver", price: "Rp 799.000", quota: "30 kredit · berlaku 12 bulan" },
-      { name: "Gold", price: "Rp 1.199.000", quota: "50 kredit · berlaku 12 bulan" },
+      { name: "Starter", price: "Rp 199.000", quota: "5 kredit · berlaku selamanya" },
+      { name: "Bronze", price: "Rp 449.000", quota: "15 kredit · berlaku selamanya" },
+      { name: "Silver", price: "Rp 799.000", quota: "30 kredit · berlaku selamanya" },
+      { name: "Gold", price: "Rp 1.199.000", quota: "50 kredit · berlaku selamanya" },
     ],
     pageTitle: "Kemitraan Vendor & Reseller Ulemika",
     pageSubtitle:
@@ -758,15 +763,15 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       },
       {
         title: "Pembagian peran di tiap jalur",
-        body: "## Mitra Referral\n- Mitra: menawarkan ke klien, mengumpulkan data dan foto, menagih pembayaran ke klien, dan menjadi penghubung pertama untuk pertanyaan klien.\n- Ulemika: membuatkan undangan dari data yang dikirim, menyiapkan pratinjau, menangani revisi sesuai paket, dan memperbaiki kendala teknis undangan.\n\n## Vendor Self-Serve\n- Vendor: membuat dan memperbarui undangan kliennya sendiri, menentukan harga jual, dan melayani kliennya langsung.\n- Ulemika: menyediakan platform, template, dashboard, dan dukungan teknis platform.",
+        body: "## Mitra Referral\n- Mitra: menawarkan ke klien, mengumpulkan data dan foto, menagih pembayaran ke klien, dan menjadi penghubung pertama untuk pertanyaan klien.\n- Ulemika: membuatkan undangan dari data yang dikirim, menyiapkan pratinjau, menangani revisi sesuai paket, dan memperbaiki kendala teknis undangan.\n\n## Vendor Self-Serve\n- Vendor: membuat dan memperbarui undangan kliennya sendiri, menentukan harga jual, dan melayani kliennya langsung.\n- Ulemika: menyediakan platform, tema undangan, dashboard vendor, dan dukungan teknis platform.",
       },
       {
         title: "Komisi, kredit, harga & pembayaran",
-        body: "## Mitra Referral\n- Komisi 20% dari harga kategori tema untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga kategori tema yang berlaku.\n- Komisi direkap dan dibayarkan berkala via transfer bank, disertai rincian pesanan.\n- Masa aktif dan jumlah revisi mengikuti ketentuan kategori tema yang dipilih klien.\n\n## Vendor Self-Serve\n- Kredit prabayar berlaku 12 bulan dan tidak hangus bulanan.\n- Satu kredit untuk satu undangan klien aktif 12 bulan dengan galeri 50 foto.\n- Vendor menentukan harga jual ke klien dan menyimpan 100% hasilnya; tidak ada komisi pada pesanan self-serve.",
+        body: "## Mitra Referral\n- Komisi 20% dari harga kategori tema untuk setiap pesanan yang berhasil.\n- Harga jual ke klien mengikuti harga kategori tema yang berlaku.\n- Komisi direkap dan dibayarkan berkala via transfer bank, disertai rincian pesanan.\n- Masa aktif dan jumlah revisi mengikuti ketentuan kategori tema yang dipilih klien.\n\n## Vendor Self-Serve\n- Kredit paket berlaku selamanya selama Ulemika beroperasi, jadi bisa dipakai kapan saja saat ada klien.\n- Satu kredit untuk satu undangan klien aktif selamanya selama Ulemika beroperasi, dengan galeri 50 foto.\n- Vendor menentukan harga jual ke klien dan menyimpan 100% hasilnya; tidak ada komisi pada pesanan self-serve.",
       },
       {
         title: "Merek, data & ketentuan",
-        body: "Agar kerja sama berjalan rapi, mitra menyepakati hal berikut:\n- Mitra Referral: undangan tampil dengan merek Ulemika; mitra boleh memakai materi promosi resmi yang disediakan.\n- Vendor Self-Serve Starter dan Bronze: logo dan nama usaha vendor dapat tampil, kredit Ulemika tetap ada.\n- Vendor Self-Serve Silver dan Gold: branding white-label penuh.\n- Data dan foto klien hanya dipakai untuk pembuatan undangan dan tidak disebarluaskan.\n- Mitra/vendor bertanggung jawab atas kebenaran data yang dikirim atas nama klien.\n- Komisi hanya berlaku untuk pesanan Mitra Referral yang tercatat; kredit self-serve mengikuti masa berlaku paket kredit.",
+        body: "Agar kerja sama berjalan rapi, mitra menyepakati hal berikut:\n- Mitra Referral: undangan tampil dengan merek Ulemika; mitra boleh memakai materi promosi resmi yang disediakan.\n- Vendor Self-Serve Starter dan Bronze: logo dan nama usaha vendor dapat tampil, kredit Ulemika tetap ada.\n- Vendor Self-Serve Silver dan Gold: branding white-label penuh.\n- Data dan foto klien hanya dipakai untuk pembuatan undangan dan tidak disebarluaskan.\n- Mitra/vendor bertanggung jawab atas kebenaran data yang dikirim atas nama klien.\n- Komisi hanya berlaku untuk pesanan Mitra Referral yang tercatat; kredit self-serve berlaku selamanya selama Ulemika beroperasi.",
       },
       {
         title: "Cara mulai di tiap jalur",
@@ -796,7 +801,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         category: "Ketentuan",
         question: "Apakah ada jumlah minimum pemesanan atau biaya langganan?",
         answer:
-          "Mitra Referral dapat mulai dari satu pesanan klien tanpa langganan dan tanpa target bulanan. Vendor Self-Serve tidak memakai langganan bulanan, tetapi membeli paket kredit prabayar terlebih dahulu; kredit berlaku 12 bulan dan tidak hangus bulanan.",
+          "Tidak ada minimum pemesanan dan tidak ada biaya langganan. Kredit yang sudah dibeli berlaku selamanya selama Ulemika beroperasi, jadi silakan pakai saat ada klien.",
       },
       {
         category: "Ketentuan",
@@ -884,7 +889,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     subtitle:
       "Ulemika membantu calon pengantin membagikan kabar bahagia lewat satu tautan yang indah di ponsel tamu — tanpa harus bisa desain, tanpa bolak-balik mengurus cetakan.",
     story:
-      "Ulemika berangkat dari pengamatan sederhana: undangan adalah kesan pertama pernikahan kalian, tetapi mengurusnya sering menjadi beban terakhir di tengah persiapan yang sudah padat.\n\nKarena itu kami memilih jalan yang berbeda. Kalian memilih desain dari katalog yang bisa dilihat langsung demonya, mengirim data lewat WhatsApp, dan kami yang membuatkan undangannya sampai siap dibagikan — lengkap dengan RSVP, ucapan, galeri, peta lokasi, hitung mundur, dan amplop digital.\n\nSetiap template dirancang sebagai dunia kecilnya sendiri: satu adegan, satu benda ikonik, satu material. Ada gerbang kaca taman yang membuka, sulur yang terurai, sampai tenun dan ukiran adat — agar sampul undangan terasa seperti memasuki hari itu, bukan sekadar membuka halaman.\n\nTeks halaman ini contoh awal dan siap direvisi pemilik dari CMS.",
+      "Ulemika berangkat dari pengamatan sederhana: undangan adalah kesan pertama pernikahan kalian, tetapi mengurusnya sering menjadi beban terakhir di tengah persiapan yang sudah padat.\n\nKarena itu kami memilih jalan yang berbeda. Kalian memilih desain dari katalog yang bisa dilihat langsung demonya, mengirim data lewat WhatsApp, dan kami yang membuatkan undangannya sampai siap dibagikan — lengkap dengan RSVP, ucapan, galeri, peta lokasi, hitung mundur, dan amplop digital.\n\nSetiap undangan dirancang sebagai dunia kecilnya sendiri: satu adegan, satu benda ikonik, satu material. Ada gerbang kaca taman yang membuka, sulur yang terurai, sampai tenun dan ukiran adat — agar sampul undangan terasa seperti memasuki hari itu, bukan sekadar membuka halaman.\n\nTeks halaman ini contoh awal dan siap direvisi pemilik dari CMS.",
     valuesTitle: "Yang kami pegang",
     values: [
       {
@@ -895,7 +900,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       {
         title: "Desain yang punya dunia",
         description:
-          "27 template dari adat sampai modern, masing-masing dengan adegan, ornamen, dan animasi pembuka khasnya sendiri.",
+          "27 undangan dari adat sampai modern, masing-masing dengan adegan, ornamen, dan animasi pembuka khasnya sendiri.",
       },
       {
         title: "Jujur soal harga",
@@ -911,7 +916,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     sections: [
       {
         title: "Cara kami bekerja",
-        body: "1. Kalian memilih template dari katalog dan membuka demonya.\n2. Data dikirim lewat WhatsApp: nama, jadwal, lokasi, foto, dan rekening atau QRIS bila memakai amplop digital.\n3. Undangan dibuatkan dan pratinjaunya dikirim untuk diperiksa.\n4. Revisi dikerjakan sesuai paket, lalu tautan final siap dibagikan ke tamu.\n\nSeluruh proses berjalan online, jadi kami bisa melayani pasangan dari seluruh Indonesia.",
+        body: "1. Kalian memilih tema dari katalog dan membuka demonya.\n2. Data dikirim lewat WhatsApp: nama, jadwal, lokasi, foto, dan rekening atau QRIS bila memakai amplop digital.\n3. Undangan dibuatkan dan pratinjaunya dikirim untuk diperiksa.\n4. Revisi dikerjakan sesuai paket, lalu tautan final siap dibagikan ke tamu.\n\nSeluruh proses berjalan online, jadi kami bisa melayani pasangan dari seluruh Indonesia.",
       },
       {
         title: "Untuk vendor dan reseller",
@@ -922,14 +927,14 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   contactPage: {
     title: "Ceritakan hari bahagiamu, kami bantu wujudkan undangannya.",
     subtitle:
-      "Tanya dulu juga boleh. Sampaikan tanggal, tema, dan kebutuhanmu lewat WhatsApp — kami bantu pilihkan template yang tepat dan jelaskan langkah berikutnya tanpa kewajiban memesan.",
+      "Tanya dulu juga boleh. Sampaikan tanggal, tema, dan kebutuhanmu lewat WhatsApp — kami bantu pilihkan tema yang tepat dan jelaskan langkah berikutnya tanpa kewajiban memesan.",
     checklist: [
       {
         title: "Tanggal dan kota acara",
         description: "Agar kami bisa memastikan jadwal pengerjaan dan masa aktif paket yang cocok.",
       },
       {
-        title: "Template yang kamu sukai",
+        title: "Tema yang kamu sukai",
         description: "Sebutkan nama desain dari katalog, atau ceritakan suasana yang kamu inginkan bila belum memilih.",
       },
       {
@@ -980,7 +985,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       canonicalPath: "/vendor",
       ogTitle: "Kemitraan Vendor Undangan Digital — Ulemika",
       ogDescription:
-        "Dua jalur kemitraan fleksibel untuk WO, fotografer, MUA, dan reseller undangan digital. Komisi 20% atau kredit mandiri 12 bulan.",
+        "Dua jalur kemitraan fleksibel untuk WO, fotografer, MUA, dan reseller undangan digital. Komisi 20% atau kredit mandiri berlaku selamanya.",
       ogImage: "/opengraph-image.jpg",
       noIndex: false,
       followLinks: true,
@@ -1062,7 +1067,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       description:
         "Coba langsung 27 contoh undangan digital Ulemika dari ponsel. Pilih desain Adat Nusantara, Minimalis, Mewah, & Sinematik Video dengan foto atau tanpa foto.",
       canonicalPath: "/contoh",
-      ogTitle: "22 Contoh Live Demo Undangan Digital — Ulemika",
+      ogTitle: "27 Contoh Live Demo Undangan Digital — Ulemika",
       ogDescription:
         "Uji langsung undangan contoh di ponsel: sampul, nama tamu personal, jadwal, Google Maps, RSVP, dan amplop digital.",
       ogImage: "/categories/adat-nusantara.jpg",
@@ -1630,6 +1635,58 @@ function fixTemplateCount(value: string): string {
     .replace(/\b19 desain\b/g, "17 desain");
 }
 
+/**
+ * Keputusan pemilik 2027-01-01: kredit vendor dan undangan klien aktif
+ * selamanya selama Ulemika beroperasi; tema tidak diganti setelah
+ * dipilih; bahasa customer tanpa kata "template" (pakai undangan/tema).
+ * Dokumen CMS lama yang masih memuat teks lama disamakan saat dibaca
+ * DAN saat disimpan (normalize dipakai kedua jalur), jadi publish
+ * ulang dari CMS tidak mengembalikan teks lama. Hanya permukaan
+ * customer yang disentuh; slug, label internal, dan kata kunci SEO
+ * "template undangan digital" tidak diubah.
+ */
+const CUSTOMER_COPY_FIXES: Array<[string, string]> = [
+  ["Kredit prabayar berlaku 12 bulan dan tidak hangus bulanan.", "Kredit paket berlaku selamanya selama Ulemika beroperasi, jadi bisa dipakai kapan saja saat ada klien."],
+  ["Kredit berlaku 12 bulan & tidak hangus bulanan", "Kredit berlaku selamanya & tidak hangus bulanan"],
+  ["berlaku 12 bulan dan tidak hangus bulanan", "berlaku selamanya dan tidak hangus bulanan"],
+  ["kredit berlaku 12 bulan dan tidak hangus bulanan", "kredit berlaku selamanya dan tidak hangus bulanan"],
+  ["Satu kredit untuk satu undangan klien aktif 12 bulan dengan galeri 50 foto.", "Satu kredit untuk satu undangan klien aktif selamanya selama Ulemika beroperasi, dengan galeri 50 foto."],
+  ["Setiap undangan klien aktif 12 bulan dengan galeri 50 foto.", "Setiap undangan klien aktif selamanya dengan galeri 50 foto, RSVP, dan ucapan."],
+  ["Undangan klien aktif 12 bulan", "Undangan klien aktif selamanya"],
+  ["Aktif klien 12 bulan", "Undangan klien aktif selamanya"],
+  ["Berlaku 12 bulan", "Berlaku selamanya"],
+  ["berlaku 12 bulan", "berlaku selamanya"],
+  ["kredit siap dipakai 12 bulan", "kredit berlaku selamanya"],
+  ["kredit mandiri 12 bulan", "kredit mandiri berlaku selamanya"],
+  ["kredit self-serve mengikuti masa berlaku paket kredit", "kredit self-serve berlaku selamanya selama Ulemika beroperasi"],
+  ["Ulemika: menyediakan platform, template, dashboard, dan dukungan teknis platform.", "Ulemika: menyediakan platform, tema undangan, dashboard vendor, dan dukungan teknis platform."],
+  ["27 template dengan pratinjau", "27 undangan dengan pratinjau"],
+  ["27 template dari adat sampai modern", "27 undangan dari adat sampai modern"],
+  ["Setiap template dirancang sebagai dunia kecilnya sendiri", "Setiap undangan dirancang sebagai dunia kecilnya sendiri"],
+  ["Kalian memilih template dari katalog", "Kalian memilih tema dari katalog"],
+  ["kami bantu pilihkan template yang tepat", "kami bantu pilihkan tema yang tepat"],
+  ["Template yang kamu sukai", "Tema yang kamu sukai"],
+  ["22 Contoh Live Demo", "27 Contoh Live Demo"],
+];
+
+function fixCustomerCopy(value: string): string {
+  let out = value;
+  for (const [from, to] of CUSTOMER_COPY_FIXES) out = out.split(from).join(to);
+  return out;
+}
+
+function fixCustomerCopyDeep<T>(value: T): T {
+  if (typeof value === "string") return fixCustomerCopy(value) as T;
+  if (Array.isArray(value)) return value.map(fixCustomerCopyDeep) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, fixCustomerCopyDeep(v)])
+    ) as T;
+  }
+  return value;
+}
+
+
 function scrubContactValue(value: string): string {
   return DUMMY_CONTACT_VALUES.has(value.trim().toLowerCase()) ? "" : value;
 }
@@ -2065,7 +2122,15 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         d.examplesPage.directAnswer,
     },
     adatPages: cleanList(root.adatPages, d.adatPages, 12, (item, index) => {
-      const fallback = d.adatPages[index] ?? d.adatPages[0];
+      const indexFallback = d.adatPages[index] ?? d.adatPages[0];
+      const rawSlugInput = cleanText(item.slug, indexFallback.slug, 90)
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      // Fallback per slug, bukan per indeks: dokumen lama yang urutannya
+      // berbeda/kehilangan satu adat tidak terisi dari daerah yang salah.
+      const fallback =
+        d.adatPages.find((page) => page.slug === rawSlugInput) ?? indexFallback;
       const rawSlug = cleanText(item.slug, fallback.slug, 90)
         .toLowerCase()
         .replace(/[^a-z0-9-]+/g, "-")
@@ -2139,12 +2204,29 @@ export function normalizeLandingContent(input: unknown): LandingContent {
           };
         }),
         published: typeof item.published === "boolean" ? item.published : fallback.published,
+        ...(typeof item.updatedAt === "string" &&
+        !Number.isNaN(Date.parse(item.updatedAt))
+          ? { updatedAt: item.updatedAt }
+          : {}),
         ...(showInSearch === false ? { showInSearch } : {}),
         ...(followLinks === false ? { followLinks } : {}),
         ...(canonicalManual ? { canonicalManual } : {}),
       };
     }),
   };
+
+  // Dokumen CMS lama bisa memuat 6 adat (disimpan sebelum Tionghoa
+  // masuk default): slug registry yang hilang ditambal dari default
+  // agar editor, halaman publik, dan sitemap konsisten 7 adat.
+  // structuredClone wajib karena scrub sesudahnya memutasi halaman.
+  {
+    const presentAdat = new Set(result.adatPages.map((page) => page.slug));
+    for (const slug of ADAT_PAGE_SLUGS) {
+      if (presentAdat.has(slug)) continue;
+      const fallback = d.adatPages.find((page) => page.slug === slug);
+      if (fallback) result.adatPages.push(structuredClone(fallback));
+    }
+  }
 
   // --- Batch 3 flow & copy: migrasi dokumen CMS lama ---
   // Copy lama yang hanya menjelaskan jalur dibuatkan/referral (atau fitur
@@ -2291,5 +2373,27 @@ export function normalizeLandingContent(input: unknown): LandingContent {
   if (result.steps.length !== 3 || result.steps.some((x) => /dibagikan lewat form konsultasi/.test(x.description))) {
     result.steps = d.steps;
   }
+// Keputusan 2027-01-01 (lihat CUSTOMER_COPY_FIXES): samakan teks
+  // customer lama di dokumen CMS tersimpan. FAQ ganti tema diganti
+  // utuh ke teks resmi; FAQ minimum vendor juga.
+  result.partner = fixCustomerCopyDeep(result.partner);
+  result.about = fixCustomerCopyDeep(result.about);
+  result.contactPage = fixCustomerCopyDeep(result.contactPage);
+  result.pageSeo.vendor = fixCustomerCopyDeep(result.pageSeo.vendor);
+  result.pageSeo.contoh = fixCustomerCopyDeep(result.pageSeo.contoh);
+  result.faqs = result.faqs.map((faq) =>
+    /mengganti (template|tema)/i.test(faq.question)
+      ? { ...faq, question: THEME_CHANGE_QUESTION, answer: THEME_CHANGE_ANSWER }
+      : { ...faq, question: fixCustomerCopy(faq.question), answer: fixCustomerCopy(faq.answer) }
+  );
+  result.partner.faqs = result.partner.faqs.map((faq) =>
+    /minimum pemesanan|biaya langganan/i.test(faq.question)
+      ? {
+          ...faq,
+          answer:
+            "Tidak ada minimum pemesanan dan tidak ada biaya langganan. Kredit yang sudah dibeli berlaku selamanya selama Ulemika beroperasi, jadi silakan pakai saat ada klien.",
+        }
+      : faq
+  );
   return rebrandDeep(result);
 }

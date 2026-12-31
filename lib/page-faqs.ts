@@ -1,4 +1,5 @@
 import type { LandingFaq } from "./landing-content";
+import { THEME_CHANGE_ANSWER, THEME_CHANGE_QUESTION } from "./landing-faq.ts";
 
 export const KATALOG_FAQS: LandingFaq[] = [
   {
@@ -27,9 +28,8 @@ export const KATALOG_FAQS: LandingFaq[] = [
   },
   {
     category: "Katalog",
-    question: "Bisakah mengganti template setelah memilih tema dari katalog?",
-    answer:
-      "Bisa. Sebelum undangan final dibagikan kepada tamu, sampaikan tema pengganti yang kamu inginkan melalui WhatsApp dan tim kami akan memindahkan seluruh isi undangan ke desain baru tersebut.",
+    question: THEME_CHANGE_QUESTION,
+    answer: THEME_CHANGE_ANSWER,
   },
 ];
 
@@ -102,7 +102,7 @@ export const CONTACT_FAQS: LandingFaq[] = [
 export const BLOG_FAQS: LandingFaq[] = [
   {
     category: "Panduan",
-    question: "Apakah checklist dan panduan di blog ini berlaku untuk semua template Ulemika?",
+    question: "Apakah checklist dan panduan di blog ini berlaku untuk semua tema Ulemika?",
     answer:
       "Ya. Alur persiapan data mempelai, tautan Google Maps, pengelolaan RSVP online, hingga penyampaian amplop QRIS berlaku seragam di seluruh 27 desain undangan digital Ulemika.",
   },
@@ -120,8 +120,8 @@ export const BLOG_FAQS: LandingFaq[] = [
   },
   {
     category: "Panduan",
-    question: "Apakah panduan ini tetap berlaku jika saya memilih tema Tanpa Foto?",
+    question: "Apakah panduan ini tetap berlaku jika saya memilih undangan tanpa foto?",
     answer:
-      "Tetap berlaku penuh. Meski tidak memerlukan foto prewedding, persiapan nama orang tua, jadwal zona waktu, pin peta akurat, dan teks pengantar amplop digital tetap digunakan agar undangan siap sebar.",
+      "Tetap berlaku penuh. Meski tanpa foto prewedding, isi undangan, RSVP, dan amplop digital tetap bisa dipakai seperti biasa.",
   },
 ];

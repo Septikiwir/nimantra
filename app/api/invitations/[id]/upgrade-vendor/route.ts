@@ -4,7 +4,7 @@ import { isUuid, mapRpcError } from "@/lib/vendor-credit";
 
 /**
  * Upgrade undangan trial vendor memakai 1 kredit yang sudah dimiliki:
- * undangan yang sama hidup 12 bulan, RSVP & ucapan terbuka.
+ * undangan yang sama aktif selamanya, RSVP & ucapan terbuka.
  * Idempoten: upgrade ulang tidak memotong kredit lagi.
  */
 export async function POST(

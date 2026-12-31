@@ -53,3 +53,12 @@ export function buildFaqSchema(faqs: LandingFaq[], pageUrl?: string) {
     })),
   };
 }
+
+/**
+ * FAQ ganti tema satu sumber (keputusan pemilik 2027-01-01): tema
+ * tidak diganti setelah dipilih, isi bebas diubah sebelum hari H.
+ * Dipakai FAQ beranda (default + normalisasi CMS) dan FAQ katalog.
+ */
+export const THEME_CHANGE_QUESTION = "Bisakah mengganti tema setelah undangan jadi?";
+export const THEME_CHANGE_ANSWER =
+  "Tema yang dipilih akan digunakan untuk undangan Anda, jadi silakan lihat demonya dulu sebelum memesan. Isi undangan dapat diubah kapan saja sebelum hari H.";

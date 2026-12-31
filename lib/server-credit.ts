@@ -111,7 +111,7 @@ export async function fetchCreditSummary(
     .from("vendor_credit_lots")
     .select(LOT_COLUMNS)
     .eq("account_id", accountId)
-    .order("expires_at", { ascending: true })
+    .order("expires_at", { ascending: true, nullsFirst: false })
     .limit(200);
   if (error) {
     return {

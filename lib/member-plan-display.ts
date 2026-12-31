@@ -34,9 +34,9 @@ export function planDisplayName(code: string | null | undefined): string {
 }
 
 const PERSONAL_TIER: Record<PersonalPackageCode, string> = {
-  sederhana: "Template Standard",
-  favorit: "Template Standard + Premium",
-  premium: "Semua template (Standard, Premium, Signature)",
+  sederhana: "Tema Standard",
+  favorit: "Tema Standard + Premium",
+  premium: "Semua tema (Standard, Premium, Signature)",
 };
 
 export function personalPackageFeatures(code: PersonalPackageCode): string[] {
@@ -59,10 +59,10 @@ export function personalPackageFeatures(code: PersonalPackageCode): string[] {
 }
 
 const VENDOR_TIER: Record<VendorPlanCode, string> = {
-  starter: "Template Standard + Premium",
-  bronze: "Template Standard + Premium",
-  silver: "Semua template (Standard, Premium, Signature)",
-  gold: "Semua template (Standard, Premium, Signature)",
+  starter: "Tema Standard + Premium",
+  bronze: "Tema Standard + Premium",
+  silver: "Semua tema (Standard, Premium, Signature)",
+  gold: "Semua tema (Standard, Premium, Signature)",
 };
 
 export function vendorPlanFeatures(code: VendorPlanCode): string[] {
@@ -71,9 +71,9 @@ export function vendorPlanFeatures(code: VendorPlanCode): string[] {
   const perCredit = Math.round(plan.priceIdr / plan.credits);
   const whiteLabel = code === "silver" || code === "gold";
   return [
-    `${plan.credits} kredit undangan (berlaku ${plan.creditValidityMonths} bulan)`,
+    `${plan.credits} kredit undangan (berlaku selamanya)`,
     `± ${formatRupiahDisplay(perCredit)} per kredit`,
-    `Undangan klien aktif ${plan.invitationActiveMonths} bulan, galeri ${plan.galleryMax} foto`,
+    `Undangan klien aktif selamanya, galeri ${plan.galleryMax} foto`,
     VENDOR_TIER[code],
     whiteLabel
       ? "White-label penuh, tanpa watermark Ulemika"

@@ -153,7 +153,7 @@ export default function CatalogGrid({
     <>
       {!hideFilters && (
         <div className={styles.catalogToolbar}>
-          <div className={styles.catalogFilters} role="group" aria-label="Filter 4 kategori template">
+          <div className={styles.catalogFilters} role="group" aria-label="Filter 4 kategori tema">
             {CATALOG_CATEGORIES.map((cat) => {
               const count = categoryCounts.get(cat) ?? 0;
               const isSelected = active === cat;
@@ -203,7 +203,7 @@ export default function CatalogGrid({
       )}
 
       <p className="sr-only" role="status" aria-live="polite">
-        Menampilkan {shown.length} dari {filtered.length} template kategori {active} ({PHOTO_MODE_OPTIONS.find((o) => o.mode === photoMode)?.label}).
+        Menampilkan {shown.length} dari {filtered.length} undangan kategori {active} ({PHOTO_MODE_OPTIONS.find((o) => o.mode === photoMode)?.label}).
       </p>
       <div className={styles.templateGrid} data-cols={adaptiveCols}>
         {shown.map((tpl, i) => {
@@ -246,10 +246,10 @@ export default function CatalogGrid({
                         targetKey: `card:${tpl.version}`,
                       });
                       openWhatsappPanel(
-                        `Halo Ulemika, saya tertarik dengan template ${tpl.name}${previewNoPhoto ? " (Tanpa Foto)" : ""}. Boleh minta info lebih lanjut?`,
+                        `Halo Ulemika, saya tertarik dengan tema ${tpl.name}${previewNoPhoto ? " (Tanpa Foto)" : ""}. Boleh minta info lebih lanjut?`,
                       );
                     }}
-                    aria-label={`Chat WhatsApp tentang template ${tpl.name}`}
+                    aria-label={`Chat WhatsApp tentang tema ${tpl.name}`}
                     title="Chat WhatsApp"
                     className={`${styles.templateFab} ${styles.templateFabLeft}`}
                   >
@@ -264,8 +264,8 @@ export default function CatalogGrid({
                         targetKey: `card:${tpl.version}`,
                       })
                     }
-                    aria-label={`Konsultasi template ${tpl.name}`}
-                    title="Konsultasi template ini"
+                    aria-label={`Konsultasi tema ${tpl.name}`}
+                    title="Konsultasi tema ini"
                     className={`${styles.templateFab} ${styles.templateFabLeft}`}
                   >
                     <ChipIcon path="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -282,7 +282,7 @@ export default function CatalogGrid({
                         targetKey: tpl.version,
                       })
                     }
-                    aria-label={`Lihat demo template ${tpl.name}`}
+                    aria-label={`Lihat demo tema ${tpl.name}`}
                     title="Lihat Demo"
                     className={`${styles.templateFab} ${styles.templateFabRight}`}
                   >
@@ -313,7 +313,7 @@ export default function CatalogGrid({
 
       {shown.length === 0 && (
         <div className={styles.catalogEmpty}>
-          <p style={{ margin: 0 }}>Belum ada template pada kombinasi filter ini.</p>
+          <p style={{ margin: 0 }}>Belum ada undangan pada kombinasi filter ini.</p>
           <button
             type="button"
             className={styles.catalogChip}
@@ -330,7 +330,7 @@ export default function CatalogGrid({
       {showViewAll && (
         <div className={styles.catalogViewAll}>
           <Link href={viewAllHref} className={styles.btnOutline}>
-            View All — lihat semua {templates.length} template
+            Lihat semua {templates.length} undangan
             <ChipIcon path="M7 17L17 7M8 7h9v9" />
           </Link>
         </div>

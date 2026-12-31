@@ -10,6 +10,7 @@ import {
   serializeJsonLd,
 } from "@/lib/seo-schema";
 import { resolveDemoOgCover } from "@/lib/page-seo";
+import { absoluteBrandTitle } from "@/lib/page-title";
 import { SITE_URL } from "@/lib/site-url";
 import {
   formatRupiah,
@@ -54,7 +55,7 @@ export async function generateMetadata({
   const ogCover = resolveDemoOgCover(version);
 
   return {
-    title,
+    title: absoluteBrandTitle(title),
     description,
     alternates: { canonical: `/demo/${version}` },
     robots: { index: true, follow: true },
@@ -70,7 +71,7 @@ export async function generateMetadata({
           url: ogCover.ogImageUrl,
           width: ogCover.ogImageWidth,
           height: ogCover.ogImageHeight,
-          alt: `Demo template ${displayName}`,
+          alt: `Demo tema ${displayName}`,
         },
       ],
     },
@@ -149,7 +150,7 @@ export default async function DemoPage({
 
   return (
     <main
-      aria-label={`Demo template ${displayName}`}
+      aria-label={`Demo tema ${displayName}`}
       style={{ maxWidth: "none", width: "100%", margin: 0 }}
     >
       <script

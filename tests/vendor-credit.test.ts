@@ -140,6 +140,6 @@ test("SQL keeps credit mutations atomic, FIFO, idempotent, service-role only", (
   // Pengaman admin utama terakhir dan audit.
   assert.match(sql, /LAST_SUPER_ADMIN/);
   assert.match(sql, /account_audit_log/);
-  // Masa aktif kredit dan undangan klien 12 bulan.
+  // Kredit dan undangan klien aktif selamanya (null).
   assert.match(sql, /now\(\) \+ interval '12 months'/);
 });

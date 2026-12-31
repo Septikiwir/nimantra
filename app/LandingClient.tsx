@@ -76,7 +76,7 @@ const CORE_FEATURES: {
     key: "media",
     title: "Galeri, kisah & musik",
     description:
-      "Foto, kisah perjalanan kalian, dan musik latar menyambut tamu saat undangan dibuka — termasuk pilihan template tanpa foto wajah.",
+      "Foto, kisah perjalanan kalian, dan musik latar menyambut tamu saat undangan dibuka — termasuk pilihan undangan tanpa foto wajah.",
   },
   {
     key: "event",

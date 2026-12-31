@@ -231,7 +231,7 @@ export function UlemikaOrderForm({
       `Pasangan: ${couple || "-"}`,
       `Tanggal Acara: ${eventDate || "-"}`,
       `Pilihan Tema Undangan: ${themeCategorySummary(content, themeCategory)}`,
-      templateName ? `Template Pilihan: ${templateName}` : "",
+      templateName ? `Tema Pilihan: ${templateName}` : "",
       phone ? `No. WhatsApp: ${phone}` : "",
     ]
       .filter(Boolean)
@@ -306,7 +306,7 @@ export function UlemikaOrderForm({
           />
         </div>
         <div>
-          <label className={styles.formLabel} htmlFor={`${baseId}-template`}>Template Pilihan (opsional)</label>
+          <label className={styles.formLabel} htmlFor={`${baseId}-template`}>Tema Pilihan (opsional)</label>
           <select id={`${baseId}-template`} className={styles.formSelect} value={templateName} onChange={(e) => setTemplateName(e.target.value)}>
             <option value="">Belum menentukan</option>
             {content.templates.map((t) => (

@@ -20,11 +20,13 @@ import {
   serializeJsonLd,
 } from "@/lib/seo-schema";
 import { resolveAdatSeo } from "@/lib/page-seo";
+import { absoluteBrandTitle } from "@/lib/page-title";
 import { toAbsoluteSiteUrl } from "@/lib/site-url";
 import {
   formatRupiah,
   getTemplateMeta,
   resolveTemplateCategory,
+  TEMPLATES,
   templateLabel,
   templateSupportsNoPhoto,
 } from "@/lib/templates";
@@ -50,7 +52,7 @@ export async function generateMetadata({
   // default index/follow/kanonis diri = perilaku live sebelumnya persis.
   const seo = resolveAdatSeo(adatPage);
   return {
-    title: seo.metaTitle,
+    title: absoluteBrandTitle(seo.metaTitle),
     description: seo.metaDescription,
     ...(seo.keywords.length > 0 ? { keywords: seo.keywords } : {}),
     alternates: { canonical: seo.canonicalUrl },
@@ -322,8 +324,8 @@ export default async function AdatLandingPage({
                 <span>Sekali bayar Rp99rb–Rp249rb, aktif selamanya →</span>
               </Link>
               <Link href="/contoh" className={styles.internalLinkCard}>
-                <strong>22 Contoh Demo Live</strong>
-                <span>Coba semua desain Adat, Minimalis, & Mewah →</span>
+                <strong>{TEMPLATES.length} Contoh Demo Live</strong>
+                <span>Coba semua desain Adat, Minimalis, Mewah, & Sinematik Video →</span>
               </Link>
               {otherAdatPages.map((other) => (
                 <Link
@@ -348,7 +350,7 @@ export default async function AdatLandingPage({
           contactTitle={`Siap buat undangan ${adatPage.region}?`}
           contactSubtitle="Kirim detail jadwal dan nama mempelai lewat WhatsApp untuk dicek tim kami terlebih dahulu."
           whatsapp={whatsapp}
-          whatsappMessage={`Halo Ulemika, saya ingin memesan undangan ${adatPage.region} dengan template ${displayName}.`}
+          whatsappMessage={`Halo Ulemika, saya ingin memesan undangan ${adatPage.region} dengan tema ${displayName}.`}
           faqs={adatPage.faqs}
           showTabs={false}
           includeSchema={false}
