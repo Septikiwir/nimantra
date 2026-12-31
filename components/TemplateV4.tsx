@@ -1050,7 +1050,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
               </div>
             </div>
 
-            <p className="credit-copy">© 2026 Ulemika, All rights reserved.</p>
+            <p className="credit-copy">© {new Date().getFullYear()} Ulemika, All rights reserved.</p>
           </div>
         </section>
 

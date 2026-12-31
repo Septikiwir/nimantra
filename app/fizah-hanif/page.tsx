@@ -1726,7 +1726,7 @@ export default function Home() {
               </div>
             </div>
 
-            <p className="credit-copy">© 2026 Ulemika, All rights reserved.</p>
+            <p className="credit-copy">© {new Date().getFullYear()} Ulemika, All rights reserved.</p>
           </div>
         </footer>
       </main>
