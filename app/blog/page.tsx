@@ -191,7 +191,7 @@ export default async function BlogPage() {
           contactTitle="Butuh bantuan menyiapkan data?"
           contactSubtitle="Kirim data yang sudah siap lewat WhatsApp — tim kami bantu rapikan sampai siap dibagikan."
           whatsapp={whatsapp}
-          whatsappMessage="Halo Ulemika, saya membaca panduan di blog dan ingin konsultasi persiapan undangan."
+          whatsappMessage="Halo Ulemika, saya ingin konsultasi persiapan undangan digital."
           faqs={BLOG_FAQS}
           showTabs={false}
         />

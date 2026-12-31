@@ -186,7 +186,6 @@ export default async function ContactPage({
                     eventType="whatsapp_click"
                     targetKey={channel.trackKey}
                     sourcePath="/contact-us"
-                    appendUtmToWaText
                     className={styles.folderCard}
                     style={{ textDecoration: "none", color: "inherit" }}
                   >

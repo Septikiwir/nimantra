@@ -296,16 +296,13 @@ test("Fitur 6 analitik inquiry non-PII, tracked WA UTM, & searchable internal li
 
   const waLink = buildTrackedWhatsappHref({
     phone: "6281234567890",
-    text: "Halo Ulemika, saya tertarik paket Adat.",
-    sourceLabel: "/harga",
-    targetLabel: "Kategori Adat",
-    utmSource: "tiktok",
+    text: "Halo Ulemika, saya tertarik kategori Adat Nusantara.",
   });
   assert.match(waLink, /^https:\/\/wa\.me\/6281234567890\?text=/);
   const decoded = decodeURIComponent(waLink.split("?text=")[1]);
-  assert.match(decoded, /Kategori Adat/);
-  assert.match(decoded, /halaman \/harga/);
-  assert.match(decoded, /utm:tiktok/);
+  // Pesan customer bersih: tanpa label sumber halaman/UTM otomatis.
+  assert.equal(decoded, "Halo Ulemika, saya tertarik kategori Adat Nusantara.");
+  assert.doesNotMatch(decoded, /halaman \/|utm:/);
 
   // Directory tautan internal mencakup /harga, /contoh, 7 halaman adat, & artikel blog.
   const directory = buildPublicLinkDirectory(DEFAULT_LANDING_CONTENT);

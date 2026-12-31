@@ -91,7 +91,7 @@ export default async function KatalogPage() {
           contactTitle="Bingung memilih desain?"
           contactSubtitle="Kirim konsep acaramu lewat WhatsApp agar tim kami bantu rekomendasikan tema paling pas."
           whatsapp={whatsapp}
-          whatsappMessage="Halo Ulemika, saya sedang melihat katalog tema dan ingin konsultasi pilihan tema yang cocok."
+          whatsappMessage="Halo Ulemika, saya ingin konsultasi pilihan tema undangan yang cocok."
           faqs={KATALOG_FAQS}
           showTabs={false}
         />

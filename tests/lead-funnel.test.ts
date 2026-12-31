@@ -164,8 +164,10 @@ test("tambah lead WhatsApp manual di admin masuk kolom Dihubungi", () => {
   assert.ok(page.includes("Tambah Lead"));
   assert.ok(page.includes("Tambah Lead WhatsApp"));
   assert.ok(page.includes("Tambah ke Dihubungi"));
-  assert.ok(page.includes("MANUAL_LEAD_ORIGINS"));
-  assert.ok(page.includes("THEME_CATEGORY_OPTIONS"));
+  // Modal sederhana: tanpa sumber halaman, tanpa pilihan tema.
+  assert.ok(!page.includes("MANUAL_LEAD_ORIGINS"));
+  assert.ok(!page.includes("Sumber halaman"));
+  assert.ok(!page.includes("Pilihan Tema Undangan"));
   assert.ok(page.includes('whatsapp: "WhatsApp langsung"'));
   assert.ok(page.includes("Buka card"));
   const route = read("app/api/admin/leads/route.ts");
@@ -178,4 +180,26 @@ test("tambah lead WhatsApp manual di admin masuk kolom Dihubungi", () => {
   // Sumber whatsapp tidak dibuka untuk form publik.
   assert.ok(!validation.includes('order: ["landing", "landing-cta", "about-us", "contact-us", "whatsapp"]'));
   assert.ok(css.includes(".admin-lead-add-form"));
+});
+
+test("pesan WhatsApp publik tanpa label sumber/UTM otomatis", () => {
+  const inquiry = read("lib/website-inquiry.ts");
+  assert.ok(!inquiry.includes("halaman ${"));
+  assert.ok(!inquiry.includes("utm:${"));
+  const tracked = read("app/TrackedAction.tsx");
+  assert.ok(!tracked.includes("appendUtmToWaText"));
+  assert.ok(!tracked.includes("[utm:"));
+  for (const path of [
+    "app/FloatingWhatsapp.tsx", "app/useWhatsapp.ts", "app/LandingChrome.tsx",
+    "app/harga/page.tsx", "app/[slug]/page.tsx", "app/kontak/page.tsx",
+    "app/contact-us/page.tsx", "app/vendor/page.tsx", "app/blog/[slug]/page.tsx",
+  ]) {
+    const src = read(path);
+    assert.ok(!src.includes("appendUtmToWaText"), path);
+    assert.ok(!src.includes("dari halaman /"), path);
+    assert.ok(!src.includes("[utm:"), path);
+  }
+  // Analitik internal tetap mencatat klik + UTM, hanya teks chat yang bersih.
+  assert.ok(tracked.includes("trackWebsiteInquiry"));
+  assert.ok(tracked.includes("captureUtmSource()"));
 });

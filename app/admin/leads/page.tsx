@@ -2,8 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adminFetch } from "@/lib/admin-client";
-import { LEAD_OUTCOMES, LEAD_STATUSES, MANUAL_LEAD_ORIGINS } from "@/lib/lead-validation";
-import { THEME_CATEGORY_OPTIONS } from "@/lib/theme-category-options";
+import { LEAD_OUTCOMES, LEAD_STATUSES } from "@/lib/lead-validation";
 import { useToast } from "../../Toast";
 
 type Lead = {
@@ -21,7 +20,7 @@ type Lead = {
 
 const PAYLOAD_ORDER = [
   "couple", "eventDate", "themeCategory", "templateName", "packageName",
-  "businessName", "businessType", "city", "partnerPath", "monthlyClients", "email", "pagePath", "originLabel", "note",
+  "businessName", "businessType", "city", "partnerPath", "monthlyClients", "email", "pagePath", "note",
 ] as const;
 
 const PAYLOAD_LABELS: Record<string, string> = {
@@ -37,7 +36,6 @@ const PAYLOAD_LABELS: Record<string, string> = {
   monthlyClients: "Klien per bulan",
   email: "Email",
   pagePath: "Halaman asal",
-  originLabel: "Halaman asal",
   note: "Catatan",
 };
 
@@ -203,11 +201,9 @@ export default function AdminLeadsPage() {
     kind: "order" as "order" | "partner",
     name: "",
     whatsapp: "",
-    themeCategory: "",
     eventDate: "",
     businessName: "",
     city: "",
-    origin: "/katalog",
     note: "",
   });
   const modalRef = useRef<HTMLDivElement>(null);
@@ -347,13 +343,12 @@ export default function AdminLeadsPage() {
       const payload = addForm.kind === "order"
         ? {
             kind: addForm.kind, name: addForm.name, whatsapp: addForm.whatsapp,
-            themeCategory: addForm.themeCategory, eventDate: addForm.eventDate,
-            origin: addForm.origin, note: addForm.note,
+            eventDate: addForm.eventDate, note: addForm.note,
           }
         : {
             kind: addForm.kind, name: addForm.name, whatsapp: addForm.whatsapp,
             businessName: addForm.businessName, city: addForm.city,
-            origin: addForm.origin, note: addForm.note,
+            note: addForm.note,
           };
       const data = await adminFetch<{ lead: Lead }>("/api/admin/leads", {
         method: "POST",
@@ -618,18 +613,6 @@ export default function AdminLeadsPage() {
                 </select>
               </label>
               <label className="admin-lead-add-field">
-                <span>Sumber halaman</span>
-                <select
-                  className="admin-input"
-                  value={addForm.origin}
-                  onChange={(e) => setAddForm((prev) => ({ ...prev, origin: e.target.value }))}
-                >
-                  {MANUAL_LEAD_ORIGINS.map((origin) => (
-                    <option key={origin.value} value={origin.value}>{origin.label}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="admin-lead-add-field">
                 <span>Nama</span>
                 <input
                   className="admin-input"
@@ -641,7 +624,7 @@ export default function AdminLeadsPage() {
                   onChange={(e) => setAddForm((prev) => ({ ...prev, name: e.target.value }))}
                 />
               </label>
-              <label className="admin-lead-add-field">
+              <label className="admin-lead-add-field is-wide">
                 <span>Nomor WhatsApp</span>
                 <input
                   className="admin-input"
@@ -656,20 +639,7 @@ export default function AdminLeadsPage() {
               </label>
               {addForm.kind === "order" ? (
                 <>
-                  <label className="admin-lead-add-field">
-                    <span>Pilihan Tema Undangan</span>
-                    <select
-                      className="admin-input"
-                      value={addForm.themeCategory}
-                      onChange={(e) => setAddForm((prev) => ({ ...prev, themeCategory: e.target.value }))}
-                    >
-                      <option value="">Belum ditentukan</option>
-                      {THEME_CATEGORY_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="admin-lead-add-field">
+                  <label className="admin-lead-add-field is-wide">
                     <span>Tanggal acara (opsional)</span>
                     <input
                       className="admin-input"

@@ -28,13 +28,9 @@ export function useWhatsapp(content: LandingContent) {
     const utm = captureUtmSource();
     trackWebsiteInquiry({ eventType: "whatsapp_click", targetKey, utmSource: utm });
     if (event && whatsapp) {
-      const sourceLabel =
-        typeof window !== "undefined" ? window.location.pathname : "/";
       event.currentTarget.href = buildTrackedWhatsappHref({
         phone: whatsapp,
         text: rawMessage || "Halo Ulemika, saya ingin konsultasi undangan digital.",
-        sourceLabel,
-        utmSource: utm,
       });
     }
   };

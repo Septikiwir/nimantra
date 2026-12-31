@@ -92,24 +92,30 @@ test("source harus sesuai jenis dan pagePath tervalidasi", () => {
 test("lead manual WhatsApp hanya order/partner dan sumber whatsapp", () => {
   const order = validateManualLeadInput({
     kind: "order", name: "Alya", whatsapp: "0812-3456-7890",
-    themeCategory: "Adat Nusantara", eventDate: "2027-09-26", origin: "/katalog", note: "Chat dari katalog",
+    eventDate: "2027-09-26", note: "Acara September",
   }, "2026-12-31");
   assert.ok(order.ok);
   if (order.ok) {
     assert.equal(order.value.source, "whatsapp");
     assert.equal(order.value.whatsapp, "6281234567890");
-    assert.equal(order.value.payload.originLabel, "Katalog");
-    assert.equal(order.value.payload.themeCategory, "Adat Nusantara");
+    assert.equal(order.value.payload.eventDate, "2027-09-26");
+    // Tanpa sumber halaman dan tanpa pilihan tema di lead manual.
+    assert.equal(order.value.payload.originLabel, undefined);
+    assert.equal(order.value.payload.themeCategory, undefined);
   }
   const partner = validateManualLeadInput({
-    kind: "partner", name: "Kirana", whatsapp: "081234567890", origin: "/harga",
+    kind: "partner", name: "Kirana", whatsapp: "081234567890",
   });
   assert.ok(partner.ok);
   assert.equal(validateManualLeadInput({
-    kind: "newsletter", name: "A", whatsapp: "081234567890", origin: "/katalog",
+    kind: "newsletter", name: "A", whatsapp: "081234567890",
+  }).ok, false);
+  // Field sumber/tema lama ditolak, bukan diam-diam disimpan.
+  assert.equal(validateManualLeadInput({
+    kind: "order", name: "A", whatsapp: "081234567890", origin: "/katalog",
   }).ok, false);
   assert.equal(validateManualLeadInput({
-    kind: "order", name: "A", whatsapp: "081234567890", origin: "https://evil.example",
+    kind: "order", name: "A", whatsapp: "081234567890", themeCategory: "Adat Nusantara",
   }).ok, false);
   // Form publik tidak bisa memalsukan sumber whatsapp.
   assert.equal(validateLeadInput({

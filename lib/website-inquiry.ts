@@ -211,25 +211,15 @@ export function trackVisitorSessionOnce(pathname: string) {
 }
 
 /**
- * Bangun URL WhatsApp dengan prefill yang menyebut sumber halaman & target
- * paket/tema (plus tag UTM bila pengunjung datang dari IG/TikTok/FB), agar admin
- * langsung tahu sumber inquiry ketika chat masuk.
+ * Bangun URL WhatsApp dengan prefill apa adanya. Label sumber halaman
+ * dan UTM tidak ditempel ke pesan customer; sumber klik tetap tercatat
+ * internal lewat trackWebsiteInquiry/GA, bukan di teks chat.
  */
 export function buildTrackedWhatsappHref(options: {
   phone: string;
   text: string;
-  sourceLabel?: string;
-  targetLabel?: string;
-  utmSource?: string;
 }): string {
   const digits = options.phone.replace(/[^0-9]/g, "");
   if (!digits) return "/contact-us";
-  const parts = [options.text.trim()];
-  const meta: string[] = [];
-  if (options.targetLabel?.trim()) meta.push(options.targetLabel.trim());
-  if (options.sourceLabel?.trim()) meta.push(`halaman ${options.sourceLabel.trim()}`);
-  const cleanUtm = normalizeUtmSource(options.utmSource);
-  if (cleanUtm) meta.push(`utm:${cleanUtm}`);
-  const suffix = meta.length > 0 ? ` [${meta.join(" · ")}]` : "";
-  return `https://wa.me/${digits}?text=${encodeURIComponent(`${parts.join(" ")}${suffix}`)}`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(options.text.trim())}`;
 }

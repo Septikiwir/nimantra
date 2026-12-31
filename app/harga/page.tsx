@@ -130,12 +130,11 @@ export default async function HargaPage() {
               {whatsapp && (
                 <TrackedExternalAnchor
                   href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
-                    "Halo Ulemika, saya baru melihat daftar harga di /harga dan ingin konsultasi pemilihan kategori tema."
+                    "Halo Ulemika, saya ingin konsultasi pemilihan kategori tema undangan."
                   )}`}
                   eventType="whatsapp_click"
                   targetKey="harga-hero"
                   sourcePath="/harga"
-                  appendUtmToWaText
                   className={styles.btnSecondary}
                 >
                   Konsultasi Harga via WhatsApp
@@ -165,7 +164,7 @@ export default async function HargaPage() {
                 const waText = encodeURIComponent(
                   `Halo Ulemika, saya tertarik memesan undangan kategori ${category} (${formatRupiah(
                     priceItem.price
-                  )}) dari halaman /harga.`
+                  )}).`
                 );
                 return (
                   <article
@@ -224,7 +223,6 @@ export default async function HargaPage() {
                           eventType="whatsapp_click"
                           targetKey={`paket:${category}`}
                           sourcePath="/harga"
-                          appendUtmToWaText
                           className={styles.btnSecondary}
                           style={{ justifyContent: "center" }}
                         >

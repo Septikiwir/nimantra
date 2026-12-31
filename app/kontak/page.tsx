@@ -137,7 +137,6 @@ export default async function KontakPage() {
               eventType="whatsapp_click"
               targetKey="kontak-admin"
               sourcePath="/kontak"
-              appendUtmToWaText
               className={`${styles.btnPrimary} ${kontak.cta}`}
             >
               <Image src="/icons/whatsapp.svg" alt="" width={20} height={20} />
@@ -237,7 +236,6 @@ export default async function KontakPage() {
               eventType="whatsapp_click"
               targetKey="kontak-admin-penutup"
               sourcePath="/kontak"
-              appendUtmToWaText
               className={`${styles.btnPrimary} ${kontak.cta}`}
             >
               <Image src="/icons/whatsapp.svg" alt="" width={20} height={20} />
@@ -262,7 +260,6 @@ export default async function KontakPage() {
                   eventType="whatsapp_click"
                   targetKey="kontak-sosial"
                   sourcePath="/kontak"
-                  appendUtmToWaText
                   className={kontak.social}
                 >
                   <Image src={social.icon} alt="" width={26} height={26} />

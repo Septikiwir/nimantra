@@ -43,7 +43,6 @@ export function TrackedExternalAnchor({
   eventType,
   targetKey,
   sourcePath,
-  appendUtmToWaText,
   className,
   style,
   children,
@@ -52,25 +51,19 @@ export function TrackedExternalAnchor({
   eventType: InquiryEventType;
   targetKey: string;
   sourcePath?: string;
-  appendUtmToWaText?: boolean;
   className?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const utm = captureUtmSource();
+  const handleClick = () => {
+    // UTM/halaman asal hanya untuk analitik internal, tidak ditempel
+    // ke teks pesan WhatsApp customer.
     trackWebsiteInquiry({
       eventType,
       sourcePath,
       targetKey,
-      utmSource: utm,
+      utmSource: captureUtmSource(),
     });
-    if (appendUtmToWaText && utm && href.includes("wa.me/") && !href.includes("utm%3A")) {
-      const sep = href.includes("text=") ? encodeURIComponent(` [utm:${utm}]`) : "";
-      if (sep) {
-        e.currentTarget.href = `${href}${sep}`;
-      }
-    }
   };
 
   return (
