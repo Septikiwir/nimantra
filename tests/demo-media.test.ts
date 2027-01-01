@@ -362,3 +362,31 @@ test("endpoint pemilih khusus admin utama dan menyalin ke folder demo + draf", (
   const cmsPages = read("lib/landing-cms-pages.ts");
   assert.match(cmsPages, /id: "media-demo"/);
 });
+
+test("Media Demo memakai pola form buat/edit undangan, bukan kotak sendiri", () => {
+  const panel = read("app/admin/landing/DemoMediaPanel.tsx");
+  // Acuan persis form undangan: nav bagian, accordion FormSection,
+  // layout form + pratinjau HP, grid aset, dan file-input dashed.
+  assert.match(panel, /from "\.\.\/FormAccordion"/);
+  assert.match(panel, /admin-form-page/);
+  assert.match(panel, /admin-form-nav/);
+  assert.match(panel, /admin-form-layout/);
+  assert.match(panel, /admin-form-main/);
+  assert.match(panel, /admin-form-body/);
+  assert.match(panel, /<FormSection/);
+  assert.match(panel, /title="Tema Demo"/);
+  assert.match(panel, /title="Berkas Aset"/);
+  assert.match(panel, /title="Galeri"/);
+  assert.match(panel, /title="Kisah Cinta"/);
+  assert.match(panel, /title="Ambil dari Undangan Aktif"/);
+  assert.match(panel, /admin-asset-grid/);
+  assert.match(panel, /admin-file-input/);
+  assert.match(panel, /admin-preview-toggle/);
+  assert.match(panel, /admin-preview-phone/);
+  assert.match(panel, /admin-preview-screen/);
+  assert.match(panel, /Pratinjau Langsung/);
+  assert.match(panel, /admin-delete-btn/);
+  assert.match(panel, /admin-story-title/);
+  // Kotak inline buatan sendiri yang membuat tampilannya asing hilang.
+  assert.doesNotMatch(panel, /boxStyle|thumbStyle|#fbfcfe/);
+});

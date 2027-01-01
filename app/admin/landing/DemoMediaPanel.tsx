@@ -38,6 +38,7 @@ import {
 } from "@/lib/demo-media";
 import { getTemplateMeta, resolveTemplateCategory } from "@/lib/templates";
 import LazyCatalogPreview from "../../LazyCatalogPreview";
+import { FormSection } from "../FormAccordion";
 import { useToast } from "../../Toast";
 
 type InvitationSummary = {
@@ -66,24 +67,12 @@ const SINGLE_SLOTS: DemoMediaSlotKey[] = [
   "music",
 ];
 
-const boxStyle: React.CSSProperties = {
-  border: "1px solid var(--color-admin-border, #e3e9f5)",
-  borderRadius: 14,
-  background: "#fbfcfe",
-  padding: "1rem 1.1rem",
-  display: "grid",
-  gap: "0.85rem",
-  alignContent: "start",
-};
-
-const thumbStyle: React.CSSProperties = {
-  width: "100%",
-  aspectRatio: "4 / 5",
-  objectFit: "cover",
-  borderRadius: 10,
-  background: "#e8eef7",
-  display: "block",
-};
+// Gaya form buat/edit undangan (app/admin/new + edit/[slug]):
+// labelStyle, pratinjau aset 80x80, dan tombol hapus galeri sama persis.
+const labelStyle: React.CSSProperties = { display: "block", fontSize: "0.8125rem", fontWeight: 600, color: "#475569", marginBottom: "0.375rem" };
+const previewWrapperStyle: React.CSSProperties = { position: "relative", width: 80, height: 80, borderRadius: 12, overflow: "hidden", marginTop: 10, border: "1px solid #eee", backgroundColor: "#f3f4f6", cursor: "zoom-in" };
+const previewImgStyle: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover" };
+const removeBtnStyle: React.CSSProperties = { position: "absolute", top: 4, right: 4, width: 28, height: 28, borderRadius: "50%", backgroundColor: "rgba(239, 68, 68, 0.9)", color: "white", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, zIndex: 10 };
 
 function SlotPreview({
   url,
@@ -94,47 +83,24 @@ function SlotPreview({
   kind: "image" | "video" | "audio";
   label: string;
 }) {
-  if (!url) {
-    return (
-      <div
-        style={{
-          ...thumbStyle,
-          display: "grid",
-          placeItems: "center",
-          color: "var(--color-admin-text-muted, #64748b)",
-          fontSize: "0.8rem",
-          textAlign: "center",
-          padding: "0.5rem",
-          boxSizing: "border-box",
-        }}
-      >
-        Media bawaan
-      </div>
-    );
-  }
-  if (kind === "video") {
-    return (
-      <video
-        src={url}
-        muted
-        playsInline
-        preload="metadata"
-        controls
-        aria-label={label}
-        style={thumbStyle}
-      />
-    );
-  }
+  if (!url) return null;
   if (kind === "audio") {
     return (
-      <div style={{ display: "grid", gap: "0.4rem" }}>
-        <span className="admin-helper">Musik pengganti terpasang.</span>
-        <audio src={url} controls preload="none" style={{ width: "100%" }} />
+      <div style={{ marginTop: 10 }}>
+        <audio src={url} controls preload="none" style={{ width: "100%", height: 32 }} />
       </div>
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt={label} loading="lazy" style={thumbStyle} />;
+  return (
+    <div style={{ ...previewWrapperStyle, cursor: "default" }} aria-label={label}>
+      {kind === "video" ? (
+        <video src={url} muted playsInline preload="metadata" controls style={previewImgStyle} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt={label} loading="lazy" decoding="async" style={previewImgStyle} />
+      )}
+    </div>
+  );
 }
 
 export default function DemoMediaPanel({
@@ -153,6 +119,14 @@ export default function DemoMediaPanel({
   const [theme, setTheme] = useState("v1");
   const [themeQuery, setThemeQuery] = useState("");
   const [busySlot, setBusySlot] = useState<string | null>(null);
+  // Bagian accordion + pratinjau sama seperti form buat/edit undangan.
+  const [activeSection, setActiveSection] = useState("tema");
+  const [openSections, setOpenSections] = useState<string[]>(["tema", "aset"]);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const toggleSection = (id: string) =>
+    setOpenSections((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
 
   // Pemilih undangan aktif (khusus admin utama).
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -409,88 +383,769 @@ export default function DemoMediaPanel({
     }
   }
 
+  const sections: [string, string][] = [
+    ["tema", "Tema"],
+    ["aset", "Aset"],
+    ...(applicable.includes("gallery") ? [["galeri", "Galeri"] as [string, string]] : []),
+    ...(applicable.includes("story") ? [["kisah", "Kisah"] as [string, string]] : []),
+    ["sumber", "Undangan Aktif"],
+  ];
+  const sectionSummary: Record<string, string> = {
+    tema: `${themeName} · Kategori ${category} · ${changedThemes} dari ${content.templates.length} tema diganti`,
+    aset: `${SINGLE_SLOTS.filter((slot) => applicable.includes(slot) && entry?.[slot as keyof DemoMediaEntry]).length} slot diganti, sisanya bawaan`,
+    galeri: entry?.gallery?.length ? `${entry.gallery.length} foto pengganti` : "Galeri bawaan",
+    kisah: `${entry?.story?.filter(Boolean).length ?? 0} dari ${demoStorySlotCount(theme)} bab diganti`,
+    sumber: selected ? `Sumber /${selected.slug}` : "Salin media undangan pelanggan aktif",
+  };
+  const sectionProps = (id: string) => ({
+    id: `demo-${id}`,
+    summary: sectionSummary[id],
+    open: openSections.includes(id),
+    onToggle: () => toggleSection(id),
+  });
+  const goToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    setActiveSection(id);
+    setOpenSections((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    document
+      .getElementById(`form-demo-${id}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <div style={{ display: "grid", gap: "1.15rem" }}>
-      <p className="admin-p" style={{ margin: 0, lineHeight: 1.55 }}>
+    <div className="admin-form-page w-full">
+      <p className="admin-p" style={{ margin: "0 0 1rem", lineHeight: 1.55 }}>
         Ganti foto, video, dan musik demo per tema agar tiap demo bervariasi.
         Slot kosong memakai media bawaan; nama, teks, tanggal, dan bank demo
-        tetap dari kode. {changedThemes} dari {content.templates.length} tema
-        sudah diganti medianya. Perubahan mengikuti alur CMS: simpan draf,
+        tetap dari kode. Perubahan mengikuti alur CMS: simpan draf,
         pratinjau, lalu terbitkan — sesudah terbit demo dan kartu katalog
         memakai media baru. Thumbnail orbit dan gambar berbagi (OG) masih
         statis dan belum ikut berubah.
       </p>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
-          gap: "1.15rem",
-          alignItems: "start",
-        }}
-      >
-        <div style={boxStyle}>
-          <label style={{ display: "grid", gap: "0.4rem" }}>
-            <span className="admin-label">Cari tema</span>
-            <input
-              className="admin-input"
-              value={themeQuery}
-              placeholder="Nama tema…"
-              onChange={(e) => setThemeQuery(e.target.value)}
-            />
-          </label>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(138px, 1fr))",
-              gap: "0.5rem",
-              maxHeight: 420,
-              overflowY: "auto",
-              paddingRight: 2,
-            }}
-            role="listbox"
-            aria-label="Pilih tema demo"
+      <nav className="admin-form-nav" aria-label="Navigasi bagian Media Demo">
+        {sections.map(([id, label]) => (
+          <a
+            key={id}
+            href={`#form-demo-${id}`}
+            onClick={(e) => goToSection(e, id)}
+            className={activeSection === id ? "active" : undefined}
+            aria-current={activeSection === id ? "true" : undefined}
           >
-            {visibleThemes.map((tpl) => {
-              const count = countDemoMediaSlots(content.demoMedia[tpl.version]);
-              const active = tpl.version === theme;
-              return (
-                <button
-                  key={tpl.version}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => setTheme(tpl.version)}
-                  className="admin-btn admin-btn-ghost"
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="admin-form-layout">
+        <div className="admin-form-main">
+          <div className="admin-form-body flex flex-col gap-6 pb-44 md:gap-8 md:pb-8">
+            <FormSection {...sectionProps("tema")} title="Tema Demo">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="demo-theme-select">
+                    Tema
+                  </label>
+                  <select
+                    id="demo-theme-select"
+                    className="admin-input"
+                    value={theme}
+                    onChange={(e) => setTheme(e.target.value)}
+                  >
+                    {[...new Set(content.templates.map((t) => resolveTemplateCategory(t)))].map(
+                      (group) => (
+                        <optgroup key={group} label={group}>
+                          {content.templates
+                            .filter((t) => resolveTemplateCategory(t) === group)
+                            .map((tpl) => {
+                              const count = countDemoMediaSlots(
+                                content.demoMedia[tpl.version]
+                              );
+                              return (
+                                <option key={tpl.version} value={tpl.version}>
+                                  {tpl.name}
+                                  {count > 0 ? ` — ${count} slot diganti` : " — bawaan"}
+                                </option>
+                              );
+                            })}
+                        </optgroup>
+                      )
+                    )}
+                  </select>
+                  <span className="admin-helper">
+                    Kategori {category}
+                    {isNoPhotoDemoTheme(theme)
+                      ? " · tema tanpa foto, hanya musik yang bisa diganti."
+                      : isSinematikDemoTheme(theme)
+                        ? " · termasuk video hero & galeri."
+                        : " · tanpa slot video (khusus Sinematik Video)."}
+                  </span>
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label" htmlFor="demo-theme-search">
+                    Cari tema
+                  </label>
+                  <input
+                    id="demo-theme-search"
+                    className="admin-input"
+                    value={themeQuery}
+                    placeholder="Nama tema…"
+                    onChange={(e) => setThemeQuery(e.target.value)}
+                  />
+                  <span className="admin-helper">
+                    {visibleThemes.length} tema cocok
+                    {visibleThemes[0] && themeQuery.trim()
+                      ? ` · teratas ${visibleThemes[0].name}`
+                      : ""}
+                    . Pilih tema lewat daftar Tema di samping.
+                  </span>
+                </div>
+              </div>
+              {entry?.source && (
+                <div
+                  className="admin-alert"
+                  role="note"
                   style={{
-                    display: "grid",
-                    gap: "0.2rem",
-                    justifyItems: "start",
-                    textAlign: "left",
-                    minHeight: 52,
-                    borderColor: active
-                      ? "var(--color-admin-primary, #0156fc)"
-                      : undefined,
-                    background: active
-                      ? "var(--color-admin-primary-50, #eef4ff)"
-                      : undefined,
+                    background: "#eef4ff",
+                    borderColor: "#bfdbfe",
+                    color: "#1e3a8a",
+                    marginTop: "1rem",
                   }}
                 >
-                  <span style={{ fontWeight: 650 }}>{tpl.name}</span>
-                  <span
-                    className={`admin-badge ${count > 0 ? "admin-badge-blue" : "admin-badge-gray"}`}
-                  >
-                    {count > 0 ? `${count} slot diganti` : "Bawaan"}
+                  <span>
+                    Media tema ini disalin dari undangan{" "}
+                    <strong>{entry.source.slug}</strong> pada{" "}
+                    {new Date(entry.source.copiedAt).toLocaleString("id-ID")} oleh{" "}
+                    {entry.source.copiedBy} (slot:{" "}
+                    {entry.source.slots
+                      .map((slot) => demoMediaSlotMeta(slot).label)
+                      .join(", ")}
+                    ). Catatan sumber ini hanya ada di draf dan riwayat versi,
+                    tidak ikut terbit publik. Untuk menariknya, kembalikan tema
+                    ini ke bawaan lalu terbitkan.
                   </span>
-                </button>
-              );
-            })}
+                </div>
+              )}
+              {hasDemoMedia(entry) && (
+                <div style={{ marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    className="admin-delete-btn"
+                    onClick={() => updateEntry(undefined)}
+                  >
+                    Kembalikan semua media {themeName} ke bawaan
+                  </button>
+                </div>
+              )}
+            </FormSection>
+
+            <FormSection {...sectionProps("aset")} title="Berkas Aset">
+              <p className="admin-helper" style={{ marginBottom: "1rem" }}>
+                Klik kotak unggah untuk memilih berkas. Foto dikompresi
+                otomatis hemat kualitas HP, video dan musik mengikuti preset
+                slot undangan yang setara. Slot kosong memakai media bawaan;
+                pratinjau muncul setelah terunggah.
+              </p>
+              <div className="admin-asset-grid">
+                {SINGLE_SLOTS.filter((slot) => applicable.includes(slot)).map(
+                  (slot) => {
+                    const meta = demoMediaSlotMeta(slot);
+                    const url = (entry?.[slot] as string | undefined) ?? "";
+                    return (
+                      <div key={slot}>
+                        <label style={labelStyle}>
+                          {meta.label}
+                          {url ? " · diganti" : " · bawaan"}
+                          <input
+                            type="file"
+                            className="admin-file-input"
+                            title="Pilih berkas (dikompresi otomatis)"
+                            accept={meta.accept}
+                            disabled={busySlot !== null}
+                            onChange={(e) => {
+                              void handleSingleUpload(slot, e.target.files?.[0]);
+                              e.target.value = "";
+                            }}
+                            style={{ fontWeight: 400 }}
+                          />
+                        </label>
+                        {busySlot === slot && (
+                          <span className="admin-helper">Mengunggah…</span>
+                        )}
+                        <SlotPreview url={url} kind={meta.kind} label={meta.label} />
+                        {url && (
+                          <div style={{ marginTop: 10 }}>
+                            <button
+                              type="button"
+                              className="admin-delete-btn"
+                              onClick={() => clearSingleSlot(slot)}
+                            >
+                              Kembalikan ke bawaan
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+                )}
+              </div>
+            </FormSection>
+
+            {applicable.includes("gallery") && (
+              <FormSection {...sectionProps("galeri")} title="Galeri">
+                <p className="admin-helper" style={{ marginBottom: "1rem" }}>
+                  Pilih beberapa foto sekaligus (JPG/PNG/WebP, foto dikompresi
+                  otomatis). Tambah foto mengganti seluruh galeri tema ini,
+                  maksimal {DEMO_GALLERY_MAX} foto.
+                </p>
+                <input
+                  type="file"
+                  multiple
+                  className="admin-input"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  disabled={busySlot !== null}
+                  onChange={(e) => {
+                    void handleGalleryUpload(e.target.files);
+                    e.target.value = "";
+                  }}
+                />
+                {busySlot === "gallery" && (
+                  <span className="admin-helper">Mengunggah…</span>
+                )}
+                {entry?.gallery?.length ? (
+                  <>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns:
+                          "repeat(auto-fill, minmax(120px, 1fr))",
+                        gap: "1rem",
+                        marginTop: "1.5rem",
+                      }}
+                    >
+                      {entry.gallery.map((item, idx) => (
+                        <div
+                          key={`${item.src}-${idx}`}
+                          style={{
+                            position: "relative",
+                            borderRadius: "12px",
+                            overflow: "hidden",
+                            border: "1px solid #eee",
+                            boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
+                            backgroundColor: "white",
+                            padding: "8px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontSize: "10px",
+                              fontWeight: "bold",
+                              marginBottom: "6px",
+                              color: "var(--admin-primary)",
+                            }}
+                          >
+                            Foto #{idx + 1}
+                          </div>
+                          <div
+                            style={{
+                              position: "relative",
+                              aspectRatio: "1/1",
+                              borderRadius: "8px",
+                              overflow: "hidden",
+                              marginBottom: "8px",
+                            }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.src}
+                              alt={`Preview foto galeri ${idx + 1}`}
+                              loading="lazy"
+                              decoding="async"
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "cover",
+                              }}
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Hapus foto galeri ${idx + 1}`}
+                              title="Hapus foto"
+                              onClick={() =>
+                                patchEntry({
+                                  gallery: (entry.gallery ?? []).filter(
+                                    (_, i) => i !== idx
+                                  ),
+                                })
+                              }
+                              style={removeBtnStyle}
+                            >
+                              ×
+                            </button>
+                          </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: "0.35rem",
+                              justifyContent: "space-between",
+                            }}
+                          >
+                            <button
+                              type="button"
+                              className="admin-btn admin-btn-ghost"
+                              style={{ minHeight: 36, padding: "0.2rem 0.5rem" }}
+                              disabled={idx === 0}
+                              aria-label={`Geser foto galeri ${idx + 1} ke kiri`}
+                              onClick={() => {
+                                const gallery = [...(entry.gallery ?? [])];
+                                [gallery[idx - 1], gallery[idx]] = [
+                                  gallery[idx],
+                                  gallery[idx - 1],
+                                ];
+                                patchEntry({ gallery });
+                              }}
+                            >
+                              ←
+                            </button>
+                            <label
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                fontSize: "11px",
+                                color: "#64748b",
+                              }}
+                            >
+                              <input type="checkbox" checked={item.isLandscape} readOnly />
+                              Lanskap
+                            </label>
+                            <button
+                              type="button"
+                              className="admin-btn admin-btn-ghost"
+                              style={{ minHeight: 36, padding: "0.2rem 0.5rem" }}
+                              disabled={idx === (entry.gallery?.length ?? 0) - 1}
+                              aria-label={`Geser foto galeri ${idx + 1} ke kanan`}
+                              onClick={() => {
+                                const gallery = [...(entry.gallery ?? [])];
+                                [gallery[idx + 1], gallery[idx]] = [
+                                  gallery[idx],
+                                  gallery[idx + 1],
+                                ];
+                                patchEntry({ gallery });
+                              }}
+                            >
+                              →
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ marginTop: "1rem" }}>
+                      <button
+                        type="button"
+                        className="admin-delete-btn"
+                        onClick={() => patchEntry({ gallery: undefined })}
+                      >
+                        Kembalikan galeri ke bawaan
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="admin-p" style={{ margin: "1rem 0 0" }}>
+                    Belum diganti — demo memakai galeri bawaan.
+                  </p>
+                )}
+              </FormSection>
+            )}
+
+            {applicable.includes("story") && (
+              <FormSection {...sectionProps("kisah")} title="Kisah Cinta">
+                <p className="admin-helper" style={{ marginBottom: "1rem" }}>
+                  Foto kisah {demoStorySlotCount(theme)} bab; teks kisah tetap
+                  bawaan.
+                </p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+                  {Array.from({ length: demoStorySlotCount(theme) }, (_, index) => {
+                    const url = entry?.story?.[index] ?? "";
+                    return (
+                      <div
+                        key={index}
+                        className="grid grid-cols-1 md:grid-cols-[140px_minmax(0,1fr)_auto] gap-4 md:gap-6"
+                        style={{
+                          border: "1px solid #eee",
+                          padding: "1rem",
+                          borderRadius: "16px",
+                          backgroundColor: "#f9fafb",
+                        }}
+                      >
+                        <div>
+                          <div className="admin-story-title">Kisah {index + 1}</div>
+                          <label style={labelStyle}>
+                            Foto
+                            <input
+                              type="file"
+                              className="admin-file-input"
+                              title="Pilih berkas (dikompresi otomatis)"
+                              accept="image/jpeg,image/png,image/webp,image/avif"
+                              disabled={busySlot !== null}
+                              onChange={(e) => {
+                                void handleStoryUpload(index, e.target.files?.[0]);
+                                e.target.value = "";
+                              }}
+                              style={{ fontWeight: 400, fontSize: "11px", marginBottom: 8 }}
+                            />
+                          </label>
+                          {busySlot === `story-${index}` && (
+                            <span className="admin-helper">Mengunggah…</span>
+                          )}
+                          <SlotPreview
+                            url={url}
+                            kind="image"
+                            label={`Foto kisah bab ${index + 1}`}
+                          />
+                        </div>
+                        <div>
+                          <p className="admin-p" style={{ margin: 0 }}>
+                            {url
+                              ? "Foto bab ini sudah diganti."
+                              : "Bab ini memakai foto kisah bawaan."}
+                          </p>
+                        </div>
+                        {url && (
+                          <button
+                            type="button"
+                            className="admin-delete-btn"
+                            onClick={() => {
+                              const story = [...(entry?.story ?? [])];
+                              story[index] = "";
+                              patchEntry({ story });
+                            }}
+                          >
+                            Kembalikan ke bawaan
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </FormSection>
+            )}
+
+            <FormSection {...sectionProps("sumber")} title="Ambil dari Undangan Aktif">
+              <p className="admin-helper" style={{ marginBottom: "1rem" }}>
+                Salin media undangan pelanggan yang aktif ke tema {themeName}.
+                Berkas disalin ke folder demo (bukan menunjuk berkas
+                pelanggan) dan masuk draf, belum publik sampai diterbitkan.
+              </p>
+              {!isSuperAdmin && (
+                <p className="admin-p" style={{ margin: 0, lineHeight: 1.5 }}>
+                  Pemilih undangan aktif hanya untuk admin utama karena
+                  medianya milik pelanggan dan akan tampil di demo publik.
+                  Admin website tetap bisa mengganti media demo lewat unggah
+                  manual di bagian Berkas Aset.
+                </p>
+              )}
+              {isSuperAdmin && (
+                <>
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn-primary"
+                    aria-expanded={pickerOpen}
+                    onClick={() => setPickerOpen((open) => !open)}
+                    style={{ minHeight: 44 }}
+                  >
+                    {pickerOpen ? "Tutup pemilih" : "Ambil dari undangan aktif"}
+                  </button>
+                  {pickerOpen && (
+                    <div style={{ display: "grid", gap: "0.9rem", marginTop: "1rem" }}>
+                      <div className="admin-form-group">
+                        <label className="admin-label" htmlFor="demo-source-search">
+                          Cari undangan aktif (slug atau nama mempelai)
+                        </label>
+                        <input
+                          id="demo-source-search"
+                          className="admin-input"
+                          value={pickerQuery}
+                          placeholder="mis. fizah-hanif atau nama mempelai…"
+                          onChange={(e) => setPickerQuery(e.target.value)}
+                        />
+                        <span className="admin-helper">
+                          Hanya undangan aktif/terbit yang tampil. Daftar hanya
+                          memuat slug, nama mempelai, tema, dan status.
+                        </span>
+                      </div>
+
+                      {pickerLoading && !selected && (
+                        <p className="admin-p" style={{ margin: 0 }}>
+                          Memuat undangan aktif…
+                        </p>
+                      )}
+                      {!pickerLoading && invitations.length === 0 && (
+                        <p className="admin-p" style={{ margin: 0 }}>
+                          Tidak ada undangan aktif yang cocok.
+                        </p>
+                      )}
+                      <div style={{ display: "grid", gap: "0.45rem" }}>
+                        {invitations.map((invitation) => {
+                          const active = selected?.slug === invitation.slug;
+                          return (
+                            <button
+                              key={invitation.slug}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => void selectInvitation(invitation)}
+                              className="admin-btn admin-btn-ghost"
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                gap: "0.75rem",
+                                flexWrap: "wrap",
+                                textAlign: "left",
+                                minHeight: 48,
+                                borderColor: active
+                                  ? "var(--color-admin-primary, #0156fc)"
+                                  : undefined,
+                                background: active
+                                  ? "var(--color-admin-primary-50, #eef4ff)"
+                                  : undefined,
+                              }}
+                            >
+                              <span>
+                                <strong>
+                                  {invitation.brideName || "Mempelai wanita"} &amp;{" "}
+                                  {invitation.groomName || "Mempelai pria"}
+                                </strong>{" "}
+                                · /{invitation.slug}
+                              </span>
+                              <span className="admin-badge admin-badge-success">
+                                {invitation.status} · {invitation.templateVersion}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {selected && sourceMedia && (
+                        <div style={{ display: "grid", gap: "0.85rem" }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              gap: "0.75rem",
+                              flexWrap: "wrap",
+                              alignItems: "center",
+                            }}
+                          >
+                            <span className="admin-label">
+                              Slot media dari /{selected.slug} untuk tema {themeName}
+                            </span>
+                            <button
+                              type="button"
+                              className="admin-btn admin-btn-ghost"
+                              onClick={() =>
+                                setCheckedSlots(
+                                  new Set(applicable.filter(sourceSlotFilled))
+                                )
+                              }
+                            >
+                              Pilih semua slot terisi
+                            </button>
+                          </div>
+                          <p className="admin-p" style={{ margin: 0, lineHeight: 1.5 }}>
+                            Tidak ada slot yang tercentang otomatis — centang
+                            hanya media yang memang boleh tampil di demo publik.
+                          </p>
+                          <div style={{ display: "grid", gap: "0.55rem" }}>
+                            {applicable.map((slot) => {
+                              const meta = demoMediaSlotMeta(slot);
+                              const filled = sourceSlotFilled(slot);
+                              const checked = checkedSlots.has(slot);
+                              return (
+                                <label
+                                  key={slot}
+                                  className="admin-form-check"
+                                  style={{
+                                    border: "1px solid var(--color-admin-border, #e3e9f5)",
+                                    borderRadius: 12,
+                                    padding: "0.65rem 0.8rem",
+                                    background: checked ? "#eef4ff" : "#ffffff",
+                                    opacity: filled ? 1 : 0.55,
+                                    cursor: filled ? "pointer" : "not-allowed",
+                                    marginBottom: 0,
+                                  }}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    disabled={!filled}
+                                    onChange={(e) => {
+                                      setCheckedSlots((prev) => {
+                                        const next = new Set(prev);
+                                        if (e.target.checked) next.add(slot);
+                                        else next.delete(slot);
+                                        return next;
+                                      });
+                                    }}
+                                    style={{ width: 20, height: 20, flexShrink: 0 }}
+                                  />
+                                  <span style={{ display: "grid", gap: "0.15rem", flex: 1, minWidth: 0 }}>
+                                    <strong style={{ fontSize: "0.88rem" }}>
+                                      {meta.label}
+                                    </strong>
+                                    <span className="admin-helper">
+                                      {!filled
+                                        ? "Kosong di undangan sumber"
+                                        : slot === "gallery"
+                                          ? `${sourceMedia.gallery.length} foto akan disalin`
+                                          : slot === "story"
+                                            ? `${sourceMedia.story.filter(Boolean).length} foto bab akan disalin (teks kisah tidak ikut)`
+                                            : "Akan disalin ke folder demo"}
+                                    </span>
+                                  </span>
+                                  {filled && meta.kind === "image" && slot !== "gallery" && slot !== "story" && (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={sourceMedia[slot] as string}
+                                      alt=""
+                                      loading="lazy"
+                                      style={{
+                                        width: 52,
+                                        height: 64,
+                                        objectFit: "cover",
+                                        borderRadius: 8,
+                                        flexShrink: 0,
+                                      }}
+                                    />
+                                  )}
+                                  {filled && slot === "gallery" && (
+                                    <span style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+                                      {sourceMedia.gallery.slice(0, 4).map((item) => (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img
+                                          key={item.src}
+                                          src={item.src}
+                                          alt=""
+                                          loading="lazy"
+                                          style={{
+                                            width: 40,
+                                            height: 52,
+                                            objectFit: "cover",
+                                            borderRadius: 6,
+                                          }}
+                                        />
+                                      ))}
+                                    </span>
+                                  )}
+                                  {filled && slot === "story" && (
+                                    <span style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+                                      {sourceMedia.story
+                                        .filter(Boolean)
+                                        .slice(0, 4)
+                                        .map((src) => (
+                                          // eslint-disable-next-line @next/next/no-img-element
+                                          <img
+                                            key={src}
+                                            src={src}
+                                            alt=""
+                                            loading="lazy"
+                                            style={{
+                                              width: 40,
+                                              height: 52,
+                                              objectFit: "cover",
+                                              borderRadius: 6,
+                                            }}
+                                          />
+                                        ))}
+                                    </span>
+                                  )}
+                                </label>
+                              );
+                            })}
+                          </div>
+
+                          <label className="admin-form-warning" style={{ display: "flex", gap: "0.7rem", alignItems: "flex-start", cursor: "pointer", marginTop: 0 }}>
+                            <input
+                              type="checkbox"
+                              checked={consent}
+                              onChange={(e) => setConsent(e.target.checked)}
+                              style={{ width: 20, height: 20, flexShrink: 0, marginTop: 2 }}
+                            />
+                            <span>{DEMO_MEDIA_CONSENT_TEXT}</span>
+                          </label>
+
+                          <button
+                            type="button"
+                            className="admin-btn admin-btn-primary"
+                            disabled={!consent || checkedSlots.size === 0 || copying}
+                            onClick={() => void handleCopy()}
+                            style={{ justifySelf: "start", minHeight: 44 }}
+                          >
+                            {copying
+                              ? "Menyalin berkas ke folder demo…"
+                              : `Salin ${checkedSlots.size} slot ke draf tema ${themeName}`}
+                          </button>
+                          {!consent && (
+                            <span className="admin-helper">
+                              Tombol salin aktif setelah konfirmasi izin
+                              dicentang dan minimal satu slot dipilih.
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </FormSection>
           </div>
-          <div style={{ display: "grid", justifyItems: "center", gap: "0.5rem" }}>
-            <span className="admin-label">
-              Pratinjau sampul {themeName} (statis, tanpa suara)
+        </div>
+
+        <button
+          type="button"
+          className="admin-preview-toggle"
+          onClick={() => setPreviewOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={previewOpen}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Pratinjau
+        </button>
+        {previewOpen && (
+          <div className="admin-preview-backdrop" onClick={() => setPreviewOpen(false)} />
+        )}
+        <aside
+          className={`admin-preview${previewOpen ? " admin-preview-open" : ""}`}
+          aria-label="Pratinjau demo"
+          role={previewOpen ? "dialog" : undefined}
+          aria-modal={previewOpen || undefined}
+        >
+          <div className="admin-preview-head">
+            <strong>Pratinjau Langsung</strong>
+            <span>
+              {themeName} · Kategori {category} · sampul statis, tanpa suara
             </span>
-            <div style={{ width: "min(260px, 100%)" }}>
+            <div className="admin-preview-controls">
+              <a
+                href={`/demo/${theme}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="admin-preview-full-btn"
+                style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}
+              >
+                Buka demo live (versi terbit)
+              </a>
+            </div>
+            <button
+              type="button"
+              className="admin-preview-close"
+              onClick={() => setPreviewOpen(false)}
+              aria-label="Tutup pratinjau"
+            >
+              ×
+            </button>
+          </div>
+          <div className="admin-preview-phone">
+            <div className="admin-preview-screen">
               <LazyCatalogPreview
                 key={`${theme}:${JSON.stringify(entry ?? {})}`}
                 version={theme}
@@ -498,625 +1153,8 @@ export default function DemoMediaPanel({
                 demoMedia={entry}
               />
             </div>
-            <a
-              href={`/demo/${theme}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="admin-btn admin-btn-ghost"
-            >
-              Buka demo live (versi terbit)
-            </a>
           </div>
-        </div>
-
-        <div style={{ display: "grid", gap: "1.15rem" }}>
-          <div style={boxStyle}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "0.75rem",
-                flexWrap: "wrap",
-              }}
-            >
-              <div>
-                <h3 style={{ margin: 0, fontSize: "0.98rem", fontWeight: 700 }}>
-                  {themeName}
-                </h3>
-                <p className="admin-p" style={{ margin: "0.2rem 0 0" }}>
-                  Kategori {category}
-                  {isNoPhotoDemoTheme(theme)
-                    ? " · tema tanpa foto, hanya musik yang bisa diganti"
-                    : isSinematikDemoTheme(theme)
-                      ? " · termasuk video hero & galeri"
-                      : " · tanpa slot video (khusus Sinematik Video)"}
-                </p>
-              </div>
-              {hasDemoMedia(entry) && (
-                <button
-                  type="button"
-                  className="admin-btn admin-btn-danger"
-                  onClick={() => updateEntry(undefined)}
-                >
-                  Kembalikan semua ke bawaan
-                </button>
-              )}
-            </div>
-            {entry?.source && (
-              <div
-                className="admin-alert"
-                role="note"
-                style={{
-                  background: "#eef4ff",
-                  borderColor: "#bfdbfe",
-                  color: "#1e3a8a",
-                }}
-              >
-                <span>
-                  Media tema ini disalin dari undangan{" "}
-                  <strong>{entry.source.slug}</strong> pada{" "}
-                  {new Date(entry.source.copiedAt).toLocaleString("id-ID")} oleh{" "}
-                  {entry.source.copiedBy} (slot:{" "}
-                  {entry.source.slots
-                    .map((slot) => demoMediaSlotMeta(slot).label)
-                    .join(", ")}
-                  ). Catatan sumber ini hanya ada di draf dan riwayat versi,
-                  tidak ikut terbit publik. Untuk menariknya, kembalikan tema
-                  ini ke bawaan lalu terbitkan.
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fill, minmax(min(190px, 100%), 1fr))",
-              gap: "1rem",
-            }}
-          >
-            {SINGLE_SLOTS.filter((slot) => applicable.includes(slot)).map(
-              (slot) => {
-                const meta = demoMediaSlotMeta(slot);
-                const url = (entry?.[slot] as string | undefined) ?? "";
-                return (
-                  <div key={slot} style={boxStyle}>
-                    <span className="admin-label">{meta.label}</span>
-                    <SlotPreview url={url} kind={meta.kind} label={meta.label} />
-                    <span
-                      className={`admin-badge ${url ? "admin-badge-blue" : "admin-badge-gray"}`}
-                      style={{ justifySelf: "start" }}
-                    >
-                      {url ? "Diganti" : "Bawaan"}
-                    </span>
-                    <label
-                      className="admin-btn admin-btn-ghost"
-                      style={{ cursor: "pointer", justifyContent: "center" }}
-                    >
-                      {busySlot === slot
-                        ? "Mengunggah…"
-                        : url
-                          ? "Ganti berkas"
-                          : "Unggah berkas"}
-                      <input
-                        type="file"
-                        accept={meta.accept}
-                        hidden
-                        disabled={busySlot !== null}
-                        onChange={(e) => {
-                          void handleSingleUpload(slot, e.target.files?.[0]);
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
-                    {url && (
-                      <button
-                        type="button"
-                        className="admin-btn admin-btn-ghost"
-                        onClick={() => clearSingleSlot(slot)}
-                      >
-                        Kembalikan ke bawaan
-                      </button>
-                    )}
-                  </div>
-                );
-              }
-            )}
-          </div>
-
-          {applicable.includes("gallery") && (
-            <div style={boxStyle}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "0.75rem",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                }}
-              >
-                <span className="admin-label">
-                  Galeri foto{" "}
-                  {entry?.gallery?.length
-                    ? `(${entry.gallery.length} foto pengganti)`
-                    : "(bawaan)"}
-                </span>
-                <span style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                  <label
-                    className="admin-btn admin-btn-ghost"
-                    style={{ cursor: "pointer" }}
-                  >
-                    {busySlot === "gallery" ? "Mengunggah…" : "Tambah foto"}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,image/avif"
-                      multiple
-                      hidden
-                      disabled={busySlot !== null}
-                      onChange={(e) => {
-                        void handleGalleryUpload(e.target.files);
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                  {entry?.gallery?.length ? (
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-ghost"
-                      onClick={() => patchEntry({ gallery: undefined })}
-                    >
-                      Kembalikan ke bawaan
-                    </button>
-                  ) : null}
-                </span>
-              </div>
-              {entry?.gallery?.length ? (
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns:
-                      "repeat(auto-fill, minmax(min(110px, 100%), 1fr))",
-                    gap: "0.6rem",
-                  }}
-                >
-                  {entry.gallery.map((item, index) => (
-                    <figure key={`${item.src}-${index}`} style={{ margin: 0, display: "grid", gap: "0.35rem" }}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.src}
-                        alt={`Galeri demo ${index + 1}`}
-                        loading="lazy"
-                        style={{ ...thumbStyle, aspectRatio: "1 / 1" }}
-                      />
-                      <figcaption
-                        style={{
-                          display: "flex",
-                          gap: "0.3rem",
-                          justifyContent: "space-between",
-                        }}
-                      >
-                        <button
-                          type="button"
-                          className="admin-btn admin-btn-ghost"
-                          style={{ minHeight: 36, padding: "0.2rem 0.5rem" }}
-                          disabled={index === 0}
-                          aria-label={`Geser foto galeri ${index + 1} ke kiri`}
-                          onClick={() => {
-                            const gallery = [...(entry.gallery ?? [])];
-                            [gallery[index - 1], gallery[index]] = [
-                              gallery[index],
-                              gallery[index - 1],
-                            ];
-                            patchEntry({ gallery });
-                          }}
-                        >
-                          ←
-                        </button>
-                        <button
-                          type="button"
-                          className="admin-btn admin-btn-danger"
-                          style={{ minHeight: 36, padding: "0.2rem 0.5rem" }}
-                          aria-label={`Hapus foto galeri ${index + 1}`}
-                          onClick={() =>
-                            patchEntry({
-                              gallery: (entry.gallery ?? []).filter(
-                                (_, i) => i !== index
-                              ),
-                            })
-                          }
-                        >
-                          Hapus
-                        </button>
-                        <button
-                          type="button"
-                          className="admin-btn admin-btn-ghost"
-                          style={{ minHeight: 36, padding: "0.2rem 0.5rem" }}
-                          disabled={index === (entry.gallery?.length ?? 0) - 1}
-                          aria-label={`Geser foto galeri ${index + 1} ke kanan`}
-                          onClick={() => {
-                            const gallery = [...(entry.gallery ?? [])];
-                            [gallery[index + 1], gallery[index]] = [
-                              gallery[index],
-                              gallery[index + 1],
-                            ];
-                            patchEntry({ gallery });
-                          }}
-                        >
-                          →
-                        </button>
-                      </figcaption>
-                    </figure>
-                  ))}
-                </div>
-              ) : (
-                <p className="admin-p" style={{ margin: 0 }}>
-                  Belum diganti — demo memakai galeri bawaan. Tambah foto untuk
-                  mengganti seluruh galeri tema ini (maksimal {DEMO_GALLERY_MAX}{" "}
-                  foto, urutan bisa digeser).
-                </p>
-              )}
-            </div>
-          )}
-
-          {applicable.includes("story") && (
-            <div style={boxStyle}>
-              <span className="admin-label">
-                Foto kisah ({demoStorySlotCount(theme)} bab; teks kisah tetap
-                bawaan)
-              </span>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns:
-                    "repeat(auto-fill, minmax(min(150px, 100%), 1fr))",
-                  gap: "0.85rem",
-                }}
-              >
-                {Array.from({ length: demoStorySlotCount(theme) }, (_, index) => {
-                  const url = entry?.story?.[index] ?? "";
-                  return (
-                    <div key={index} style={{ display: "grid", gap: "0.5rem" }}>
-                      <span className="admin-helper">Bab {index + 1}</span>
-                      <SlotPreview
-                        url={url}
-                        kind="image"
-                        label={`Foto kisah bab ${index + 1}`}
-                      />
-                      <label
-                        className="admin-btn admin-btn-ghost"
-                        style={{ cursor: "pointer", justifyContent: "center" }}
-                      >
-                        {busySlot === `story-${index}`
-                          ? "Mengunggah…"
-                          : url
-                            ? "Ganti foto"
-                            : "Unggah foto"}
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp,image/avif"
-                          hidden
-                          disabled={busySlot !== null}
-                          onChange={(e) => {
-                            void handleStoryUpload(index, e.target.files?.[0]);
-                            e.target.value = "";
-                          }}
-                        />
-                      </label>
-                      {url && (
-                        <button
-                          type="button"
-                          className="admin-btn admin-btn-ghost"
-                          onClick={() => {
-                            const story = [...(entry?.story ?? [])];
-                            story[index] = "";
-                            patchEntry({ story });
-                          }}
-                        >
-                          Kembalikan ke bawaan
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div style={boxStyle}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "0.75rem",
-                flexWrap: "wrap",
-                alignItems: "center",
-              }}
-            >
-              <div>
-                <h3 style={{ margin: 0, fontSize: "0.98rem", fontWeight: 700 }}>
-                  Ambil dari undangan aktif
-                </h3>
-                <p className="admin-p" style={{ margin: "0.2rem 0 0", lineHeight: 1.5 }}>
-                  Salin media undangan pelanggan yang aktif ke tema {themeName}.
-                  Berkas disalin ke folder demo (bukan menunjuk berkas
-                  pelanggan) dan masuk draf, belum publik sampai diterbitkan.
-                </p>
-              </div>
-              {isSuperAdmin && (
-                <button
-                  type="button"
-                  className="admin-btn admin-btn-primary"
-                  aria-expanded={pickerOpen}
-                  onClick={() => setPickerOpen((open) => !open)}
-                >
-                  {pickerOpen ? "Tutup pemilih" : "Ambil dari undangan aktif"}
-                </button>
-              )}
-            </div>
-
-            {!isSuperAdmin && (
-              <p className="admin-p" style={{ margin: 0, lineHeight: 1.5 }}>
-                Pemilih undangan aktif hanya untuk admin utama karena medianya
-                milik pelanggan dan akan tampil di demo publik. Admin website
-                tetap bisa mengganti media demo lewat unggah manual di atas.
-              </p>
-            )}
-
-            {isSuperAdmin && pickerOpen && (
-              <div style={{ display: "grid", gap: "0.9rem" }}>
-                <label style={{ display: "grid", gap: "0.4rem" }}>
-                  <span className="admin-label">
-                    Cari undangan aktif (slug atau nama mempelai)
-                  </span>
-                  <input
-                    className="admin-input"
-                    value={pickerQuery}
-                    placeholder="mis. fizah-hanif atau nama mempelai…"
-                    onChange={(e) => setPickerQuery(e.target.value)}
-                  />
-                  <span className="admin-helper">
-                    Hanya undangan aktif/terbit yang tampil. Daftar hanya
-                    memuat slug, nama mempelai, tema, dan status.
-                  </span>
-                </label>
-
-                {pickerLoading && !selected && (
-                  <p className="admin-p" style={{ margin: 0 }}>
-                    Memuat undangan aktif…
-                  </p>
-                )}
-                {!pickerLoading && invitations.length === 0 && (
-                  <p className="admin-p" style={{ margin: 0 }}>
-                    Tidak ada undangan aktif yang cocok.
-                  </p>
-                )}
-                <div style={{ display: "grid", gap: "0.45rem" }}>
-                  {invitations.map((invitation) => {
-                    const active = selected?.slug === invitation.slug;
-                    return (
-                      <button
-                        key={invitation.slug}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => void selectInvitation(invitation)}
-                        className="admin-btn admin-btn-ghost"
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          gap: "0.75rem",
-                          flexWrap: "wrap",
-                          textAlign: "left",
-                          minHeight: 48,
-                          borderColor: active
-                            ? "var(--color-admin-primary, #0156fc)"
-                            : undefined,
-                          background: active
-                            ? "var(--color-admin-primary-50, #eef4ff)"
-                            : undefined,
-                        }}
-                      >
-                        <span>
-                          <strong>
-                            {invitation.brideName || "Mempelai wanita"} &amp;{" "}
-                            {invitation.groomName || "Mempelai pria"}
-                          </strong>{" "}
-                          · /{invitation.slug}
-                        </span>
-                        <span className="admin-badge admin-badge-success">
-                          {invitation.status} · {invitation.templateVersion}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {selected && sourceMedia && (
-                  <div style={{ display: "grid", gap: "0.85rem" }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: "0.75rem",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                      }}
-                    >
-                      <span className="admin-label">
-                        Slot media dari /{selected.slug} untuk tema {themeName}
-                      </span>
-                      <button
-                        type="button"
-                        className="admin-btn admin-btn-ghost"
-                        onClick={() =>
-                          setCheckedSlots(
-                            new Set(applicable.filter(sourceSlotFilled))
-                          )
-                        }
-                      >
-                        Pilih semua slot terisi
-                      </button>
-                    </div>
-                    <p className="admin-p" style={{ margin: 0, lineHeight: 1.5 }}>
-                      Tidak ada slot yang tercentang otomatis — centang hanya
-                      media yang memang boleh tampil di demo publik.
-                    </p>
-                    <div style={{ display: "grid", gap: "0.55rem" }}>
-                      {applicable.map((slot) => {
-                        const meta = demoMediaSlotMeta(slot);
-                        const filled = sourceSlotFilled(slot);
-                        const checked = checkedSlots.has(slot);
-                        return (
-                          <label
-                            key={slot}
-                            style={{
-                              display: "flex",
-                              gap: "0.75rem",
-                              alignItems: "center",
-                              border: "1px solid var(--color-admin-border, #e3e9f5)",
-                              borderRadius: 12,
-                              padding: "0.65rem 0.8rem",
-                              background: checked ? "#eef4ff" : "#ffffff",
-                              opacity: filled ? 1 : 0.55,
-                              cursor: filled ? "pointer" : "not-allowed",
-                            }}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              disabled={!filled}
-                              onChange={(e) => {
-                                setCheckedSlots((prev) => {
-                                  const next = new Set(prev);
-                                  if (e.target.checked) next.add(slot);
-                                  else next.delete(slot);
-                                  return next;
-                                });
-                              }}
-                              style={{ width: 20, height: 20, flexShrink: 0 }}
-                            />
-                            <span style={{ display: "grid", gap: "0.15rem", flex: 1, minWidth: 0 }}>
-                              <strong style={{ fontSize: "0.88rem" }}>
-                                {meta.label}
-                              </strong>
-                              <span className="admin-helper">
-                                {!filled
-                                  ? "Kosong di undangan sumber"
-                                  : slot === "gallery"
-                                    ? `${sourceMedia.gallery.length} foto akan disalin`
-                                    : slot === "story"
-                                      ? `${sourceMedia.story.filter(Boolean).length} foto bab akan disalin (teks kisah tidak ikut)`
-                                      : "Akan disalin ke folder demo"}
-                              </span>
-                            </span>
-                            {filled && meta.kind === "image" && slot !== "gallery" && slot !== "story" && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={sourceMedia[slot] as string}
-                                alt=""
-                                loading="lazy"
-                                style={{
-                                  width: 52,
-                                  height: 64,
-                                  objectFit: "cover",
-                                  borderRadius: 8,
-                                  flexShrink: 0,
-                                }}
-                              />
-                            )}
-                            {filled && slot === "gallery" && (
-                              <span style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-                                {sourceMedia.gallery.slice(0, 4).map((item) => (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img
-                                    key={item.src}
-                                    src={item.src}
-                                    alt=""
-                                    loading="lazy"
-                                    style={{
-                                      width: 40,
-                                      height: 52,
-                                      objectFit: "cover",
-                                      borderRadius: 6,
-                                    }}
-                                  />
-                                ))}
-                              </span>
-                            )}
-                            {filled && slot === "story" && (
-                              <span style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-                                {sourceMedia.story
-                                  .filter(Boolean)
-                                  .slice(0, 4)
-                                  .map((src) => (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img
-                                      key={src}
-                                      src={src}
-                                      alt=""
-                                      loading="lazy"
-                                      style={{
-                                        width: 40,
-                                        height: 52,
-                                        objectFit: "cover",
-                                        borderRadius: 6,
-                                      }}
-                                    />
-                                  ))}
-                              </span>
-                            )}
-                          </label>
-                        );
-                      })}
-                    </div>
-
-                    <label
-                      style={{
-                        display: "flex",
-                        gap: "0.7rem",
-                        alignItems: "flex-start",
-                        border: "1px solid #fde68a",
-                        background: "#fffbeb",
-                        borderRadius: 12,
-                        padding: "0.8rem 0.9rem",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={consent}
-                        onChange={(e) => setConsent(e.target.checked)}
-                        style={{ width: 20, height: 20, flexShrink: 0, marginTop: 2 }}
-                      />
-                      <span style={{ fontSize: "0.88rem", lineHeight: 1.5 }}>
-                        {DEMO_MEDIA_CONSENT_TEXT}
-                      </span>
-                    </label>
-
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-primary"
-                      disabled={!consent || checkedSlots.size === 0 || copying}
-                      onClick={() => void handleCopy()}
-                      style={{ justifySelf: "start", minHeight: 44 }}
-                    >
-                      {copying
-                        ? "Menyalin berkas ke folder demo…"
-                        : `Salin ${checkedSlots.size} slot ke draf tema ${themeName}`}
-                    </button>
-                    {!consent && (
-                      <span className="admin-helper">
-                        Tombol salin aktif setelah konfirmasi izin dicentang dan
-                        minimal satu slot dipilih.
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+        </aside>
       </div>
     </div>
   );
