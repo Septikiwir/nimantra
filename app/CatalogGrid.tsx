@@ -14,6 +14,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { LandingTemplate } from "@/lib/landing-content";
+import type { DemoMediaMap } from "@/lib/demo-media";
 import {
   CATALOG_CATEGORIES,
   CATALOG_CATEGORY_PRICE,
@@ -62,6 +63,7 @@ export default function CatalogGrid({
   templates,
   whatsapp,
   catalogPrices,
+  demoMedia,
   limit,
   initialCategory,
   initialPhotoMode = "with-photo",
@@ -71,6 +73,8 @@ export default function CatalogGrid({
   templates: LandingTemplate[];
   whatsapp: string;
   catalogPrices?: CatalogCategoryPrices;
+  /** Override media demo CMS per tema; kartu memakai sampul yang sama dengan demo. */
+  demoMedia?: DemoMediaMap;
   limit?: number;
   initialCategory?: string;
   initialPhotoMode?: CatalogPhotoMode;
@@ -231,6 +235,7 @@ export default function CatalogGrid({
                   key={`${tpl.version}-${previewNoPhoto ? "nofoto" : "foto"}`}
                   version={tpl.version}
                   noPhoto={previewNoPhoto}
+                  demoMedia={demoMedia?.[tpl.version]}
                 />
                 {hasDiscount && (
                   <span className={styles.templateDisc} aria-label={`Diskon ${price.discountPercent} persen`}>

@@ -9,7 +9,8 @@ import { indexingChangeError } from "@/lib/article-seo";
 import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-seo";
 import { normalizePreviewPath } from "@/lib/landing-versions";
 
-const MAX_BODY_BYTES = 200_000;
+// 400 KB: dokumen CMS kini juga memuat demoMedia 27 tema (URL galeri/kisah per tema).
+const MAX_BODY_BYTES = 400_000;
 
 function isDraftTableMissing(message: string) {
   return (

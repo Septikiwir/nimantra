@@ -10,7 +10,8 @@ import { adatCanonicalManualError, pageIndexingChangeError } from "@/lib/page-se
 import { googleAnalyticsIdError } from "@/lib/google-analytics";
 import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
 
-const MAX_BODY_BYTES = 200_000;
+// 400 KB: dokumen CMS kini juga memuat demoMedia 27 tema (URL galeri/kisah per tema).
+const MAX_BODY_BYTES = 400_000;
 
 function isStage9TableMissing(message: string) {
   return (

@@ -1,6 +1,7 @@
 export type CmsPageId =
   | "landing"
   | "katalog"
+  | "media-demo"
   | "harga"
   | "contoh"
   | "adat"
@@ -38,6 +39,15 @@ export const CMS_PAGES: CmsPageMeta[] = [
     path: "/katalog",
     description:
       "Atur nama jual dan label badge tiap template. Tarif tiap kategori diatur di menu Harga & Beranda.",
+  },
+  {
+    id: "media-demo",
+    label: "Media Demo",
+    navLabel: "Media Demo",
+    path: "/katalog",
+    pathLabel: "Demo & katalog",
+    description:
+      "Ganti foto, video, dan musik demo tiap tema agar tidak sama antar tema. Slot kosong memakai media bawaan; perubahan tampil di demo dan kartu katalog setelah diterbitkan.",
   },
   {
     id: "harga",

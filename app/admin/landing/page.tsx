@@ -33,6 +33,7 @@ import {
 } from "@/lib/templates";
 import AdatSeoPanel from "./AdatSeoPanel";
 import BlogEditorialStudio from "./BlogEditorialStudio";
+import DemoMediaPanel from "./DemoMediaPanel";
 import PageSeoPanel from "./PageSeoPanel";
 import { buildPublicSitemapEntries } from "@/lib/seo-schema";
 import {
@@ -74,6 +75,7 @@ type SectionJumpItem = { id: string; label: string; count?: number };
 const DEFAULT_OPEN_SECTIONS: Record<string, boolean> = {
   "landing-catalog-prices": true,
   "katalog-templates": true,
+  "media-demo-editor": true,
   "harga-copy": true,
   "contoh-copy": true,
   "adat-pages": true,
@@ -92,6 +94,7 @@ const PAGE_SECTION_KEYS: Partial<Record<CmsPageId, string[]>> = {
     "landing-seo",
   ],
   katalog: ["katalog-templates", "katalog-seo"],
+  "media-demo": ["media-demo-editor"],
   harga: ["harga-copy", "harga-faqs", "harga-seo"],
   contoh: ["contoh-copy", "contoh-seo"],
   adat: ["adat-pages"],
@@ -859,6 +862,15 @@ function LandingCmsPageInner() {
       return [
         { id: "katalog-templates", label: "Katalog Template", count: content.templates.length },
         { id: "katalog-seo", label: "Meta & Google" },
+      ];
+    }
+    if (activePage === "media-demo") {
+      return [
+        {
+          id: "media-demo-editor",
+          label: "Media Demo per Tema",
+          count: content.templates.length,
+        },
       ];
     }
     if (activePage === "harga") {
@@ -1843,6 +1855,30 @@ function LandingCmsPageInner() {
             onChange={(nextSeo) =>
               patch("pageSeo", { ...content.pageSeo, katalog: nextSeo })
             }
+          />
+        </Section>
+
+        {/* ═══ PAGE: MEDIA DEMO ═══ */}
+        <Section
+          id="media-demo-editor"
+          show={activePage === "media-demo"}
+          collapsible
+          open={isSectionOpen("media-demo-editor")}
+          onToggle={() => toggleSection("media-demo-editor")}
+          title="Media Demo per Tema"
+          badge={`${content.templates.length} tema`}
+          description="Foto, video, dan musik demo tiap tema (termasuk V1/V4). Slot kosong memakai media bawaan; sesudah diterbitkan demo dan kartu katalog memakai media baru."
+        >
+          <DemoMediaPanel
+            content={content}
+            isSuperAdmin={canEditIndexing}
+            onDemoMediaChange={(demoMedia) => patch("demoMedia", demoMedia)}
+            onDraftSaved={(draft, updatedAt) => {
+              setContent(draft);
+              setHasDraft(true);
+              setDraftContent(draft);
+              setDraftUpdatedAt(updatedAt);
+            }}
           />
         </Section>
 

@@ -65,7 +65,22 @@ const ALLOWED_TYPES: Record<string, string> = {
 // video background 720p tanpa audio, video galeri 720p, musik AAC
 // 128 kbps; file yang sudah kecil dan pas disimpan apa adanya.
 const CONVERTIBLE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
-const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quote", "branding", "blog"];
+const ALLOWED_FOLDERS = ["couple", "media", "gallery", "story", "payment", "quote", "branding", "blog", "demo"];
+
+// Slot media demo (tab Media Demo CMS): hint field menentukan jenis
+// berkas yang diterima dan preset kompresinya, sama seperti slot
+// undangan yang setara.
+const DEMO_SLOT_KINDS: Record<string, "image" | "video" | "audio"> = {
+  openingphoto: "image",
+  bridephoto: "image",
+  groomphoto: "image",
+  quotebackground: "image",
+  gallery: "image",
+  story: "image",
+  herovideo: "video",
+  galleryvideo: "video",
+  music: "audio",
+};
 const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 
 export async function POST(request: Request) {
@@ -127,6 +142,15 @@ export async function POST(request: Request) {
         { status: 403 }
       );
     }
+    // Media demo tema: sama seperti blog, hanya admin utama/admin
+    // website (pengelola Konten Website), folder akun dari sesi.
+    const isDemoUpload = folder === "demo";
+    if (isDemoUpload && !canManageWebsiteContent(auth.account)) {
+      return NextResponse.json(
+        { error: "Media demo hanya bisa diunggah admin utama atau admin website." },
+        { status: 403 }
+      );
+    }
     // Logo branding tidak terikat slug undangan: folder akun ditentukan
     // server dari workspace tervalidasi (owner/admin staf), segmen slug
     // dari browser diabaikan (anti-IDOR).
@@ -140,7 +164,7 @@ export async function POST(request: Request) {
     }
     const slug = isBrandingUpload
       ? `account-${workspace?.ownerId ?? auth.userId}`
-      : isBlogUpload
+      : isBlogUpload || isDemoUpload
         ? `account-${auth.userId}`
         : (segments[0] || "").toLowerCase();
     if (isBrandingUpload) {
@@ -163,6 +187,19 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (isDemoUpload) {
+      const demoHint = (segments[2] || "").toLowerCase().split(/[-_]/)[0];
+      const expectedKind = DEMO_SLOT_KINDS[demoHint];
+      if (!expectedKind || kind !== expectedKind || detectedType === "image/gif") {
+        return NextResponse.json(
+          {
+            error:
+              "Slot media demo tidak valid atau jenis berkas tidak sesuai slotnya (foto JPG/PNG/WebP/AVIF, video MP4/WebM/MOV, musik MP3/M4A/OGG/WAV).",
+          },
+          { status: 400 }
+        );
+      }
+    }
     if (
       segments.length < 2 ||
       slug.length > 120 ||
@@ -177,7 +214,7 @@ export async function POST(request: Request) {
     let existingEntitlement: string | null = null;
     let existingPackage: string | null = null;
     let existingInvitationId: string | null = null;
-    if (!isBrandingUpload && !isBlogUpload) {
+    if (!isBrandingUpload && !isBlogUpload && !isDemoUpload) {
       const { data: existing, error: existingError } = await auth.supabase
         .from("invitations")
         .select("id, owner_id, deleted_at, entitlement_type, package_code")
@@ -237,7 +274,7 @@ export async function POST(request: Request) {
     // pribadi video hanya Premium (musik terbuka semua paket berbayar).
     // Undangan yang sudah ada menentukan paketnya; undangan baru
     // mengikuti plan akun (hak paket lunas tercatat di current_plan).
-    if (!isBrandingUpload && !isBlogUpload && workspace?.role !== "super_admin") {
+    if (!isBrandingUpload && !isBlogUpload && !isDemoUpload && workspace?.role !== "super_admin") {
       const isVideo = kind === "video";
       const isAudio = kind === "audio";
       const trialInvitation =
@@ -376,7 +413,7 @@ export async function POST(request: Request) {
         // operasional tidak berhenti sebelum SQL dijalankan.
         if (
           !(isSuperAdmin(auth.account) && storageAccountId === auth.userId) &&
-          !(isWebsiteAdmin(auth.account) && isBlogUpload)
+          !(isWebsiteAdmin(auth.account) && (isBlogUpload || isDemoUpload))
         ) {
           return NextResponse.json({ error: BATCH2_SQL_HINT }, { status: 503 });
         }
@@ -520,8 +557,9 @@ export async function DELETE(request: Request) {
     );
   }
   const isBlogPath = path.split("/")[1] === "blog";
+  const isDemoPath = path.split("/")[1] === "demo";
   let auditWorkspace: { ownerId: string; role: string } | null = null;
-  if (isBlogPath) {
+  if (isBlogPath || isDemoPath) {
     if (!canManageWebsiteContent(auth.account)) {
       return NextResponse.json({ error: "Media tidak ditemukan" }, { status: 404 });
     }

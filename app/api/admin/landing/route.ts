@@ -18,6 +18,7 @@ import {
 } from "@/lib/page-seo";
 import { googleAnalyticsIdError } from "@/lib/google-analytics";
 import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
+import { stripDemoMediaSource } from "@/lib/demo-media";
 
 /**
  * CMS storage for the landing page: one JSON document in `landing_content`
@@ -29,7 +30,8 @@ import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
  * One-time setup SQL lives in supabase/landing_content.sql.
  */
 
-const MAX_BODY_BYTES = 200_000;
+// 400 KB: dokumen CMS kini juga memuat demoMedia 27 tema (URL galeri/kisah per tema).
+const MAX_BODY_BYTES = 400_000;
 
 function tableMissing(message: string) {
   return /landing_content/.test(message) && /(does not exist|schema cache|relation)/i.test(message);
@@ -144,7 +146,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: indexingError }, { status: 403 });
   }
   const now = new Date().toISOString();
-  const content = {
+  const contentWithSource = {
     ...normalized,
     adatPages: stampAdatUpdatedAt(prevContent.adatPages, normalized.adatPages, now),
     blog: {
@@ -155,6 +157,13 @@ export async function PUT(request: Request) {
         now
       ),
     },
+  };
+  // Metadata sumber salinan media demo (slug pelanggan) hanya untuk
+  // audit di draf + snapshot riwayat; dokumen terbit yang bisa
+  // dibaca publik tidak boleh memuatnya.
+  const content = {
+    ...contentWithSource,
+    demoMedia: stripDemoMediaSource(contentWithSource.demoMedia),
   };
   const { data, error } = await auth.supabase
     .from("landing_content")
@@ -192,7 +201,9 @@ export async function PUT(request: Request) {
     actor_role: auth.account.role,
     action_type: "publish",
     section_summary: summary,
-    snapshot: seoScoreAudit ? { ...content, seoScoreAudit } : content,
+    snapshot: seoScoreAudit
+      ? { ...contentWithSource, seoScoreAudit }
+      : contentWithSource,
     created_at: now,
   });
   if (!revInsert.error) {
@@ -213,6 +224,11 @@ export async function PUT(request: Request) {
   revalidatePath("/sitemap.xml");
   revalidatePath("/blog/[slug]", "page");
   revalidatePath("/[slug]", "page");
+  // Media demo baru harus langsung tampil di demo + kartu katalog.
+  revalidatePath("/");
+  revalidatePath("/katalog");
+  revalidatePath("/contoh");
+  revalidatePath("/demo/[template]", "page");
   return NextResponse.json({
     data: content,
     saved: true,
