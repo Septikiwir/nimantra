@@ -32,6 +32,12 @@ import {
   type CatalogCategory,
   type CatalogCategoryPrices,
 } from "./templates.ts";
+import {
+  normalizeDemoMediaMap,
+  type DemoMediaMap,
+} from "./demo-media.ts";
+
+export type { DemoMediaEntry, DemoMediaMap } from "./demo-media.ts";
 
 /** Kontak resmi Ulemika dari pemilik (2026-12-26), satu sumber untuk
  *  floating WhatsApp, form CTA, footer, dan halaman kontak. */
@@ -315,6 +321,11 @@ export type LandingContent = {
   pricingPage: PricingPageConfig;
   examplesPage: ExamplesPageConfig;
   adatPages: AdatPageEntry[];
+  /**
+   * Override media demo per tema dari tab Media Demo CMS. Slot
+   * kosong/tidak ada = media bawaan kode; lihat lib/demo-media.ts.
+   */
+  demoMedia: DemoMediaMap;
 };
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
@@ -1127,6 +1138,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     directAnswer:
       "Halaman ini menghimpun seluruh 27 contoh undangan digital Ulemika yang dapat langsung dicoba dari ponsel maupun desktop. Kamu bisa memfilter berdasarkan kategori Minimalis, Adat Nusantara, Mewah, atau Sinematik Video, serta menguji mode Dengan Foto maupun Tanpa Foto sebelum menentukan pilihan.",
   },
+  // Kosong = semua demo memakai media bawaan kode sampai admin
+  // menggantinya per tema di tab Media Demo.
+  demoMedia: {},
   adatPages: [
     {
       slug: "undangan-digital-adat-jawa",
@@ -2213,6 +2227,9 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         ...(canonicalManual ? { canonicalManual } : {}),
       };
     }),
+    // Dokumen CMS lama belum punya demoMedia: kosong berarti semua
+    // demo tetap media bawaan, tanpa migrasi dan tanpa SQL.
+    demoMedia: normalizeDemoMediaMap(root.demoMedia),
   };
 
   // Dokumen CMS lama bisa memuat 6 adat (disimpan sebelum Tionghoa

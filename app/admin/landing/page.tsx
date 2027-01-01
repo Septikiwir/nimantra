@@ -33,6 +33,7 @@ import {
 } from "@/lib/templates";
 import AdatSeoPanel from "./AdatSeoPanel";
 import BlogEditorialStudio from "./BlogEditorialStudio";
+import DemoMediaPanel from "./DemoMediaPanel";
 import PageSeoPanel from "./PageSeoPanel";
 import { buildPublicSitemapEntries } from "@/lib/seo-schema";
 import {
@@ -74,6 +75,7 @@ type SectionJumpItem = { id: string; label: string; count?: number };
 const DEFAULT_OPEN_SECTIONS: Record<string, boolean> = {
   "landing-catalog-prices": true,
   "katalog-templates": true,
+  "media-demo-editor": true,
   "harga-copy": true,
   "contoh-copy": true,
   "adat-pages": true,
@@ -92,6 +94,7 @@ const PAGE_SECTION_KEYS: Partial<Record<CmsPageId, string[]>> = {
     "landing-seo",
   ],
   katalog: ["katalog-templates", "katalog-seo"],
+  "media-demo": ["media-demo-editor"],
   harga: ["harga-copy", "harga-faqs", "harga-seo"],
   contoh: ["contoh-copy", "contoh-seo"],
   adat: ["adat-pages"],
@@ -859,6 +862,15 @@ function LandingCmsPageInner() {
       return [
         { id: "katalog-templates", label: "Katalog Template", count: content.templates.length },
         { id: "katalog-seo", label: "Meta & Google" },
+      ];
+    }
+    if (activePage === "media-demo") {
+      return [
+        {
+          id: "media-demo-editor",
+          label: "Media Demo per Tema",
+          count: content.templates.length,
+        },
       ];
     }
     if (activePage === "harga") {
@@ -1845,6 +1857,27 @@ function LandingCmsPageInner() {
             }
           />
         </Section>
+
+        {/* ═══ PAGE: MEDIA DEMO ═══
+            Tanpa card luar dan tanpa judul/deskripsi: sama seperti form
+            buat/edit undangan, nav bagian dan FormSection langsung.
+            Membungkus panel ini dengan Section (admin-card) membuat card
+            berisi card, yang tidak ada di form undangan. */}
+        {activePage === "media-demo" && (
+          <div id="media-demo-editor" style={{ scrollMarginTop: 84 }}>
+            <DemoMediaPanel
+              content={content}
+              isSuperAdmin={canEditIndexing}
+              onDemoMediaChange={(demoMedia) => patch("demoMedia", demoMedia)}
+              onDraftSaved={(draft, updatedAt) => {
+                setContent(draft);
+                setHasDraft(true);
+                setDraftContent(draft);
+                setDraftUpdatedAt(updatedAt);
+              }}
+            />
+          </div>
+        )}
 
         {/* ═══ PAGE: HARGA (/harga) ═══ */}
         <Section

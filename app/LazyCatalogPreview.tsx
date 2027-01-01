@@ -15,6 +15,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import type { DemoMediaEntry } from "@/lib/demo-media";
 import styles from "./page.module.css";
 
 const CatalogPreview = dynamic(() => import("./CatalogPreview"), {
@@ -36,6 +37,7 @@ export default function LazyCatalogPreview(props: {
   coverOnly?: boolean;
   fixedWidth?: number;
   noPhoto?: boolean;
+  demoMedia?: DemoMediaEntry;
 }) {
   const placeholderRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);

@@ -69,6 +69,7 @@ export default async function KatalogPage() {
                   templates={content.templates}
                   whatsapp={whatsapp}
                   catalogPrices={content.catalogPrices}
+                  demoMedia={content.demoMedia}
                 />
               }
             >
@@ -76,6 +77,7 @@ export default async function KatalogPage() {
                 templates={content.templates}
                 whatsapp={whatsapp}
                 catalogPrices={content.catalogPrices}
+                demoMedia={content.demoMedia}
               />
             </Suspense>
           </div>

@@ -28,6 +28,7 @@ export default function DemoView({
         version={version}
         onOpenedChange={setOpened}
         noPhoto={noPhoto}
+        demoMedia={content.demoMedia[version]}
       />
       {opened && (
         <LazyFloatingWhatsapp

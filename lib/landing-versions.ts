@@ -182,6 +182,7 @@ const SECTION_LABELS: Array<{ key: keyof LandingContent; label: string }> = [
   { key: "faqs", label: "FAQ Beranda" },
   { key: "homepageFaq", label: "Judul FAQ Beranda" },
   { key: "templates", label: "Katalog Template" },
+  { key: "demoMedia", label: "Media Demo" },
   { key: "pricingPage", label: "Halaman /harga" },
   { key: "examplesPage", label: "Halaman /contoh" },
   { key: "adatPages", label: "Halaman Adat" },

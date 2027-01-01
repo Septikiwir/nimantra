@@ -241,7 +241,9 @@ test("penilaian server tersimpan per versi dan publish tidak diblokir skor", () 
     assert.match(route, /seoScoreAudit/);
     assert.doesNotMatch(route, /score\s*<\s*\d+[\s\S]{0,120}status:\s*4/);
   }
-  assert.match(publish, /snapshot: seoScoreAudit \? \{ \.\.\.content, seoScoreAudit \}/);
+  // Snapshot riwayat memakai contentWithSource: penilaian SEO per versi
+  // plus metadata sumber media demo (dibuang dari dokumen terbit).
+  assert.match(publish, /snapshot: seoScoreAudit\s*\? \{ \.\.\.contentWithSource, seoScoreAudit \}/);
   // Satu penilai bersama dipakai editor artikel, panel halaman, panel adat.
   assert.match(read("app/admin/landing/BlogEditorialStudio.tsx"), /evaluateArticleSeoScore/);
   assert.match(read("app/admin/landing/PageSeoPanel.tsx"), /evaluateFixedPageSeoScore/);

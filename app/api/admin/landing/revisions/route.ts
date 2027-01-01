@@ -15,6 +15,7 @@ import {
   stampAdatUpdatedAt,
 } from "@/lib/page-seo";
 import { buildServerSeoScoreAudit } from "@/lib/seo-score-server";
+import { stripDemoMediaSource } from "@/lib/demo-media";
 
 function isRevisionsTableMissing(message: string) {
   return (
@@ -107,7 +108,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: indexingError }, { status: 403 });
   }
   const now = new Date().toISOString();
-  const restored = {
+  const restoredWithSource = {
     ...snapshot,
     adatPages: stampAdatUpdatedAt(current.adatPages, snapshot.adatPages, now),
     blog: {
@@ -118,6 +119,12 @@ export async function POST(request: Request) {
         now
       ),
     },
+  };
+  // Sama seperti publish: metadata sumber media demo tidak ikut ke
+  // dokumen publik, hanya dipertahankan di snapshot riwayat.
+  const restored = {
+    ...restoredWithSource,
+    demoMedia: stripDemoMediaSource(restoredWithSource.demoMedia),
   };
 
   const { error: publishError } = await auth.supabase
@@ -139,7 +146,9 @@ export async function POST(request: Request) {
     actor_role: auth.account.role,
     action_type: "restore",
     section_summary: `Pulihkan versi ${new Date(targetRow.created_at).toLocaleString("id-ID")} (${targetRow.section_summary || "Snapshot"})`,
-    snapshot: seoScoreAudit ? { ...restored, seoScoreAudit } : restored,
+    snapshot: seoScoreAudit
+      ? { ...restoredWithSource, seoScoreAudit }
+      : restoredWithSource,
     created_at: now,
   });
 
@@ -148,6 +157,10 @@ export async function POST(request: Request) {
   revalidatePath("/sitemap.xml");
   revalidatePath("/blog/[slug]", "page");
   revalidatePath("/[slug]", "page");
+  revalidatePath("/");
+  revalidatePath("/katalog");
+  revalidatePath("/contoh");
+  revalidatePath("/demo/[template]", "page");
 
   return NextResponse.json({
     data: restored,

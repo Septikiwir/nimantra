@@ -268,7 +268,7 @@ export default async function AdatLandingPage({
               </div>
 
               <div style={{ display: "flex", justifyContent: "center" }}>
-                <LazyCatalogPreview version={adatPage.templateId} immediate />
+                <LazyCatalogPreview version={adatPage.templateId} immediate demoMedia={content.demoMedia[adatPage.templateId]} />
               </div>
             </div>
           </div>

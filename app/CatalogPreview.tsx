@@ -27,6 +27,10 @@ import {
   rewriteMediaUrlsDeep,
   type MediaBackend,
 } from "@/lib/media-url";
+import {
+  applyDemoMedia,
+  type DemoMediaEntry,
+} from "@/lib/demo-media";
 import styles from "./page.module.css";
 
 const TemplateV1 = dynamic(() => import("@/components/TemplateV1"), { ssr: false });
@@ -653,7 +657,14 @@ const DEMO_V1_STORY: InvitationData["media"]["story"] = [
   { src: "/fizah-hanif/4.webp", subtitle: "Pertemuan yang menjadi perjalanan seumur hidup—ini adalah kisah kami, cerita kami, cinta kami." },
 ];
 
-function dummyData(version: string): InvitationData {
+function dummyData(
+  version: string,
+  demoMedia?: DemoMediaEntry
+): InvitationData {
+  return applyDemoMedia(dummyDataBawaan(version), version, demoMedia);
+}
+
+function dummyDataBawaan(version: string): InvitationData {
   // Demo V4 menunjuk media Supabase live; saat flip R2, cermin publik
   // NEXT_PUBLIC_MEDIA_BACKEND=r2 menulis ulangnya ke assets bersamaan
   // dengan flag server MEDIA_BACKEND (satu redeploy).
@@ -877,10 +888,13 @@ export function DemoInvitation({
   version,
   onOpenedChange,
   noPhoto = false,
+  demoMedia,
 }: {
   version: string;
   onOpenedChange?: (opened: boolean) => void;
   noPhoto?: boolean;
+  /** Override media demo dari CMS (tab Media Demo); kosong = bawaan. */
+  demoMedia?: DemoMediaEntry;
 }) {
   const v = version.toLowerCase();
   const [opened, setOpened] = useState(false);
@@ -889,7 +903,7 @@ export function DemoInvitation({
     onOpenedChange?.(next);
   };
   const [data] = useState<InvitationData>(() => {
-    const dummy = dummyData(v);
+    const dummy = dummyData(v, demoMedia);
     return noPhoto ? stripInvitationPhotos(dummy) : dummy;
   });
   return (
@@ -971,6 +985,7 @@ export default function CatalogPreview({
   coverOnly = false,
   fixedWidth,
   noPhoto = false,
+  demoMedia,
 }: {
   version: string;
   immediate?: boolean;
@@ -978,13 +993,15 @@ export default function CatalogPreview({
   coverOnly?: boolean;
   fixedWidth?: number;
   noPhoto?: boolean;
+  /** Override media demo dari CMS (tab Media Demo); kosong = bawaan. */
+  demoMedia?: DemoMediaEntry;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(immediate);
   const [scale, setScale] = useState(() => (fixedWidth ? fixedWidth / STAGE_W : 0.72));
   const v = version.toLowerCase();
-  const [data] = useState(() => dummyData(v));
+  const [data] = useState(() => dummyData(v, demoMedia));
   const previewData = useMemo(
     () => (noPhoto ? stripInvitationPhotos(data) : data),
     [data, noPhoto, v],

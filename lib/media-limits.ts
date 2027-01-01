@@ -67,6 +67,16 @@ export function imagePreset(folder: string, hint: string): ImagePreset {
   if (folder === "couple") {
     return { maxWidth: 1000, maxHeight: 1250, quality: 85, lossless: false, keepAsIsBytes: 350 * 1024 };
   }
+  // Folder demo (tab Media Demo CMS): slot ditentukan hint field,
+  // presetnya sama persis dengan slot undangan yang setara.
+  if (folder === "demo") {
+    if (field.startsWith("gallery") || field.startsWith("story") || field.startsWith("quotebackground")) {
+      return { maxWidth: 1080, maxHeight: 1440, quality: 82, lossless: false, keepAsIsBytes: 350 * 1024 };
+    }
+    if (field.startsWith("bridephoto") || field.startsWith("groomphoto")) {
+      return { maxWidth: 1000, maxHeight: 1250, quality: 85, lossless: false, keepAsIsBytes: 350 * 1024 };
+    }
+  }
   if (field.includes("openingphoto")) {
     return { maxWidth: 1080, maxHeight: 1920, quality: 85, lossless: false, keepAsIsBytes: 450 * 1024 };
   }
