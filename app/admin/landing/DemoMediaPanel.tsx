@@ -209,7 +209,7 @@ export default function DemoMediaPanel({
     if (!prepared.ok) throw new Error(prepared.error);
     const formData = new FormData();
     formData.append("file", prepared.file);
-    formData.append("path", `demo/demo/${meta.hint}-${Date.now()}`);
+    formData.append("path", `demo/demo/${meta.hint}-${prepared.file.name}`);
     const response = await fetch("/api/upload", {
       method: "POST",
       headers: await authHeaders(),

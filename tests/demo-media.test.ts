@@ -341,7 +341,7 @@ test("endpoint pemilih khusus admin utama dan menyalin ke folder demo + draf", (
   assert.equal((route.match(/requireSuperAdmin\(request\)/g) ?? []).length, 2);
   assert.doesNotMatch(route, /requireWebsiteOrSuperAdmin|requireAccount\(/);
   assert.match(route, /validateDemoMediaCopyRequest/);
-  assert.match(route, /account-\$\{auth\.userId\}\/demo\//);
+  assert.match(route, /account-\$\{adminUserId\}\/demo\//);
   assert.match(route, /landing_content_drafts/);
   // Query daftar/detail tidak mengambil field sensitif.
   assert.doesNotMatch(

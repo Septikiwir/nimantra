@@ -350,7 +350,8 @@ export function normalizeDemoMediaMap(input: unknown): DemoMediaMap {
 export function stripDemoMediaSource(map: DemoMediaMap): DemoMediaMap {
   const out: DemoMediaMap = {};
   for (const [theme, entry] of Object.entries(map)) {
-    const { source: _source, ...rest } = entry;
+    const rest: DemoMediaEntry = { ...entry };
+    delete rest.source;
     if (hasDemoMedia(rest)) out[theme] = rest;
   }
   return out;

@@ -256,6 +256,10 @@ export async function POST(request: Request) {
   const plan = await resolveAccountPlan(auth.supabase, auth.account);
   const usage = await fetchStorageUsage(auth.supabase, auth.account, plan);
   const quotaBytes = usage.quotaBytes;
+  // Tangkap sebelum closure: narrowing auth.ok tidak terbawa ke
+  // fungsi async bersarang menurut TypeScript.
+  const supabase = auth.supabase;
+  const adminUserId = auth.userId;
 
   async function copyOne(task: CopyTask): Promise<CopyOutcome> {
     try {
@@ -269,7 +273,7 @@ export async function POST(request: Request) {
       if (!extInfo || extInfo.kind !== kind) {
         throw new Error(`format .${extension || "?"} tidak sesuai slot ${kind}`);
       }
-      const { data: blob, error: downloadError } = await auth.supabase.storage
+      const { data: blob, error: downloadError } = await supabase.storage
         .from("invitations")
         .download(sourcePath);
       if (downloadError || !blob) {
@@ -282,12 +286,12 @@ export async function POST(request: Request) {
         throw new Error("ukuran berkas sumber di luar batas slot demo");
       }
 
-      const destPath = `account-${auth.userId}/demo/${Date.now()}-${randomUUID()}.${extension}`;
+      const destPath = `account-${adminUserId}/demo/${Date.now()}-${randomUUID()}.${extension}`;
       let metered = false;
-      const reserve = await auth.supabase.rpc("reserve_storage", {
-        p_account_id: auth.userId,
+      const reserve = await supabase.rpc("reserve_storage", {
+        p_account_id: adminUserId,
         p_invitation_id: null,
-        p_slug: `account-${auth.userId}`,
+        p_slug: `account-${adminUserId}`,
         p_path: destPath,
         p_bytes: buffer.length,
         p_mime_type: extInfo.type,
@@ -310,8 +314,8 @@ export async function POST(request: Request) {
       }
       const release = async () => {
         if (!metered) return;
-        await auth.supabase.rpc("release_storage", {
-          p_account_id: auth.userId,
+        await supabase.rpc("release_storage", {
+          p_account_id: adminUserId,
           p_path: destPath,
         });
       };
@@ -319,7 +323,7 @@ export async function POST(request: Request) {
       let uploaded: Awaited<ReturnType<typeof uploadMedia>>;
       try {
         uploaded = await uploadMedia({
-          supabase: auth.supabase,
+          supabase: supabase,
           path: destPath,
           buffer,
           contentType: extInfo.type,
@@ -329,14 +333,14 @@ export async function POST(request: Request) {
         throw uploadError;
       }
       if (metered) {
-        const commit = await auth.supabase.rpc("commit_storage", {
-          p_account_id: auth.userId,
+        const commit = await supabase.rpc("commit_storage", {
+          p_account_id: adminUserId,
           p_path: destPath,
           p_bytes: buffer.length,
           p_quota_bytes: quotaBytes,
         });
         if (commit.error) {
-          await removeMedia({ supabase: auth.supabase, path: destPath }).catch(
+          await removeMedia({ supabase: supabase, path: destPath }).catch(
             () => undefined
           );
           await release();
