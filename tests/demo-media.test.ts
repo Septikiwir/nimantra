@@ -390,3 +390,20 @@ test("Media Demo memakai pola form buat/edit undangan, bukan kotak sendiri", () 
   // Kotak inline buatan sendiri yang membuat tampilannya asing hilang.
   assert.doesNotMatch(panel, /boxStyle|thumbStyle|#fbfcfe/);
 });
+
+test("Media Demo tanpa card luar berlapis, seperti form buat/edit undangan", () => {
+  const page = read("app/admin/landing/page.tsx");
+  // Form buat/edit undangan: header polos, nav bagian, lalu FormSection
+  // (admin-card) langsung — tidak ada card yang membungkus card lain.
+  // Section CMS adalah admin-card, jadi panel Media Demo tidak boleh
+  // dibungkus Section; headernya polos dan panel langsung di bawahnya.
+  assert.doesNotMatch(page, /<Section[^>]*id="media-demo-editor"/);
+  assert.doesNotMatch(page, /title="Media Demo per Tema"/);
+  assert.match(page, /id="media-demo-editor"/);
+  assert.match(page, /Media Demo per Tema/);
+  const editorAt = page.indexOf('id="media-demo-editor"');
+  const panelAt = page.indexOf("<DemoMediaPanel", editorAt);
+  assert.ok(editorAt >= 0 && panelAt > editorAt);
+  // Di antara header polos dan panel tidak ada pembungkus card.
+  assert.doesNotMatch(page.slice(editorAt, panelAt), /admin-card|<Section/);
+});

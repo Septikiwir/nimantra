@@ -1858,29 +1858,48 @@ function LandingCmsPageInner() {
           />
         </Section>
 
-        {/* ═══ PAGE: MEDIA DEMO ═══ */}
-        <Section
-          id="media-demo-editor"
-          show={activePage === "media-demo"}
-          collapsible
-          open={isSectionOpen("media-demo-editor")}
-          onToggle={() => toggleSection("media-demo-editor")}
-          title="Media Demo per Tema"
-          badge={`${content.templates.length} tema`}
-          description="Foto, video, dan musik demo tiap tema (termasuk V1/V4). Slot kosong memakai media bawaan; sesudah diterbitkan demo dan kartu katalog memakai media baru."
-        >
-          <DemoMediaPanel
-            content={content}
-            isSuperAdmin={canEditIndexing}
-            onDemoMediaChange={(demoMedia) => patch("demoMedia", demoMedia)}
-            onDraftSaved={(draft, updatedAt) => {
-              setContent(draft);
-              setHasDraft(true);
-              setDraftContent(draft);
-              setDraftUpdatedAt(updatedAt);
-            }}
-          />
-        </Section>
+        {/* ═══ PAGE: MEDIA DEMO ═══
+            Tanpa card luar: sama seperti form buat/edit undangan, header
+            polos lalu nav bagian dan FormSection langsung di bawahnya.
+            Membungkus panel ini dengan Section (admin-card) membuat card
+            berisi card, yang tidak ada di form undangan. */}
+        {activePage === "media-demo" && (
+          <div id="media-demo-editor" style={{ scrollMarginTop: 84 }}>
+            <header className="mb-4 md:mb-6">
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.55rem",
+                  flexWrap: "wrap",
+                }}
+              >
+                <h2 className="admin-h2" style={{ margin: 0, fontSize: "1.02rem" }}>
+                  Media Demo per Tema
+                </h2>
+                <span className="admin-badge admin-badge-blue">
+                  {content.templates.length} tema
+                </span>
+              </div>
+              <p className="admin-p" style={{ margin: "0.3rem 0 0", lineHeight: 1.5 }}>
+                Foto, video, dan musik demo tiap tema (termasuk V1/V4). Slot
+                kosong memakai media bawaan; sesudah diterbitkan demo dan
+                kartu katalog memakai media baru.
+              </p>
+            </header>
+            <DemoMediaPanel
+              content={content}
+              isSuperAdmin={canEditIndexing}
+              onDemoMediaChange={(demoMedia) => patch("demoMedia", demoMedia)}
+              onDraftSaved={(draft, updatedAt) => {
+                setContent(draft);
+                setHasDraft(true);
+                setDraftContent(draft);
+                setDraftUpdatedAt(updatedAt);
+              }}
+            />
+          </div>
+        )}
 
         {/* ═══ PAGE: HARGA (/harga) ═══ */}
         <Section
