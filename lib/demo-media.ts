@@ -91,14 +91,14 @@ export interface DemoMediaSlotMeta {
 }
 
 export const DEMO_MEDIA_SLOTS: DemoMediaSlotMeta[] = [
-  { key: "openingPhoto", label: "Foto sampul / pembuka", kind: "image", hint: "openingPhoto", accept: "image/jpeg,image/png,image/webp,image/avif" },
-  { key: "bridePhoto", label: "Foto mempelai wanita", kind: "image", hint: "bridePhoto", accept: "image/jpeg,image/png,image/webp,image/avif" },
-  { key: "groomPhoto", label: "Foto mempelai pria", kind: "image", hint: "groomPhoto", accept: "image/jpeg,image/png,image/webp,image/avif" },
-  { key: "quoteBackground", label: "Foto latar doa", kind: "image", hint: "quoteBackground", accept: "image/jpeg,image/png,image/webp,image/avif" },
-  { key: "gallery", label: "Galeri foto", kind: "image", hint: "gallery", accept: "image/jpeg,image/png,image/webp,image/avif" },
-  { key: "story", label: "Foto kisah", kind: "image", hint: "story", accept: "image/jpeg,image/png,image/webp,image/avif" },
-  { key: "heroVideo", label: "Video hero / latar", kind: "video", hint: "heroVideo", accept: "video/mp4,video/webm,video/quicktime" },
-  { key: "galleryVideo", label: "Video galeri", kind: "video", hint: "galleryVideo", accept: "video/mp4,video/webm,video/quicktime" },
+  { key: "openingPhoto", label: "Sampul", kind: "image", hint: "openingPhoto", accept: "image/jpeg,image/png,image/webp,image/avif" },
+  { key: "bridePhoto", label: "Wanita", kind: "image", hint: "bridePhoto", accept: "image/jpeg,image/png,image/webp,image/avif" },
+  { key: "groomPhoto", label: "Pria", kind: "image", hint: "groomPhoto", accept: "image/jpeg,image/png,image/webp,image/avif" },
+  { key: "quoteBackground", label: "Latar Doa", kind: "image", hint: "quoteBackground", accept: "image/jpeg,image/png,image/webp,image/avif" },
+  { key: "gallery", label: "Galeri", kind: "image", hint: "gallery", accept: "image/jpeg,image/png,image/webp,image/avif" },
+  { key: "story", label: "Kisah", kind: "image", hint: "story", accept: "image/jpeg,image/png,image/webp,image/avif" },
+  { key: "heroVideo", label: "Video Hero", kind: "video", hint: "heroVideo", accept: "video/mp4,video/webm,video/quicktime" },
+  { key: "galleryVideo", label: "Video Galeri", kind: "video", hint: "galleryVideo", accept: "video/mp4,video/webm,video/quicktime" },
   { key: "music", label: "Musik", kind: "audio", hint: "music", accept: "audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,audio/wav" },
 ];
 

@@ -414,15 +414,6 @@ export default function DemoMediaPanel({
 
   return (
     <div className="admin-form-page w-full">
-      <p className="admin-p" style={{ margin: "0 0 1rem", lineHeight: 1.55 }}>
-        Ganti foto, video, dan musik demo per tema agar tiap demo bervariasi.
-        Slot kosong memakai media bawaan; nama, teks, tanggal, dan bank demo
-        tetap dari kode. Perubahan mengikuti alur CMS: simpan draf,
-        pratinjau, lalu terbitkan — sesudah terbit demo dan kartu katalog
-        memakai media baru. Thumbnail orbit dan gambar berbagi (OG) masih
-        statis dan belum ikut berubah.
-      </p>
-
       <nav className="admin-form-nav" aria-label="Navigasi bagian Media Demo">
         {sections.map(([id, label]) => (
           <a
@@ -554,8 +545,10 @@ export default function DemoMediaPanel({
                     return (
                       <div key={slot}>
                         <label style={labelStyle}>
-                          {meta.label}
-                          {url ? " · diganti" : " · bawaan"}
+                          <span style={{ whiteSpace: "nowrap" }}>
+                            {meta.label}
+                            {url ? " · diganti" : " · bawaan"}
+                          </span>
                           <input
                             type="file"
                             className="admin-file-input"

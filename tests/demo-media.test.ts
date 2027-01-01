@@ -400,10 +400,23 @@ test("Media Demo tanpa card luar berlapis, seperti form buat/edit undangan", () 
   assert.doesNotMatch(page, /<Section[^>]*id="media-demo-editor"/);
   assert.doesNotMatch(page, /title="Media Demo per Tema"/);
   assert.match(page, /id="media-demo-editor"/);
-  assert.match(page, /Media Demo per Tema/);
+  // Judul "Media Demo per Tema" + badge + deskripsi di atas panel dihapus
+  // atas permintaan pemilik; label nav bagian CMS tetap ada.
+  const editorBlock = page.slice(page.indexOf('id="media-demo-editor"'));
+  assert.doesNotMatch(editorBlock, /Media Demo per Tema/);
+  assert.doesNotMatch(page, /Foto, video, dan musik demo tiap tema/);
   const editorAt = page.indexOf('id="media-demo-editor"');
   const panelAt = page.indexOf("<DemoMediaPanel", editorAt);
   assert.ok(editorAt >= 0 && panelAt > editorAt);
-  // Di antara header polos dan panel tidak ada pembungkus card.
-  assert.doesNotMatch(page.slice(editorAt, panelAt), /admin-card|<Section/);
+  // Di antara pembungkus editor dan panel tidak ada card/judul.
+  assert.doesNotMatch(page.slice(editorAt, panelAt), /admin-card|<Section|<header/);
+  const panel = read("app/admin/landing/DemoMediaPanel.tsx");
+  assert.doesNotMatch(panel, /Ganti foto, video, dan musik demo per tema/);
+  // Label field Berkas Aset singkat dan satu baris (tidak wrap).
+  const lib = read("lib/demo-media.ts");
+  for (const label of ["Sampul", "Wanita", "Pria", "Latar Doa", "Video Hero", "Video Galeri", "Musik"]) {
+    assert.match(lib, new RegExp(`label: "${label}"`));
+  }
+  assert.doesNotMatch(lib, /Foto sampul \/ pembuka|Foto mempelai|Video hero \/ latar/);
+  assert.match(panel, /whiteSpace: "nowrap"/);
 });
