@@ -440,6 +440,7 @@ export function SongketBody({
             aria-hidden="true"
             width={420}
             height={541}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "gadangCompact")}
         </div>

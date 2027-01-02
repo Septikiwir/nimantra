@@ -452,6 +452,7 @@ export function MihrabBody({
             aria-hidden="true"
             width={420}
             height={507}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "tamanCompact")}
         </div>

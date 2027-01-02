@@ -444,6 +444,7 @@ export function EditorialBody({
             aria-hidden="true"
             width={420}
             height={456}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "atelierCompact")}
         </div>

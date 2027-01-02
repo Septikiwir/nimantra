@@ -5,7 +5,14 @@ const nextConfig: NextConfig = {
     // Serve modern formats and keep optimized variants cached for a year;
     // the default short TTL made the optimizer re-download originals from
     // Supabase Storage (counted as egress) again and again.
-    formats: ["image/avif", "image/webp"],
+    // WebP saja: AVIF+WebP menggandakan varian Image Transformations
+    // Vercel (sumber sudah WebP terkompresi per slot).
+    formats: ["image/webp"],
+    // Lebar dipersempit ke kebutuhan slot undangan 430px (DPR3=1290
+    // dilayani 1440) agar varian 640/750/828/1080/1200/1920 tidak
+    // semuanya dibuat untuk gambar yang sama.
+    deviceSizes: [640, 828, 1080, 1440],
+    imageSizes: [96, 256, 384],
     // 55 untuk thumbnail orbit/kartu seukuran tampil, 75 bawaan.
     qualities: [55, 75],
     minimumCacheTTL: 31536000,

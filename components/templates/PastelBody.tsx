@@ -464,6 +464,7 @@ export function PastelBody({
             aria-hidden="true"
             width={420}
             height={396}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "pavilionCompact")}
         </div>

@@ -74,6 +74,7 @@ export default function CoverRotator({ covers }: { covers: RotatorCover[] }) {
                 width={320}
                 height={569}
                 sizes="(max-width: 560px) 34vw, 180px"
+                unoptimized
                 className={kontak.coverLayer}
               />
             )}
@@ -84,6 +85,7 @@ export default function CoverRotator({ covers }: { covers: RotatorCover[] }) {
               width={320}
               height={569}
               sizes="(max-width: 560px) 34vw, 180px"
+              unoptimized
               priority={step === 0 && slot === 1}
               className={`${kontak.coverLayer} ${step > 0 ? kontak.coverFadeIn : ""}`}
             />
@@ -95,6 +97,7 @@ export default function CoverRotator({ covers }: { covers: RotatorCover[] }) {
               width={320}
               height={569}
               sizes="(max-width: 560px) 34vw, 180px"
+              unoptimized
               loading="lazy"
               className={kontak.coverPrefetch}
             />

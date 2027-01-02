@@ -446,6 +446,7 @@ export function SuratBody({
             aria-hidden="true"
             width={420}
             height={447}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "taman suratCompact")}
         </div>

@@ -464,6 +464,7 @@ export function TamanKacaBody({
             aria-hidden="true"
             width={420}
             height={483}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "glasshouseCompact")}
         </div>

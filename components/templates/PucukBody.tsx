@@ -432,6 +432,7 @@ export function PucukBody({
             aria-hidden="true"
             width={420}
             height={437}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "sungaiCompact")}
         </div>

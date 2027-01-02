@@ -442,6 +442,7 @@ export function HongBody({
             aria-hidden="true"
             width={420}
             height={528}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "paviliunCompact")}
         </div>

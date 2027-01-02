@@ -441,6 +441,7 @@ export function AnginBody({
             aria-hidden="true"
             width={420}
             height={416}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "telukCompact")}
         </div>

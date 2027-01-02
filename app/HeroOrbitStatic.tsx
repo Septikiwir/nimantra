@@ -156,7 +156,7 @@ export default function HeroOrbitStatic({
               alt=""
               fill
               sizes="(max-width: 767px) 90px, 140px"
-              quality={55}
+              unoptimized
               loading={idx < 10 ? "eager" : "lazy"}
               fetchPriority={idx < 4 ? "high" : "low"}
               className={styles.heroOrbitCover}

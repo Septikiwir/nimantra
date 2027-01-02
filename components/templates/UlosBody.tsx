@@ -434,6 +434,7 @@ export function UlosBody({
             aria-hidden="true"
             width={420}
             height={342}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "soluCompact")}
         </div>
