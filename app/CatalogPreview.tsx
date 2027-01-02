@@ -889,10 +889,13 @@ export function DemoInvitation({
   onOpenedChange,
   noPhoto = false,
   demoMedia,
+  hideDemoPill = false,
 }: {
   version: string;
   onOpenedChange?: (opened: boolean) => void;
   noPhoto?: boolean;
+  /** Mode Rekam bertoken admin: pill demo tidak dirender. */
+  hideDemoPill?: boolean;
   /** Override media demo dari CMS (tab Media Demo); kosong = bawaan. */
   demoMedia?: DemoMediaEntry;
 }) {
@@ -932,6 +935,7 @@ export function DemoInvitation({
       }}
     >
       {renderTemplate(v, data, opened, handleOpenedChange, true)}
+      {!hideDemoPill && (
       <div
         role="note"
         data-demo-pill="true"
@@ -973,6 +977,7 @@ export function DemoInvitation({
           Katalog
         </Link>
       </div>
+      )}
     </div>
     </div>
   );
