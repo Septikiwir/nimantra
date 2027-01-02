@@ -460,6 +460,7 @@ export function TerakotaBody({
             aria-hidden="true"
             width={420}
             height={465}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "courtyardCompact")}
         </div>

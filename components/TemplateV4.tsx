@@ -87,7 +87,7 @@ const StoryItem = ({ src, alt, subtitle }: { src: string; alt: string; subtitle:
   return (
     <div className="simple-story-item reveal reveal-up">
       <div className="story-image-wrap" style={{ position: "relative" }}>
-        {src && <Image src={src} alt={alt} fill className="story-img" style={{ objectFit: "cover" }} />}
+        {src && <Image src={src} alt={alt} fill sizes="(max-width: 430px) 100vw, 430px" className="story-img" style={{ objectFit: "cover" }} />}
       </div>
       <div className="story-content-wrap">
         <p className="story-text">{subtitle}</p>
@@ -116,6 +116,7 @@ function Chip({ src }: { src?: string }) {
           src={src}
           alt="Chip"
           fill
+          sizes="100px"
           style={{ objectFit: "cover" }}
         />
       )}
@@ -1096,7 +1097,7 @@ export default function TemplateV4({ data: rawData, slug, preview = false, demo 
       {lightboxImage && (
         <div ref={lightboxRef} tabIndex={-1} className="lightbox" role="dialog" aria-modal="true" aria-label="Foto galeri diperbesar" onClick={() => setLightboxImage(null)}>
           <button type="button" aria-label="Tutup foto" onClick={() => setLightboxImage(null)} style={{ position: "absolute", top: 16, right: 16, zIndex: 2, width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.5)", color: "#fff", fontSize: 18, cursor: "pointer" }}>✕</button>
-          <div className="lightbox-img-wrap" onClick={e => e.stopPropagation()}><Image src={lightboxImage} alt="Full" fill className="lightbox-img" sizes="100vw" priority /></div>
+          <div className="lightbox-img-wrap" onClick={e => e.stopPropagation()}><Image src={lightboxImage} alt="Full" fill className="lightbox-img" sizes="(max-width: 1000px) 100vw, 1000px" priority /></div>
         </div>
       )}
       </>

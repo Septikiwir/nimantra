@@ -464,6 +464,7 @@ export function KambojaBody({
             aria-hidden="true"
             width={420}
             height={474}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "baleCompact")}
         </div>

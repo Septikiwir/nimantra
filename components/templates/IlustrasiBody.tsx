@@ -453,6 +453,7 @@ export function IlustrasiBody({
             aria-hidden="true"
             width={420}
             height={446}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "picnicCompact", "/templates/ilustrasi-berdua/ilustrasi-pria.webp")}
         </div>

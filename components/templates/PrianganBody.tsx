@@ -436,6 +436,7 @@ export function PrianganBody({
             aria-hidden="true"
             width={420}
             height={398}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "saungCompact")}
         </div>

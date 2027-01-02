@@ -447,6 +447,7 @@ export function NoirBody({
             aria-hidden="true"
             width={420}
             height={447}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "cinemaCompact")}
         </div>

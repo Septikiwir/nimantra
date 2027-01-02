@@ -468,6 +468,7 @@ export function BeludruBody({
             aria-hidden="true"
             width={420}
             height={425}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "palaceCompact")}
         </div>

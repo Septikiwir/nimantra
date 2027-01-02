@@ -486,6 +486,7 @@ export function KapelBody({
             aria-hidden="true"
             width={420}
             height={476}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "kapelCompact")}
         </div>

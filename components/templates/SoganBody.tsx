@@ -440,6 +440,7 @@ export function SoganBody({
             aria-hidden="true"
             width={420}
             height={431}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "jogloCompact")}
         </div>

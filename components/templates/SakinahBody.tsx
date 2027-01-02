@@ -450,6 +450,7 @@ export function SakinahBody({
             aria-hidden="true"
             width={420}
             height={416}
+            unoptimized
           />
           {renderPerson(groom, "Mempelai Pria", "akadCompact", "/templates/monogram-sakinah/ilustrasi-pria-syari.webp")}
         </div>
