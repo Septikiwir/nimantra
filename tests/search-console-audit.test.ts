@@ -26,7 +26,7 @@ test("demo punya ringkasan aksesibel server-rendered dan tautan internal", () =>
   assert.match(demo, /href="\/contoh"/);
   assert.match(demo, /href="\/harga"/);
   // Metadata demo tetap index/follow dengan kanonis bersih.
-  assert.match(demo, /robots: \{ index: true, follow: true \}/);
+  assert.match(demo, /\{ index: true, follow: true \}/);
   assert.match(demo, /alternates: \{ canonical: `\/demo\/\$\{version\}` \}/);
 });
 

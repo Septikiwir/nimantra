@@ -12,6 +12,7 @@ import {
 import { resolveDemoOgCover } from "@/lib/page-seo";
 import { absoluteBrandTitle } from "@/lib/page-title";
 import { SITE_URL } from "@/lib/site-url";
+import { recordModeSecret, verifyRecordToken } from "@/lib/record-mode";
 import {
   formatRupiah,
   getTemplateMeta,
@@ -24,10 +25,13 @@ export const revalidate = 60;
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ template: string }>;
+  searchParams: Promise<{ rekam?: string }>;
 }): Promise<Metadata> {
   const { template } = await params;
+  const { rekam } = await searchParams;
   const version = template.toLowerCase();
   if (!isTemplateId(version)) return {};
 
@@ -58,7 +62,8 @@ export async function generateMetadata({
     title: absoluteBrandTitle(title),
     description,
     alternates: { canonical: `/demo/${version}` },
-    robots: { index: true, follow: true },
+    // URL Mode Rekam tidak boleh terindeks; demo biasa tetap index.
+    robots: rekam ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
       title,
       description,
@@ -94,12 +99,15 @@ export default async function DemoPage({
   searchParams,
 }: {
   params: Promise<{ template: string }>;
-  searchParams: Promise<{ foto?: string }>;
+  searchParams: Promise<{ foto?: string; rekam?: string }>;
 }) {
   const { template } = await params;
-  const { foto } = await searchParams;
+  const { foto, rekam } = await searchParams;
   const version = template.toLowerCase();
   if (!isTemplateId(version)) notFound();
+  // Mode Rekam hanya aktif dengan token admin sah untuk tema ini;
+  // token salah/kedaluwarsa = demo publik biasa (pill + WA tampil).
+  const recordMode = verifyRecordToken(rekam, version, recordModeSecret());
   const content = await loadLandingContent();
   const cmsTemplate = content.templates.find((t) => t.version === version);
   const displayName = cmsTemplate?.name?.trim() || templateLabel(version);
@@ -196,7 +204,7 @@ export default async function DemoPage({
           <Link href="/harga">Harga undangan digital</Link>
         </nav>
       </section>
-      <DemoView version={version} content={content} noPhoto={foto === "0"} />
+      <DemoView version={version} content={content} noPhoto={foto === "0"} recordMode={recordMode} />
     </main>
   );
 }

@@ -475,7 +475,7 @@ test("floating WhatsApp: pil langsung muncul, panel setelah aksi user, ada di de
   const demo = readFileSync(new URL("../app/demo/[template]/page.tsx", import.meta.url), "utf8");
   const demoView = readFileSync(new URL("../app/demo/[template]/DemoView.tsx", import.meta.url), "utf8");
   const globalsCss = readFileSync(new URL("../app/template.css", import.meta.url), "utf8");
-  assert.match(demo, /<DemoView version=\{version\} content=\{content\} noPhoto=\{foto === "0"\} \/>/);
+  assert.match(demo, /<DemoView version=\{version\} content=\{content\} noPhoto=\{foto === "0"\} recordMode=\{recordMode\} \/>/);
   const previewSrc = readFileSync(new URL("../app/CatalogPreview.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(previewSrc, /payment:\s*\[\]\s*\}/);
   assert.match(previewSrc, /catalog-preview-qris/);
@@ -484,7 +484,7 @@ test("floating WhatsApp: pil langsung muncul, panel setelah aksi user, ada di de
   assert.match(previewSrc, /livestream:\s*spec\.livestream\s*\?\?\s*\{[\s\S]*time:\s*"08\.00 WIB - Selesai",[\s\S]*url:\s*"https:\/\/www\.instagram\.com\/"/);
   assert.match(
     demoView,
-    /opened && \(\s*<LazyFloatingWhatsapp\s+content=\{content\}\s+lifted\s+iconOnly\s+disablePanel\s+columnAligned\s*\/>/,
+    /opened && !recordMode && \(\s*<LazyFloatingWhatsapp\s+content=\{content\}\s+lifted\s+iconOnly\s+disablePanel\s+columnAligned\s*\/>/,
   );
   assert.match(widget, /if \(disablePanel\) return;/);
   assert.match(widget, /if \(!whatsapp \|\| disablePanel\) return;/);
