@@ -20,7 +20,7 @@ test("hero brief: H1 janji pembeda, eyebrow adat, fakta terverifikasi", () => {
   assert.match(client, /<HeroOrbitStatic templates=\{catalogTemplates\} \/>/);
   assert.doesNotMatch(orbit, /from ".\/CatalogPreview"/);
   assert.match(orbit, /sizes="\(max-width: 767px\) 90px, 140px"/);
-  assert.match(orbit, /quality=\{55\}/);
+  assert.match(orbit, /unoptimized/);
   assert.match(orbit, /prefers-reduced-motion: reduce/);
   assert.match(heroCss, /\.hero \{[^}]*min-height:\s*clamp\(640px,\s*calc\(100svh - 89px\),\s*920px\);/);
   assert.match(heroCss, /\.heroOrbitCard \{/);
