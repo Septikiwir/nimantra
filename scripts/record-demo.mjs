@@ -120,13 +120,26 @@ async function recordTheme(browser, theme) {
 
   // Sembunyikan pill demo + floating WhatsApp + scrollbar di rekaman.
   // Tombol musik tema sengaja tidak disentuh.
+  // scroll-behavior WAJIB auto: globals.css memasang smooth di html,
+  // dan penetapan scrollTop per frame dengan smooth memulai animasi
+  // baru tiap frame — halaman merayap ±120px/detik menahan, lalu
+  // mengejar cepat ke footer begitu target berhenti (terukur di V1).
   await page.addStyleTag({
     content: `
       [data-demo-pill="true"]{display:none!important}
       a[href*="wa.me"],a[href*="api.whatsapp.com"]{display:none!important}
-      html{scrollbar-width:none!important}
+      html,body{scroll-behavior:auto!important;scrollbar-width:none!important}
       html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}
     `,
+  }).catch(() => undefined);
+
+  // Pramuat gambar di latar selagi cover ditahan supaya scroll tidak
+  // tersendat decode gambar lazy di tengah jalan.
+  await page.evaluate(() => {
+    for (const img of Array.from(document.images)) {
+      img.loading = "eager";
+      img.decode().catch(() => undefined);
+    }
   }).catch(() => undefined);
 
   // Tunggu cover siap: sinyal Mode Rekam bila ada, selain itu font +
@@ -185,34 +198,126 @@ async function recordTheme(browser, theme) {
       }).catch(() => "")
     : "";
 
-  // Scroll perlahan sampai footer dengan easing; bergerak bertahap
-  // supaya animasi reveal section (IntersectionObserver) berjalan.
+  // Tunggu pramuat gambar selesai (dibatasi) selagi hero ditahan,
+  // supaya tidak ada decode besar di tengah scroll.
+  const preloadStartedAt = Date.now();
+  await page.evaluate(async () => {
+    const pending = Array.from(document.images).map((img) => {
+      img.loading = "eager";
+      return img.decode().catch(() => undefined);
+    });
+    await Promise.race([
+      Promise.all(pending),
+      new Promise((resolve) => setTimeout(resolve, 4000)),
+    ]);
+  }).catch(() => undefined);
+  const preloadMs = Date.now() - preloadStartedAt;
+
+  // Scroll perlahan sampai footer, kecepatan merata: ramp naik/turun
+  // singkat di awal/akhir, selebihnya konstan. Posisi digerakkan
+  // integrator kecepatan per frame (dt dibatasi) — bukan fungsi
+  // waktu dinding — jadi frame yang tersendat tidak membuat posisi
+  // melompat mengejar target. Bergerak bertahap supaya animasi
+  // reveal section (IntersectionObserver) berjalan.
   const scrollMs = Math.max(
     8000,
-    opts.duration * 1000 - COVER_HOLD_MS - unlockWaitMs - HERO_HOLD_MS - FOOTER_HOLD_MS
+    opts.duration * 1000 -
+      COVER_HOLD_MS -
+      unlockWaitMs -
+      HERO_HOLD_MS -
+      preloadMs -
+      FOOTER_HOLD_MS
   );
-  await page.evaluate(async (ms) => {
+  const scrollStats = await page.evaluate(async (ms) => {
     const doc = document.scrollingElement || document.documentElement;
     const inner = Array.from(document.querySelectorAll("div"))
       .filter((e) => e.scrollHeight > e.clientHeight + 200 && e.clientHeight >= window.innerHeight - 4)
       .sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
     const scroller = doc.scrollHeight > window.innerHeight + 200 ? doc : inner || doc;
+    // Matikan smooth-scroll di penggulung mana pun yang dipakai.
+    for (const el of [document.documentElement, document.body, scroller]) {
+      if (el && el.style) el.style.setProperty("scroll-behavior", "auto", "important");
+    }
     const startY = scroller.scrollTop;
-    const maxY = Math.max(0, scroller.scrollHeight - window.innerHeight);
+    const maxYOf = () => Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    let maxY = maxYOf();
     const distance = Math.max(0, maxY - startY);
-    const t0 = performance.now();
+    // Batas kecepatan jelajah ±360px/detik: tema dengan animasi
+    // pembuka panjang (versi-baru ±9,5 dtk) memperpanjang durasi
+    // total, bukan memaksa scroll cepat mengejar target.
+    ms = Math.max(ms, distance / 0.36 + 1500);
+    const rampMs = Math.min(1500, ms * 0.08);
+    // Profil trapesium: luas di bawah kurva kecepatan = jarak.
+    const cruiseSpeed = distance / Math.max(1, ms - rampMs);
+    let y = startY;
+    let speed = 0;
+    let last = performance.now();
+    const t0 = last;
+    let lastMeasure = last;
     await new Promise((resolve) => {
       const step = (now) => {
-        const p = Math.min(1, (now - t0) / ms);
-        // Ease in-out lembut, sedikit lebih lambat di awal/akhir.
-        const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        scroller.scrollTop = startY + distance * eased;
-        if (p < 1) requestAnimationFrame(step);
-        else resolve();
+        const elapsed = now - t0;
+        // dt dibatasi 50ms: frame tersendat memperpanjang scroll
+        // sedikit, tidak melompat.
+        const dt = Math.min(50, Math.max(0, now - last));
+        last = now;
+        if (now - lastMeasure > 500) {
+          lastMeasure = now;
+          maxY = Math.max(maxY, maxYOf());
+        }
+        const remaining = maxY - y;
+        const rampIn = Math.min(1, elapsed / rampMs);
+        // Ramp turun berbasis waktu, bukan sisa jarak: kecepatan
+        // sebanding sisa jarak meluruh asimtotik dan tidak pernah
+        // tiba di footer.
+        const rampOut = Math.min(1, Math.max(0, (ms - elapsed) / rampMs));
+        const ease = (v) => v * v * (3 - 2 * v);
+        let targetSpeed =
+          elapsed > ms
+            ? cruiseSpeed * 0.5
+            : cruiseSpeed * Math.min(ease(rampIn), ease(rampOut));
+        // Umpan balik lembut: bila tinggi konten berubah, sesuaikan
+        // kecepatan perlahan agar tetap tiba di footer tepat waktu.
+        const timeLeft = Math.max(1, ms - elapsed);
+        const needed = remaining / timeLeft;
+        targetSpeed = Math.min(
+          cruiseSpeed * 1.35,
+          Math.max(cruiseSpeed * 0.65, targetSpeed * 0.7 + needed * 0.3)
+        );
+        // Dekat footer melambat, tetapi beri lantai kecepatan agar
+        // benar-benar tiba; sisa ≤2px diselesaikan di bawah.
+        if (remaining < cruiseSpeed * rampMs) {
+          targetSpeed = Math.max(
+            0.08,
+            Math.min(targetSpeed, Math.max(0.08, remaining / 400))
+          );
+        }
+        // Kecepatan berubah halus, tidak melonjak antar-frame.
+        speed += (targetSpeed - speed) * Math.min(1, dt / 180);
+        y = Math.min(maxY, y + speed * dt);
+        scroller.scrollTop = y;
+        if (remaining <= 2 || elapsed > ms * 1.6) {
+          scroller.scrollTop = maxYOf();
+          resolve();
+        } else {
+          requestAnimationFrame(step);
+        }
       };
       requestAnimationFrame(step);
     });
+    return {
+      distance: Math.round(distance),
+      cruisePxPerSec: Math.round(cruiseSpeed * 1000),
+      scrollMs: Math.round(performance.now() - t0),
+      finalY: Math.round(scroller.scrollTop),
+      maxY: Math.round(maxYOf()),
+    };
   }, scrollMs);
+  console.log(
+    `[${theme}] scroll ${scrollStats.distance}px, kecepatan jelajah ` +
+      `${scrollStats.cruisePxPerSec}px/dtk, ${scrollStats.scrollMs}ms, ` +
+      `akhir ${scrollStats.finalY}/${scrollStats.maxY}px`
+  );
   await page.waitForTimeout(FOOTER_HOLD_MS);
 
   const video = page.video();
@@ -238,12 +343,18 @@ async function recordTheme(browser, theme) {
     }
   }
 
+  // Durasi akhir bisa melebihi target (animasi pembuka panjang /
+  // batas kecepatan scroll), jadi fade musik mengikuti panjang
+  // rekaman sebenarnya.
+  const recordedSeconds =
+    (COVER_HOLD_MS + unlockWaitMs + HERO_HOLD_MS + preloadMs + scrollStats.scrollMs + FOOTER_HOLD_MS) /
+    1000;
   const ffmpegArgs = ["-y", "-ss", String(trimSeconds), "-i", webmPath];
   if (musicPath) {
     ffmpegArgs.push("-i", musicPath);
     ffmpegArgs.push(
       "-filter_complex",
-      `[0:v]scale=${VIEWPORT.width * opts.scale}:${VIEWPORT.height * opts.scale}:flags=lanczos[v];[1:a]adelay=${Math.round(musicDelaySeconds * 1000)}:all=1,afade=t=out:st=${Math.max(1, opts.duration - 2)}:d=2[a]`,
+      `[0:v]scale=${VIEWPORT.width * opts.scale}:${VIEWPORT.height * opts.scale}:flags=lanczos[v];[1:a]adelay=${Math.round(musicDelaySeconds * 1000)}:all=1,afade=t=out:st=${Math.max(1, recordedSeconds - 2)}:d=2[a]`,
       "-map", "[v]", "-map", "[a]", "-shortest"
     );
   }

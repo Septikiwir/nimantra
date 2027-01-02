@@ -62,3 +62,23 @@ test("skrip perekam menyembunyikan pill/WA dan mempertahankan tombol musik", () 
   assert.doesNotMatch(script, /music[^\n]*display:\s*none/i);
   assert.doesNotMatch(script, /audio[^\n]*display:\s*none/i);
 });
+
+test("koreografi scroll perekam mulus merata, bukan tertahan lalu melompat", () => {
+  const script = read("scripts/record-demo.mjs");
+  // globals.css memasang scroll-behavior smooth di html; penetapan
+  // scrollTop per frame dengannya membuat halaman merayap menahan
+  // lalu mengejar cepat ke footer. Perekam wajib mematikannya.
+  assert.match(script, /scroll-behavior:auto!important/);
+  assert.match(script, /setProperty\("scroll-behavior", "auto", "important"\)/);
+  // Kecepatan merata (jelajah konstan + ramp singkat), digerakkan
+  // integrator per frame dengan dt dibatasi — bukan easing fungsi
+  // waktu dinding yang melompat saat frame tersendat.
+  assert.match(script, /cruiseSpeed/);
+  // Kecepatan jelajah dibatasi ±360px/detik; durasi memanjang,
+  // bukan scroll cepat mengejar target.
+  assert.match(script, /distance \/ 0\.36/);
+  assert.match(script, /Math\.min\(50, Math\.max\(0, now - last\)\)/);
+  assert.doesNotMatch(script, /2 \* p \* p/);
+  // Gambar dipramuat agar decode lazy tidak menyendat scroll.
+  assert.match(script, /img\.loading = "eager"/);
+});

@@ -52,6 +52,10 @@ publik biasa (pill + floating WhatsApp tetap tampil).
 ## Catatan
 
 - Durasi bawaan 45 detik termasuk tahan cover/hero/footer.
+- Scroll berkecepatan merata (ramp singkat di awal/akhir). Skrip
+  mematikan `scroll-behavior: smooth` global di halaman rekaman:
+  tanpa itu penetapan posisi per frame memulai animasi baru terus,
+  halaman tertahan merayap lalu melompat cepat ke footer.
 - Musik bisa kena hak cipta di TikTok/Instagram; pakai `--no-music`
   untuk versi bisu lalu pasang audio tren di platform.
 - Video bisa basi bila media demo diganti; rekam ulang tema itu.
