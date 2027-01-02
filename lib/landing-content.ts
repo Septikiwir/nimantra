@@ -347,189 +347,189 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   templates: [
     {
       version: "v1",
-      name: "Sage Romantis",
+      name: "Sage",
       character: "Foto besar dan nuansa lembut untuk kesan hangat dan personal.",
       badge: "",
       demoUrl: "/demo/v1",
     },
     {
       version: "v4",
-      name: "Emerald Premium",
+      name: "Emerald",
       character: "Video latar dan tipografi besar untuk nuansa mewah yang tenang.",
       badge: "",
       demoUrl: "/demo/v4",
     },
     {
       version: "editorial-gading",
-      name: "Editorial Gading",
+      name: "Gading",
       character: "Majalah pernikahan modern: latar gading, garis tipis, dan galeri editorial. Perlu foto.",
       badge: "",
       demoUrl: "/demo/editorial-gading",
     },
     {
       version: "monogram-sakinah",
-      name: "Monogram Sakinah",
+      name: "Sakinah",
       character: "Syar'i tanpa foto wajah: monogram, lengkung, dan tipografi yang tenang.",
       badge: "",
       demoUrl: "/demo/monogram-sakinah",
     },
     {
       version: "sogan-keraton",
-      name: "Sogan Keraton",
+      name: "Keraton",
       character: "Adat Jawa klasik: cokelat sogan, krem, emas, pola kawung geometri. Foto opsional.",
       badge: "",
       demoUrl: "/demo/sogan-keraton",
     },
     {
       version: "priangan-teduh",
-      name: "Priangan Teduh",
+      name: "Priangan",
       character: "Adat Sunda lembut: hijau pegunungan dan bukit berlapis. Foto opsional.",
       badge: "",
       demoUrl: "/demo/priangan-teduh",
     },
     {
       version: "songket-minang",
-      name: "Songket Minang",
+      name: "Minang",
       character: "Adat Minangkabau megah: marun-emas dan siluet atap gonjong. Foto opsional.",
       badge: "",
       demoUrl: "/demo/songket-minang",
     },
     {
       version: "kamboja-bali",
-      name: "Kamboja Bali",
+      name: "Bali",
       character: "Bali tropis yang hormat: putih pasir, hijau daun, bunga kamboja. Perlu foto.",
       badge: "",
       demoUrl: "/demo/kamboja-bali",
     },
     {
       version: "ulos-danau",
-      name: "Ulos Danau",
+      name: "Toba",
       character: "Adat Batak kontemporer: merah ulos, garis tenun, aksen biru danau. Foto opsional.",
       badge: "",
       demoUrl: "/demo/ulos-danau",
     },
     {
       version: "pucuk-melayu",
-      name: "Pucuk Melayu",
+      name: "Melayu",
       character: "Adat Melayu anggun: zamrud, emas, motif pucuk rebung. Foto opsional.",
       badge: "",
       demoUrl: "/demo/pucuk-melayu",
     },
     {
       version: "mihrab-zamrud",
-      name: "Mihrab Zamrud",
+      name: "Kubah",
       character: "Islami modern: lengkung mihrab zamrud dan lentera gantung. Foto opsional.",
       badge: "",
       demoUrl: "/demo/mihrab-zamrud",
     },
     {
       version: "hong-emas",
-      name: "Hong Emas",
+      name: "Tionghoa",
       character: "Tionghoa kontemporer: merah-emas, medali ganda, dan lampion. Foto opsional.",
       badge: "",
       demoUrl: "/demo/hong-emas",
     },
     {
       version: "surat-sepia",
-      name: "Surat Sepia",
+      name: "Segel",
       character: "Vintage surat cinta: kertas sepia, perangko, dan segel lilin. Foto opsional.",
       badge: "",
       demoUrl: "/demo/surat-sepia",
     },
     {
       version: "kapel-putih",
-      name: "Kapel Putih",
+      name: "Kapel",
       character: "Pemberkatan terang: jendela kapel dan kaca patri lembut. Perlu foto.",
       badge: "",
       demoUrl: "/demo/kapel-putih",
     },
     {
       version: "angin-samudra",
-      name: "Angin Samudra",
+      name: "Mercusuar",
       character: "Pantai modern: ombak berlapis dan perahu layar. Perlu foto.",
       badge: "",
       demoUrl: "/demo/angin-samudra",
     },
     {
       version: "ilustrasi-berdua",
-      name: "Ilustrasi Berdua",
+      name: "Berdua",
       character: "Playful tanpa foto: ilustrasi pasangan orisinal dan stiker warna.",
       badge: "",
       demoUrl: "/demo/ilustrasi-berdua",
     },
     {
       version: "taman-sage",
-      name: "Taman Sage",
+      name: "Gazebo",
       character: "Taman pagi terang: gerbang sulur sage dan bunga kecil. Perlu foto.",
       badge: "",
       demoUrl: "/demo/taman-sage",
     },
     {
       version: "noir-sinematik",
-      name: "Noir Sinematik",
+      name: "Bioskop",
       character: "Film malam premium: hitam pekat, champagne, dan sorot lampu. Perlu foto/video.",
       badge: "",
       demoUrl: "/demo/noir-sinematik",
     },
     {
       version: "beludru-burgundy",
-      name: "Beludru Burgundy",
+      name: "Beludru",
       character: "Klasik mewah: tirai beludru burgundy dan chandelier emas. Perlu foto.",
       badge: "",
       demoUrl: "/demo/beludru-burgundy",
     },
     {
       version: "pastel-seoul",
-      name: "Pastel Seoul",
+      name: "Hanok",
       character: "Korean pastel ramah: putih susu, pink-biru lembut, kartu foto sakura. Perlu foto.",
       badge: "",
       demoUrl: "/demo/pastel-seoul",
     },
     {
       version: "taman-kaca",
-      name: "Taman Kaca",
+      name: "Kaca",
       character: "Fairytale floral: rumah kaca terang, tanaman gantung, kupu-kupu. Perlu foto.",
       badge: "",
       demoUrl: "/demo/taman-kaca",
     },
     {
       version: "terakota-rustic",
-      name: "Terakota Rustic",
+      name: "Terakota",
       character: "Rustic hangat: lengkung tanah liat, pampas, dan vas gerabah. Perlu foto.",
       badge: "",
       demoUrl: "/demo/terakota-rustic",
     },
     {
       version: "lengkung-krem",
-      name: "Lengkung Krem",
+      name: "Lengkung",
       character: "Sinematik Video: galeri ivory, foto lengkung arch beige, tipografi kapital renggang. Perlu foto/video.",
       badge: "Baru",
       demoUrl: "/demo/lengkung-krem",
     },
     {
       version: "kelabu-bokeh",
-      name: "Kelabu Bokeh",
+      name: "Bokeh",
       character: "Sinematik Video: foto hitam-putih full layar, script putih, bokeh melayang. Perlu foto/video.",
       badge: "Baru",
       demoUrl: "/demo/kelabu-bokeh",
     },
     {
       version: "atelier-zaitun",
-      name: "Atelier Zaitun",
+      name: "Zaitun",
       character: "Sinematik Video: editorial sage-olive, heading raksasa menimpa foto. Perlu foto/video.",
       badge: "Baru",
       demoUrl: "/demo/atelier-zaitun",
     },
     {
       version: "galeri-monokrom",
-      name: "Galeri Monokrom",
+      name: "Galeri",
       character: "Sinematik Video: galeri putih, carousel foto, tanggal italic besar. Perlu foto/video.",
       badge: "Baru",
       demoUrl: "/demo/galeri-monokrom",
     },
     {
       version: "panggung-noir",
-      name: "Panggung Noir",
+      name: "Noir",
       character: "Sinematik Video: panggung hitam, script putih, ampersand raksasa, form garis bawah. Perlu foto/video.",
       badge: "Baru",
       demoUrl: "/demo/panggung-noir",
@@ -1145,8 +1145,8 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       slug: "undangan-digital-adat-jawa",
       region: "Adat Jawa",
-      title: "Undangan Digital Adat Jawa — Sogan Keraton & Tata Urut Rapi",
-      metaTitle: "Undangan Digital Adat Jawa Modern (Demo Live Sogan Keraton) — Ulemika",
+      title: "Undangan Digital Adat Jawa — Keraton & Tata Urut Rapi",
+      metaTitle: "Undangan Digital Adat Jawa Modern (Demo Live Keraton) — Ulemika",
       metaDescription:
         "Pesan undangan pernikahan digital Adat Jawa bernuansa sogan keraton klasik, lengkap contoh kalimat undangan, urutan Siraman–Pahargyan, RSVP, & amplop QRIS Rp149.000.",
       focusKeyword: "undangan digital adat jawa",
@@ -1154,7 +1154,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       ogDescription: "",
       ogImage: "",
       directAnswer:
-        "Undangan digital Adat Jawa Ulemika memadukan motif parang-kawung, palet cokelat sogan hangat, dan ornamen gunungan dalam satu tautan ringan seharga Rp149.000 sekali bayar. Tema unggulan Sogan Keraton siap dicoba langsung baik memakai foto busana beskap-kebaya maupun mode monogram tanpa foto.",
+        "Undangan digital Adat Jawa Ulemika memadukan motif parang-kawung, palet cokelat sogan hangat, dan ornamen gunungan dalam satu tautan ringan seharga Rp149.000 sekali bayar. Tema unggulan Keraton siap dicoba langsung baik memakai foto busana beskap-kebaya maupun mode monogram tanpa foto.",
       templateId: "sogan-keraton",
       invitationSampleTitle: "Contoh Kalimat Pembuka Undangan Adat Jawa",
       invitationSampleBody:
@@ -1189,14 +1189,14 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
           category: "Fitur & Revisi",
           question: "Bisakah jadwal Midodareni dan Panggih dibuat terpisah dari jam tamu umum?",
           answer:
-            "Bisa. Kartu jadwal pada template Sogan Keraton dapat memuat beberapa sesi sekaligus (misalnya Akad/Panggih khusus keluarga pukul 08.00 WIB dan Pahargyan umum pukul 11.00 WIB), lengkap dengan tombol navigasi Google Maps untuk masing-masing lokasi.",
+            "Bisa. Kartu jadwal pada tema Keraton dapat memuat beberapa sesi sekaligus (misalnya Akad/Panggih khusus keluarga pukul 08.00 WIB dan Pahargyan umum pukul 11.00 WIB), lengkap dengan tombol navigasi Google Maps untuk masing-masing lokasi.",
           visible: true,
         },
         {
           category: "Fitur & Revisi",
-          question: "Apakah desain Sogan Keraton wajib memakai foto prewedding Jawa?",
+          question: "Apakah desain Keraton wajib memakai foto prewedding Jawa?",
           answer:
-            "Tidak wajib. Bila pasangan memilih belum memasang foto wajah, demo Sogan Keraton menyediakan mode Tanpa Foto yang menggantikan bingkai utama dengan ornamen gunungan emas serta monogram inisial mempelai yang tetap berwibawa.",
+            "Tidak wajib. Bila pasangan memilih belum memasang foto wajah, demo Keraton menyediakan mode Tanpa Foto yang menggantikan bingkai utama dengan ornamen gunungan emas serta monogram inisial mempelai yang tetap berwibawa.",
           visible: true,
         },
       ],
@@ -1205,16 +1205,16 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       slug: "undangan-digital-adat-sunda",
       region: "Adat Sunda",
-      title: "Undangan Digital Adat Sunda — Priangan Teduh & Nuansa Siger",
-      metaTitle: "Undangan Digital Adat Sunda Elegan (Demo Live Priangan Teduh) — Ulemika",
+      title: "Undangan Digital Adat Sunda — Priangan & Nuansa Siger",
+      metaTitle: "Undangan Digital Adat Sunda Elegan (Demo Live Priangan) — Ulemika",
       metaDescription:
-        "Template undangan pernikahan digital Adat Sunda Priangan Teduh dengan motif mega mendung, contoh teks undangan, istilah Ngeuyeuk Seureuh, dan RSVP Rp149.000.",
+        "Template undangan pernikahan digital Adat Sunda Priangan dengan motif mega mendung, contoh teks undangan, istilah Ngeuyeuk Seureuh, dan RSVP Rp149.000.",
       focusKeyword: "undangan digital adat sunda",
       ogTitle: "",
       ogDescription: "",
       ogImage: "",
       directAnswer:
-        "Undangan pernikahan digital Adat Sunda Ulemika hadir lewat desain Priangan Teduh yang mengangkat keanggunan batik priangan, aksen siger lembut, dan palet hijau zamrud-gading seharga Rp149.000 sekali bayar. Sudah termasuk penulisan gelar keluarga, peta Google Maps, RSVP online, dan amplop QRIS.",
+        "Undangan pernikahan digital Adat Sunda Ulemika hadir lewat desain Priangan yang mengangkat keanggunan batik priangan, aksen siger lembut, dan palet hijau zamrud-gading seharga Rp149.000 sekali bayar. Sudah termasuk penulisan gelar keluarga, peta Google Maps, RSVP online, dan amplop QRIS.",
       templateId: "priangan-teduh",
       invitationSampleTitle: "Contoh Kalimat Undangan Bernuansa Sunda",
       invitationSampleBody:
@@ -1240,16 +1240,16 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       faqs: [
         {
           category: "Pembuatan",
-          question: "Apakah teks undangan di tema Priangan Teduh bisa ditulis dwibahasa Sunda dan Indonesia?",
+          question: "Apakah teks undangan di tema Priangan bisa ditulis dwibahasa Sunda dan Indonesia?",
           answer:
             "Tentu bisa. Banyak klien menyertakan salam pembuka singkat berbahasa Sunda halus di bagian atas lalu menyajikan rincian waktu, alamat gedung, dan tata tertib tamu dalam bahasa Indonesia agar tamu lintas daerah mudah memahaminya.",
           visible: true,
         },
         {
           category: "Fitur & Revisi",
-          question: "Berapa harga paket tema Priangan Teduh dan apakah aktif selamanya?",
+          question: "Berapa harga paket tema Priangan dan apakah aktif selamanya?",
           answer:
-            "Tema Priangan Teduh masuk kategori Adat seharga Rp149.000 sekali bayar oleh tim desain kami, aktif selamanya tanpa biaya perpanjangan serta bebas revisi detail acara sebelum hari pernikahan.",
+            "Tema Priangan masuk kategori Adat seharga Rp149.000 sekali bayar oleh tim desain kami, aktif selamanya tanpa biaya perpanjangan serta bebas revisi detail acara sebelum hari pernikahan.",
           visible: true,
         },
         {
@@ -1266,7 +1266,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       slug: "undangan-digital-adat-minang",
       region: "Adat Minang",
       title: "Undangan Digital Adat Minang — Songket Megah Marah-Emas",
-      metaTitle: "Undangan Digital Adat Minang (Demo Live Songket Minang) — Ulemika",
+      metaTitle: "Undangan Digital Adat Minang (Demo Live Minang) — Ulemika",
       metaDescription:
         "Buat undangan digital Adat Minang dengan ornamen Rumah Gadang & songket merah-emas, lengkap contoh kata baralek, istilah Malam Bainai, RSVP, & amplop digital Rp149.000.",
       focusKeyword: "undangan digital adat minang",
@@ -1274,7 +1274,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       ogDescription: "",
       ogImage: "",
       directAnswer:
-        "Undangan digital Adat Minang Ulemika diwakili desain Songket Minang bergaya marun-emas lengkap dengan siluet atap gonjong dan pola tenun tradisional seharga Rp149.000. Mendukung foto busana suntiang maupun mode monogram tanpa foto dengan pengerjaan selesai 1–2 hari kerja.",
+        "Undangan digital Adat Minang Ulemika diwakili desain Minang bergaya marun-emas lengkap dengan siluet atap gonjong dan pola tenun tradisional seharga Rp149.000. Mendukung foto busana suntiang maupun mode monogram tanpa foto dengan pengerjaan selesai 1–2 hari kerja.",
       templateId: "songket-minang",
       invitationSampleTitle: "Contoh Kalimat Undangan Baralek Adat Minang",
       invitationSampleBody:
@@ -1300,7 +1300,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       faqs: [
         {
           category: "Pembuatan",
-          question: "Apakah di tema Songket Minang bisa mencantumkan gelar suku dan Sutan/Bagindo?",
+          question: "Apakah di tema Minang bisa mencantumkan gelar suku dan Sutan/Bagindo?",
           answer:
             "Ya, penulisan gelar adat Minangkabau (seperti Sutan, Rajo, Bandaro, maupun nama kaum/suku) dapat dicantumkan persis di bagian profil kedua mempelai sesuai format resmi keluarga.",
           visible: true,
@@ -1325,16 +1325,16 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       slug: "undangan-digital-adat-bali",
       region: "Adat Bali",
-      title: "Undangan Digital Adat Bali — Kamboja Bali Klasik & Anggun",
-      metaTitle: "Undangan Digital Adat Bali (Demo Live Kamboja Bali) — Ulemika",
+      title: "Undangan Digital Adat Bali — Klasik & Anggun",
+      metaTitle: "Undangan Digital Adat Bali (Demo Live Bali) — Ulemika",
       metaDescription:
-        "Template undangan pernikahan digital Adat Bali Kamboja Bali bernuansa ukiran pura dan bunga kamboja, lengkap contoh kalimat Om Swastiastu & istilah Pawiwahan Rp149.000.",
+        "Template undangan pernikahan digital Adat Bali bernuansa ukiran pura dan bunga kamboja, lengkap contoh kalimat Om Swastiastu & istilah Pawiwahan Rp149.000.",
       focusKeyword: "undangan digital adat bali",
       ogTitle: "",
       ogDescription: "",
       ogImage: "",
       directAnswer:
-        "Undangan pernikahan digital Adat Bali Ulemika menghadirkan tema Kamboja Bali bernuansa krem hangat, detail ukiran khas Bali, serta salam pembuka Om Swastiastu seharga Rp149.000 sekali bayar. Sudah mendukung penyebutan kasta/nama keluarga Bali, penanda jadwal Mepandes/Pawiwahan, dan RSVP online.",
+        "Undangan pernikahan digital Adat Bali Ulemika menghadirkan tema Bali bernuansa krem hangat, detail ukiran khas Bali, serta salam pembuka Om Swastiastu seharga Rp149.000 sekali bayar. Sudah mendukung penyebutan kasta/nama keluarga Bali, penanda jadwal Mepandes/Pawiwahan, dan RSVP online.",
       templateId: "kamboja-bali",
       invitationSampleTitle: "Contoh Kalimat Pembuka Undangan Pawiwahan Bali",
       invitationSampleBody:
@@ -1367,9 +1367,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         },
         {
           category: "Fitur & Revisi",
-          question: "Apakah tema Kamboja Bali cocok untuk foto payas agung dan payas madya?",
+          question: "Apakah tema Bali cocok untuk foto payas agung dan payas madya?",
           answer:
-            "Sangat serasi. Palet warna gading-emas pada Kamboja Bali dirancang netral dan berwibawa agar menonjolkan detail keemasan busana payas agung maupun busana modern.",
+            "Sangat serasi. Palet warna gading-emas pada Bali dirancang netral dan berwibawa agar menonjolkan detail keemasan busana payas agung maupun busana modern.",
           visible: true,
         },
         {
@@ -1385,16 +1385,16 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       slug: "undangan-digital-adat-batak",
       region: "Adat Batak",
-      title: "Undangan Digital Adat Batak — Ulos Danau Tegas & Berwibawa",
-      metaTitle: "Undangan Digital Adat Batak Toba (Demo Live Ulos Danau) — Ulemika",
+      title: "Undangan Digital Adat Batak — Toba Tegas & Berwibawa",
+      metaTitle: "Undangan Digital Adat Batak Toba (Demo Live Toba) — Ulemika",
       metaDescription:
-        "Undangan pernikahan digital Adat Batak bertema Ulos Danau lengkap motif gorga-ulos, contoh kalimat Martumpol hingga Pesta Unjuk, RSVP tamu, & amplop digital Rp149.000.",
+        "Undangan pernikahan digital Adat Batak bertema Toba lengkap motif gorga-ulos, contoh kalimat Martumpol hingga Pesta Unjuk, RSVP tamu, & amplop digital Rp149.000.",
       focusKeyword: "undangan digital adat batak",
       ogTitle: "",
       ogDescription: "",
       ogImage: "",
       directAnswer:
-        "Undangan pernikahan digital Adat Batak Ulemika menggunakan desain Ulos Danau dengan aksen tenun ulos dan pola gorga berkarakter tegas seharga Rp149.000 sekali bayar. Tepat untuk memuat informasi Martumpol, Pemberkatan Gereja, dan Pesta Unjuk Adat (Sulang-sulang Pahompu) dalam satu tautan rapi.",
+        "Undangan pernikahan digital Adat Batak Ulemika menggunakan desain Toba dengan aksen tenun ulos dan pola gorga berkarakter tegas seharga Rp149.000 sekali bayar. Tepat untuk memuat informasi Martumpol, Pemberkatan Gereja, dan Pesta Unjuk Adat (Sulang-sulang Pahompu) dalam satu tautan rapi.",
       templateId: "ulos-danau",
       invitationSampleTitle: "Contoh Kalimat Undangan Pemberkatan & Pesta Adat Batak",
       invitationSampleBody:
@@ -1427,9 +1427,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         },
         {
           category: "Fitur & Revisi",
-          question: "Apakah tema Ulos Danau dapat memuat dua jadwal berbeda (Pemberkatan Gereja dan Gedung Adat)?",
+          question: "Apakah tema Toba dapat memuat dua jadwal berbeda (Pemberkatan Gereja dan Gedung Adat)?",
           answer:
-            "Ya, template Ulos Danau dirancang untuk menampilkan dua blok lokasi dan waktu sekaligus — lengkap dengan dua tombol arah Google Maps terpisah agar tamu tidak keliru tempat.",
+            "Ya, tema Toba dirancang untuk menampilkan dua blok lokasi dan waktu sekaligus — lengkap dengan dua tombol arah Google Maps terpisah agar tamu tidak keliru tempat.",
           visible: true,
         },
         {
@@ -1445,16 +1445,16 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       slug: "undangan-digital-adat-melayu",
       region: "Adat Melayu",
-      title: "Undangan Digital Adat Melayu — Pucuk Melayu Songket & Emas",
-      metaTitle: "Undangan Digital Adat Melayu (Demo Live Pucuk Melayu) — Ulemika",
+      title: "Undangan Digital Adat Melayu — Songket & Emas",
+      metaTitle: "Undangan Digital Adat Melayu (Demo Live Melayu) — Ulemika",
       metaDescription:
-        "Desain undangan digital Adat Melayu Pucuk Melayu bernuansa songket kuning-zamrud, contoh kalimat pantun pembuka, istilah Berinai & Tepuk Tepung Tawar Rp149.000.",
+        "Desain undangan digital Adat Melayu bernuansa songket kuning-zamrud, contoh kalimat pantun pembuka, istilah Berinai & Tepuk Tepung Tawar Rp149.000.",
       focusKeyword: "undangan digital adat melayu",
       ogTitle: "",
       ogDescription: "",
       ogImage: "",
       directAnswer:
-        "Undangan pernikahan digital Adat Melayu Ulemika hadir lewat desain Pucuk Melayu bermotif pucuk rebung dan songket keemasan seharga Rp149.000 sekali bayar. Ideal untuk acara di Sumatera, Kepulauan Riau, Kalimantan Barat, maupun pernikahan bernuansa Melayu dengan foto maupun tanpa foto.",
+        "Undangan pernikahan digital Adat Melayu Ulemika hadir lewat desain Melayu bermotif pucuk rebung dan songket keemasan seharga Rp149.000 sekali bayar. Ideal untuk acara di Sumatera, Kepulauan Riau, Kalimantan Barat, maupun pernikahan bernuansa Melayu dengan foto maupun tanpa foto.",
       templateId: "pucuk-melayu",
       invitationSampleTitle: "Contoh Kalimat & Pantun Pembuka Undangan Adat Melayu",
       invitationSampleBody:
@@ -1482,14 +1482,14 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
           category: "Pembuatan",
           question: "Bolehkah menyertakan pantun Melayu atau doa pembuka khusus di halaman awal?",
           answer:
-            "Tentu boleh. Pantun pembuka maupun syair adat dapat dipasang di bagian pengantar atau kutipan pembuka tema Pucuk Melayu sehingga langsung terasa hangat khas budayanya.",
+            "Tentu boleh. Pantun pembuka maupun syair adat dapat dipasang di bagian pengantar atau kutipan pembuka tema Melayu sehingga langsung terasa hangat khas budayanya.",
           visible: true,
         },
         {
           category: "Fitur & Revisi",
-          question: "Apakah Pucuk Melayu mendukung mode Tanpa Foto bila kami hanya memakai ilustrasi monogram?",
+          question: "Apakah Melayu mendukung mode Tanpa Foto bila kami hanya memakai ilustrasi monogram?",
           answer:
-            "Ya, Pucuk Melayu termasuk kategori Adat yang mendukung mode Tanpa Foto maupun Dengan Foto tanpa perbedaan harga (tetap Rp149.000 sekali bayar).",
+            "Ya, Melayu termasuk kategori Adat yang mendukung mode Tanpa Foto maupun Dengan Foto tanpa perbedaan harga (tetap Rp149.000 sekali bayar).",
           visible: true,
         },
         {
@@ -1505,16 +1505,16 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     {
       slug: "undangan-digital-adat-tionghoa",
       region: "Adat Tionghoa",
-      title: "Undangan Digital Adat Tionghoa — Hong Emas Sangjit & Tea Pai",
-      metaTitle: "Undangan Digital Adat Tionghoa / Sangjit (Demo Live Hong Emas) — Ulemika",
+      title: "Undangan Digital Adat Tionghoa — Sangjit & Tea Pai",
+      metaTitle: "Undangan Digital Adat Tionghoa / Sangjit (Demo Live Tionghoa) — Ulemika",
       metaDescription:
-        "Undangan pernikahan digital Adat Tionghoa bertema Hong Emas merah-keemasan dengan simbol Shuang Xi, contoh kalimat Sangjit & Tea Pai, RSVP online Rp149.000.",
+        "Undangan pernikahan digital Adat Tionghoa bertema merah-keemasan dengan simbol Shuang Xi, contoh kalimat Sangjit & Tea Pai, RSVP online Rp149.000.",
       focusKeyword: "undangan digital adat tionghoa",
       ogTitle: "",
       ogDescription: "",
       ogImage: "",
       directAnswer:
-        "Undangan digital Adat Tionghoa Ulemika mengusung tema Hong Emas berpalet merah tua dan emas dengan ornamen Shuang Xi (Kebahagiaan Ganda) seharga Rp149.000 sekali bayar. Cocok untuk rangkaian Sangjit, upacara Tea Pai, Pemberkatan, hingga Resepsi Malam dengan RSVP pencatatan meja tamu.",
+        "Undangan digital Adat Tionghoa Ulemika mengusung tema Tionghoa berpalet merah tua dan emas dengan ornamen Shuang Xi (Kebahagiaan Ganda) seharga Rp149.000 sekali bayar. Cocok untuk rangkaian Sangjit, upacara Tea Pai, Pemberkatan, hingga Resepsi Malam dengan RSVP pencatatan meja tamu.",
       templateId: "hong-emas",
       invitationSampleTitle: "Contoh Kalimat Undangan Pernikahan & Resepsi Adat Tionghoa",
       invitationSampleBody:
@@ -1540,7 +1540,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
       faqs: [
         {
           category: "Pembuatan",
-          question: "Apakah di tema Hong Emas bisa memasukkan karakter Mandarin nama mempelai bersama teks Indonesia/Inggris?",
+          question: "Apakah di tema Tionghoa bisa memasukkan karakter Mandarin nama mempelai bersama teks Indonesia/Inggris?",
           answer:
             "Bisa. Penulisan karakter Hanzi nama kedua mempelai maupun nama marga keluarga dapat dipadukan rapi dengan teks Indonesia atau dwibahasa Inggris bila mengundang kolega mancanegara.",
           visible: true,
@@ -1687,6 +1687,70 @@ function fixCustomerCopy(value: string): string {
   let out = value;
   for (const [from, to] of CUSTOMER_COPY_FIXES) out = out.split(from).join(to);
   return out;
+}
+
+/**
+ * Keputusan pemilik 2027-01-02: nama tema satu kata (Sage, Emerald,
+ * Keraton, Bali, dst.). Dokumen CMS lama yang masih memuat nama dua
+ * kata disamakan saat dibaca DAN saat disimpan, jadi katalog, demo,
+ * SEO, dan teks WhatsApp tidak kembali ke nama lama setelah publish
+ * ulang. Hanya nama persis yang diganti; nama kustom admin dan slug
+ * tidak disentuh. Pembersihan sesudahnya merapikan kata ganda pada
+ * copy adat bawaan (mis. "Adat Bali Kamboja Bali" -> "Adat Bali").
+ */
+const THEME_NAME_FIXES: Array<[string, string]> = [
+  ["Sage Romantis", "Sage"],
+  ["Emerald Premium", "Emerald"],
+  ["Lengkung Krem", "Lengkung"],
+  ["Kelabu Bokeh", "Bokeh"],
+  ["Atelier Zaitun", "Zaitun"],
+  ["Galeri Monokrom", "Galeri"],
+  ["Panggung Noir", "Noir"],
+  ["Sogan Keraton", "Keraton"],
+  ["Priangan Teduh", "Priangan"],
+  ["Songket Minang", "Minang"],
+  ["Kamboja Bali", "Bali"],
+  ["Ulos Danau", "Toba"],
+  ["Pucuk Melayu", "Melayu"],
+  ["Hong Emas", "Tionghoa"],
+  ["Mihrab Zamrud", "Kubah"],
+  ["Kapel Putih", "Kapel"],
+  ["Angin Samudra", "Mercusuar"],
+  ["Taman Sage", "Gazebo"],
+  ["Noir Sinematik", "Bioskop"],
+  ["Beludru Burgundy", "Beludru"],
+  ["Taman Kaca", "Kaca"],
+  ["Terakota Rustic", "Terakota"],
+  ["Editorial Gading", "Gading"],
+  ["Monogram Sakinah", "Sakinah"],
+  ["Surat Sepia", "Segel"],
+  ["Ilustrasi Berdua", "Berdua"],
+  ["Pastel Seoul", "Hanok"],
+  ["Undangan Digital Adat Bali \u2014 Bali Klasik & Anggun", "Undangan Digital Adat Bali \u2014 Klasik & Anggun"],
+  ["Adat Bali Bali bernuansa", "Adat Bali bernuansa"],
+  ["Undangan Digital Adat Melayu \u2014 Melayu Songket & Emas", "Undangan Digital Adat Melayu \u2014 Songket & Emas"],
+  ["Adat Melayu Melayu bernuansa", "Adat Melayu bernuansa"],
+  ["Undangan Digital Adat Tionghoa \u2014 Tionghoa Sangjit & Tea Pai", "Undangan Digital Adat Tionghoa \u2014 Sangjit & Tea Pai"],
+  ["Adat Tionghoa bertema Tionghoa merah-keemasan", "Adat Tionghoa bertema merah-keemasan"],
+  ["Kartu jadwal pada template Keraton", "Kartu jadwal pada tema Keraton"],
+  ["Ya, template Toba dirancang", "Ya, tema Toba dirancang"],
+];
+
+function fixThemeNames(value: string): string {
+  let out = value;
+  for (const [from, to] of THEME_NAME_FIXES) out = out.split(from).join(to);
+  return out;
+}
+
+function fixThemeNamesDeep<T>(value: T): T {
+  if (typeof value === "string") return fixThemeNames(value) as T;
+  if (Array.isArray(value)) return value.map(fixThemeNamesDeep) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, fixThemeNamesDeep(v)])
+    ) as T;
+  }
+  return value;
 }
 
 function fixCustomerCopyDeep<T>(value: T): T {
@@ -2412,5 +2476,5 @@ export function normalizeLandingContent(input: unknown): LandingContent {
         }
       : faq
   );
-  return rebrandDeep(result);
+  return rebrandDeep(fixThemeNamesDeep(result));
 }

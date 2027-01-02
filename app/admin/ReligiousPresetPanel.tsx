@@ -92,7 +92,7 @@ export function ReligiousPresetPanel({
       selectedPreset.key !== "kristen" &&
       selectedPreset.key !== "katolik"
     ) {
-      return "Template Kapel Putih memiliki ornamen kapel/pemberkatan, namun seluruh teks salam, pengantar, kutipan, dan judul acara tetap mengikuti pilihan agamamu.";
+      return "Tema Kapel memiliki ornamen kapel/pemberkatan, namun seluruh teks salam, pengantar, kutipan, dan judul acara tetap mengikuti pilihan agamamu.";
     }
     return "";
   }, [selectedPreset, template]);

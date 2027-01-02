@@ -289,6 +289,8 @@ test("kategori katalog template dapat diatur lewat CMS dan aman terhadap nilai t
   const pastel = edited.templates.find((t) => t.version === "pastel-seoul");
   const gading = edited.templates.find((t) => t.version === "editorial-gading");
   assert.equal(pastel?.category, "Mewah");
+  assert.equal(pastel?.name, "Hanok");
+  assert.equal(gading?.name, "Gading");
   assert.equal(gading?.category, undefined);
   assert.equal(resolveTemplateCategory(gading!), "Minimalis");
 });

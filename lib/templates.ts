@@ -153,7 +153,7 @@ const VERSI_BARU: TemplateCapabilities = {
 export const TEMPLATES: TemplateMeta[] = [
   {
     id: "v1",
-    displayName: "Sage Romantis",
+    displayName: "Sage",
     category: "Sinematik Video",
     family: "cinematic",
     photoRequirement: "required",
@@ -163,7 +163,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "v4",
-    displayName: "Emerald Premium",
+    displayName: "Emerald",
     category: "Sinematik Video",
     family: "cinematic",
     photoRequirement: "required",
@@ -173,7 +173,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "editorial-gading",
-    displayName: "Editorial Gading",
+    displayName: "Gading",
     category: "Minimalis",
     family: "editorial",
     photoRequirement: "optional",
@@ -190,7 +190,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "monogram-sakinah",
-    displayName: "Monogram Sakinah",
+    displayName: "Sakinah",
     category: "Minimalis",
     family: "heritage",
     photoRequirement: "none",
@@ -216,7 +216,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "sogan-keraton",
-    displayName: "Sogan Keraton",
+    displayName: "Keraton",
     category: "Adat",
     family: "heritage",
     photoRequirement: "optional",
@@ -233,7 +233,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "priangan-teduh",
-    displayName: "Priangan Teduh",
+    displayName: "Priangan",
     category: "Adat",
     family: "heritage",
     photoRequirement: "optional",
@@ -250,7 +250,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "songket-minang",
-    displayName: "Songket Minang",
+    displayName: "Minang",
     category: "Adat",
     family: "heritage",
     photoRequirement: "optional",
@@ -267,7 +267,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "kamboja-bali",
-    displayName: "Kamboja Bali",
+    displayName: "Bali",
     category: "Adat",
     family: "heritage",
     photoRequirement: "optional",
@@ -284,7 +284,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "ulos-danau",
-    displayName: "Ulos Danau",
+    displayName: "Toba",
     category: "Adat",
     family: "heritage",
     photoRequirement: "optional",
@@ -301,7 +301,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "pucuk-melayu",
-    displayName: "Pucuk Melayu",
+    displayName: "Melayu",
     category: "Adat",
     family: "heritage",
     photoRequirement: "optional",
@@ -318,7 +318,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "mihrab-zamrud",
-    displayName: "Mihrab Zamrud",
+    displayName: "Kubah",
     category: "Mewah",
     family: "heritage",
     photoRequirement: "optional",
@@ -335,7 +335,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "hong-emas",
-    displayName: "Hong Emas",
+    displayName: "Tionghoa",
     category: "Adat",
     family: "heritage",
     photoRequirement: "optional",
@@ -352,7 +352,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "surat-sepia",
-    displayName: "Surat Sepia",
+    displayName: "Segel",
     category: "Minimalis",
     family: "editorial",
     photoRequirement: "optional",
@@ -369,7 +369,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "kapel-putih",
-    displayName: "Kapel Putih",
+    displayName: "Kapel",
     category: "Mewah",
     family: "cinematic",
     photoRequirement: "optional",
@@ -386,7 +386,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "angin-samudra",
-    displayName: "Angin Samudra",
+    displayName: "Mercusuar",
     category: "Mewah",
     family: "cinematic",
     photoRequirement: "optional",
@@ -403,7 +403,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "ilustrasi-berdua",
-    displayName: "Ilustrasi Berdua",
+    displayName: "Berdua",
     category: "Minimalis",
     family: "illustrated",
     photoRequirement: "none",
@@ -429,7 +429,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "taman-sage",
-    displayName: "Taman Sage",
+    displayName: "Gazebo",
     category: "Mewah",
     family: "cinematic",
     photoRequirement: "optional",
@@ -446,7 +446,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "noir-sinematik",
-    displayName: "Noir Sinematik",
+    displayName: "Bioskop",
     category: "Mewah",
     family: "cinematic",
     photoRequirement: "optional",
@@ -463,7 +463,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "beludru-burgundy",
-    displayName: "Beludru Burgundy",
+    displayName: "Beludru",
     category: "Mewah",
     family: "heritage",
     photoRequirement: "optional",
@@ -480,7 +480,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "pastel-seoul",
-    displayName: "Pastel Seoul",
+    displayName: "Hanok",
     category: "Minimalis",
     family: "illustrated",
     photoRequirement: "optional",
@@ -497,7 +497,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "taman-kaca",
-    displayName: "Taman Kaca",
+    displayName: "Kaca",
     category: "Mewah",
     family: "cinematic",
     photoRequirement: "optional",
@@ -514,7 +514,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "terakota-rustic",
-    displayName: "Terakota Rustic",
+    displayName: "Terakota",
     category: "Mewah",
     family: "illustrated",
     photoRequirement: "optional",
@@ -531,7 +531,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "lengkung-krem",
-    displayName: "Lengkung Krem",
+    displayName: "Lengkung",
     category: "Sinematik Video",
     family: "cinematic",
     photoRequirement: "required",
@@ -541,7 +541,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "kelabu-bokeh",
-    displayName: "Kelabu Bokeh",
+    displayName: "Bokeh",
     category: "Sinematik Video",
     family: "cinematic",
     photoRequirement: "required",
@@ -551,7 +551,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "atelier-zaitun",
-    displayName: "Atelier Zaitun",
+    displayName: "Zaitun",
     category: "Sinematik Video",
     family: "cinematic",
     photoRequirement: "required",
@@ -561,7 +561,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "galeri-monokrom",
-    displayName: "Galeri Monokrom",
+    displayName: "Galeri",
     category: "Sinematik Video",
     family: "cinematic",
     photoRequirement: "required",
@@ -571,7 +571,7 @@ export const TEMPLATES: TemplateMeta[] = [
   },
   {
     id: "panggung-noir",
-    displayName: "Panggung Noir",
+    displayName: "Noir",
     category: "Sinematik Video",
     family: "cinematic",
     photoRequirement: "required",
@@ -806,7 +806,7 @@ export function getTemplateMeta(id: string): TemplateMeta | undefined {
   return BY_ID.get(id);
 }
 
-/** Human label for badges/pickers: "Editorial Gading" or legacy "Template V1". */
+/** Human label for badges/pickers: "Gading" or legacy "Sage (V1)". */
 export function templateLabel(id: string): string {
   const meta = BY_ID.get(id);
   if (!meta) return id;
