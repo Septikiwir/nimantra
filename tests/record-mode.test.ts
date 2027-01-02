@@ -74,9 +74,12 @@ test("koreografi scroll perekam mulus merata, bukan tertahan lalu melompat", () 
   // integrator per frame dengan dt dibatasi — bukan easing fungsi
   // waktu dinding yang melompat saat frame tersendat.
   assert.match(script, /cruiseSpeed/);
-  // Kecepatan jelajah dibatasi ±360px/detik; durasi memanjang,
-  // bukan scroll cepat mengejar target.
-  assert.match(script, /distance \/ 0\.36/);
+  // Kecepatan jelajah dibatasi ±288px/detik (20% lebih lambat dari
+  // ±360px/detik awal, keputusan pemilik); durasi memanjang, bukan
+  // scroll cepat mengejar target. Waktu scroll juga ×1,25 agar tema
+  // di bawah batas ikut melambat 20%.
+  assert.match(script, /distance \/ 0\.288/);
+  assert.match(script, /\) \* 1\.25/);
   assert.match(script, /Math\.min\(50, Math\.max\(0, now - last\)\)/);
   assert.doesNotMatch(script, /2 \* p \* p/);
   // Gambar dipramuat agar decode lazy tidak menyendat scroll.

@@ -219,14 +219,19 @@ async function recordTheme(browser, theme) {
   // waktu dinding — jadi frame yang tersendat tidak membuat posisi
   // melompat mengejar target. Bergerak bertahap supaya animasi
   // reveal section (IntersectionObserver) berjalan.
-  const scrollMs = Math.max(
-    8000,
-    opts.duration * 1000 -
-      COVER_HOLD_MS -
-      unlockWaitMs -
-      HERO_HOLD_MS -
-      preloadMs -
-      FOOTER_HOLD_MS
+  // Scroll diperlambat 20% dari koreografi awal (keputusan pemilik):
+  // waktu scroll ×1,25 sehingga kecepatan jelajah ×0,8 untuk semua
+  // tema, termasuk yang belum menyentuh batas kecepatan di bawah.
+  const scrollMs = Math.round(
+    Math.max(
+      8000,
+      opts.duration * 1000 -
+        COVER_HOLD_MS -
+        unlockWaitMs -
+        HERO_HOLD_MS -
+        preloadMs -
+        FOOTER_HOLD_MS
+    ) * 1.25
   );
   const scrollStats = await page.evaluate(async (ms) => {
     const doc = document.scrollingElement || document.documentElement;
@@ -242,10 +247,11 @@ async function recordTheme(browser, theme) {
     const maxYOf = () => Math.max(0, scroller.scrollHeight - scroller.clientHeight);
     let maxY = maxYOf();
     const distance = Math.max(0, maxY - startY);
-    // Batas kecepatan jelajah ±360px/detik: tema dengan animasi
-    // pembuka panjang (versi-baru ±9,5 dtk) memperpanjang durasi
-    // total, bukan memaksa scroll cepat mengejar target.
-    ms = Math.max(ms, distance / 0.36 + 1500);
+    // Batas kecepatan jelajah ±288px/detik (20% lebih lambat dari
+    // ±360px/detik awal): tema dengan animasi pembuka panjang
+    // (versi-baru ±9,5 dtk) memperpanjang durasi total, bukan
+    // memaksa scroll cepat mengejar target.
+    ms = Math.max(ms, distance / 0.288 + 1500);
     const rampMs = Math.min(1500, ms * 0.08);
     // Profil trapesium: luas di bawah kurva kecepatan = jarak.
     const cruiseSpeed = distance / Math.max(1, ms - rampMs);
