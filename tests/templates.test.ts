@@ -78,8 +78,8 @@ test("every template declares an honest feature contract", () => {
   assert.equal(sakinah?.capabilities.couplePhotos, false);
   assert.equal(sakinah?.capabilities.gallery, false);
   assert.equal(photoRequirementLabel("none"), "Tanpa foto");
-  assert.equal(templateLabel("v1"), "Sage Romantis (V1)");
-  assert.equal(templateLabel("editorial-gading"), "Editorial Gading");
+  assert.equal(templateLabel("v1"), "Sage (V1)");
+  assert.equal(templateLabel("editorial-gading"), "Gading");
   assert.ok(templatesByCategory().length >= 3);
 });
 
@@ -101,6 +101,8 @@ test("normalize keeps CMS edits and appends registry templates added later", () 
   };
   const normalized = normalizeLandingContent(savedBeforePilots);
   assert.equal(normalized.templates[0].name, "Nama CMS Saya");
+  // Nama dua kata lama di dokumen CMS disamakan ke nama satu kata.
+  assert.equal(normalized.templates.find((t) => t.version === "v4")?.name, "Emerald");
   assert.deepEqual(
     normalized.templates.map((t) => t.version),
     TEMPLATE_IDS
